@@ -1,0 +1,379 @@
+{
+  "schema": "restore-known-call-source-input-writer-review-v1",
+  "parent_commit": "6e2f044f61fb7d56c33872a0ffabb8be23887a22",
+  "status": "Qualified opt-in call-context SOURCE interpretation on real Main; not a global type/alias/effect edit or a default-switch approval.",
+  "scope": {
+    "production_defaults_main_targets_changed": false,
+    "private_inputs_states_assets_or_generated_source_committed": false,
+    "game_or_emulator_runs": 0,
+    "new_disk_or_placement_gates": 0
+  },
+  "implementation": {
+    "entry_point": "Existing CurrentDefinitions.set_routine_source_inputs / definition_edit_session operation, alternative from_call={start,site}; existing reset/refresh/view protocol.",
+    "native": "Re-decode accepted producer instructions and one actual BSR, use the existing source-region solver and its all-predecessor register merge, then the existing closed-routine solver/source reconciler. No second resolver or emitter.",
+    "current_definitions": "Versioned call-context-routine-source-inputs-v1 source transform: producer/target, accepted root roles, joined nominal inputs, positive/negative native dependencies and exact conservative read-set identity. Not native packets, generated text, journal operations or a cache.",
+    "atomicity": "Same expression ownership and HEAD-checked durable writer. Producer source interpretations protected; imported/exported stale contexts refuse. Comments excluded from semantic dependency identity.",
+    "unknowns": "Only matching already-declared nominal callee roles are supplied. Missing roles remain unknown. Physical origins/aliases, memory, stack and platform state are not imported; call return/effects are not modelled."
+  },
+  "Main": {
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "owner": "canonical main; music-9 remains an embedded alias, not an authenticated standalone substitute",
+    "backend_sha256": "ed5b44549f413f6e8e3f89039dfbee548e1ddef26b0afa7df31c72dc4d293a99",
+    "baseline_component_revision": "191b676e216e4d2e293ab83cff02336649dabefbe3e80087edb8040195525549",
+    "saved_component_revision": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+    "exact_undo_component_revision": "191b676e216e4d2e293ab83cff02336649dabefbe3e80087edb8040195525549",
+    "source_call": {
+      "producer": "AudioUpdateVoice",
+      "producer_half_open": [
+        "0x57BAA",
+        "0x57BC0"
+      ],
+      "site": "0x57BC0",
+      "target": "AudioUpdatePeriodModulation",
+      "callee_half_open": [
+        "0x57CA4",
+        "0x57CDE"
+      ],
+      "producer_nodes": 7,
+      "callee_nodes": 17,
+      "callee_baseline_ownership_solve_nodes": 17,
+      "roles": {
+        "A3": "Audio2",
+        "A2": null
+      },
+      "missing_pointee": "Audio2.instrument_ptr at source 0x57BB2 is a scalar four-byte LONG, not a pointee contract."
+    },
+    "ordinary_client": {
+      "fresh_ready_seconds": 0.3052792010130361,
+      "concurrent_annotation_seconds": 0.41524565598228946,
+      "stale_save_refused": true,
+      "explicit_refresh_then_annotation_preserving_undo": true,
+      "fresh_saved_revision_readback": {
+        "revision": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+        "fresh_process_wall_seconds": 0.4726310180267319,
+        "semantic_prepared": false,
+        "query_seconds": 0.04958954296307638,
+        "source_input_view": {
+          "scope": "call-context source interpretation; global policy unchanged",
+          "inputs": [
+            {
+              "register": "A3",
+              "struct_name": "Audio2"
+            }
+          ],
+          "from_call": {
+            "site": 359360,
+            "start": 359338
+          },
+          "callee": 359588,
+          "memory_stack_platform": "unknown"
+        },
+        "instruction": "\tmove.w $0014(a2),d0\n"
+      },
+      "source_save_and_reset": [
+        {
+          "export_in_flight_at_return": false,
+          "fields": {
+            "end": 359646,
+            "from_call": {
+              "site": 359360,
+              "start": 359338
+            },
+            "start": 359588
+          },
+          "operation": "set_routine_source_inputs",
+          "revision": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+          "timings": {
+            "call_input_native_seconds": 0.17833839496597648,
+            "call_input_nodes": 7,
+            "call_input_visits": 7,
+            "changed_instruction_definitions": 1,
+            "lock_hold_seconds": 0.24342467001406476,
+            "lock_wait_seconds": 0.0010369099909439683,
+            "native_nodes": 17,
+            "native_seconds": 0.03783550200751051,
+            "native_visits": 17,
+            "owned_scalar_operands": 10,
+            "prepare_seconds": 2.919547954981681,
+            "request_to_save_seconds": 3.164010099018924,
+            "scope": "routine-source-inputs",
+            "source_plans": 0,
+            "whole_member_analysis_runs": 0
+          },
+          "wall_seconds": 3.1691472249804065
+        },
+        {
+          "error": "stale routine input writer base",
+          "export_in_flight_at_return": true,
+          "fields": {
+            "start": 359588
+          },
+          "operation": "reset_routine_source_inputs",
+          "revision": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+          "wall_seconds": 1.4803670850233175
+        },
+        {
+          "export_in_flight_at_return": true,
+          "fields": {
+            "start": 359588
+          },
+          "operation": "reset_routine_source_inputs",
+          "revision": "12ffefa12c69ffebbfea4185eecaa8952b14c42009af8b8d6c58dcc41be3b362",
+          "timings": {
+            "changed_instruction_definitions": 1,
+            "lock_hold_seconds": 0.20494250796036795,
+            "lock_wait_seconds": 0.00015678099589422345,
+            "native_nodes": 17,
+            "native_seconds": 0.036831083009019494,
+            "native_visits": 17,
+            "owned_scalar_operands": 10,
+            "prepare_seconds": 2.9553441620082594,
+            "request_to_save_seconds": 3.1604440920054913,
+            "scope": "routine-source-inputs",
+            "source_plans": 0,
+            "whole_member_analysis_runs": 0
+          },
+          "wall_seconds": 3.164059794973582
+        }
+      ],
+      "bounded_views": {
+        "count": 8,
+        "min_seconds": 0.02834394999081269,
+        "median_seconds": 0.033214496506843716,
+        "max_seconds": 0.13164588500512764
+      },
+      "refresh_seconds": 0.03233129298314452,
+      "comment_remove_seconds": 0.15296932897763327
+    },
+    "positive_add_remove": {
+      "base_revision": "191b676e216e4d2e293ab83cff02336649dabefbe3e80087edb8040195525549",
+      "derived_revision": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+      "derived_revision_equals_already_exported_verified_revision": true,
+      "exact_final_baseline_inverse": true,
+      "exact_raw_working_state_inverse": true,
+      "newly_resolved_then_withdrawn_operands": 9,
+      "operations": [
+        {
+          "fields": {
+            "enabled_registers": [],
+            "end": 359646,
+            "start": 359588
+          },
+          "operation": "set_routine_source_inputs",
+          "revision": "ee34087c2a4679c13dfeea6a68e0cf72b1e3d552a18a1fbf73c28d4dad9e8a6c",
+          "seconds": 2.342248132044915
+        },
+        {
+          "fields": {
+            "end": 359646,
+            "from_call": {
+              "site": 359360,
+              "start": 359338
+            },
+            "start": 359588
+          },
+          "operation": "set_routine_source_inputs",
+          "revision": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+          "seconds": 3.224216312984936
+        },
+        {
+          "fields": {
+            "enabled_registers": [],
+            "end": 359646,
+            "start": 359588
+          },
+          "operation": "set_routine_source_inputs",
+          "revision": "ee34087c2a4679c13dfeea6a68e0cf72b1e3d552a18a1fbf73c28d4dad9e8a6c",
+          "seconds": 2.75571887899423
+        },
+        {
+          "fields": {
+            "start": 359588
+          },
+          "operation": "reset_routine_source_inputs",
+          "revision": "191b676e216e4d2e293ab83cff02336649dabefbe3e80087edb8040195525549",
+          "seconds": 0.8818740569986403
+        }
+      ],
+      "raw_working_revision": "ee34087c2a4679c13dfeea6a68e0cf72b1e3d552a18a1fbf73c28d4dad9e8a6c",
+      "scope": "Source-input interpretation only: start from explicitly suppressed callee source roles, derive nine real Main bindings from the actual call, retract them, restore baseline. Not guest-state staging or a global policy change.",
+      "derived_save_native_profile": {
+        "call_input_native_seconds": 0.09372465399792418,
+        "call_input_nodes": 7,
+        "call_input_visits": 7,
+        "changed_instruction_definitions": 9,
+        "lock_hold_seconds": 0.3408342520124279,
+        "lock_wait_seconds": 0.00013583299005404115,
+        "native_nodes": 17,
+        "native_seconds": 0.05121603101724759,
+        "native_visits": 17,
+        "owned_scalar_operands": 10,
+        "prepare_seconds": 2.871999674011022,
+        "request_to_save_seconds": 3.2129706220002845,
+        "scope": "routine-source-inputs",
+        "source_plans": 0,
+        "whole_member_analysis_runs": 0
+      }
+    },
+    "clean_agreement": {
+      "independent_fresh_whole_Main_reference": true,
+      "clean_reference_source_revision": "4c5e59ac769b80989666949b3c0f910ccd4bcc4c8e36134c89b7e88bdeb99f38",
+      "policy_difference_in_reference_only": "Remove the A2 entry seed at 0x57CA4; actual source-view writer retains original global policy.",
+      "callee_instruction_definitions_equal": true,
+      "entire_expression_table_equal": true,
+      "labels_declarations_runtime_aliases_equal": true,
+      "accepted_definition_tables_equal": {
+        "facts": true,
+        "label_requests": true,
+        "labels": true,
+        "relative_dispatches": true,
+        "spans": true
+      },
+      "diagnostics": "Complete analysis JSON/diagnostics were not retained or claimed by the source-only writer. Reference/source comparison does not turn this into a global policy update."
+    },
+    "source_and_byte_proof": {
+      "Main_assets_unchanged": 32,
+      "accepted_definition_tables_equal_clean": {
+        "facts": true,
+        "label_requests": true,
+        "labels": true,
+        "relative_dispatches": true,
+        "spans": true
+      },
+      "baseline_revision": "191b676e216e4d2e293ab83cff02336649dabefbe3e80087edb8040195525549",
+      "callee_instruction_definitions_equal_clean_full_analysis": true,
+      "changed_instruction_offsets": [
+        359630
+      ],
+      "complete_tree_files": 42,
+      "entire_expression_table_equal_clean_full_analysis": true,
+      "labels_declarations_runtime_aliases_equal_clean_full_analysis": true,
+      "legacy_global_policy_preserved": true,
+      "materialize_seconds": 0.8704189250129275,
+      "media_or_disk_placement_proof": false,
+      "native_seconds": 0.9824211240047589,
+      "native_vasm_exact_bytes": 489472,
+      "package_sha256": "e645e75715ef6d8babe908f37f62d3ea1def9850f6be1243fdffacb188620834",
+      "rebuilt_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "saved_revision": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+      "source_diff": {
+        "after": "\tmove.w $0014(a2),d0",
+        "before": "\tmove.w AudioInstrument_alternating_ticks(a2),d0",
+        "line": 67474,
+        "replacement_lines": 1
+      },
+      "vasm_seconds": 0.2947072850074619,
+      "whole_Main_analysis_or_source_plan_on_edit_path": false
+    },
+    "off_path_export": {
+      "receipt": {
+        "checkpoint_load_seconds": 0.11735363298794255,
+        "cli_entry_wall_seconds": 24.93581200495828,
+        "component_revision": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+        "disk_verified": false,
+        "full_analysis_json": "unavailable; independent analysis required",
+        "operation": "export",
+        "package_json_sha256": "9f5b41741d8ecf3d963ab88f7a90e164b0a4de8b976baf243f5a426232483555",
+        "packaging_seconds": 0.4004451069631614,
+        "profile": {
+          "authentication_seconds": 4.216757036978379,
+          "control_discovery_runs": 0,
+          "dto_hydration_seconds": 4.769120913988445,
+          "full_analysis_json_available": false,
+          "native_stages": {
+            "footer_seconds": 3.447756,
+            "header_seconds": 1.657343,
+            "lookup_decode_seconds": 0.275023,
+            "policy_parse_validate_seconds": 1.8193,
+            "walk_seconds": 7.608382
+          },
+          "post_freshness_seconds": 0.13330846896860749,
+          "semantic_analysis_runs": 0,
+          "source_emission_seconds": 14.978183137020096,
+          "total_seconds": 24.097370162955485
+        },
+        "revision": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+        "scope": "accepted_source_definitions"
+      },
+      "fresh_process_wall_seconds": 25.25283594202483,
+      "client_operations_returning_while_export_active": 10,
+      "useful_client_interval_seconds": 5.532791818026453,
+      "advanced": "Inspected the real producer, call and period fields; a separate annotation writer advanced HEAD; stale semantic save refused; refresh, annotation-preserving undo and exact baseline restoration completed while the immutable older export ran.",
+      "pinned_export_survived_HEAD_undo": true
+    },
+    "reference_cost_not_interactive_preparation": {
+      "baseline_admission": {
+        "component_revision": "191b676e216e4d2e293ab83cff02336649dabefbe3e80087edb8040195525549",
+        "import_seconds": 4.824203366006259,
+        "one_time_reference_seconds": 696.8430098809768,
+        "profile": {
+          "authentication_seconds": 0.3358834530226886,
+          "construction_and_freshness_seconds": 694.0789449490258,
+          "hydration_seconds": 0.013587125984486192,
+          "reopen_after_authentication_seconds": 694.0925320750102,
+          "total_open_seconds": 694.4284155280329
+        },
+        "source_revision": "7547c9512dab6e1c23665f116c0d73bd05b4aaa462ddda14f9e44b1f7d780471"
+      },
+      "independent_clean_reference": {
+        "component_revision": null,
+        "import_seconds": null,
+        "one_time_reference_seconds": 636.8201580140158,
+        "profile": {
+          "authentication_seconds": 0.30782808596268296,
+          "construction_and_freshness_seconds": 632.9845983849955,
+          "hydration_seconds": 0.010567288030870259,
+          "reopen_after_authentication_seconds": 632.9951656730263,
+          "total_open_seconds": 633.302993758989
+        },
+        "source_revision": "4c5e59ac769b80989666949b3c0f910ccd4bcc4c8e36134c89b7e88bdeb99f38"
+      },
+      "note": "One fresh current-engine Main admission and one independent clean control, in separate processes. Neither is an ordinary open/view/save precondition; no native artifact is retained as authority."
+    }
+  },
+  "tests": {
+    "focused_python_suite": {
+      "passed": 89,
+      "seconds": 42.63
+    },
+    "additional_controls": [
+      "test_call_derived_state_is_independent_of_source_view_history: passed",
+      "test_call_context_rejects_unqualified_platform_before_native: passed"
+    ],
+    "selected_python_controls_total": 91,
+    "native": {
+      "passed": 905,
+      "preexisting_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+    },
+    "checks": [
+      "ruff check",
+      "git diff --check"
+    ],
+    "refusals": [
+      "same-size wrong original bytes",
+      "stale revision with concurrent annotation",
+      "changed policy/fact/type read identity on import/export",
+      "producer ownership overlap",
+      "interior call site",
+      "wrong selected target",
+      "manual override of call-derived roles",
+      "earlier unproved call",
+      "unqualified platform"
+    ]
+  },
+  "limits": [
+    "One raw Amiga member, bounded producer ending at a direct PC-relative BSR, and an accepted closed fixed-field callee. Unknown calls, nonzero extents/cursors, conflicting or new callee types/declarations, unowned accesses and broader control boundaries remain explicit fallback.",
+    "This selects one caller-context source view, not a complete all-caller contract. Accepted global type policy is retained; the bounded lookup exposes that distinction.",
+    "The raw working baseline in the add/remove case deliberately suppresses source input roles only. Its nine new bindings are not nine newly reversed game fields or newly classified bytes; no original/guest state was edited.",
+    "Call effects after return, the writable callback, A2 pointee and shared-slot/IRQ/alias lifetimes remain unproved. No runtime or physical disk proof is inferred from member assembly.",
+    "Read-set fingerprints conservatively include whole accepted fact/label/declaration tables. Some unrelated semantic revisions can require resetting/rederiving the dependent view.",
+    "Source export remains about 25 seconds off-path; general effectively immediate semantic editing and full diagnostics parity are not claimed."
+  ],
+  "qualification_notes": [
+    "No failed Main semantic apply beyond the deliberate stale-save control. Two private verification-script expectations (displacement and policy-hash location) were corrected before the first assembler run; no extra Main analysis, export or disk gate was needed for them.",
+    "A final supported-platform guard was added after review. The real add/remove sequence was rechecked and reached the identical already-exported source revision; no duplicate assembly/media check was run."
+  ]
+}

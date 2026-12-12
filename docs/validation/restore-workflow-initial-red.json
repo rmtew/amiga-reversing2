@@ -1,0 +1,764 @@
+{
+  "cases": [
+    {
+      "correctness": "fail",
+      "id": "saved_open_reopen",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "browse_render",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "references",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "rename",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "comments",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "types_create_change_remove",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "layouts_create_change_remove",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "record_binding",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "code_data_decisions",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "callers_shared_storage",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "durable_undo_reopen",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "frozen_export",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "independent_rebuild",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "concurrent_unrelated",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "concurrent_conflict",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "correctness": "fail",
+      "id": "frozen_verification_overlap",
+      "latency": "unmeasured",
+      "reason": "blocked_by_saved_open: state: {'error': \"[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'\", 'ok': False, 'web_app_contract_version': 2}"
+    }
+  ],
+  "contract_sha256": "41370a770448ffbd1b33eecf64c71f7c9dfde00c97cf886ef5ea42e00f6292b2",
+  "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+  "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+  "implementation_dirty": false,
+  "inventory": {
+    "cli_operations": [
+      "allocation_plan",
+      "behaviour",
+      "build",
+      "draft_create",
+      "draft_project",
+      "draft_promote",
+      "draft_query",
+      "draft_verify",
+      "export",
+      "history",
+      "inspect",
+      "interpret",
+      "interpret_batch",
+      "memory_build",
+      "memory_plan",
+      "probe",
+      "query",
+      "regenerate",
+      "review",
+      "review_batch",
+      "rollback",
+      "state",
+      "verify"
+    ],
+    "coverage_status": "incomplete: each required case needs executable assertions; inventory is not coverage",
+    "experimental_clients": [
+      "amiga_reversing.tools.definition_edit_session"
+    ],
+    "raw_service_operations": [
+      "allocation_plan",
+      "behaviour",
+      "command",
+      "history",
+      "inspect",
+      "interpret",
+      "interpret_batch",
+      "memory_build",
+      "memory_plan",
+      "probe",
+      "query",
+      "review",
+      "review_batch",
+      "rollback",
+      "state",
+      "verify"
+    ],
+    "row_range_catalog": {
+      "status": "requires_current_native_context"
+    },
+    "service_missing_from_cli": [
+      "command"
+    ],
+    "target_catalog": [
+      {
+        "action": "open_command_palette",
+        "id": "target.open_command_palette",
+        "required_parameters": []
+      },
+      {
+        "action": "open_review",
+        "id": "target.open_review",
+        "required_parameters": []
+      },
+      {
+        "action": "open_navigation",
+        "id": "target.open_navigation",
+        "required_parameters": []
+      },
+      {
+        "action": "open_reproduction_report",
+        "id": "target.open_reproduction_report",
+        "required_parameters": []
+      },
+      {
+        "action": "set_reproduction_profile",
+        "id": "target.reproduction_profile",
+        "required_parameters": [
+          "profile_id"
+        ]
+      },
+      {
+        "action": "export_source",
+        "id": "target.source_export",
+        "required_parameters": [
+          "assembler_profile"
+        ]
+      },
+      {
+        "action": "export_source",
+        "id": "target.layout_export",
+        "required_parameters": [
+          "layout_id",
+          "assembler_profile"
+        ]
+      },
+      {
+        "action": "set_source_output_policy",
+        "id": "target.source_output.configure",
+        "required_parameters": [
+          "mode"
+        ]
+      },
+      {
+        "action": "create_manual_target_equate",
+        "id": "target.equate.add",
+        "required_parameters": [
+          "name",
+          "value"
+        ]
+      },
+      {
+        "action": "create_manual_target_equate",
+        "id": "target.equate.edit",
+        "required_parameters": [
+          "name",
+          "value"
+        ]
+      },
+      {
+        "action": "create_manual_target_equate",
+        "id": "target.equate.represent",
+        "required_parameters": [
+          "name",
+          "value"
+        ]
+      },
+      {
+        "action": "rename_manual_target_equate",
+        "id": "target.equate.rename",
+        "required_parameters": [
+          "previous_name",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_target_equate",
+        "id": "target.equate.remove",
+        "required_parameters": [
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_execution_view",
+        "id": "target.execution_view.add",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr",
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_execution_view",
+        "id": "target.execution_view.edit",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_execution_view",
+        "id": "target.execution_view.remove",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr"
+        ]
+      },
+      {
+        "action": "create_manual_runtime_observation_view",
+        "id": "target.runtime_observation_view.add",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_runtime_observation_view",
+        "id": "target.runtime_observation_view.remove",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr"
+        ]
+      },
+      {
+        "action": "create_manual_memory_region",
+        "id": "target.memory_region.add",
+        "required_parameters": [
+          "region_id",
+          "name",
+          "runtime_address",
+          "size",
+          "alignment",
+          "source_domain",
+          "memory_class",
+          "lifetime",
+          "dma_access"
+        ]
+      },
+      {
+        "action": "update_manual_memory_region",
+        "id": "target.memory_region.update",
+        "required_parameters": [
+          "region_id",
+          "name",
+          "runtime_address",
+          "size",
+          "alignment",
+          "source_domain",
+          "memory_class",
+          "lifetime",
+          "dma_access"
+        ]
+      },
+      {
+        "action": "create_manual_memory_layout",
+        "id": "target.memory_layout.add",
+        "required_parameters": [
+          "schema_version",
+          "layout_id",
+          "chip_bytes",
+          "placements"
+        ]
+      },
+      {
+        "action": "create_manual_bootstrap_contract",
+        "id": "target.bootstrap.add",
+        "required_parameters": [
+          "load_address",
+          "file_size",
+          "copied_source_end",
+          "helper_source_start",
+          "helper_source_end",
+          "helper_runtime_address",
+          "continuation_source_offset",
+          "comparison_source_offset",
+          "contract_id",
+          "image_region_id",
+          "input_sha256",
+          "schema_version",
+          "kind"
+        ]
+      },
+      {
+        "action": "create_purpose_assessment",
+        "id": "target.purpose.assess",
+        "required_parameters": [
+          "coordinate_space",
+          "start",
+          "end",
+          "category",
+          "purpose",
+          "confidence",
+          "coverage",
+          "limits"
+        ]
+      },
+      {
+        "action": "remove_purpose_assessment",
+        "id": "target.purpose.remove",
+        "required_parameters": [
+          "assessment_id"
+        ]
+      },
+      {
+        "action": "create_manual_runtime_data_range",
+        "id": "target.runtime_data_range.add",
+        "required_parameters": [
+          "runtime_address",
+          "size",
+          "element_count",
+          "element_stride",
+          "struct_name",
+          "name",
+          "observation_provenance"
+        ]
+      },
+      {
+        "action": "remove_manual_runtime_data_range",
+        "id": "target.runtime_data_range.remove",
+        "required_parameters": [
+          "runtime_address"
+        ]
+      },
+      {
+        "action": "create_manual_seed",
+        "id": "target.code.seed",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_seed",
+        "id": "target.data.seed",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "end",
+          "name",
+          "unit"
+        ]
+      },
+      {
+        "action": "rename_data_symbol",
+        "id": "target.data.name",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_seed",
+        "id": "target.string.seed",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "end",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_seed",
+        "id": "target.seed.remove",
+        "required_parameters": [
+          "seed_id"
+        ]
+      },
+      {
+        "action": "create_manual_label",
+        "id": "target.code_label.add",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_label",
+        "id": "target.code_label.remove",
+        "required_parameters": [
+          "label_id"
+        ]
+      },
+      {
+        "action": "create_manual_register_seed",
+        "id": "target.code.register_seed.add",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "register",
+          "struct_name"
+        ]
+      },
+      {
+        "action": "create_manual_hardware_indexed_input",
+        "id": "target.code.hardware_indexed_input.add",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "register",
+          "hardware_indexed",
+          "note"
+        ]
+      },
+      {
+        "action": "remove_manual_register_seed",
+        "id": "target.code.register_seed.remove",
+        "required_parameters": [
+          "register_seed_id"
+        ]
+      },
+      {
+        "action": "create_manual_function_summary",
+        "id": "target.function_summary.add",
+        "required_parameters": [
+          "hunk",
+          "callable_kind",
+          "inputs"
+        ]
+      },
+      {
+        "action": "remove_manual_function_summary",
+        "id": "target.function_summary.remove",
+        "required_parameters": [
+          "function_summary_id"
+        ]
+      },
+      {
+        "action": "create_manual_data_block_layout",
+        "id": "target.data_block.layout.create",
+        "required_parameters": [
+          "hunk",
+          "source_start",
+          "source_end"
+        ]
+      },
+      {
+        "action": "edit_manual_data_block_layout",
+        "id": "target.data_block.layout.rename",
+        "required_parameters": [
+          "layout_id",
+          "name"
+        ]
+      },
+      {
+        "action": "edit_manual_data_block_layout",
+        "id": "target.data_block.layout.describe",
+        "required_parameters": [
+          "layout_id",
+          "role"
+        ]
+      },
+      {
+        "action": "resize_manual_data_block_layout",
+        "id": "target.data_block.layout.resize",
+        "required_parameters": [
+          "layout_id",
+          "expected_source_end",
+          "source_end"
+        ]
+      },
+      {
+        "action": "rename_manual_data_block_elements",
+        "id": "target.data_block.elements.rename",
+        "required_parameters": [
+          "renames"
+        ]
+      },
+      {
+        "action": "remove_manual_data_block_layout",
+        "id": "target.data_block.layout.remove",
+        "required_parameters": [
+          "layout_id"
+        ]
+      },
+      {
+        "action": "set_manual_data_block_element",
+        "id": "target.data_block.element.set",
+        "required_parameters": [
+          "layout_id",
+          "offset",
+          "width",
+          "kind"
+        ]
+      },
+      {
+        "action": "interpret_manual_data_block_element_ref",
+        "id": "target.data_block.element.interpret_ref",
+        "required_parameters": [
+          "layout_id",
+          "offset",
+          "width",
+          "reference_kind",
+          "target_hunk",
+          "target_offset",
+          "source_value"
+        ]
+      },
+      {
+        "action": "create_manual_custom_struct",
+        "id": "target.custom_struct.add",
+        "required_parameters": [
+          "name",
+          "size"
+        ]
+      },
+      {
+        "action": "create_manual_custom_struct",
+        "id": "target.custom_struct.edit",
+        "required_parameters": [
+          "name",
+          "size"
+        ]
+      },
+      {
+        "action": "rename_manual_custom_struct",
+        "id": "target.custom_struct.rename",
+        "required_parameters": [
+          "previous_name",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_custom_struct",
+        "id": "target.custom_struct.remove",
+        "required_parameters": [
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_custom_struct_field",
+        "id": "target.custom_struct_field.add",
+        "required_parameters": [
+          "struct_name",
+          "name",
+          "type",
+          "offset",
+          "size"
+        ]
+      },
+      {
+        "action": "create_manual_custom_struct_field",
+        "id": "target.custom_struct_field.edit",
+        "required_parameters": [
+          "struct_name",
+          "name",
+          "type",
+          "offset",
+          "size"
+        ]
+      },
+      {
+        "action": "rename_manual_custom_struct_field",
+        "id": "target.custom_struct_field.rename",
+        "required_parameters": [
+          "struct_name",
+          "offset",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_custom_struct_field",
+        "id": "target.custom_struct_field.remove",
+        "required_parameters": [
+          "struct_name",
+          "offset"
+        ]
+      },
+      {
+        "action": "create_manual_rsset_layout_region",
+        "id": "target.rsset_region.add",
+        "required_parameters": [
+          "offset",
+          "symbol"
+        ]
+      },
+      {
+        "action": "create_manual_rsset_layout_region",
+        "id": "target.rsset_region.edit",
+        "required_parameters": [
+          "offset",
+          "symbol"
+        ]
+      },
+      {
+        "action": "create_manual_rsset_layout_region",
+        "id": "target.rsset_region.rename",
+        "required_parameters": [
+          "offset",
+          "symbol",
+          "size"
+        ]
+      },
+      {
+        "action": "remove_manual_rsset_layout_region",
+        "id": "target.rsset_region.remove",
+        "required_parameters": [
+          "offset"
+        ]
+      },
+      {
+        "action": "create_manual_absolute_storage_slot",
+        "id": "target.absolute_storage_slot.add",
+        "required_parameters": [
+          "address",
+          "symbol",
+          "storage_kind"
+        ]
+      },
+      {
+        "action": "remove_manual_absolute_storage_slot",
+        "id": "target.absolute_storage_slot.remove",
+        "required_parameters": [
+          "address"
+        ]
+      },
+      {
+        "action": "history_back",
+        "id": "navigation.history_back",
+        "required_parameters": []
+      },
+      {
+        "action": "history_forward",
+        "id": "navigation.history_forward",
+        "required_parameters": []
+      },
+      {
+        "action": "follow_reference",
+        "id": "navigation.follow_reference",
+        "required_parameters": []
+      },
+      {
+        "action": "previous_label",
+        "id": "navigation.previous_label",
+        "required_parameters": []
+      },
+      {
+        "action": "next_label",
+        "id": "navigation.next_label",
+        "required_parameters": []
+      },
+      {
+        "action": "previous_hunk",
+        "id": "navigation.previous_hunk",
+        "required_parameters": []
+      },
+      {
+        "action": "next_hunk",
+        "id": "navigation.next_hunk",
+        "required_parameters": []
+      },
+      {
+        "action": "selection_up",
+        "id": "listing.selection_up",
+        "required_parameters": []
+      },
+      {
+        "action": "selection_down",
+        "id": "listing.selection_down",
+        "required_parameters": []
+      },
+      {
+        "action": "viewport_page_up",
+        "id": "listing.viewport_page_up",
+        "required_parameters": []
+      },
+      {
+        "action": "viewport_page_down",
+        "id": "listing.viewport_page_down",
+        "required_parameters": []
+      }
+    ]
+  },
+  "measurements": {},
+  "release_qualified": false,
+  "requests": [
+    {
+      "exit_code": 1,
+      "operation": "state",
+      "result": {
+        "error": "[Errno 2] No such file or directory: '${ROOT}/targets/amiga_raw_foft/manifest.json'",
+        "ok": false,
+        "web_app_contract_version": 2
+      },
+      "seconds": 0.1282436730000427
+    }
+  ],
+  "revision": "55d2d3511c47cce66e7428a0d11e0286c2cb21f9",
+  "schema": "restore-workflow-result-v1",
+  "status": "fail"
+}

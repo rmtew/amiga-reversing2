@@ -17,7 +17,7 @@ static const M68kRenderPlannedInstruction *mr_instruction(const PlatformFileList
   return m68k_render_plan_find_instruction(&a->source_plan,0,pc);
 }
 static uint32_t mr_target(const PlatformFileListingArtifact *a,const M68kRenderPlannedInstruction *ins) {
-  size_t i;uint32_t target=UINT32_MAX; const M68kSectionAnalysisIR *s=&a->source_analysis.sections[0];
+  size_t i;uint32_t target=UINT32_MAX; const M68kSectionAnalysisIR *s=&listing_artifact_analysis(a)->sections[0];
   for(i=0;i<s->edge_count;i++) if(s->edges[i].source_offset==ins->source_offset &&
       (s->edges[i].kind==M68K_CFG_EDGE_CALL || s->edges[i].kind==M68K_CFG_EDGE_BRANCH || s->edges[i].kind==M68K_CFG_EDGE_JUMP)) {
     if(!mr_instruction(a,s->edges[i].target_offset) || (target!=UINT32_MAX && target!=s->edges[i].target_offset)) return UINT32_MAX;
@@ -36,7 +36,7 @@ static uint32_t mr_address_target(const M68kRenderPlannedInstruction *ins,size_t
 /* Resolve a unique entry through the canonical CFG, stopping at callable
  * entry candidates. Layout order alone never establishes a return context. */
 static uint32_t mr_owner(const PlatformFileListingArtifact *a,uint32_t pc) {
-  const M68kSectionAnalysisIR *section=&a->source_analysis.sections[0];
+  const M68kSectionAnalysisIR *section=&listing_artifact_analysis(a)->sections[0];
   size_t n=section->block_count,i,j,head=0,count=0;
   uint8_t *entry=calloc(n,1),*seen=calloc(n,1);size_t *queue=calloc(n,sizeof(*queue));
   uint32_t owner=UINT32_MAX;int found=0,ambiguous=0;
@@ -114,7 +114,7 @@ static int32_t mr_pc_frame_width(const PlatformFileListingArtifact *a) {
 /* Check all reverse-CFG paths from a callback slot load back to the actual
  * entry save. Only instructions that preserve that frame are admitted. */
 static int mr_callback_prefix(const PlatformFileListingArtifact *a,uint32_t handler,uint32_t load) {
-  const M68kSectionAnalysisIR *s=&a->source_analysis.sections[0];
+  const M68kSectionAnalysisIR *s=&listing_artifact_analysis(a)->sections[0];
   uint32_t *queue=calloc(MR_PROOF_LIMIT,sizeof(*queue));size_t count=1,head=0;int reached=0,ok=0;
   if(!queue) return 0;
   queue[0]=load;
@@ -245,7 +245,7 @@ static MRProofResult mr_prove_root(const PlatformFileListingArtifact *a,const M6
   queue[0].offset=root->instruction.operands[operand].value.value-region->runtime_address;
   queue[0].function_entry=mr_owner(a,root->source_offset);
   /* Seed only immediate full-register definitions in the same basic block. */
-  const M68kSectionAnalysisIR *section=&a->source_analysis.sections[0];uint32_t block_start=root->source_offset;
+  const M68kSectionAnalysisIR *section=&listing_artifact_analysis(a)->sections[0];uint32_t block_start=root->source_offset;
   for(size_t i=0;i<section->block_count;i++) if(section->blocks[i].start_offset<=root->source_offset && root->source_offset<section->blocks[i].end_offset) block_start=section->blocks[i].start_offset;
   for(size_t i=0;i<a->source_plan.instruction_count;i++) {
     const M68kRenderPlannedInstruction *pre=&a->source_plan.instructions[i];

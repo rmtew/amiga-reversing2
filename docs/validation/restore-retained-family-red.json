@@ -1,0 +1,55 @@
+{
+  "carried_gaps": {
+    "latency_misses": [
+      "references",
+      "rename",
+      "ordinary_work_scale",
+      "disk_work_scale",
+      "live_working_session"
+    ],
+    "native_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  },
+  "cases": [
+    {
+      "correctness": "fail",
+      "id": "retained_seed_primitives",
+      "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: row.seed.data.raw"
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "actual_transport_tree": true,
+        "exact_inverse": true,
+        "frozen_and_reopen": true,
+        "not_an_interpret_alias": true,
+        "read_only": true,
+        "transport": "GET source-export"
+      },
+      "id": "retained_export_transport"
+    }
+  ],
+  "contract_sha256": "8605872e79132e4c8235203c8a0acb341dd09a2143208beaaec39f4c71f3d727",
+  "harness_sha256": {
+    "__init__.py": "4b997d6ae1b6a10b70030529313c9094247d3ac18cd96ec23eabbb0db7b2e16d",
+    "cases.py": "033aebdce83dcc3a655cd1b55146861b1d091b7912a0cd71d3a20ad0b56c54f7",
+    "concurrency.py": "f521f84c2db61d9019290133f91f4e66cd3fe6e8795b254c1711c11e3ab9eea4",
+    "coverage.py": "6d65cef335ad02f050e10028f7dca967d5f9b5aa909c5211f06c0a523addbacf",
+    "extended.py": "d21a28e791d1486278386aae08b4e01c39c19f8fe689bfb94c94268e6fe19464",
+    "families.py": "d15ad4876476464c352cccc0590cc51e646d236ed9b4c35c95980abcd1d3dae8",
+    "fixture.py": "147554ea10d43950ab9778313916d42cb1311a1df42979cf25d7dfcb42e09ba4",
+    "retained_routes.py": "fa3fb10d37ebe4eebc756d00da22b19fd6be9bd3c751f50c6c93fa4e0de95138",
+    "routing.py": "fb7de48b54cbaf6fcc7dae6313aa6dac6bca061a821bec6f1e3d9c4fc85ac531",
+    "run.py": "00448e61316fd3d32ddb8b351ef323770ca09fbdf7612939beb88b286ad54d48",
+    "scaling.py": "01e4d25475e911e53fddea40d86dded529a94c7dd968d4b35ed1fb6007661c15",
+    "scope.py": "afe993277bbe11583de5c42d872161d0db72957f3561d85f34ca328364d6d1ae",
+    "working_session.py": "fdcde367cbe8df15f8c85c31f10632d876cb09bf67cd375d5ee1e7ff3d44135b"
+  },
+  "implementation_parent": "4ab2e0be14bb3118d998a0c7eaab55f4c48f69db",
+  "inputs_stable": true,
+  "native_backend_sha256": "ad1d7d877011b30fec6c670b36b4e3c05a368459ceb94056b19b762716988a72",
+  "raw_receipt_sha256": "81322b59e3773e4cdaaace6540fad6961bc43cfeca1d9ce29b41236c13c7504b",
+  "retired_or_excluded_entries_added": 0,
+  "revision": "7ce3c5561d0de61c118fa88bb6dc13ff9288cc8e",
+  "schema": "restore-retained-family-red-v1",
+  "scope": "Focused new-family baseline; other required scenarios were not rerun or credited."
+}

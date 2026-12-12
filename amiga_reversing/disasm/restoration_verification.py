@@ -6,9 +6,11 @@ these operations. Receipts are disposable evidence, never target facts or decisi
 
 from __future__ import annotations
 
+import contextlib
 import hashlib
 import json
 import os
+import tempfile
 from pathlib import Path
 
 from amiga_reversing.disasm.binary_source import read_binary_source_bytes
@@ -47,7 +49,14 @@ def _directory(target_id: str, *, project_root: Path | None = None) -> Path:
 def _persist(target_id: str, receipt: dict, *, project_root: Path | None = None) -> dict:
     encoded = json.dumps(receipt, sort_keys=True, separators=(",", ":")).encode()
     identity = _hash(encoded)
-    (_directory(target_id, project_root=project_root) / f"{identity}.json").write_bytes(encoded)
+    directory=_directory(target_id,project_root=project_root)
+    fd,temporary=tempfile.mkstemp(prefix='.receipt-',suffix='.tmp',dir=directory)
+    try:
+        with os.fdopen(fd,'wb') as stream:
+            stream.write(encoded);stream.flush();os.fsync(stream.fileno())
+        os.replace(temporary,directory/f'{identity}.json')
+    finally:
+        if os.path.exists(temporary):os.unlink(temporary)
     return {**receipt, "receipt_id": identity}
 
 
@@ -64,16 +73,30 @@ def verify(target_id: str, subject_revision: str, *, artifact=None) -> dict:
                 workflow_id="restoration_verify",
                 artifact=artifact,
             )
+    if paths.output_path is not None:
+        publish_rendered_source(rendering, paths.output_path, target_id=target_id, project_root=PROJECT_ROOT)
+    return verify_rendered(target_id, subject_revision, rendering,
+                           read_binary_source_bytes(paths.binary_source))
+
+
+def verify_rendered(target_id, subject_revision, rendering, original, *,
+                    verification_target_id=None, verification_project_root=None,
+                    current_definition_identity=None):
+    """Run the same independent gates on one already pinned source rendering.
+
+    Source acquisition and owner locking belong to the caller. A private frozen
+    owner can use its own project root; receipts still name the live target and
+    the immutable source revision, never a newer HEAD.
+    """
     source, profile = rendering.source_text, rendering.listing_profile
     source_bytes = source.encode("utf-8")
     directory = _directory(target_id)
     source_path = directory / f"{_hash(source_bytes)}.s"
     if rendering.source_package is None:
         source_path.write_bytes(source_bytes)
-    if paths.output_path is not None:
-        publish_rendered_source(rendering, paths.output_path, target_id=target_id, project_root=PROJECT_ROOT)
     report = run_reproduction(
-        target_id,
+        verification_target_id or target_id,
+        project_root=verification_project_root or PROJECT_ROOT,
         assembler="our",
         persist_report=False,
         pre_rendered_source_text=source,
@@ -81,8 +104,12 @@ def verify(target_id: str, subject_revision: str, *, artifact=None) -> dict:
         pre_rendered_source_package=rendering.source_package,
     )
     if rendering.source_package is not None:
-        source_path = Path(report["source_path"])
-    original = read_binary_source_bytes(paths.binary_source)
+        if verification_project_root is None:
+            source_path = Path(report['source_path'])
+        else:
+            from amiga_reversing.disasm.source_package import materialize_source_package
+            source_path = materialize_source_package(
+                rendering.source_package, directory/'source-packages'/rendering.source_package['sha256'])
     comparison = report.get("comparison") or {}
     exact = comparison.get("full_file_exact") is True
     rebuilt_path = None
@@ -96,7 +123,8 @@ def verify(target_id: str, subject_revision: str, *, artifact=None) -> dict:
             rebuilt_path = directory / f"{output_hash}.bin"
             rebuilt_path.write_bytes(rebuilt)
     oracle = run_vasm_oracle(
-        target_id,
+        verification_target_id or target_id,
+        project_root=verification_project_root or PROJECT_ROOT,
         pre_rendered_source_text=source,
         pre_rendered_source_profile=profile,
         pre_rendered_source_package=rendering.source_package,
@@ -107,6 +135,8 @@ def verify(target_id: str, subject_revision: str, *, artifact=None) -> dict:
         target_id,
         {
             "kind": "verification",
+            **({'current_definition_identity': current_definition_identity}
+               if current_definition_identity is not None else {}),
             "framework_exact": framework_exact,
             "target_id": target_id,
             "subject_revision": subject_revision,
@@ -158,7 +188,7 @@ def load_receipt(target_id: str, receipt_id: str, *, project_root: Path | None =
     return {**saved, "receipt_id": receipt_id}
 
 
-def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artifact=None) -> dict:
+def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artifact=None, current=None) -> dict:
     """Evaluate a bounded case and persist evidence, never facts or acceptance.
 
     Shared by the normal restoration operation and its CLI/MCP/UI clients. A
@@ -172,11 +202,17 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
     try:
         LOADED_SOURCE.require_current()
         checks.LOADED_SOURCE.require_current()
-        contract = canonical_contract(target_id, request.get('contract_id'))
+        if current is None:
+            contract = canonical_contract(target_id, request.get('contract_id'))
+        else:
+            from .restoration_current_evidence import contract as current_contract
+            contract=current_contract(current,request.get('contract_id'))
     except BehaviourError as exc:
         return _persist(target_id,dict(kind='behaviour_verification',target_id=target_id,
             subject_revision=subject_revision,status=exc.result['status'],outcome=exc.result))
     execution = contract['contract'].get('execution_kind')
+    if current is not None and execution!='native_cpu_v1':
+        raise ValueError('current-definition runner not qualified for this profile; no legacy artifact fallback')
     root = PROJECT_ROOT.resolve()
     evidence_root = (root/'.runtime-state').resolve()
     def local_path(name, *, manifest=False):
@@ -189,7 +225,15 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
             raise BehaviourError('unsupported', 'Evidence path is outside the owned local directory',field=name)
         return path
     try:
-        if execution == 'pandora_volume_cpu':
+        if execution == 'native_cpu_v1' and current is not None:
+            from . import restoration_current_evidence as runner
+            result=runner.execute(current,contract['contract'])
+            outcome={'status':'pass' if result['predicate_matches'] else 'mismatch'}
+            identities=dict(original=current.manifest['header']['input']['sha256'],
+                candidate=current.manifest['header']['input']['sha256'],fixture=digest(contract['contract']),
+                contract=contract['contract_sha256'],backend=current.manifest['header']['backend_sha256'],
+                profile=runner.evaluation_profile(current,result['model']))
+        elif execution == 'pandora_volume_cpu':
             from amiga_reversing.tools import pandora_volume_local_compare as runner
             runner.LOADED_SOURCE.require_current()
             warm=runner.admit_contract(contract['contract'])
@@ -273,7 +317,7 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
         if admission['status']!='pass': status=admission['status']
     if status=='pass' and contract['review_status']!='accepted':
         status='missing_prerequisite'
-        admission=dict(status=status,reason='Canonical contract requires Decision Journal acceptance')
+        admission=dict(status=status,reason='Canonical contract requires reviewed authority; predicate evaluation cannot grant it')
     if status=='accepted_deviation':
         deviations=contract['contract'].get('accepted_deviations',[])
         authorised=(contract['review_status']=='accepted' and isinstance(deviations,list)
@@ -286,7 +330,7 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
         subject_revision=subject_revision,status=status,evaluation_outcome=outcome,
         admission=admission,identities=identities,contract=contract,result=result,
         claim='Bounded contract evaluation only; byte exactness, purpose and relocation remain separate',
-        acceptance='Existing Decision Journal; this receipt cannot accept a target fact'))
+        acceptance=('Exact current conditional contract review; evaluation grants no semantic acceptance' if current is not None else 'Existing Decision Journal; this receipt cannot accept a target fact')))
 
 
 def _verified_receipt(
@@ -316,6 +360,8 @@ def run_probe(
     verification: dict,
     *,
     duration_seconds: int = 120,
+    current=None,
+    frozen_source=None,
 ) -> dict:
     """Observe an explicit question using a repository scenario and rebuilt bytes.
 
@@ -336,7 +382,23 @@ def run_probe(
         raise ValueError("Choose a JSON scenario under runtime/scenarios.")
     if scenario_path.stat().st_size > 65536:
         raise ValueError("Scenario exceeds the 64 KiB definition limit.")
-    definition = json.loads(scenario_path.read_text())
+    encoded=scenario_path.read_bytes()
+    definition = json.loads(encoded)
+    if current is not None and definition.get('execution_kind')=='native_cpu_v1':
+        if frozen_source is not None:
+            raise ValueError('canonical disk machine probe requires an explicit direct-payload scenario')
+        from .restoration_current_evidence import probe
+        # Native current probes execute the one captured definition above and
+        # publish its exact hash/authority. A later edit to the scenario path
+        # does not revoke that immutable observation after receipt publication.
+        result=probe(current,target_id,subject_revision,question,definition,scenario_path,verification,scenario_sha256=_hash(encoded))
+        return result
+    if current is not None:
+        LOADED_SOURCE.require_current()
+        if frozen_source is None:
+            from .restoration_probe_source import FrozenProbeSource
+            frozen_source=FrozenProbeSource(current,target_id,subject_revision)
+        frozen_source.validate_scenario(definition)
     phases = definition.get("phases", [])
     waits = [phase.get("wait_seconds") for phase in phases[1:]]
     if any(type(wait) is not int or wait < 1 for wait in waits):
@@ -344,8 +406,19 @@ def run_probe(
     handoff_seconds = min(15, duration_seconds - sum(waits))
     if handoff_seconds < 1:
         raise ValueError("Scenario waits exceed the total observation budget.")
-    saved = _verified_receipt(target_id, subject_revision, verification)
+    saved = (frozen_source.verified_payload(verification) if frozen_source is not None
+             else _verified_receipt(target_id, subject_revision, verification))
+    if frozen_source is not None:
+        from amiga_reversing.tools.direct_payload_adapter import CONTRACT_DIRECTORY
+        identifier=definition['direct_payload_contract']
+        if Path(identifier).name!=identifier:raise ValueError('direct-payload contract must be a bare name')
+        contract_path=CONTRACT_DIRECTORY/(identifier+'.json')
+        contract_sha=_hash(contract_path.read_bytes())
     contract = load_contract(definition["direct_payload_contract"])
+    if frozen_source is not None:
+        frozen_source.validate_contract(contract)
+        if _hash(contract_path.read_bytes())!=contract_sha:
+            raise ValueError('direct-payload contract changed during admission')
     if contract.target_id != target_id:
         raise ValueError("Scenario contract belongs to another target.")
     rom = os.environ.get("COPPERLINE_ROM")
@@ -356,48 +429,66 @@ def run_probe(
         (subject_revision + question + scenario).encode()
     )
     directory.mkdir(parents=True, exist_ok=True)
-    compiled_path = directory / "scenario.json"
-    compiled = compile_scenario(
-        target_id, scenario_path, compiled_path, symbol_directory=directory
-    )
-    payload = Path(saved["rebuilt_path"])
-    floppy = directory / "rebuilt.adf"
-    build_boot_adf(contract, payload, floppy)
-    error = None
-    try:
-        result = run_session(
-            HeadlessCopperlineSession(
-                rom_path=Path(rom),
-                binary_path=binary,
-                target_payload_path=payload,
-                floppy0=floppy,
-                state_directory=directory,
-                continue_seconds=handoff_seconds,
-                direct_payload_contract=contract.identifier,
-                scenario_path=compiled_path,
+    # Only this unique child is invocation-owned. Legacy buckets, verification
+    # payloads, original/ROM inputs and caller-selected CLI states are borrowed.
+    lifetime = (tempfile.TemporaryDirectory(prefix='machine-probe-', dir=directory)
+                if frozen_source is not None else contextlib.nullcontext(str(directory)))
+    with lifetime as owned_directory:
+        directory = Path(owned_directory)
+        compiled_path = directory / "scenario.json"
+        compiled = compile_scenario(target_id,scenario_path,compiled_path,
+            **({'accepted_source':frozen_source,'scenario_definition':definition} if frozen_source is not None
+               else {'symbol_directory':directory}))
+        from amiga_reversing.tools.copperline_releases import identify,file_sha256
+        if frozen_source is not None:
+            runtime_version,runtime_spec=identify(binary)
+            binary_sha=file_sha256(binary)
+            if binary_sha not in {runtime_spec.get('executable_sha256'),runtime_spec.get('asset_sha256')}:
+                raise ValueError('current machine probe requires a reviewed executable identity')
+        rom_sha=_hash(Path(rom).read_bytes())
+        payload = Path(saved["rebuilt_path"])
+        floppy = directory / "rebuilt.adf"
+        build_boot_adf(contract, payload, floppy)
+        error = None
+        try:
+            result = run_session(
+                HeadlessCopperlineSession(
+                    rom_path=Path(rom),
+                    binary_path=binary,
+                    target_payload_path=payload,
+                    floppy0=floppy,
+                    state_directory=directory,
+                    continue_seconds=handoff_seconds,
+                    direct_payload_contract=contract.identifier,
+                    scenario_path=compiled_path,
+                )
+            )
+        except CopperlineError as exc:
+            error = f"{type(exc).__name__}: {exc}"[:1000]
+            result = {
+                "status": "timeout" if isinstance(exc, CopperlineTimeout) else "failed"
+            }
+        observed = ((result.get("observation") or {}).get("scenario") or {}).get(
+            "phases", []
+        )
+        status = (
+            "observed"
+            if result.get("status") == "ok"
+            else (
+                "not_observed"
+                if result.get("status") == "timeout"
+                or any(p.get("status") == "timeout" for p in observed)
+                else "failed"
             )
         )
-    except CopperlineError as exc:
-        error = f"{type(exc).__name__}: {exc}"[:1000]
-        result = {
-            "status": "timeout" if isinstance(exc, CopperlineTimeout) else "failed"
-        }
-    observed = ((result.get("observation") or {}).get("scenario") or {}).get(
-        "phases", []
-    )
-    status = (
-        "observed"
-        if result.get("status") == "ok"
-        else (
-            "not_observed"
-            if result.get("status") == "timeout"
-            or any(p.get("status") == "timeout" for p in observed)
-            else "failed"
-        )
-    )
-    return _persist(
-        target_id,
-        {
+        if frozen_source is not None:
+            LOADED_SOURCE.require_current()
+            frozen_source.fresh()
+            if _hash(contract_path.read_bytes())!=contract_sha:
+                raise ValueError('direct-payload contract changed during frozen probe')
+            if file_sha256(binary)!=binary_sha or _hash(Path(rom).read_bytes())!=rom_sha:
+                raise ValueError('runtime executable or ROM changed during frozen probe')
+        receipt = {
             "kind": "probe",
             "target_id": target_id,
             "subject_revision": subject_revision,
@@ -405,7 +496,12 @@ def run_probe(
             "error": error,
             "status": status,
             "scenario": scenario_path.name,
-            "scenario_sha256": _hash(scenario_path.read_bytes()),
+            "scenario_sha256": _hash(encoded) if frozen_source is not None else _hash(scenario_path.read_bytes()),
+            **({'scenario_authority':'captured_exact_definition_bytes','source_binding':frozen_source.binding(),
+                'runtime_identity':{'version':runtime_version,'binary_sha256':binary_sha},
+                'payload_verification_id':saved['receipt_id'],'direct_payload_contract_sha256':contract_sha,
+                'handoff':result.get('observation',{}).get('direct_payload_handoff'),
+                'launch_scope':'fresh direct-payload adapter; not original-media cold boot'} if frozen_source is not None else {}),
             "verification_receipt_id": verification["receipt_id"],
             "output_sha256": saved["output_sha256"],
             "conditions": {
@@ -413,7 +509,7 @@ def run_probe(
                 "observation_budget_seconds": duration_seconds,
                 "handoff_seconds": handoff_seconds,
                 "contract": contract.identifier,
-                "rom_sha256": _hash(Path(rom).read_bytes()),
+                "rom_sha256": rom_sha,
                 "input_events": definition.get("input_events", []),
             },
             "source_phases": compiled.get("phases", []),
@@ -421,5 +517,8 @@ def run_probe(
             "unknowns": [
                 "Not observed means only not observed under these conditions; it is not proof of unreachability."
             ],
-        },
-    )
+        }
+    if frozen_source is not None:
+        receipt['invocation_artifacts'] = {'retained':False,'exported':False,
+            'scope':'compiled scenario, generated ADF and invocation state; receipt captures remain'}
+    return _persist(target_id, receipt)

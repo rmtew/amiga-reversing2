@@ -107,7 +107,7 @@ class RawBinarySource:
     path: Path
     address_model: RawAddressModel
     load_address: int
-    entrypoint: int
+    entrypoint: int | None
     code_start_offset: int
     display_path: str
     analysis_cache_path: Path
@@ -141,14 +141,14 @@ class RawBinarySource:
         return self.load_address
 
     @property
-    def analysis_entrypoint(self) -> int:
+    def analysis_entrypoint(self) -> int | None:
         if self.address_model is RawAddressModel.LOCAL_OFFSET:
             return self.local_entrypoint
         return self.entrypoint
 
     @property
-    def local_entrypoint(self) -> int:
-        return self.entrypoint - self.load_address
+    def local_entrypoint(self) -> int | None:
+        return None if self.entrypoint is None else self.entrypoint - self.load_address
 
 
 @dataclass(frozen=True, slots=True)

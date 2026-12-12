@@ -1,0 +1,156 @@
+{
+  "backend_sha256": "ed5b44549f413f6e8e3f89039dfbee548e1ddef26b0afa7df31c72dc4d293a99",
+  "baseline_revision": "191b676e216e4d2e293ab83cff02336649dabefbe3e80087edb8040195525549",
+  "call_context_preserved_across_label_and_two_annotations": true,
+  "context_schema": "nominal-direct-call-source-context-v2",
+  "final_revision_with_independent_label": "492c8c5a41fe150cb62b93b6cf8412b7ceb58e153d41c172fcb51c6c64ce3074",
+  "full_session_wall_seconds": 59.44852936803363,
+  "input": {
+    "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "size": 489472
+  },
+  "legacy_refusal": "stale or incompatible call source-input context",
+  "limitation": "Local label authored through existing checked snapshot import; no interactive label writer added. All nonlocal labels, declarations, definitions, types and call effects remain conservative dependencies.",
+  "no_whole_member_admission_or_render_export": true,
+  "operations": [
+    {
+      "operation": "fresh_saved_revision_open",
+      "seconds": 0.09812839998630807
+    },
+    {
+      "operation": "fresh_rendered_lookup",
+      "seconds": 0.14700410998193547
+    },
+    {
+      "operation": "isolated_baseline_import",
+      "seconds": 3.8637314399820752
+    },
+    {
+      "operation": "derive_real_call_context",
+      "seconds": 3.211927438969724
+    },
+    {
+      "operation": "unrelated_local_label_import",
+      "seconds": 15.770838035969064
+    },
+    {
+      "operation": "save_annotation",
+      "seconds": 0.20824837998952717
+    },
+    {
+      "operation": "fresh_reopen",
+      "seconds": 0.02422233298420906
+    },
+    {
+      "operation": "rendered_annotation_lookup",
+      "seconds": 0.055036103003658354
+    },
+    {
+      "operation": "save_annotation",
+      "seconds": 0.19668585603358224
+    },
+    {
+      "operation": "fresh_reopen",
+      "seconds": 0.024934815999586135
+    },
+    {
+      "operation": "rendered_annotation_lookup",
+      "seconds": 0.057401035039220005
+    },
+    {
+      "operation": "reset_call_without_rederive",
+      "seconds": 3.3571542290155776
+    },
+    {
+      "operation": "remove_annotation",
+      "seconds": 0.18051457998808473
+    },
+    {
+      "operation": "remove_annotation",
+      "seconds": 0.19137647101888433
+    }
+  ],
+  "source_selections_exact_after_reset": true,
+  "same_source_as_previously_verified_call_revision": {
+    "reference": "42104c03a104612f8fb617131bc35f16a79c2ac2d3fc18ebbda7d6c3a89559a4",
+    "candidate": "340f87044d1a0b3d8728862dfd16d90cb60465aebe9b015c9a01db4747755dac",
+    "equal_groups": [
+      "source_selections",
+      "source_globals/expressions",
+      "source_globals/declarations",
+      "source_globals/labels"
+    ],
+    "new_render_or_disk_gate": false
+  },
+  "pointer_review": {
+    "owner": "Audio2",
+    "size": 34,
+    "field": {
+      "name": "instrument_ptr",
+      "offset": 30,
+      "width": 4,
+      "accepted_pointee": null
+    },
+    "bound_initializer_store": {
+      "source_offset": "0x57AB0",
+      "source": "A0",
+      "destination": "Audio2.instrument_ptr(A1)",
+      "entry_A0_role": "AudioInstrument",
+      "entry_A1_role": "Audio2",
+      "qualification": "Nominal accepted entry roles; no inferred physical root or global lifetime."
+    },
+    "initial_slots_source_offsets": [
+      "0x57A16",
+      "0x57A38",
+      "0x57A5A",
+      "0x57A7C"
+    ],
+    "initial_slot_state": "zero LONGs; initial phases are zero; this is original data, not a live invariant",
+    "load": {
+      "source_offset": "0x57BB2",
+      "destination": "A2"
+    },
+    "direct_call": {
+      "source_offset": "0x57BC0",
+      "target": "0x57CA4",
+      "unresolved_read": "0x57CCE",
+      "field_displacement": 20
+    },
+    "known_setter_inbound_sources": [
+      "0x586A6",
+      "0x588A0",
+      "0x588A6"
+    ],
+    "alternate_producers": [
+      "Pattern note reloads the current track instrument pointer; volume-modulation tail reloads its playing-instrument pointer. Both are mutable LONGs.",
+      "Selection uses masked slot plus mutable track map base and then a mutable BYTE instrument map; original initialized bounds are conditional on retained state.",
+      "Resource entries 4..9 copy different bank payloads to runtime 0x58000 and cover all four initial voice slots. Failed reads do not roll back partial writes or publish a completed-bank identity."
+    ],
+    "missing_evidence": [
+      "A versioned reaching-definition for the exact physical voice cell linking the observed load to an admitted setter (or authenticated loaded data), including intervening alias and resource-copy writes.",
+      "A closed current A0/map/track pointer domain for that setter, with current bank/load epoch.",
+      "Call/shared-memory effects across the update interval, not a callee input demand or three known xrefs."
+    ],
+    "decision": "Leave A2 unknown. No global pointer_struct added and no setter-only claim promoted to a lifetime invariant.",
+    "new_main_admissions": 0,
+    "runtime_runs": 0
+  },
+  "schema": "restore-unrelated-dependency-session-review-v1",
+  "parent_commit": "ae67cd95c0dabd4712aa245b09a8bc9536c5e0c3",
+  "scope": "Review-only disposable Main definitions; no production/default/main/target changes; no payloads or captures committed.",
+  "legacy_context_handling": "v1 keeps broad exact checks; new v2 filters only well-formed section-0 local source labels outside both producer and consumer. All other dependencies remain conservative.",
+  "full_session_time_scope": "Includes whole-document extraction, legacy negative import and checkpoint label construction; not an interactive-save benchmark.",
+  "fresh_normal_client": {
+    "saved_revision": "340f87044d1a0b3d8728862dfd16d90cb60465aebe9b015c9a01db4747755dac",
+    "ready_seconds": 0.3242118650232442,
+    "bounded_rendered_lookup_seconds": 0.19191618700278923,
+    "semantic_prepared": false,
+    "A2_stays_unknown": true
+  },
+  "tests": {
+    "focused_suite_passes": 70,
+    "additional_empty_producer_control_passes": 1,
+    "ruff": "passed",
+    "native_backend_unchanged": true
+  }
+}

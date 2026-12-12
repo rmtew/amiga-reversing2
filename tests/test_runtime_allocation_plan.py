@@ -7,7 +7,7 @@ from tests.test_bootstrap_layouts import build,metadata
 from tests.test_memory_layouts import region
 
 
-def fixture(tmp_path, unresolved_value=None, extra_runtime_extent=None, **owner_changes):
+def definition(unresolved_value=None, extra_runtime_extent=None, **owner_changes):
     data=bytes.fromhex('4e71b3ca4e754e75000007f0')
     if unresolved_value is not None:data+=unresolved_value.to_bytes(4,'big')
     data+=bytes(512-len(data))
@@ -30,6 +30,11 @@ def fixture(tmp_path, unresolved_value=None, extra_runtime_extent=None, **owner_
         address,size=extra_runtime_extent
         m['target_equates'].append(dict(name='OTHER_RUNTIME_STORAGE',value=address,
             extent_bytes=size,group='other',address_domain='runtime'))
+    return data,m
+
+
+def fixture(tmp_path, unresolved_value=None, extra_runtime_extent=None, **owner_changes):
+    data,m=definition(unresolved_value,extra_runtime_extent,**owner_changes)
     return build(tmp_path,m,data)
 
 
@@ -124,3 +129,25 @@ def test_measured_mask_reference_family_has_bounded_native_capacity(tmp_path,cou
             assert includes['direct_payload_allocation_fixups.i'].count('    cmpi.l ')==128
             assert 'move.l d0,$20204' in includes['direct_payload_allocation_fixups.i']
     finally:a.close()
+
+
+def test_normal_metadata_roundtrip_keeps_authored_allocation_contracts():
+    import json
+    from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload,merge_target_metadata
+    _, authored = definition()
+    # Only the geometry family here; native-only shorthand seeds are tested
+    # separately through the normal-entry complete-provenance fixture.
+    fields = {k:authored[k] for k in ('memory_regions','memory_layouts','bootstrap_contracts','selected_memory_layout_id')}
+    base = TargetMetadata(target_type='raw_binary',entry_register_seeds=())
+    payload = json.loads(json.dumps({**target_metadata_json_payload(base),**fields}))
+    parsed = TargetMetadata.from_dict(payload)
+    saved = json.loads(json.dumps(target_metadata_json_payload(parsed)))
+    for key,value in fields.items():
+        assert saved.get(key) == value
+        assert json.loads(json.dumps(target_metadata_json_payload(merge_target_metadata(base,parsed)))).get(key) == value
+    for key in ('memory_layouts','bootstrap_contracts'):
+        wrong = dict(payload);wrong[key] = payload[key]*2
+        with pytest.raises(ValueError,match='unique'):
+            TargetMetadata.from_dict(wrong)
+    with pytest.raises(ValueError,match='selected'):
+        TargetMetadata.from_dict({**payload,'selected_memory_layout_id':'absent'})

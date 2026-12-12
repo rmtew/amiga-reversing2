@@ -1,0 +1,35 @@
+{
+  "schema": "restore-disk-record-range-red-v1",
+  "base_revision": "76a78a3aed549d1c817fbe8658dbc19a5b58d251",
+  "contract": "docs/contracts/restore-workflow-v12.json",
+  "contract_sha256": "ee3bde4e7c574ebb859606047f663d25d26a19e1bc03b95890a06fd663689a26",
+  "case": {
+    "admission_seconds": 0.8450038239971036,
+    "correctness": "fail",
+    "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+    "fixture_source": "tests/restore_workflow/original.s",
+    "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+    "id": "disk_record_ranges",
+    "latency": "not_qualified",
+    "metrics": [
+      {
+        "budget": 5,
+        "minimum_samples": 5,
+        "name": "disk_record_range_saves",
+        "operation": "interpret",
+        "qualified_by_correctness": false,
+        "sample_field": "durable_seconds",
+        "samples_seconds": [],
+        "status": "missing"
+      }
+    ],
+    "one_time_admission_seconds": 0.6634595509967767,
+    "reason": "RestorationClientError: current disk catalog member scoping not yet implemented; inspect supplies exact row commands",
+    "total_seconds": 3.519983496997156
+  },
+  "inputs_stable": true,
+  "implementation_dirty": true,
+  "scope": "Test-only delta, no routing implementation. Public synthetic linked data view admitted; first actual catalog GET refuses before any semantic save. Remaining steps deliberately receive no credit.",
+  "full_result_sha256": "e4a3ea4aeda7d5f2104e1067777573cf4761774d035f795f540387f457dd9be6",
+  "reproduce": "python -m tests.restore_workflow.run --implementation current --case disk_record_ranges --receipt /tmp/disk-record-range-red.json"
+}

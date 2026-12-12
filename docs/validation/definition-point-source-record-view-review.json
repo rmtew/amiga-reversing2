@@ -1,0 +1,455 @@
+{
+  "schema": "definition-point-source-record-view-review-v1",
+  "parent_framework": "425928d4b36de015c3cd979de02cb3609826d576",
+  "scope": {
+    "draft_PR": 1,
+    "production_defaults_changed": false,
+    "main_changed": false,
+    "target_exports_changed": false,
+    "journals_required": false,
+    "persistent_native_cache_added": false,
+    "private_payloads_published": false,
+    "kind": "bounded local source-input typing; not a global dataflow type/owner edit"
+  },
+  "environment": {
+    "python": "3.12.14",
+    "architecture": "x86_64",
+    "native_backend_sha256": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+    "source_files_sha256": {
+      "amiga_reversing/tools/definition_record_view.py": "7aeada8287b3ddd5c390174239cc30c81ca8499282a31624ff417f0e500d543b",
+      "amiga_reversing/tools/definition_edit_session.py": "c79b8fd0e7fdd03706b3f77361b3e93d1a6454828e902a3b50133e2aea174f4c",
+      "amiga_reversing/tools/definition_components.py": "eb41c9ecc9ac9e8ac676736a7540ea55d96b59534d268002dc8512cb6917a184",
+      "src/m68k_render_ir.c": "2e3a680029f284f39e91f7882c99bfa2d376652faa346332d33eccfead2d58f9",
+      "src/platform_file_json.c": "257f840cfa0c5652b3c98f44cee4804199508b73a68e8fd43e9b3554c6b85acb",
+      "src/platform_file_lib.c": "14f9747a508f0edfeffcb4bc8802b4b29e771b26b3888826f328ae76fc8a101b"
+    }
+  },
+  "implementation": {
+    "normal_entry": "python -m amiga_reversing.tools.definition_edit_session --store CURRENT --original ORIGINAL --revision REVISION",
+    "python_entry": "CurrentDefinitions.bind_record_view(producer=..., end=..., struct_name=..., count=..., expected_revision=...) and remove_record_view(producer=..., expected_revision=...)",
+    "commands": [
+      {
+        "operation": "bind_record_view",
+        "expected_revision": "CURRENT_REVISION",
+        "producer": 359278,
+        "end": 359300,
+        "struct_name": "Audio2",
+        "count": 4
+      },
+      {
+        "operation": "view",
+        "expected_revision": "SAVED_REVISION",
+        "offset": 359286
+      },
+      {
+        "operation": "remove_record_view",
+        "expected_revision": "SAVED_REVISION",
+        "producer": 359278
+      }
+    ],
+    "authority": "The existing immutable component manifest plus original input. source_record_views contains explicit type/count/provenance inputs and the unbound and bound accepted operand-definition facets of each CURRENT transformation. It is not an operation history, generated text, original bytes, solver arena or cache. Removing a view removes that transformation and its owned expressions; Git remains history.",
+    "local_proof": "Decode a contiguous accepted suffix beginning at a generated-role constant PC-relative address producer. Derive the original target using the existing generated relative-base calculation. Check every following scalar MOVE store, unchanged base register, exact access width and displacement, complete retained row fields and declarations, then an accepted return. Known interior entries refuse; a shared terminal return is allowed because it consumes no typed input. No memory reads, indexed or auto-updated EAs, pointer fields, calls, branches, traps or new declarations. At most 1024 code bytes, one data page and 512 primitive owner leaves.",
+    "dependents": "Examine all stores in the suffix, including previously unnamed operands; do not depend on a reverse list of successful bindings. Existing symbolic operands remain independent accepted decisions. Rebuild only formerly unbound scalar-field source expressions through full analysis's shared m68k_record_projection_resolve and attach_amiga_typed_struct_field_symbols, and extract through the existing accepted-instruction codec.",
+    "hot_call_path": [
+      "definition_record_view.save",
+      "fresh original/backend/manifest/component authentication",
+      "bounded source and owner-page reads plus byte-local generated operand evidence",
+      "shared native projection/decoration and lossless instruction DTO extraction",
+      "reconcile only exact dependent instruction definitions and expressions",
+      "existing component objects, atomic manifest/HEAD publication with exact parent"
+    ],
+    "not_called": [
+      "whole-member control discovery",
+      "semantic session _prepare / run_platform_passes",
+      "source_definitions_prepare",
+      "full source planner",
+      "whole current-document hydration",
+      "journal replay",
+      "source package or media verifier"
+    ],
+    "freshness": "Reauthenticate original, backend and immutable objects before derivation and inside the short writer lock. Reject moved HEAD even when the concurrent change is an annotation; retry against the new revision preserves it. Removal checks exact source inputs, owner/type/control dependencies, complete unbound local source contract and exact owned expressions. Stale/ambiguous bindings refuse. Flat current definitions with an active view can be imported into an isolated store and removed without history.",
+    "diagnostics": "Unrelated current definitions and diagnostic/observation components remain byte-for-byte identical. No new global solver findings or full diagnostics parity is claimed. These source views do not assert memory contents, allocation/lifetime, alias closure, IRQ preservation or runtime reachability.",
+    "wider_fallback": "This is a source typing lane, not an automatic update to global register policy or custom type schemas. Read-dependent, pointer-producing, alias/control-dependent or larger semantic changes require wider analysis/re-admission. The Audio1/Audio2 changed destructive-footprint refusal is unchanged; no new effect override, callback target admission or game-specific offset exists in the implementation."
+  },
+  "real_main_fixture": {
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "owner": "canonical main; embedded music-9 is an alias, not a substitute input",
+    "source_span": [
+      359278,
+      359300
+    ],
+    "source_data_span": [
+      358904,
+      359040
+    ],
+    "record": "Audio2",
+    "record_size": 34,
+    "record_count": 4,
+    "unique_local_instructions": 6,
+    "new_dependent_operands": [
+      359286,
+      359290,
+      359294
+    ],
+    "new_source_expressions": 3,
+    "accepted_code_or_byte_ranges_changed": false,
+    "global_policy_changed": false
+  },
+  "one_time_reference_work": {
+    "before": {
+      "seconds": 716.4245778440381,
+      "backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+      "revision": "c035591bfd853c0a8a709150069df9384020a0a1a44bd645c051e476d235b379",
+      "input": {
+        "size": 489472,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+      }
+    },
+    "point_seed_clean_reference": {
+      "seconds": 690.2032519170316,
+      "backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+      "revision": "d40c57fb3868e4483b6a36c30b5ffb39fd45766b8f0819a1a4e78c7f2963ceb8",
+      "input": {
+        "size": 489472,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+      }
+    },
+    "role": "Exact-engine clean admission and reference only, outside measured edit path. Ordinary commands do not consume either reference process, analysis output or solver state. Main was migrated once for this new engine identity; no old checkpoint backend was resealed.",
+    "comparison": {
+      "backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+      "input": {
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "size": 489472
+      },
+      "candidate_revision": "3ab210b6e709cd8d034ed1aa45b2449a864d3b591a934934709a0e0bed11af04",
+      "changed_source_offsets": [
+        359286,
+        359290,
+        359294
+      ],
+      "full_reference_changed_source_offsets": [
+        359286,
+        359290,
+        359294
+      ],
+      "selected_clean_reference_equal": {
+        "0x57b76": true,
+        "0x57b7a": true,
+        "0x57b7e": true
+      },
+      "unaffected_source_exact": true,
+      "accepted_definitions_unchanged": true,
+      "global_comparisons": {
+        "declarations": true,
+        "expressions": true,
+        "labels": true,
+        "runtime_aliases": true,
+        "schema": true
+      },
+      "policy_unchanged": true,
+      "presentation_unchanged": true,
+      "reference_only_policy_seed": true,
+      "reference_other_unit_differences": [],
+      "comparison_seconds": 15.830729473032989,
+      "entire_source_selection_equality": "Established by equal changed-offset sets, exact changed records, and exact unchanged records; no rendered-text scan."
+    },
+    "reference_difference": "The clean oracle uses an A0 Audio2[4] policy seed at source $57B72. The local operation instead stores a bounded source-input view; all source selections and globals match. Policy/view metadata intentionally differ. No full optional analysis JSON or package-tree comparison was added."
+  },
+  "main_acceptance": {
+    "backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "base_component_revision": "f8317f26b84c9c7153450329da47f04566d4e29f05fe431c0e2ceee6294bca1d",
+    "first_inverse_seconds": 0.4667668560286984,
+    "stale_annotation_refused": true,
+    "corrected_retry_preserved_annotation": true,
+    "cycles": [
+      {
+        "cycle": 0,
+        "enabled": true,
+        "save_seconds": 0.739189448999241,
+        "save_and_fresh_readback_seconds": 0.8351994669646956,
+        "profile": {
+          "authentication_seconds": 0.12494772201171145,
+          "local_derivation_seconds": 0.13820624502841383,
+          "reconciliation_seconds": 0.20287882594857365,
+          "solve_seconds": 0,
+          "lock_wait_seconds": 0.00012980500468984246,
+          "lock_hold_seconds": 0.24093451199587435
+        }
+      },
+      {
+        "cycle": 0,
+        "enabled": false,
+        "save_seconds": 0.4764513780246489,
+        "save_and_fresh_readback_seconds": 0.5738252860028297,
+        "profile": {
+          "authentication_seconds": 0.12896090501453727,
+          "local_derivation_seconds": 0.003827868029475212,
+          "reconciliation_seconds": 0.1510231849970296,
+          "solve_seconds": 0,
+          "lock_wait_seconds": 0.0015951779787428677,
+          "lock_hold_seconds": 0.16302455100230873
+        }
+      },
+      {
+        "cycle": 1,
+        "enabled": true,
+        "save_seconds": 0.685179878026247,
+        "save_and_fresh_readback_seconds": 0.7557240720489062,
+        "profile": {
+          "authentication_seconds": 0.11876409000251442,
+          "local_derivation_seconds": 0.10418360901530832,
+          "reconciliation_seconds": 0.24580112396506593,
+          "solve_seconds": 0,
+          "lock_wait_seconds": 0.0002738600014708936,
+          "lock_hold_seconds": 0.18533493299037218
+        }
+      },
+      {
+        "cycle": 1,
+        "enabled": false,
+        "save_seconds": 0.4391347410273738,
+        "save_and_fresh_readback_seconds": 0.5028361679869704,
+        "profile": {
+          "authentication_seconds": 0.1248372889822349,
+          "local_derivation_seconds": 0.004056671052239835,
+          "reconciliation_seconds": 0.12420018098782748,
+          "solve_seconds": 0,
+          "lock_wait_seconds": 0.0001377569860778749,
+          "lock_hold_seconds": 0.15456910902867094
+        }
+      },
+      {
+        "cycle": 2,
+        "enabled": true,
+        "save_seconds": 0.6733542960137129,
+        "save_and_fresh_readback_seconds": 0.7418383790063672,
+        "profile": {
+          "authentication_seconds": 0.12614249903708696,
+          "local_derivation_seconds": 0.14176016696728766,
+          "reconciliation_seconds": 0.1957834999775514,
+          "solve_seconds": 0,
+          "lock_wait_seconds": 0.00012149702524766326,
+          "lock_hold_seconds": 0.18112126796040684
+        }
+      },
+      {
+        "cycle": 2,
+        "enabled": false,
+        "save_seconds": 0.4266051209997386,
+        "save_and_fresh_readback_seconds": 0.4939578080084175,
+        "profile": {
+          "authentication_seconds": 0.12128156301332638,
+          "local_derivation_seconds": 0.003430055978242308,
+          "reconciliation_seconds": 0.11602654203306884,
+          "solve_seconds": 0,
+          "lock_wait_seconds": 0.0001025049714371562,
+          "lock_hold_seconds": 0.15623523702379316
+        }
+      }
+    ],
+    "exact_type_and_annotation_inverse": true,
+    "global_type_analysis_changed": false
+  },
+  "final_cold_worker": {
+    "process_to_ready_seconds": 0.4201292800134979,
+    "open": {
+      "revision": "f8317f26b84c9c7153450329da47f04566d4e29f05fe431c0e2ceee6294bca1d",
+      "semantic_prepared": false,
+      "open_seconds": 0.1571584280463867
+    },
+    "commands": [
+      {
+        "operation": "bind_record_view",
+        "wall_seconds": 1.0718121859827079,
+        "revision": "3ab210b6e709cd8d034ed1aa45b2449a864d3b591a934934709a0e0bed11af04",
+        "profile": {
+          "scope": "constant-base-source-record-view",
+          "preparation_seconds": 0.8216968099586666,
+          "authentication_seconds": 0.22976849495898932,
+          "local_derivation_seconds": 0.32086257700575516,
+          "reconciliation_seconds": 0.2710657379939221,
+          "solve_seconds": 0,
+          "lock_wait_seconds": 0.0002824349794536829,
+          "lock_hold_seconds": 0.21438043500529602,
+          "request_to_save_seconds": 1.0664930559578352,
+          "semantic_solver_initializations": 0,
+          "solver_visits": 0,
+          "full_source_plans": 0,
+          "unique_instructions_examined": 6,
+          "native_operand_projections": 3,
+          "changed_instructions": 3,
+          "diagnostics": "unrelated current diagnostics retained; no new global diagnostics inferred"
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.05691174801904708,
+        "revision": "3ab210b6e709cd8d034ed1aa45b2449a864d3b591a934934709a0e0bed11af04",
+        "profile": null
+      },
+      {
+        "operation": "remove_record_view",
+        "wall_seconds": 0.5739798200083897,
+        "revision": "f8317f26b84c9c7153450329da47f04566d4e29f05fe431c0e2ceee6294bca1d",
+        "profile": {
+          "scope": "constant-base-source-record-view",
+          "preparation_seconds": 0.3450129859847948,
+          "authentication_seconds": 0.14375756797380745,
+          "local_derivation_seconds": 0.004084880987647921,
+          "reconciliation_seconds": 0.19717053702333942,
+          "solve_seconds": 0,
+          "lock_wait_seconds": 0.0006406450411304832,
+          "lock_hold_seconds": 0.19247698795516044,
+          "request_to_save_seconds": 0.5666353039559908,
+          "semantic_solver_initializations": 0,
+          "solver_visits": 0,
+          "full_source_plans": 0,
+          "unique_instructions_examined": 0,
+          "native_operand_projections": 0,
+          "changed_instructions": 3,
+          "diagnostics": "unrelated current diagnostics retained; no new global diagnostics inferred"
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.04933871404500678,
+        "revision": "f8317f26b84c9c7153450329da47f04566d4e29f05fe431c0e2ceee6294bca1d",
+        "profile": null
+      }
+    ],
+    "process_total_seconds": 2.236105773015879,
+    "exact_inverse": true
+  },
+  "acceptance_budgets": {
+    "cold_process_ready_under_3_seconds": true,
+    "rendered_query_under_250_ms": true,
+    "typed_request_save_and_readback_under_5_seconds": true,
+    "request_save_and_readback_seconds": 1.128723934001755,
+    "first_typed_result_from_process_start_sum_of_measured_intervals_seconds": 1.5488532140152529,
+    "fresh_export_retimed": false,
+    "note": "First-save and final cold timings retained separately; ordinary acceptance observations, not a controlled speedup benchmark against another engine."
+  },
+  "music5_regression": {
+    "backend_sha256": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+    "input": {
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "size": 29578
+    },
+    "first_control_seconds": 1.0939816259779036,
+    "after_controls_seconds": [
+      0.8469185120193288,
+      0.81888841901673
+    ],
+    "comparisons": [
+      {
+        "address_value_consumers": true,
+        "address_values": true,
+        "definitions": true,
+        "policy": true,
+        "recovered_platform_typed_accesses": true,
+        "recovered_platform_unresolved_typed_accesses": true,
+        "source_globals": true,
+        "source_presentation": true,
+        "source_selections": true
+      },
+      {
+        "address_value_consumers": true,
+        "address_values": true,
+        "definitions": true,
+        "policy": true,
+        "recovered_platform_typed_accesses": true,
+        "recovered_platform_unresolved_typed_accesses": true,
+        "source_globals": true,
+        "source_presentation": true,
+        "source_selections": true
+      }
+    ],
+    "exact_type_inverse": true,
+    "exact_annotation_inverse": true,
+    "fresh_process_views": [
+      {
+        "enabled": true,
+        "new_operand_present": true,
+        "revision": "611c9b866da47e84e74b9cb483b220cbabb9976b6b9a131b8e55c16bfe04a83b",
+        "seconds": 0.4307067940244451
+      },
+      {
+        "enabled": false,
+        "new_operand_present": false,
+        "revision": "315d7a0e90a5ae3eb2ac9a45b2fa9572707c7a40112889046d5b4330e97a53d3",
+        "seconds": 0.2956644829828292
+      }
+    ],
+    "save_wall_seconds": [
+      1.4973144760006107,
+      0.5702638889779337,
+      0.5670553760137409,
+      0.5637808140018024,
+      0.5721738080028445,
+      0.5826355799799785
+    ],
+    "initialization_cpu_seconds": [
+      0.30042,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    "scope": "Existing separate Bank5Voice four-row, 40-byte layout at music-5 [$1F8,$298); three add/remove cycles retained. Not the Main Audio2 layout."
+  },
+  "focused_original_byte_comparison": {
+    "scope": "six-instruction source window only, not a new full-member or disk proof",
+    "size": 22,
+    "source_span": [
+      359278,
+      359300
+    ],
+    "native_equals_original": true,
+    "vasm_equals_original": true,
+    "native_seconds": 0.022238564968574792,
+    "vasm_seconds": 0.005376701010391116,
+    "backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627"
+  },
+  "tests": {
+    "python_passed": 105,
+    "python_seconds": 31.33,
+    "modules": [
+      "tests/test_definition_checkpoint.py",
+      "tests/test_definition_components.py",
+      "tests/test_definition_record_dependencies.py",
+      "tests/test_source_definition_records.py",
+      "tests/test_definition_record_view.py"
+    ],
+    "native_passed": 896,
+    "native_known_baseline_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry (src/test_m68k_ir.c:8137)",
+    "controls": [
+      "new previously unbound consumers; exact inverse and fresh readback",
+      "concurrent stale annotation refusal and corrected preservation; annotations added after binding survive removal",
+      "portable active transformation imported into a new store without history",
+      "wrong same-size original, stale revision/backend binding, changed producer or dependency refusal",
+      "interior entry and read frontier refusal; width/displacement/count boundary refusal",
+      "crash before HEAD leaves old subject current",
+      "native parsing of projected symbols recreates original bytes; real Main six-instruction native and vasm equality",
+      "existing blank-comment add/replace/remove and Music-5 three-cycle clean-reference acceptance"
+    ]
+  },
+  "qualification_notes": [
+    "The first Main preflight correctly noticed the shared AudioReturn label; the proof was narrowed to forbid entries into the stores while allowing an unchanged terminal return. No expensive reinitialization or checked apply was used for that correction.",
+    "Small fixture authoring corrections added its required empty comment lane and a SECTION directive for the standalone assembler window. These did not cause another Main solve."
+  ],
+  "release_scope": {
+    "new_full_media_gate": false,
+    "new_full_target_export": false,
+    "reason": "No published target or game bytes changed; this is a private real-Main source-input fixture. The 22-byte original comparison is scoped and does not certify five placements or a rebuilt IPF. Historical whole-source/assets/media proof is not relabelled as new proof."
+  },
+  "remaining_boundary": "First fast Main source-typing lane is qualified. General semantic type/schema updates, scalar read outputs, mutable pointer/shared-memory producer retraction and cross-call contracts remain on the explicit wider path. No near-instant arbitrary Main semantic edit claim."
+}

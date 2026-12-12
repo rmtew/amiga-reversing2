@@ -1,0 +1,511 @@
+{
+  "admission": {
+    "invalidated_optional_proofs": [
+      "source_type_inputs",
+      "source_routine_boundaries",
+      "source_scope_epoch",
+      "record_projection_inputs",
+      "source_policy_inputs"
+    ],
+    "reason": "They bind the old named source encoding. No hash-only refresh grants old scope permission. Authored policy, accepted facts/spans and source semantics are retained; active source output views refuse admission."
+  },
+  "base_commit": "b166e2c14e1fffd1231681353a58bbff87f8c4ce",
+  "cost_limits": [
+    "Native capture reports six contiguous arrays, not per-use heap allocations. Requested bytes exclude bridge DTOs, JSON builders/output, resolver scratch and process peak/RSS/cache behavior.",
+    "No allocator-count or end-to-end bounded-work improvement claim. Full canonical source validation/materialization remains off the lock, and mutable tool/object authentication remains under lock.",
+    "Source-only byte comparisons are against the named-plus-partial-contribution b166 representation; one-time admission costs are separated from saves.",
+    "Direct component API save timing is not a normal CLI/worker latency pass or an apples-to-apples comparison with the broad HTTP job."
+  ],
+  "coverage": {
+    "proved": [
+      "Real mixed instruction/data pointer/nominal declaration source",
+      "Two source symbol definitions changed; consumer records unchanged",
+      "Exact native clean-source equality",
+      "Explicit existing-store admission, durable save, independent reopen and exact inverse",
+      "Independent comment composition and selective inverse",
+      "Stale source save and conflicting namespace refusal",
+      "Omitted/duplicate use, wrong owner/namespace, physical/nominal origin, copied spelling, wrong byte-local operand kind and changed policy refusals",
+      "One final exact frozen changed-revision byte receipt (earlier initial receipt is not used to certify it)"
+    ],
+    "unsupported_or_unqualified": [
+      "Normal canonical browse/references/planning/semantic writer routes fail explicitly; no new CLI command",
+      "Bounded total work (both 0/64 assertions still red)",
+      "Cross-owner/disk/package/runtime alias qualification",
+      "General string/relocation/platform/opaque body producers and arbitrary expression grammar",
+      "Active expression/routine/record views",
+      "Incremental policy/nominal type reorder propagation",
+      "Complete global namespace absence proof and bounded rename",
+      "Full integrated/full compatibility/real-game migration and cutover"
+    ]
+  },
+  "decision": "Working native canonical representation/component/emitter slice; no bounded rename permission or normal-operation qualification.",
+  "engine_sha256": "e8dd422ad1f208e5c5c2161f0bfaa7d56c9dc766f4009a32fd39bf2d7618c4ec",
+  "file_sha256": {
+    "amiga_reversing/disasm/restoration_current.py": "976c5c55bfc921b382926fa7dbf085ca42467f5ffd7ce50afa61882b44c298ae",
+    "amiga_reversing/disasm/restoration_current_semantics.py": "d2af3606a67db43216f393c74cabc9988a1f4795d97f987352817e00ba911c74",
+    "amiga_reversing/tools/definition_components.py": "84ba74c4c91f35eed036059f56867f13dd44aa1cddacf6cb69bd56cdabc624d9",
+    "amiga_reversing/tools/source_definition_records.py": "5d3674ca114ba48f2f532a7eb29592b0337a54094ea6fa048c130d2f3278671e",
+    "amiga_reversing/tools/source_identifier_records.py": "936ff4cbdc722e5fbf0f418ff6065e4736e90206d0d6e68a99a038cccf9c9ccd",
+    "amiga_reversing/tools/source_symbol_program.py": "0d02878f350bbf66483fc99a298683a383302f0a01e731c5e2d56d914a0772cc",
+    "src/m68k_render_ir.c": "6211e0520ab53c6ef3f1a8ceea3c1e3901a9103b9d4c71790be32e9f9eeea8ef",
+    "src/m68k_render_ir.h": "046b3ec75b2ca773665c22e829ecc87ecf2f0955267e748bddc7db9dbc729819",
+    "src/m68k_render_plan.c": "4757ae950c0643e6eb1618a5726a243a1cee47d765801c1e73af04118e85973e",
+    "src/m68k_render_plan.h": "ab9db0722f3ad79b08d35b2012d099febc4115de16351b32119cc3b0b5c29e2d",
+    "src/m68k_source_definitions.c": "784dbe069b8239898feca5478f95897d5a43e3789ad140921e373c16476df683",
+    "tests/test_current_rename_mixed_universe.py": "9c4226f3a2daf1c6aac3724cbe14c5c0090e6d77126e7c31df91a62ae652be0f"
+  },
+  "iteration_accounting": {
+    "approximate_build_log_write_windows_seconds": [
+      10,
+      21,
+      25,
+      1,
+      1,
+      1,
+      1
+    ],
+    "build_timing_limit": "Creation-to-last-write log windows at one-second resolution, not CPU profiles. Includes header guard repair and nominal-producer ABI change; final four are not a repeated unchanged-engine benchmark.",
+    "byte_run_disposition": "Initial proof precedes policy binding; second proof e158 is on the previous cdde engine. Final 36597 receipt is the only proof cited for current e8dd engine. Final metering correction changed the tool identity, so the frozen export was qualified again; no earlier receipt certifies the new subject.",
+    "final_native_change": "Correct requested-array metering for zero live rows; a direct native empty control measures all six minimum reservations (6092 bytes). Source/render semantics unchanged. This is accurate accounting, not a speed improvement.",
+    "first_native_capture_test": "1.72 s refusal exposed nominal name provenance; actual nominal producer identity was added.",
+    "fixture_repairs": [
+      "1.79 s comparison mixed package header/CRLF with native inline output; corrected to same emitter surface.",
+      "Old named scope proof rejected admission; explicitly invalidate it rather than re-fingerprint.",
+      "Policy negative first stopped at outer hash; resealed outer admission to exercise the new binding.",
+      "Body guard initially rejected primitive field_type and target_label enum metadata; corrected using actual typed owner records, not a symbol scan."
+    ],
+    "focused_runs_seconds": [
+      1.72,
+      1.79,
+      8.23,
+      10.45,
+      4.77,
+      16.84,
+      19.75,
+      16.48,
+      6.34,
+      3.18,
+      6.96
+    ],
+    "independent_byte_runs": 3,
+    "native_builds": 7
+  },
+  "remaining_integration": [
+    "Native producer-to-symbol capture without the legacy named DTO admission bridge for each admitted producer",
+    "Stable definition identity/dependency invalidation for policy edits instead of whole-policy refusal",
+    "Binding-aware selected views/reference/diff/semantic writers through existing normal entry",
+    "Partition primary symbol definitions and owned typed uses through existing components; current symbol_program is one value and validation enumerates the source",
+    "Complete source/namespace producer coverage before bounded rename",
+    "Retire old named persistent producers only after versioned migration and compatibility/independent output gates",
+    "Minimum empty capture arrays still reserve 6092 bytes; one-time admission only, measured and retained as a lower-priority ownership cost, not optimized as a fixture score."
+  ],
+  "representation": {
+    "legacy": "Named producer representation remains the unchanged default/fallback and migration input; current engine re-admission required. It is not claimed retired.",
+    "namespace": "source-global",
+    "owner": "self bound by authenticated component header and immutable root",
+    "policy_binding": "Exact semantic policy digest excludes independent entry comments. Semantic changes require producer re-admission; old nominal ordinals never silently follow a changed type order.",
+    "primary_state": "Existing source globals/selections plus symbol_program in the same component store. No side index, scanner, second writer, generated listing, native arena or binary payload.",
+    "producers": "Actual winning native accepted source records. Custom-layout declarations now carry their native type/field producer identity, and header emission consumes its admitted name.",
+    "references": "Typed native expression/declaration/label/instruction slot records; no spelling in admitted consumer fields. Names are resolved once into borrowed C DTOs for the existing emitter.",
+    "retired_in_canonical_slice": [
+      "Per-instruction identifier contributions",
+      "Per-label identifier definitions",
+      "Partial identifier contract",
+      "Copied operand/expression/declaration source spellings"
+    ],
+    "schema": "accepted-source-symbols-v1",
+    "supported_body_grammar": "Actual instruction records plus primitive word/long and target-label pointer owners in this raw slice. Other body producers explicitly refuse canonical capture.",
+    "symbol_identity": "Owner/revision-relative table index with physical origin or actual nominal producer type ordinal/field byte offset. Semantic policy is bound excluding independent comments. Not a cross-revision/global UUID."
+  },
+  "schema": "restore-canonical-source-symbol-program-v1",
+  "tests": {
+    "emitter_worker_compatibility": {
+      "passed": 10,
+      "qualification": "Four source emitter/input/lifetime controls and six actual worker parity controls on prior cdde engine, overlapping initial frozen run. Not relabelled as current-engine evidence.",
+      "seconds": 47.48
+    },
+    "final": {
+      "command": "PYTHONPATH=. RESTORE_CANONICAL_SYMBOL_FINAL_VERIFY=1 python -m pytest tests/test_current_rename_mixed_universe.py -q",
+      "failed": 2,
+      "passed": 6,
+      "qualification": "Final engine and final code. Both unchanged total-work assertions remain red; all representation, component and fallback controls pass.",
+      "records": [
+        {
+          "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+          "mixed_rename_work": {
+            "actual_work": {
+              "mixed_rename:GET": {
+                "native_tool_auth_read_bytes": 0,
+                "route_elapsed_seconds": 0.0016805760387796909
+              },
+              "mixed_rename:inspect": {
+                "definition_object_hash_bytes": 3636,
+                "index_keys_enumerated": 4,
+                "index_metadata_hash_bytes": 60890,
+                "index_node_lookups": 251,
+                "native_tool_auth_read_bytes": 28905616,
+                "object_hash_bytes": 64526,
+                "object_json_bytes_parsed": 29325,
+                "owner_manifest_serialized_bytes": 1015,
+                "route_elapsed_seconds": 0.041272997012129053
+              },
+              "mixed_rename:interpret": {
+                "definition_object_hash_bytes": 3636,
+                "index_keys_enumerated": 8,
+                "index_metadata_hash_bytes": 60890,
+                "index_node_lookups": 484,
+                "native_tool_auth_read_bytes": 28905616,
+                "object_hash_bytes": 64526,
+                "object_json_bytes_parsed": 29325,
+                "owner_manifest_serialized_bytes": 1015,
+                "route_elapsed_seconds": 0.06631571898469701
+              },
+              "mixed_rename:semantic_job": {
+                "definition_object_hash_bytes": 241142,
+                "document_calls": 1,
+                "document_definition_rows": 22,
+                "exclusive_lock_held_seconds": 0.09157718997448683,
+                "exclusive_lock_wait_seconds": 4.677800461649895e-05,
+                "filesystem_directory_syncs": 19,
+                "filesystem_file_syncs": 112,
+                "immutable_object_written_bytes": 70654,
+                "immutable_objects_created": 110,
+                "index_keys_enumerated": 460,
+                "index_metadata_hash_bytes": 281945,
+                "index_node_lookups": 9866,
+                "native_tool_auth_read_bytes": 28905616,
+                "native_tool_auth_read_bytes_under_lock": 14452808,
+                "object_hash_bytes": 523087,
+                "object_hash_bytes_under_lock": 305769,
+                "object_json_bytes_parsed": 151139,
+                "owner_manifest_serialized_bytes": 6246,
+                "owner_metadata_serialized_bytes": 1702,
+                "route_elapsed_seconds": 0.4680621000006795
+              },
+              "mixed_rename:state": {
+                "index_metadata_hash_bytes": 22292,
+                "index_node_lookups": 18,
+                "native_tool_auth_read_bytes": 28905616,
+                "object_hash_bytes": 22292,
+                "object_json_bytes_parsed": 10995,
+                "owner_manifest_serialized_bytes": 1015,
+                "route_elapsed_seconds": 0.03871826102840714
+              }
+            },
+            "contribution_coverage": {
+              "coverage": "partial",
+              "schema": "native-source-identifiers-v1",
+              "scope": "base-source-records",
+              "unqualified": [
+                "expressions",
+                "declarations",
+                "runtime_aliases",
+                "packaging"
+              ]
+            },
+            "one_time_canonical_admission": {
+              "arrays": 6,
+              "canonical_source_definition_bytes": 5558,
+              "named_source_definition_bytes": 5608,
+              "owned_array_requested_bytes": 22084,
+              "symbols": 6,
+              "uses": 20
+            },
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 10,
+              "accepted_cfg_input_instructions": 3,
+              "baseline_materialization_seconds": 0.09718752797925845,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 22,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001338,
+                "platform_analysis_typed_graph_seconds": 4.9e-05,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 16,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 5,
+              "whole_owner_document_materialized": true
+            },
+            "source_records": {
+              "declarations": 5,
+              "expressions": 3,
+              "selections": 5
+            },
+            "unrelated_code": 0
+          },
+          "seconds": 5.745,
+          "status": "red"
+        },
+        {
+          "case": "test_mixed_producer_rename_has_bounded_total_work[64]",
+          "mixed_rename_work": {
+            "actual_work": {
+              "mixed_rename:GET": {
+                "native_tool_auth_read_bytes": 0,
+                "route_elapsed_seconds": 0.0005281470657791942
+              },
+              "mixed_rename:inspect": {
+                "definition_object_hash_bytes": 71386,
+                "index_keys_enumerated": 69,
+                "index_metadata_hash_bytes": 176250,
+                "index_node_lookups": 1120,
+                "native_tool_auth_read_bytes": 28905616,
+                "object_hash_bytes": 247636,
+                "object_json_bytes_parsed": 122596,
+                "owner_manifest_serialized_bytes": 1016,
+                "route_elapsed_seconds": 0.08740846099681221
+              },
+              "mixed_rename:interpret": {
+                "definition_object_hash_bytes": 71386,
+                "index_keys_enumerated": 138,
+                "index_metadata_hash_bytes": 176250,
+                "index_node_lookups": 2222,
+                "native_tool_auth_read_bytes": 28905616,
+                "object_hash_bytes": 247636,
+                "object_json_bytes_parsed": 86903,
+                "owner_manifest_serialized_bytes": 1016,
+                "route_elapsed_seconds": 0.18363523998414166
+              },
+              "mixed_rename:semantic_job": {
+                "definition_object_hash_bytes": 2286419,
+                "document_calls": 1,
+                "document_definition_rows": 598,
+                "exclusive_lock_held_seconds": 0.3568050310132094,
+                "exclusive_lock_wait_seconds": 4.463497316464782e-05,
+                "filesystem_directory_syncs": 211,
+                "filesystem_file_syncs": 117,
+                "immutable_object_written_bytes": 81368,
+                "immutable_objects_created": 115,
+                "index_keys_enumerated": 2255,
+                "index_metadata_hash_bytes": 1006185,
+                "index_node_lookups": 45140,
+                "native_tool_auth_read_bytes": 28905616,
+                "native_tool_auth_read_bytes_under_lock": 14452808,
+                "object_hash_bytes": 3292604,
+                "object_hash_bytes_under_lock": 1791584,
+                "object_json_bytes_parsed": 919513,
+                "owner_manifest_serialized_bytes": 6252,
+                "owner_metadata_serialized_bytes": 1706,
+                "route_elapsed_seconds": 1.7565032209968194
+              },
+              "mixed_rename:state": {
+                "index_metadata_hash_bytes": 22292,
+                "index_node_lookups": 18,
+                "native_tool_auth_read_bytes": 28905616,
+                "object_hash_bytes": 22292,
+                "object_json_bytes_parsed": 10995,
+                "owner_manifest_serialized_bytes": 1016,
+                "route_elapsed_seconds": 0.05780827603302896
+              }
+            },
+            "contribution_coverage": {
+              "coverage": "partial",
+              "schema": "native-source-identifiers-v1",
+              "scope": "base-source-records",
+              "unqualified": [
+                "expressions",
+                "declarations",
+                "runtime_aliases",
+                "packaging"
+              ]
+            },
+            "one_time_canonical_admission": {
+              "arrays": 6,
+              "canonical_source_definition_bytes": 82054,
+              "named_source_definition_bytes": 95287,
+              "owned_array_requested_bytes": 754756,
+              "symbols": 70,
+              "uses": 148
+            },
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 266,
+              "accepted_cfg_input_instructions": 131,
+              "baseline_materialization_seconds": 0.529919163993327,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 598,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.006562,
+                "platform_analysis_typed_graph_seconds": 0.001747,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 272,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 133,
+              "whole_owner_document_materialized": true
+            },
+            "source_records": {
+              "declarations": 69,
+              "expressions": 3,
+              "selections": 133
+            },
+            "unrelated_code": 64
+          },
+          "seconds": 12.454,
+          "status": "red"
+        },
+        {
+          "case": "test_omitted_data_producer_is_invisible_to_base_contributions_but_not_source_oracle",
+          "seconds": 1.583,
+          "status": "pass"
+        },
+        {
+          "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[False]",
+          "seconds": 7.22,
+          "status": "pass"
+        },
+        {
+          "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[True]",
+          "seconds": 5.084,
+          "status": "pass"
+        },
+        {
+          "canonical_empty_array_reservation": {
+            "arrays": 6,
+            "owned_array_requested_bytes": 6092,
+            "symbols": 0,
+            "uses": 0
+          },
+          "canonical_native_capture": {
+            "arrays": 6,
+            "owned_array_requested_bytes": 22084,
+            "symbols": 6,
+            "uses": 20
+          },
+          "case": "test_canonical_native_symbol_program_emits_mixed_owner",
+          "seconds": 1.214,
+          "status": "pass"
+        },
+        {
+          "canonical_component_save": {
+            "canonical_checkpoint_bytes": 18493,
+            "checkpoint_size_caveat": "Entire checkpoint, including invalidated optional scope proofs; not a source-only storage comparison.",
+            "component_save_seconds": 0.9793695010012016,
+            "consumer_records_unchanged": true,
+            "exact_inverse": true,
+            "fresh_reopen": true,
+            "independent_comment_composed": true,
+            "limits": "Explicit component admission/save only. Normal interactive canonical queries and semantic writers remain unqualified; full source validation is not bounded.",
+            "named_checkpoint_bytes": 27963,
+            "native_capture": {
+              "arrays": 6,
+              "owned_array_requested_bytes": 22084,
+              "symbols": 6,
+              "uses": 20
+            },
+            "native_clean_source_exact": true,
+            "saved_commit_profile": {
+              "authenticated_component_bytes": 17254,
+              "authenticated_consumed_objects": null,
+              "authenticated_staged_metadata_bytes": 8968,
+              "authenticated_written_objects": null,
+              "base_revision": "8962f2829774183865c2ebfea02f8d0463083c242bfd40994400b366176bebd0",
+              "changed_components": 1,
+              "effective_parent_revision": "8962f2829774183865c2ebfea02f8d0463083c242bfd40994400b366176bebd0",
+              "immutable_staging_attempts": 1,
+              "immutable_staging_seconds": 0.15507223299937323,
+              "publication_written_objects": null,
+              "reconciled_components": 0,
+              "result_revision": "2e69d831f00e184a06cc9e7f1016b636d7ff7547837e17f73570bc66ac4e470a",
+              "staged_metadata_objects": 14,
+              "superseded_immutable_stages": 0,
+              "whole_document_written_under_lock": false
+            },
+            "source_spelling_definitions_changed": 2,
+            "work": {
+              "canonical_component:other": {
+                "definition_object_hash_bytes": 45589,
+                "document_calls": 1,
+                "document_definition_rows": 22,
+                "exclusive_lock_held_seconds": 0.2673799399926793,
+                "exclusive_lock_wait_seconds": 4.253300721757114e-05,
+                "filesystem_directory_syncs": 4,
+                "filesystem_file_syncs": 17,
+                "immutable_object_written_bytes": 10815,
+                "immutable_objects_created": 15,
+                "index_keys_enumerated": 517,
+                "index_metadata_hash_bytes": 5937883,
+                "index_node_lookups": 9583,
+                "native_tool_auth_read_bytes": 72264040,
+                "native_tool_auth_read_bytes_under_lock": 14452808,
+                "object_hash_bytes": 5983472,
+                "object_hash_bytes_under_lock": 1689846,
+                "object_json_bytes_parsed": 5939996,
+                "owner_manifest_serialized_bytes": 6234,
+                "owner_metadata_serialized_bytes": 158
+              }
+            }
+          },
+          "canonical_independent_byte_proof": {
+            "exact": true,
+            "framework_exact": true,
+            "receipt_id": "36597d423425143888bc6cadbdddf12dd1774cc5a9d266589060a195a7922dd1"
+          },
+          "case": "test_canonical_symbols_save_reopen_and_exact_inverse",
+          "seconds": 10.508,
+          "status": "pass"
+        },
+        {
+          "case": "test_canonical_symbol_program_refuses_omission_collision_and_unsupported_producers",
+          "seconds": 4.689,
+          "status": "pass"
+        }
+      ],
+      "seconds": 48.99
+    },
+    "final_engine_compatibility": {
+      "records": [
+        {
+          "case": "test_source_emitter_reopens_without_analysis_constructor",
+          "seconds": 0.333,
+          "status": "pass"
+        },
+        {
+          "case": "test_source_emitter_same_size_wrong_input_refuses",
+          "seconds": 0.059,
+          "status": "pass"
+        },
+        {
+          "case": "test_instruction_dto_rejects_lossy_or_oversized_fields",
+          "seconds": 0.0,
+          "status": "pass"
+        },
+        {
+          "case": "test_closing_one_view_keeps_shared_sealed_tooling_live",
+          "seconds": 0.132,
+          "status": "pass"
+        }
+      ],
+      "scope": "Four existing emitter/input/DTO/lifetime controls; no full compatibility/integrated claim."
+    },
+    "final_scope_controls": {
+      "command": "PYTHONPATH=. python -m pytest tests/test_current_rename_mixed_universe.py::test_canonical_native_symbol_program_emits_mixed_owner tests/test_current_rename_mixed_universe.py::test_canonical_symbol_program_refuses_omission_collision_and_unsupported_producers -q",
+      "passed": 2,
+      "qualification": "Before the final metering-only native change; no source producer/emitter semantics changed.",
+      "seconds": 6.96
+    },
+    "initial_frozen": {
+      "command": "PYTHONPATH=. RESTORE_CANONICAL_SYMBOL_FINAL_VERIFY=1 python -m pytest tests/test_current_rename_mixed_universe.py tests/test_source_identifier_contributions.py -q",
+      "failed": 2,
+      "passed": 20,
+      "qualification": "Before subsequent admission-guard tightening; same frozen native engine. Both failures are the unchanged whole-owner work assertions.",
+      "seconds": 125.67
+    },
+    "policy_guard_control": {
+      "passed": 1,
+      "qualification": "Changed policy with recomputed outer admission hash still refuses at canonical policy binding; avoids a false-green outer-envelope control.",
+      "seconds": 6.34
+    },
+    "reviewed_guard_followup": {
+      "passed": 3,
+      "qualification": "Restored byte-local accepted-instruction validation with wrong operand kind negative. No renderer/native output change.",
+      "seconds": 19.75
+    }
+  }
+}

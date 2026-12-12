@@ -1,0 +1,1008 @@
+{
+  "schema": "restore-admitted-caller-v1",
+  "baseline": "03b67d51992daa3a5989223a37a5daa82e5b135c",
+  "engine_sha256": "fa8514b6ab3aa2fde81291ba4d7b2b53ce3d8b6c6c6bbf2e186d9b055ad22bdc",
+  "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py::test_admitted_caller_storage_fixed_touch",
+  "red": {
+    "failed": 2,
+    "passed": 0,
+    "seconds": 10.57,
+    "samples": [
+      {
+        "unrelated": 0,
+        "save_seconds": 0.8440205980150495,
+        "foreground_overlap_seconds": 0.28936734699527733,
+        "diff_seconds": 0.15178581900545396,
+        "affected_routines": [],
+        "unassigned": [
+          {
+            "reason": "no unique admitted routine boundary",
+            "section_index": 0,
+            "source_offset": 18
+          }
+        ],
+        "native_scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 13,
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 40,
+          "accepted_cfg_input_instructions": 13,
+          "baseline_materialization_seconds": 0.06278285197913647,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 82,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.003673,
+            "platform_analysis_typed_graph_seconds": 0.000134,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 58,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 17,
+          "whole_owner_document_materialized": true
+        },
+        "native_stage_seconds": {
+          "decode_seconds": 0.000856,
+          "platform_analysis_app_slot_seconds": 0.000178,
+          "platform_analysis_base_slot_seconds": 0.000444,
+          "platform_analysis_call_comment_seconds": 1e-06,
+          "platform_analysis_call_summary_seconds": 0.001452,
+          "platform_analysis_hardware_data_seconds": 1e-06,
+          "platform_analysis_pass_seconds": 0.006533,
+          "platform_analysis_typed_callback_seconds": 0.000466,
+          "platform_analysis_typed_flow_seconds": 0.003673,
+          "platform_analysis_typed_graph_seconds": 0.000134,
+          "platform_analysis_typed_ref_seconds": 0.004446,
+          "platform_analysis_typed_summary_seconds": 0.000171,
+          "render_ir_footer_seconds": 7e-06,
+          "render_ir_header_seconds": 0.002216,
+          "render_ir_lookup_seconds": 2.7e-05,
+          "render_ir_seconds": 0.003104,
+          "render_ir_walk_seconds": 0.000877,
+          "source_analysis_build_seconds": 0.000539,
+          "source_analysis_finalize_seconds": 0.000146,
+          "source_analysis_typed_target_seconds": 1e-06
+        },
+        "failure": "AssertionError: scoped diff affected_routines differs from the full-render oracle (missing or unrelated change)",
+        "propagation_work": {
+          "definition_object_hash_bytes": 246277,
+          "definition_object_hash_bytes_under_lock": 184225,
+          "document_calls": 1,
+          "document_definition_rows": 82,
+          "index_file_syncs": 52,
+          "index_fsync_seconds": 0,
+          "index_metadata_hash_bytes": 503128,
+          "index_metadata_hash_bytes_under_lock": 174392,
+          "index_objects_created": 52,
+          "index_put_attempts": 54,
+          "index_serialized_bytes": 34417,
+          "index_written_bytes": 34389,
+          "object_hash_bytes": 749405,
+          "object_hash_bytes_under_lock": 358617,
+          "object_hashes": 0,
+          "owner_manifest_serialized_bytes": 11096,
+          "owner_manifest_serialized_bytes_under_lock": 4200,
+          "owner_metadata_serialized_bytes": 793
+        },
+        "diff_work": {
+          "definition_object_hash_bytes": 462,
+          "index_metadata_hash_bytes": 145272,
+          "object_hash_bytes": 145734,
+          "object_hashes": 0,
+          "owner_manifest_serialized_bytes": 2022
+        }
+      },
+      {
+        "unrelated": 32,
+        "save_seconds": 1.4785513399983756,
+        "foreground_overlap_seconds": 0.2912712729885243,
+        "diff_seconds": 0.1577127360214945,
+        "affected_routines": [],
+        "unassigned": [
+          {
+            "reason": "no unique admitted routine boundary",
+            "section_index": 0,
+            "source_offset": 18
+          }
+        ],
+        "native_scope": "whole_accepted_cfg_reconciliation",
+        "accepted_instructions": 141,
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 360,
+          "accepted_cfg_input_instructions": 141,
+          "baseline_materialization_seconds": 0.3002582870249171,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 882,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.010058,
+            "platform_analysis_typed_graph_seconds": 0.00213,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 442,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 177,
+          "whole_owner_document_materialized": true
+        },
+        "native_stage_seconds": {
+          "decode_seconds": 3e-06,
+          "platform_analysis_app_slot_seconds": 0.000386,
+          "platform_analysis_base_slot_seconds": 0.000386,
+          "platform_analysis_call_summary_seconds": 0.000681,
+          "platform_analysis_generic_data_seconds": 1e-06,
+          "platform_analysis_pass_seconds": 0.016002,
+          "platform_analysis_runtime_data_seconds": 1e-06,
+          "platform_analysis_typed_callback_seconds": 0.00215,
+          "platform_analysis_typed_flow_seconds": 0.010058,
+          "platform_analysis_typed_graph_seconds": 0.00213,
+          "platform_analysis_typed_ref_seconds": 0.014532,
+          "platform_analysis_typed_summary_seconds": 0.000191,
+          "render_ir_footer_seconds": 0.000447,
+          "render_ir_header_seconds": 0.016999,
+          "render_ir_lookup_seconds": 6.2e-05,
+          "render_ir_seconds": 0.030256,
+          "render_ir_walk_seconds": 0.012802,
+          "source_analysis_build_seconds": 0.001068,
+          "source_analysis_finalize_seconds": 0.001104,
+          "source_analysis_typed_target_seconds": 1e-06
+        },
+        "failure": "AssertionError: scoped diff affected_routines differs from the full-render oracle (missing or unrelated change)",
+        "propagation_work": {
+          "definition_object_hash_bytes": 1366155,
+          "definition_object_hash_bytes_under_lock": 930810,
+          "document_calls": 1,
+          "document_definition_rows": 882,
+          "index_file_syncs": 52,
+          "index_fsync_seconds": 0,
+          "index_metadata_hash_bytes": 1159842,
+          "index_metadata_hash_bytes_under_lock": 496539,
+          "index_objects_created": 52,
+          "index_put_attempts": 54,
+          "index_serialized_bytes": 34417,
+          "index_written_bytes": 34389,
+          "object_hash_bytes": 2525997,
+          "object_hash_bytes_under_lock": 1427349,
+          "object_hashes": 0,
+          "owner_manifest_serialized_bytes": 11112,
+          "owner_manifest_serialized_bytes_under_lock": 4206,
+          "owner_metadata_serialized_bytes": 793,
+          "source_evicted_render_plan_owned_bytes": 1536664
+        },
+        "diff_work": {
+          "definition_object_hash_bytes": 462,
+          "index_metadata_hash_bytes": 150932,
+          "object_hash_bytes": 151394,
+          "object_hashes": 0,
+          "owner_manifest_serialized_bytes": 2025
+        }
+      }
+    ]
+  },
+  "fixture_precheck": "Tuple collections normalized once, then TargetMetadata.from_dict checks fixture before native admission. Initial authoring failures (0.43,1.91,0.67 seconds) reached no intended assertion and receive no red implementation credit.",
+  "scope": "Public synthetic raw and disk owners only. Explicit entry-owned nominal A2 and callee contract; exact storage-cell naming, no global pointee or lifetime claim. Coupled unrelated code/storage growth. No private inputs/defaults/authority changes.",
+  "initial_red_qualification": "Superseded: the first fixture appended a differently identified summary; it did not prove a dependent operand changed. Retained historical rows are not semantic qualification. Corrected fixture atomically removes the admitted summary and adds its replacement, and asserts the real named operand before grading attribution.",
+  "engine": {
+    "sha256": "afbe0e92dc3a92a7219d61977d1e7079020f57a72ef28043fb6b02772a11487d",
+    "bytes": 14356344,
+    "change": "New admission wrapper only; existing decoder/routine solver/call transfer/emitter unchanged. Public owners admitted afresh; private owners never relabelled."
+  },
+  "corrected_baseline": {
+    "python_routes": "03b67d51",
+    "engine": "same afbe0e92 image as candidate; added admission ABI unused by the old path; existing solver/emitter code unchanged",
+    "two_size_red": {
+      "failed": 2,
+      "seconds": 11.07,
+      "samples": [
+        {
+          "unrelated": 0,
+          "save_seconds": 0.8883954530174378,
+          "foreground_overlap_seconds": 0.26500019800732844,
+          "diff_seconds": 0.16322432502056472,
+          "affected_routines": [],
+          "unassigned": [
+            {
+              "reason": "no unique admitted routine boundary",
+              "section_index": 0,
+              "source_offset": 18
+            }
+          ],
+          "test_seconds": 3.253,
+          "result": "fail",
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.06649075899622403,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 82,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.002416,
+              "platform_analysis_typed_graph_seconds": 0.000118,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 58,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 17,
+            "whole_owner_document_materialized": true
+          },
+          "native_constructor_seconds": {
+            "authentication_seconds": 0.0015079340082593262,
+            "hydration_seconds": 0.0015434969973284751,
+            "construction_and_freshness_seconds": 0.008394270000280812,
+            "total_open_seconds": 0.011445701005868614
+          },
+          "extent_revalidation": null,
+          "changed_dependency_consumers": null,
+          "independent_frozen_verify_seconds": null,
+          "propagation_work": {
+            "phase_entries": 15,
+            "document_calls": 1,
+            "object_hash_bytes": 927490,
+            "definition_object_hash_bytes": 385742,
+            "index_metadata_hash_bytes": 541748,
+            "source_dto_constructions": 0,
+            "owner_render_calls": 0,
+            "native_tool_auth_read_bytes": 114850752,
+            "native_tool_auth_read_bytes_under_lock": 28712688,
+            "owner_metadata_serialized_bytes": 1884,
+            "owner_metadata_serialized_bytes_under_lock": 0
+          },
+          "propagation_work_instrumentation": {
+            "request_claims": true,
+            "source_dto_constructions": true,
+            "owner_render_calls": true,
+            "definition_object_hash_bytes": true,
+            "index_metadata_hash_bytes": true
+          },
+          "diff_work": {
+            "phase_entries": 2,
+            "document_calls": 0,
+            "object_hash_bytes": 225066,
+            "definition_object_hash_bytes": 6990,
+            "index_metadata_hash_bytes": 218076,
+            "source_dto_constructions": 0,
+            "owner_render_calls": 0,
+            "native_tool_auth_read_bytes": 28712688,
+            "native_tool_auth_read_bytes_under_lock": 0,
+            "owner_metadata_serialized_bytes": 0,
+            "owner_metadata_serialized_bytes_under_lock": 0
+          },
+          "diff_work_instrumentation": {
+            "request_claims": true,
+            "source_dto_constructions": true,
+            "owner_render_calls": true,
+            "definition_object_hash_bytes": true,
+            "index_metadata_hash_bytes": true
+          }
+        },
+        {
+          "unrelated": 32,
+          "save_seconds": 1.9289399349945597,
+          "foreground_overlap_seconds": 0.3754160259850323,
+          "diff_seconds": 0.28036185898236,
+          "affected_routines": [],
+          "unassigned": [
+            {
+              "reason": "no unique admitted routine boundary",
+              "section_index": 0,
+              "source_offset": 18
+            }
+          ],
+          "test_seconds": 7.365,
+          "result": "fail",
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 360,
+            "accepted_cfg_input_instructions": 141,
+            "baseline_materialization_seconds": 0.325653987005353,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 882,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.008591,
+              "platform_analysis_typed_graph_seconds": 0.00198,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 442,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 177,
+            "whole_owner_document_materialized": true
+          },
+          "native_constructor_seconds": {
+            "authentication_seconds": 0.0064406720048282295,
+            "hydration_seconds": 0.005961279006442055,
+            "construction_and_freshness_seconds": 0.032385831989813596,
+            "total_open_seconds": 0.04478778300108388
+          },
+          "extent_revalidation": null,
+          "changed_dependency_consumers": null,
+          "independent_frozen_verify_seconds": null,
+          "propagation_work": {
+            "phase_entries": 25,
+            "document_calls": 1,
+            "object_hash_bytes": 3364451,
+            "definition_object_hash_bytes": 2160065,
+            "index_metadata_hash_bytes": 1204386,
+            "source_dto_constructions": 0,
+            "owner_render_calls": 0,
+            "native_tool_auth_read_bytes": 114850752,
+            "native_tool_auth_read_bytes_under_lock": 28712688,
+            "owner_metadata_serialized_bytes": 4703,
+            "owner_metadata_serialized_bytes_under_lock": 0
+          },
+          "propagation_work_instrumentation": {
+            "request_claims": true,
+            "source_dto_constructions": true,
+            "owner_render_calls": true,
+            "definition_object_hash_bytes": true,
+            "index_metadata_hash_bytes": true
+          },
+          "diff_work": {
+            "phase_entries": 2,
+            "document_calls": 0,
+            "object_hash_bytes": 529190,
+            "definition_object_hash_bytes": 48342,
+            "index_metadata_hash_bytes": 480848,
+            "source_dto_constructions": 0,
+            "owner_render_calls": 0,
+            "native_tool_auth_read_bytes": 28712688,
+            "native_tool_auth_read_bytes_under_lock": 0,
+            "owner_metadata_serialized_bytes": 0,
+            "owner_metadata_serialized_bytes_under_lock": 0
+          },
+          "diff_work_instrumentation": {
+            "request_claims": true,
+            "source_dto_constructions": true,
+            "owner_render_calls": true,
+            "definition_object_hash_bytes": true,
+            "index_metadata_hash_bytes": true
+          }
+        }
+      ]
+    },
+    "final_named_subject_red": {
+      "failed": 1,
+      "seconds": 3.6,
+      "samples": [
+        {
+          "unrelated": 0,
+          "save_seconds": 0.9335315770003945,
+          "foreground_overlap_seconds": 0.2548924379807431,
+          "diff_seconds": 0.2015968109772075,
+          "affected_routines": [],
+          "unassigned": [
+            {
+              "reason": "no unique admitted routine boundary",
+              "section_index": 0,
+              "source_offset": 18
+            }
+          ],
+          "test_seconds": 3.176,
+          "result": "fail",
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.05687989099533297,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 82,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.002112,
+              "platform_analysis_typed_graph_seconds": 0.000119,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 58,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 17,
+            "whole_owner_document_materialized": true
+          },
+          "native_constructor_seconds": {
+            "authentication_seconds": 0.000850168988108635,
+            "hydration_seconds": 0.0004802750190719962,
+            "construction_and_freshness_seconds": 0.007711891987128183,
+            "total_open_seconds": 0.009042335994308814
+          },
+          "extent_revalidation": null,
+          "changed_dependency_consumers": [
+            18
+          ],
+          "independent_frozen_verify_seconds": null,
+          "propagation_work": {
+            "phase_entries": 15,
+            "document_calls": 1,
+            "object_hash_bytes": 935292,
+            "definition_object_hash_bytes": 386608,
+            "index_metadata_hash_bytes": 548684,
+            "source_dto_constructions": 0,
+            "owner_render_calls": 0,
+            "native_tool_auth_read_bytes": 114850752,
+            "native_tool_auth_read_bytes_under_lock": 28712688,
+            "owner_metadata_serialized_bytes": 1884,
+            "owner_metadata_serialized_bytes_under_lock": 0
+          },
+          "propagation_work_instrumentation": {
+            "request_claims": true,
+            "source_dto_constructions": true,
+            "owner_render_calls": true,
+            "definition_object_hash_bytes": true,
+            "index_metadata_hash_bytes": true
+          },
+          "diff_work": {
+            "phase_entries": 2,
+            "document_calls": 0,
+            "object_hash_bytes": 225202,
+            "definition_object_hash_bytes": 6926,
+            "index_metadata_hash_bytes": 218276,
+            "source_dto_constructions": 0,
+            "owner_render_calls": 0,
+            "native_tool_auth_read_bytes": 28712688,
+            "native_tool_auth_read_bytes_under_lock": 0,
+            "owner_metadata_serialized_bytes": 0,
+            "owner_metadata_serialized_bytes_under_lock": 0
+          },
+          "diff_work_instrumentation": {
+            "request_claims": true,
+            "source_dto_constructions": true,
+            "owner_render_calls": true,
+            "definition_object_hash_bytes": true,
+            "index_metadata_hash_bytes": true
+          }
+        }
+      ],
+      "qualification": "All five relevant Python modules restored to 03b67d51 in a fresh process, current engine. Final fixture includes explicit accepted storage labels. Actual operand changes, but caller attribution remains absent."
+    },
+    "named_diff_red": {
+      "failed": 1,
+      "seconds": 3.65,
+      "reason": "New proved extent existed but the normal query lacked routine_details. Source names later required the actual accepted has_storage_label/storage_name contract, not the assembly input label or runtime name alone."
+    }
+  },
+  "qualified": {
+    "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py tests/test_definition_type_scopes.py tests/test_definition_mixed_batches.py tests/test_restore_live_session_contract.py",
+    "coherent_focused_result": {
+      "passed": 37,
+      "failed": 0,
+      "seconds": 111.77
+    },
+    "final_extent_names_portability_controls": {
+      "passed": 6,
+      "failed": 0,
+      "seconds": 44.02,
+      "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py::test_admitted_caller_storage_fixed_touch tests/test_restore_caller_session.py::test_caller_extent_withdraws_unproved_or_overlapping_entry tests/test_restore_caller_session.py::test_portable_control_extent_binding_and_preimage_ownership"
+    },
+    "negative_clean_oracle_strengthening": {
+      "passed": 3,
+      "failed": 0,
+      "seconds": 19.43,
+      "reason": "Move the existing clean/reopen comparator to the changed unsupported state, retaining exact inverse; no extra clean solve per case.",
+      "diagnostics": "Clean source/globals/selections/presentation always compared. Existing comparator checks exact observed-input rows where available, otherwise asserts they are absent; optional negative diagnostic completeness is not claimed. Positive changed-cone observations are required nonempty and equal to clean."
+    },
+    "dependency_cone_control": {
+      "passed": 2,
+      "failed": 0,
+      "seconds": 17.93,
+      "changed_consumers": [
+        18
+      ]
+    },
+    "native": {
+      "passed": 909,
+      "failed": 0,
+      "seconds_approx": 10,
+      "command": "src/build/m68k_c_unit_tests.exe"
+    },
+    "samples": [
+      {
+        "unrelated": 0,
+        "save_seconds": 1.0244602730090264,
+        "foreground_overlap_seconds": 0.3564975800109096,
+        "diff_seconds": 0.19683986899326555,
+        "affected_routines": [
+          0
+        ],
+        "unassigned": [],
+        "test_seconds": 6.306,
+        "result": "pass",
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 40,
+          "accepted_cfg_input_instructions": 13,
+          "baseline_materialization_seconds": 0.07013823799206875,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 82,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001579,
+            "platform_analysis_typed_graph_seconds": 0.000151,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 58,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 17,
+          "whole_owner_document_materialized": true
+        },
+        "native_constructor_seconds": {
+          "authentication_seconds": 0.001260708988411352,
+          "hydration_seconds": 0.00034353401861153543,
+          "construction_and_freshness_seconds": 0.006957148987567052,
+          "total_open_seconds": 0.00856139199458994
+        },
+        "extent_revalidation": {
+          "checked": 2,
+          "native_c_calls": 1,
+          "native_nodes": 7,
+          "native_visits": 7,
+          "packed_instruction_definitions": 7,
+          "python_source_copy_bytes": 58,
+          "refused": 0,
+          "reused": 1,
+          "revalidation_attempts": 1,
+          "seconds": 0.002704139013076201
+        },
+        "changed_dependency_consumers": [
+          18
+        ],
+        "independent_frozen_verify_seconds": 0.2281825249956455,
+        "propagation_work": {
+          "phase_entries": 15,
+          "document_calls": 1,
+          "object_hash_bytes": 996586,
+          "definition_object_hash_bytes": 434022,
+          "index_metadata_hash_bytes": 562564,
+          "source_dto_constructions": 0,
+          "owner_render_calls": 0,
+          "native_tool_auth_read_bytes": 114850752,
+          "native_tool_auth_read_bytes_under_lock": 28712688,
+          "owner_metadata_serialized_bytes": 2080,
+          "owner_metadata_serialized_bytes_under_lock": 0
+        },
+        "propagation_work_instrumentation": {
+          "request_claims": true,
+          "source_dto_constructions": true,
+          "owner_render_calls": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        },
+        "diff_work": {
+          "phase_entries": 2,
+          "document_calls": 0,
+          "object_hash_bytes": 260614,
+          "definition_object_hash_bytes": 22040,
+          "index_metadata_hash_bytes": 238574,
+          "source_dto_constructions": 0,
+          "owner_render_calls": 0,
+          "native_tool_auth_read_bytes": 28712688,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "owner_metadata_serialized_bytes": 0,
+          "owner_metadata_serialized_bytes_under_lock": 0
+        },
+        "diff_work_instrumentation": {
+          "request_claims": true,
+          "source_dto_constructions": true,
+          "owner_render_calls": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        }
+      },
+      {
+        "unrelated": 32,
+        "save_seconds": 1.877006219001487,
+        "foreground_overlap_seconds": 0.35065897399908863,
+        "diff_seconds": 0.32496646299841814,
+        "affected_routines": [
+          0
+        ],
+        "unassigned": [],
+        "test_seconds": 11.178,
+        "result": "pass",
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 360,
+          "accepted_cfg_input_instructions": 141,
+          "baseline_materialization_seconds": 0.3162107889947947,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 882,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.007733,
+            "platform_analysis_typed_graph_seconds": 0.002174,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 442,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 177,
+          "whole_owner_document_materialized": true
+        },
+        "native_constructor_seconds": {
+          "authentication_seconds": 0.0065261230047326535,
+          "hydration_seconds": 0.0017160660063382238,
+          "construction_and_freshness_seconds": 0.03579572099260986,
+          "total_open_seconds": 0.044037910003680736
+        },
+        "extent_revalidation": {
+          "checked": 34,
+          "native_c_calls": 1,
+          "native_nodes": 7,
+          "native_visits": 7,
+          "packed_instruction_definitions": 7,
+          "python_source_copy_bytes": 442,
+          "refused": 0,
+          "reused": 33,
+          "revalidation_attempts": 1,
+          "seconds": 0.005986088013742119
+        },
+        "changed_dependency_consumers": [
+          18
+        ],
+        "independent_frozen_verify_seconds": null,
+        "propagation_work": {
+          "phase_entries": 25,
+          "document_calls": 1,
+          "object_hash_bytes": 3878392,
+          "definition_object_hash_bytes": 2594740,
+          "index_metadata_hash_bytes": 1283652,
+          "source_dto_constructions": 0,
+          "owner_render_calls": 0,
+          "native_tool_auth_read_bytes": 114850752,
+          "native_tool_auth_read_bytes_under_lock": 28712688,
+          "owner_metadata_serialized_bytes": 4899,
+          "owner_metadata_serialized_bytes_under_lock": 0
+        },
+        "propagation_work_instrumentation": {
+          "request_claims": true,
+          "source_dto_constructions": true,
+          "owner_render_calls": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        },
+        "diff_work": {
+          "phase_entries": 2,
+          "document_calls": 0,
+          "object_hash_bytes": 629408,
+          "definition_object_hash_bytes": 63396,
+          "index_metadata_hash_bytes": 566012,
+          "source_dto_constructions": 0,
+          "owner_render_calls": 0,
+          "native_tool_auth_read_bytes": 28712688,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "owner_metadata_serialized_bytes": 0,
+          "owner_metadata_serialized_bytes_under_lock": 0
+        },
+        "diff_work_instrumentation": {
+          "request_claims": true,
+          "source_dto_constructions": true,
+          "owner_render_calls": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        }
+      }
+    ],
+    "no_full_suite": "Only focused normal-route/ownership/oracle tests. No 52-scenario acceptance, 159-test compatibility loop, private media, runtime session or target gate.",
+    "samples_before_final_names": [
+      {
+        "unrelated": 0,
+        "save_seconds": 0.9046751109999605,
+        "foreground_overlap_seconds": 0.26377863800735213,
+        "diff_seconds": 0.18930472500505857,
+        "affected_routines": [
+          0
+        ],
+        "unassigned": [],
+        "test_seconds": 6.261,
+        "result": "pass",
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 40,
+          "accepted_cfg_input_instructions": 13,
+          "baseline_materialization_seconds": 0.05932542300433852,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 82,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001906,
+            "platform_analysis_typed_graph_seconds": 0.000117,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 58,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 17,
+          "whole_owner_document_materialized": true
+        },
+        "native_constructor_seconds": {
+          "authentication_seconds": 0.0013772769889328629,
+          "hydration_seconds": 0.0003681819944176823,
+          "construction_and_freshness_seconds": 0.0071034709981177,
+          "total_open_seconds": 0.008848929981468245
+        },
+        "extent_revalidation": {
+          "checked": 2,
+          "native_c_calls": 1,
+          "native_nodes": 7,
+          "native_visits": 7,
+          "packed_instruction_definitions": 7,
+          "python_source_copy_bytes": 58,
+          "refused": 0,
+          "reused": 1,
+          "revalidation_attempts": 1,
+          "seconds": 0.004366202978417277
+        },
+        "changed_dependency_consumers": [
+          18
+        ],
+        "independent_frozen_verify_seconds": 0.22602742098388262,
+        "propagation_work": {
+          "phase_entries": 15,
+          "document_calls": 1,
+          "object_hash_bytes": 996586,
+          "definition_object_hash_bytes": 434022,
+          "index_metadata_hash_bytes": 562564,
+          "source_dto_constructions": 0,
+          "owner_render_calls": 0,
+          "native_tool_auth_read_bytes": 114850752,
+          "native_tool_auth_read_bytes_under_lock": 28712688,
+          "owner_metadata_serialized_bytes": 2080,
+          "owner_metadata_serialized_bytes_under_lock": 0
+        },
+        "propagation_work_instrumentation": {
+          "request_claims": true,
+          "source_dto_constructions": true,
+          "owner_render_calls": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        },
+        "diff_work": {
+          "phase_entries": 2,
+          "document_calls": 0,
+          "object_hash_bytes": 260614,
+          "definition_object_hash_bytes": 22040,
+          "index_metadata_hash_bytes": 238574,
+          "source_dto_constructions": 0,
+          "owner_render_calls": 0,
+          "native_tool_auth_read_bytes": 28712688,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "owner_metadata_serialized_bytes": 0,
+          "owner_metadata_serialized_bytes_under_lock": 0
+        },
+        "diff_work_instrumentation": {
+          "request_claims": true,
+          "source_dto_constructions": true,
+          "owner_render_calls": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        }
+      },
+      {
+        "unrelated": 32,
+        "save_seconds": 1.962548470008187,
+        "foreground_overlap_seconds": 0.2559323550085537,
+        "diff_seconds": 0.3006284940056503,
+        "affected_routines": [
+          0
+        ],
+        "unassigned": [],
+        "test_seconds": 9.725,
+        "result": "pass",
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 360,
+          "accepted_cfg_input_instructions": 141,
+          "baseline_materialization_seconds": 0.3164343679964077,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 882,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.007989,
+            "platform_analysis_typed_graph_seconds": 0.001976,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 442,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 177,
+          "whole_owner_document_materialized": true
+        },
+        "native_constructor_seconds": {
+          "authentication_seconds": 0.006290138990152627,
+          "hydration_seconds": 0.0018129810050595552,
+          "construction_and_freshness_seconds": 0.034976177994394675,
+          "total_open_seconds": 0.04307929798960686
+        },
+        "extent_revalidation": {
+          "checked": 34,
+          "native_c_calls": 1,
+          "native_nodes": 7,
+          "native_visits": 7,
+          "packed_instruction_definitions": 7,
+          "python_source_copy_bytes": 442,
+          "refused": 0,
+          "reused": 33,
+          "revalidation_attempts": 1,
+          "seconds": 0.00606642899219878
+        },
+        "changed_dependency_consumers": [
+          18
+        ],
+        "independent_frozen_verify_seconds": null,
+        "propagation_work": {
+          "phase_entries": 29,
+          "document_calls": 1,
+          "object_hash_bytes": 3878392,
+          "definition_object_hash_bytes": 2594740,
+          "index_metadata_hash_bytes": 1283652,
+          "source_dto_constructions": 0,
+          "owner_render_calls": 0,
+          "native_tool_auth_read_bytes": 114850752,
+          "native_tool_auth_read_bytes_under_lock": 28712688,
+          "owner_metadata_serialized_bytes": 4899,
+          "owner_metadata_serialized_bytes_under_lock": 0
+        },
+        "propagation_work_instrumentation": {
+          "request_claims": true,
+          "source_dto_constructions": true,
+          "owner_render_calls": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        },
+        "diff_work": {
+          "phase_entries": 2,
+          "document_calls": 0,
+          "object_hash_bytes": 629408,
+          "definition_object_hash_bytes": 63396,
+          "index_metadata_hash_bytes": 566012,
+          "source_dto_constructions": 0,
+          "owner_render_calls": 0,
+          "native_tool_auth_read_bytes": 28712688,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "owner_metadata_serialized_bytes": 0,
+          "owner_metadata_serialized_bytes_under_lock": 0
+        },
+        "diff_work_instrumentation": {
+          "request_claims": true,
+          "source_dto_constructions": true,
+          "owner_render_calls": true,
+          "definition_object_hash_bytes": true,
+          "index_metadata_hash_bytes": true
+        }
+      }
+    ],
+    "final_handoff": {
+      "passed": 12,
+      "failed": 0,
+      "seconds": 78.77,
+      "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py",
+      "scope": "Final source pin: new admitted/scaled caller, actual closed and unassigned names, unsupported-state clean oracles, portable guards and all six existing raw/disk live conflict/inverse cases. Other previously passing focused modules not rerun for this additive output refinement."
+    },
+    "retained_trace_checks": "Actual measured source-free query assertions replayed against retained final operation traces: phase entries present, instrumentation coverage true, document/source-DTO/owner-render counts zero. Coverage booleans excluded from totals.",
+    "named_diff_followup": {
+      "passed": 15,
+      "failed": 2,
+      "seconds": 41.95,
+      "reason": "Query field existed; exact accepted storage-name alias not yet included. Later six-case/final twelve-case runs cover the correction."
+    }
+  },
+  "claims": [
+    "Existing native routine solver admits caller [0,24) only with actual accepted instruction geometry, explicit program/callable entry, native edge/return checks, full declared call contract and known/absent interior-entry checks. Point register seeds are not whole-state barriers.",
+    "Control-only records carry semantic_closed=false. The existing bounded scalar editor explicitly refuses them as semantic edit ownership; broad call/shared-storage propagation remains asynchronous accepted-CFG work.",
+    "Normal diff reports before/after admitted extents and actual accepted runtime/storage names, including fixture_entry. Names never establish the extent.",
+    "A real atomic call-contract replacement plus note changes source 18, composes a foreground comment on an actual conditional branch without job retry, and preserves fresh reopen and selective exact inverse.",
+    "Changed observed address inputs equal clean full analysis, are nonempty and confined to caller consumer 18; full source-selection/expression/reference deltas match the clean oracle, with no unrelated branch/storage changes.",
+    "Missing call contract, overlapping entry and interior callable contract withdraw the proof and input-role claims. A later note gets no guessed caller despite its surviving label. Changed unsupported states match clean source via the existing comparator; optional diagnostic availability remains explicit.",
+    "Portable roundtrip retains definitions; changed policy and stale extent fingerprints refuse at their actual guards. Candidate map ownership preserves the immutable preimage. Truncated fallthrough proposals refuse.",
+    "The normal mixed-session genuine call-effect/comment conflicts and prior independent edit controls remain covered by the focused suite. One shared writer/solver/emitter; no new normal command, cache, service or default."
+  ],
+  "limits": [
+    "Coupled scale adds 32 ordinary conditional readers and 32 WORD storage cells; it is not an independent factorial code/storage or real Main benchmark.",
+    "Save still materializes 82/882 definition rows and reconciles 13/141 accepted instructions. Native constructor, IR capture, authentication/publication and protocol are separate costs; do not call the seven-node extra extent proof the whole save.",
+    "Extent checks reuse 1/33 unchanged records but still inspect 2/34 records. Python source buffer copies grow 58/442 bytes; C policy/decode allocation totals and failed-constructor work are not measured.",
+    "Diff emits no whole source or analysis, but total metadata authentication grows 238574/566012 bytes and measured 189/301 ms includes a 250 ms miss. Current attribution and changed-row/component enumeration still traverse owner metadata; no bounded-total-work or speedup claim.",
+    "Mutable tool authentication remains 28712688 bytes per diff sample. Source/tool authority, pending pinned-input choice and writer lock safety remain unchanged.",
+    "Runtime/copied/observed mappings beyond the exact header-bound raw load view, opaque/indirect call effects, aliases/shared-cell lifetime and newly discovered routine extents remain conservative/unqualified.",
+    "v26 retained operation, authored review beyond raw conditional scope, broader probes, migration/retirement, latency/full-stack and real-media pilot/cutover gates stay open. Pandora specialist callers unchanged.",
+    "Current ordinary label/name edits preserve only control geometry; names are taken from accepted label name/storage_name flags. Runtime aliases beyond the admitted raw view remain unqualified. No synthetic latency improvement is claimed against differently named/identified fixture revisions."
+  ],
+  "audit_findings": [
+    {
+      "path": "definition_source_diff.compare/_changed_rows",
+      "disposition": "open total-work gate",
+      "evidence": "Measured metadata hash bytes grow at fixed touched cone; source-confirmed loops enumerate all boundary descriptors, chunk entries and component keys. Future paired immutable-index diff and interval lookup must preserve overlap ambiguity and include metadata work, not only leaf reads."
+    },
+    {
+      "path": "restoration_current_semantics._save",
+      "disposition": "keep conservative wider fallback; open incremental source/effect ownership",
+      "evidence": "82/882 materialized rows, 13/141 CFG inputs; materialization 56/293 ms, native construction 8/31 ms in the coherent run. Extent geometry alone does not prove call result/shared-storage consumer closure or declaration retraction."
+    },
+    {
+      "path": "restoration_definition_intents function-summary identity / native summary lookup",
+      "disposition": "open interface/ambiguity contract",
+      "evidence": "Adding a new summary ID at the existing entry retained the old summary and did not change the desired operand. This fixture now uses explicit atomic remove/add; no claim of implicit replacement or duplicate-contract interpretation qualification."
+    },
+    {
+      "path": "definition_type_scopes.capture/control_subject",
+      "disposition": "keep admission-only; scale not qualified on real Main",
+      "evidence": "Candidate discovery and fingerprint checks scan existing per-owner facts/metadata; no new persisted solver cache or global native initialization is hidden in reopen."
+    },
+    {
+      "path": "tests/test_definition_type_scopes.py two race callbacks",
+      "disposition": "fixed stale test hooks",
+      "evidence": "Both recurse on the shared annotation publisher on untouched 03b67d51 (2 failures /10.98s). Temporarily restore the real publisher for the foreground annotation only; original semantic conflict, preservation, no-retry and fresh-reopen assertions unchanged."
+    }
+  ],
+  "process_accounting": {
+    "compile_setup": [
+      {
+        "seconds_approx": 13,
+        "reason": "New C admission API and declaration, two changed translation units/relink."
+      },
+      {
+        "seconds_approx": 16,
+        "reason": "Repeated header-dependent build after comment wording correction; avoidable iteration overhead, not an edit cost."
+      }
+    ],
+    "clock_for_approximate_builds": "Log birth/last-write timestamps, one-second resolution; no benchmark rebuild.",
+    "fixture_repairs": [
+      "0.43/1.91/0.67s authoring failures before the intended assertion; tuple collection and required metadata fields now checked by TargetMetadata.from_dict.",
+      "First red 10.57s had ambiguous two-summary fixture; disqualified rather than counted as effect proof. Corrected atomic replacement has explicit actual-operand assertion before attribution.",
+      "Overbroad runtime-scope refusal rejected the normal exact raw load map; direct owner read established its header-bound identity. Extra/copied/observed maps remain refused.",
+      "Named-diff controls first exposed absent field (3.65s), then missing accepted storage-name handling. Labels from assembly text are not source facts; final explicit metadata and native storage-name flag are tested."
+    ],
+    "qualification_iterations": [
+      {
+        "passed": 29,
+        "failed": 7,
+        "seconds": 111.1,
+        "reason": "Five rejected canonical raw-map extents, two stale recursive test hooks. No green credit."
+      },
+      {
+        "passed": 5,
+        "failed": 0,
+        "seconds": 39.77,
+        "reason": "Focused corrected admission and withdrawal controls."
+      },
+      {
+        "passed": 4,
+        "failed": 0,
+        "seconds": 19.19,
+        "reason": "Corrected hooks, prepare-update guard and scale controls."
+      },
+      {
+        "passed": 0,
+        "failed": 1,
+        "seconds": 3.6,
+        "reason": "Not a green run: final-subject old-route negative exits failure as expected."
+      }
+    ],
+    "later_focused_iterations": "Portable guard originally met the stronger existing policy guard before the new guard; now two separate discriminating checks. Named-source controls had 2 failures/15 passes (41.95s), then 2 failures/4 passes (31.63s); final six-case names/extent run passes. All retained logs are local; public receipt contains summaries only. Geometry/name dependency and stale-proof withdrawal checks use retained old/new subjects; corrected old-route final-subject red exits failure (3.60s), not a green result.",
+    "admission": "Only fresh public synthetic owners; no private originals, ROM, F.O.F.T. admission or emulator preparation.",
+    "rebuilds": "Existing small raw and disk frozen tests run as part of focused controls; no standalone full-media loop. They are outside save/diff timing.",
+    "full_qualification": "Not run; coherent focused suite once after fixes, then only changed names/withdrawal/oracle assertions. No 20-export retention replay.",
+    "final_family_qualification": {
+      "passed": 12,
+      "failed": 0,
+      "seconds": 78.77,
+      "reason": "Final coherent normal caller family after adding actual accepted storage names and current withdrawal/oracle controls; no full workflow/compatibility or private media run."
+    }
+  },
+  "proof_sources_sha256": {
+    "amiga_reversing/disasm/restoration_current_semantics.py": "772fa98acd49fa753d80251f4fa05a5eed9b8ddde0dcb99b127b2077be2b6f8e",
+    "amiga_reversing/tools/definition_components.py": "055a7b33e66e372a5062a48bf17509404b3074a0470e3ca549d196f082e3b71e",
+    "amiga_reversing/tools/definition_routine_inputs.py": "ebd35f500b9df777eefb2a1ed45a81d8cddf8c945fe9b41c30dad46c0ff417dd",
+    "amiga_reversing/tools/definition_source_diff.py": "49058c0aa265d024e590ce7fc3d692cf27e90ee3ce57c9f6651145097cef08c9",
+    "amiga_reversing/tools/definition_type_scopes.py": "0d1de94a82e74eca2523ae3b298592238877de5380306b847962e2769c24aa51",
+    "src/platform_file_lib.c": "17d156fd428d06c86b0bdff0bef2ecc8043e78fe1621fcc393c0429278253daf",
+    "src/platform_file_lib.h": "8b5c35918a93c4f46246cc5ab839389cfa36370a9294c21e1f684ea14063a600",
+    "tests/test_restore_caller_session.py": "8c1f24767acbef9b4c0d9d830f01679f7171c56cc2980e36a166a35ec9d7cdfa",
+    "tests/test_definition_type_scopes.py": "c44e80297e281fbd1d53f885efd84384eafcc0c3354e3f96dfce4fa5f4ea418f",
+    "docs/contracts/restore-workflow-v26.json": "89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec"
+  }
+}

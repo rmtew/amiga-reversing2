@@ -1,0 +1,487 @@
+{
+  "base_commit": "12999151ad869a9f7e21bf7fdb5c5c6dd630d993",
+  "commands": {
+    "safety_and_frozen_byte_proof": "PYTHONPATH=. RESTORE_SOURCE_ROUTING_VERIFY=1 /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_source_diff_readset.py::test_source_routing_explicit_admission_old_reader_and_failure tests/test_restore_source_diff_readset.py::test_source_routing_v2_field_and_absence_contract tests/test_restore_source_diff_readset.py::test_source_route_cost_gate_missing_and_growth_controls tests/test_restore_source_diff_readset.py::test_source_routing_does_not_readmit_stale_semantic_scope 'tests/test_restore_source_diff_readset.py::test_normal_diff_authenticated_read_set_safety_and_interchange[candidate-raw]' tests/test_restore_source_diff_readset.py::test_source_routing_disk_admission_refuses_without_installing tests/test_restore_source_diff_readset.py::test_source_routing_new_project_stale_expectation_does_not_publish tests/test_restore_workflow_contract.py -q",
+    "work_and_cost": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_source_diff_readset.py::test_normal_diff_fixed_touch_total_work tests/test_restore_source_diff_readset.py::test_source_routing_candidate_ordinary_cost_gate tests/test_restore_source_diff_readset.py::test_source_route_cost_gate_missing_and_growth_controls -q"
+  },
+  "contract": "docs/contracts/restore-source-routing-v2.json",
+  "environment": {
+    "machine": "x86_64",
+    "python": "3.14.10",
+    "system": "Linux"
+  },
+  "implementation": {
+    "admission": "Explicit state migration selects new primary roots. Existing-state migration does no replay/discovery and preserves accepted facts, logical descriptors and type-scope dependency identities. Unknown/absent routes stay distinct, old readers survive, stale scopes remain stale, interruption keeps HEAD unchanged.",
+    "authority": "Same current definitions plus authenticated originals/tools; existing native solver/emitter and one atomic component publisher. No query-only index, source text, original payload, journal or native arena added.",
+    "essential_fix": "Do not apply canonical-name point-policy normalization while merely migrating ordinary routing. That normalization changes valid descriptor fingerprints and forced wider analysis. Preserve descriptors, validate existing point schemas, and assert dependency identities are unchanged; no proof is re-admitted or weakened.",
+    "primary_encoding": "Source-family schema IDs, true routine uint32 coordinates, literal type names, typed uint64 selected-header fields and existing compact full-SHA child records. Cold headers have one authenticated reference; first inline-v2 variant removed.",
+    "safety_fixes": "Reject stale expected revision before first HEAD publication on both current/candidate, return explicit selected profile in admission receipt, validate interval domain/profile binding."
+  },
+  "native_engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "process_accounting": {
+    "byte_build_explanation": "First 0.358 s proof belonged to the subsequently rejected descriptor-normalizing prototype. One final proof was run after preserving valid semantic scopes. Do not treat the earlier receipt as certifying the final revision.",
+    "full_disk_runs": 0,
+    "integrated_runs": 0,
+    "iterations": [
+      {
+        "result": "First inline candidate: hash flat, parse/cost red.",
+        "seconds": 17.55
+      },
+      {
+        "result": "Single cold-reference refinement; still cost red.",
+        "seconds": 18.21
+      },
+      {
+        "result": "3 pass, admission response stale after successful migration; fixed revision handling.",
+        "seconds": 13.94
+      },
+      {
+        "result": "Matched annotation/browse and wider-save measurements.",
+        "seconds": 33.52
+      },
+      {
+        "result": "Executable cost rejection for first candidate.",
+        "seconds": 37.44
+      },
+      {
+        "result": "Domain-guard local import shadowed require_current; failed before proof, fixed alias.",
+        "seconds": 6.31
+      },
+      {
+        "result": "39 safety/contract pass and superseded raw proof.",
+        "seconds": 26.65
+      },
+      {
+        "result": "Frozen pre-preservation cost: 3 red / 1 pass.",
+        "seconds": 43.72
+      },
+      {
+        "result": "Shared early stale-new-project refusal and ABI/migration pass.",
+        "seconds": 7.25
+      },
+      {
+        "result": "New scope-preservation contract exposed descriptor-normalization regression.",
+        "seconds": 5.12
+      },
+      {
+        "result": "After preservation fix, candidate work/cost pass; old current red retained.",
+        "seconds": 38.53
+      },
+      {
+        "result": "Valid scopes preserved; deliberately stale scope still widens/refuses.",
+        "seconds": 8.57
+      },
+      {
+        "result": "Final matched cost qualification, old current red / candidate and cost green.",
+        "seconds": 37.39
+      },
+      {
+        "result": "Final 42 safety/contract checks and final raw proof, parallel independent cost process.",
+        "seconds": 26.74
+      },
+      {
+        "result": "Literal hex type-name schema follow-up, migration and stale controls pass.",
+        "seconds": 8.47
+      }
+    ],
+    "native_engine_compilations": 0,
+    "private_media_runs": 0,
+    "public_raw_independent_builds": 2
+  },
+  "results_and_limits": {
+    "byte_scope": "Existing native reproduction and independent vasm oracle report exact on final public raw candidate; separate from interactive timing. No private or full-disk rebuild.",
+    "closed_gate": "Diff authenticated bytes 169288/169288, parsed bytes 77390/77390, lookup visits 483/483 at 0/64 unrelated routines. Complete measured read set includes initial and final guards.",
+    "cost_scope": "No ordinary-cost regression at the matched 0/64 fixture; not a universal performance claim or default cutover. Fresh reopen/clean-source/undo and existing corruption/race/stale controls pass.",
+    "memory": "Record actual immutable objects/bytes written and observed pool counts; native allocator/high-water and hardware cache misses not collected. No memory-efficiency claim.",
+    "ordinary_cost": "Semantic save bytes 398324/666722 versus current 437029/1200314; write objects/syncs lower, and candidate browse/annotation bytes flat. Native work 2 decoded instructions, 4 dependency nodes and 4384 copied definition bytes at both sizes, no whole-owner document materialization.",
+    "still_unqualified": "Semantic-save metadata traversal still grows with unrelated state despite lower absolute work; do not label it fully bounded. Single wall times do not close the 250 ms CLI/live/integrated gates. Mutable full authentication unchanged. Disk/canonical-program diff, arbitrary literal-key performance, transitive call/SCC and real-media pilot remain unqualified."
+  },
+  "retirement": {
+    "keep": "Generic current and canonical v1 readers/writers are still required until migration/full workflow gates pass. Explicit review profile is not a second authoring stack.",
+    "open": "Default selection, disk admission, complete-stack qualification, and semantic dependency traversal before old-path cutover.",
+    "removed": "Superseded inline-v2 header branch; one cold header reference remains."
+  },
+  "safety_qualification": {
+    "elapsed_seconds": 26.74,
+    "frozen_byte_proof": {
+      "test_source_routing_explicit_admission_old_reader_and_failure": {
+        "outcome": "pass",
+        "seconds": 5.451,
+        "source_routing_admission": {
+          "fresh_reopen": true,
+          "idempotent_admission": true,
+          "interrupted_head_unchanged": true,
+          "old_reader_held_across_publication": true,
+          "ordinary_analysis_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "payload_and_definition_document_exact": true
+        },
+        "source_routing_independent_proof": {
+          "exact": true,
+          "scope": "Frozen public raw fixture; separate from interactive metrics.",
+          "seconds": 0.40551211999263614
+        }
+      }
+    },
+    "literal_hex_type_name_followup": {
+      "elapsed_seconds": 8.47,
+      "passed": 3,
+      "scope": "Same migration/stale-proof controls plus explicit eight-hex-digit type-name literal routing; no changed paths for Pair/Other cost fixtures. No repeated cost or byte gate for this schema-type correction."
+    },
+    "passed": 42,
+    "preceding_group_index_units": {
+      "elapsed_seconds": 54.31,
+      "passed": 33
+    },
+    "scope": "8 focused source-routing controls and 34 existing workflow contract tests; disk result is refusal, not candidate parity"
+  },
+  "schema": "restore-source-routing-candidate-v2",
+  "source_file_sha256": {
+    "amiga_reversing/disasm/restoration_current.py": "6618f5a7e09fcaea446c1a965aa4668d08d1354b2d02e987209893f84373e2cf",
+    "amiga_reversing/tools/definition_components.py": "3bf7520a50045689dbb3594d828cbd4123504faef00426c1354eda6145783639",
+    "amiga_reversing/tools/definition_group_index.py": "b9b95775a13d64e03e4ec0f5083d7b38f364e97b7fb7fc8fbaa88c753965bffc",
+    "amiga_reversing/tools/definition_project_index.py": "1ab85eb9ad22dbe3a4a2b57992107990d17750a962124fffe67fb720083361e1",
+    "amiga_reversing/tools/definition_routine_index.py": "846edcc26e706507ffb743262dfc024246d417345d72e891fb16f210843b2a9b",
+    "amiga_reversing/tools/definition_source_routing.py": "5fe25da76fbab77d3b07ea564219306f2d1a0a35c445d813c7f640c9e7d003e5",
+    "docs/contracts/restore-source-routing-v2.json": "63cdd488061e3450a5d932dd95d861bd6022adf92a8d9ac03244ec2348f7a489",
+    "tests/test_restore_source_diff_readset.py": "9eafd55ee9c1b9e3e6ff670d391f8826ef1dcf758612342f47a77cb5349c328a"
+  },
+  "source_tree_sha256": "b1b7f416bfecb0cdec1f2229776990c802ae31c77fa62609bce4b30ef47d671a",
+  "status": "Narrow raw candidate passes fixed-touch diff and matched ordinary-cost gates; explicit admission only. Default/current and integrated qualification unchanged.",
+  "test_first": {
+    "initial_contract": "2 red / 15.54 s: absent domain and current normal fixed-touch work growth",
+    "new_project_refusal": "2.70 s red: stale response after HEAD creation. Shared admission now refuses before publication.",
+    "scope_preservation": "5.12 s red: type proof was valid before migration and stale afterward. Three changed point-policy logical descriptors identified."
+  },
+  "work_and_cost_qualification": {
+    "cases": {
+      "test_normal_diff_fixed_touch_total_work[candidate]": {
+        "current_diff_work_gate": [
+          {
+            "actual_work": {
+              "index_keys_enumerated": 1,
+              "index_node_lookups": 483,
+              "object_hash_bytes": 169288,
+              "object_json_bytes_parsed": 77390
+            },
+            "admission_seconds": 1.2341913990094326,
+            "admission_work": {
+              "filesystem_file_syncs": 586,
+              "immutable_object_written_bytes": 271168,
+              "immutable_objects_created": 582
+            },
+            "admitted_storage": {
+              "bytes": 271168,
+              "objects": 582
+            },
+            "annotation_seconds": 0.17962361601530574,
+            "annotation_work": {
+              "exclusive_lock_held_seconds": 0.02311220101546496,
+              "filesystem_file_syncs": 13,
+              "immutable_object_written_bytes": 6001,
+              "index_node_lookups": 204,
+              "object_hash_bytes": 63724,
+              "object_json_bytes_parsed": 23346
+            },
+            "browse_seconds": 0.1414672340033576,
+            "browse_work": {
+              "index_node_lookups": 72,
+              "object_hash_bytes": 45266,
+              "object_json_bytes_parsed": 20640
+            },
+            "normal_cli_seconds": 0.18030098199960776,
+            "pool_before_diff": {
+              "active": 0,
+              "builds": 742,
+              "entries": 256,
+              "evictions": 486,
+              "families": 0,
+              "hits": 3633,
+              "retained_bytes": 717079
+            },
+            "routing": "source-routes-v2",
+            "save_seconds": 0.5828555159969255,
+            "save_work": {
+              "exclusive_lock_held_seconds": 0.07913469700724818,
+              "filesystem_file_syncs": 60,
+              "filesystem_fsync_seconds": 0.055634970020037144,
+              "immutable_object_written_bytes": 32230,
+              "immutable_objects_created": 58,
+              "index_node_lookups": 6410,
+              "index_serialized_bytes": 33939,
+              "object_hash_bytes": 398324,
+              "object_json_bytes_parsed": 129696
+            },
+            "semantic_scope": "closed_scalar_type_owners",
+            "semantic_work": {
+              "copied_definition_bytes": 4384,
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "totals": {
+              "duplicate_initial_calls": 0,
+              "duplicate_parse_calls": 0,
+              "guard_bytes": 84644,
+              "initial_bytes": 84644,
+              "objects": 150,
+              "parsed_bytes": 77390
+            },
+            "unrelated_routines": 0
+          },
+          {
+            "actual_work": {
+              "index_keys_enumerated": 1,
+              "index_node_lookups": 483,
+              "object_hash_bytes": 169288,
+              "object_json_bytes_parsed": 77390
+            },
+            "admission_seconds": 8.565605596988462,
+            "admission_work": {
+              "filesystem_file_syncs": 4696,
+              "immutable_object_written_bytes": 3005770,
+              "immutable_objects_created": 4692
+            },
+            "admitted_storage": {
+              "bytes": 3005770,
+              "objects": 4692
+            },
+            "annotation_seconds": 0.19830078800441697,
+            "annotation_work": {
+              "exclusive_lock_held_seconds": 0.018969775992445648,
+              "filesystem_file_syncs": 13,
+              "immutable_object_written_bytes": 6001,
+              "index_node_lookups": 204,
+              "object_hash_bytes": 63724,
+              "object_json_bytes_parsed": 23416
+            },
+            "browse_seconds": 0.11960043001454324,
+            "browse_work": {
+              "index_node_lookups": 72,
+              "object_hash_bytes": 45266,
+              "object_json_bytes_parsed": 21441
+            },
+            "normal_cli_seconds": 0.14247253601206467,
+            "pool_before_diff": {
+              "active": 0,
+              "builds": 1389,
+              "entries": 256,
+              "evictions": 1133,
+              "families": 0,
+              "hits": 5743,
+              "retained_bytes": 735260
+            },
+            "routing": "source-routes-v2",
+            "save_seconds": 0.9714707759849261,
+            "save_work": {
+              "exclusive_lock_held_seconds": 0.18684842201764695,
+              "filesystem_file_syncs": 60,
+              "filesystem_fsync_seconds": 0.04920799203682691,
+              "immutable_object_written_bytes": 32230,
+              "immutable_objects_created": 58,
+              "index_node_lookups": 32874,
+              "index_serialized_bytes": 58142,
+              "object_hash_bytes": 666722,
+              "object_json_bytes_parsed": 208915
+            },
+            "semantic_scope": "closed_scalar_type_owners",
+            "semantic_work": {
+              "copied_definition_bytes": 4384,
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "totals": {
+              "duplicate_initial_calls": 0,
+              "duplicate_parse_calls": 0,
+              "guard_bytes": 84644,
+              "initial_bytes": 84644,
+              "objects": 150,
+              "parsed_bytes": 77390
+            },
+            "unrelated_routines": 64
+          }
+        ],
+        "outcome": "pass",
+        "seconds": 18.675
+      },
+      "test_normal_diff_fixed_touch_total_work[current]": {
+        "current_diff_work_gate": [
+          {
+            "actual_work": {
+              "index_keys_enumerated": 1,
+              "index_node_lookups": 661,
+              "object_hash_bytes": 173088,
+              "object_json_bytes_parsed": 80309
+            },
+            "admission_seconds": 0.7578949460003059,
+            "admission_work": {
+              "filesystem_file_syncs": 378,
+              "immutable_object_written_bytes": 172414,
+              "immutable_objects_created": 376
+            },
+            "admitted_storage": {
+              "bytes": 172414,
+              "objects": 376
+            },
+            "annotation_seconds": 0.15498552401550114,
+            "annotation_work": {
+              "exclusive_lock_held_seconds": 0.018404298985842615,
+              "filesystem_file_syncs": 21,
+              "immutable_object_written_bytes": 11433,
+              "index_node_lookups": 451,
+              "object_hash_bytes": 94496,
+              "object_json_bytes_parsed": 36462
+            },
+            "browse_seconds": 0.11170207499526441,
+            "browse_work": {
+              "index_node_lookups": 123,
+              "object_hash_bytes": 59742,
+              "object_json_bytes_parsed": 28254
+            },
+            "normal_cli_seconds": 0.16773450700566173,
+            "pool_before_diff": {
+              "active": 0,
+              "builds": 102,
+              "entries": 102,
+              "evictions": 0,
+              "families": 0,
+              "hits": 499,
+              "retained_bytes": 210502
+            },
+            "routing": null,
+            "save_seconds": 0.6829258159850724,
+            "save_work": {
+              "exclusive_lock_held_seconds": 0.10462990900850855,
+              "filesystem_file_syncs": 74,
+              "filesystem_fsync_seconds": 0.06851734503288753,
+              "immutable_object_written_bytes": 40707,
+              "immutable_objects_created": 72,
+              "index_node_lookups": 10390,
+              "index_serialized_bytes": 44136,
+              "object_hash_bytes": 437029,
+              "object_json_bytes_parsed": 149934
+            },
+            "semantic_scope": "closed_scalar_type_owners",
+            "semantic_work": {
+              "copied_definition_bytes": 4384,
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "totals": {
+              "duplicate_initial_calls": 0,
+              "duplicate_parse_calls": 0,
+              "guard_bytes": 86544,
+              "initial_bytes": 86544,
+              "objects": 160,
+              "parsed_bytes": 80309
+            },
+            "unrelated_routines": 0
+          },
+          {
+            "actual_work": {
+              "index_keys_enumerated": 1,
+              "index_node_lookups": 691,
+              "object_hash_bytes": 197920,
+              "object_json_bytes_parsed": 92717
+            },
+            "admission_seconds": 5.7796341000066604,
+            "admission_work": {
+              "filesystem_file_syncs": 3038,
+              "immutable_object_written_bytes": 1932331,
+              "immutable_objects_created": 3036
+            },
+            "admitted_storage": {
+              "bytes": 1932331,
+              "objects": 3036
+            },
+            "annotation_seconds": 0.21524177401443012,
+            "annotation_work": {
+              "exclusive_lock_held_seconds": 0.027419916994404048,
+              "filesystem_file_syncs": 21,
+              "immutable_object_written_bytes": 11433,
+              "index_node_lookups": 465,
+              "object_hash_bytes": 104836,
+              "object_json_bytes_parsed": 41629
+            },
+            "browse_seconds": 0.13269227198907174,
+            "browse_work": {
+              "index_node_lookups": 131,
+              "object_hash_bytes": 70082,
+              "object_json_bytes_parsed": 34222
+            },
+            "normal_cli_seconds": 0.2179178119986318,
+            "pool_before_diff": {
+              "active": 0,
+              "builds": 640,
+              "entries": 256,
+              "evictions": 384,
+              "families": 0,
+              "hits": 1938,
+              "retained_bytes": 1002416
+            },
+            "routing": null,
+            "save_seconds": 1.2940892170008738,
+            "save_work": {
+              "exclusive_lock_held_seconds": 0.19998133400804363,
+              "filesystem_file_syncs": 76,
+              "filesystem_fsync_seconds": 0.10590263991616666,
+              "immutable_object_written_bytes": 42778,
+              "immutable_objects_created": 74,
+              "index_node_lookups": 41610,
+              "index_serialized_bytes": 148025,
+              "object_hash_bytes": 1200314,
+              "object_json_bytes_parsed": 392413
+            },
+            "semantic_scope": "closed_scalar_type_owners",
+            "semantic_work": {
+              "copied_definition_bytes": 4384,
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "totals": {
+              "duplicate_initial_calls": 0,
+              "duplicate_parse_calls": 0,
+              "guard_bytes": 98960,
+              "initial_bytes": 98960,
+              "objects": 172,
+              "parsed_bytes": 92717
+            },
+            "unrelated_routines": 64
+          }
+        ],
+        "outcome": "red",
+        "seconds": 16.875
+      },
+      "test_source_route_cost_gate_missing_and_growth_controls": {
+        "outcome": "pass",
+        "seconds": 0.002
+      },
+      "test_source_routing_candidate_ordinary_cost_gate": {
+        "outcome": "pass",
+        "seconds": 0.001,
+        "source_route_ordinary_cost_regressions": []
+      }
+    },
+    "elapsed_seconds": 37.39,
+    "result": "1 preserved current red / 3 pass (candidate scaling, matched ordinary costs, discriminating counter controls)"
+  }
+}

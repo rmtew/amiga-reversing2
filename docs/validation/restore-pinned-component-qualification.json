@@ -1,0 +1,368 @@
+{
+  "base_commit": "60e2cdb7581d0d8ac0ba19f5db2c4ebdb9934965",
+  "engine_sha256": "9f875721344efc25b48cbbdbd74c301d5865e4d2a5292cebbba7e5588eeeb879",
+  "environment": {
+    "compiler": "cc Debian 14.2.0-19; unchanged engine, no compilation",
+    "os": "Linux x86_64",
+    "python": "3.14.10"
+  },
+  "focused_results": {
+    "authority-controls": {
+      "errors": "0",
+      "failures": "0",
+      "properties": [],
+      "skipped": "0",
+      "tests": "10",
+      "time": "25.161"
+    },
+    "component-negative": {
+      "errors": "0",
+      "failures": "0",
+      "properties": [],
+      "skipped": "0",
+      "tests": "2",
+      "time": "0.614"
+    },
+    "component-red": {
+      "errors": "0",
+      "failures": "1",
+      "properties": [],
+      "skipped": "0",
+      "tests": "1",
+      "time": "2.230"
+    },
+    "component-session": {
+      "errors": "0",
+      "failures": "0",
+      "properties": [
+        {
+          "name": "semantic_foreground_seconds",
+          "value": "0.1546178550051991"
+        },
+        {
+          "name": "semantic_durable_seconds",
+          "value": "0.5066952240013052"
+        },
+        {
+          "name": "component_proof_seconds",
+          "value": "0.22610716399503872"
+        },
+        {
+          "name": "independent_full_oracle_seconds",
+          "value": "0.40517283100052737"
+        }
+      ],
+      "skipped": "0",
+      "tests": "1",
+      "time": "4.721"
+    },
+    "final-focused": {
+      "classification": "test regex expected input mode; actual upstream guard correctly refused input_mode; fixed test, no duplicate guard retained",
+      "errors": "0",
+      "failures": "1",
+      "properties": [],
+      "skipped": "0",
+      "tests": "3",
+      "time": "3.727"
+    },
+    "fixed-touch": {
+      "errors": "0",
+      "failures": "0",
+      "properties": [],
+      "skipped": "0",
+      "tests": "1",
+      "time": "46.483"
+    },
+    "member-final": {
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "1",
+      "time": "4.021"
+    },
+    "preflight-green": {
+      "failures": 0,
+      "tests": 2,
+      "time": 0.38
+    },
+    "preflight-red": {
+      "errors": "0",
+      "failures": "1",
+      "properties": [],
+      "skipped": "0",
+      "tests": "1",
+      "time": "0.476"
+    },
+    "restart": {
+      "errors": "0",
+      "failures": "0",
+      "properties": [],
+      "skipped": "0",
+      "tests": "2",
+      "time": "6.643"
+    }
+  },
+  "integrated_baseline": "14e7b1ea: 46/52; not rerun or replaced by focused results",
+  "iteration_overhead": {
+    "authority_controls_seconds": 25.161,
+    "fixed_touch_seconds": 46.483,
+    "fixture_repairs": [
+      "fixture returns project path, not DiskSet",
+      "temporary test project requires authenticated actual native library root",
+      "batch save returns actions, not action",
+      "save response does not imply owner inventory",
+      "existing upstream mixed-mode refusal uses input_mode, not input mode; removed redundant proposed guard"
+    ],
+    "no_full_suite_loop": true,
+    "transport_reconnect": "retained results and live commands; no replay"
+  },
+  "machine_preflight": {
+    "errors": [],
+    "inputs": {
+      "boot_rom": {
+        "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+        "size": 524288
+      },
+      "executable": {
+        "sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+        "size": 99123512
+      }
+    },
+    "status": "available"
+  },
+  "normal_launch_missing_inputs": {
+    "cases_unexecuted": 52,
+    "status": "fail",
+    "wall_seconds": 0.4807
+  },
+  "red_controls": {
+    "component_route": "verify_member requires input_mode member",
+    "preflight": "qualification_inputs reached before required input preflight"
+  },
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest -q tests/test_current_media_component_proof.py tests/test_current_member_inputs.py tests/test_current_machine_probe.py",
+    "PYTHONPATH=. python -m pytest -q -s tests/test_restore_native_authority.py::test_combined_fixed_touch_normal_work_gate",
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_input_authority.py tests/test_restore_native_authority.py -k \"not fixed_touch_normal_work_gate\""
+  ],
+  "scale": {
+    "failed_work_requirements": [],
+    "samples": [
+      {
+        "admission_seconds": 1.0840598710055929,
+        "browse_seconds": 0.12499891201150604,
+        "cold_reopen_seconds": 0.25347461400087923,
+        "cold_tool_auth": {
+          "native_image_admission_read_bytes": 14416949,
+          "sealed_native_auth_read_bytes": 14407496
+        },
+        "durable_seconds": 0.41371406201506034,
+        "export_seconds": 0.33411786501528695,
+        "foreground_seconds": 0.10341277401312254,
+        "fresh_inverse": true,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "ordinary_work": {
+          "copied_definition_bytes": 3367,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.05476484601967968,
+          "exclusive_lock_wait_seconds": 4.8327987315133214e-05,
+          "image_read_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 2089,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes_under_lock": 196051,
+          "owner_manifest_serialized_bytes_under_lock": 3405,
+          "sealed_media_guard_checks_under_lock": 2,
+          "sealed_native_guard_checks_under_lock": 1
+        },
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "admission_seconds": 1.2429661979840603,
+        "browse_seconds": 0.09407736200955696,
+        "cold_reopen_seconds": 0.19291619799332693,
+        "cold_tool_auth": {
+          "native_image_admission_read_bytes": 14416949,
+          "sealed_native_auth_read_bytes": 14407496
+        },
+        "durable_seconds": 0.4388338819844648,
+        "export_seconds": 1.1163512429920956,
+        "foreground_seconds": 0.11537493398645893,
+        "fresh_inverse": true,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "ordinary_work": {
+          "copied_definition_bytes": 3367,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.055626899003982544,
+          "exclusive_lock_wait_seconds": 9.655498433858156e-05,
+          "image_read_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 2089,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes_under_lock": 196051,
+          "owner_manifest_serialized_bytes_under_lock": 3405,
+          "sealed_media_guard_checks_under_lock": 2,
+          "sealed_native_guard_checks_under_lock": 1
+        },
+        "unrelated_owners": 8,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "admission_seconds": 2.3156836679845583,
+        "browse_seconds": 0.1125510870188009,
+        "cold_reopen_seconds": 0.22420471798977815,
+        "cold_tool_auth": {
+          "native_image_admission_read_bytes": 14416949,
+          "sealed_native_auth_read_bytes": 14407496
+        },
+        "durable_seconds": 0.4190225759812165,
+        "export_seconds": 2.5074807470082305,
+        "foreground_seconds": 0.1044206169899553,
+        "fresh_inverse": true,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "ordinary_work": {
+          "copied_definition_bytes": 3367,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.05243733001407236,
+          "exclusive_lock_wait_seconds": 4.8766989493742585e-05,
+          "image_read_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 2089,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes_under_lock": 196051,
+          "owner_manifest_serialized_bytes_under_lock": 3405,
+          "sealed_media_guard_checks_under_lock": 2,
+          "sealed_native_guard_checks_under_lock": 1
+        },
+        "unrelated_owners": 32,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "admission_seconds": 1.133523366006557,
+        "browse_seconds": 0.11008401899016462,
+        "cold_reopen_seconds": 0.18051807500887662,
+        "cold_tool_auth": {
+          "native_image_admission_read_bytes": 14416949,
+          "sealed_native_auth_read_bytes": 14407496
+        },
+        "durable_seconds": 0.42795209999894723,
+        "export_seconds": 0.4245671030075755,
+        "foreground_seconds": 0.11061304601025768,
+        "fresh_inverse": true,
+        "media_bytes": 2703360,
+        "mode": "media",
+        "ordinary_work": {
+          "copied_definition_bytes": 3367,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.07779119999031536,
+          "exclusive_lock_wait_seconds": 5.980802234262228e-05,
+          "image_read_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 2089,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes_under_lock": 196051,
+          "owner_manifest_serialized_bytes_under_lock": 3405,
+          "sealed_media_guard_checks_under_lock": 2,
+          "sealed_native_guard_checks_under_lock": 1
+        },
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "admission_seconds": 1.1486324809957296,
+        "browse_seconds": 0.0912975009996444,
+        "cold_reopen_seconds": 0.31919722000020556,
+        "cold_tool_auth": {
+          "native_image_admission_read_bytes": 14416949,
+          "sealed_native_auth_read_bytes": 14407496
+        },
+        "durable_seconds": 0.5075469359871931,
+        "export_seconds": 0.4628678909793962,
+        "foreground_seconds": 0.14680567898903973,
+        "fresh_inverse": true,
+        "media_bytes": 4505600,
+        "mode": "media",
+        "ordinary_work": {
+          "copied_definition_bytes": 3367,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.06960369399166666,
+          "exclusive_lock_wait_seconds": 5.6352000683546066e-05,
+          "image_read_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 2089,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes_under_lock": 196051,
+          "owner_manifest_serialized_bytes_under_lock": 3405,
+          "sealed_media_guard_checks_under_lock": 2,
+          "sealed_native_guard_checks_under_lock": 1
+        },
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      }
+    ]
+  },
+  "schema": "restore-pinned-component-qualification-v1",
+  "scope": {
+    "explicit_opt_in_only": true,
+    "full_suite_runs": 0,
+    "native_builds": 0,
+    "normal_default_changed": false,
+    "oracle": "one independent full frozen native/vasm and codec/placement comparison on final six-byte semantic fixture; established authority tests also ran their own full controls",
+    "private_media_admitted": false,
+    "qualified_component_scope": "complete canonical owner and linked aliases; no full-media claim",
+    "runtime_replay": false,
+    "unqualified": [
+      "automatic affected-owner proof completeness",
+      "unchanged-certificate composition across revisions",
+      "sub-component in-situ relocation closure",
+      "new-engine/changed-original semantic re-admission",
+      "arbitrary SCC/call/shared-alias edits",
+      "exact scoped-diff work",
+      "mutable authentication work",
+      "full replacement qualification"
+    ]
+  },
+  "source_sha256": {
+    "amiga_reversing/disasm/disk_set.py": "2a3d5b2a2a4567318f16cc9e8e528d570d03b08dc8d6e6fe4ef47093f74a17c6",
+    "amiga_reversing/disasm/restoration_current_disk.py": "aa0173064a202bc07c6f853aa557ca1d1f5290a1b43c6945975025af7b7411d5",
+    "docs/contracts/restore-machine-inputs-reviewed.json": "722608b3b5cf4f4f45dc4f527d65f9aeb38234320ec891f6bde37733f0f5cd8c",
+    "tests/restore_workflow/machine_probe.py": "307377ca58dbf4dcc3aaa751708d1de56e757578503af33612e24547d2e18b1a",
+    "tests/restore_workflow/run.py": "46b35371634dffb2cd1162e3cbea925b79306c9942e7a10cecc782bc08b0e648",
+    "tests/test_current_machine_probe.py": "57bfc3e0cc23841ca893bc06009abea46e39136a9725eef796c9f6602094caee",
+    "tests/test_current_media_component_proof.py": "1caeafd82bfef95fd2a5a01ee63a0c4b9f44e058c50374226ed27e11ac4dc539",
+    "tests/test_current_member_inputs.py": "34155008e4ef8df46a25d9578931330329705c1982215538518fc6574b4382a9"
+  }
+}

@@ -1,0 +1,136 @@
+{
+  "base": "d6fc112d0efc60445a9b67ffd146bae3d4e812d2",
+  "failed": 7,
+  "failures": [
+    "Exact job query still returns a current-source envelope, not explicit historical scope.",
+    "Job-only polling constructs/authenticates current snapshots, owners, originals and native tool; fixed-work gate fails as unrelated source grows."
+  ],
+  "log_sha256": "ec5cdb1ce9fed012eade042bc241803caa1c13f705a4b7935a81048550a84350",
+  "no_authority_change": true,
+  "passed": 0,
+  "positive_control": "Same observer must record current snapshot construction and native authentication for an actual current-state read; missing counters cannot qualify zero work.",
+  "samples": [
+    {
+      "disk": false,
+      "seconds": 0.027301767986500636,
+      "work": {
+        "current_snapshot_constructions": 1,
+        "image_read_bytes": 0,
+        "native_tool_auth_read_bytes": 30124416,
+        "phase_entries": 1
+      }
+    },
+    {
+      "disk": true,
+      "seconds": 0.03331851898110472,
+      "work": {
+        "canonical_owner_opens": 1,
+        "current_snapshot_constructions": 1,
+        "image_read_bytes": 1802240,
+        "native_tool_auth_read_bytes": 30124416,
+        "object_hash_bytes": 21364,
+        "object_json_bytes_parsed": 8676,
+        "phase_entries": 1
+      }
+    },
+    {
+      "code": 0,
+      "disk": false,
+      "owners": 0,
+      "seconds": [
+        0.041914809989975765,
+        0.04937886100378819,
+        0.03387846099212766
+      ],
+      "types": 0,
+      "work": {
+        "current_snapshot_constructions": 3,
+        "image_read_bytes": 0,
+        "native_tool_auth_read_bytes": 90373248,
+        "phase_entries": 3
+      }
+    },
+    {
+      "code": 64,
+      "disk": false,
+      "owners": 0,
+      "seconds": [
+        0.0289574240159709,
+        0.028594620001967996,
+        0.029821219010045752
+      ],
+      "types": 16,
+      "work": {
+        "current_snapshot_constructions": 3,
+        "image_read_bytes": 0,
+        "native_tool_auth_read_bytes": 90373248,
+        "phase_entries": 3
+      }
+    },
+    {
+      "code": 0,
+      "disk": true,
+      "owners": 0,
+      "seconds": [
+        0.03415841900277883,
+        0.030177084991009906,
+        0.03200349697726779
+      ],
+      "types": 0,
+      "work": {
+        "canonical_owner_opens": 3,
+        "current_snapshot_constructions": 3,
+        "image_read_bytes": 5406720,
+        "native_tool_auth_read_bytes": 90373248,
+        "object_hash_bytes": 64092,
+        "object_json_bytes_parsed": 26028,
+        "phase_entries": 3
+      }
+    },
+    {
+      "code": 0,
+      "disk": true,
+      "owners": 8,
+      "seconds": [
+        0.04191902498132549,
+        0.037383574002888054,
+        0.031210111017571762
+      ],
+      "types": 0,
+      "work": {
+        "canonical_owner_opens": 3,
+        "current_snapshot_constructions": 3,
+        "image_read_bytes": 5406720,
+        "native_tool_auth_read_bytes": 90373248,
+        "object_hash_bytes": 64092,
+        "object_json_bytes_parsed": 26028,
+        "phase_entries": 3
+      }
+    },
+    {
+      "code": 0,
+      "disk": true,
+      "owners": 32,
+      "seconds": [
+        0.03719245598767884,
+        0.06505072599975392,
+        0.05496410798514262
+      ],
+      "types": 0,
+      "work": {
+        "canonical_owner_opens": 3,
+        "current_snapshot_constructions": 3,
+        "image_read_bytes": 5406720,
+        "native_tool_auth_read_bytes": 90373248,
+        "object_hash_bytes": 64098,
+        "object_json_bytes_parsed": 26028,
+        "phase_entries": 3
+      }
+    }
+  ],
+  "schema": "restore-job-scope-red-v1",
+  "seconds": 12.63,
+  "tests": {
+    "tests/test_restore_job_scope.py": "90e2bc0d5c36239d4e009f6797e351666bbbccc1253feaa3e133c994db56f61b"
+  }
+}

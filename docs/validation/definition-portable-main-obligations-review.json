@@ -1,0 +1,265 @@
+{
+  "schema": "definition-portable-main-obligations-review-v1",
+  "parent_framework": "ef0f9ab415729f20dd0420e5a13c4fc2bef3953b",
+  "status": "Real Main portable dependency reconstruction and annotation round-trip qualified; durable Main semantic type save remains refused",
+  "scope": {
+    "review_only": true,
+    "production_defaults_changed": false,
+    "main_branch_changed": false,
+    "target_changed": false,
+    "original_media_or_asset_payloads_in_commit": false,
+    "durable_Main_type_save": false
+  },
+  "input": {
+    "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "size": 489472
+  },
+  "backend_sha256": "391829761aab52663c1edf3b50fd12d0ecb2e3b1f0b55ba7aa09466df96fa593",
+  "component_revision": "0c6b6f930029d33682e812bb6d6fc4f106a41f93aee6d6d449a33ea2edd12466",
+  "dependency_probe": {
+    "external_wall_seconds": 21.466996103001293,
+    "receipt": {
+      "authoring_status": "wider_analysis_required",
+      "cli_entry_wall_seconds": 21.25021473999368,
+      "disk_verified": false,
+      "full_analysis_runs": 0,
+      "latest_head_claimed": false,
+      "open_seconds": 0.15700988797470927,
+      "operation": "record-scope",
+      "query_seconds": 21.093204509001225,
+      "revision": "0c6b6f930029d33682e812bb6d6fc4f106a41f93aee6d6d449a33ea2edd12466",
+      "scope": "immutable_dependency_obligations",
+      "semantic_analysis_runs": 1,
+      "typed_flow_visits": 0
+    },
+    "result": {
+      "authoring_status": "wider_analysis_required",
+      "backend_sha256": "391829761aab52663c1edf3b50fd12d0ecb2e3b1f0b55ba7aa09466df96fa593",
+      "constructed_contracts": 428,
+      "contract_cpu_seconds": 0.118644,
+      "dependency_cpu_seconds": 0.937249,
+      "effect_frontiers": 2118,
+      "first_effect_offset": 20,
+      "first_incoming_caller": 361250,
+      "first_incoming_entry": 359232,
+      "first_outgoing_caller": 359314,
+      "first_outgoing_has_declared_contract": 0,
+      "first_outgoing_target": 359338,
+      "full_analysis_runs": 0,
+      "graph_nodes": 32077,
+      "incoming_calls": 4,
+      "incoming_contract": {
+        "closed_no_effect": 0,
+        "declared": 0,
+        "entry": 359232,
+        "escape_state": 0,
+        "escapes": 0,
+        "first_memory_input_index": 0,
+        "first_memory_offset": 0,
+        "first_memory_section": 0,
+        "first_memory_subject_kind": 0,
+        "inputs": 0,
+        "invalid": 0,
+        "memory_effects": 0,
+        "memory_state": 0,
+        "present": 1,
+        "register_state": 1,
+        "stop_offset": 4294967295,
+        "terminal_reason": 0
+      },
+      "latest_head_claimed": false,
+      "memory_frontiers": 7768,
+      "native_scope_seconds": 13.843487500969786,
+      "ordinary_bytes": 1366,
+      "ordinary_nodes": 397,
+      "outgoing_calls": 14,
+      "outgoing_contract": {
+        "closed_no_effect": 0,
+        "declared": 0,
+        "entry": 359338,
+        "escape_state": 2,
+        "escapes": 0,
+        "first_memory_input_index": 0,
+        "first_memory_offset": 0,
+        "first_memory_section": 0,
+        "first_memory_subject_kind": 0,
+        "inputs": 0,
+        "invalid": 1,
+        "memory_effects": 0,
+        "memory_state": 2,
+        "present": 1,
+        "register_state": 2,
+        "stop_offset": 359376,
+        "terminal_reason": 3
+      },
+      "preparation_seconds": 6.9973407500074245,
+      "reason": "unclosed call/control effects",
+      "revision": "0c6b6f930029d33682e812bb6d6fc4f106a41f93aee6d6d449a33ea2edd12466",
+      "seed_frontiers": 9,
+      "selected_bytes": 125650,
+      "selected_nodes": 31921,
+      "solve_visits": 0,
+      "source_misses": 0,
+      "source_reads": 9,
+      "status": 1,
+      "total_seconds": 20.967830231995322
+    }
+  },
+  "source_address_obligations": {
+    "address_space": "Main source offsets; runtime load base is 0x800",
+    "incoming": {
+      "caller": "0x58322",
+      "caller_name": "AudioStartSong",
+      "target": "0x57B40",
+      "target_name": "MuteAudio",
+      "interpretation": "Explicit register summary; memory and escape components UNKNOWN. Empty effect lists are not a no-write proof."
+    },
+    "outgoing": {
+      "caller": "0x57B92",
+      "caller_name": "AudioUpdateVoices",
+      "target": "0x57BAA",
+      "target_name": "AudioUpdateVoice",
+      "stop": "0x57BD0",
+      "runtime_stop": "0x583D0",
+      "instruction": "JSR (A0)",
+      "interpretation": "Existing direct-call summary constructor refuses DIRECT_BODY_UNSUPPORTED. No admitted target or memory/count preservation is invented."
+    },
+    "memory_subject_limit": "An INPUT-tagged effect is not a proved byte range: its default offset zero supplies neither a displacement nor a width.",
+    "remaining_boundary": "Incremental admission needs constructive incoming packets and sound call/shared-memory effect closure, including negative source-type reads; register policy seeds are not whole-state barriers. This is a framework dependency boundary, not proof that game runtime observation is intrinsically required."
+  },
+  "annotation_sequence": {
+    "checkpoint_open_seconds": 0.11280165397329256,
+    "exact_revision_undo": true,
+    "fresh_process_view_seconds": 0.5315068469499238,
+    "fresh_view_rows": 2,
+    "initial_two_proposals_seconds": 0.44868011301150545,
+    "read_only_array_preview_preserved": true,
+    "resumed_from_saved_state": true,
+    "semantic_type_save": false,
+    "sequence": [
+      {
+        "operation": "add",
+        "profile": {
+          "authenticated_component_bytes": 109451371,
+          "comment_table_only": true,
+          "semantic_analysis_runs": 0,
+          "whole_document_materialized": false
+        },
+        "revision": "498d1761af2c8fcd5c0d9bc73ffe4d5405847d9a1dfc8fcc8db4b2be216f8b57",
+        "seconds": 0.2747930290061049
+      },
+      {
+        "operation": "replace",
+        "profile": {
+          "authenticated_component_bytes": 109451457,
+          "changed_object_bytes": 13569,
+          "manifest_bytes": 35883,
+          "semantic_analysis_runs": 0,
+          "whole_document_materialized": false
+        },
+        "revision": "759ab98006d1e0f413704fe11cc06b9427233cb86953d148f1d5aa6c9783315f",
+        "seconds": 0.19327823002822697
+      },
+      {
+        "operation": "remove",
+        "profile": {
+          "authenticated_component_bytes": 109451450,
+          "comment_table_only": true,
+          "semantic_analysis_runs": 0,
+          "whole_document_materialized": false
+        },
+        "revision": "0c6b6f930029d33682e812bb6d6fc4f106a41f93aee6d6d449a33ea2edd12466",
+        "seconds": 0.18199155101319775
+      }
+    ],
+    "site": 359286
+  },
+  "annotation_budget": {
+    "target_seconds": 0.25,
+    "first_add_met": false,
+    "replace_met": true,
+    "remove_met": true,
+    "first_add_outlier_retained": true
+  },
+  "clean_control": {
+    "package_seconds": 1.9471434350125492,
+    "package_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+    "preparation_seconds": 633.1469690520316,
+    "stage": "clean-Main-source-package-exact"
+  },
+  "clean_control_comparison": {
+    "accepted_definitions_source_globals_selections_presentation_equal_prior": true,
+    "record_input_observations_equal": 7840,
+    "prior_control_backend_sha256": "55f87a82c9018cd5854f01129c62fe4538973b8f899423aa5d7b8a23ea0be162",
+    "prior_controls_are_investigative_until_current_engine_control": true
+  },
+  "final_export": {
+    "external_seconds": 27.580723015998956,
+    "receipt": {
+      "checkpoint_load_seconds": 0.132099415990524,
+      "cli_entry_wall_seconds": 27.2744616989512,
+      "component_revision": "0c6b6f930029d33682e812bb6d6fc4f106a41f93aee6d6d449a33ea2edd12466",
+      "disk_verified": false,
+      "full_analysis_json": "unavailable; independent analysis required",
+      "operation": "export",
+      "package_json_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+      "packaging_seconds": 0.4158867310034111,
+      "profile": {
+        "authentication_seconds": 2.887945241003763,
+        "control_discovery_runs": 0,
+        "dto_hydration_seconds": 5.468182974960655,
+        "full_analysis_json_available": false,
+        "native_stages": {
+          "footer_seconds": 3.415519,
+          "header_seconds": 2.081888,
+          "lookup_decode_seconds": 0.346235,
+          "policy_parse_validate_seconds": 2.92652,
+          "walk_seconds": 8.787116
+        },
+        "post_freshness_seconds": 0.20579004002502188,
+        "semantic_analysis_runs": 0,
+        "source_emission_seconds": 17.86165907100076,
+        "total_seconds": 26.423578320012894
+      },
+      "revision": "0c6b6f930029d33682e812bb6d6fc4f106a41f93aee6d6d449a33ea2edd12466",
+      "scope": "accepted_source_definitions"
+    },
+    "complete_package_equal_current_clean_and_prior_release": true,
+    "package_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+    "main_asset_descriptors": 32,
+    "materialization": {
+      "seconds": 0.09991818200796843,
+      "files": 42,
+      "exact_prior_materialized_tree": true,
+      "main_asset_descriptors": 32,
+      "new_render_or_analysis": false
+    },
+    "forbidden_full_analyzer_constructor_interposer_passed": true
+  },
+  "release_proof": {
+    "new_disk_or_assembly_gate_run": false,
+    "reason": "Complete source/asset package and 42 materialized files equal the prior release-verified subject. Existing native/vasm, five-placement and 37-asset proof remains separate; no claim of a new full-media gate."
+  },
+  "tests": {
+    "python": {
+      "passed": 90,
+      "seconds": 22.86,
+      "scope": "definition_components, definition_record_dependencies, source_definition_records and definition_checkpoint modules"
+    },
+    "native": {
+      "passed": 881,
+      "known_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry at src/test_m68k_ir.c:8137"
+    },
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "other_baseline_failures": "Previously recorded scalar-footprint/raw-address Python baseline failures not rerun; no whole-repository pass claim."
+  },
+  "retry": "One sparse-default host assertion after clean state and scope were saved; resumed annotation only, zero repeated Main analysis.",
+  "unavailable_timings": "Analysis JSON/capture/import were not individually persisted before the harness stopped; no timing inferred from file mtimes.",
+  "implementation_limits": [
+    "Native scope reports obligations only and always returns wider_analysis_required; no typed solve, accepted mutation or promotion occurs.",
+    "Source planner remains off the diagnostic scope path.",
+    "Schema-v2 preview affinity excludes only entry comments; semantic policy, component references, original, revision and decoder checks remain.",
+    "Comment membership edits require an existing comment lane and admitted exact source boundary; absent lane schema admission is refused."
+  ]
+}

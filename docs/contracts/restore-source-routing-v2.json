@@ -1,0 +1,173 @@
+{
+  "schema": "restore-source-routing-contract-v2",
+  "status": "qualified narrow raw review candidate; no default or integrated replacement qualification",
+  "admission": {
+    "operation": "state",
+    "migrate_current_definitions": true,
+    "source_routing": "source-routes-v2",
+    "existing_project_expected_revision": "required by qualification; stale roots refuse",
+    "scope": "canonical raw owner; disk explicitly unqualified",
+    "normal_reopen": "root descriptors select their reader; no automatic conversion or history replay",
+    "proof_preservation": "Decoded logical descriptors and all accepted type dependency identities remain unchanged; no point-policy normalization or proof re-admission during routing migration."
+  },
+  "authority": "Same authenticated original, native tool, semantic definitions and atomic component publisher. Routing/header records are primary, not an extra query index.",
+  "index_format": "definition-source-records-v1",
+  "domains": {
+    "source-families-v2": {
+      "family_ids": [
+        "definitions",
+        "definitions/facts",
+        "definitions/label_requests",
+        "definitions/labels",
+        "definitions/relative_dispatches",
+        "definitions/spans",
+        "legacy_audit",
+        "policy",
+        "record_projection_inputs",
+        "source_record_views",
+        "source_routine_inputs",
+        "source_expression_ownership",
+        "source_policy_inputs",
+        "review_notes",
+        "predicate_reviews/",
+        "policy/absolute_code_labels",
+        "policy/absolute_storage_slots",
+        "policy/abstract_regions",
+        "policy/bootblock",
+        "policy/custom_structs",
+        "policy/data_block_layouts",
+        "policy/entry_comments",
+        "policy/entry_register_seeds",
+        "policy/execution_views",
+        "policy/function_summaries",
+        "policy/library",
+        "policy/manual_data_references",
+        "policy/manual_representations",
+        "policy/manual_runtime_address_refs",
+        "policy/resident",
+        "policy/rsset_layout_regions",
+        "policy/rsset_use_site_bindings",
+        "policy/seeded_code_entrypoints",
+        "policy/seeded_code_labels",
+        "policy/seeded_entities",
+        "policy/suppressed_seeded_items",
+        "policy/target_equates",
+        "policy/target_type",
+        "source_dependencies",
+        "source_dependency_rows",
+        "source_globals",
+        "source_globals/declarations",
+        "source_globals/expressions",
+        "source_globals/labels",
+        "source_globals/runtime_aliases",
+        "source_globals/schema",
+        "source_presentation",
+        "source_scope_epoch",
+        "source_selections",
+        "source_routine_boundaries/",
+        "source_type_inputs/"
+      ],
+      "id_rule": "1-based, append-only; 0 is the literal UTF-8 fallback",
+      "route": "two family nibbles; exact kind 0, uint32 kind 1 plus eight coordinate nibbles, literal suffix kind 2",
+      "coordinate_families": [
+        "source_routine_boundaries/"
+      ],
+      "fallback": "unknown families or non-coordinate suffixes preserve exact text; not newly bounded",
+      "iteration": "explicit complete lexical iteration; namespace floor refuses (not an address index)",
+      "type_names": "source_type_inputs suffixes are literal identifiers, including eight-hex-digit names"
+    },
+    "source-intervals-v2": {
+      "key": "decimal depth 00..32, colon, eight lowercase hex digits",
+      "route": "uint8 depth followed by uint32 prefix, ten nibbles",
+      "constraint": "0 <= prefix < 2**depth",
+      "absence": "missing route differs from a present empty contribution vector",
+      "floor": "ordered depth/prefix predecessor"
+    }
+  },
+  "group_header": {
+    "schema": "source-group-header-v2",
+    "storage": "one source_group reference per primary metadata leaf; cold fields remain in its authenticated header object",
+    "v1_unsigned_fields": [
+      "count",
+      "symbol_count",
+      "use_count",
+      "page_size",
+      "point_start",
+      "point_end"
+    ],
+    "additional_uint64_paths": [
+      [
+        "object",
+        "size"
+      ],
+      [
+        "order",
+        "size"
+      ],
+      [
+        "extent_detail",
+        "binding",
+        "input",
+        "size"
+      ],
+      [
+        "chunks",
+        "index",
+        "size"
+      ]
+    ],
+    "wire": "16 lowercase hex digits for listed unsigned fields; decode restores integer type, including zero. Existing point-policy v1 already encodes its chunk-root size.",
+    "other_fields": "literal JSON values preserved, including booleans, signed numbers, fractional values, names and opaque digests; no source text, original payload or native arena is added",
+    "invalid": "unknown header version or wrong typed fields refuse",
+    "label_schema": "source-group-header-v3",
+    "logical_label_metadata_identity": {
+      "field": "logical_metadata_sha256",
+      "meaning": "Exact prior sha(canonical(decoded complete logical label metadata)), in the same primary authenticated label header as its chunk-root binding. Not a post-save cache.",
+      "admission": "Explicit source-routes-v2 admission upgrades old label headers without refreshing any proof. Normal reopen does not convert. Old v2 headers retain full fingerprint fallback.",
+      "writer": "Every label header passes the same store_group producer. Native reconciliation, normal label changes and exact inverse compute/reuse the exact authoritative value.",
+      "audit": "Full snapshot authentication verifies the relationship; ordinary local saves authenticate consumed header/root identities, not all unchanged subtrees."
+    }
+  },
+  "qualification": {
+    "fixed_touch": "same atomic nominal field rename plus note; 0/64 independently unrelated routines",
+    "ordinary_cost": "compare actual authenticated bytes and lookup visits for semantic save, annotation and browse; absence of counters fails",
+    "correctness": [
+      "same-engine clean full oracle",
+      "fresh process reopen",
+      "exact inverse",
+      "held old reader",
+      "atomic interrupted admission",
+      "referenced corruption and in-request mutation",
+      "stale root and wrong interval domain",
+      "explicit unsupported disk admission",
+      "separate frozen exact assembly"
+    ],
+    "latency": "existing v26 budgets unchanged; work comparison is separate",
+    "release": "no default switch or old-reader retirement until work, cost, migration and integrated gates qualify",
+    "semantic_save_fixed_touch": {
+      "gate": "Normal atomic field-plus-comment save, unchanged native dependencies at 0/64 unrelated routines; total and lock-held immutable object authentication bytes must both be equal. Missing phase instrumentation fails.",
+      "status": "RED: growing label scan removed, but total authenticated work still differs by 34 bytes and under-lock work by 18 bytes at 0/64; parsing also differs. Frozen exact-work assertions remain unchanged."
+    },
+    "label_dependency_controls": [
+      "Normal code label add/replace/remove and label.rename update the exact primary identity, with fresh reopen/inverse.",
+      "Add/edit/delete do not refresh deliberately stale accepted type proofs at admission; subsequent normal semantic save widens/refuses.",
+      "Prepared save refuses same-size consumed-header corruption and concurrent related label edit; foreground comment survives.",
+      "Old header positive observer control must serialize actual logical metadata; admitted new-header ordinary save must serialize none.",
+      "Old/new header comparison is compatibility work with no authored delta; full audit refuses false claimed relationship."
+    ],
+    "disjoint_bounded_field_gate": {
+      "status": "PASS for tested raw flat scalar sequential/gated save and selective inverse; not a total-work or latency qualification",
+      "tests": [
+        "tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[sequential]",
+        "tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[gated]"
+      ],
+      "reason": "Selected native declarations map via semantic type name to existing accepted owner ordinals; field byte coordinates remain exact. Real same-routine dependency movement still refuses. Foreground note, clean source, fresh reopen and exact undo pass.",
+      "receipt": "docs/validation/restore-semantic-nominal-declarations-v1.json"
+    }
+  },
+  "comparison_boundaries": {
+    "legacy_or_domain_migration": "Encoding-only migration has no authored delta. Comparing old to admitted records is an explicit encoding_compatibility_scan with bounded_work_qualified=false; it may enumerate legacy/domain-mismatched inventories.",
+    "admitted_new_to_new": "comparison_scope=admitted_source_routes_v2 identifies the admitted representation, not a universal latency or arbitrary-key bound. The existing 0/64 fixed-touch gate must still pass.",
+    "changed_unique_extent": "Union before and after admitted routine starts. Different individually unique starts leave attribution unassigned while preserving the actual delta; compare to full accepted/native oracle."
+  }
+}

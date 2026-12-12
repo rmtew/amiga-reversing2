@@ -1,0 +1,29 @@
+{
+  "baseline": "1031d2a4399c019d98fe2d36c84dbc52e0fd2f86",
+  "full_qualification": "Deferred until a candidate combines substantive native/retained-operation closures; mutable gate and prior latency misses unchanged.",
+  "green": {
+    "basic_seconds": 2.94,
+    "evidence": {
+      "candidate_owned_bytes": 30123680,
+      "canonical_images": 1,
+      "canonical_owned_bytes": 15061840,
+      "closed_duplicates": 1,
+      "constructor_candidates": 2,
+      "detached_build_frames": 1,
+      "old_and_new_share_execution_image": true,
+      "old_output_survives_eviction": true,
+      "source_and_media_exact": true
+    },
+    "extended_seconds": 3.71
+  },
+  "native_backend_sha256": "087dd9536d03447ada1283753935ca8921fbcca16c502e924dc7cf5372539572",
+  "red": {
+    "failed": 1,
+    "reason": "One of two genuinely concurrent normal requests retained a discarded image: sealed native binding unavailable.",
+    "seconds": 2.92
+  },
+  "red_checkpoint": "79973918",
+  "reproduce": "PYTHONPATH=. python -m pytest -q -s tests/test_native_cold_ownership.py",
+  "schema": "restore-native-cold-ownership-v1",
+  "scope": "Existing normal CLI/HTTP and canonical builder. Kernel fds, native handles and actual owned bytes observed independently of media/policy pool accounting. Old/new revision leases share one matching execution image; distinct-engine hot swapping not qualified."
+}

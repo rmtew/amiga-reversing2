@@ -2346,12 +2346,15 @@ static int append_metadata_entry_point_local(const char *object_start, const cha
   char entry_arg[64];
   char seed_origin[64];
   char source_path[192];
+  char name[64];
   uint8_t provenance = M68K_ANALYSIS_ENTRY_POINT_PROVENANCE_TARGET_METADATA;
   seed_origin[0] = '\0';
   source_path[0] = '\0';
+  name[0] = '\0';
   if (!json_number_field_local(object_start, object_end, "addr", &offset, &has_offset) ||
       !json_number_field_local(object_start, object_end, "hunk", &hunk, &has_hunk) ||
       !json_optional_string_field_local(object_start, object_end, "seed_origin", seed_origin, sizeof(seed_origin)) ||
+      !json_optional_string_field_local(object_start, object_end, "name", name, sizeof(name)) ||
       !json_optional_string_field_local(object_start, object_end, "source_path", source_path, sizeof(source_path)))
     return 0;
   if (!has_offset) return 1;
@@ -2362,7 +2365,10 @@ static int append_metadata_entry_point_local(const char *object_start, const cha
   }
   if (has_hunk) snprintf(entry_arg, sizeof(entry_arg), "%u:%u", (unsigned)hunk, (unsigned)offset);
   else snprintf(entry_arg, sizeof(entry_arg), "%u", (unsigned)offset);
-  return platform_file_analysis_policy_add_entry_point_arg_with_provenance(policy, entry_arg, provenance);
+  if (!platform_file_analysis_policy_add_entry_point_arg_with_provenance(policy, entry_arg, provenance)) return 0;
+  /* A root's optional name is a fallback, not a competing authored label.
+   * Explicit code/data declarations retain their existing precedence. */
+  return !name[0] || policy_add_named_label_local(policy,has_hunk ? hunk : 0U,offset,name);
 }
 
 static const char *json_array_field_local(const char *object_start, const char *object_end, const char *key,
@@ -2920,6 +2926,31 @@ static int append_metadata_execution_view_local(const char *object_start, const 
     provenance, use_mask);
 }
 
+static int layout_required_u32_local(const char *,const char *,const char *,uint32_t *);
+
+static int append_metadata_runtime_data_range_local(const char *start,const char *end,M68kAnalysisPolicy *policy) {
+  M68kAnalysisRuntimeDataRange r={0};char provenance[256]={0};
+  if(!layout_required_u32_local(start,end,"runtime_address",&r.address) ||
+      !layout_required_u32_local(start,end,"size",&r.size) || !r.size ||
+      !layout_required_u32_local(start,end,"element_count",&r.count) || !r.count || r.count>UINT16_MAX ||
+      !layout_required_u32_local(start,end,"element_stride",&r.stride) || !r.stride ||
+      (uint64_t)r.count*r.stride!=r.size || (uint64_t)r.address+r.size>UINT64_C(0x100000000) ||
+      !json_optional_string_field_local(start,end,"runtime_data_range_id",r.id,sizeof(r.id)) || !r.id[0] ||
+      !json_optional_string_field_local(start,end,"name",r.name,sizeof(r.name)) || !r.name[0] ||
+      !json_optional_string_field_local(start,end,"struct_name",r.struct_name,sizeof(r.struct_name)) || !r.struct_name[0] ||
+      !json_optional_string_field_local(start,end,"observation_provenance",provenance,sizeof(provenance)) || !provenance[0] ||
+      policy->runtime_data_range_count>=M68K_ANALYSIS_RUNTIME_DATA_RANGE_LIMIT) return 0;
+  /* Legacy debugger declarations may name an unresolved/platform layout.
+   * Retain their scope; the ordinary transfer grants no type without an exact
+   * known record/stride. Current edits separately require that stronger proof. */
+  for(size_t i=0;i<policy->runtime_data_range_count;i++) {
+    const M68kAnalysisRuntimeDataRange *old=&policy->runtime_data_ranges[i];
+    if(!strcmp(old->id,r.id) || ((uint64_t)r.address< (uint64_t)old->address+old->size &&
+        (uint64_t)old->address<(uint64_t)r.address+r.size)) return 0;
+  }
+  policy->runtime_data_ranges[policy->runtime_data_range_count++]=r;return 1;
+}
+
 static int append_metadata_runtime_observation_view_local(const char *object_start, const char *object_end,
     M68kAnalysisPolicy *policy) {
   uint32_t source_start = 0U;
@@ -3261,6 +3292,8 @@ static int append_metadata_function_summary_local(const char *object_start, cons
       !json_optional_string_field_local(object_start, object_end, "function_summary_id", function_summary_id, sizeof(function_summary_id)) ||
       !json_optional_string_field_local(object_start, object_end, "context_name", context_name, sizeof(context_name)) ||
       !has_hunk || function_summary_id[0] == '\0') return 0;
+  if (m68k_analysis_policy_reserve_function_summaries(policy,
+      (size_t)policy->function_summary_count + 1U)) return 0;
   summary = &policy->function_summaries[policy->function_summary_count];
   memset(summary, 0, sizeof(*summary));
   summary->has_section_index = 1U;
@@ -3273,6 +3306,19 @@ static int append_metadata_function_summary_local(const char *object_start, cons
     summary->callable_kind = M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE;
     summary->table_offset = table_offset;
     summary->entry_count = entry_count;
+  } else if (strcmp(callable_kind, "import") == 0 && !has_entry_offset && !has_table_offset && !has_entry_count) {
+    const char *end, *callee = json_object_field_local(object_start,object_end,"callee",&end);
+    int present=0;
+    summary->callable_kind=M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT;
+    if (!callee || !json_number_field_local(object_start,object_end,"call_site",&summary->call_site,&present) || !present ||
+        !json_number_field_local(callee,end,"entry_offset",&summary->callee_entry_offset,&present) || !present ||
+        !json_number_field_local(callee,end,"runtime_address",&summary->callee_runtime_address,&present) || !present ||
+        !json_optional_string_field_local(callee,end,"canonical_owner",summary->callee_owner,sizeof(summary->callee_owner)) || !summary->callee_owner[0] ||
+        !json_optional_string_field_local(callee,end,"input_sha256",summary->callee_input_sha256,sizeof(summary->callee_input_sha256)) || strlen(summary->callee_input_sha256)!=64 ||
+        !json_optional_string_field_local(callee,end,"contract_sha256",summary->callee_contract_sha256,sizeof(summary->callee_contract_sha256)) || strlen(summary->callee_contract_sha256)!=64) return 0;
+    for (uint16_t i=0;i<policy->function_summary_count;++i)
+      if (policy->function_summaries[i].callable_kind==M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT &&
+          policy->function_summaries[i].section_index==hunk && policy->function_summaries[i].call_site==summary->call_site) return 0;
   } else return 0;
   if (!copy_policy_text(summary->function_summary_id, sizeof(summary->function_summary_id), function_summary_id) ||
       !copy_policy_text(summary->context_name, sizeof(summary->context_name), context_name)) return 0;
@@ -3295,6 +3341,9 @@ static int append_metadata_function_summary_local(const char *object_start, cons
     cursor = json_skip_ws_local(result_end, results_end);
   }
   if (!append_metadata_function_summary_effects_local(object_start, object_end, summary)) return 0;
+  if (summary->callable_kind==M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT &&
+      (summary->input_count || summary->result_count || summary->memory_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_UNKNOWN ||
+       summary->escape_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_UNKNOWN)) return 0;
   policy->function_summary_count += 1U;
   return 1;
 }
@@ -3307,13 +3356,6 @@ static int policy_add_custom_struct_local(M68kAnalysisPolicy *policy, const char
   if (policy == NULL || name == NULL || name[0] == '\0' || size == 0U ||
       policy->custom_struct_count >= M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT) {
     return 0;
-  }
-  if (policy->custom_structs == NULL) {
-    policy->custom_structs = (M68kAnalysisCustomStruct *)calloc(M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT,
-      sizeof(*policy->custom_structs));
-    if (policy->custom_structs == NULL) return 0;
-    policy->custom_struct_capacity = M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT;
-    policy->custom_struct_owner = 1U;
   }
   if (policy->custom_struct_count >= policy->custom_struct_capacity) return 0;
   for (index = 0U; index < policy->custom_struct_count; ++index) {
@@ -3727,27 +3769,7 @@ static uint8_t policy_runtime_range_supports_use_local(const M68kAnalysisRuntime
 
 static int policy_runtime_address_to_source_offset_for_use_local(const M68kAnalysisPolicy *policy,
     uint32_t runtime_address, uint8_t use_mask, uint32_t *out_section_index, uint32_t *out_offset) {
-  uint16_t index;
-  uint8_t found = 0U;
-  uint8_t best_provenance = 0U;
-  uint32_t best_size = UINT32_MAX;
-  if (policy == NULL || out_section_index == NULL || out_offset == NULL) return 0;
-  for (index = 0U; index < policy->runtime_range_count; ++index) {
-    const M68kAnalysisRuntimeRange *range = &policy->runtime_ranges[index];
-    uint32_t delta;
-    if (!range->has_section_index || !policy_runtime_range_supports_use_local(range, use_mask) ||
-        runtime_address < range->runtime_address) continue;
-    delta = runtime_address - range->runtime_address;
-    if ((range->size != 0U && delta >= range->size) || range->offset > UINT32_MAX - delta) continue;
-    if (found && (range->provenance < best_provenance ||
-        (range->provenance == best_provenance && range->size >= best_size))) continue;
-    *out_section_index = range->section_index;
-    *out_offset = range->offset + delta;
-    best_provenance = range->provenance;
-    best_size = range->size;
-    found = 1U;
-  }
-  return found;
+  return m68k_analysis_policy_runtime_source(policy,runtime_address,use_mask,out_section_index,out_offset);
 }
 
 static int policy_runtime_address_to_source_offset_local(const M68kAnalysisPolicy *policy,
@@ -7839,7 +7861,7 @@ static uint32_t metadata_seeded_entity_role_flags_from_subtype_id_local(Metadata
     case METADATA_SEEDED_ENTITY_SUBTYPE_POINTER_TABLE: return M68K_ANALYSIS_STRUCTURED_DATA_ROLE_POINTER_TABLE;
     case METADATA_SEEDED_ENTITY_SUBTYPE_LOOKUP_TABLE: return M68K_ANALYSIS_STRUCTURED_DATA_ROLE_LOOKUP_TABLE;
     case METADATA_SEEDED_ENTITY_SUBTYPE_LENGTH_PREFIXED_STRING:
-      return M68K_ANALYSIS_STRUCTURED_DATA_ROLE_LENGTH_PREFIXED_STRING;
+      return M68K_ANALYSIS_STRUCTURED_DATA_ROLE_STRING | M68K_ANALYSIS_STRUCTURED_DATA_ROLE_LENGTH_PREFIXED_STRING;
     case METADATA_SEEDED_ENTITY_SUBTYPE_BITMAP: return M68K_ANALYSIS_STRUCTURED_DATA_ROLE_BITMAP;
     case METADATA_SEEDED_ENTITY_SUBTYPE_SOUND_SAMPLE: return M68K_ANALYSIS_STRUCTURED_DATA_ROLE_SOUND_SAMPLE;
     case METADATA_SEEDED_ENTITY_SUBTYPE_OPAQUE_DATA: return M68K_ANALYSIS_STRUCTURED_DATA_ROLE_OPAQUE_DATA;
@@ -7855,7 +7877,9 @@ static uint32_t metadata_seeded_entity_role_flags_from_subtype_id_local(Metadata
 
 static uint8_t metadata_seeded_entity_kind_from_ids_local(MetadataSeededEntitySubtypeId subtype_id,
     MetadataSeededEntityUnitId unit_id) {
-  if (subtype_id == METADATA_SEEDED_ENTITY_SUBTYPE_STRING) return M68K_ANALYSIS_STRUCTURED_DATA_STRING;
+  if (subtype_id == METADATA_SEEDED_ENTITY_SUBTYPE_STRING ||
+      subtype_id == METADATA_SEEDED_ENTITY_SUBTYPE_LENGTH_PREFIXED_STRING)
+    return M68K_ANALYSIS_STRUCTURED_DATA_STRING;
   if (subtype_id == METADATA_SEEDED_ENTITY_SUBTYPE_POINTER_TABLE) return M68K_ANALYSIS_STRUCTURED_DATA_LONGS;
   if (unit_id == METADATA_SEEDED_ENTITY_UNIT_WORDS) return M68K_ANALYSIS_STRUCTURED_DATA_WORDS;
   if (unit_id == METADATA_SEEDED_ENTITY_UNIT_LONGS) return M68K_ANALYSIS_STRUCTURED_DATA_LONGS;
@@ -9795,6 +9819,9 @@ static int append_metadata_generic_policy_text_local(const char *text, M68kAnaly
     }
     cursor = object_end;
   }
+  const char *custom_starts[M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT];
+  const char *custom_ends[M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT];
+  size_t custom_count = 0U;
   cursor = json_find_array_local(text, "custom_structs", &array_end);
   while (cursor != NULL && cursor < array_end) {
     const char *object_end;
@@ -9805,15 +9832,37 @@ static int append_metadata_generic_policy_text_local(const char *text, M68kAnaly
       platform_file_add_policy_parse_error_local(policy, diagnostics.list, "custom structs require object entries");
       return -1;
     }
-    if (!append_metadata_custom_struct_local(object_start, object_end, policy)) {
+    if (custom_count >= M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT) {
       platform_file_add_policy_parse_error_local(policy, diagnostics.list, "failed parsing target metadata custom struct");
       return -1;
     }
+    custom_starts[custom_count] = object_start;
+    custom_ends[custom_count++] = object_end;
     cursor = json_skip_ws_local(object_end, array_end);
     if (cursor < array_end) {
       if (*cursor != ',') return -1;
       cursor = json_skip_ws_local(cursor + 1, array_end);
       if (cursor == array_end) return -1;
+    }
+  }
+  /* All metadata entries are now bounded/located. Allocate once, before any
+   * record is populated or any derived lookup can retain a record pointer. */
+  size_t custom_required = (size_t)policy->custom_struct_count + custom_count;
+  if (custom_required > M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT) return -1;
+  if (custom_required > policy->custom_struct_capacity) {
+    M68kAnalysisCustomStruct *records = calloc(custom_required, sizeof(*records));
+    if (!records) return -1;
+    if (policy->custom_struct_count) memcpy(records, policy->custom_structs,
+      (size_t)policy->custom_struct_count * sizeof(*records));
+    if (policy->custom_struct_owner) free(policy->custom_structs);
+    policy->custom_structs = records;
+    policy->custom_struct_capacity = (uint16_t)custom_required;
+    policy->custom_struct_owner = 1U;
+  }
+  for (size_t n=0; n<custom_count; n++) {
+    if (!append_metadata_custom_struct_local(custom_starts[n], custom_ends[n], policy)) {
+      platform_file_add_policy_parse_error_local(policy, diagnostics.list, "failed parsing target metadata custom struct");
+      return -1;
     }
   }
   if (!m68k_analysis_policy_custom_structs_valid(policy)) {
@@ -9864,6 +9913,15 @@ static int append_metadata_generic_policy_text_local(const char *text, M68kAnaly
       return -1;
     }
     cursor = object_end;
+  }
+  cursor = json_find_array_local(text, "runtime_data_ranges", &array_end);
+  while(cursor && cursor<array_end) {
+    const char *end;const char *start=json_next_object_local(cursor,array_end,&end);
+    if(!start) break;
+    if(!append_metadata_runtime_data_range_local(start,end,policy)) {
+      platform_file_add_policy_parse_error_local(policy,diagnostics.list,"failed parsing typed runtime allocation");return -1;
+    }
+    cursor=end;
   }
   cursor = json_find_array_local(text, "runtime_observation_views", &array_end);
   while (cursor != NULL && cursor < array_end) {
@@ -10244,7 +10302,11 @@ static int validate_effective_policy_against_object_local(M68kDiagList *diagnost
           !validate_policy_range_local(diagnostics, object, 1U, summary->section_index, summary->table_offset,
             summary->entry_count * 4U))) ||
         (summary->callable_kind != M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT &&
-         summary->callable_kind != M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE)) {
+         summary->callable_kind != M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE &&
+         summary->callable_kind != M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT) ||
+        (summary->callable_kind == M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT &&
+         !validate_policy_offset_local(diagnostics,object,1U,summary->section_index,summary->call_site,
+           "target metadata callable import site is outside source file"))) {
       platform_file_add_error(diagnostics, "target metadata function summary is invalid");
       return 0;
     }
@@ -11964,6 +12026,22 @@ static int json_builder_append_facts_v2_profile(JsonBuilder *builder, const M68k
     "\"control_discovery_seconds\":%.6f,"
     "\"control_read_proof_seconds\":%.6f,"
     "\"control_read_proof_passes\":%u,"
+    "\"control_root_provenance_edge_reads\":%" PRIu64 ","
+    "\"control_graph_builds\":%" PRIu64 ","
+    "\"control_graph_sort_comparisons\":%" PRIu64 ","
+    "\"control_graph_nodes\":%" PRIu64 ","
+    "\"control_graph_edges\":%" PRIu64 ","
+    "\"control_graph_roots\":%" PRIu64 ","
+    "\"control_graph_fact_visits\":%" PRIu64 ","
+    "\"control_graph_lookup_steps\":%" PRIu64 ","
+    "\"control_graph_visited_nodes\":%" PRIu64 ","
+    "\"control_graph_visited_edges\":%" PRIu64 ","
+    "\"control_graph_allocation_calls\":%" PRIu64 ","
+    "\"control_graph_requested_bytes\":%" PRIu64 ","
+    "\"control_graph_reserved_peak_bytes\":%" PRIu64 ","
+    "\"control_graph_live_peak_bytes\":%" PRIu64 ","
+    "\"control_graph_copied_bytes\":%" PRIu64 ","
+    "\"control_graph_initialized_bytes\":%" PRIu64 ","
     "\"control_read_pointer_proofs\":%" PRIu64 ","
     "\"control_read_selector_proofs\":%" PRIu64 ","
     "\"asm_source_hash\":\"%016" PRIx64 "\""
@@ -12131,6 +12209,22 @@ static int json_builder_append_facts_v2_profile(JsonBuilder *builder, const M68k
     profile->control_discovery_seconds,
     profile->control_read_proof_seconds,
     (unsigned)profile->control_read_proof_passes,
+    (uint64_t)profile->control_root_provenance_edge_reads,
+    (uint64_t)profile->control_graph_builds,
+    (uint64_t)profile->control_graph_sort_comparisons,
+    (uint64_t)profile->control_graph.nodes,
+    (uint64_t)profile->control_graph.edges,
+    (uint64_t)profile->control_graph.roots,
+    (uint64_t)profile->control_graph.fact_visits,
+    (uint64_t)profile->control_graph.lookup_steps,
+    (uint64_t)profile->control_graph.visited_nodes,
+    (uint64_t)profile->control_graph.visited_edges,
+    (uint64_t)profile->control_graph.allocation_calls,
+    (uint64_t)profile->control_graph.requested_bytes,
+    (uint64_t)profile->control_graph.reserved_peak_bytes,
+    (uint64_t)profile->control_graph.live_peak_bytes,
+    (uint64_t)profile->control_graph.copied_bytes,
+    (uint64_t)profile->control_graph.initialized_bytes,
     (uint64_t)profile->control_read_pointer_proofs,
     (uint64_t)profile->control_read_selector_proofs,
     (uint64_t)profile->asm_source_hash);
@@ -13183,7 +13277,8 @@ struct PlatformFileListingArtifact {
   char *path;
   M68kObject object;
   M68kAnalysisPolicy policy;
-  M68kSourceAnalysisIR source_analysis;
+  /* Full analysis is absent from accepted-source-only render programs. */
+  M68kSourceAnalysisIR *source_analysis;
   M68kRenderPlan source_plan;
   M68kRuntimeMap runtime_map;
   M68kRenderEvidenceIR render_evidence;
@@ -13194,6 +13289,8 @@ struct PlatformFileListingArtifact {
   size_t listing_index_bytes;
   double source_seconds;
   uint8_t render_evidence_live;
+  uint8_t source_definitions_only;
+  double source_definition_parse_seconds;
 };
 
 struct PlatformFileListingStream {
@@ -13210,6 +13307,11 @@ struct PlatformFileListingStream {
   uint8_t render_evidence_live;
   uint8_t visited;
 };
+
+static const M68kSourceAnalysisIR empty_listing_source_analysis = {0};
+static const M68kSourceAnalysisIR *listing_artifact_analysis(const PlatformFileListingArtifact *a) {
+  return a->source_analysis ? a->source_analysis : &empty_listing_source_analysis;
+}
 
 static int listing_artifact_set_error(char **out_error, const M68kDiagList *diagnostics,
     const char *fallback) {
@@ -13234,12 +13336,20 @@ static int listing_artifact_append_profile_identity(JsonBuilder *builder,
 }
 
 static PlatformFileListingArtifact *listing_artifact_alloc_base(const char *backend_name, const char *path,
-    M68kDiagList *diagnostics) {
+    M68kDiagList *diagnostics, int with_analysis) {
   PlatformFileListingArtifact *artifact =
     (PlatformFileListingArtifact *)calloc(1U, sizeof(*artifact));
   if (artifact == NULL) {
     platform_file_add_error(diagnostics, "out of memory");
     return NULL;
+  }
+  if (with_analysis) {
+    artifact->source_analysis = calloc(1U, sizeof(*artifact->source_analysis));
+    if (!artifact->source_analysis) {
+      free(artifact);
+      platform_file_add_error(diagnostics, "out of memory");
+      return NULL;
+    }
   }
   artifact->backend_name = m68k_platform_dup_string(backend_name);
   artifact->path = m68k_platform_dup_string(path);
@@ -13260,8 +13370,8 @@ static PlatformFileListingArtifact *listing_artifact_alloc_base(const char *back
 
 static int listing_artifact_index_runtime_views(PlatformFileListingArtifact *artifact) {
   M68kRuntimeMapSpan *spans=NULL;size_t count=0,capacity=0;
-  for(size_t si=0;si<artifact->source_analysis.section_count;si++) {
-    const M68kSectionAnalysisIR *s=&artifact->source_analysis.sections[si];
+  for(size_t si=0;si<listing_artifact_analysis(artifact)->section_count;si++) {
+    const M68kSectionAnalysisIR *s=&listing_artifact_analysis(artifact)->sections[si];
     if(s->section_index>=artifact->object.section_count) continue;
     uint32_t extent=artifact->object.sections[s->section_index].size;
     for(size_t vi=0;vi<s->runtime_view_count;vi++) {
@@ -13293,7 +13403,7 @@ static int listing_artifact_build_analysis(PlatformFileListingArtifact *artifact
   }
   source_start = clock();
   if (m68k_facts_v2_render_asm_source_plan_analysis_profile_evidence_alloc(&artifact->object, &artifact->policy,
-      NULL, &artifact->source_plan, &artifact->profile, &artifact->source_analysis, &artifact->render_evidence, 1U,
+      NULL, &artifact->source_plan, &artifact->profile, artifact->source_analysis, &artifact->render_evidence, 1U,
       m68k_diag_sink(diagnostics)) != 0) {
     if (artifact->profile.asm_source_first_failure_kind != M68K_SOURCE_EXPORT_FAILURE_NONE) {
       snprintf(failure_message, sizeof(failure_message),
@@ -13315,7 +13425,7 @@ static int listing_artifact_build_analysis(PlatformFileListingArtifact *artifact
   }
   source_end = clock();
   if (source_file_listing_row_index_from_render_plan(NULL, &artifact->source_plan,
-      artifact->object.platform_backend_kind, &artifact->source_analysis.policy, &artifact->source_analysis,
+      artifact->object.platform_backend_kind, &listing_artifact_analysis(artifact)->policy, artifact->source_analysis,
       "full", 0, 256U, artifact->listing_index_arena, &artifact->listing_row_index,
       m68k_diag_sink(diagnostics)) != 0) {
     if (!m68k_diag_has_errors(diagnostics))
@@ -13487,12 +13597,76 @@ static int append_analysis_executable_ranges_json(JsonBuilder *builder, const ch
   return 0;
 }
 
+
+static size_t source_policy_owned_heap_bytes(const M68kAnalysisPolicy *p) {
+  size_t total = 0U;
+#define OWNED(flag, pointer, capacity) do { \
+  if (p->flag && p->pointer) { \
+    if (!p->capacity || p->capacity > (SIZE_MAX-total)/sizeof(*p->pointer)) return SIZE_MAX; \
+    total += p->capacity * sizeof(*p->pointer); \
+  } \
+} while (0)
+  OWNED(function_summaries_owner, function_summaries, function_summary_capacity);
+  OWNED(custom_struct_owner, custom_structs, custom_struct_capacity);
+  OWNED(register_seeds_owner, register_seeds, register_seed_capacity);
+  OWNED(structured_data_items_owner, structured_data_items, structured_data_item_capacity);
+  OWNED(entry_comments_owner, entry_comments, entry_comment_capacity);
+  OWNED(named_labels_owner, named_labels, named_label_capacity);
+  OWNED(manual_representations_owner, manual_representations, manual_representation_capacity);
+  OWNED(rsset_layout_regions_owner, rsset_layout_regions, rsset_layout_region_capacity);
+  OWNED(manual_runtime_address_refs_owner, manual_runtime_address_refs, manual_runtime_address_ref_capacity);
+#undef OWNED
+  return total;
+}
+
+int platform_file_source_program_owned_capacity_json_alloc(PlatformFileListingArtifact *a, char **out_json) {
+  JsonBuilder b = {0};
+  if (!a || !out_json) return -1;
+  *out_json = NULL;
+  if (json_builder_create(&b)) return -1;
+  /* This meter deliberately covers the source-only constructor, not arbitrary
+   * analysis artifacts with additional policy/evidence/runtime ownership. */
+  if (!a->source_definitions_only || a->render_evidence_live || a->runtime_map.segments ||
+      a->source_analysis) {
+    if (json_builder_append(&b, "{\"available\":false,\"reason\":\"not a closed source-only ownership shape\"}")) goto fail;
+  } else {
+    size_t policy = source_policy_owned_heap_bytes(&a->policy);
+    size_t object = arena_owned_requested_bytes(a->object.arena);
+    size_t plan = m68k_render_plan_owned_requested_bytes(&a->source_plan);
+    size_t index = arena_owned_requested_bytes(a->listing_index_arena);
+    size_t base = sizeof(*a) + strlen(a->path) + 1U + strlen(a->backend_name) + 1U;
+    size_t total = base, parts[] = {policy, object, plan, index};
+    for (size_t n=0;n<sizeof(parts)/sizeof(parts[0]);n++) {
+      if (parts[n] == SIZE_MAX || parts[n] > SIZE_MAX-total) goto fail;
+      total += parts[n];
+    }
+    size_t custom = a->policy.custom_struct_owner && a->policy.custom_structs ?
+      (size_t)a->policy.custom_struct_capacity * sizeof(*a->policy.custom_structs) : 0U;
+    if (json_builder_appendf(&b,
+      "{\"available\":true,\"owned_requested_bytes\":%llu,\"artifact_and_names_bytes\":%llu,"
+      "\"policy_owned_heap_bytes\":%llu,\"custom_struct_owned_capacity_bytes\":%llu,"
+      "\"custom_struct_count\":%u,\"custom_struct_capacity\":%u,"
+      "\"source_analysis_owned_bytes\":0,\"function_summary_count\":%u,\"function_summary_capacity\":%u,"
+      "\"object_arena_owned_bytes\":%llu,\"render_plan_owned_bytes\":%llu,\"listing_index_owned_bytes\":%llu}",
+      (unsigned long long)total, (unsigned long long)base, (unsigned long long)policy,
+      (unsigned long long)custom, a->policy.custom_struct_count, a->policy.custom_struct_capacity,
+      a->policy.function_summary_count, a->policy.function_summary_capacity,
+      (unsigned long long)object, (unsigned long long)plan, (unsigned long long)index)) goto fail;
+  }
+  *out_json = json_builder_build(&b);
+  json_builder_destroy(&b);
+  return *out_json ? 0 : -1;
+fail:
+  json_builder_destroy(&b);
+  return -1;
+}
+
 static int listing_artifact_append_allocation_json(JsonBuilder *builder, const PlatformFileListingArtifact *artifact,
     size_t live_row_count, size_t transient_json_bytes) {
   ArenaStats source_analysis_stats;
   size_t source_analysis_bytes = 0U;
   if (builder == NULL || artifact == NULL) return -1;
-  source_analysis_stats = arena_stats(artifact->source_analysis.arena);
+  source_analysis_stats = arena_stats(listing_artifact_analysis(artifact)->arena);
   source_analysis_bytes = source_analysis_stats.current_used;
   return json_builder_appendf(builder,
     ",\"allocation\":{\"builder_arena_bytes\":%llu,\"final_plan_arena_bytes\":%llu,"
@@ -13527,6 +13701,12 @@ static char *listing_artifact_profile_json_alloc(const PlatformFileListingArtifa
       json_builder_append(&builder, ",\"facts_v2\":") != 0 ||
       json_builder_append_facts_v2_profile(&builder, &artifact->profile) != 0 ||
       listing_artifact_append_allocation_json(&builder, artifact, 0U, 0U) != 0 ||
+      (artifact->source_definitions_only && json_builder_appendf(&builder,
+        ",\"source_definition_timing\":{\"policy_parse_validate_seconds\":%.6f,\"lookup_decode_seconds\":%.6f,"
+        "\"header_seconds\":%.6f,\"walk_seconds\":%.6f,\"footer_seconds\":%.6f}",
+        artifact->source_definition_parse_seconds, artifact->profile.render_ir_lookup_seconds,
+        artifact->profile.render_ir_header_seconds, artifact->profile.render_ir_walk_seconds,
+        artifact->profile.render_ir_footer_seconds) != 0) ||
       json_builder_appendf(&builder, ",\"listing_total_rows\":%u,\"timing\":{\"source_seconds\":%.6f,",
         (unsigned)artifact->listing_total_rows, artifact->source_seconds) != 0 ||
       json_builder_append_json_string(&builder, timing_key) != 0 ||
@@ -13955,7 +14135,7 @@ int platform_file_facts_v2_listing_artifact_path_create(const char *backend_name
     if (out_error != NULL) *out_error = m68k_platform_dup_string("invalid listing artifact request");
     return -1;
   }
-  artifact = listing_artifact_alloc_base(backend_name, path, &diagnostics);
+  artifact = listing_artifact_alloc_base(backend_name, path, &diagnostics, 1);
   if (artifact == NULL) goto fail;
   if (configure_analysis_policy_for_alloc(&artifact->policy, backend_name, metadata_path, NULL, &diagnostics) != 0)
     goto fail;
@@ -13989,7 +14169,7 @@ int platform_file_facts_v2_listing_artifact_raw_path_create(const char *platform
     if (out_error != NULL) *out_error = m68k_platform_dup_string("invalid listing artifact request");
     return -1;
   }
-  artifact = listing_artifact_alloc_base(platform_name, path, &diagnostics);
+  artifact = listing_artifact_alloc_base(platform_name, path, &diagnostics, 1);
   if (artifact == NULL) goto fail;
   if (configure_analysis_policy_for_alloc(&artifact->policy, platform_name, metadata_path, NULL, &diagnostics) != 0)
     goto fail;
@@ -14011,6 +14191,600 @@ fail:
   return listing_artifact_set_error(out_error, &diagnostics, "listing artifact create failed");
 }
 
+static int definition_checkpoint_raw_path_create_internal(const char *platform_name, const char *path,
+    uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
+    const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
+    char **out_error, const M68kDefinitionIO *definitions, M68kDefinitionSourceSelectionSink source_selection_capture,
+    int reconcile_only) {
+  M68kDiagList diagnostics = {0};
+  PlatformFileListingArtifact *artifact = NULL;
+  (void)include_dir;
+  if (out_artifact != NULL) *out_artifact = NULL;
+  if (out_error != NULL) *out_error = NULL;
+  if (out_artifact == NULL || out_error == NULL || platform_name == NULL || path == NULL) {
+    if (out_error != NULL) *out_error = m68k_platform_dup_string("invalid listing artifact request");
+    return -1;
+  }
+  artifact = listing_artifact_alloc_base(platform_name, path, &diagnostics, 1);
+  if (artifact == NULL) goto fail;
+  if (configure_analysis_policy_for_alloc(&artifact->policy, platform_name, metadata_path, NULL, &diagnostics) != 0)
+    goto fail;
+  if (load_raw_object_from_path(platform_name, path, &artifact->object, m68k_diag_sink(&diagnostics)) != 0)
+    goto fail;
+  if (!policy_add_raw_runtime_load_range_local(&artifact->policy, &artifact->object,
+        (uint8_t)(has_runtime_load_address != 0U), runtime_load_address, &diagnostics) ||
+      (!(definitions && definitions->data_only) && !policy_set_raw_entry_address_local(&artifact->policy, &artifact->object, entry_address,
+        (uint8_t)(has_runtime_load_address != 0U), &diagnostics)))
+    goto fail;
+  if (definitions && definitions->data_only) {
+    artifact->policy.disable_implicit_entry_points = 1U;
+    artifact->object.sections[0].kind = M68K_SECTION_DATA;
+  }
+  enrich_policy_pointer_targets_from_object_local(&artifact->policy, &artifact->object);
+  if (!validate_effective_policy_against_object_local(&diagnostics, &artifact->object, &artifact->policy)) goto fail;
+  int rc = reconcile_only
+    ? m68k_facts_v2_reconcile_definition_plan_alloc(&artifact->object,&artifact->policy,&artifact->source_plan,
+        &artifact->profile,artifact->source_analysis,&artifact->render_evidence,definitions,source_selection_capture,m68k_diag_sink(&diagnostics))
+    : m68k_facts_v2_definition_plan_with_selection_sink_alloc(&artifact->object,&artifact->policy,&artifact->source_plan,
+        &artifact->profile,artifact->source_analysis,&artifact->render_evidence,definitions,source_selection_capture,m68k_diag_sink(&diagnostics));
+  if(rc) goto fail;
+  artifact->render_evidence_live=1;
+  if(reconcile_only) { *out_artifact=artifact; return 0; }
+  if(listing_artifact_index_runtime_views(artifact)) goto fail;
+  if(source_file_listing_row_index_from_render_plan(NULL,&artifact->source_plan,artifact->object.platform_backend_kind,
+      &listing_artifact_analysis(artifact)->policy,artifact->source_analysis,"full",0,256U,artifact->listing_index_arena,
+      &artifact->listing_row_index,m68k_diag_sink(&diagnostics))) goto fail;
+  artifact->listing_total_rows=artifact->listing_row_index.row_count;
+  *out_artifact = artifact;
+  return 0;
+
+fail:
+  platform_file_facts_v2_listing_artifact_destroy(artifact);
+  return listing_artifact_set_error(out_error, &diagnostics, "listing artifact create failed");
+}
+
+int platform_file_record_projection_batch(const char *metadata_path,
+    const char *struct_name, const M68kRecordProjectionInput *queries, size_t count,
+    M68kRecordProjectionResult *results, char **out_error) {
+  M68kDiagList diagnostics = {0};
+  PlatformFileListingArtifact *owner = NULL;
+  if (!out_error) return -1;
+  *out_error = NULL;
+  if (!metadata_path || !struct_name || (count && (!queries || !results)))
+    return listing_artifact_set_error(out_error, &diagnostics, "invalid record projection query");
+  owner = listing_artifact_alloc_base("amiga-raw", "record-projection", &diagnostics, 1);
+  if (!owner || configure_analysis_policy_for_alloc(&owner->policy, "amiga-raw", metadata_path,
+      NULL, &diagnostics)) goto failure;
+  for (size_t n = 0; n < count; ++n)
+    if (m68k_record_projection_resolve(&owner->policy, struct_name, &queries[n], &results[n])) goto failure;
+  platform_file_facts_v2_listing_artifact_destroy(owner);
+  return 0;
+failure:
+  platform_file_facts_v2_listing_artifact_destroy(owner);
+  return listing_artifact_set_error(out_error, &diagnostics, "record projection requires wider analysis");
+}
+
+/* Explicit review-only source consumer. Unlike the historical prototype
+ * constructor above, this does not construct an analysis artifact. */
+int platform_file_source_definitions_raw_path_create(const char *platform_name, const char *path,
+    uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
+    const char *metadata_path, PlatformFileListingArtifact **out_artifact, char **out_error,
+    const M68kDefinitionIO *definitions, const M68kAcceptedSourceProgram *program) {
+  clock_t started = clock();
+  M68kDiagList diagnostics = {0};
+  PlatformFileListingArtifact *artifact = NULL;
+  M68kRenderIRPreview preview;
+  m68k_render_ir_preview_init(&preview);
+  if (out_artifact) *out_artifact = NULL;
+  if (out_error) *out_error = NULL;
+  if (!out_artifact || !out_error || !definitions || !definitions->facts || !program) goto fail;
+  artifact = listing_artifact_alloc_base(platform_name, path, &diagnostics, 0);
+  if (!artifact || configure_analysis_policy_for_alloc(&artifact->policy, platform_name, metadata_path, NULL, &diagnostics) ||
+      load_raw_object_from_path(platform_name, path, &artifact->object, m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&artifact->policy, &artifact->object, (uint8_t)(has_runtime_load_address != 0), runtime_load_address, &diagnostics) ||
+      (!definitions->data_only && !policy_set_raw_entry_address_local(&artifact->policy, &artifact->object, entry_address,
+        (uint8_t)(has_runtime_load_address != 0), &diagnostics))) goto fail;
+  if (definitions->data_only) {
+    artifact->policy.disable_implicit_entry_points = 1U;
+    artifact->object.sections[0].kind = M68K_SECTION_DATA;
+  }
+  enrich_policy_pointer_targets_from_object_local(&artifact->policy, &artifact->object);
+  if (!validate_effective_policy_against_object_local(&diagnostics, &artifact->object, &artifact->policy)) goto fail;
+  artifact->source_definition_parse_seconds = elapsed_seconds(started, clock());
+  if (m68k_render_ir_preview_emit_source_definitions(&artifact->object, &artifact->policy, definitions->facts, program, &preview)) goto fail;
+  artifact->profile.render_ir_lookup_seconds = preview.lookup_seconds;
+  artifact->profile.render_ir_header_seconds = preview.header_seconds;
+  artifact->profile.render_ir_walk_seconds = preview.walk_seconds;
+  artifact->profile.render_ir_footer_seconds = preview.footer_seconds;
+  artifact->source_seconds = elapsed_seconds(started, clock());
+  m68k_render_plan_move(&artifact->source_plan, &preview.asm_source_plan);
+  m68k_render_ir_preview_destroy(&preview);
+  artifact->source_definitions_only = 1;
+  *out_artifact = artifact;
+  return 0;
+
+fail:
+  m68k_render_ir_preview_destroy(&preview);
+  if (artifact) platform_file_facts_v2_listing_artifact_destroy(artifact);
+  return listing_artifact_set_error(out_error, &diagnostics, "accepted source definitions refused");
+}
+
+/* Review-only semantic definition capture. No UI/CLI/default authoring route. */
+int platform_file_call_boundaries_raw_path(const char *platform,const char *path,uint32_t entry,
+    uint32_t has_load,uint32_t load,const char *metadata,const M68kDefinitionIO *definitions,
+    const M68kAcceptedSourceProgram *program,const uint32_t *sites,size_t count,char **out,char **error) {
+  M68kDiagList diagnostics={0};PlatformFileListingArtifact *owner=NULL;M68kSourceAnalysisIR analysis;
+  char *site_json=NULL,*analysis_json=NULL;JsonBuilder b={0};int rc=-1,live=0;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  if(!definitions || !definitions->facts || !program || m68k_ir_source_analysis_create(&analysis)) goto done;
+  live=1;owner=listing_artifact_alloc_base(platform,path,&diagnostics,1);
+  if(!owner || configure_analysis_policy_for_alloc(&owner->policy,platform,metadata,NULL,&diagnostics) ||
+      load_raw_object_from_path(platform,path,&owner->object,m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&owner->policy,&owner->object,has_load!=0,load,&diagnostics) ||
+      !policy_set_raw_entry_address_local(&owner->policy,&owner->object,entry,has_load!=0,&diagnostics)) goto done;
+  enrich_policy_pointer_targets_from_object_local(&owner->policy,&owner->object);
+  if(!validate_effective_policy_against_object_local(&diagnostics,&owner->object,&owner->policy) ||
+      m68k_render_ir_call_boundaries(&owner->object,&owner->policy,definitions->facts,program,sites,count,&analysis,&site_json) ||
+      source_analysis_to_json(&analysis,&analysis_json,m68k_diag_sink(&diagnostics)) || json_builder_create(&b) ||
+      json_builder_append(&b,"{\"sites\":") || json_builder_append(&b,site_json) || json_builder_append(&b,",\"analysis\":") ||
+      json_builder_append(&b,analysis_json) || json_builder_append(&b,"}") || !(*out=json_builder_build(&b))) goto done;
+  rc=0;
+ done:
+  free(site_json);free(analysis_json);json_builder_destroy(&b);if(live)m68k_ir_source_analysis_destroy(&analysis);
+  platform_file_facts_v2_listing_artifact_destroy(owner);
+  return rc ? listing_artifact_set_error(error,&diagnostics,"call boundary admission refused") : 0;
+}
+int platform_file_call_effect_probe(const char *metadata,char **out,char **error) {
+  M68kAnalysisPolicy policy;M68kDiagList diagnostics={0};int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  m68k_analysis_policy_init_default(&policy);
+  if(configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics) || policy.function_summary_count!=1) goto done;
+  rc=m68k_analysis_call_effect_probe(&policy,&policy.function_summaries[0],out);
+ done:
+  m68k_analysis_policy_destroy(&policy);
+  return rc ? listing_artifact_set_error(error,&diagnostics,"call effect definition refused") : 0;
+}
+
+static int record_scope_contract_json(JsonBuilder *b,const char *name,const M68kTypedCallContractReport *r) {
+  return json_builder_appendf(b,",\"%s\":{\"entry\":%u,\"stop_offset\":%u,\"present\":%u,\"declared\":%u,\"invalid\":%u,\"terminal_reason\":%u,\"register_state\":%u,\"memory_state\":%u,\"escape_state\":%u,\"inputs\":%u,\"memory_effects\":%u,\"escapes\":%u,\"closed_no_effect\":%u,\"first_memory_subject_kind\":%u,\"first_memory_input_index\":%u,\"first_memory_section\":%u,\"first_memory_offset\":%u}",
+    name,r->entry,r->stop_offset,r->present,r->declared,r->invalid,r->terminal_reason,r->register_state,
+    r->memory_state,r->escape_state,r->input_count,r->memory_effect_count,r->escape_count,
+    r->closed_no_effect,r->first_memory_subject_kind,r->first_memory_input_index,
+    r->first_memory_section,r->first_memory_offset);
+}
+
+static int record_preparation_profile_json(JsonBuilder *b,const M68kTypedIncrementalReport *r) {
+  const M68kPlatformAnalysisPassStats *p=&r->preparation_stats;
+  return json_builder_appendf(b,",\"preparation_profile\":{\"accepted_decode_cpu_seconds\":%.6f,\"platform_pass_cpu_seconds\":%.6f,\"base_slots\":%.6f,\"call_summaries\":%.6f,\"app_slots\":%.6f,\"typed_total\":%.6f,\"typed_summaries\":%.6f,\"typed_graph\":%.6f,\"typed_flow\":%.6f,\"typed_callbacks_and_final_flow\":%.6f,\"call_comments\":%.6f,\"runtime_data\":%.6f,\"hardware_data\":%.6f,\"generic_data\":%.6f}",
+    r->accepted_decode_seconds,p->pass_seconds,p->base_slot_seconds,p->call_summary_seconds,p->app_slot_seconds,
+    p->typed_ref_seconds,p->typed_summary_seconds,p->typed_graph_seconds,p->typed_flow_seconds,p->typed_callback_seconds,
+    p->call_comment_seconds,p->runtime_data_seconds,p->hardware_data_seconds,p->generic_data_seconds);
+}
+
+static int record_probe_raw_path(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error,int incremental) {
+  M68kDiagList diagnostics={0};PlatformFileListingArtifact *owner=NULL;
+  M68kTypedRegionRecompute report={0};int status=-1;
+  if(!out_json || !out_error) return -1;
+  *out_json=NULL;*out_error=NULL;
+  if(!definitions || !definitions->facts || !program) goto done;
+  owner=listing_artifact_alloc_base(platform,path,&diagnostics,1);
+  if(!owner || configure_analysis_policy_for_alloc(&owner->policy,platform,metadata,NULL,&diagnostics) ||
+      load_raw_object_from_path(platform,path,&owner->object,m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&owner->policy,&owner->object,has_load!=0,load,&diagnostics) ||
+      !policy_set_raw_entry_address_local(&owner->policy,&owner->object,entry,has_load!=0,&diagnostics)) goto done;
+  enrich_policy_pointer_targets_from_object_local(&owner->policy,&owner->object);
+  if(!validate_effective_policy_against_object_local(&diagnostics,&owner->object,&owner->policy)) goto done;
+  if(incremental) {
+    M68kTypedIncrementalReport r={0};double preparation=0;
+    status=m68k_render_ir_probe_record_update(&owner->object,&owner->policy,definitions->facts,program,start,end,&r,&preparation);
+    if(status>=0) {
+      JsonBuilder b={0};
+      if(json_builder_create(&b) || json_builder_appendf(&b,"{\"scope\":\"transient_value_packet_trial\",\"durable_save\":false,\"status\":%d,\"preparation_cpu_seconds\":%.6f,\"graph_nodes\":%zu,\"components\":%zu,\"source_reads\":%zu,\"source_misses\":%zu,\"root_components\":%zu,\"recomputed_components\":%zu,\"recomputed_nodes\":%zu,\"node_visits\":%zu,\"changed_outputs\":%zu,\"reused_components\":%zu,\"edge_walks\":%zu,\"refusal_offset\":%u,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"reason\":",status,preparation,r.graph_nodes,r.components,r.source_reads,r.source_misses,r.root_components,r.recomputed_components,r.recomputed_nodes,r.node_visits,r.changed_outputs,r.reused_components,r.edge_walks,r.refusal_offset,r.dependency_seconds,r.recompute_seconds) ||
+          json_builder_append_json_string(&b,r.reason ? r.reason : "candidate preparation failed") ||
+          json_builder_append(&b,",\"effect_input_reason\":") || json_builder_append_json_string(&b,r.effect_input_reason ? r.effect_input_reason : "") ||
+          record_preparation_profile_json(&b,&r) ||
+          (r.dependency_frontier_json[0] && (json_builder_append(&b,",\"dependency_frontier\":") || json_builder_append(&b,r.dependency_frontier_json))) ||
+          (r.storage_effect_inputs_json[0] && (json_builder_append(&b,",\"storage_effect_inputs\":") || json_builder_append(&b,r.storage_effect_inputs_json))) || json_builder_append(&b,"}")) status=-1;
+      else {*out_json=json_builder_build(&b);if(!*out_json) status=-1;}
+      json_builder_destroy(&b);
+    }
+    goto done;
+  }
+  status=m68k_render_ir_record_scope_from_definitions(&owner->object,&owner->policy,definitions->facts,
+    program,start,end,name,&report);
+  if(status>=0) {
+    JsonBuilder b={0};
+    if(json_builder_create(&b) || json_builder_appendf(&b,"{\"status\":%d,\"graph_nodes\":%zu,\"selected_nodes\":%zu,\"selected_bytes\":%zu,\"source_reads\":%zu,\"source_misses\":%zu,\"seed_frontiers\":%zu,\"effect_frontiers\":%zu,\"memory_frontiers\":%zu,\"first_effect_offset\":%u,\"dependency_cpu_seconds\":%.6f,\"solve_visits\":%zu,\"reason\":",
+      status,report.graph_nodes,report.selected_nodes,report.selected_bytes,report.source_reads,report.source_misses,
+      report.seed_frontiers,report.effect_frontiers,report.memory_frontiers,report.first_effect_offset,
+      report.dependency_seconds,report.node_visits) || json_builder_append_json_string(&b,report.reason ? report.reason : "invalid scope") ||
+      json_builder_appendf(&b,",\"ordinary_nodes\":%zu,\"ordinary_bytes\":%zu,\"incoming_calls\":%zu,\"outgoing_calls\":%zu,\"first_incoming_caller\":%u,\"first_incoming_entry\":%u,\"first_outgoing_caller\":%u,\"first_outgoing_target\":%u,\"first_outgoing_has_declared_contract\":%u",
+        report.ordinary_nodes,report.ordinary_bytes,report.incoming_calls,report.outgoing_calls,
+        report.first_incoming_caller,report.first_incoming_entry,report.first_outgoing_caller,
+        report.first_outgoing_target,report.first_outgoing_has_declared_contract) ||
+      json_builder_appendf(&b,",\"constructed_contracts\":%zu,\"contract_cpu_seconds\":%.6f",report.constructed_contracts,report.contract_cpu_seconds) ||
+      json_builder_appendf(&b,",\"ordinary_edge_walks\":%zu,\"call_edge_walks\":%zu,\"loop_dependency_walks\":%zu,\"source_probe_nodes\":%zu,\"retained_packets\":%zu,\"first_expansion_from\":%u,\"first_expansion_to\":%u",report.ordinary_edge_walks,report.call_edge_walks,report.loop_dependency_walks,report.source_probe_nodes,report.retained_packets,report.first_expansion_from,report.first_expansion_to) ||
+      record_scope_contract_json(&b,"incoming_contract",&report.incoming_contract) ||
+      record_scope_contract_json(&b,"outgoing_contract",&report.outgoing_contract) || json_builder_append(&b,"}")) status=-1;
+    else { *out_json=json_builder_build(&b);if(!*out_json) status=-1; }
+    json_builder_destroy(&b);
+  }
+done:
+  platform_file_facts_v2_listing_artifact_destroy(owner);
+  if(status<0) return listing_artifact_set_error(out_error,&diagnostics,"portable record candidate refused");
+  return 0;
+}
+
+typedef struct RecordTrialOutput {JsonBuilder output,rows;size_t row_count;} RecordTrialOutput;
+static int record_trial_selection(const M68kRenderSourceSelection *selection,void *user) {
+  RecordTrialOutput *s=user;char *text=NULL;int rc=-1;
+  if(m68k_render_source_selection_json_alloc(selection,&text)) return -1;
+  if((!s->row_count || !json_builder_append(&s->rows,",")) && !json_builder_append(&s->rows,text)) {++s->row_count;rc=0;}
+  free(text);return rc;
+}
+static int record_trial_output(uint32_t stage,const M68kRenderIRPreview *preview,
+    const M68kSourceAnalysisIR *analysis,const M68kTypedIncrementalReport *r,void *user) {
+  RecordTrialOutput *s=user;char *source=NULL,*globals=NULL,*rows=NULL,*findings=NULL;int rc=-1;
+  if(m68k_render_plan_emit_all_alloc(&preview->asm_source_plan,&source) ||
+     m68k_render_global_definitions_json_alloc(&preview->asm_source_plan,&globals) ||
+     source_analysis_to_json(analysis,&findings,m68k_diag_sink(NULL))) goto done;
+  rows=json_builder_build(&s->rows);if(!rows) goto done;
+  if((stage && json_builder_append(&s->output,",")) ||
+      json_builder_appendf(&s->output,"{\"stage\":%u,\"nodes\":%zu,\"visits\":%zu,\"reused_components\":%zu,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"record_cpu_seconds\":%.6f,\"planner_cpu_seconds\":%.6f,\"source_selections\":[",stage,r->recomputed_nodes,r->node_visits,r->reused_components,r->dependency_seconds,r->recompute_seconds,r->record_seconds,r->planner_seconds) ||
+      json_builder_append(&s->output,rows) || json_builder_append(&s->output,"],\"analysis\":") ||
+      json_builder_append(&s->output,findings) || record_preparation_profile_json(&s->output,r) || json_builder_append(&s->output,",\"source_globals\":") ||
+      json_builder_append(&s->output,globals) || json_builder_append(&s->output,",\"source_text\":") ||
+      json_builder_append_json_string(&s->output,source) || json_builder_append(&s->output,"}")) goto done;
+  rc=0;
+ done:
+  free(source);free(globals);free(rows);free(findings);json_builder_destroy(&s->rows);s->row_count=0;
+  if(!rc && json_builder_create(&s->rows)) rc=-1;
+  return rc;
+}
+
+int platform_file_record_roundtrip_raw_path(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error) {
+  (void)name;M68kDiagList diagnostics={0};PlatformFileListingArtifact *owner=NULL;
+  RecordTrialOutput s={0};int rc=-1;
+  if(!out_json || !out_error) return -1;
+  *out_json=NULL;*out_error=NULL;
+  if(!definitions || !definitions->facts || !program || json_builder_create(&s.output) || json_builder_create(&s.rows) || json_builder_append(&s.output,"[")) goto done;
+  owner=listing_artifact_alloc_base(platform,path,&diagnostics,1);
+  if(!owner || configure_analysis_policy_for_alloc(&owner->policy,platform,metadata,NULL,&diagnostics) ||
+      load_raw_object_from_path(platform,path,&owner->object,m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&owner->policy,&owner->object,has_load!=0,load,&diagnostics) ||
+      !policy_set_raw_entry_address_local(&owner->policy,&owner->object,entry,has_load!=0,&diagnostics)) goto done;
+  enrich_policy_pointer_targets_from_object_local(&owner->policy,&owner->object);
+  if(!validate_effective_policy_against_object_local(&diagnostics,&owner->object,&owner->policy) ||
+      m68k_render_ir_probe_record_roundtrip(&owner->object,&owner->policy,definitions->facts,program,start,end,
+        record_trial_output,record_trial_selection,&s) || json_builder_append(&s.output,"]")) goto done;
+  *out_json=json_builder_build(&s.output);if(*out_json) rc=0;
+ done:
+  json_builder_destroy(&s.output);json_builder_destroy(&s.rows);platform_file_facts_v2_listing_artifact_destroy(owner);
+  if(rc) return listing_artifact_set_error(out_error,&diagnostics,"record roundtrip requires wider analysis");
+  return 0;
+}
+
+/* One explicitly owned, disposable native session; no process-global cache. */
+int platform_file_record_store_definition(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definition,const char *metadata,const char *name,
+    const M68kRecordProjectionInput *input,uint8_t operand,char **out,char **error) {
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy policy;int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;m68k_analysis_policy_init_default(&policy);
+  if(!configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics))
+    rc=m68k_render_record_store_definition(raw,size,definition,&policy,name,input,operand,out);
+  m68k_analysis_policy_destroy(&policy);
+  if(rc) return listing_artifact_set_error(error,&diagnostics,"bounded record store projection refused");
+  return 0;
+}
+
+typedef struct RoutineBoundaryInput {
+  const M68kRoutineRegisterInput *registers;size_t count;uint32_t start;
+  JsonBuilder dependencies,type_imports;
+  const M68kRoutineTypeImport *imports;size_t import_count;
+} RoutineBoundaryInput;
+static int routine_boundary_input(void *user,uint32_t section,uint32_t offset,M68kRoutineInputDefinition *out) {
+  RoutineBoundaryInput *v=user;
+  if(section || offset!=v->start) return 0;
+  *out=(M68kRoutineInputDefinition){.identity="accepted-extent-entry",.registers=v->registers,.register_count=v->count,
+    .memory_unknown=1,.stack_unknown=1,.platform_unknown=1,.type_imports=v->imports,.type_import_count=v->import_count};
+  return 1;
+}
+static int routine_boundary_dependency(void *user,const M68kRoutineDependency *d) {
+  RoutineBoundaryInput *v=user;JsonBuilder *b=&v->dependencies;
+  if(d->kind==M68K_ROUTINE_TYPE_IMPORT && d->semantic_inputs_json) {
+    if(v->type_imports.size && json_builder_append(&v->type_imports,",")) return -1;
+    if(json_builder_append(&v->type_imports,d->semantic_inputs_json)) return -1;
+  }
+  if(b->size && json_builder_append(b,",")) return -1;
+  return json_builder_appendf(b,"{\"kind\":%u,\"section\":%u,\"consumer\":%u,\"target_section\":%u,\"target\":%u,\"name\":",
+    d->kind,d->section,d->consumer,d->target_section,d->target) ||
+    json_builder_append_json_string(b,d->name ? d->name : "") ||
+    json_builder_appendf(b,",\"resolved_type\":%u,\"pointer_value_known\":%s,\"has_source_root\":%s,\"semantic_input\":",
+      d->resolved_type,d->pointer_value_known ? "true" : "false",d->has_source_root ? "true" : "false") ||
+    json_builder_appendf(b,"{\"provenance_kind\":%u,\"producer_offset\":%u,\"value\":",d->provenance_kind,d->producer_offset) ||
+    json_builder_append(b,d->semantic_inputs_json ? d->semantic_inputs_json : "null") || json_builder_append(b,"}}");
+}
+static int routine_boundary_solve(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
+    const M68kRoutineRegisterInput *registers,size_t register_count,uint32_t load,
+    const M68kRoutineTypeImport *imports,size_t import_count,int capture_storage,char **out,char **error) {
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  if(!raw || !definitions || !count || count>512 || start>=end || end>size || end-start>4096 ||
+      register_count>7 || (register_count && !registers) || import_count>16 || (import_count && !imports)) return -1;
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy policy;
+  M68kObject object;M68kSection source={0};M68kDecodeIR decode;M68kFactIR facts;M68kRenderLookup lookup={0};
+  M68kRoutineSolveReport report={0};JsonBuilder result={0};int rc=-1;
+  RoutineBoundaryInput value={.registers=registers,.count=register_count,.start=start,.imports=imports,.import_count=import_count};
+  M68kRegionStorage storage={0};char *storage_json=NULL;
+  M68kRoutineInputs inputs={.user=&value,.provide=routine_boundary_input,.record=routine_boundary_dependency,.storage_output=capture_storage ? &storage : NULL};
+  uint8_t token=1,*accepted[]={&token};
+  m68k_analysis_policy_init_default(&policy);m68k_object_create(&object);
+  m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
+  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  source.kind=M68K_SECTION_CODE;source.data=(uint8_t *)raw;source.size=source.data_size=size;
+  if(configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics) ||
+      !m68k_object_add_section(&object,&source).ok ||
+      !policy_add_raw_runtime_load_range_local(&policy,&object,1,load,&diagnostics) ||
+      m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)) ||
+      json_builder_create(&result) || json_builder_create(&value.dependencies) || json_builder_create(&value.type_imports)) goto done;
+  /* Lower the authenticated explicit mappings, including competing views.
+   * No control discovery runs here; unique-span checks use these same facts. */
+  if(capture_storage) for(size_t n=0;n<policy.runtime_range_count;++n) {
+    const M68kAnalysisRuntimeRange *r=&policy.runtime_ranges[n];
+    uint32_t section=r->has_section_index ? r->section_index : 0;
+    if(section || r->offset>=size || (r->size && r->size>size-r->offset)) goto done;
+    if(r->use_mask!=M68K_ANALYSIS_RUNTIME_RANGE_USE_DEFAULT &&
+        !(r->use_mask&M68K_ANALYSIS_RUNTIME_RANGE_USE_CONTROL_FLOW)) continue;
+    M68kFact mapping={0};mapping.kind=M68K_FACT_RUNTIME_ADDRESS_RANGE;mapping.confidence=M68K_FACT_CONFIDENCE_REQUIRED;
+    mapping.section_index=section;mapping.offset=r->offset;mapping.size=r->size ? r->size : size-r->offset;
+    mapping.has_runtime_address=1;mapping.runtime_kind=M68K_FACT_RUNTIME_RANGE_KIND_POLICY;
+    mapping.runtime_address=r->runtime_address;
+    if(m68k_fact_ir_append(&facts,&mapping)) goto done;
+  }
+  decode.sections[0].selected_decode=1;
+  uint32_t cursor=start;
+  for(size_t n=0;n<count;++n) {
+    const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction planned;
+    if(d->source_section_index || d->source_offset<cursor || d->source_offset>=end || !d->source_size || d->source_size>end-d->source_offset ||
+        !m68k_render_instruction_definition_materialize(&decode.sections[0],d,&planned) ||
+        m68k_decode_ir_ensure_candidate_at(&decode,0,d->source_offset,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
+    cursor=d->source_offset+d->source_size;
+  }
+  if(cursor!=end || m68k_decode_ir_freeze_selection(&decode.sections[0],&token) || m68k_render_lookup_build(&lookup,&object,&decode,&facts,&policy,accepted,NULL,0) ||
+      m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&report) ||
+      report.recorded_nodes!=count) goto done;
+  if(json_builder_appendf(&result,"{\"start\":%u,\"end\":%u,\"nodes\":%zu,\"visits\":%zu,\"decoded_candidates\":%u,\"dependencies\":[",
+      start,end,report.nodes,report.visits,decode.decoded_candidate_count) ||
+      json_builder_append_builder(&result,&value.dependencies) || json_builder_appendf(&result,"],\"selected_allocations\":{\"node_bytes\":%zu,\"offset_index_bytes\":%zu,\"presence_heap_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"node_state_capacity_bytes\":%zu,\"node_state_live_bytes\":%zu,\"typed_state_copy_calls\":%zu,\"typed_state_copy_bytes\":%zu,\"typed_state_copy_capacity_bytes\":%zu,\"decode_arena_owned_bytes\":%zu},\"unscoped_lookup_arena_owned_bytes\":%zu", report.node_bytes,report.offset_index_bytes,report.presence_heap_bytes,report.graph_arena_owned_bytes,report.node_state_capacity_bytes,report.node_state_live_bytes,report.typed_state_copy_calls,report.typed_state_copy_bytes,report.typed_state_copy_capacity_bytes,arena_owned_requested_bytes(decode.arena),arena_owned_requested_bytes(lookup.arena))) goto done;
+  if(capture_storage) {
+    if(m68k_region_storage_export(&storage,&policy,&storage_json) || !result.size) goto done;
+    if(json_builder_append(&result,",\"storage\":") || json_builder_append(&result,storage_json) ||
+        json_builder_append(&result,",\"type_imports\":[") || json_builder_append_builder(&result,&value.type_imports) ||
+        json_builder_append(&result,"],\"typed_accesses\":[")) goto done;
+    for(size_t n=0;n<lookup.typed_access_count;++n) {
+      const M68kRenderTypedAccess *r=&lookup.typed_accesses[n];
+      if((n && json_builder_append(&result,",")) || json_builder_appendf(&result,"{\"source_offset\":%u,\"field_expr\":",r->offset) ||
+          json_builder_append_json_string(&result,r->field_expr) || json_builder_append(&result,"}")) goto done;
+    }
+    if(json_builder_append(&result,"]")) goto done;
+  }
+  if(json_builder_append(&result,"}")) goto done;
+  *out=json_builder_build(&result);if(*out) rc=0;
+done:
+  if(rc && report.reason) platform_file_add_error(&diagnostics,report.reason);
+  free(storage_json);m68k_region_storage_destroy(&storage);
+  json_builder_destroy(&result);json_builder_destroy(&value.dependencies);json_builder_destroy(&value.type_imports);
+  m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);
+  m68k_object_destroy(&object);m68k_analysis_policy_destroy(&policy);
+  return rc ? listing_artifact_set_error(error,&diagnostics,"routine extent requires wider admission") : 0;
+}
+
+/* Both review-only entry points use the same decoder, solver and products. */
+int platform_file_routine_boundary(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
+    const M68kRoutineRegisterInput *registers,size_t register_count,uint32_t load,char **out,char **error) {
+  return routine_boundary_solve(raw,size,definitions,count,metadata,start,end,registers,register_count,load,NULL,0,0,out,error);
+}
+int platform_file_routine_storage_boundary(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
+    const M68kRoutineRegisterInput *registers,size_t register_count,uint32_t load,
+    const M68kRoutineTypeImport *imports,size_t import_count,char **out,char **error) {
+  return routine_boundary_solve(raw,size,definitions,count,metadata,start,end,registers,register_count,load,imports,import_count,1,out,error);
+}
+
+int platform_file_region_source_bundle(const void *raw,uint32_t size,
+ const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *before_metadata,const char *after_metadata,
+ uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before,const M68kRoutineInputDefinition *after,
+ M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,char **out,char **error) {
+  if(!out || !error) return -1;
+  *out=NULL;*error=NULL;
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy a,b;int rc=-1;
+  m68k_analysis_policy_init_default(&a);m68k_analysis_policy_init_default(&b);
+  if(!configure_analysis_policy_for_alloc(&a,"amiga-raw",before_metadata,NULL,&diagnostics) &&
+     !configure_analysis_policy_for_alloc(&b,"amiga-raw",after_metadata,NULL,&diagnostics))
+    rc=m68k_render_region_bundle(raw,size,definitions,count,&a,&b,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,out);
+  m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
+  return rc ? listing_artifact_set_error(error,&diagnostics,"region source bundle requires wider analysis") : 0;
+}
+
+int platform_file_routine_source_definitions(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
+    const M68kRoutineRegisterInput *baseline,size_t baseline_count,
+    const M68kRoutineRegisterInput *requested,size_t requested_count,char **out,char **error) {
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy policy;int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;m68k_analysis_policy_init_default(&policy);
+  if(!configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics))
+    rc=m68k_render_routine_source_definitions(raw,size,definitions,count,&policy,start,end,
+      baseline,baseline_count,requested,requested_count,out);
+  m68k_analysis_policy_destroy(&policy);
+  if(rc) {
+    if(*out) {platform_file_add_error(&diagnostics,*out);free(*out);*out=NULL;}
+    return listing_artifact_set_error(error,&diagnostics,"routine source-input projection requires wider admission");
+  }
+  return 0;
+}
+
+int platform_file_routine_layout_definitions(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *baseline_metadata,
+    const char *candidate_metadata,uint32_t start,uint32_t end,
+    const M68kRoutineRegisterInput *inputs,size_t input_count,
+    const M68kRoutineRegisterInput *requested,size_t requested_count,char **out,char **error) {
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy before,after;int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  m68k_analysis_policy_init_default(&before);m68k_analysis_policy_init_default(&after);
+  if(!configure_analysis_policy_for_alloc(&before,"amiga-raw",baseline_metadata,NULL,&diagnostics) &&
+     !configure_analysis_policy_for_alloc(&after,"amiga-raw",candidate_metadata,NULL,&diagnostics))
+    rc=m68k_render_routine_layout_definitions(raw,size,definitions,count,&before,&after,start,end,inputs,input_count,requested,requested_count,out);
+  m68k_analysis_policy_destroy(&before);m68k_analysis_policy_destroy(&after);
+  if(rc) {
+    if(*out) {platform_file_add_error(&diagnostics,*out);free(*out);*out=NULL;}
+    return listing_artifact_set_error(error,&diagnostics,"routine layout change requires wider analysis");
+  }
+  return 0;
+}
+
+int platform_file_call_source_inputs(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t site,
+    const M68kRoutineRegisterInput *registers,size_t register_count,char **out,char **error) {
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy policy;int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;m68k_analysis_policy_init_default(&policy);
+  if(!configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics))
+    rc=m68k_render_call_source_inputs(raw,size,definitions,count,&policy,start,site,registers,register_count,out);
+  m68k_analysis_policy_destroy(&policy);
+  if(rc) {
+    if(*out) {platform_file_add_error(&diagnostics,*out);free(*out);*out=NULL;}
+    return listing_artifact_set_error(error,&diagnostics,"call source-input projection requires wider admission");
+  }
+  return 0;
+}
+
+int platform_file_call_source_context(const void *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t site,
+    const M68kRoutineInputDefinition *entry,uint32_t load_address,char **out,char **error) {
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy policy;int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;m68k_analysis_policy_init_default(&policy);
+  if(!configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics))
+    rc=m68k_render_call_source_context(raw,size,definitions,count,&policy,start,site,entry,load_address,out);
+  m68k_analysis_policy_destroy(&policy);
+  if(rc) {
+    if(*out) {platform_file_add_error(&diagnostics,*out);free(*out);*out=NULL;}
+    return listing_artifact_set_error(error,&diagnostics,"call source-input projection requires wider admission");
+  }
+  return 0;
+}
+
+struct PlatformFileRecordSession {
+  PlatformFileListingArtifact *owner;
+  M68kRecordEditSession *edit;
+};
+void platform_file_record_session_destroy(PlatformFileRecordSession *s) {
+  if(!s) return;
+  m68k_record_edit_session_destroy(s->edit);
+  platform_file_facts_v2_listing_artifact_destroy(s->owner);free(s);
+}
+int platform_file_record_session_raw_path_create(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    PlatformFileRecordSession **out,char **error) {
+  M68kDiagList diagnostics={0};PlatformFileRecordSession *s=NULL;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  if(!definitions || !definitions->facts || !program || !(s=calloc(1,sizeof(*s)))) goto fail;
+  s->owner=listing_artifact_alloc_base(platform,path,&diagnostics,1);
+  PlatformFileListingArtifact *o=s->owner;
+  if(!o || configure_analysis_policy_for_alloc(&o->policy,platform,metadata,NULL,&diagnostics) ||
+      load_raw_object_from_path(platform,path,&o->object,m68k_diag_sink(&diagnostics)) ||
+      !policy_add_raw_runtime_load_range_local(&o->policy,&o->object,has_load!=0,load,&diagnostics) ||
+      !policy_set_raw_entry_address_local(&o->policy,&o->object,entry,has_load!=0,&diagnostics)) goto fail;
+  enrich_policy_pointer_targets_from_object_local(&o->policy,&o->object);
+  if(!validate_effective_policy_against_object_local(&diagnostics,&o->object,&o->policy) ||
+      m68k_record_edit_session_create(&o->object,&o->policy,definitions->facts,program,&s->edit)) goto fail;
+  *out=s;return 0;
+fail:
+  platform_file_record_session_destroy(s);
+  return listing_artifact_set_error(error,&diagnostics,"record edit session construction refused");
+}
+int platform_file_record_session_project(PlatformFileRecordSession *s,uint32_t start,uint32_t end,
+    const char *name,int enabled,char **out,char **error) {
+  M68kDiagList diagnostics={0};RecordTrialOutput output={0};double preparation=0;int rc=-1;
+  if(!out || !error) return -1;*out=NULL;*error=NULL;
+  if(!s || json_builder_create(&output.output) || json_builder_create(&output.rows) ||
+      json_builder_append(&output.output,"[")) goto done;
+  if(m68k_record_edit_session_project(s->edit,start,end,name,enabled,record_trial_output,
+      record_trial_selection,&output,&preparation) || json_builder_appendf(&output.output,
+      ", {\"initialization_cpu_seconds\":%.6f}]",preparation)) goto done;
+  *out=json_builder_build(&output.output);if(*out) rc=0;
+done:
+  json_builder_destroy(&output.output);json_builder_destroy(&output.rows);
+  if(rc) {
+    const M68kTypedIncrementalReport *r=s ? m68k_record_edit_session_report(s->edit) : NULL;
+    char reason[512];
+    snprintf(reason,sizeof(reason),"record edit requires wider analysis at source $%X: %s; discard session",
+      r ? r->refusal_offset : UINT32_MAX,r && r->effect_input_reason ? r->effect_input_reason :
+      r && r->reason ? r->reason : "invalid session request");
+    if(r) {
+      JsonBuilder report={0};
+      if(!json_builder_create(&report) && !json_builder_appendf(&report,
+          "{\"status\":\"wider_analysis_required\",\"refusal_offset\":%u,\"graph_nodes\":%zu,\"recomputed_nodes\":%zu,\"node_visits\":%zu,\"edge_walks\":%zu,\"source_reads\":%zu,\"reused_components\":%zu,\"dependency_cpu_seconds\":%.6f,\"recompute_cpu_seconds\":%.6f,\"reason\":",
+          r->refusal_offset,r->graph_nodes,r->recomputed_nodes,r->node_visits,r->edge_walks,r->source_reads,
+          r->reused_components,r->dependency_seconds,r->recompute_seconds) &&
+          !json_builder_append_json_string(&report,reason) &&
+          !record_preparation_profile_json(&report,r) &&
+          (!r->dependency_frontier_json[0] || (!json_builder_append(&report,",\"dependency_frontier\":") && !json_builder_append(&report,r->dependency_frontier_json))) &&
+          (!r->storage_effect_inputs_json[0] || (!json_builder_append(&report,",\"storage_effect_inputs\":") && !json_builder_append(&report,r->storage_effect_inputs_json))) &&
+          !json_builder_append(&report,"}"))
+        *out=json_builder_build(&report);
+      json_builder_destroy(&report);
+    }
+    return listing_artifact_set_error(error,&diagnostics,reason);
+  }
+  return 0;
+}
+
+int platform_file_record_scope_raw_path(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error) {
+  return record_probe_raw_path(platform,path,entry,has_load,load,metadata,definitions,program,
+    start,end,name,out_json,out_error,0);
+}
+int platform_file_record_update_probe_raw_path(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *definitions,const M68kAcceptedSourceProgram *program,
+    uint32_t start,uint32_t end,const char *name,char **out_json,char **out_error) {
+  return record_probe_raw_path(platform,path,entry,has_load,load,metadata,definitions,program,
+    start,end,name,out_json,out_error,1);
+}
+
+int platform_file_definition_checkpoint_raw_path_create(const char *platform_name, const char *path,
+    uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
+    const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
+    char **out_error, const M68kDefinitionIO *definitions) {
+  return definition_checkpoint_raw_path_create_internal(platform_name,path,entry_address,has_runtime_load_address,
+    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,NULL,0);
+}
+
+int platform_file_definition_checkpoint_with_selection_sink_raw_path_create(const char *platform_name, const char *path,
+    uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
+    const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
+    char **out_error, const M68kDefinitionIO *definitions, PlatformFileDefinitionSelectionSink source_selection_capture) {
+  return definition_checkpoint_raw_path_create_internal(platform_name,path,entry_address,has_runtime_load_address,
+    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,source_selection_capture,0);
+}
+
+int platform_file_definition_reconcile_raw_path_create(const char *platform_name, const char *path,
+    uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
+    const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
+    char **out_error, const M68kDefinitionIO *definitions, PlatformFileDefinitionSelectionSink selection) {
+  return definition_checkpoint_raw_path_create_internal(platform_name,path,entry_address,has_runtime_load_address,
+    runtime_load_address,metadata_path,include_dir,out_artifact,out_error,definitions,selection,1);
+}
+
 int platform_file_facts_v2_listing_artifact_flat_m68k_buffer_create(
     const unsigned char *data, size_t size, const char *display_path, const char *metadata_path,
     const char *include_dir, PlatformFileListingArtifact **out_artifact, char **out_error) {
@@ -14023,7 +14797,7 @@ int platform_file_facts_v2_listing_artifact_flat_m68k_buffer_create(
     if (out_error != NULL) *out_error = m68k_platform_dup_string("invalid flat M68K listing artifact request");
     return -1;
   }
-  artifact = listing_artifact_alloc_base("m68k-flat-buffer", display_path, &diagnostics);
+  artifact = listing_artifact_alloc_base("m68k-flat-buffer", display_path, &diagnostics, 1);
   if (artifact == NULL) goto fail;
   if (load_flat_m68k_object_from_buffer(data, size, &artifact->object, m68k_diag_sink(&diagnostics)) != 0)
     goto fail;
@@ -14053,7 +14827,7 @@ int platform_file_facts_v2_listing_artifact_macos_code_buffer_create(
     if (out_error != NULL) *out_error = m68k_platform_dup_string("invalid Mac CODE listing artifact request");
     return -1;
   }
-  artifact = listing_artifact_alloc_base("macos-code", display_path, &diagnostics);
+  artifact = listing_artifact_alloc_base("macos-code", display_path, &diagnostics, 1);
   if (artifact == NULL) goto fail;
   if (load_flat_m68k_object_from_buffer(data, size, &artifact->object, m68k_diag_sink(&diagnostics)) != 0)
     goto fail;
@@ -14207,7 +14981,7 @@ int platform_file_facts_v2_listing_artifact_macos_hfs_code_resource_create(
     if (out_error != NULL) *out_error = m68k_platform_dup_string("invalid Mac HFS CODE listing artifact request");
     return -1;
   }
-  artifact = listing_artifact_alloc_base("macos-code", hfs_path, &diagnostics);
+  artifact = listing_artifact_alloc_base("macos-code", hfs_path, &diagnostics, 1);
   if (artifact == NULL) goto fail;
   if (load_macos_hfs_code_resource_object_policy_local(data, size, hfs_path, resource_id, metadata_path,
       &artifact->object, &artifact->policy, NULL, &diagnostics) != 0)
@@ -14268,7 +15042,7 @@ int platform_file_facts_v2_listing_artifact_window_json_alloc(PlatformFileListin
   }
   window_start = clock();
   if (source_file_listing_window_from_render_plan_with_index_append_json(&builder, NULL, &artifact->source_plan,
-      artifact->object.platform_backend_kind, &artifact->source_analysis.policy, &artifact->source_analysis,
+      artifact->object.platform_backend_kind, &listing_artifact_analysis(artifact)->policy, artifact->source_analysis,
       "full", 0, &artifact->listing_row_index, start, count, m68k_diag_sink(&result.diagnostics)) != 0) {
     if (!m68k_diag_has_errors(&result.diagnostics))
       platform_file_add_error(&result.diagnostics, "facts_v2 listing window render-plan emission failed");
@@ -14327,8 +15101,8 @@ int platform_file_facts_v2_listing_artifact_addr_window_json_alloc(PlatformFileL
   }
   window_start = clock();
   if (source_file_listing_addr_window_from_render_plan_with_index_append_json(&builder, NULL,
-      &artifact->source_plan, artifact->object.platform_backend_kind, &artifact->source_analysis.policy,
-      &artifact->source_analysis, "full", 0, &artifact->listing_row_index, has_addr, addr, before, after,
+      &artifact->source_plan, artifact->object.platform_backend_kind, &listing_artifact_analysis(artifact)->policy,
+      artifact->source_analysis, "full", 0, &artifact->listing_row_index, has_addr, addr, before, after,
       m68k_diag_sink(&result.diagnostics)) != 0) {
     if (!m68k_diag_has_errors(&result.diagnostics))
       platform_file_add_error(&result.diagnostics, "facts_v2 listing address window render-plan emission failed");
@@ -14405,7 +15179,7 @@ static int listing_artifact_source_row_json_alloc(PlatformFileListingArtifact *a
   if (json_builder_append(&builder, ",\"listing\":") != 0) goto oom;
   if (found) {
     if (source_file_listing_window_from_render_plan_with_index_append_json(&builder, NULL, &artifact->source_plan,
-        artifact->object.platform_backend_kind, &artifact->source_analysis.policy, &artifact->source_analysis,
+        artifact->object.platform_backend_kind, &listing_artifact_analysis(artifact)->policy, artifact->source_analysis,
         "full", 0, &artifact->listing_row_index, row_index, 1U, m68k_diag_sink(&result.diagnostics)) != 0) {
       if (!m68k_diag_has_errors(&result.diagnostics))
         platform_file_add_error(&result.diagnostics, "facts_v2 listing source-offset row emission failed");
@@ -14512,7 +15286,7 @@ int platform_file_facts_v2_listing_artifact_runtime_address_row_json_alloc(Platf
   if (json_builder_append(&builder, ",\"listing\":") != 0) goto oom;
   if (found) {
     if (source_file_listing_window_from_render_plan_with_index_append_json(&builder, NULL, &artifact->source_plan,
-        artifact->object.platform_backend_kind, &artifact->source_analysis.policy, &artifact->source_analysis,
+        artifact->object.platform_backend_kind, &listing_artifact_analysis(artifact)->policy, artifact->source_analysis,
         "full", 0, &artifact->listing_row_index, row_index, 1U, m68k_diag_sink(&result.diagnostics)) != 0) {
       if (!m68k_diag_has_errors(&result.diagnostics))
         platform_file_add_error(&result.diagnostics, "facts_v2 listing runtime-address row emission failed");
@@ -14565,7 +15339,7 @@ int platform_file_facts_v2_listing_artifact_anchor_window_json_alloc(PlatformFil
   }
   window_start = clock();
   if (source_file_listing_anchor_code_row_from_render_plan_with_index(NULL, &artifact->source_plan,
-      artifact->object.platform_backend_kind, &artifact->source_analysis.policy, &artifact->source_analysis,
+      artifact->object.platform_backend_kind, &listing_artifact_analysis(artifact)->policy, artifact->source_analysis,
       "full", 0, &artifact->listing_row_index, anchor_code, &start, m68k_diag_sink(&result.diagnostics)) != 0) {
     if (!m68k_diag_has_errors(&result.diagnostics))
       platform_file_add_error(&result.diagnostics, "facts_v2 listing anchor lookup failed");
@@ -14578,7 +15352,7 @@ int platform_file_facts_v2_listing_artifact_anchor_window_json_alloc(PlatformFil
   }
   safe_count = count != 0U ? (size_t)count : 240U;
   if (source_file_listing_window_from_render_plan_with_index_append_json(&builder, NULL, &artifact->source_plan,
-      artifact->object.platform_backend_kind, &artifact->source_analysis.policy, &artifact->source_analysis,
+      artifact->object.platform_backend_kind, &listing_artifact_analysis(artifact)->policy, artifact->source_analysis,
       "full", 0, &artifact->listing_row_index, start, safe_count, m68k_diag_sink(&result.diagnostics)) != 0) {
     if (!m68k_diag_has_errors(&result.diagnostics))
       platform_file_add_error(&result.diagnostics, "facts_v2 listing anchor window emission failed");
@@ -14670,6 +15444,46 @@ int platform_file_facts_v2_listing_artifact_source_plan_json_alloc(PlatformFileL
 failed: json_builder_destroy(&builder); return -1;
 }
 
+int platform_file_definition_checkpoint_source_presentation_json_alloc(PlatformFileListingArtifact *artifact,
+    char **out_text) {
+  if (!out_text) return -1;
+  *out_text = NULL;
+  if (!artifact || artifact->source_definitions_only) return -1;
+  return m68k_render_source_presentation_json_alloc(&artifact->source_plan, artifact->source_analysis,
+    artifact->object.platform_backend_kind, out_text);
+}
+
+/* Native accepted-program handoff: same capture used by region producers.
+ * No named instruction JSON -> Python -> C reconstruction on normal updates. */
+int platform_file_definition_checkpoint_canonical_program_json_alloc(PlatformFileListingArtifact *artifact,char **out) {
+  if(!artifact || !out)return -1;
+  *out=NULL;const M68kRenderPlan *p=&artifact->source_plan;
+  if(p->instruction_count>SIZE_MAX/sizeof(M68kAcceptedInstructionDefinition))return -1;
+  M68kAcceptedInstructionDefinition *instructions=calloc(p->instruction_count?p->instruction_count:1,sizeof(*instructions));
+  if(!instructions)return -1;
+  int status=-1;
+  for(size_t n=0;n<p->instruction_count;n++) {
+    const M68kRenderPlannedInstruction *row=p->instructions+n;
+    if(row->source_section_index>=artifact->object.section_count)goto done;
+    const M68kSection *source=artifact->object.sections+row->source_section_index;
+    M68kDecodeSectionIR section={0};section.section_index=row->source_section_index;
+    section.data=source->data;section.size=source->data_size;
+    if(!m68k_render_instruction_definition_extract(&section,row,instructions+n))goto done;
+  }
+  M68kAcceptedSourceGlobals globals={p->expressions,p->expression_count,p->declarations,p->declaration_count,
+    p->labels,p->label_count,p->runtime_aliases,p->runtime_alias_count};
+  status=m68k_render_source_symbols_capture_json_alloc(&globals,instructions,p->instruction_count,out);
+done:free(instructions);return status;
+}
+
+int platform_file_definition_checkpoint_source_globals_json_alloc(PlatformFileListingArtifact *artifact,
+    char **out_text) {
+  if (!out_text) return -1;
+  *out_text = NULL;
+  if (!artifact) return -1;
+  return m68k_render_global_definitions_json_alloc(&artifact->source_plan, out_text);
+}
+
 int platform_file_facts_v2_listing_artifact_source_package_json_alloc(PlatformFileListingArtifact *artifact,
     uint32_t minimum_asset_size, char **out_text) {
   if (out_text == NULL) return -1;
@@ -14685,7 +15499,7 @@ int platform_file_facts_v2_listing_artifact_platform_symbols_json_alloc(Platform
   if(!artifact || !out_text || !minimum_asset_size || inline_definitions>1U)return -1;
   *out_text=NULL;
   if(!artifact->profile.asm_source_refused &&
-      m68k_platform_projection_build(&projection,&artifact->source_plan,&artifact->source_analysis,profiles,(uint8_t)inline_definitions)==0)
+      m68k_platform_projection_build(&projection,&artifact->source_plan,artifact->source_analysis,profiles,(uint8_t)inline_definitions)==0)
     status=m68k_platform_projection_json_alloc(&projection,&artifact->object,minimum_asset_size,out_text);
   if(status && !*out_text) {
     JsonBuilder json={0};
@@ -14729,7 +15543,7 @@ int platform_file_facts_v2_listing_artifact_layout_projection_json_alloc(Platfor
     if(!strcmp(view->policy.memory_layouts[i].layout_id,view->policy.selected_memory_layout_id)) selected=&view->policy.memory_layouts[i];
   if(!selected) {reason="selected_layout_not_found";goto result;}
   if(artifact->profile.asm_source_refused) {reason="frozen_source_plan_refused";goto result;}
-  status=m68k_layout_projection_build(&projection,&artifact->source_plan,&view->policy,baseline,selected,&artifact->source_analysis);
+  status=m68k_layout_projection_build(&projection,&artifact->source_plan,&view->policy,baseline,selected,artifact->source_analysis);
   reason=projection.reason;
   if(status) goto result;
   view->source_plan=projection.plan;
@@ -14926,12 +15740,12 @@ int platform_file_facts_v2_listing_artifact_analysis_json_alloc(PlatformFileList
   memset(&decompression_timing, 0, sizeof(decompression_timing));
   if (out_text == NULL) return -1;
   *out_text = NULL;
-  if (artifact == NULL) {
+  if (artifact == NULL || artifact->source_definitions_only) {
     platform_file_add_error(&result.diagnostics, "invalid listing artifact");
     return text_result_to_alloc(&result, out_text);
   }
   analysis_start = clock();
-  if (source_analysis_to_json_with_render_evidence(&artifact->source_analysis,
+  if (source_analysis_to_json_with_render_evidence(artifact->source_analysis,
       artifact->render_evidence_live ? &artifact->render_evidence : NULL, &analysis_json,
       m68k_diag_sink(&result.diagnostics)) != 0) {
     if (!m68k_diag_has_errors(&result.diagnostics))
@@ -14946,7 +15760,7 @@ int platform_file_facts_v2_listing_artifact_analysis_json_alloc(PlatformFileList
   }
   if (analysis_json == NULL ||
       append_analysis_json_with_decompression_profile(&builder, analysis_json, artifact->backend_name, &artifact->object,
-        &artifact->source_analysis, &artifact->source_plan, NULL, &decompression_timing) != 0) {
+        artifact->source_analysis, &artifact->source_plan, NULL, &decompression_timing) != 0) {
     platform_file_add_error(&result.diagnostics, "out of memory");
     goto cleanup;
   }
@@ -14999,7 +15813,7 @@ int platform_file_facts_v2_listing_artifact_navigation_json_alloc(PlatformFileLi
   if (json_builder_create(&builder) != 0 ||
       json_builder_append(&builder, "{\"navigation\":") != 0 ||
       source_file_listing_navigation_from_render_plan_append_json(&builder, NULL, &artifact->source_plan,
-        artifact->object.platform_backend_kind, &artifact->source_analysis.policy, &artifact->source_analysis,
+        artifact->object.platform_backend_kind, &listing_artifact_analysis(artifact)->policy, artifact->source_analysis,
         "full", 0, m68k_diag_sink(&result.diagnostics)) != 0) {
     if (!m68k_diag_has_errors(&result.diagnostics))
       platform_file_add_error(&result.diagnostics, "facts_v2 listing navigation render-plan emission failed");
@@ -15115,11 +15929,11 @@ int platform_file_facts_v2_listing_artifact_query_json_alloc(PlatformFileListing
   else Q(json_builder_append(&b, ",\"target_section_index\":null,\"target_offset\":null")); } while (0)
   Q(json_builder_create(&b));
   if (!strcmp(kind, "references"))
-    Q(query_data_reference_sources(&artifact->source_analysis,
+    Q(query_data_reference_sources(artifact->source_analysis,
       &data_reference_sources, &data_reference_source_count));
   Q(json_builder_append(&b, "{\"items\":["));
   if (!strcmp(kind, "base_candidates")) {
-    if (base_candidate_index_build(&base_index, &artifact->source_analysis)) goto failure;
+    if (base_candidate_index_build(&base_index, artifact->source_analysis)) goto failure;
     for (i=0; base_index.region_count && i<plan->instruction_count; ++i) {
       const M68kRenderPlannedInstruction *ins=&plan->instructions[i];
       const M68kSimFormMetadata *meta=m68k_sim_metadata_for_instruction(&ins->instruction);
@@ -15214,8 +16028,8 @@ int platform_file_facts_v2_listing_artifact_query_json_alloc(PlatformFileListing
       {
         size_t si, oi, origin_count = 0;
         const M68kSymbolOriginIR *first_origin = NULL;
-        for (si = 0; si < artifact->source_analysis.section_count; ++si) {
-          const M68kSectionAnalysisIR *section = &artifact->source_analysis.sections[si];
+        for (si = 0; si < listing_artifact_analysis(artifact)->section_count; ++si) {
+          const M68kSectionAnalysisIR *section = &listing_artifact_analysis(artifact)->sections[si];
           for (oi = 0; oi < section->symbol_origin_count; ++oi) {
             const M68kSymbolOriginIR *origin = &section->symbol_origins[oi];
             if (origin->symbol_name && !strcmp(origin->symbol_name, d->name)) {
@@ -15258,8 +16072,8 @@ int platform_file_facts_v2_listing_artifact_query_json_alloc(PlatformFileListing
           for (j = 0; j < ins->instruction.byte_count; ++j) Q(json_builder_appendf(&b, "%02x", sec->data[ins->source_offset+j]));
         Q(json_builder_append(&b, "\",\"provenance\":\"accepted_instruction\""));
         Q(source_file_instruction_evidence_append_json(&b, &ins->instruction, &ins->render_instruction,
-            ins->source_section_index < artifact->source_analysis.section_count
-              ? &artifact->source_analysis.sections[ins->source_section_index] : NULL, ins->source_offset));
+            ins->source_section_index < listing_artifact_analysis(artifact)->section_count
+              ? &listing_artifact_analysis(artifact)->sections[ins->source_section_index] : NULL, ins->source_offset));
         Q(json_builder_append(&b, "}"));
       } else {
         for (j = 0; j < ins->symbol_access_count; ++j) {
@@ -15294,8 +16108,8 @@ int platform_file_facts_v2_listing_artifact_query_json_alloc(PlatformFileListing
       (unsigned)expression->pointer_width, (unsigned)expression->pointer_address_domain,
       (unsigned)expression->pointer_value_part));
   }
-  for (i = 0; i < artifact->source_analysis.section_count; ++i) {
-    const M68kSectionAnalysisIR *sec = &artifact->source_analysis.sections[i];
+  for (i = 0; i < listing_artifact_analysis(artifact)->section_count; ++i) {
+    const M68kSectionAnalysisIR *sec = &listing_artifact_analysis(artifact)->sections[i];
     if (!strcmp(kind, "edges")) {
       static const char *names[] = {"unknown", "fallthrough", "branch", "call", "jump", "return"};
       for (j = 0; j < sec->edge_count; ++j) {
@@ -15455,7 +16269,14 @@ void platform_file_facts_v2_listing_artifact_destroy(PlatformFileListingArtifact
   if (artifact->render_evidence_live) m68k_ir_render_evidence_destroy(&artifact->render_evidence);
   m68k_render_plan_destroy(&artifact->source_plan);
   m68k_runtime_map_destroy(&artifact->runtime_map);
-  m68k_ir_source_analysis_destroy(&artifact->source_analysis);
+  if (artifact->source_analysis) {
+    m68k_ir_source_analysis_destroy(artifact->source_analysis);
+    free(artifact->source_analysis);
+  }
+  /* The configured input policy owns metadata tables independently of the
+   * copied source-analysis policy and the render plan. Also release it for
+   * source-only programs and partially constructed/error artifacts. */
+  m68k_analysis_policy_destroy(&artifact->policy);
   m68k_object_destroy(&artifact->object);
   arena_destroy(artifact->listing_index_arena);
   free(artifact->backend_name);
@@ -16237,3 +17058,27 @@ cleanup:
 }
 
 #include "m68k_memory_region.inc"
+
+int platform_file_selected_control_raw(const unsigned char *raw,uint32_t size,uint32_t load,const char *metadata,
+    const M68kDefinitionIO *io,uint32_t begin,uint32_t end,const M68kAcceptedControlBoundary *boundary,char **out,char **error) {
+  M68kObject object;M68kSection section={0};M68kAnalysisPolicy policy;M68kDiagList diagnostics={0};M68kFactsV2Profile profile;uint32_t outside=0;
+  if(!out || !error)return -1;*out=NULL;*error=NULL;int rc=-1;JsonBuilder b={0};
+  m68k_object_create(&object);m68k_analysis_policy_init_default(&policy);
+  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  section.kind=M68K_SECTION_CODE;section.data=NULL;section.size=section.data_size=size;
+  if(!raw || !m68k_object_add_section(&object,&section).ok)goto done;
+  object.sections[0].data=(uint8_t *)raw;
+  if(configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics) ||
+      !policy_add_raw_runtime_load_range_local(&policy,&object,1,load,&diagnostics) ||
+      m68k_facts_v2_selected_control(&object,&policy,io,begin,end,boundary,&profile,&outside,m68k_diag_sink(&diagnostics)) || json_builder_create(&b))goto done;
+  if(json_builder_appendf(&b,"{\"nodes\":%u,\"decoded_candidates\":%u,\"queue_iterations\":%u,\"boundary_nodes\":%llu,\"boundary_edges\":%llu,\"prefix_presence_bytes\":%u,\"outside_queue_items\":%u}",
+      profile.accepted_instructions,profile.decoded_candidates,profile.queue_iterations,
+      (unsigned long long)profile.control_graph.nodes,(unsigned long long)profile.control_graph.edges,2*end,outside))goto done;
+  *out=json_builder_build(&b);rc=*out?0:-1;
+done:
+  json_builder_destroy(&b);m68k_analysis_policy_destroy(&policy);
+  /* Section bytes are borrowed from authenticated immutable caller input. */
+  if(object.section_count)object.sections[0].data=NULL; m68k_object_destroy(&object);
+  if(rc && !*error) {const char *message=m68k_diag_first_message(&diagnostics);*error=m68k_platform_dup_string(message?message:"selected control boundary unknown or unsupported");}
+  m68k_diag_list_reset(&diagnostics);return rc;
+}

@@ -67,7 +67,7 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
     uint8_t **accepted, size_t section_index, uint32_t entry,
     M68kRenderTypedState *typed, M68kRenderPlatformState *platform,
     M68kAnalysisFunctionSummary *summary, int discover, int *changed) {
-  M68kRenderTypedState next = *typed; M68kRenderPlatformState bases = *platform;
+  M68kRenderTypedState next; typed_state_copy(&next, typed); M68kRenderPlatformState bases = *platform;
   M68kPrefixScalar words[8] = {{0}}, predicate = {0};
   M68kInstructionIR producer = {0}; M68kLocalCalleeInputs visited = {0};
   int have_predicate = 0, guarded = 0, result = 0; uint32_t offset = entry;
@@ -108,8 +108,8 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
     }
     if (metadata->flow_kind != M68K_SIM_FLOW_NONE && metadata->flow_kind != M68K_SIM_FLOW_SEQUENTIAL) simple_move = test = 0;
     if (!simple_move && !test) {
-      if (guarded && typed_flow_local_callee_effect_summary(lookup,decode,accepted,section_index,offset,summary,&limit)) {
-        *typed = next; *platform = bases; result = 1;
+      if (guarded && typed_flow_local_callee_effect_summary(lookup,decode,accepted,section_index,offset,summary,&limit,NULL)) {
+        typed_state_copy(typed, &next); *platform = bases; result = 1;
       }
       break;
     }

@@ -1,0 +1,400 @@
+{
+  "schema": "restore-a2-cell-lifetime-review-v1",
+  "parent_commit": "275a4abb61795a63808b7c3542586504224bb477",
+  "input": {
+    "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "size": 489472
+  },
+  "backend_sha256": "ed5b44549f413f6e8e3f89039dfbee548e1ddef26b0afa7df31c72dc4d293a99",
+  "component_revision": "191b676e216e4d2e293ab83cff02336649dabefbe3e80087edb8040195525549",
+  "fresh_open_seconds": 0.24605642003007233,
+  "physical_cells": [
+    {
+      "voice": 0,
+      "main_source_span": [
+        358934,
+        358938
+      ],
+      "runtime_span": [
+        360982,
+        360986
+      ],
+      "music_5_source_span": [
+        534,
+        538
+      ],
+      "replacement_overlaps": true,
+      "replacement_changes_original_cell": false,
+      "replacement_value_is_one_of_Main_instrument_roots": false
+    },
+    {
+      "voice": 1,
+      "main_source_span": [
+        358968,
+        358972
+      ],
+      "runtime_span": [
+        361016,
+        361020
+      ],
+      "music_5_source_span": [
+        568,
+        572
+      ],
+      "replacement_overlaps": true,
+      "replacement_changes_original_cell": false,
+      "replacement_value_is_one_of_Main_instrument_roots": false
+    },
+    {
+      "voice": 2,
+      "main_source_span": [
+        359002,
+        359006
+      ],
+      "runtime_span": [
+        361050,
+        361054
+      ],
+      "music_5_source_span": [
+        602,
+        606
+      ],
+      "replacement_overlaps": true,
+      "replacement_changes_original_cell": false,
+      "replacement_value_is_one_of_Main_instrument_roots": false
+    },
+    {
+      "voice": 3,
+      "main_source_span": [
+        359036,
+        359040
+      ],
+      "runtime_span": [
+        361084,
+        361088
+      ],
+      "music_5_source_span": [
+        636,
+        640
+      ],
+      "replacement_overlaps": true,
+      "replacement_changes_original_cell": false,
+      "replacement_value_is_one_of_Main_instrument_roots": false
+    }
+  ],
+  "music_5_identity": {
+    "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+    "size": 29578
+  },
+  "replacement_limit": "Authenticated original payload overlap only. Not a newly observed transfer, current loaded-bank identity, or evidence that Main code runs after replacement.",
+  "widened_context_preflight_refusal": "external reference requires additional routine input",
+  "native_disconnected_interval": {
+    "seconds": 0.026945293007884175,
+    "refusal": "call producer requires wider input/effect boundary",
+    "accepted_instructions": 93
+  },
+  "external_inputs_to_widened_interval": [
+    {
+      "source": 358420,
+      "target": 359232
+    },
+    {
+      "source": 359698,
+      "target": 359298
+    },
+    {
+      "source": 359708,
+      "target": 359298
+    },
+    {
+      "source": 359720,
+      "target": 359298
+    },
+    {
+      "source": 359730,
+      "target": 359232
+    },
+    {
+      "source": 359442,
+      "target": 359298
+    },
+    {
+      "source": 359538,
+      "target": 359298
+    },
+    {
+      "source": 359470,
+      "target": 359298
+    },
+    {
+      "source": 361622,
+      "target": 359300
+    },
+    {
+      "source": 361250,
+      "target": 359232
+    },
+    {
+      "source": 361632,
+      "target": 359298
+    },
+    {
+      "source": 361710,
+      "target": 359298
+    },
+    {
+      "source": 361798,
+      "target": 359298
+    }
+  ],
+  "setter_post_store": {
+    "source_span": [
+      359092,
+      359232
+    ],
+    "same_A1_field_writes": [
+      {
+        "site": 359092,
+        "field": "hold_ticks",
+        "relative_span": [
+          14,
+          16
+        ]
+      },
+      {
+        "site": 359130,
+        "field": "base_period",
+        "relative_span": [
+          8,
+          10
+        ]
+      },
+      {
+        "site": 359134,
+        "field": "initial_ramp_ticks",
+        "relative_span": [
+          16,
+          18
+        ]
+      },
+      {
+        "site": 359152,
+        "field": "alternating_countdown",
+        "relative_span": [
+          20,
+          22
+        ]
+      },
+      {
+        "site": 359166,
+        "field": "initial_period_step",
+        "relative_span": [
+          18,
+          20
+        ]
+      },
+      {
+        "site": 359180,
+        "field": "alternating_period_step",
+        "relative_span": [
+          24,
+          26
+        ]
+      },
+      {
+        "site": 359184,
+        "field": "period_modulation",
+        "relative_span": [
+          22,
+          24
+        ]
+      },
+      {
+        "site": 359212,
+        "field": "volume",
+        "relative_span": [
+          12,
+          14
+        ]
+      },
+      {
+        "site": 359220,
+        "field": "update_callback",
+        "relative_span": [
+          26,
+          30
+        ]
+      },
+      {
+        "site": 359224,
+        "field": "playback_phase",
+        "relative_span": [
+          6,
+          8
+        ]
+      }
+    ],
+    "other_CPU_write": {
+      "source_offset": 359216,
+      "destination": "A2+8 WORD; A2 was _custom plus signed custom_offset WORD",
+      "effective_half_open_runtime_envelope": [
+        14643208,
+        14708745
+      ]
+    },
+    "return_site": 359230,
+    "bounded_conclusion": "Given A1 remains one of the four original voice roots, these post-store CPU writes do not overwrite its +30 LONG before RTE. No intervening calls or post-store stack writes; DMA and later execution are not certified.",
+    "does_not_prove": "The return-to-next-update interval, live bank identity, incoming A3 physical identity, all aliases or an A2 pointee at 0x57BB2."
+  },
+  "missing_boundary": {
+    "first": "AudioUpdateVoice entry has only nominal A3=Audio2, with memory_unknown=1; it imports no physical root or last-store cell contents.",
+    "native_locations": [
+      "src/m68k_render_ir.c:routine_source_inputs",
+      "src/m68k_render_ir.c:routine_source_registers",
+      "src/m68k_render_lookup_internal.h:M68kRoutineInputDefinition"
+    ],
+    "needed": "An authenticated, context-local must-definition for a physical cell and its value/origin, with the intervening call/return, overlapping-write and load-epoch dependencies; use ordinary storage transfer and kill it on changed or unknown effects. A source pointer field declaration cannot supply this proof.",
+    "positive_pointer_saved": false,
+    "dependency_withdrawal_of_positive_pointer": "Not claimed: no sound positive entry cell fact exists in this checkpoint. Existing negative pointer query is retained."
+  },
+  "scope": {
+    "whole_Main_admissions": 0,
+    "journal_replay": 0,
+    "render_export": 0,
+    "disk_gates": 0,
+    "runtime_runs": 0,
+    "production_main_targets_modified": false,
+    "original_bytes_or_assets_in_receipt": false
+  },
+  "original_owner_head_unchanged": true,
+  "regional_checks": {
+    "before_fix": {
+      "seconds": 0.33762373396893963,
+      "nodes": 7,
+      "visits": 7,
+      "target": 359588,
+      "inputs": [
+        {
+          "register": "A3",
+          "struct_name": "Audio2"
+        }
+      ],
+      "pointer_queries": [
+        {
+          "kind": 7,
+          "consumer": 359346,
+          "target": 0,
+          "width": 4,
+          "displacement": 30,
+          "name": "Audio2",
+          "result": "",
+          "base_register": 3,
+          "register": 2,
+          "field_size": 4,
+          "field_value_kind": 0
+        },
+        {
+          "kind": 7,
+          "consumer": 359346,
+          "target": 0,
+          "width": 4,
+          "displacement": 30,
+          "name": "Audio2",
+          "result": "",
+          "base_register": 3,
+          "register": 2,
+          "field_size": 4,
+          "field_value_kind": 0
+        }
+      ]
+    },
+    "after_fix": {
+      "seconds": 0.03872989601222798,
+      "nodes": 7,
+      "visits": 7,
+      "target": 359588,
+      "inputs": [
+        {
+          "register": "A3",
+          "struct_name": "Audio2"
+        }
+      ],
+      "pointer_queries": [
+        {
+          "kind": 7,
+          "consumer": 359346,
+          "target": 0,
+          "width": 4,
+          "displacement": 30,
+          "name": "Audio2",
+          "result": "",
+          "base_register": 3,
+          "register": 2,
+          "field_size": 4,
+          "field_value_kind": 0
+        },
+        {
+          "kind": 7,
+          "consumer": 359346,
+          "target": 0,
+          "width": 4,
+          "displacement": 30,
+          "name": "Audio2",
+          "result": "",
+          "base_register": 3,
+          "register": 2,
+          "field_size": 4,
+          "field_value_kind": 0
+        }
+      ]
+    },
+    "after_fix_disconnected_interval": {
+      "seconds": 0.04106937296455726,
+      "refusal": "call producer requires wider input/effect boundary",
+      "accepted_instructions": 93
+    }
+  },
+  "backend_transition": {
+    "accepted_backend": "ed5b44549f413f6e8e3f89039dfbee548e1ddef26b0afa7df31c72dc4d293a99",
+    "probe_backend": "c6473d22153f3fea5371859a3bee301e0daee3d7a55314029bebd99adb6dc59a",
+    "old_checkpoint_not_resealed": true,
+    "scope": "Read-only regional replay over pinned accepted instruction/type inputs; no current-definition reopening or save under the changed engine."
+  },
+  "alias_regression": {
+    "failed_before_fix": "A scalar LONG containing an Instrument pointer survived CLR.W through a copied A3 alias, then incorrectly supplied A2 at a call. Same-base overwrite already withdrew it.",
+    "fix": "The shared destination invalidation clears noncanonical local and field must-values for writes through other/unproved bases. Canonical physical cells retain the existing footprint logic; exact same-base disjoint/adjacent bytes remain excluded.",
+    "tests": {
+      "uninterrupted_same_cell": "retained and durable, fresh rendered readback, exact source-view inverse",
+      "same_base_partial_write": "withdrawn",
+      "copied_alias_partial_write": "withdrawn",
+      "unknown_root_write": "withdrawn",
+      "same_base_disjoint_word": "retained",
+      "same_base_adjacent_long": "retained",
+      "return_gap": "writer and native refuse"
+    },
+    "scope": "Synthetic solver/current-definition controls. Not a positive Main entry-cell or runtime proof."
+  },
+  "qualification": {
+    "build": "make -j4 all passed",
+    "python": {
+      "passes": 78,
+      "seconds": 37.91,
+      "files": [
+        "tests/test_definition_call_inputs.py",
+        "tests/test_definition_routine_inputs.py",
+        "tests/test_definition_expression_ownership.py",
+        "tests/test_definition_components.py"
+      ]
+    },
+    "native": {
+      "passes": 905,
+      "baseline_failures": 1,
+      "known_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+    },
+    "new_Main_current_definition_admission": false,
+    "new_Main_source_export_or_disk_gate": false,
+    "historical_Main_source_and_assembly_receipts": "Retained at their original engine identity; not claimed as current-engine qualification.",
+    "fallback": "Existing engine identity check remains intact; a historical checkpoint was not re-signed or saved under the changed solver.",
+    "timing_limit": "Regional before/after values use different library warmness and setup; they are bounded-work timings, not a speedup benchmark."
+  }
+}

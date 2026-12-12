@@ -40,6 +40,12 @@ static char *render_plan_strdup(M68kRenderPlan *plan, const char *text) {
   return arena_strdup(arena, text);
 }
 
+int m68k_render_plan_set_base_layout_definition(M68kRenderPlan *plan, const char *json) {
+  if (!plan || !json || plan->accepted_base_layout_json || plan->finalized) return -1;
+  plan->accepted_base_layout_json = render_plan_strdup(plan, json);
+  return plan->accepted_base_layout_json ? 0 : -1;
+}
+
 static uint32_t render_plan_count_lines(const char *text) {
   uint32_t count = 0U;
   const char *cursor;
@@ -217,6 +223,28 @@ static int render_plan_range_contains(uint32_t start, uint32_t size, uint32_t va
   return value < end;
 }
 
+int m68k_render_plan_copy_accepted_definitions(M68kRenderPlan *dest, const M68kRenderPlan *src) {
+  if (!dest || !src || dest == src || dest->finalized || dest->expression_count ||
+      dest->declaration_count || dest->instruction_count || dest->label_count || dest->runtime_alias_count)
+    return -1;
+  /* The source plan has already passed append/import namespace checks. These
+   * records contain value fields, just as in finalize's exact array copy.
+   * Re-admitting each record here repeats quadratic duplicate searches. */
+#define COPY(field, items, reserve) \
+  if (reserve(dest, src->field##_count)) return -1; \
+  if (src->field##_count) memcpy(dest->items, src->items, src->field##_count * sizeof(*src->items)); \
+  dest->field##_count = src->field##_count
+  COPY(expression, expressions, render_plan_reserve_expressions);
+  COPY(declaration, declarations, render_plan_reserve_declarations);
+  COPY(instruction, instructions, render_plan_reserve_instructions);
+  COPY(label, labels, render_plan_reserve_labels);
+  COPY(runtime_alias, runtime_aliases, render_plan_reserve_runtime_aliases);
+#undef COPY
+  dest->instructions_source_ordered = src->instructions_source_ordered;
+  dest->labels_source_ordered = src->labels_source_ordered;
+  return 0;
+}
+
 void m68k_render_plan_init(M68kRenderPlan *plan) {
   if (plan == NULL) return;
   memset(plan, 0, sizeof(*plan));
@@ -227,6 +255,7 @@ void m68k_render_plan_init(M68kRenderPlan *plan) {
 
 void m68k_render_plan_destroy(M68kRenderPlan *plan) {
   if (plan == NULL) return;
+  free(plan->expression_index);
   arena_destroy(plan->builder_arena);
   arena_destroy(plan->arena);
   memset(plan, 0, sizeof(*plan));
@@ -290,6 +319,8 @@ int m68k_render_plan_finalize(M68kRenderPlan *plan) {
       return -1;
     }
   }
+  char *base_definition = plan->accepted_base_layout_json ? arena_strdup(final_arena, plan->accepted_base_layout_json) : NULL;
+  if (plan->accepted_base_layout_json && !base_definition) {arena_destroy(final_arena); return -1;}
   final_stats = arena_stats(final_arena);
   plan->builder_peak_bytes = builder_stats.peak_used;
   plan->final_plan_bytes = final_stats.current_used;
@@ -297,6 +328,7 @@ int m68k_render_plan_finalize(M68kRenderPlan *plan) {
   arena_destroy(plan->builder_arena);
   plan->builder_arena = NULL;
   plan->arena = final_arena;
+  plan->accepted_base_layout_json = base_definition;
   plan->rows = rows;
   plan->expressions = expressions;
   plan->declarations = declarations;
@@ -313,6 +345,51 @@ int m68k_render_plan_finalize(M68kRenderPlan *plan) {
   return 0;
 }
 
+/* Disposable per-plan lookup over explicit definitions. Preserve the original
+ * expression order: it is part of the accepted presentation, not sort storage. */
+typedef struct M68kRenderExpressionIndexEntry {
+  uint32_t section, offset, operand;
+  uint8_t kind;
+  size_t index;
+} M68kRenderExpressionIndexEntry;
+
+static int compare_expression_key(const void *a, const void *b) {
+  const M68kRenderExpressionIndexEntry *l = a, *r = b;
+#define CMP(field) if (l->field != r->field) return l->field < r->field ? -1 : 1
+  CMP(section); CMP(offset); CMP(operand); CMP(kind);
+#undef CMP
+  return 0;
+}
+
+int m68k_render_plan_index_expressions(M68kRenderPlan *plan) {
+  if (!plan) return -1;
+  if (plan->expression_index || !plan->expression_count) return 0;
+  if (plan->expression_count > SIZE_MAX / sizeof(*plan->expression_index)) return -1;
+  M68kRenderExpressionIndexEntry *entries = malloc(plan->expression_count * sizeof(*entries));
+  if (!entries) return -1;
+  for (size_t n = 0; n < plan->expression_count; ++n) {
+    const M68kRenderPlannedExpression *e = &plan->expressions[n];
+    entries[n] = (M68kRenderExpressionIndexEntry){e->source_section_index, e->source_offset,
+      e->operand_index, e->kind, n};
+  }
+  qsort(entries, plan->expression_count, sizeof(*entries), compare_expression_key);
+  plan->expression_index = entries;
+  return 0;
+}
+
+size_t m68k_render_plan_owned_requested_bytes(const M68kRenderPlan *plan) {
+  if (!plan) return 0U;
+  size_t a = arena_owned_requested_bytes(plan->arena);
+  size_t b = plan->builder_arena != plan->arena ? arena_owned_requested_bytes(plan->builder_arena) : 0U;
+  if (a == SIZE_MAX || b > SIZE_MAX - a) return SIZE_MAX;
+  a += b;
+  if (plan->expression_index) {
+    if (plan->expression_count > (SIZE_MAX - a) / sizeof(*plan->expression_index)) return SIZE_MAX;
+    a += plan->expression_count * sizeof(*plan->expression_index);
+  }
+  return a;
+}
+
 int m68k_render_plan_append_expression(M68kRenderPlan *plan,
     const M68kRenderPlannedExpression *expression) {
   size_t index;
@@ -326,6 +403,8 @@ int m68k_render_plan_append_expression(M68kRenderPlan *plan,
     }
   }
   if (render_plan_reserve_expressions(plan, plan->expression_count + 1U) != 0) return -1;
+  free(plan->expression_index);
+  plan->expression_index = NULL;
   plan->expressions[plan->expression_count++] = *expression;
   return 0;
 }
@@ -334,6 +413,18 @@ const M68kRenderPlannedExpression *m68k_render_plan_find_expression(const M68kRe
     uint32_t source_section_index, uint32_t source_offset, uint32_t operand_index, uint8_t kind) {
   size_t index;
   if (plan == NULL) return NULL;
+  if (plan->expression_index) {
+    M68kRenderExpressionIndexEntry key = {source_section_index, source_offset, operand_index, kind, 0};
+    size_t lo = 0, hi = plan->expression_count;
+    while (lo < hi) {
+      size_t mid = lo + (hi - lo) / 2;
+      if (compare_expression_key(&plan->expression_index[mid], &key) < 0) lo = mid + 1;
+      else hi = mid;
+    }
+    if (lo < plan->expression_count && !compare_expression_key(&plan->expression_index[lo], &key))
+      return &plan->expressions[plan->expression_index[lo].index];
+    return NULL;
+  }
   for (index = 0U; index < plan->expression_count; ++index) {
     const M68kRenderPlannedExpression *expression = &plan->expressions[index];
     if (expression->source_section_index == source_section_index && expression->source_offset == source_offset &&
@@ -364,6 +455,8 @@ int m68k_render_plan_append_declaration(M68kRenderPlan *plan,
         (!existing->has_runtime_target || same_runtime_target) &&
         existing->logical_address == declaration->logical_address &&
         existing->emits_header_text == declaration->emits_header_text &&
+        existing->nominal_type_plus_one == declaration->nominal_type_plus_one &&
+        existing->nominal_field_plus_one == declaration->nominal_field_plus_one &&
         strcmp(existing->expression, declaration->expression) == 0) {
       return 0;
     }

@@ -1,0 +1,296 @@
+{
+  "schema": "definition-incremental-owner-review-v1",
+  "parent_framework": "06ac2c0b573e0fa36b17c8bd7a5fa7fe7f40bd30",
+  "scope": {
+    "draft_PR": 1,
+    "production_defaults_changed": false,
+    "main_or_target_changed": false,
+    "journals_required": false,
+    "persisted_solver_database_added": false,
+    "private_payloads_in_commit": false,
+    "automatic_type_admission_enabled": false
+  },
+  "implementation": {
+    "dependency_schedule": "Reuse existing iterative SCC implementation over ordinary successors, direct-call input edges and loop-cell entry/exit dependencies. Negative source-type reads seed changes before old type lookup success is tested. Unchanged register seeds are not extra roots for an owner-only edit.",
+    "recompute": "Reset only a dirty SCC to remove cyclic self-support; solve with the existing typed transfer/worklist and unchanged exterior input packets. Propagate ordinary output or projected call-entry changes only. Direct/callback summaries are not re-proved on every edit.",
+    "effects": "Reuse untouched conservative effects. Scalar stores require identical resolved storage keys, widths, scalar packets and stored register information. Changed pointer/shared-memory producers or opaque call inputs refuse. Global constructor changes set wider invalidation; discard candidate on any refusal.",
+    "retention": "Final loop proofs formerly cleared retained node packets. Explicit retain mode now snapshots only touched loop bodies and retains reachability flags. Source-domain finalization must not dispose of an explicitly retained workflow. Default behavior is unchanged.",
+    "source_boundary": "Ordinary source-only export still uses accepted definitions and zero analysis. Explicit edit trials use the existing normal accepted-instruction lookup indexes. Source planning/recording stays separately timed. Its final typed-target materialization now uses the same full-path helper.",
+    "authoritative_state": "Whole local source plans omit some unrelated global imports. Reconcile only exact changed instruction/owner fields and anchored expressions against current accepted definitions; preserve all unaffected imports. Declaration/global/owner-boundary changes outside this bounded lane refuse. The review fixture is admitted through the existing atomic component writer only after exact-engine clean comparison; no production automatic typed command is claimed."
+  },
+  "main_probe": {
+    "scope": "Investigative reconstruction from pinned old accepted definitions and freshly hashed original, never a backend-resealed current authoring receipt",
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "reference_revision": "bd5da9eb2a1ac2b2d0b3cdfdded941cf4fb6310ba60e99c8542bafd53a00197f",
+    "reference_backend_sha256": "55f87a82c9018cd5854f01129c62fe4538973b8f899423aa5d7b8a23ea0be162",
+    "probe_backend_sha256": "abda0b293c29e3b9ace1a7c4320ddf585523a0ca4ad8f75b5b3dfaf06d239815",
+    "preliminary_oversized_edge": {
+      "from_source": "0x57804",
+      "to_source": "0x1011A",
+      "kind": "reverse caller expansion",
+      "ordinary_edge_walks": 68696,
+      "call_edge_walks": 4168,
+      "selected_nodes": 31921,
+      "graph_nodes": 32077,
+      "source_probe_nodes": 32077,
+      "retained_packets": 0
+    },
+    "final_index_probe": {
+      "scope": "transient_value_packet_trial",
+      "durable_save": false,
+      "status": 1,
+      "preparation_cpu_seconds": 137.347206,
+      "graph_nodes": 32077,
+      "components": 22095,
+      "source_reads": 9,
+      "source_misses": 0,
+      "root_components": 9,
+      "recomputed_components": 14,
+      "recomputed_nodes": 14,
+      "node_visits": 14,
+      "changed_outputs": 9,
+      "reused_components": 12610,
+      "edge_walks": 17,
+      "refusal_offset": 359356,
+      "dependency_cpu_seconds": 0.041029,
+      "recompute_cpu_seconds": 0.018087,
+      "reason": "changed shared-memory producer input needs effect retraction"
+    },
+    "external_seconds": 155.86991197703173,
+    "current_authoring_qualified": false,
+    "save_attempted": false,
+    "first_remaining_boundary": {
+      "source": "0x57BBC",
+      "routine": "AudioUpdateVoice",
+      "operation": "WORD hold-tick decrement through the current A3 row",
+      "reason": "The changed input packet reaches a shared-memory producer whose alias/effect input cannot satisfy the present equivalence check. Unknown effect is not admitted as no-write. This probe does not reach the later writable callback and does not establish that callback dependence.",
+      "next_implementation": "Capture/retract the actual producer storage/effect inputs, including failed alias-key lookups, through existing store/conflict constructors. Compare opaque outputs only when their modeled inputs are independent of the changed owner. No game-wide callback chase or forced target."
+    },
+    "limits": "32,077-node transient dependency indexes and cold value-packet preparation are still constructed. The ~137 s CPU preparation is not removed or hidden; 14 nodes/14 visits/17 outgoing dependency walks describe the partial edit before refusal, not a completed Main save. Reused-components count stops at refusal. Final engine changes after this probe affect only roundtrip diagnostic projection; no new-engine Main admission is claimed."
+  },
+  "qualified_real_alternative": {
+    "member": "music-5",
+    "source_owner_start": 504,
+    "source_owner_end": 664,
+    "record": "Bank5Voice",
+    "count": 4,
+    "stride": 40,
+    "edit": "Add/remove only the first existing typed leaf source-owner span; record fields, names, comments and imports fixed. Not a callback target or Music-5 71/72-stride admission.",
+    "readers": [
+      "Bank5MuteAudio: source 0x390",
+      "Bank5MuteAudio: source 0x394",
+      "Bank5MuteAudio: source 0x398"
+    ],
+    "proof": {
+      "source_export_seconds": 0.6313039110391401,
+      "source_export_profile": {
+        "authentication_seconds": 0.09656275901943445,
+        "dto_hydration_seconds": 0.06806819298071787,
+        "source_emission_seconds": 0.20596866897540167,
+        "post_freshness_seconds": 0.03198703605448827,
+        "total_seconds": 0.40258713299408555,
+        "semantic_analysis_runs": 0,
+        "control_discovery_runs": 0,
+        "full_analysis_json_available": false,
+        "native_stages": {
+          "policy_parse_validate_seconds": 0.03561,
+          "lookup_decode_seconds": 0.001452,
+          "header_seconds": 0.002643,
+          "walk_seconds": 0.080532,
+          "footer_seconds": 0.072437
+        }
+      },
+      "backend_sha256": "7c47873d26b589fdfc851533b88e74ea5e1d31fd8309059d5f21873541e85c83",
+      "input": {
+        "size": 29578,
+        "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190"
+      },
+      "original_component_revision": "7bec61815a657ac6c7483f842939576f43118d484c16598f855641881aa6e8b1",
+      "comment_revision": "c644fe2c8a211fe04ea8bcbdfa6a6b52bdff78955b4ea70acf532b060c18362a",
+      "annotation_add_seconds": 0.08693950599990785,
+      "candidate_external_seconds": 1.8000319020356983,
+      "stages": [
+        {
+          "stage": 0,
+          "nodes": 0,
+          "visits": 0,
+          "reused_components": 0,
+          "dependency_cpu_seconds": 0.0,
+          "recompute_cpu_seconds": 0.0,
+          "record_cpu_seconds": 0.0,
+          "planner_cpu_seconds": 0.378438
+        },
+        {
+          "stage": 1,
+          "nodes": 78,
+          "visits": 120,
+          "reused_components": 492,
+          "dependency_cpu_seconds": 0.00068,
+          "recompute_cpu_seconds": 0.005913,
+          "record_cpu_seconds": 0.031008,
+          "planner_cpu_seconds": 0.210723
+        },
+        {
+          "stage": 2,
+          "nodes": 78,
+          "visits": 120,
+          "reused_components": 492,
+          "dependency_cpu_seconds": 0.000567,
+          "recompute_cpu_seconds": 0.005755,
+          "record_cpu_seconds": 0.029008,
+          "planner_cpu_seconds": 0.418072
+        }
+      ],
+      "independent_controls": [
+        {
+          "name": "base",
+          "wall_seconds": 1.208172006008681
+        },
+        {
+          "name": "before",
+          "wall_seconds": 1.260075057973154
+        },
+        {
+          "name": "added",
+          "wall_seconds": 1.227440586022567
+        },
+        {
+          "name": "removed",
+          "wall_seconds": 0.9677529230248183
+        }
+      ],
+      "comparisons": [
+        {
+          "definitions": true,
+          "source_globals": true,
+          "source_selections": true,
+          "source_presentation": true,
+          "policy": true,
+          "recovered_platform_typed_accesses": true,
+          "recovered_platform_unresolved_typed_accesses": true,
+          "address_value_consumers": true,
+          "address_values": true
+        },
+        {
+          "definitions": true,
+          "source_globals": true,
+          "source_selections": true,
+          "source_presentation": true,
+          "policy": true,
+          "recovered_platform_typed_accesses": true,
+          "recovered_platform_unresolved_typed_accesses": true,
+          "address_value_consumers": true,
+          "address_values": true
+        },
+        {
+          "definitions": true,
+          "source_globals": true,
+          "source_selections": true,
+          "source_presentation": true,
+          "policy": true,
+          "recovered_platform_typed_accesses": true,
+          "recovered_platform_unresolved_typed_accesses": true,
+          "address_value_consumers": true,
+          "address_values": true
+        }
+      ],
+      "commits": [
+        {
+          "stage": 1,
+          "commit_seconds": 0.14594057202339172,
+          "fresh_view_seconds": 0.692597403016407,
+          "revision": "454cdb697924084757fed1ef5abb2976f79e791bb835eedd1796ba7dbaa829a6"
+        },
+        {
+          "stage": 2,
+          "commit_seconds": 0.13198494602693245,
+          "fresh_view_seconds": 0.879896633035969,
+          "revision": "c644fe2c8a211fe04ea8bcbdfa6a6b52bdff78955b4ea70acf532b060c18362a"
+        }
+      ],
+      "exact_type_undo": true,
+      "exact_annotation_undo": true,
+      "new_operands": [
+        "0x390",
+        "0x394",
+        "0x398"
+      ],
+      "release_gate_rerun": false,
+      "scope": "Review fixture qualified by clean references before generic atomic component imports; not automatic production type admission"
+    },
+    "diagnostic_limits": {
+      "complete_current_source_definitions": true,
+      "typed_resolved_and_unresolved_findings": true,
+      "address_consumers_and_values": true,
+      "changed_memory_layout_records": true,
+      "whole_optional_analysis_JSON_equal": false,
+      "unrelated_baseline_address_observation_records_not_rebuilt": 10,
+      "reason": "Optional local diagnostic projection is not a replacement for full analysis JSON. Its unrelated missing observations are not deleted from accepted source definitions."
+    },
+    "ordinary_path": "Existing comment add, native owner_roundtrip_candidate, exact guarded reconcile_owner_trial, existing RevisionStore.import_current with stale-parent checks, fresh-process bounded view, inverse owner save and comment removal. Initial base/comment revisions restored exactly. Full source planning is outside native recompute timing.",
+    "budget_limit": "Real small-member qualified fixture, not a general five-second Main type writer. Candidate timing includes cold preparation and three source-planning passes; individual recompute/record/planner/commit clocks are separate. No synthetic-only result is substituted for this real member.",
+    "replay_interfaces": {
+      "prepare": "definition_record_dependencies.owner_roundtrip_candidate(current, original, start=0x1f8, end=0x298, struct_name=\"Bank5Voice\")",
+      "reconcile": "reconcile_owner_trial(flat_current, native_before_stage, native_after_stage, proposed_policy, expected_revision=flat_current[\"revision\"])",
+      "save": "After independent exact-engine comparison, existing RevisionStore.import_current(proposed, original, expected_parent=component_current.revision)",
+      "identity_distinction": "The sealed flat preimage revision binds reconciliation; the component manifest revision binds the atomic writer. They are different identities. Neither uses a latest-head success to certify another revision.",
+      "preimage": "Existing 160-byte four-voice owner unbound at its first leaf, preserving every field/name/comment. Add then remove only source_owner_start/source_owner_size on that named leaf; custom types and the 71-byte track prefix stay fixed."
+    }
+  },
+  "independent_assembly": {
+    "input": {
+      "sha256": "3fa229a343d5fa6e050abc696911c36e55d5ee96cc7b2d852dbdd4404b299190",
+      "size": 29578
+    },
+    "native_exact": true,
+    "native_seconds": 0.06430199596798047,
+    "vasm_exact": true,
+    "vasm_seconds": 0.011834255012217909,
+    "asset_descriptors": 5,
+    "source_package_sha256": "2eb50f2088103c19a433496bfd88b7bccae1b4c0ba9eaacc8e2425016a2cb8d6",
+    "media_gate_rerun": false,
+    "proof_backend_sha256": "72d3689ca4c91994f1f01892fed82934360c62146a586e4d785af8fe109ce0be",
+    "reused_for_final_engine_identical_package": true,
+    "reason": "Final source/asset package hash exactly equals the already assembled subject. No repeat assembly or disk gate to certify unchanged bytes. Five Music-5 descriptors unchanged; no target assets changed. Prior whole-media/five-placement/37-asset release proof remains separate and is not a new revision receipt."
+  },
+  "tests": {
+    "python_passed": 91,
+    "python_seconds": 29.34,
+    "python_scope": [
+      "test_definition_checkpoint",
+      "test_definition_components",
+      "test_definition_record_dependencies",
+      "test_source_definition_records"
+    ],
+    "native_passed": 888,
+    "known_native_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry at src/test_m68k_ir.c:8137",
+    "new_native_controls": [
+      "typed_incremental_negative_read_add_remove",
+      "typed_incremental_direct_call_inputs",
+      "typed_incremental_unchanged_opaque_call_reuses",
+      "typed_incremental_changed_opaque_call_refuses",
+      "typed_incremental_same_scalar_store_effect_reuses",
+      "typed_incremental_changed_storage_refuses",
+      "typed_incremental_cycle_removal_retracts"
+    ],
+    "new_python_control": "test_owner_roundtrip_reconciles_only_changed_definitions_and_commits: clean parity, exact undo, same-session comment, stale parent, mismatched source field, wider globals/interior-label policy, wrong same-size original",
+    "ruff": "passed",
+    "diff_check": "passed",
+    "not_run": "Other previously recorded scalar-footprint/raw-address Python baseline failures; no whole-repository Python pass claim",
+    "focused_final_preimage_guard": {
+      "passed": 1,
+      "seconds": 1.2,
+      "additional_check": "Explicit wrong flat revision refuses; retained real before/add/remove reconciliations remain exactly equal to current-engine clean controls, without native replay."
+    }
+  },
+  "qualification_recovery": [
+    "One early build used a wrong recording helper name; a probe accidentally started on the previous library was stopped after confirming that failed build. No result from that interrupted run was accepted.",
+    "Initial whole local-plan comparison failed before saves; exact accepted-definition delta and canonical typed-target completion fixed the real seams. Earlier pilot first-save timing was lost after a host export-method typo; subsequent measurements were labelled repeats, not first-save results.",
+    "A recovery encountered an existing baseline-store stale-parent refusal after undo, and one fresh-engine harness initially reused an occupied private output root. Guards remained intact; resumed or isolated without weakening them.",
+    "Synthetic roundtrip authoring preflight corrected required load-address and named-owner fields before qualification. One materializer attempt refused a missing private output directory before either assembler ran.",
+    "Final v3 engine trial completed once in a fresh private store, retaining all timings and clean controls. No raw media, state, listing or capture is in this receipt."
+  ]
+}

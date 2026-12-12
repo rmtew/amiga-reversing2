@@ -308,6 +308,17 @@ const M68kDecodeCandidate *m68k_decode_ir_find_candidate_at_offset(const M68kDec
   return &section->candidates[index];
 }
 
+int m68k_decode_ir_freeze_selection(M68kDecodeSectionIR *section, const uint8_t *token) {
+  if(!section || !token || section->selected_presence_token) return -1;
+  uint32_t end=0;
+  for(size_t i=0;i<section->candidate_count;++i) {
+    const M68kDecodeCandidate *c=&section->candidates[i];
+    if(!c->byte_count || c->offset<end || c->offset>=section->size || c->byte_count>section->size-c->offset) return -1;
+    end=c->offset+c->byte_count;
+  }
+  section->selected_decode=1;section->selected_presence_token=token;return 0;
+}
+
 static uint8_t decode_cpu_ceiling(uint8_t max_cpu) {
   return max_cpu <= M68K_ASM_CPU_68060 ? max_cpu : M68K_ASM_CPU_68060;
 }
@@ -326,7 +337,7 @@ static int candidate_absent_cached_for_cpu(const M68kDecodeSectionIR *section, u
 static void candidate_absent_remember(M68kDecodeSectionIR *section, uint32_t offset, uint8_t max_cpu) {
   uint8_t ceiling;
   uint8_t value;
-  if (section == NULL || offset >= section->size) return;
+  if (section == NULL || section->selected_decode || offset >= section->size) return;
   if (section->candidate_absent_cpu == NULL) {
     section->candidate_absent_cpu = (uint8_t *)arena_calloc(section->owner_arena, section->size != 0U ? section->size : 1U,
       sizeof(*section->candidate_absent_cpu));
@@ -508,6 +519,7 @@ int m68k_decode_ir_ensure_candidate_at(M68kDecodeIR *ir, size_t section_index, u
     if (out_candidate != NULL) *out_candidate = existing;
     return 0;
   }
+  if (section->selected_presence_token) return -1;
   if (candidate_absent_cached_for_cpu(section, offset, max_cpu)) return 0;
   if (!decode_candidate_at_section(section, offset, max_cpu, &candidate)) {
     candidate_absent_remember(section, offset, max_cpu);

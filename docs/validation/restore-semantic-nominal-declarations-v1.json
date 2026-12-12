@@ -1,0 +1,195 @@
+{
+  "base_commit": "7069b18b2ad6946bc58349ee0255a859ef14ce2b",
+  "candidate_code_sha256": {
+    "amiga_reversing/disasm/restoration_current.py": "c7147e98e3fc0f590ab0d4e92c09d6528a24658a8f2e2098bee32520df49d333",
+    "amiga_reversing/disasm/restoration_current_semantics.py": "cb41585cbc0576e1cd1e6a1f3e61970cd96fc2f811a4277bbc91ee971231f2b2",
+    "amiga_reversing/tools/definition_type_scopes.py": "9d980d5e6ec66d97cb71648a73efb20ee895af3f2401247d539ff2c8983d159b",
+    "tests/test_definition_type_scopes.py": "9ff11f987ebfdac490aab26f306ff224f775b298c1d58fd2fb7bd999e217e767"
+  },
+  "carry_forward_open": {
+    "label_mutation": "Actual label writes/admission still canonicalize whole label metadata; the prior add witness recorded 1710 bytes across 3 serializations. Removing ordinary-save label scanning did not qualify label mutation costs.",
+    "other": "No total-metadata scaling, 250 ms, disk/canonical producer expansion, arbitrary alias/shared-memory/call closure or full replacement qualification claimed.",
+    "source": "restore-logical-label-identity-v1.json at 7069b18b; not replayed or relabelled as current measurements",
+    "verification": "Exact total/locked authenticated work remains unqualified; previous 0/64 residual is 34/18 bytes. Parsed work was 126537/134566 bytes. No tolerance, exclusion or padding added."
+  },
+  "commands": {
+    "focused_freeze": "PYTHONPATH=. RESTORE_NOMINAL_IDENTITY_VERIFY=1 python -m pytest tests/test_definition_type_scopes.py::test_scalar_inverse_refuses_a_real_shared_routine_dependency \"tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[gated]\" -q",
+    "scope": "PYTHONPATH=. python -m pytest tests/test_definition_type_scopes.py -q"
+  },
+  "final_checks": {
+    "classification": "15 passed; one newly added negative fixture failed before its intended assertion because custom_structs was a tuple. Converted it via the fixture JSON codec. The corrected test passes in the focused follow-up; no production change after the module run.",
+    "distinct_qualified_tests": 16,
+    "focused_corrected_negative_and_frozen_gated": {
+      "failures": 0,
+      "seconds": 12.602,
+      "tests": 2
+    },
+    "independent_bytes": {
+      "exact": true,
+      "seconds": 0.23365077501512133
+    },
+    "scope_module": {
+      "failures": 1,
+      "seconds": 43.213,
+      "tests": 16
+    }
+  },
+  "implementation": {
+    "canonical_boundary": "definition_type_scopes.canonical_layout_declarations resolves each selected native type through its name in the existing accepted policy/custom_structs chunk descriptors. The descriptor ordinal is the existing full-owner native coordinate. Spelling is not parsed, and field coordinates are neither rebased nor dropped.",
+    "guards": "Missing/ambiguous/out-of-range nominal identities widen. All baseline selected declarations, including unchanged fields, must match actual accepted source cells exactly before replacement. Proof records are not refreshed.",
+    "inverse": "A nonlocal scalar-field inverse previously fell into the fixed-data-owner composer. Certified raw scalar inverses now use the same dependency guard, reducer, bounded native save and atomic publisher. The saved/prior roots select type definitions; an old whole document is not restored. Positive/negative inputs and source-cell dependencies must still match. Unknown/broader/project scopes retain prior refusal/fallback.",
+    "normal_entry": "Existing CLI interpret/rollback; no new command, writer, declaration registry, engine or persistent format. Scoped inverse reports its actual native analysis and work in the ordinary response.",
+    "producer_evidence": "src/m68k_render_ir.c:render_asm_declare_custom_struct_layouts / planned_custom_symbol: nominal_type_plus_one is index+1 in the supplied custom_structs policy; nominal_field_plus_one is byte offset+1, zero/omitted for SIZEOF.",
+    "provenance": "The reducer first reproduces the exact semantic type definition. Only source/citation are restored from the authenticated prior definition to avoid creating a new authorship citation during undo. All other fields must match. Final full type/source equality and exact root restoration are asserted."
+  },
+  "native_engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "process_accounting": {
+    "final_controls": {
+      "failures": 0,
+      "seconds": 12.602,
+      "tests": 2
+    },
+    "final_module": {
+      "failures": 1,
+      "seconds": 43.213,
+      "tests": 16
+    },
+    "first_candidate": {
+      "failures": 2,
+      "seconds": 9.233,
+      "tests": 4
+    },
+    "full_disk_runs": 0,
+    "independent_raw_proofs": 1,
+    "integrated_runs": 0,
+    "iteration_notes": "First adapter rejected an omitted zero/SIZEOF coordinate; fixed using the existing native schema default. Stronger undo then exposed the inappropriate data-owner composer, followed by exact-provenance mismatch in a first recomputed inverse. Both were fixed without weakening equality. One new fixture tuple error was repaired separately. No unchanged native engine rebuilt. Full clean controls ran only at composed/partially undone states, off the ordinary save path. One final gated replay included the independent byte proof.",
+    "native_compilations": 0,
+    "private_media_runs": 0,
+    "selective_inverse_exact": {
+      "failures": 0,
+      "seconds": 9.691,
+      "tests": 1
+    },
+    "selective_inverse_provenance_red": {
+      "failures": 1,
+      "seconds": 6.293,
+      "tests": 1
+    },
+    "strengthened_red": {
+      "failures": 3,
+      "seconds": 6.897,
+      "tests": 3
+    },
+    "zero_omission_fix_candidate": {
+      "failures": 1,
+      "seconds": 16.905,
+      "tests": 4
+    }
+  },
+  "qualified_cases": [
+    {
+      "composed_and_selective_inverse_exact": true,
+      "foreground_note_preserved": true,
+      "full_oracle": [
+        {
+          "declarations": 7,
+          "source_instructions": 6,
+          "types": [
+            "Pair",
+            "Other"
+          ]
+        }
+      ],
+      "inverse_work": {
+        "copied_definition_bytes": 4864,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 6,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "mode": "sequential",
+      "proofs_not_refreshed": true,
+      "selected_work": [
+        {
+          "copied_definition_bytes": 4441,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        {
+          "copied_definition_bytes": 4459,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        }
+      ]
+    },
+    {
+      "composed_and_selective_inverse_exact": true,
+      "foreground_note_preserved": true,
+      "full_oracle": [
+        {
+          "declarations": 7,
+          "source_instructions": 6,
+          "types": [
+            "Pair",
+            "Other"
+          ]
+        }
+      ],
+      "inverse_work": {
+        "copied_definition_bytes": 4890,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 6,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "mode": "gated",
+      "proofs_not_refreshed": true,
+      "selected_work": [
+        {
+          "copied_definition_bytes": 4453,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        {
+          "copied_definition_bytes": 4441,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        }
+      ]
+    }
+  ],
+  "red_first": {
+    "failures": 3,
+    "seconds": 6.897,
+    "tests": 3
+  },
+  "safety": "Normal same-routine dependency mutation refuses selective inverse without losing either accepted field edit or the foreground note. Existing pending dependency/positive-type/context/refusal tests remain. Unit controls check reordered sparse global ordinals, missing types, wrong local IDs, optional zero/SIZEOF omission and unchanged-field identity mismatch.",
+  "schema": "restore-semantic-nominal-declaration-v1",
+  "scope": "Draft only; no defaults, input authority, disk admission, merge, main, targets, private F.O.F.T. pilot or Pandora changes.",
+  "status": "Former sequential/gated ordinal failures pass with full clean equality, selective inverse and preserved foreground note. Broader work/performance qualification unchanged.",
+  "work_scope": {
+    "forward_and_selective_inverse": "Each real disjoint case decodes 2 instructions, visits 4 dependency nodes, materializes 6 selected native definitions, replans 2 source selections and reports no whole-owner document materialization.",
+    "full_reference": "The independent clean source contains 6 instructions and 7 declarations over Pair/Other. This is full source/input scope, not a claimed full-solver visit count or speedup. Full native visit counters and allocation/high-water were not collected.",
+    "undo_order": "Sequential undo removes Pair while later Other survives; gated undo removes the earlier accepted Other while later Pair survives. Foreground note survives both; final note removal restores exact baseline revision after fresh reopen."
+  }
+}

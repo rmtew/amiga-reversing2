@@ -1,0 +1,612 @@
+{
+  "schema": "definition-storage-effect-boundary-review-v1",
+  "parent_framework": "21085e08eea9c1c21bcbe95cda18ad23d0a5ba3a",
+  "scope": {
+    "draft_PR": 1,
+    "production_defaults_changed": false,
+    "main_or_targets_changed": false,
+    "durable_Main_global_owner_save_qualified": false,
+    "original_payload_or_native_packets_persisted": false,
+    "new_CLI_or_disk_gate": false
+  },
+  "real_Main": {
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "accepted_definition_revision": "c035591bfd853c0a8a709150069df9384020a0a1a44bd645c051e476d235b379",
+    "accepted_definition_backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+    "admission": "Investigative accepted-CFG oracle only. Fresh original hash and sealed portable definitions checked; old reference not resealed as current-engine authoring admission. Disposable full values initialized once per run, with no baseline source planner or clean discovery.",
+    "runs": [
+      {
+        "purpose": "original refusal",
+        "oracle_backend": "b76dd13721debdd886381f29ad775e737ab96bf7a280de470ea36538919a24dd",
+        "hydration_wall_seconds": 4.426840284955688,
+        "oracle_wall_seconds": 113.30341885099187,
+        "scope": "transient_value_packet_trial",
+        "durable_save": false,
+        "status": 1,
+        "preparation_cpu_seconds": 110.267957,
+        "graph_nodes": 32077,
+        "components": 22095,
+        "source_reads": 9,
+        "source_misses": 0,
+        "root_components": 9,
+        "recomputed_components": 14,
+        "recomputed_nodes": 14,
+        "node_visits": 14,
+        "changed_outputs": 9,
+        "reused_components": 12610,
+        "edge_walks": 17,
+        "refusal_offset": 359356,
+        "dependency_cpu_seconds": 0.030371,
+        "recompute_cpu_seconds": 0.014916,
+        "reason": "changed shared-memory producer input needs effect retraction",
+        "storage_effect_inputs": {
+          "scope": "diagnostic_storage_effect_inputs",
+          "admission": false,
+          "before": {
+            "base_register": 3,
+            "operand_displacement": 14,
+            "width": 2,
+            "footprint": {
+              "kind": 3,
+              "width": 2,
+              "app_displacement": 0,
+              "spans": [
+                [
+                  361068,
+                  361070
+                ],
+                [
+                  360966,
+                  360968
+                ],
+                [
+                  361000,
+                  361002
+                ],
+                [
+                  361034,
+                  361036
+                ]
+              ]
+            },
+            "canonical_key": {
+              "known": 0,
+              "kind": 0,
+              "section": 18446744073709551615,
+              "displacement": 0,
+              "address": 0
+            },
+            "source_base": {
+              "known": 0,
+              "section": 0,
+              "offset": 0,
+              "affine_known": 0,
+              "origin_section": 0,
+              "origin_offset": 0,
+              "addend": 0
+            },
+            "type": {
+              "known": 1,
+              "conflicted": 0,
+              "name": "Audio2",
+              "count": 0,
+              "index": 0,
+              "cursor": 0,
+              "provenance": {
+                "kind": 11,
+                "section": 0,
+                "offset": 359338,
+                "merged": 0,
+                "truncated": 0
+              }
+            },
+            "snapshot_context": 0,
+            "base_cells": 0,
+            "field_cells": 0,
+            "read": {
+              "known": 0,
+              "useful": 0,
+              "raw_scalar_known": 0,
+              "raw_scalar": 0
+            },
+            "app_base": {
+              "known": 0,
+              "displacement": 0
+            },
+            "runtime_base_candidates": [
+              361054,
+              360952,
+              360986,
+              361020
+            ],
+            "candidate_overflow": 0
+          },
+          "after": {
+            "base_register": 3,
+            "operand_displacement": 14,
+            "width": 2,
+            "footprint": {
+              "kind": 4,
+              "width": 2,
+              "app_displacement": 0,
+              "spans": []
+            },
+            "canonical_key": {
+              "known": 0,
+              "kind": 0,
+              "section": 18446744073709551615,
+              "displacement": 0,
+              "address": 0
+            },
+            "source_base": {
+              "known": 0,
+              "section": 0,
+              "offset": 0,
+              "affine_known": 0,
+              "origin_section": 0,
+              "origin_offset": 0,
+              "addend": 0
+            },
+            "type": {
+              "known": 1,
+              "conflicted": 0,
+              "name": "Audio2",
+              "count": 0,
+              "index": 0,
+              "cursor": 0,
+              "provenance": {
+                "kind": 11,
+                "section": 0,
+                "offset": 359338,
+                "merged": 0,
+                "truncated": 0
+              }
+            },
+            "snapshot_context": 0,
+            "base_cells": 0,
+            "field_cells": 0,
+            "read": {
+              "known": 0,
+              "useful": 0,
+              "raw_scalar_known": 0,
+              "raw_scalar": 0
+            },
+            "app_base": {
+              "known": 0,
+              "displacement": 0
+            },
+            "runtime_base_candidates": [],
+            "candidate_overflow": 0
+          }
+        }
+      },
+      {
+        "purpose": "literal CPU value and canonical span union",
+        "oracle_backend": "202630211752cb94f17ae01079c895971f50a940a0b93ffb4f886937b89c9552",
+        "hydration_wall_seconds": 6.095369381946512,
+        "oracle_wall_seconds": 138.73421143199084,
+        "scope": "transient_value_packet_trial",
+        "durable_save": false,
+        "status": 1,
+        "preparation_cpu_seconds": 135.291588,
+        "graph_nodes": 32077,
+        "components": 22095,
+        "source_reads": 9,
+        "source_misses": 0,
+        "root_components": 9,
+        "recomputed_components": 21,
+        "recomputed_nodes": 21,
+        "node_visits": 21,
+        "changed_outputs": 16,
+        "reused_components": 12610,
+        "edge_walks": 27,
+        "refusal_offset": 359606,
+        "dependency_cpu_seconds": 0.041458,
+        "recompute_cpu_seconds": 0.019763,
+        "reason": "changed shared-memory producer input needs effect retraction",
+        "storage_effect_inputs": {
+          "scope": "diagnostic_storage_effect_inputs",
+          "admission": false,
+          "before": {
+            "base_register": 3,
+            "operand_displacement": 22,
+            "width": 2,
+            "footprint": {
+              "kind": 3,
+              "width": 2,
+              "app_displacement": 0,
+              "spans": [
+                [
+                  360974,
+                  360976
+                ],
+                [
+                  361008,
+                  361010
+                ],
+                [
+                  361042,
+                  361044
+                ],
+                [
+                  361076,
+                  361078
+                ]
+              ]
+            },
+            "canonical_key": {
+              "known": 0,
+              "kind": 0,
+              "section": 18446744073709551615,
+              "displacement": 0,
+              "address": 0
+            },
+            "source_base": {
+              "known": 0,
+              "section": 0,
+              "offset": 0,
+              "affine_known": 0,
+              "origin_section": 0,
+              "origin_offset": 0,
+              "addend": 0
+            },
+            "type": {
+              "known": 1,
+              "conflicted": 0,
+              "name": "Audio2",
+              "count": 0,
+              "index": 0,
+              "cursor": 0,
+              "provenance": {
+                "kind": 11,
+                "section": 0,
+                "offset": 359588,
+                "merged": 0,
+                "truncated": 0
+              }
+            },
+            "snapshot_context": 0,
+            "base_cells": 0,
+            "field_cells": 0,
+            "read": {
+              "known": 0,
+              "useful": 0,
+              "raw_scalar_known": 0,
+              "raw_scalar": 0
+            },
+            "app_base": {
+              "known": 0,
+              "displacement": 0
+            },
+            "runtime_base_candidates": [
+              361054,
+              360952,
+              360986,
+              361020
+            ],
+            "candidate_overflow": 0
+          },
+          "after": {
+            "base_register": 3,
+            "operand_displacement": 22,
+            "width": 2,
+            "footprint": {
+              "kind": 3,
+              "width": 2,
+              "app_displacement": 0,
+              "spans": [
+                [
+                  360974,
+                  360976
+                ],
+                [
+                  361008,
+                  361010
+                ],
+                [
+                  361042,
+                  361044
+                ],
+                [
+                  361076,
+                  361078
+                ]
+              ]
+            },
+            "canonical_key": {
+              "known": 0,
+              "kind": 0,
+              "section": 18446744073709551615,
+              "displacement": 0,
+              "address": 0
+            },
+            "source_base": {
+              "known": 0,
+              "section": 0,
+              "offset": 0,
+              "affine_known": 0,
+              "origin_section": 0,
+              "origin_offset": 0,
+              "addend": 0
+            },
+            "type": {
+              "known": 1,
+              "conflicted": 0,
+              "name": "Audio2",
+              "count": 0,
+              "index": 0,
+              "cursor": 0,
+              "provenance": {
+                "kind": 11,
+                "section": 0,
+                "offset": 359588,
+                "merged": 0,
+                "truncated": 0
+              }
+            },
+            "snapshot_context": 0,
+            "base_cells": 0,
+            "field_cells": 0,
+            "read": {
+              "known": 0,
+              "useful": 0,
+              "raw_scalar_known": 0,
+              "raw_scalar": 0
+            },
+            "app_base": {
+              "known": 0,
+              "displacement": 0
+            },
+            "runtime_base_candidates": [
+              361054,
+              360952,
+              360986,
+              361020
+            ],
+            "candidate_overflow": 0
+          }
+        }
+      },
+      {
+        "purpose": "register scalar RMW input",
+        "oracle_backend": "81e9e9d1f2955c7786c3cc2e7fbe55a8823730fdd8345491cb40c0224e95bcd2",
+        "hydration_wall_seconds": 5.203669368987903,
+        "oracle_wall_seconds": 120.93839819100685,
+        "scope": "transient_value_packet_trial",
+        "durable_save": false,
+        "status": 1,
+        "preparation_cpu_seconds": 117.9052,
+        "graph_nodes": 32077,
+        "components": 22095,
+        "source_reads": 9,
+        "source_misses": 0,
+        "root_components": 9,
+        "recomputed_components": 30,
+        "recomputed_nodes": 30,
+        "node_visits": 30,
+        "changed_outputs": 25,
+        "reused_components": 12610,
+        "edge_walks": 39,
+        "refusal_offset": 359636,
+        "dependency_cpu_seconds": 0.132203,
+        "recompute_cpu_seconds": 0.013349,
+        "reason": "changed shared-memory producer input needs effect retraction",
+        "effect_input_reason": "opaque destination address carrier changed or is indexed",
+        "storage_effect_inputs": {
+          "scope": "diagnostic_storage_effect_inputs",
+          "admission": false,
+          "before": {
+            "base_register": 3,
+            "operand_displacement": 20,
+            "width": 2,
+            "footprint": {
+              "kind": 3,
+              "width": 2,
+              "app_displacement": 0,
+              "spans": [
+                [
+                  360972,
+                  360974
+                ],
+                [
+                  361006,
+                  361008
+                ],
+                [
+                  361040,
+                  361042
+                ],
+                [
+                  361074,
+                  361076
+                ]
+              ]
+            },
+            "canonical_key": {
+              "known": 0,
+              "kind": 0,
+              "section": 18446744073709551615,
+              "displacement": 0,
+              "address": 0
+            },
+            "source_base": {
+              "known": 0,
+              "section": 0,
+              "offset": 0,
+              "affine_known": 0,
+              "origin_section": 0,
+              "origin_offset": 0,
+              "addend": 0
+            },
+            "type": {
+              "known": 1,
+              "conflicted": 0,
+              "name": "Audio2",
+              "count": 0,
+              "index": 0,
+              "cursor": 0,
+              "provenance": {
+                "kind": 11,
+                "section": 0,
+                "offset": 359588,
+                "merged": 0,
+                "truncated": 0
+              }
+            },
+            "snapshot_context": 0,
+            "base_cells": 0,
+            "field_cells": 0,
+            "read": {
+              "known": 0,
+              "useful": 0,
+              "raw_scalar_known": 0,
+              "raw_scalar": 0
+            },
+            "app_base": {
+              "known": 0,
+              "displacement": 0
+            },
+            "runtime_base_candidates": [
+              361054,
+              360952,
+              360986,
+              361020
+            ],
+            "candidate_overflow": 0
+          },
+          "after": {
+            "base_register": 3,
+            "operand_displacement": 20,
+            "width": 2,
+            "footprint": {
+              "kind": 3,
+              "width": 2,
+              "app_displacement": 0,
+              "spans": [
+                [
+                  360972,
+                  360974
+                ],
+                [
+                  361006,
+                  361008
+                ],
+                [
+                  361040,
+                  361042
+                ],
+                [
+                  361074,
+                  361076
+                ]
+              ]
+            },
+            "canonical_key": {
+              "known": 0,
+              "kind": 0,
+              "section": 18446744073709551615,
+              "displacement": 0,
+              "address": 0
+            },
+            "source_base": {
+              "known": 0,
+              "section": 0,
+              "offset": 0,
+              "affine_known": 0,
+              "origin_section": 0,
+              "origin_offset": 0,
+              "addend": 0
+            },
+            "type": {
+              "known": 1,
+              "conflicted": 0,
+              "name": "Audio2",
+              "count": 0,
+              "index": 0,
+              "cursor": 0,
+              "provenance": {
+                "kind": 11,
+                "section": 0,
+                "offset": 359588,
+                "merged": 0,
+                "truncated": 0
+              }
+            },
+            "snapshot_context": 0,
+            "base_cells": 0,
+            "field_cells": 0,
+            "read": {
+              "known": 0,
+              "useful": 0,
+              "raw_scalar_known": 0,
+              "raw_scalar": 0
+            },
+            "app_base": {
+              "known": 0,
+              "displacement": 0
+            },
+            "runtime_base_candidates": [
+              361054,
+              360952,
+              360986,
+              361020
+            ],
+            "candidate_overflow": 0
+          }
+        }
+      }
+    ]
+  },
+  "finding": {
+    "source_offset": 359356,
+    "instruction": "SUBQ.W #1,Audio2_hold_ticks(A3)",
+    "interpretation": "Array-position merge withdraws symbolic pointer coordinates. Numeric addresses existed only there, so the owner edit widened finite physical writes into UNKNOWN all-cell kill. This was a real precision loss, not just candidate order; ignoring it would be unsound."
+  },
+  "implementation": {
+    "portable_input": "Named literal-PC producer coordinates, instruction width, generated relative base, signed displacement and unique materialized code/target mapping. Derived from accepted original instruction bytes and definitions; no serialized solver packet or fixture override.",
+    "solver": "Existing raw-LONG finite domain now receives independently proved CPU bits. Pointer/cursor guards, unknown-input loss, candidate limit and arithmetic invalidation remain. Full transfer and incremental checks share canonical physical write unions.",
+    "register_RMW": "BYTE/WORD ADD/SUB source comparison shares existing MOVE width normalization. Also requires unchanged modeled memory reads, cells, destructive footprint and hardware carrier. Pointer-width and changed opaque effects remain refused.",
+    "diagnostic": "First refused An write reports bounded named destination/read/footprint evidence with admission:false. Not a complete store-constructor contract."
+  },
+  "remaining_boundary": {
+    "source_offset": 359636,
+    "instruction": "MOVE.W D0,Audio2_alternating_countdown(A3)",
+    "same_captured_physical_spans": true,
+    "refusal": "opaque destination address carrier changed or is indexed",
+    "next_cut": "Share a scalar MOVE destination-effect constructor between full transfer and incremental comparison: physical kill, local base/field-cell creation, canonical lookup identity and destination-address requirement. Retract/repropagate changed outputs. Do not replace the complete-carrier guard with footprint equality; capture does not establish every hidden carrier/constructor input equal.",
+    "not_proved": [
+      "durable wider Main add/remove",
+      "Main exact-engine clean source/findings parity after this core change",
+      "cold initialization eliminated",
+      "complete portable call/shared-storage boundary"
+    ]
+  },
+  "validation": {
+    "build": "make -j4 all passed",
+    "native_passed": 898,
+    "known_baseline_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry (src/test_m68k_ir.c:8137)",
+    "focused_python_passed": 69,
+    "focused_python_seconds": 33.63,
+    "positive_controls": [
+      "unique consistent whole-instruction/target PC mappings",
+      "physical sets independent of order and 24-bit aliases",
+      "register RMW add/remove source and globals equal clean native runs"
+    ],
+    "negative_controls": [
+      "ambiguous/incomplete/unmaterialized/inconsistent maps",
+      "unknown raw input withdraws literal claim across position join",
+      "changed destinations, scalar source packets, read relations and memory cells",
+      "pointer-width and changed opaque effects",
+      "original-image context refuses without durable mutation",
+      "existing stale owner/source and concurrent annotation controls"
+    ],
+    "test_authoring_corrections": [
+      "A raw-LONG negative incorrectly expected WORD retention; replaced by retained read-relation control using actual width normalization.",
+      "Mapped-call fixture exposes original-image context and correctly refuses; retained as a negative without weakening the guard."
+    ],
+    "release_proof": "No export or media subject changed. No new assembly/disk gate; prior frozen release proof is not reasserted for this semantic prototype."
+  }
+}

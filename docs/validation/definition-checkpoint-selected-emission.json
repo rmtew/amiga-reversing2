@@ -1,0 +1,105 @@
+{
+  "controls": {
+    "checkpoint_python_suite": {
+      "passed": 26,
+      "seconds": 4.79
+    },
+    "full_native_suite": {
+      "classification": "recorded baseline; no new failures",
+      "failed": 1,
+      "failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+      "passed": 873
+    },
+    "native_boundary_tests": {
+      "included_in_full_native_count": true,
+      "new_since_parent": 11,
+      "passed": 19
+    },
+    "noncanonical_byte_extension": "reconstructed from source; exact raw-word output preserved",
+    "unsupported_register_transformation_bootstrap_or_address_frame": "refused",
+    "unterminated_binding": "refused",
+    "wrong_owner_extent_binding_or_instruction_shape": "refused"
+  },
+  "interfaces": {
+    "copper_commands": {
+      "accepted_inputs": [
+        "source command reference",
+        "optional accepted value expression",
+        "semantic notes"
+      ],
+      "analysis_lookup_required": false,
+      "formatting": "same existing emitter and pinned platform knowledge",
+      "function": "m68k_render_ir_emit_accepted_copper_command"
+    },
+    "instruction_definition": {
+      "derived_on_materialize": [
+        "known-width decode",
+        "byte-immediate extension spelling",
+        "noncanonical encoding decision",
+        "rendered operand symbol mask"
+      ],
+      "does_not_store": [
+        "opcode bytes",
+        "decoded operand numeric payload",
+        "raw byte-immediate extension value",
+        "generated listing text",
+        "native arena or pointer image"
+      ],
+      "extract": "m68k_render_instruction_definition_extract",
+      "materialize": "m68k_render_instruction_definition_materialize",
+      "stores": [
+        "source span and CPU",
+        "operand/reference decorations",
+        "source-reference bindings",
+        "source annotation"
+      ],
+      "unsupported_source_transformations": "refuse extraction; full-analysis path remains available"
+    },
+    "labels": {
+      "accepted_inputs": [
+        "storage/runtime label",
+        "desired logical PC and address domain",
+        "record annotation",
+        "field and constant symbol references"
+      ],
+      "analysis_lookup_required": false,
+      "function": "m68k_render_ir_emit_accepted_label",
+      "runtime_aliases": "explicit accepted plan records"
+    },
+    "tables": {
+      "accepted_inputs": [
+        "source section/offset/size",
+        "absolute-long, keyed-relative-word-pair, or relative-word representation",
+        "accepted expression records"
+      ],
+      "analysis_lookup_required": false,
+      "function": "m68k_render_ir_emit_accepted_table",
+      "numeric_values": "read from authenticated original source"
+    }
+  },
+  "main_acceptance": {
+    "analyser_free_main_export_proved": false,
+    "bounded_main_semantic_edit_and_removal_proved": false,
+    "last_main_qualified_commit": "be0bd190b7e8a5fe49a26a36dbd5afaab64d9b28",
+    "new_main_reconstruction_or_media_gate_run": false,
+    "receipt": "definition-checkpoint-emission-boundary.json"
+  },
+  "next_required_integration": [
+    "Capture explicit selected source statements and data-owner/view definitions at admission, not generated row text",
+    "Bind selected statements to retained instruction/reference/declaration/runtime-alias definitions",
+    "Rebuild only source-format indexes; consume those definitions without platform/source analysis passes",
+    "Persist source-visible header/diagnostic facts and asset-admission ranges with their dependencies",
+    "Prove fresh complete Main source/export tree parity before claiming the new path or proceeding to semantic-edit/removal parity"
+  ],
+  "parent_commit": "be0bd190b7e8a5fe49a26a36dbd5afaab64d9b28",
+  "production_defaults_switched": false,
+  "schema": "definition-checkpoint-selected-emission-review-v1",
+  "source_file_sha256": {
+    "src/m68k_render_ir.c": "f8e344591c1fef206ce250c35fa1b8c1b3cd484f36001c5d79631066637cb67a",
+    "src/m68k_render_ir.h": "9bab4e89b9c7adffcb26b7bffd465744f5fdd8c64a91edcaea3b95f94509ed0e",
+    "src/m68k_source_definitions.c": "562ac7c333570882bba6089d0d7026ed756db5d4c237d819c3d5ca1926862f3f",
+    "src/test_m68k_render_decisions.c": "fad1e862f5d65d71ae74b1dd05eeff25dbea432825bf5b2905c32a1a34838349"
+  },
+  "status": "intermediate_interfaces_unit_verified_not_complete_main_export",
+  "target_export_changed": false
+}

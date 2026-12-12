@@ -5,7 +5,6 @@ Install the ``mcp`` optional extra. No analysis state is owned by this process.
 
 from __future__ import annotations
 
-import argparse
 import json
 from typing import Literal
 
@@ -38,9 +37,28 @@ def create_server(client: RestorationClient):
     )
 
     @server.tool(annotations=read, structured_output=True)
-    def restoration_state(project: str) -> dict[str, object]:
-        """Prepare/read current analysis, its revision, readiness and remaining gaps."""
-        return call(project, "state")
+    def restoration_state(
+        project: str, job_id: str | None = None, member_id: str | None = None,
+        media_paths: dict[str, str] | None = None,
+        state_scope: Literal["current", "job"] = "current",
+        expected_revision: str | None = None,
+        wait_seconds: float | None = None,
+    ) -> dict[str, object]:
+        """Current source by default, or explicit historical job coordination.
+
+        Use state_scope="job" with its exact job_id/canonical member for pure
+        completion (no media_paths or expected current revision). It authenticates
+        no current source and returns no current revision. Refresh current scope
+        before evidence or edits; never retry stale work automatically.
+        Optional wait_seconds (0–30) waits for this exact job only. A timeout
+        returns running, never failure or a current-source claim. Other calls
+        may continue on this same session while the server waits.
+        """
+        return call(project, "state", **{key:value for key,value in {
+            "job_id":job_id, "member_id":member_id, "media_paths":media_paths,
+            "expected_revision":expected_revision, "wait_seconds":wait_seconds,
+            **({'state_scope':state_scope} if state_scope!='current' else {}),
+        }.items() if value is not None})
 
     @server.tool(annotations=read, structured_output=True)
     def restoration_export(
@@ -48,9 +66,12 @@ def create_server(client: RestorationClient):
         binary_assets: bool = False, minimum_asset_size: int = 256,
         structure_macros: bool = False,
         layout_id: str | None = None,
+        revision: str | None = None,
     ) -> dict[str, object]:
         """Export source or a vasm ZIP package through the shared source-export operation. Export is not verification."""
         options = {"layout_id": layout_id} if layout_id is not None else {}
+        if revision is not None:
+            options['revision'] = revision
         return call(project, "export", assembler_profile=assembler_profile,
                     binary_assets=binary_assets, minimum_asset_size=minimum_asset_size,
                     structure_macros=structure_macros, **options)
@@ -125,6 +146,41 @@ def create_server(client: RestorationClient):
         )
 
     @server.tool(annotations=read, structured_output=True)
+    def restoration_plan_local_scopes(
+        project: str, expected_revision: str, namespace_revision: str,
+        canonical_owner: str, source_offset: int, name: str | None = None,
+        member_id: str | None = None, media_paths: dict[str, str] | None = None,
+    ) -> dict[str, object]:
+        """Plan source spellings from an explicit portable namespace; never apply.
+
+        Both the current subject and namespace revision, exact canonical owner
+        and source coordinate are checked by the existing project service.
+        """
+        return call(project, "plan_local_scopes", **{key:value for key,value in {
+            "expected_revision": expected_revision, "namespace_revision": namespace_revision,
+            "canonical_owner": canonical_owner, "source_offset": source_offset,
+            "name": name, "member_id": member_id, "media_paths": media_paths,
+        }.items() if value is not None})
+
+    @server.tool(annotations=read, structured_output=True)
+    def restoration_source_diff(
+        project: str, base_revision: str, revision: str,
+        expected_revision: str | None = None,
+        member_id: str | None = None, media_paths: dict[str, str] | None = None,
+    ) -> dict[str, object]:
+        """Compare accepted source decisions at two explicit immutable revisions.
+
+        The selected pair may be historical. expected_revision separately
+        asserts the current HEAD when supplied; do not infer currency from a
+        selected revision. This is neither assembled-byte nor runtime proof.
+        """
+        return call(project, "query", kind="source_diff", **{key:value for key,value in {
+            "base_revision": base_revision, "revision": revision,
+            "expected_revision": expected_revision, "member_id": member_id,
+            "media_paths": media_paths,
+        }.items() if value is not None})
+
+    @server.tool(annotations=read, structured_output=True)
     def restoration_inspect(
         project: str,
         expected_revision: str,
@@ -193,10 +249,15 @@ def create_server(client: RestorationClient):
 
     @server.tool(annotations=write, structured_output=True)
     def restoration_regenerate(project: str, member_id: str, expected_revision: str,
-                               media_paths: dict[str, str]) -> dict[str, object]:
-        """Refresh disk-set sources after renderer changes; preserve annotations/history."""
+                               media_paths: dict[str, str], output: str | None = None) -> dict[str, object]:
+        """Legacy refresh, or current frozen disk sources to explicit fresh output.
+
+        Current definitions never refresh the legacy owner directory in place.
+        Publication is not verification and does not change accepted facts.
+        """
         return call(project, "regenerate", member_id=member_id,
-                    expected_revision=expected_revision, media_paths=media_paths)
+                    expected_revision=expected_revision, media_paths=media_paths,
+                    **({'output':output} if output is not None else {}))
 
     @server.tool(annotations=write, structured_output=True)
     def restoration_verify(project: str, expected_revision: str, output: str | None = None,
@@ -222,14 +283,15 @@ def create_server(client: RestorationClient):
 
     @server.tool(annotations=write, structured_output=True)
     def restoration_build(project: str, expected_revision: str, output: str,
-                          media_paths: dict[str, str]) -> dict[str, object]:
+                          media_paths: dict[str, str], source_directory: str | None = None) -> dict[str, object]:
         """Build every disk-set assembly owner and re-decode exact private media.
 
         Requires a fresh private output directory. Does not launch an emulator
         or qualify runtime behavior. Members remain scoped to their one owner.
         """
         return call(project, "build", expected_revision=expected_revision,
-                    output=output, media_paths=media_paths)
+                    output=output, media_paths=media_paths,
+                    **({'source_directory':source_directory} if source_directory is not None else {}))
 
     @server.tool(annotations=write, structured_output=True)
     def restoration_memory_build(project: str, expected_revision: str, region_id: str,
@@ -280,8 +342,10 @@ def create_server(client: RestorationClient):
         probe_id: str | None = None,
         member_id: str | None = None,
         media_paths: dict[str, str] | None = None,
+        review_scope: str | None = None,
+        evaluation_id: str | None = None,
     ) -> dict[str, object]:
-        """Append a review decision with supporting verification/probe receipts; never erase earlier work."""
+        """Review selected work with exact supporting receipts; current bounded predicates retain an explicit conditional decision."""
         return call(
             project,
             "review",
@@ -290,7 +354,8 @@ def create_server(client: RestorationClient):
             decision=decision,
             reason=reason,
             verification_id=verification_id,
-            probe_id=probe_id,
+            **({"probe_id":probe_id} if probe_id is not None else {}),
+            **({"review_scope":review_scope,"evaluation_id":evaluation_id} if review_scope is not None else {}),
             **({"member_id": member_id, "media_paths": media_paths} if member_id is not None else {}),
         )
 
@@ -328,14 +393,20 @@ def create_server(client: RestorationClient):
     def restoration_history(
         project: str, expected_revision: str, limit: int = 25, cursor: str | None = None,
         member_id: str | None = None, media_paths: dict[str, str] | None = None,
+        mode: str | None = None,
     ) -> dict[str, object]:
-        """Read bounded action and evidence history, including superseded interpretations."""
+        """Read legacy history; current mode requires explicit legacy_audit.
+
+        The current view is frozen at migration and is not current review or
+        rollback authority. Git owns subsequent edit history.
+        """
         return call(
             project,
             "history",
             expected_revision=expected_revision,
             limit=limit,
             cursor=cursor,
+            **({"mode": mode} if mode is not None else {}),
             **({"member_id": member_id, "media_paths": media_paths} if member_id is not None else {}),
         )
 
@@ -343,10 +414,11 @@ def create_server(client: RestorationClient):
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--server", default="http://127.0.0.1:8123")
-    args = parser.parse_args()
-    create_server(RestorationClient(args.server)).run(transport="stdio")
+    # Compatibility for existing MCP host configurations; one normal CLI
+    # lifecycle owns startup, validation and the existing protocol selection.
+    import sys
+    from amiga_reversing.tools.restoration import main as restoration_main
+    raise SystemExit(restoration_main([*sys.argv[1:], '--stdio']))
 
 
 if __name__ == "__main__":

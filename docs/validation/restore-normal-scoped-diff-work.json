@@ -1,0 +1,182 @@
+{
+  "candidate_base": "abb2fb97f999fb296288b2aa88849f558351617d",
+  "correctness": {
+    "exact_inverse_to_base_revision": true,
+    "fresh_process_diff_equal": true,
+    "historical_diff_after_inverse_equal": true,
+    "missing_work_or_guard_detection": "Existing focused accounting negative controls pass.",
+    "normal_field_and_comment_atomic_save": true,
+    "read_set_accounting_complete": true,
+    "scoped_diff_clean_full_semantic_oracle_equal": true
+  },
+  "environment": {
+    "machine": "x86_64",
+    "python": "3.14.10",
+    "system": "Linux"
+  },
+  "expected_exit": 1,
+  "finding": {
+    "boundary": "The exact root-to-selected-record paths reshape in four primary indexes. Every ancestor is required by the authenticated root. The same selected field/note and source output do not imply the same encoded path or selected-header size.",
+    "disposition": "Keep exact work gate RED and existing safe reader. No codec experiment, production optimization, authority change or partial success claim in this checkpoint. Smallest coherent replacement boundary is the authoritative owner/source-family and interval-root encoding plus versioned admission; previously rejected geometry costs remain constraints.",
+    "growth": "12 additional 1,035-byte routing pages, each authenticated initially and at the final guard, add 24,840 B; run records shrink 24 B and selected headers add 16 B, net 24,832 B. No unrelated source payload, duplicate initial read or duplicate parse was observed.",
+    "migration_limit": "The newer source-record representation used by canonical rename is not the storage contract of this ordinary expression-backed type-edit fixture. Canonical source_diff is currently an explicit unsupported normal operation. Reusing it here requires admission and producer/consumer qualification across all four roots, not a query-only switch or an unreviewed fourth geometry trial.",
+    "paths": [
+      "definition_source_diff.compare/_changed_rows",
+      "definition_project_index.OwnerIndex.changed_keys/get/floor and _node",
+      "definition_routine_index.containing (authenticated absent dyadic lookups)",
+      "definition_group_index.MetadataMap.__getitem__"
+    ],
+    "timing": "250/156 ms are single fresh-CLI observations, not latency qualification or speedup. Work gates and mutable authentication are unchanged.",
+    "why_not_skip": "Without another authenticated primary binding, reading fewer ancestors would detach the selected row or absence proof from the immutable owner. OperationFrame already reads and guards each selected object exactly once. A cache or narrow counter cannot close the gate."
+  },
+  "focused_safety": {
+    "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest 'tests/test_restore_source_diff_readset.py::test_normal_diff_authenticated_read_set_safety_and_interchange[False]' tests/test_restore_source_diff_readset.py::test_existing_index_has_an_exact_fixed_work_counterexample tests/test_restore_source_diff_readset.py::test_read_set_accounting_detects_missing_and_repeated_work -q",
+    "elapsed_seconds": 10.14,
+    "passed": 9,
+    "scope": "Real raw normal route: referenced corruption and in-request mutation refuse; disabling guard is discriminating; wrong input/stale engine/revision refuse; durable interchange/reopen and exact inverse; full render remains separate and consumes cold order; missing/repeated observer work controls."
+  },
+  "process_accounting": {
+    "attributed_red_seconds": 15.99,
+    "first_red_seconds": 15.33,
+    "focused_safety_seconds": 10.14,
+    "integrated_runs": 0,
+    "native_builds": 0,
+    "new_full_media_runs": 0,
+    "second_run_reason": "Adds exact primary-root attribution to already observed nodes; same 173088/197920 B reproduced. No rebuild."
+  },
+  "production_diff": "none; no safe bounded route established in existing authenticated encoding",
+  "red_reason": "object_hash_bytes grows with unrelated routines",
+  "reproduce": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_source_diff_readset.py::test_normal_diff_fixed_touch_total_work -q",
+  "samples": [
+    {
+      "actual_work": {
+        "index_keys_enumerated": 1,
+        "index_node_lookups": 661,
+        "object_hash_bytes": 173088,
+        "object_json_bytes_parsed": 80309
+      },
+      "normal_cli_seconds": 0.25024930501240306,
+      "shape_bytes": {
+        "header:policy/entry_comments": 788,
+        "header:policy/function_summaries": 302,
+        "header:source_globals/declarations": 1592,
+        "header:source_globals/expressions": 1584,
+        "header:source_globals/labels": 522,
+        "header:source_globals/runtime_aliases": 312,
+        "header:source_routine_boundaries/00000006": 1106,
+        "header:source_selections": 1020,
+        "index/leaf:owner/group-routing": 3664,
+        "index/leaf:policy/entry_comments/routing": 282,
+        "index/leaf:routine-attribution": 192,
+        "index/leaf:source_globals/declarations/routing": 708,
+        "index/leaf:source_globals/expressions/routing": 660,
+        "index/leaf:source_globals/labels/routing": 348,
+        "index/leaf:source_selections/routing": 572,
+        "index/page:owner/group-routing": 62100,
+        "index/page:policy/entry_comments/routing": 6210,
+        "index/page:routine-attribution": 12420,
+        "index/page:source_globals/declarations/routing": 20700,
+        "index/page:source_globals/expressions/routing": 12420,
+        "index/page:source_globals/labels/routing": 10350,
+        "index/page:source_selections/routing": 20700,
+        "index/run:owner/group-routing": 5682,
+        "index/run:policy/entry_comments/routing": 240,
+        "index/run:routine-attribution": 750,
+        "index/run:source_globals/declarations/routing": 1220,
+        "index/run:source_globals/expressions/routing": 496,
+        "index/run:source_globals/labels/routing": 404,
+        "index/run:source_selections/routing": 472,
+        "payload:definitions/relative_dispatches,policy/absolute_code_labels,policy/absolute_storage_slots,policy/abstract_regions,policy/data_block_layouts,policy/entry_comments,policy/function_summaries,policy/manual_data_references,policy/manual_representations,policy/manual_runtime_address_refs,policy/rsset_layout_regions,policy/rsset_use_site_bindings,policy/seeded_code_labels,policy/seeded_entities,policy/suppressed_seeded_items,policy/target_equates,source_globals/runtime_aliases": 4,
+        "payload:owner/group-routing,policy/entry_comments/routing,routine-attribution,source_globals/declarations/routing,source_globals/expressions/routing,source_globals/labels/routing,source_selections/routing": 28,
+        "payload:policy/entry_comments:00000000:00000000": 134,
+        "payload:source_globals/declarations:layout:Pair_fixed_touch_field:0": 194,
+        "payload:source_globals/declarations:layout:Pair_second:0": 172,
+        "payload:source_globals/expressions:00000000:00000000:0": 874,
+        "payload:source_globals/labels:00000000:00000006": 664,
+        "payload:source_selections:00000000:00000003": 3202
+      },
+      "totals": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 86544,
+        "initial_bytes": 86544,
+        "objects": 160,
+        "parsed_bytes": 80309
+      },
+      "unrelated_routines": 0
+    },
+    {
+      "actual_work": {
+        "index_keys_enumerated": 1,
+        "index_node_lookups": 691,
+        "object_hash_bytes": 197920,
+        "object_json_bytes_parsed": 92717
+      },
+      "normal_cli_seconds": 0.1562387899903115,
+      "shape_bytes": {
+        "header:policy/entry_comments": 788,
+        "header:policy/function_summaries": 302,
+        "header:source_globals/declarations": 1596,
+        "header:source_globals/expressions": 1584,
+        "header:source_globals/labels": 524,
+        "header:source_globals/runtime_aliases": 312,
+        "header:source_routine_boundaries/00000006": 1108,
+        "header:source_selections": 1028,
+        "index/leaf:owner/group-routing": 3664,
+        "index/leaf:policy/entry_comments/routing": 282,
+        "index/leaf:routine-attribution": 192,
+        "index/leaf:source_globals/declarations/routing": 708,
+        "index/leaf:source_globals/expressions/routing": 660,
+        "index/leaf:source_globals/labels/routing": 348,
+        "index/leaf:source_selections/routing": 572,
+        "index/page:owner/group-routing": 68310,
+        "index/page:policy/entry_comments/routing": 6210,
+        "index/page:routine-attribution": 16560,
+        "index/page:source_globals/declarations/routing": 20700,
+        "index/page:source_globals/expressions/routing": 12420,
+        "index/page:source_globals/labels/routing": 16560,
+        "index/page:source_selections/routing": 28980,
+        "index/run:owner/group-routing": 5676,
+        "index/run:policy/entry_comments/routing": 240,
+        "index/run:routine-attribution": 746,
+        "index/run:source_globals/declarations/routing": 1220,
+        "index/run:source_globals/expressions/routing": 496,
+        "index/run:source_globals/labels/routing": 398,
+        "index/run:source_selections/routing": 464,
+        "payload:definitions/relative_dispatches,policy/absolute_code_labels,policy/absolute_storage_slots,policy/abstract_regions,policy/data_block_layouts,policy/entry_comments,policy/function_summaries,policy/manual_data_references,policy/manual_representations,policy/manual_runtime_address_refs,policy/rsset_layout_regions,policy/rsset_use_site_bindings,policy/seeded_code_labels,policy/seeded_entities,policy/suppressed_seeded_items,policy/target_equates,source_globals/runtime_aliases": 4,
+        "payload:owner/group-routing,policy/entry_comments/routing,routine-attribution,source_globals/declarations/routing,source_globals/expressions/routing,source_globals/labels/routing,source_selections/routing": 28,
+        "payload:policy/entry_comments:00000000:00000000": 134,
+        "payload:source_globals/declarations:layout:Pair_fixed_touch_field:0": 194,
+        "payload:source_globals/declarations:layout:Pair_second:0": 172,
+        "payload:source_globals/expressions:00000000:00000000:0": 874,
+        "payload:source_globals/labels:00000000:00000006": 664,
+        "payload:source_selections:00000000:00000003": 3202
+      },
+      "totals": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 98960,
+        "initial_bytes": 98960,
+        "objects": 172,
+        "parsed_bytes": 92717
+      },
+      "unrelated_routines": 64
+    }
+  ],
+  "schema": "restore-normal-scoped-diff-work-v1",
+  "test_file_sha256": "66fb543faf32ddc3e5e9885e84587e1f5348d7b2a360d24e5ed4d8517f09234b",
+  "verified_byte_delta_by_record_role": {
+    "header:source_globals/declarations": 4,
+    "header:source_globals/labels": 2,
+    "header:source_routine_boundaries/00000006": 2,
+    "header:source_selections": 8,
+    "index/page:owner/group-routing": 6210,
+    "index/page:routine-attribution": 4140,
+    "index/page:source_globals/labels/routing": 6210,
+    "index/page:source_selections/routing": 8280,
+    "index/run:owner/group-routing": -6,
+    "index/run:routine-attribution": -4,
+    "index/run:source_globals/labels/routing": -6,
+    "index/run:source_selections/routing": -8
+  }
+}

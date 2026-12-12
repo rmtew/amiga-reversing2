@@ -16,6 +16,17 @@
 
 #include <time.h>
 
+static int append_record_projection_json(JsonBuilder *builder, const M68kRecordProjectionEvidence *e) {
+  if (!e->available) return 0;
+  const M68kRecordProjectionInput *q = &e->input;
+  return json_builder_appendf(builder,
+    ",\"record_projection_input\":{\"effective_displacement\":%d,\"struct_size\":%u,"
+    "\"array_count\":%u,\"array_index\":%u,\"access_width\":%u,\"memory_access\":%u,"
+    "\"enforce_row_footprint\":%u,\"span_known\":%u,\"provenance_truncated\":%u,\"provenance_conflicted\":%u,\"base_cursor\":%d}",
+    q->effective_displacement, q->struct_size, q->array_count, q->array_index, q->access_width,
+    q->memory_access, q->enforce_row_footprint, q->span_known, e->provenance_truncated, e->provenance_conflicted, q->base_cursor);
+}
+
 static int append_unresolved_operand_evidence_json(JsonBuilder *builder,
     const M68kRecoveredPlatformUnresolvedTypedAccessIR *access) {
   if (access->access_kind != M68K_SIM_ACCESS_NONE &&
@@ -6017,6 +6028,7 @@ static int source_analysis_to_json_impl(const M68kSourceAnalysisIR *source_analy
       if (json_builder_append_json_string(&builder,
           type_provenance_kind_name(access->type_provenance_kind)) != 0)
         goto oom;
+      if (append_record_projection_json(&builder, &access->record_projection)) goto oom;
       if (access->type_provenance_kind != M68K_PLATFORM_TYPE_PROVENANCE_NONE) {
         if (json_builder_appendf(&builder, ",\"type_provenance_section\":%u,\"type_provenance_offset\":%u,\"type_provenance_operand_index\":%u",
             (unsigned)access->type_provenance_section_index, (unsigned)access->type_provenance_offset,
@@ -6089,6 +6101,7 @@ static int source_analysis_to_json_impl(const M68kSourceAnalysisIR *source_analy
         goto oom;
       if (json_builder_append_json_string(&builder, type_provenance_kind_name(access->type_provenance_kind)) != 0)
         goto oom;
+      if (append_record_projection_json(&builder, &access->record_projection)) goto oom;
       if (access->type_provenance_kind != M68K_PLATFORM_TYPE_PROVENANCE_NONE) {
         if (json_builder_appendf(&builder, ",\"type_provenance_section\":%u,\"type_provenance_offset\":%u",
             (unsigned)access->type_provenance_section_index, (unsigned)access->type_provenance_offset) != 0)
@@ -7407,6 +7420,15 @@ static int append_instruction_operand_facts_json(JsonBuilder *b, const M68kInstr
       uint32_t address = shape == M68K_SIM_EA_SHAPE_ABSOLUTE_WORD ? m68k_sign_extend32(op->value.value, 16U) : op->value.value;
       if (json_builder_appendf(b, "%u", (unsigned)address)) return -1;
     } else if (json_builder_append(b, "null")) return -1;
+    if (shape == M68K_SIM_EA_SHAPE_PC_DISPLACEMENT) {
+      M68kAsmOperandValue values[M68K_DECODE_IR_MAX_OPERANDS];
+      for(size_t n=0;n<ins->operand_count;++n) {
+        values[n]=ins->operands[n].value;values[n].kind=ins->operands[n].kind;
+      }
+      size_t base=m68k_asm_operand_relative_base_offset(ins->asm_form_index,values,
+        ins->operand_count,ins->size_suffix,(uint8_t)i,0);
+      if(base==SIZE_MAX || json_builder_appendf(b,",\"pc_relative_base_offset\":%zu",base)) return -1;
+    }
     {
       uint8_t is_address = 0U, reg = 0U, list_reg;
       uint32_t immediate = 0U;

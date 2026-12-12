@@ -191,7 +191,7 @@ static const char *mr_allocation_image_fixups(const PlatformFileListingArtifact 
     MRAllocationFixup *sites,size_t capacity,size_t *count,const M68kRenderPlannedExpression **refused,uint32_t *data_failure) {
   unsigned char *checked=calloc(r->size ? r->size:1,1);
   if(!checked) return "relative_image_guard_allocation_failed";
-  const char *reason=mr_image_relative_data_guard(&a->source_analysis,&a->object,&a->source_plan,r,checked,refused);
+  const char *reason=mr_image_relative_data_guard(listing_artifact_analysis(a),&a->object,&a->source_plan,r,checked,refused);
   if(!reason) reason=mr_allocation_image_fixups_checked(a,r,boot,staged,sites,capacity,count,refused,checked);
   if(!reason) reason=mr_image_interpreted_fields(a,r,staged,sites,capacity,count,data_failure);
   if(!reason) reason=mr_image_copper_fields(a,r,staged,sites,capacity,count,refused);

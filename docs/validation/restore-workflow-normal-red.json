@@ -1,0 +1,3063 @@
+{
+  "cases": [
+    {
+      "admission_seconds": 0.2288424909997957,
+      "correctness": "fail",
+      "evidence": {
+        "whole_member_builds": 1
+      },
+      "id": "saved_open_reopen",
+      "latency": "pass",
+      "reason": "ContractFailure: ordinary saved reopen reran whole-member construction",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "8413eb36f1a416d94c093bb7ed484395009568e92df7fecfac1e4b4736641c49",
+          "seconds": 0.10600977700005387
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "8413eb36f1a416d94c093bb7ed484395009568e92df7fecfac1e4b4736641c49",
+          "seconds": 0.09750001300017175
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "8413eb36f1a416d94c093bb7ed484395009568e92df7fecfac1e4b4736641c49",
+          "seconds": 0.1835762099999556
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "interpret",
+          "response_revision": "e79141c067413ab6ed587b308f9cb18a677cce84af1d0707f4b6c27e7ec412b2",
+          "seconds": 0.11684342099988498
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e79141c067413ab6ed587b308f9cb18a677cce84af1d0707f4b6c27e7ec412b2",
+          "seconds": 0.14868589799971232
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e79141c067413ab6ed587b308f9cb18a677cce84af1d0707f4b6c27e7ec412b2",
+          "seconds": 0.0979959270002837
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.12959161799972208
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e79141c067413ab6ed587b308f9cb18a677cce84af1d0707f4b6c27e7ec412b2",
+          "seconds": 0.10126086100035536
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e79141c067413ab6ed587b308f9cb18a677cce84af1d0707f4b6c27e7ec412b2",
+          "seconds": 0.1605659580000065
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e79141c067413ab6ed587b308f9cb18a677cce84af1d0707f4b6c27e7ec412b2",
+          "seconds": 0.09422777400004634
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.17699219599990101
+        }
+      ],
+      "total_seconds": 2.3379888199997367
+    },
+    {
+      "admission_seconds": 0.4075582109999232,
+      "correctness": "fail",
+      "id": "browse_render",
+      "latency": "pass",
+      "reason": "AssertionError: inspect: C backend DLL failed: ambiguous canonical source identity",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "eb4f1f897c60b6759bfabe295b08e341a3617e0b2c00048698f65bc5c08ad662",
+          "seconds": 0.23479697099992336
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "eb4f1f897c60b6759bfabe295b08e341a3617e0b2c00048698f65bc5c08ad662",
+          "seconds": 0.14748499999996056
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "eb4f1f897c60b6759bfabe295b08e341a3617e0b2c00048698f65bc5c08ad662",
+          "seconds": 0.12438122899993687
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.17148215499992148
+        },
+        {
+          "error": "C backend DLL failed: ambiguous canonical source identity",
+          "exit_code": 1,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": null,
+          "seconds": 0.17522519600015585
+        }
+      ],
+      "total_seconds": 0.8803045879999445
+    },
+    {
+      "admission_seconds": 0.3604618939998545,
+      "correctness": "pass",
+      "evidence": {
+        "incoming_counts": {
+          "22": 1,
+          "28": 1,
+          "36": 1,
+          "40": 1
+        }
+      },
+      "id": "references",
+      "latency": "pass",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c261b310bd5baf7e446e973feb6d9cfba44a6d71f6dd785a652c210a1aef68f6",
+          "seconds": 0.12700272499978382
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c261b310bd5baf7e446e973feb6d9cfba44a6d71f6dd785a652c210a1aef68f6",
+          "seconds": 0.2082477660001132
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "query",
+          "response_revision": "c261b310bd5baf7e446e973feb6d9cfba44a6d71f6dd785a652c210a1aef68f6",
+          "seconds": 0.19209796199993434
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "query",
+          "response_revision": "c261b310bd5baf7e446e973feb6d9cfba44a6d71f6dd785a652c210a1aef68f6",
+          "seconds": 0.1705494979996729
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "query",
+          "response_revision": "c261b310bd5baf7e446e973feb6d9cfba44a6d71f6dd785a652c210a1aef68f6",
+          "seconds": 0.13562741599980654
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "query",
+          "response_revision": "c261b310bd5baf7e446e973feb6d9cfba44a6d71f6dd785a652c210a1aef68f6",
+          "seconds": 0.09782899699985137
+        }
+      ],
+      "total_seconds": 0.9569561589996738
+    },
+    {
+      "admission_seconds": 0.26026216900027066,
+      "correctness": "pass",
+      "evidence": {
+        "dependent_operand": "record_values(pc)",
+        "exact_inverse": true
+      },
+      "id": "rename",
+      "latency": "pass",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0c8a1728c5bd9da7e4179dd199bbb4305cf0bccf5b7a3fcb6535bf5436b0db01",
+          "seconds": 0.11712741400015148
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0c8a1728c5bd9da7e4179dd199bbb4305cf0bccf5b7a3fcb6535bf5436b0db01",
+          "seconds": 0.11750903699976334
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.11252295200029039
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "0c8a1728c5bd9da7e4179dd199bbb4305cf0bccf5b7a3fcb6535bf5436b0db01",
+          "seconds": 0.12739071299984062
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "interpret",
+          "response_revision": "18543451ea139390a01deeabd694b0f1c68970d7d28bb4ae2f274e9136e036ff",
+          "seconds": 0.16084907000004023
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "18543451ea139390a01deeabd694b0f1c68970d7d28bb4ae2f274e9136e036ff",
+          "seconds": 0.10837387599985959
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "18543451ea139390a01deeabd694b0f1c68970d7d28bb4ae2f274e9136e036ff",
+          "seconds": 0.13406862299962086
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.13488017600002422
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "18543451ea139390a01deeabd694b0f1c68970d7d28bb4ae2f274e9136e036ff",
+          "seconds": 0.12554415900012827
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "4b7dc71622c96ceea5c65328af736765bcefaf58abbcf3c2b44f717f82d19792",
+          "seconds": 0.1316234529999747
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "4b7dc71622c96ceea5c65328af736765bcefaf58abbcf3c2b44f717f82d19792",
+          "seconds": 0.10318067800017161
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "4b7dc71622c96ceea5c65328af736765bcefaf58abbcf3c2b44f717f82d19792",
+          "seconds": 0.12659008299988272
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.1525086739998187
+        }
+      ],
+      "total_seconds": 1.7303035710001495
+    },
+    {
+      "admission_seconds": 0.35098066199998357,
+      "correctness": "pass",
+      "evidence": {
+        "exact_inverse": true,
+        "first_replace_last": true
+      },
+      "id": "comments",
+      "latency": "fail",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e010c4bb5cc00c10f2bb951e13fda148ab81355e6f11349f6c3972b00e06f10e",
+          "seconds": 0.16908384699991075
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e010c4bb5cc00c10f2bb951e13fda148ab81355e6f11349f6c3972b00e06f10e",
+          "seconds": 0.15623717800008308
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.20167135999963648
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "e010c4bb5cc00c10f2bb951e13fda148ab81355e6f11349f6c3972b00e06f10e",
+          "seconds": 0.140798726000412
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "interpret",
+          "response_revision": "636ae34bfc15df1e72dde0b428d6b65e6624c24b87ba34a12c117026bd89bc41",
+          "seconds": 0.34387912800002596
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "636ae34bfc15df1e72dde0b428d6b65e6624c24b87ba34a12c117026bd89bc41",
+          "seconds": 0.17192259500006912
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "636ae34bfc15df1e72dde0b428d6b65e6624c24b87ba34a12c117026bd89bc41",
+          "seconds": 0.13272163200008436
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.12521221999986665
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "636ae34bfc15df1e72dde0b428d6b65e6624c24b87ba34a12c117026bd89bc41",
+          "seconds": 0.1161983209999562
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "interpret",
+          "response_revision": "9626222883eb936f31d3b24b1037a4be11e1fccbdbe34a4ec43920fcdd093d1b",
+          "seconds": 0.1274246950001725
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "9626222883eb936f31d3b24b1037a4be11e1fccbdbe34a4ec43920fcdd093d1b",
+          "seconds": 0.10672676100011813
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "9626222883eb936f31d3b24b1037a4be11e1fccbdbe34a4ec43920fcdd093d1b",
+          "seconds": 0.10018412599993098
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.13105881000001318
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "9626222883eb936f31d3b24b1037a4be11e1fccbdbe34a4ec43920fcdd093d1b",
+          "seconds": 0.11738481200018214
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "ace01f23bcf13b50fbce25c4b64ef0e0e7f417a30149a0aa6c19f4c38b52e1e0",
+          "seconds": 0.18468925100023625
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "ace01f23bcf13b50fbce25c4b64ef0e0e7f417a30149a0aa6c19f4c38b52e1e0",
+          "seconds": 0.1559379440000157
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "ace01f23bcf13b50fbce25c4b64ef0e0e7f417a30149a0aa6c19f4c38b52e1e0",
+          "seconds": 0.0951014209999812
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.140424890000304
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "ace01f23bcf13b50fbce25c4b64ef0e0e7f417a30149a0aa6c19f4c38b52e1e0",
+          "seconds": 0.13094876300010583
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "23beff84b88c3822d5e655c67429e4347fa5df1f887998a6e319df7645d7c29b",
+          "seconds": 0.16939776099980008
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "23beff84b88c3822d5e655c67429e4347fa5df1f887998a6e319df7645d7c29b",
+          "seconds": 0.13964399499991487
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "23beff84b88c3822d5e655c67429e4347fa5df1f887998a6e319df7645d7c29b",
+          "seconds": 0.13059735800015915
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.17071248100000957
+        }
+      ],
+      "total_seconds": 3.5899881709997317
+    },
+    {
+      "admission_seconds": 0.24314264500026184,
+      "correctness": "pass",
+      "evidence": {
+        "exact_inverse": true
+      },
+      "id": "types_create_change_remove",
+      "latency": "pass",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "31ef2035787d7ba97f1df45de3181d5b15c57191508d8de7fdd763376e89d9cc",
+          "seconds": 0.11336150900024222
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "31ef2035787d7ba97f1df45de3181d5b15c57191508d8de7fdd763376e89d9cc",
+          "seconds": 0.10454673799995362
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.12506161800001792
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "31ef2035787d7ba97f1df45de3181d5b15c57191508d8de7fdd763376e89d9cc",
+          "seconds": 0.10340770600032556
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "8050d601e81de47536f98b5473f4210b1e214254a3df602ca2ce9b53faea4c48",
+          "seconds": 0.14170708200026638
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "8050d601e81de47536f98b5473f4210b1e214254a3df602ca2ce9b53faea4c48",
+          "seconds": 0.11145731700025863
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "8050d601e81de47536f98b5473f4210b1e214254a3df602ca2ce9b53faea4c48",
+          "seconds": 0.10705232700001943
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.1364645329999803
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "8050d601e81de47536f98b5473f4210b1e214254a3df602ca2ce9b53faea4c48",
+          "seconds": 0.11331251599995085
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "21c2a3a062bc21d94760d6db459f40b810bfdf7838d9e68c87993868a9da2dfd",
+          "seconds": 0.11459423699989202
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "21c2a3a062bc21d94760d6db459f40b810bfdf7838d9e68c87993868a9da2dfd",
+          "seconds": 0.13606198100023903
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "21c2a3a062bc21d94760d6db459f40b810bfdf7838d9e68c87993868a9da2dfd",
+          "seconds": 0.10592105399973661
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.11462338000001182
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "21c2a3a062bc21d94760d6db459f40b810bfdf7838d9e68c87993868a9da2dfd",
+          "seconds": 0.13164697499996691
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "7ce7249598e3bdebc77e42e2ca9677e38984591fd330bf5719fb391ab77ad9ab",
+          "seconds": 0.14718932799996765
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "7ce7249598e3bdebc77e42e2ca9677e38984591fd330bf5719fb391ab77ad9ab",
+          "seconds": 0.11365411699989636
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "7ce7249598e3bdebc77e42e2ca9677e38984591fd330bf5719fb391ab77ad9ab",
+          "seconds": 0.12818075999985012
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.11144981200004622
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "7ce7249598e3bdebc77e42e2ca9677e38984591fd330bf5719fb391ab77ad9ab",
+          "seconds": 0.14552473300000202
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "3b4afc9ed928d1dfaf01c3a52071f0d1e0fa78d533ca75afda45e7bbd61e1803",
+          "seconds": 0.16768720300024142
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "3b4afc9ed928d1dfaf01c3a52071f0d1e0fa78d533ca75afda45e7bbd61e1803",
+          "seconds": 0.11664432899988242
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "3b4afc9ed928d1dfaf01c3a52071f0d1e0fa78d533ca75afda45e7bbd61e1803",
+          "seconds": 0.11277732100006688
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "3b4afc9ed928d1dfaf01c3a52071f0d1e0fa78d533ca75afda45e7bbd61e1803",
+          "seconds": 0.10175439600016034
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "c0e7b2fb186a63c7c14b6b722f0531dfefe6f49dac52579ab09ab1aafb22b12c",
+          "seconds": 0.13116514399962398
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c0e7b2fb186a63c7c14b6b722f0531dfefe6f49dac52579ab09ab1aafb22b12c",
+          "seconds": 0.1320555530001002
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c0e7b2fb186a63c7c14b6b722f0531dfefe6f49dac52579ab09ab1aafb22b12c",
+          "seconds": 0.10217548699984036
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c0e7b2fb186a63c7c14b6b722f0531dfefe6f49dac52579ab09ab1aafb22b12c",
+          "seconds": 0.10811247399988133
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "99912fd421ca28112758c986eb88737d769666947de237527859f957349a5f57",
+          "seconds": 0.12341248099983204
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "99912fd421ca28112758c986eb88737d769666947de237527859f957349a5f57",
+          "seconds": 0.11195539199979976
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "99912fd421ca28112758c986eb88737d769666947de237527859f957349a5f57",
+          "seconds": 0.13264943400008633
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.11599378100027025
+        }
+      ],
+      "total_seconds": 3.946475940000255
+    },
+    {
+      "admission_seconds": 0.2418240019997029,
+      "correctness": "pass",
+      "evidence": {
+        "exact_inverse": true
+      },
+      "id": "layouts_create_change_remove",
+      "latency": "pass",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "04ec1d31bd3ca3b4d9a05592f829d07af9cb2e821e0d62770222c68d2b1a41e5",
+          "seconds": 0.10037128900012249
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "04ec1d31bd3ca3b4d9a05592f829d07af9cb2e821e0d62770222c68d2b1a41e5",
+          "seconds": 0.11604979399999138
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.1162759690000712
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "04ec1d31bd3ca3b4d9a05592f829d07af9cb2e821e0d62770222c68d2b1a41e5",
+          "seconds": 0.11585437600024306
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "f5f5f77343d2590de6589660d682032f2d2f8854683eaa66ee8287724ba58f61",
+          "seconds": 0.1671340420002707
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "f5f5f77343d2590de6589660d682032f2d2f8854683eaa66ee8287724ba58f61",
+          "seconds": 0.12746693300005063
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "f5f5f77343d2590de6589660d682032f2d2f8854683eaa66ee8287724ba58f61",
+          "seconds": 0.11759732200016515
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "f5f5f77343d2590de6589660d682032f2d2f8854683eaa66ee8287724ba58f61",
+          "seconds": 0.11141031799979828
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "3606564a14948500d17e28b54b1183cb6a21ea1a57ecad7ade824fb030b67856",
+          "seconds": 0.18538167899987457
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "3606564a14948500d17e28b54b1183cb6a21ea1a57ecad7ade824fb030b67856",
+          "seconds": 0.12631837600019935
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "3606564a14948500d17e28b54b1183cb6a21ea1a57ecad7ade824fb030b67856",
+          "seconds": 0.10682578400019338
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "3606564a14948500d17e28b54b1183cb6a21ea1a57ecad7ade824fb030b67856",
+          "seconds": 0.12723090600002251
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "5303ca5a639de6ae9b9dd803cd75087b1591030cbab3915b133e43aa063ee574",
+          "seconds": 0.1354797249996409
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "5303ca5a639de6ae9b9dd803cd75087b1591030cbab3915b133e43aa063ee574",
+          "seconds": 0.14341425999964486
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "5303ca5a639de6ae9b9dd803cd75087b1591030cbab3915b133e43aa063ee574",
+          "seconds": 0.11065821400006826
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "5303ca5a639de6ae9b9dd803cd75087b1591030cbab3915b133e43aa063ee574",
+          "seconds": 0.10679739899978813
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "bb45a195ad5959097a394758c54d004afcbcc4802d81203157137e244cfcf6b6",
+          "seconds": 0.13492773999996643
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "bb45a195ad5959097a394758c54d004afcbcc4802d81203157137e244cfcf6b6",
+          "seconds": 0.10108827799967912
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "bb45a195ad5959097a394758c54d004afcbcc4802d81203157137e244cfcf6b6",
+          "seconds": 0.10059605500009638
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "bb45a195ad5959097a394758c54d004afcbcc4802d81203157137e244cfcf6b6",
+          "seconds": 0.09029547499994806
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "7fce4b214c24160f71a99d01e0461d1e2dd0fc11c45086e72daa8440d92afd27",
+          "seconds": 0.14739994199999273
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "7fce4b214c24160f71a99d01e0461d1e2dd0fc11c45086e72daa8440d92afd27",
+          "seconds": 0.1354167710001093
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "7fce4b214c24160f71a99d01e0461d1e2dd0fc11c45086e72daa8440d92afd27",
+          "seconds": 0.17912793699997565
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "7fce4b214c24160f71a99d01e0461d1e2dd0fc11c45086e72daa8440d92afd27",
+          "seconds": 0.1184680399996978
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "1bf18f9f91c3c1634461745c7aea7301467edbe2c82f4a9b176f0a54fdbaf4f1",
+          "seconds": 0.17345767999995587
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "1bf18f9f91c3c1634461745c7aea7301467edbe2c82f4a9b176f0a54fdbaf4f1",
+          "seconds": 0.13175109899975723
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "1bf18f9f91c3c1634461745c7aea7301467edbe2c82f4a9b176f0a54fdbaf4f1",
+          "seconds": 0.10745574700013094
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "1bf18f9f91c3c1634461745c7aea7301467edbe2c82f4a9b176f0a54fdbaf4f1",
+          "seconds": 0.21363531999986662
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "421d89d797ab48d8374364f23182189168df7dbc2b21aca933d07af0982efc66",
+          "seconds": 0.18096338600025774
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "421d89d797ab48d8374364f23182189168df7dbc2b21aca933d07af0982efc66",
+          "seconds": 0.3127618570001687
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "421d89d797ab48d8374364f23182189168df7dbc2b21aca933d07af0982efc66",
+          "seconds": 0.26481134200003
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "421d89d797ab48d8374364f23182189168df7dbc2b21aca933d07af0982efc66",
+          "seconds": 0.2480080629998156
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "c57b065607a2fcd283a576cc936e4bb18b997ec88a7a37676659009b1de55528",
+          "seconds": 0.15818782299993472
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c57b065607a2fcd283a576cc936e4bb18b997ec88a7a37676659009b1de55528",
+          "seconds": 0.24523975300007805
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c57b065607a2fcd283a576cc936e4bb18b997ec88a7a37676659009b1de55528",
+          "seconds": 0.0991134000000784
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.17451450799990198
+        }
+      ],
+      "total_seconds": 5.57649331499988
+    },
+    {
+      "admission_seconds": 0.2477947860002132,
+      "correctness": "pass",
+      "evidence": {
+        "consumer_offsets": [
+          12,
+          22
+        ],
+        "count": 2,
+        "exact_inverse": true,
+        "stride": 4
+      },
+      "id": "record_binding",
+      "latency": "pass",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c8cadc5e65848801aab5332cd22fd11631bdfd31c743ff77bc961b18098f457c",
+          "seconds": 0.11220729199976631
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c8cadc5e65848801aab5332cd22fd11631bdfd31c743ff77bc961b18098f457c",
+          "seconds": 0.11039682500040726
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.12474656299991693
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "c8cadc5e65848801aab5332cd22fd11631bdfd31c743ff77bc961b18098f457c",
+          "seconds": 0.11373925899988535
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "0dc6d3a957cbd7d8757b5b73e4c5e6e4c8e6794f4ec7e359071a590ce3a5eb94",
+          "seconds": 0.24074156000006042
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0dc6d3a957cbd7d8757b5b73e4c5e6e4c8e6794f4ec7e359071a590ce3a5eb94",
+          "seconds": 0.11863308500005587
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0dc6d3a957cbd7d8757b5b73e4c5e6e4c8e6794f4ec7e359071a590ce3a5eb94",
+          "seconds": 0.2895207050000863
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "0dc6d3a957cbd7d8757b5b73e4c5e6e4c8e6794f4ec7e359071a590ce3a5eb94",
+          "seconds": 0.1497022300000026
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "e8846ad0b03e40429b6a1fef32eb1baa9b9469593a67032e714ca8e3c3ecebbb",
+          "seconds": 0.28686302400001296
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e8846ad0b03e40429b6a1fef32eb1baa9b9469593a67032e714ca8e3c3ecebbb",
+          "seconds": 0.12431539199997133
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e8846ad0b03e40429b6a1fef32eb1baa9b9469593a67032e714ca8e3c3ecebbb",
+          "seconds": 0.1464102609998008
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "e8846ad0b03e40429b6a1fef32eb1baa9b9469593a67032e714ca8e3c3ecebbb",
+          "seconds": 0.19946286899994448
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "0a2509119c01d1ee5bc7ae1e4b2ac62c83eabf3ba50c22e539c5382239189fb7",
+          "seconds": 0.20421549499997127
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0a2509119c01d1ee5bc7ae1e4b2ac62c83eabf3ba50c22e539c5382239189fb7",
+          "seconds": 0.13282312100000127
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0a2509119c01d1ee5bc7ae1e4b2ac62c83eabf3ba50c22e539c5382239189fb7",
+          "seconds": 0.21375078599976405
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.19239319200005411
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0a2509119c01d1ee5bc7ae1e4b2ac62c83eabf3ba50c22e539c5382239189fb7",
+          "seconds": 0.11648964400001205
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "23c77a71320abdbb9d1a246bd91ae0b4da2a9100ff1d56e44fffc26fb936ceb2",
+          "seconds": 0.11854026699984388
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "23c77a71320abdbb9d1a246bd91ae0b4da2a9100ff1d56e44fffc26fb936ceb2",
+          "seconds": 0.12751008599980196
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "23c77a71320abdbb9d1a246bd91ae0b4da2a9100ff1d56e44fffc26fb936ceb2",
+          "seconds": 0.28400120000014795
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "23c77a71320abdbb9d1a246bd91ae0b4da2a9100ff1d56e44fffc26fb936ceb2",
+          "seconds": 0.13924152899971887
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "b447e5014545c74a836a2c75ef919d244bd9829080fb8370efa8f5ce836d0db2",
+          "seconds": 0.3627560119998634
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "b447e5014545c74a836a2c75ef919d244bd9829080fb8370efa8f5ce836d0db2",
+          "seconds": 0.10531432100015081
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "b447e5014545c74a836a2c75ef919d244bd9829080fb8370efa8f5ce836d0db2",
+          "seconds": 0.12688435200016102
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "b447e5014545c74a836a2c75ef919d244bd9829080fb8370efa8f5ce836d0db2",
+          "seconds": 0.2665081979998831
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "49cfead5e2c490add18383880734041d4767778aa05ef95943d084aa0af4d6fc",
+          "seconds": 0.20544873100016048
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "49cfead5e2c490add18383880734041d4767778aa05ef95943d084aa0af4d6fc",
+          "seconds": 0.10684952299970973
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "49cfead5e2c490add18383880734041d4767778aa05ef95943d084aa0af4d6fc",
+          "seconds": 0.136002180000105
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.14371272399966983
+        }
+      ],
+      "total_seconds": 5.205523891000212
+    },
+    {
+      "admission_seconds": 0.24712448399986897,
+      "correctness": "pass",
+      "evidence": {
+        "exact_inverse": true,
+        "instruction_bytes": [
+          "7009",
+          "4e75"
+        ]
+      },
+      "id": "code_data_decisions",
+      "latency": "pass",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "dc54e420ae11cfbccd6edbe993da86a18766c73b382da4452b1fd57245262187",
+          "seconds": 0.10910727100008444
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "dc54e420ae11cfbccd6edbe993da86a18766c73b382da4452b1fd57245262187",
+          "seconds": 0.112357295000038
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.10971325199989224
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "dc54e420ae11cfbccd6edbe993da86a18766c73b382da4452b1fd57245262187",
+          "seconds": 0.1440278540003419
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "0d4e0e65f01aa86c03edc925a283829e803600028cb63d3e644778ac2482b679",
+          "seconds": 0.12717183399990972
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0d4e0e65f01aa86c03edc925a283829e803600028cb63d3e644778ac2482b679",
+          "seconds": 0.11665402800008451
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0d4e0e65f01aa86c03edc925a283829e803600028cb63d3e644778ac2482b679",
+          "seconds": 0.10331693299986
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "query",
+          "response_revision": "0d4e0e65f01aa86c03edc925a283829e803600028cb63d3e644778ac2482b679",
+          "seconds": 0.09084949200041592
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0d4e0e65f01aa86c03edc925a283829e803600028cb63d3e644778ac2482b679",
+          "seconds": 0.10796401100014918
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "4e6143962c72780ae4789be8650a0f2194d338ebbf81c3ce55981e4289cc576b",
+          "seconds": 0.12869678000015483
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "4e6143962c72780ae4789be8650a0f2194d338ebbf81c3ce55981e4289cc576b",
+          "seconds": 0.12059870899975067
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "4e6143962c72780ae4789be8650a0f2194d338ebbf81c3ce55981e4289cc576b",
+          "seconds": 0.1059622899997521
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.12293376500019804
+        }
+      ],
+      "total_seconds": 1.578391752999778
+    },
+    {
+      "admission_seconds": 0.22304939200012086,
+      "correctness": "pass",
+      "evidence": {
+        "consumer": 18,
+        "exact_inverse": true,
+        "routine_input": 22,
+        "shared_receiver": 40,
+        "unproved_shared_pointee_remains_unknown": true
+      },
+      "id": "callers_shared_storage",
+      "latency": "pass",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "858d30d6e2571fe00d3aff51d5508905d386f5831a65c5370a841f78e85cf7a0",
+          "seconds": 0.10651858800019909
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "858d30d6e2571fe00d3aff51d5508905d386f5831a65c5370a841f78e85cf7a0",
+          "seconds": 0.09125442799995653
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.11435245499978919
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "858d30d6e2571fe00d3aff51d5508905d386f5831a65c5370a841f78e85cf7a0",
+          "seconds": 0.11073829299994031
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "1365dd5b55db71cc567da3b74982ef26714440978ae9dec0ac50d280fdafbbeb",
+          "seconds": 0.1300673599998845
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "1365dd5b55db71cc567da3b74982ef26714440978ae9dec0ac50d280fdafbbeb",
+          "seconds": 0.1410192260000258
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "1365dd5b55db71cc567da3b74982ef26714440978ae9dec0ac50d280fdafbbeb",
+          "seconds": 0.15006659799973932
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "1365dd5b55db71cc567da3b74982ef26714440978ae9dec0ac50d280fdafbbeb",
+          "seconds": 0.17537486899982468
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "1281b18b49890850d94cd7b82a776c1170293a9c8fa26102c43e114843e11c65",
+          "seconds": 0.11616194599992014
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "1281b18b49890850d94cd7b82a776c1170293a9c8fa26102c43e114843e11c65",
+          "seconds": 0.16986092300021483
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "1281b18b49890850d94cd7b82a776c1170293a9c8fa26102c43e114843e11c65",
+          "seconds": 0.12002232800023194
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.1252506280002308
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "1281b18b49890850d94cd7b82a776c1170293a9c8fa26102c43e114843e11c65",
+          "seconds": 0.11145879400010017
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "e04c62046e7cf96e693cf81d5c029a88eff8420e704e476829d7373c7f39e483",
+          "seconds": 0.10755177000010008
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e04c62046e7cf96e693cf81d5c029a88eff8420e704e476829d7373c7f39e483",
+          "seconds": 0.10898111100004826
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e04c62046e7cf96e693cf81d5c029a88eff8420e704e476829d7373c7f39e483",
+          "seconds": 0.09194706100015537
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "query",
+          "response_revision": "e04c62046e7cf96e693cf81d5c029a88eff8420e704e476829d7373c7f39e483",
+          "seconds": 0.15324825000016062
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e04c62046e7cf96e693cf81d5c029a88eff8420e704e476829d7373c7f39e483",
+          "seconds": 0.1288209750000533
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "33aa93ebf314d53975d34f7ae9b26e791d7a90fb827cb339bab912af5fcca516",
+          "seconds": 0.13710192999997162
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "33aa93ebf314d53975d34f7ae9b26e791d7a90fb827cb339bab912af5fcca516",
+          "seconds": 0.10389260600004491
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "33aa93ebf314d53975d34f7ae9b26e791d7a90fb827cb339bab912af5fcca516",
+          "seconds": 0.09926293399985298
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "33aa93ebf314d53975d34f7ae9b26e791d7a90fb827cb339bab912af5fcca516",
+          "seconds": 0.1165675869997358
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "0450396750afafebf6cd85fd9995e9404b3fcd01e6a5be9265001c7b4c4b35c0",
+          "seconds": 0.16101490799974272
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0450396750afafebf6cd85fd9995e9404b3fcd01e6a5be9265001c7b4c4b35c0",
+          "seconds": 0.1054919019998124
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0450396750afafebf6cd85fd9995e9404b3fcd01e6a5be9265001c7b4c4b35c0",
+          "seconds": 0.10492384799999854
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "0450396750afafebf6cd85fd9995e9404b3fcd01e6a5be9265001c7b4c4b35c0",
+          "seconds": 0.10469364000027781
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "e21ebfa8c9468d9311984f5a91075c5aa264a613ed68c27c4dc9138119f6c368",
+          "seconds": 0.11894072099994446
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e21ebfa8c9468d9311984f5a91075c5aa264a613ed68c27c4dc9138119f6c368",
+          "seconds": 0.10310228499974983
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e21ebfa8c9468d9311984f5a91075c5aa264a613ed68c27c4dc9138119f6c368",
+          "seconds": 0.09312725900008445
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.12280889800013028
+        }
+      ],
+      "total_seconds": 3.807711288000064
+    },
+    {
+      "admission_seconds": 0.23885614700020597,
+      "correctness": "pass",
+      "evidence": {
+        "fresh_process_exact_inverse": true,
+        "unrelated_save_preserved": true
+      },
+      "id": "durable_undo_reopen",
+      "latency": "pass",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "59f9c178585f3f0b1dde1b8f16e11b8bec159331fe4095e0ec475cedd7ae9c89",
+          "seconds": 0.11474962200009031
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "59f9c178585f3f0b1dde1b8f16e11b8bec159331fe4095e0ec475cedd7ae9c89",
+          "seconds": 0.09888260099978652
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.11576799899967227
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "59f9c178585f3f0b1dde1b8f16e11b8bec159331fe4095e0ec475cedd7ae9c89",
+          "seconds": 0.09699430099999518
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "interpret",
+          "response_revision": "2ca4339b0321094fc8b1afcf3fabf13ced3418cbdeb9de7f5a2fd674a804b97d",
+          "seconds": 0.10963858000013715
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "2ca4339b0321094fc8b1afcf3fabf13ced3418cbdeb9de7f5a2fd674a804b97d",
+          "seconds": 0.10776477999979761
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "2ca4339b0321094fc8b1afcf3fabf13ced3418cbdeb9de7f5a2fd674a804b97d",
+          "seconds": 0.09005672400007825
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "2ca4339b0321094fc8b1afcf3fabf13ced3418cbdeb9de7f5a2fd674a804b97d",
+          "seconds": 0.11572327499970925
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "interpret",
+          "response_revision": "e8d0ca3dc261d96327206141406f3abf371ebf79e58edbd52f533918a631e81f",
+          "seconds": 0.12090872199996738
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e8d0ca3dc261d96327206141406f3abf371ebf79e58edbd52f533918a631e81f",
+          "seconds": 0.11402554000005694
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e8d0ca3dc261d96327206141406f3abf371ebf79e58edbd52f533918a631e81f",
+          "seconds": 0.11975287299992488
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "e8d0ca3dc261d96327206141406f3abf371ebf79e58edbd52f533918a631e81f",
+          "seconds": 0.09705765199987582
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "4de54466798a9891183a055e0b7e7caedffcf590fc7df273dc3952854875b395",
+          "seconds": 0.12671149600009812
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "4de54466798a9891183a055e0b7e7caedffcf590fc7df273dc3952854875b395",
+          "seconds": 0.10500012600004993
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "4de54466798a9891183a055e0b7e7caedffcf590fc7df273dc3952854875b395",
+          "seconds": 0.10186532600027931
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "4de54466798a9891183a055e0b7e7caedffcf590fc7df273dc3952854875b395",
+          "seconds": 0.09904642299989064
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "4de54466798a9891183a055e0b7e7caedffcf590fc7df273dc3952854875b395",
+          "seconds": 0.0917442499999197
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.1843597580000278
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "4de54466798a9891183a055e0b7e7caedffcf590fc7df273dc3952854875b395",
+          "seconds": 0.1836563900001238
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "rollback",
+          "response_revision": "9eb8197044e110a375260666948a91f28f62164a914ff348657ffadd4d96203d",
+          "seconds": 0.1525915229999555
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "9eb8197044e110a375260666948a91f28f62164a914ff348657ffadd4d96203d",
+          "seconds": 0.12059609900006762
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "9eb8197044e110a375260666948a91f28f62164a914ff348657ffadd4d96203d",
+          "seconds": 0.10902628199983155
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.1122688739997102
+        }
+      ],
+      "total_seconds": 3.783650071000011
+    },
+    {
+      "admission_seconds": 0.3107858840003246,
+      "correctness": "fail",
+      "id": "frozen_export",
+      "latency": "pass",
+      "reason": "AssertionError: export: python -m amiga_reversing.tools.restoration: error: Unsupported source export parameters",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "42a6cb9ddc2b3ffcabf3041d19434ee9b5d73e6eab9719ffff2505a350a8e2e7",
+          "seconds": 0.11713708399975076
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "42a6cb9ddc2b3ffcabf3041d19434ee9b5d73e6eab9719ffff2505a350a8e2e7",
+          "seconds": 0.16843871500032037
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.1107196230000227
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "42a6cb9ddc2b3ffcabf3041d19434ee9b5d73e6eab9719ffff2505a350a8e2e7",
+          "seconds": 0.11112755100020877
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "42a6cb9ddc2b3ffcabf3041d19434ee9b5d73e6eab9719ffff2505a350a8e2e7",
+          "seconds": 0.1051146949998838
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "interpret",
+          "response_revision": "6f64e878cbaf7535a96ffdfdcf68f38872faa4ae637740ba58ad05d29b87dd9e",
+          "seconds": 0.12373277300002883
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "6f64e878cbaf7535a96ffdfdcf68f38872faa4ae637740ba58ad05d29b87dd9e",
+          "seconds": 0.10527128799958518
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "6f64e878cbaf7535a96ffdfdcf68f38872faa4ae637740ba58ad05d29b87dd9e",
+          "seconds": 0.09769291100019473
+        },
+        {
+          "error": "usage: python -m amiga_reversing.tools.restoration [-h] [--server SERVER]\n                                                   [--timeout TIMEOUT]\n                                                   --target TARGET\n                                                   [--request REQUEST]\n                                                   [--assembler-profile {vasm,devpac}]\n                                                   [--layout-id LAYOUT_ID]\n                                                   [--binary-assets]\n                                                   [--structure-macros]\n                                                   [--minimum-asset-size MINIMUM_ASSET_SIZE]\n                                                   [--expected-revision EXPECTED_REVISION]\n                                                   [--kind {symbols,members,summary,references,fields,field_gaps,instructions,expressions,base_candidates,edges,functions,gaps,typed_pointers,memory_regions,memory_layouts}]\n                                                   [--query QUERY]\n                                                   [--relation {callers,callees,ranges,owned_blocks,unresolved_transfers,entry_evidence,name_evidence}]\n                                                   [--symbol SYMBOL]\n                                                   [--section-index SECTION_INDEX]\n                                                   [--row-kind {instruction,label,data}]\n                                                   [--source-offset SOURCE_OFFSET]\n                                                   [--end-offset END_OFFSET]\n                                                   [--struct-name STRUCT_NAME]\n                                                   [--exceptions-only]\n                                                   [--field-offset FIELD_OFFSET]\n                                                   [--direction {incoming,outgoing,both}]\n                                                   [--limit LIMIT]\n                                                   [--cursor CURSOR]\n                                                   [--member-id MEMBER_ID]\n                                                   {state,draft_create,draft_query,draft_project,draft_verify,draft_promote,build,export,query,inspect,interpret,interpret_batch,verify,regenerate,probe,behaviour,review,review_batch,history,rollback,allocation_plan,memory_plan,memory_build}\npython -m amiga_reversing.tools.restoration: error: Unsupported source export parameters",
+          "exit_code": 2,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.10718053800019334
+        }
+      ],
+      "total_seconds": 1.0996640230000594
+    },
+    {
+      "admission_seconds": 0.25114912399976674,
+      "correctness": "pass",
+      "evidence": {
+        "limit": "not a frozen-revision media receipt; frozen overlap tested separately",
+        "native_byte_exact": true,
+        "size": 44,
+        "vasm_byte_exact": true
+      },
+      "id": "independent_rebuild",
+      "latency": "pass",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "117b19c76aee342a28ee5ed37e7e1c939356f23a3a38aa0a2bd76e26e3cd93ad",
+          "seconds": 0.11235822499975257
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "117b19c76aee342a28ee5ed37e7e1c939356f23a3a38aa0a2bd76e26e3cd93ad",
+          "seconds": 0.11345892500003174
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "export",
+          "response_revision": null,
+          "seconds": 0.11901706599974204
+        }
+      ],
+      "total_seconds": 0.3865464420000535
+    },
+    {
+      "admission_seconds": 0.22481657700018332,
+      "correctness": "fail",
+      "evidence": {
+        "discarded_work": null,
+        "foreground_before_release": false,
+        "lease_available": [
+          true,
+          true
+        ],
+        "native_stage_barrier": "build_project_listing_artifact_profile",
+        "retried_work": null
+      },
+      "id": "concurrent_unrelated",
+      "latency": "pass",
+      "reason": "ContractFailure: foreground refused during wider propagation: inspect: analysis_not_ready: call restoration state and wait until ready",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "637228381955d1db99020831df9e7e4242451f67ec00b01cb79423bbf030328f",
+          "seconds": 0.10159959400016305
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "637228381955d1db99020831df9e7e4242451f67ec00b01cb79423bbf030328f",
+          "seconds": 0.09782202699989284
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "637228381955d1db99020831df9e7e4242451f67ec00b01cb79423bbf030328f",
+          "seconds": 0.0977866839998569
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "637228381955d1db99020831df9e7e4242451f67ec00b01cb79423bbf030328f",
+          "seconds": 0.10658727200006979
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "c3ff8858a17f4c9a4115e38e84be1466772a506040a5d867358269ba2da698a8",
+          "seconds": 0.1545930480001516
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c3ff8858a17f4c9a4115e38e84be1466772a506040a5d867358269ba2da698a8",
+          "seconds": 0.11601944099993489
+        },
+        {
+          "error": "analysis_not_ready: call restoration state and wait until ready",
+          "exit_code": 1,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": null,
+          "seconds": 0.12483513000006496
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "c3ff8858a17f4c9a4115e38e84be1466772a506040a5d867358269ba2da698a8",
+          "seconds": 0.09436448800033759
+        }
+      ],
+      "total_seconds": 0.9992298050001409
+    },
+    {
+      "admission_seconds": 0.2270976529998734,
+      "correctness": "fail",
+      "evidence": {
+        "discarded_work": null,
+        "foreground_before_release": false,
+        "lease_available": [
+          true,
+          true
+        ],
+        "native_stage_barrier": "build_project_listing_artifact_profile",
+        "retried_work": null
+      },
+      "id": "concurrent_conflict",
+      "latency": "pass",
+      "reason": "ContractFailure: foreground refused during wider propagation: inspect: analysis_not_ready: call restoration state and wait until ready",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "5457d28b6862131ad6bb63208fc90f823cf5beb59dcc67d49121dac3d1b06e80",
+          "seconds": 0.10569758600013301
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "5457d28b6862131ad6bb63208fc90f823cf5beb59dcc67d49121dac3d1b06e80",
+          "seconds": 0.09618852399989919
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "5457d28b6862131ad6bb63208fc90f823cf5beb59dcc67d49121dac3d1b06e80",
+          "seconds": 0.16487606900000173
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "5457d28b6862131ad6bb63208fc90f823cf5beb59dcc67d49121dac3d1b06e80",
+          "seconds": 0.14805598599969017
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 5.0,
+          "operation": "interpret",
+          "response_revision": "937a8ba8ea7132dd0a6764e4aa508c293640084c3e7934febb28de121f92ecd4",
+          "seconds": 0.15529783000010866
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "937a8ba8ea7132dd0a6764e4aa508c293640084c3e7934febb28de121f92ecd4",
+          "seconds": 0.14208732299994153
+        },
+        {
+          "error": "analysis_not_ready: call restoration state and wait until ready",
+          "exit_code": 1,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": null,
+          "seconds": 0.10812924099991505
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "937a8ba8ea7132dd0a6764e4aa508c293640084c3e7934febb28de121f92ecd4",
+          "seconds": 0.1136581800001295
+        }
+      ],
+      "total_seconds": 1.0549489830000311
+    },
+    {
+      "admission_seconds": 0.2525269469997511,
+      "correctness": "fail",
+      "evidence": {
+        "discarded_work": null,
+        "foreground_before_release": false,
+        "lease_available": [
+          false,
+          true,
+          true
+        ],
+        "native_stage_barrier": "render_source_from_binary_source_or_raise",
+        "retried_work": null
+      },
+      "id": "frozen_verification_overlap",
+      "latency": "pass",
+      "reason": "ContractFailure: foreground blocked by the target lease held across real native work",
+      "requests": [
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "d72d26d4b1baf75217af3f6498ef7e811b29106edc87e5e30264884766099e3c",
+          "seconds": 0.10237582600029782
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "d72d26d4b1baf75217af3f6498ef7e811b29106edc87e5e30264884766099e3c",
+          "seconds": 0.1249551689998043
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "d72d26d4b1baf75217af3f6498ef7e811b29106edc87e5e30264884766099e3c",
+          "seconds": 0.09329763200003072
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "verify",
+          "response_revision": "d72d26d4b1baf75217af3f6498ef7e811b29106edc87e5e30264884766099e3c",
+          "seconds": 0.22247325699981957
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "d72d26d4b1baf75217af3f6498ef7e811b29106edc87e5e30264884766099e3c",
+          "seconds": 0.14893070700009048
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "inspect",
+          "response_revision": "d72d26d4b1baf75217af3f6498ef7e811b29106edc87e5e30264884766099e3c",
+          "seconds": 0.09185350300003847
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": 0.25,
+          "operation": "interpret",
+          "response_revision": "d96ccd59a881d32ca19482fa1bd954932a0100a2f4587e418f2ea49f7d53ab8e",
+          "seconds": 0.12240343800021947
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "d96ccd59a881d32ca19482fa1bd954932a0100a2f4587e418f2ea49f7d53ab8e",
+          "seconds": 0.09100152100018022
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "d96ccd59a881d32ca19482fa1bd954932a0100a2f4587e418f2ea49f7d53ab8e",
+          "seconds": 0.10675997899988943
+        },
+        {
+          "exit_code": 0,
+          "latency_budget_seconds": null,
+          "operation": "state",
+          "response_revision": "d96ccd59a881d32ca19482fa1bd954932a0100a2f4587e418f2ea49f7d53ab8e",
+          "seconds": 0.09145769599990672
+        }
+      ],
+      "total_seconds": 1.1051694389998374
+    }
+  ],
+  "contract_sha256": "41370a770448ffbd1b33eecf64c71f7c9dfde00c97cf886ef5ea42e00f6292b2",
+  "correctness_status": "fail",
+  "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+  "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+  "harness_sha256": {
+    "__init__.py": "4b997d6ae1b6a10b70030529313c9094247d3ac18cd96ec23eabbb0db7b2e16d",
+    "cases.py": "dd9e5f6dd1f869f9fc5a9339e8d67b914cf8f255743c94dce9e97520a5588af6",
+    "concurrency.py": "d02b8513d43c87278b879355146b9a552c88b7ebc4e8f905b17cd17e07ad2044",
+    "fixture.py": "e7a70e0babdc45c67dfc378fd40aaf7dd494ee7b986c0811cac5c6d4728a7f95",
+    "run.py": "ec647a712260042f345643c3e17d2ff09d39d3e6a4e182526aa099c6ec42c436"
+  },
+  "implementation_dirty": true,
+  "inventory": {
+    "cli_operations": [
+      "allocation_plan",
+      "behaviour",
+      "build",
+      "draft_create",
+      "draft_project",
+      "draft_promote",
+      "draft_query",
+      "draft_verify",
+      "export",
+      "history",
+      "inspect",
+      "interpret",
+      "interpret_batch",
+      "memory_build",
+      "memory_plan",
+      "probe",
+      "query",
+      "regenerate",
+      "review",
+      "review_batch",
+      "rollback",
+      "state",
+      "verify"
+    ],
+    "coverage_status": "incomplete: each required case needs executable assertions; inventory is not coverage",
+    "disk_set_member_operations": [
+      "inspect",
+      "plan_local_scopes",
+      "verify_member",
+      "regenerate",
+      "interpret",
+      "interpret_batch",
+      "history",
+      "review",
+      "rollback"
+    ],
+    "experimental_clients": [
+      "amiga_reversing.tools.definition_edit_session"
+    ],
+    "raw_service_operations": [
+      "allocation_plan",
+      "behaviour",
+      "command",
+      "history",
+      "inspect",
+      "interpret",
+      "interpret_batch",
+      "memory_build",
+      "memory_plan",
+      "probe",
+      "query",
+      "review",
+      "review_batch",
+      "rollback",
+      "state",
+      "verify"
+    ],
+    "row_range_catalog": {
+      "status": "requires_current_native_context"
+    },
+    "service_missing_from_cli": [
+      "command",
+      "plan_local_scopes",
+      "verify_member"
+    ],
+    "target_catalog": [
+      {
+        "action": "open_command_palette",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.open_command_palette",
+        "required_parameters": []
+      },
+      {
+        "action": "open_review",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.open_review",
+        "required_parameters": []
+      },
+      {
+        "action": "open_navigation",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.open_navigation",
+        "required_parameters": []
+      },
+      {
+        "action": "open_reproduction_report",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.open_reproduction_report",
+        "required_parameters": []
+      },
+      {
+        "action": "set_reproduction_profile",
+        "category": "target_tooling",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.reproduction_profile",
+        "required_parameters": [
+          "profile_id"
+        ]
+      },
+      {
+        "action": "export_source",
+        "category": "target_tooling",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.source_export",
+        "required_parameters": [
+          "assembler_profile"
+        ]
+      },
+      {
+        "action": "export_source",
+        "category": "target_tooling",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.layout_export",
+        "required_parameters": [
+          "layout_id",
+          "assembler_profile"
+        ]
+      },
+      {
+        "action": "set_source_output_policy",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.source_output.configure",
+        "required_parameters": [
+          "mode"
+        ]
+      },
+      {
+        "action": "create_manual_target_equate",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.equate.add",
+        "required_parameters": [
+          "name",
+          "value"
+        ]
+      },
+      {
+        "action": "create_manual_target_equate",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.equate.edit",
+        "required_parameters": [
+          "name",
+          "value"
+        ]
+      },
+      {
+        "action": "create_manual_target_equate",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.equate.represent",
+        "required_parameters": [
+          "name",
+          "value"
+        ]
+      },
+      {
+        "action": "rename_manual_target_equate",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.equate.rename",
+        "required_parameters": [
+          "previous_name",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_target_equate",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.equate.remove",
+        "required_parameters": [
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_execution_view",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.execution_view.add",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr",
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_execution_view",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.execution_view.edit",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_execution_view",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.execution_view.remove",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr"
+        ]
+      },
+      {
+        "action": "create_manual_runtime_observation_view",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.runtime_observation_view.add",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_runtime_observation_view",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.runtime_observation_view.remove",
+        "required_parameters": [
+          "source_start",
+          "source_end",
+          "base_addr"
+        ]
+      },
+      {
+        "action": "create_manual_memory_region",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.memory_region.add",
+        "required_parameters": [
+          "region_id",
+          "name",
+          "runtime_address",
+          "size",
+          "alignment",
+          "source_domain",
+          "memory_class",
+          "lifetime",
+          "dma_access"
+        ]
+      },
+      {
+        "action": "update_manual_memory_region",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.memory_region.update",
+        "required_parameters": [
+          "region_id",
+          "name",
+          "runtime_address",
+          "size",
+          "alignment",
+          "source_domain",
+          "memory_class",
+          "lifetime",
+          "dma_access"
+        ]
+      },
+      {
+        "action": "create_manual_memory_layout",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.memory_layout.add",
+        "required_parameters": [
+          "schema_version",
+          "layout_id",
+          "chip_bytes",
+          "placements"
+        ]
+      },
+      {
+        "action": "create_manual_bootstrap_contract",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.bootstrap.add",
+        "required_parameters": [
+          "load_address",
+          "file_size",
+          "copied_source_end",
+          "helper_source_start",
+          "helper_source_end",
+          "helper_runtime_address",
+          "continuation_source_offset",
+          "comparison_source_offset",
+          "contract_id",
+          "image_region_id",
+          "input_sha256",
+          "schema_version",
+          "kind"
+        ]
+      },
+      {
+        "action": "create_purpose_assessment",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.purpose.assess",
+        "required_parameters": [
+          "coordinate_space",
+          "start",
+          "end",
+          "category",
+          "purpose",
+          "confidence",
+          "coverage",
+          "limits"
+        ]
+      },
+      {
+        "action": "remove_purpose_assessment",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.purpose.remove",
+        "required_parameters": [
+          "assessment_id"
+        ]
+      },
+      {
+        "action": "create_manual_runtime_data_range",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.runtime_data_range.add",
+        "required_parameters": [
+          "runtime_address",
+          "size",
+          "element_count",
+          "element_stride",
+          "struct_name",
+          "name",
+          "observation_provenance"
+        ]
+      },
+      {
+        "action": "remove_manual_runtime_data_range",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.runtime_data_range.remove",
+        "required_parameters": [
+          "runtime_address"
+        ]
+      },
+      {
+        "action": "create_manual_seed",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "code_data_decisions"
+          ]
+        },
+        "effect": null,
+        "id": "target.code.seed",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_seed",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.data.seed",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "end",
+          "name",
+          "unit"
+        ]
+      },
+      {
+        "action": "rename_data_symbol",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.data.name",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_seed",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.string.seed",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "end",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_seed",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.seed.remove",
+        "required_parameters": [
+          "seed_id"
+        ]
+      },
+      {
+        "action": "create_manual_label",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.code_label.add",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_label",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.code_label.remove",
+        "required_parameters": [
+          "label_id"
+        ]
+      },
+      {
+        "action": "create_manual_register_seed",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "callers_shared_storage"
+          ]
+        },
+        "effect": null,
+        "id": "target.code.register_seed.add",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "register",
+          "struct_name"
+        ]
+      },
+      {
+        "action": "create_manual_hardware_indexed_input",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.code.hardware_indexed_input.add",
+        "required_parameters": [
+          "hunk",
+          "addr",
+          "register",
+          "hardware_indexed",
+          "note"
+        ]
+      },
+      {
+        "action": "remove_manual_register_seed",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.code.register_seed.remove",
+        "required_parameters": [
+          "register_seed_id"
+        ]
+      },
+      {
+        "action": "create_manual_function_summary",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.function_summary.add",
+        "required_parameters": [
+          "hunk",
+          "callable_kind",
+          "inputs"
+        ]
+      },
+      {
+        "action": "remove_manual_function_summary",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.function_summary.remove",
+        "required_parameters": [
+          "function_summary_id"
+        ]
+      },
+      {
+        "action": "create_manual_data_block_layout",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "layouts_create_change_remove",
+            "record_binding"
+          ]
+        },
+        "effect": null,
+        "id": "target.data_block.layout.create",
+        "required_parameters": [
+          "hunk",
+          "source_start",
+          "source_end"
+        ]
+      },
+      {
+        "action": "edit_manual_data_block_layout",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "layouts_create_change_remove"
+          ]
+        },
+        "effect": null,
+        "id": "target.data_block.layout.rename",
+        "required_parameters": [
+          "layout_id",
+          "name"
+        ]
+      },
+      {
+        "action": "edit_manual_data_block_layout",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.data_block.layout.describe",
+        "required_parameters": [
+          "layout_id",
+          "role"
+        ]
+      },
+      {
+        "action": "resize_manual_data_block_layout",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "layouts_create_change_remove"
+          ]
+        },
+        "effect": null,
+        "id": "target.data_block.layout.resize",
+        "required_parameters": [
+          "layout_id",
+          "expected_source_end",
+          "source_end"
+        ]
+      },
+      {
+        "action": "rename_manual_data_block_elements",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.data_block.elements.rename",
+        "required_parameters": [
+          "renames"
+        ]
+      },
+      {
+        "action": "remove_manual_data_block_layout",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "layouts_create_change_remove"
+          ]
+        },
+        "effect": null,
+        "id": "target.data_block.layout.remove",
+        "required_parameters": [
+          "layout_id"
+        ]
+      },
+      {
+        "action": "set_manual_data_block_element",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "record_binding"
+          ]
+        },
+        "effect": null,
+        "id": "target.data_block.element.set",
+        "required_parameters": [
+          "layout_id",
+          "offset",
+          "width",
+          "kind"
+        ]
+      },
+      {
+        "action": "interpret_manual_data_block_element_ref",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.data_block.element.interpret_ref",
+        "required_parameters": [
+          "layout_id",
+          "offset",
+          "width",
+          "reference_kind",
+          "target_hunk",
+          "target_offset",
+          "source_value"
+        ]
+      },
+      {
+        "action": "create_manual_custom_struct",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "types_create_change_remove",
+            "record_binding",
+            "callers_shared_storage"
+          ]
+        },
+        "effect": null,
+        "id": "target.custom_struct.add",
+        "required_parameters": [
+          "name",
+          "size"
+        ]
+      },
+      {
+        "action": "create_manual_custom_struct",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.custom_struct.edit",
+        "required_parameters": [
+          "name",
+          "size"
+        ]
+      },
+      {
+        "action": "rename_manual_custom_struct",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.custom_struct.rename",
+        "required_parameters": [
+          "previous_name",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_custom_struct",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "types_create_change_remove"
+          ]
+        },
+        "effect": null,
+        "id": "target.custom_struct.remove",
+        "required_parameters": [
+          "name"
+        ]
+      },
+      {
+        "action": "create_manual_custom_struct_field",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.custom_struct_field.add",
+        "required_parameters": [
+          "struct_name",
+          "name",
+          "type",
+          "offset",
+          "size"
+        ]
+      },
+      {
+        "action": "create_manual_custom_struct_field",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.custom_struct_field.edit",
+        "required_parameters": [
+          "struct_name",
+          "name",
+          "type",
+          "offset",
+          "size"
+        ]
+      },
+      {
+        "action": "rename_manual_custom_struct_field",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "types_create_change_remove"
+          ]
+        },
+        "effect": null,
+        "id": "target.custom_struct_field.rename",
+        "required_parameters": [
+          "struct_name",
+          "offset",
+          "name"
+        ]
+      },
+      {
+        "action": "remove_manual_custom_struct_field",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.custom_struct_field.remove",
+        "required_parameters": [
+          "struct_name",
+          "offset"
+        ]
+      },
+      {
+        "action": "create_manual_rsset_layout_region",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.rsset_region.add",
+        "required_parameters": [
+          "offset",
+          "symbol"
+        ]
+      },
+      {
+        "action": "create_manual_rsset_layout_region",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.rsset_region.edit",
+        "required_parameters": [
+          "offset",
+          "symbol"
+        ]
+      },
+      {
+        "action": "create_manual_rsset_layout_region",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.rsset_region.rename",
+        "required_parameters": [
+          "offset",
+          "symbol",
+          "size"
+        ]
+      },
+      {
+        "action": "remove_manual_rsset_layout_region",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.rsset_region.remove",
+        "required_parameters": [
+          "offset"
+        ]
+      },
+      {
+        "action": "create_manual_absolute_storage_slot",
+        "category": "target_metadata",
+        "coverage": {
+          "limit": "representative operation, not every parameter combination",
+          "required_cases": [
+            "callers_shared_storage"
+          ]
+        },
+        "effect": null,
+        "id": "target.absolute_storage_slot.add",
+        "required_parameters": [
+          "address",
+          "symbol",
+          "storage_kind"
+        ]
+      },
+      {
+        "action": "remove_manual_absolute_storage_slot",
+        "category": "target_metadata",
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "target.absolute_storage_slot.remove",
+        "required_parameters": [
+          "address"
+        ]
+      },
+      {
+        "action": "history_back",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "navigation.history_back",
+        "required_parameters": []
+      },
+      {
+        "action": "history_forward",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "navigation.history_forward",
+        "required_parameters": []
+      },
+      {
+        "action": "follow_reference",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "navigation.follow_reference",
+        "required_parameters": []
+      },
+      {
+        "action": "previous_label",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "navigation.previous_label",
+        "required_parameters": []
+      },
+      {
+        "action": "next_label",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "navigation.next_label",
+        "required_parameters": []
+      },
+      {
+        "action": "previous_hunk",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "navigation.previous_hunk",
+        "required_parameters": []
+      },
+      {
+        "action": "next_hunk",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "navigation.next_hunk",
+        "required_parameters": []
+      },
+      {
+        "action": "selection_up",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "listing.selection_up",
+        "required_parameters": []
+      },
+      {
+        "action": "selection_down",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "listing.selection_down",
+        "required_parameters": []
+      },
+      {
+        "action": "viewport_page_up",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "listing.viewport_page_up",
+        "required_parameters": []
+      },
+      {
+        "action": "viewport_page_down",
+        "category": null,
+        "coverage": "not_yet_mapped_to_executable_case",
+        "effect": null,
+        "id": "listing.viewport_page_down",
+        "required_parameters": []
+      }
+    ],
+    "unmapped_target_commands": [
+      "target.open_command_palette",
+      "target.open_review",
+      "target.open_navigation",
+      "target.open_reproduction_report",
+      "target.reproduction_profile",
+      "target.source_export",
+      "target.layout_export",
+      "target.source_output.configure",
+      "target.equate.add",
+      "target.equate.edit",
+      "target.equate.represent",
+      "target.equate.rename",
+      "target.equate.remove",
+      "target.execution_view.add",
+      "target.execution_view.edit",
+      "target.execution_view.remove",
+      "target.runtime_observation_view.add",
+      "target.runtime_observation_view.remove",
+      "target.memory_region.add",
+      "target.memory_region.update",
+      "target.memory_layout.add",
+      "target.bootstrap.add",
+      "target.purpose.assess",
+      "target.purpose.remove",
+      "target.runtime_data_range.add",
+      "target.runtime_data_range.remove",
+      "target.data.seed",
+      "target.data.name",
+      "target.string.seed",
+      "target.seed.remove",
+      "target.code_label.add",
+      "target.code_label.remove",
+      "target.code.hardware_indexed_input.add",
+      "target.code.register_seed.remove",
+      "target.function_summary.add",
+      "target.function_summary.remove",
+      "target.data_block.layout.describe",
+      "target.data_block.elements.rename",
+      "target.data_block.element.interpret_ref",
+      "target.custom_struct.edit",
+      "target.custom_struct.rename",
+      "target.custom_struct_field.add",
+      "target.custom_struct_field.edit",
+      "target.custom_struct_field.remove",
+      "target.rsset_region.add",
+      "target.rsset_region.edit",
+      "target.rsset_region.rename",
+      "target.rsset_region.remove",
+      "target.absolute_storage_slot.remove",
+      "navigation.history_back",
+      "navigation.history_forward",
+      "navigation.follow_reference",
+      "navigation.previous_label",
+      "navigation.next_label",
+      "navigation.previous_hunk",
+      "navigation.next_hunk",
+      "listing.selection_up",
+      "listing.selection_down",
+      "listing.viewport_page_up",
+      "listing.viewport_page_down"
+    ]
+  },
+  "inventory_status": "fail",
+  "latency_status": "fail",
+  "measurements": {},
+  "native_backend_sha256": "816a36d1adc7d344708cbaaed75310410972d3c598afa651b08c1e736430d591",
+  "release_qualified": false,
+  "revision": "55d2d3511c47cce66e7428a0d11e0286c2cb21f9",
+  "schema": "restore-workflow-result-v1",
+  "status": "fail",
+  "worktree_diff_sha256": "94daade2a74144139e7a39db8d70bf3b5081b9864300fd843c1e433b6bf154b4"
+}

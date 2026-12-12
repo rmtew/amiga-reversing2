@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import base64
 import copy
+import contextlib
 import json
 import os
 import re
@@ -28,6 +29,71 @@ from amiga_reversing.disasm.source_package import (
 from amiga_reversing.disasm.source_package_publish import load_published_source_package
 
 MAX_BYTES = 32 * 1024 * 1024
+
+ASSEMBLY_ARGUMENTS = ('-m68000','-Fbin','-quiet','-no-opt','-nosym')
+
+
+class _AssemblyInputs:
+    """One operation's validated input/alias index and executed assembler lease.
+
+    Disposable metadata, not another persisted definition or proof store. Full
+    manifest construction is counted separately from selected assembly work.
+    """
+    def __init__(self, plan, executable):
+        from amiga_reversing.tools.definition_resources import freeze
+        from .c_backend import native_backend_identity
+        self.plan=plan
+        self.input_revision=plan.revision
+        self.platform=plan.manifest['platform']
+        self.indexed=hasattr(plan,'assembly_record')
+        self.members={} if self.indexed else freeze(dict(plan.members))
+        links={} if self.indexed else {r['member']:r for r in plan.manifest['relationships'] if r['kind']=='embedded'}
+        self.aliases={}
+        pending=[]
+        self.linked={}
+        self.work={'input_index_member_visits':len(self.members),
+            'input_index_relationship_visits':0 if self.indexed else len(plan.manifest['relationships']),
+            'input_index_member_records_copied':len(self.members),
+            'input_index_alias_visits':0,'input_index_link_steps':0,'assembly_member_visits':0,
+            'assembly_relationship_visits':0,'assembly_alias_visits':0,'assembled_bytes':0,
+            'native_assembly_calls':0,'vasm_assembly_calls':0,'staged_bytes_rechecked':0}
+        for name,m in self.members.items():
+            if m['source'] is not None:self.aliases[name]=[]
+            else:pending.append((name,m['size']))
+        for name,size in pending:
+            self.work['input_index_alias_visits']+=1
+            owner=name;bias=0;seen=set()
+            while owner in links:
+                if owner in seen:raise ValueError('cyclic assembly ownership')
+                seen.add(owner);row=links[owner];owner=row['owner'];bias+=row['offset']
+                self.work['input_index_link_steps']+=1
+            if owner not in self.aliases:raise ValueError('assembly alias has no canonical owner')
+            self.aliases[owner].append((name,bias,size))
+            self.linked[name]={'owner':owner,'offset':bias,'size':size}
+        self.executable,self.pass_fds,vasm,self.check_tools=executable
+        self.tools={'native_backend_sha256':native_backend_identity(plan.project_root)['sha256'],
+            'vasm':vasm,'vasm_arguments':list(ASSEMBLY_ARGUMENTS),'native_target_cpu':'68000'}
+
+    def check_plan(self):
+        if self.plan.current_input_definitions is not None:self.plan._require_input_definitions()
+        if self.plan.revision!=self.input_revision:
+            raise ValueError('assembly input plan changed during verification')
+
+    def select(self,owner):
+        if not self.indexed or owner in self.aliases:return
+        member,aliases=self.plan.assembly_record(owner)
+        self.members[owner]=member;self.aliases[owner]=[]
+        self.work['input_index_member_visits']+=1
+        for name,bias,linked in aliases:
+            self.members[name]=linked
+            self.aliases[owner].append((name,bias,linked['size']))
+            self.linked[name]={'owner':owner,'offset':bias,'size':linked['size']}
+            self.work['input_index_member_visits']+=1
+            self.work['input_index_alias_visits']+=1
+            self.work['input_index_relationship_visits']+=1
+            self.work['input_index_link_steps']+=1
+
+
 
 
 def subject_identity(manifest):
@@ -242,17 +308,21 @@ class DiskSet:
     root: Path
     project_root: Path
     manifest: dict
-    package: dict
+    package: dict | None
+    current_input_definitions: dict | None = None
 
     @classmethod
-    def load(cls, root, *, project_root, require_source_package=True):
+    def load(cls, root, *, project_root, require_source_package=True, _input_definitions=None):
         root = Path(root)
         if root.is_symlink():
             raise ValueError("disk-set target cannot be a symlink")
-        m = json.loads((root / "manifest.json").read_bytes())
+        if _input_definitions is not None:
+            cls._validate_input_definitions(_input_definitions)
+        m = (json.loads((root / "manifest.json").read_bytes()) if _input_definitions is None
+             else json.loads(json.dumps(_input_definitions['manifest'])))
         if (
             set(m)
-            != {
+            != ({
                 "schema_version",
                 "kind",
                 "id",
@@ -264,7 +334,7 @@ class DiskSet:
                 "media",
                 "members",
                 "relationships",
-            }
+            } - ({'package_sha256'} if _input_definitions is not None else set()))
             or type(m["schema_version"]) is not int
             or m["schema_version"] != 1
             or m["kind"] != "disk_set"
@@ -276,7 +346,10 @@ class DiskSet:
             raise ValueError("invalid disk-set manifest")
         identity(m["project_id"])
         identity(m["build_id"])
-        if require_source_package:
+        if _input_definitions is not None:
+            package = None
+            files = {v['source'] for v in m['members'] if isinstance(v,dict) and v.get('source') is not None}
+        elif require_source_package:
             package = load_published_source_package(root)
             files = validate_source_package(package)
         else:
@@ -286,7 +359,7 @@ class DiskSet:
             record = json.loads(file_at(root, "source-package-manifest.json").read_bytes())
             files = validate_source_package_manifest(record["manifest"], record["sha256"])
             package = {"manifest": record["manifest"], "sha256": record["sha256"], "files": []}
-        if package["sha256"] != sha(m["package_sha256"]):
+        if package is not None and package["sha256"] != sha(m["package_sha256"]):
             raise ValueError("stale disk-set source package")
         for key in ("media", "members"):
             if not isinstance(m[key], list) or not 1 <= len(m[key]) <= 256:
@@ -371,6 +444,9 @@ class DiskSet:
                         raise ValueError(
                             "data-only member cannot declare instruction analysis"
                         )
+                elif _input_definitions is not None:
+                    if a != {'kind':'native_current_owner'}:
+                        raise ValueError('current input owner lacks an explicit analysis boundary')
                 else:
                     if (
                         not isinstance(a, dict)
@@ -389,7 +465,8 @@ class DiskSet:
                 raise ValueError("shared member cannot double-own analysis")
         from amiga_reversing.disasm.disk_set_state import validate_states
 
-        validate_states(root, m, source_files=files)
+        if _input_definitions is None:
+            validate_states(root, m, source_files=files)
         links = {}
         if not isinstance(m["relationships"], list):
             raise ValueError("invalid member relationships")
@@ -477,7 +554,13 @@ class DiskSet:
                 raise ValueError("invalid disk-set media binding")
             sha(media["sha256"])
             extent(media["size"])
-            recipe = json.loads(checked_file(root, media["recipe"]))
+            if _input_definitions is None:
+                recipe = json.loads(checked_file(root, media['recipe']))
+            else:
+                if media['codec']!='byte_ranges' or media['recipe']!={'definition':media['id']}:
+                    raise ValueError('current input codec or recipe binding is unsupported')
+                recipe = _input_definitions['recipes'][media['id']]
+                CODECS['byte_ranges'].validate_definition(recipe, media['size'])
             if recipe.get("image_sha256") != media["sha256"]:
                 raise ValueError("recipe media identity differs")
             bound.update(media["outputs"].values())
@@ -488,37 +571,116 @@ class DiskSet:
             raise ValueError("unbound disk-set assembly owner")
         if len({members[name]["source"] for name in owners}) != len(owners):
             raise ValueError("independent members cannot double-own an assembly source")
-        for record in package["manifest"]["files"]:
-            refs = record.get("members")
-            if (
-                not isinstance(refs, list)
-                or not refs
-                or len(set(refs)) != len(refs)
-                or not set(refs) <= owners
-            ):
-                raise ValueError("source file lacks scoped member ownership")
-        for name in owners:
-            record = next(
-                r
-                for r in package["manifest"]["files"]
-                if r["path"] == members[name]["source"]
-            )
-            if record["kind"] != "source" or record["members"] != [name]:
-                raise ValueError("member assembly entry ownership differs")
-        if package["manifest"]["target"] != m["id"] or package["manifest"][
-            "target_identity_sha256"
-        ] != subject_identity(m):
-            raise ValueError("source package is not bound to this disk-set subject")
-        return cls(root, Path(project_root), m, package)
+        if _input_definitions is None:
+            for record in package["manifest"]["files"]:
+                refs = record.get("members")
+                if (
+                    not isinstance(refs, list)
+                    or not refs
+                    or len(set(refs)) != len(refs)
+                    or not set(refs) <= owners
+                ):
+                    raise ValueError("source file lacks scoped member ownership")
+            for name in owners:
+                record = next(
+                    r
+                    for r in package["manifest"]["files"]
+                    if r["path"] == members[name]["source"]
+                )
+                if record["kind"] != "source" or record["members"] != [name]:
+                    raise ValueError("member assembly entry ownership differs")
+            if package["manifest"]["target"] != m["id"] or package["manifest"][
+                "target_identity_sha256"
+            ] != subject_identity(m):
+                raise ValueError("source package is not bound to this disk-set subject")
+        return cls(root, Path(project_root), m, package, _input_definitions)
+
+    @staticmethod
+    def _input_definition_tools():
+        from . import disk_codecs
+        return {'disk_set':digest(Path(__file__).read_bytes()),
+                'disk_codecs':digest(Path(disk_codecs.__file__).read_bytes())}
+
+    @classmethod
+    def _validate_input_definitions(cls, record):
+        if (not isinstance(record,dict) or set(record)!={'schema','manifest','recipes','tools','revision'} or
+                record.get('schema')!='restore-disk-input-definitions-v1' or
+                record['tools']!=cls._input_definition_tools()):
+            raise ValueError('incompatible current disk input definitions or tooling')
+        body={k:v for k,v in record.items() if k!='revision'}
+        if digest(json.dumps(body,sort_keys=True,separators=(',',':')).encode())!=record['revision']:
+            raise ValueError('modified current disk input definitions')
+        media=record['manifest'].get('media') if isinstance(record['manifest'],dict) else None
+        if (not isinstance(media,list) or not media or any(not isinstance(m,dict) or not isinstance(m.get('id'),str) for m in media) or
+                not isinstance(record['recipes'],dict) or set(record['recipes'])!={m['id'] for m in media}):
+            raise ValueError('current disk recipe inventory differs')
+
+    def input_definitions(self):
+        """One-time projection of input/ownership facts, never source or state.
+
+        Source definitions and their multi-owner atomic publication are a
+        distinct boundary. No legacy package, policy or journal is needed to
+        reopen this portable input plan, and it cannot invoke legacy analysis.
+        """
+        if self.current_input_definitions is not None:
+            self._validate_input_definitions(self.current_input_definitions)
+            return json.loads(json.dumps(self.current_input_definitions))
+        manifest=json.loads(json.dumps(self.manifest));manifest.pop('package_sha256')
+        recipes={}
+        for media in manifest['media']:
+            if media['codec']!='byte_ranges':
+                raise ValueError('current input admission for this codec requires separate qualification')
+            recipes[media['id']]=json.loads(checked_file(self.root,media['recipe']))
+            CODECS['byte_ranges'].validate_definition(recipes[media['id']],media['size'])
+            media['recipe']={'definition':media['id']}
+        for member in manifest['members']:
+            member['analysis']=({'kind':'native_current_owner'} if member['analysis'] is not None else None)
+        body={'schema':'restore-disk-input-definitions-v1','manifest':manifest,'recipes':recipes,
+              'tools':self._input_definition_tools()}
+        return {**body,'revision':digest(json.dumps(body,sort_keys=True,separators=(',',':')).encode())}
+
+    @classmethod
+    def from_input_definitions(cls, root, record, *, project_root):
+        try:
+            record=json.loads(json.dumps(record))
+            return cls.load(root,project_root=project_root,_input_definitions=record)
+        except (KeyError,TypeError,AttributeError,OverflowError) as exc:
+            raise ValueError('malformed current disk input definitions') from exc
+
+    def _recipe(self, media):
+        if self.current_input_definitions is not None:
+            self._require_input_definitions()
+            return self.current_input_definitions['recipes'][media['id']]
+        return json.loads(checked_file(self.root,media['recipe']))
+
+    def _require_input_definitions(self):
+        owned=getattr(self,'_restore_input_capability',None)
+        if owned is not None:
+            if (self.current_input_definitions is not owned[0] or self.manifest is not owned[1]
+                    or getattr(self,'_member_index',None) is not owned[2] or self.package is not None):
+                raise ValueError('immutable input capability was rebound')
+            return
+        self._validate_input_definitions(self.current_input_definitions)
+        if self.manifest!=self.current_input_definitions['manifest'] or self.package is not None:
+            raise ValueError('current disk input owner changed without a new definition revision')
 
     @property
     def revision(self):
+        if self.current_input_definitions is not None:
+            self._require_input_definitions()
+            return self.current_input_definitions['revision']
         return digest(
             json.dumps(self.manifest, sort_keys=True, separators=(",", ":")).encode()
         )
 
     @property
     def members(self):
+        if getattr(self,'_restore_input_capability',None) is not None:
+            self._require_input_definitions()
+            return self._member_index
+        if self.current_input_definitions is not None:
+            self._require_input_definitions()
+            return {m['id']:json.loads(json.dumps(m)) for m in self.manifest['members']}
         return {m["id"]: m for m in self.manifest["members"]}
 
     def member_restoration(self, member_id):
@@ -538,6 +700,8 @@ class DiskSet:
         }
 
     def owner(self, member_id):
+        if self.current_input_definitions is not None:
+            self._require_input_definitions()
         if member_id not in self.members:
             raise ValueError("unknown disk-set member")
         links = {
@@ -551,22 +715,39 @@ class DiskSet:
             member_id = links[member_id]["owner"]
         return member_id, bias
 
-    def recover(self, media_paths):
+    def _read_media_binding(self, binding):
+        # An explicit kernel-sealed capability is process ownership, never a
+        # JSON/path shortcut. All canonical size/hash/codec checks still run.
+        from amiga_reversing.disasm.sealed_media import SealedImage
+        if isinstance(binding, SealedImage):
+            return binding.read_bytes()
+        input_path = Path(binding).resolve()
+        if input_path.is_relative_to(self.root.resolve()):
+            raise ValueError("private original media must remain outside the owned source directory")
+        return input_path.read_bytes()
+
+    def _authenticated_media(self, media_paths):
+        """Read/hash exact originals; cached extraction never proves path currency.
+
+        Kept separate so reuse can authenticate input without repeating codecs.
+        Events and timestamps cannot detect every existing writable mmap store.
+        """
+        if self.current_input_definitions is not None:
+            self._require_input_definitions()
         if not isinstance(media_paths, dict) or set(media_paths) != {
             m["id"] for m in self.manifest["media"]
         }:
             raise ValueError("supply exactly the declared private media bindings")
-        values, images, receipts = {}, {}, {}
         for m in self.manifest["media"]:
-            input_path = Path(media_paths[m["id"]]).resolve()
-            if input_path.is_relative_to(self.root.resolve()):
-                raise ValueError(
-                    "private original media must remain outside the owned source directory"
-                )
-            image = input_path.read_bytes()
+            image = self._read_media_binding(media_paths[m["id"]])
             if len(image) != m["size"] or digest(image) != m["sha256"]:
                 raise ValueError("private disk-set media identity differs")
-            recipe = json.loads(checked_file(self.root, m["recipe"]))
+            yield m, image
+
+    def recover(self, media_paths):
+        values, images, receipts = {}, {}, {}
+        for m, image in self._authenticated_media(media_paths):
+            recipe = self._recipe(m)
             receipt, outputs = CODECS[m["codec"]].extract(
                 image, recipe, project_root=self.project_root
             )
@@ -602,6 +783,8 @@ class DiskSet:
 
     def analysis_values(self, member_id, body):
         """Resolve real input bytes; member hashes never certify disk placement."""
+        if self.current_input_definitions is not None:
+            self._require_input_definitions()
         mode = body.get("input_mode", "media")
         if mode == "media":
             if body.get("member_paths"):
@@ -640,6 +823,15 @@ class DiskSet:
         return values
 
     def _analysis_input(self, member_id, values):
+        if self.current_input_definitions is not None:
+            raise ValueError('current input plan requires current owner definitions; legacy analysis is not a fallback')
+        source = self._member_source(member_id, values)
+        owner, _ = self.owner(member_id)
+        metadata = file_at(self.root, self.members[owner]["analysis"]["metadata"]["path"])
+        return source, metadata
+
+    def _member_source(self, member_id, values):
+        """Authenticate a recovered canonical member; no policy or history read."""
         from amiga_reversing.disasm.binary_source import (
             BinarySourceKind,
             RawAddressModel,
@@ -647,6 +839,8 @@ class DiskSet:
         )
 
         owner, _ = self.owner(member_id)
+        if len(values[owner]) != self.members[owner]['size'] or digest(values[owner]) != self.members[owner]['sha256']:
+            raise ValueError('recovered canonical member identity differs')
         cache = self.project_root / ".amiga_reversing/disk-set-artifacts"
         if any(p.is_symlink() for p in (cache, *cache.parents)):
             raise ValueError("private member cache cannot traverse symlinks")
@@ -676,7 +870,7 @@ class DiskSet:
                 return self.platform + "-raw"
 
         c = self.members[owner]["context"]
-        source = MemberSource(
+        return MemberSource(
             kind=BinarySourceKind.RAW_BINARY,
             path=path,
             address_model=RawAddressModel(c["address_model"]),
@@ -687,13 +881,11 @@ class DiskSet:
             analysis_cache_path=cache / (self.revision + "-" + owner),
             platform=self.manifest["platform"],
         )
-        metadata = file_at(
-            self.root, self.members[owner]["analysis"]["metadata"]["path"]
-        )
-        return source, metadata
 
     def query(self, member_id, body, media_paths):
         """Read-only native analysis, scoped before local C coordinates are used."""
+        if self.current_input_definitions is not None:
+            raise ValueError('current input plan requires current owner definitions; legacy analysis is not a fallback')
         from amiga_reversing.disasm.c_backend import (
             build_listing_artifact_profile_from_binary_source,
         )
@@ -796,6 +988,8 @@ class DiskSet:
 
     def recover_member_package(self, member_id, media_paths):
         """Replay a recovered member and export without a previous rendered package."""
+        if self.current_input_definitions is not None:
+            raise ValueError('current input plan has no retained generated source package')
         from .c_backend import listing_artifact_source_projection_with_c_backend_profile
         from .disk_set_state import _verify_snapshot_values
         from .facts_v2_source_refusal import facts_v2_source_refused
@@ -828,6 +1022,8 @@ class DiskSet:
 
     def regenerate(self, media_paths):
         """Compare native member projections with the one owned source bundle."""
+        if self.current_input_definitions is not None:
+            raise ValueError('current input plan requires current owner definitions for source regeneration')
         values, _, _ = self.recover(media_paths)
         return self._regenerate_values(values, set(self.members))
 
@@ -898,7 +1094,7 @@ class DiskSet:
             }
         return results
 
-    def _private_build_output(self, output):
+    def _private_build_output(self, output, *, create=True):
         output = Path(output).absolute()
         allowed = [
             Path("/tmp"),
@@ -918,38 +1114,63 @@ class DiskSet:
             for p in allowed
         ):
             raise ValueError("disk-set output must be fresh private storage")
-        output.mkdir(mode=0o700, parents=True, exist_ok=False)
+        if create:
+            output.mkdir(mode=0o700, parents=True, exist_ok=False)
+        elif output.exists():
+            raise ValueError('private output must be a fresh directory')
         return output
 
-    def _assemble_members(self, output, values, selected, *, vasm):
+    @contextlib.contextmanager
+    def assembly_inputs(self, vasm, *, require_capture=True):
+        from .sealed_native import captured_executable
+        capture=(captured_executable(vasm) if require_capture else
+                 captured_executable(vasm,require_immutable=False))
+        with capture as executable:
+            inputs=_AssemblyInputs(self, executable)
+            yield inputs
+            inputs.check_plan()
+
+    def _assemble_members(self, output, values, selected, *, vasm, owner_package=None, assembly=None):
         from amiga_reversing.disasm.c_backend import (
             assemble_platform_source_path_with_c_backend,
         )
 
         built, builds = {}, {}
-        with tempfile.TemporaryDirectory(prefix="disk-set-source-only-") as tmp:
+        with contextlib.ExitStack() as stack:
+            if assembly is None:
+                assembly=stack.enter_context(self.assembly_inputs(vasm,require_capture=owner_package is not None))
+            if assembly.plan is not self:
+                raise ValueError('assembly input index belongs to another plan')
+            if assembly.indexed:
+                for name in selected:assembly.select(name)
+            if set(selected)-assembly.members.keys():raise ValueError('unknown selected assembly member')
+            owners=sorted(name for name in selected if assembly.members[name]['source'] is not None)
+            tmp=stack.enter_context(tempfile.TemporaryDirectory(prefix="disk-set-source-only-"))
             stage = Path(tmp)
-            materialize_source_package(self.package, stage)
-            for name, member in self.members.items():
-                if name not in selected or member["source"] is None:
-                    continue
-                source = stage / member["source"]
+            # A current owner may be proved without rendering unrelated owners.
+            # This is the same assembler/oracle/byte comparison as a full build;
+            # the caller must not promote it to a placement or media proof.
+            if owner_package is not None and len(selected) != 1:
+                raise ValueError('one exact assembly owner required for a component package')
+            package=owner_package if owner_package is not None else self.package
+            materialize_source_package(package, stage)
+            for name in owners:
+                member=assembly.members[name]
+                assembly.work['assembly_member_visits']+=1
+                source = stage / (owner_package['manifest']['source'] if owner_package is not None else member["source"])
                 native, _ = assemble_platform_source_path_with_c_backend(
-                    self.manifest["platform"] + "-raw",
+                    assembly.platform + "-raw",
                     source,
                     include_dir=stage,
                     target_cpu="68000",
                     project_root=self.project_root,
                 )
+                assembly.work['native_assembly_calls']+=1
                 oracle = output / (name + "-vasm.bin")
                 p = subprocess.run(
                     [
-                        str(Path(vasm).resolve()),
-                        "-m68000",
-                        "-Fbin",
-                        "-quiet",
-                        "-no-opt",
-                        "-nosym",
+                        assembly.executable,
+                        *ASSEMBLY_ARGUMENTS,
                         "-o",
                         str(oracle),
                         str(source),
@@ -958,7 +1179,9 @@ class DiskSet:
                     capture_output=True,
                     text=True,
                     timeout=120,
+                    pass_fds=assembly.pass_fds,
                 )
+                assembly.work['vasm_assembly_calls']+=1
                 if p.returncode or not oracle.is_file():
                     raise ValueError(
                         "independent member assembly failed: " + p.stdout + p.stderr
@@ -967,6 +1190,7 @@ class DiskSet:
                 if native != other or native != values[name]:
                     raise ValueError("member assembly differs from oracle or original")
                 built[name] = native
+                assembly.work['assembled_bytes']+=len(native)
                 (output / (name + "-native.bin")).write_bytes(native)
                 builds[name] = {
                     "kind": "independent_assembly",
@@ -975,11 +1199,21 @@ class DiskSet:
                     "native_exact": True,
                     "vasm_exact": True,
                     "source": member["source"],
+                    'assembly_tools':assembly.tools,
+                    'assembly_inputs':{'source_package_sha256':package['sha256'],
+                        'source':str(source.relative_to(stage)),
+                        **({'manifest':package['manifest']} if owner_package is not None else {})},
                 }
-        for name in self.members:
-            if name not in built and self.owner(name)[0] in selected:
-                owner, offset = self.owner(name)
-                size = self.members[name]["size"]
+            # The private stage is part of the exact captured package, including
+            # includes and INCBINs; it must not change during either assembler.
+            for record in package['manifest']['files']:
+                raw=(stage/record['path']).read_bytes()
+                assembly.work['staged_bytes_rechecked']+=len(raw)
+                if len(raw)!=record['size'] or digest(raw)!=record['sha256']:
+                    raise ValueError('assembly package inputs changed during verification')
+        for owner in owners:
+            for name,offset,size in assembly.aliases[owner]:
+                assembly.work['assembly_alias_visits']+=1
                 built[name] = built[owner][offset : offset + size]
                 if built[name] != values[name]:
                     raise ValueError("assembled embedded member differs")
@@ -995,6 +1229,8 @@ class DiskSet:
 
     def build_member(self, member_id, output, body, *, vasm):
         """Source-only proof for one owner, deliberately without media claims."""
+        if self.current_input_definitions is not None:
+            raise ValueError('current input plan requires a pinned current source snapshot for build')
         if body.get("input_mode") != "member":
             raise ValueError("member source verification requires input_mode member")
         owner, _ = self.owner(member_id)
@@ -1017,12 +1253,45 @@ class DiskSet:
         return receipt
 
     def build(self, output, media_paths, *, vasm):
+        if self.current_input_definitions is not None:
+            raise ValueError('current input plan requires a pinned current source snapshot for build')
         values, images, _ = self.recover(media_paths)
         output = self._private_build_output(output)
         built, builds = self._assemble_members(output, values, set(self.members), vasm=vasm)
+        return self._finish_build(output,media_paths,images,built,builds,
+            validate_subject=lambda: self._validate_live_build(), revision=self.revision)
+
+    def _validate_live_build(self):
+        if DiskSet.load(self.root,project_root=self.project_root).revision != self.revision:
+            raise ValueError('disk-set state changed during build')
+
+    def build_snapshot(self, output, media_paths, package, *, frozen_revision, validate_subject, vasm):
+        """Exact gate for freshly rendered, pinned current definitions.
+
+        No legacy regeneration or persisted source package is read. The caller
+        supplies a revision validator; native/vasm assembly, codec re-decode and
+        all placement checks are shared with the established disk gate below.
+        """
+        if self.current_input_definitions is None:
+            raise ValueError('current source snapshot requires portable disk inputs')
+        self._require_input_definitions()
+        validate_source_package(package)
+        if (package['manifest']['target'] != self.manifest['id'] or
+                package['manifest']['target_identity_sha256'] != subject_identity(self.manifest)):
+            raise ValueError('snapshot package belongs to another disk subject')
+        validate_subject()
+        values,images,_=self.recover(media_paths)
+        output=self._private_build_output(output)
+        # A scoped source package view, not another mutable owner or project.
+        snapshot=DiskSet(self.root,self.project_root,self.manifest,package)
+        built,builds=snapshot._assemble_members(output,values,set(self.members),vasm=vasm)
+        return self._finish_build(output,media_paths,images,built,builds,
+            validate_subject=validate_subject,revision=frozen_revision)
+
+    def _finish_build(self, output, media_paths, images, built, builds, *, validate_subject, revision):
         media_receipts, direct_placements, embedded_placements = {}, [], []
         for m in self.manifest["media"]:
-            recipe = json.loads(checked_file(self.root, m["recipe"]))
+            recipe = self._recipe(m)
             codec = CODECS[m["codec"]]
             image, receipt = codec.rebuild(
                 images[m["id"]],
@@ -1092,7 +1361,7 @@ class DiskSet:
                     )
             if image != images[m["id"]]:
                 raise ValueError("exact disk-set restoration changed media identity")
-            if Path(media_paths[m["id"]]).read_bytes() != images[m["id"]]:
+            if self._read_media_binding(media_paths[m["id"]]) != images[m["id"]]:
                 raise ValueError("original media changed during build")
             (output / (m["id"] + codec.suffix)).write_bytes(image)
             media_receipts[m["id"]] = {
@@ -1100,15 +1369,11 @@ class DiskSet:
                 "whole_file_exact": True,
                 "codec_receipt": receipt,
             }
-        if (
-            DiskSet.load(self.root, project_root=self.project_root).revision
-            != self.revision
-        ):
-            raise ValueError("disk-set state changed during build")
+        validate_subject()
         receipt = {
             "kind": "disk_set_build",
             "target": self.manifest["id"],
-            "revision": self.revision,
+            "revision": revision,
             "members": builds,
             "media": media_receipts,
             "coverage": {
@@ -1124,7 +1389,8 @@ class DiskSet:
 
 
 def execute_owner(root, body, *, project_root, projection_service=None):
-    from .disk_set_drafts import OPERATIONS, execute as execute_draft
+    from .disk_set_drafts import OPERATIONS
+    from .disk_set_drafts import execute as execute_draft
     if body.get("operation") in OPERATIONS:
         return execute_draft(root, body, project_root=project_root,
                              projection_service=projection_service)
@@ -1157,10 +1423,11 @@ def execute_owner(root, body, *, project_root, projection_service=None):
 
 def _execute_owner(root, body, *, project_root):
     """Canonical restoration operations for a disk-set owner (not child targets)."""
-    from .disk_set_drafts import OPERATIONS as DRAFT_OPERATIONS
     from amiga_reversing.disasm.disk_set_state import MEMBER_OPERATIONS
     from amiga_reversing.disasm.restoration import _envelope, _page, _pagination
     from amiga_reversing.disasm.target_history import target_lock
+
+    from .disk_set_drafts import OPERATIONS as DRAFT_OPERATIONS
 
     with target_lock(root):
         owner = DiskSet.load(root, project_root=project_root)

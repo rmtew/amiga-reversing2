@@ -1,11 +1,14 @@
+#include "m68k_record_projection.h"
 #include "m68k_render_lookup_internal.h"
 #include "m68k_bitset.h"
+#include "json_builder.h"
 #include "m68k_disassembler.h"
 #include "generated/mac_os_runtime.h"
 
 #include <stdlib.h>
 #include <time.h>
 
+#include "m68k_typed_state_packet.h"
 #include "m68k_affine_entry_value.inc"
 
 /* Record fields are CPU data-flow facts; OS/hardware identities remain
@@ -18,6 +21,7 @@ static int lookup_uses_amiga_semantics(const M68kRenderLookup *lookup) {
 static M68kRenderTypedStorageSlot *typed_storage_reserve_identity(M68kRenderLookup *lookup,
     uint8_t kind, size_t section_index, int32_t displacement, uint32_t address, int *out_added);
 
+static int typed_region_record_store(M68kRenderLookup *,uint32_t,uint32_t,const M68kRenderTypedStoredValue *);
 /* Shared platform/source-analysis enrichment for M68kRenderLookup. */
 uint32_t render_section_extent(const M68kDecodeSectionIR *section) {
   if (section == NULL) return 0U;
@@ -25,7 +29,13 @@ uint32_t render_section_extent(const M68kDecodeSectionIR *section) {
 }
 
 int accepted_start_at(const M68kDecodeSectionIR *section, const uint8_t *accepted_start, uint32_t offset) {
-  return section != NULL && accepted_start != NULL && offset < section->size && accepted_start[offset] != 0U;
+  if(!section || !accepted_start || offset>=section->size) return 0;
+  if(accepted_start==section->selected_presence_token || accepted_start==section->region_presence_token) {
+    if(accepted_start==section->region_presence_token &&
+        (offset<section->region_presence_start || offset>=section->region_presence_end)) return 0;
+    return m68k_decode_ir_find_candidate_at_offset(section,offset)!=NULL;
+  }
+  return accepted_start[offset]!=0U;
 }
 
 uint32_t lookup_code_block_start_before_or_at(const M68kRenderLookup *lookup, size_t section_index,
@@ -622,6 +632,7 @@ static int analysis_lookup_materialized_runtime_address_source_offset(const M68k
 static const char *analysis_lookup_policy_label_name(const M68kRenderLookup *lookup, size_t section_index,
     uint32_t offset, uint8_t domain) {
   uint16_t index;
+  const char *fallback=NULL;
   const M68kAnalysisPolicy *policy = lookup != NULL ? lookup->policy : NULL;
   if (policy == NULL) return NULL;
   for (index = 0U; index < policy->named_label_count && index < M68K_ANALYSIS_NAMED_LABEL_LIMIT; ++index) {
@@ -633,9 +644,10 @@ static const char *analysis_lookup_policy_label_name(const M68kRenderLookup *loo
     } else if (section_index != 0U) {
       continue;
     }
-    return label->name;
+    if(label->is_source_declaration) return label->name;
+    if(!fallback) fallback=label->name;
   }
-  return NULL;
+  return fallback;
 }
 
 static int analysis_lookup_has_policy_label(const M68kRenderLookup *lookup, size_t section_index,
@@ -1425,7 +1437,7 @@ static const M68kAnalysisAbstractRegion *lookup_abstract_region_for_source_range
 
 static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup,
     const M68kDecodeIR *decode, uint8_t **accepted_start, size_t section_index, uint32_t target_offset,
-    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit);
+    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit, uint32_t *out_stop_offset);
 static const M68kAnalysisAbstractRegion *lookup_abstract_region_for_source_range(
     const M68kRenderLookup *lookup, size_t section_index, uint32_t offset, uint32_t size);
 static const M68kAnalysisFunctionSummary *lookup_inferred_direct_function_summary(
@@ -2614,7 +2626,7 @@ static int render_lookup_build_static_record_arrays(M68kRenderLookup *lookup) {
   size_t n, item_count = 0U, candidate_count = 0U, i;
   size_t member_visits = 0U;
   int result = -1;
-  if (!policy || !lookup->object || !policy->structured_data_item_count) return 0;
+  if (lookup->region_only || !policy || !lookup->object || !policy->structured_data_item_count) return 0;
   n = policy->structured_data_item_count;
   items = malloc(n * sizeof(*items));
   candidates = malloc(n * sizeof(*candidates));
@@ -2816,6 +2828,47 @@ uint16_t m68k_policy_source_struct_at(const M68kAnalysisPolicy *policy,
   return resolved_struct_id;
 }
 
+static void routine_record_dependency(const M68kRenderLookup *lookup,const M68kRoutineDependency *d) {
+  M68kRoutineInputs *inputs=lookup ? lookup->routine_inputs : NULL;
+  if(!inputs || !inputs->record || inputs->failed) return;
+  if(inputs->record(inputs->user,d)) inputs->failed=1;
+}
+static void routine_dependency(const M68kRenderLookup *lookup,uint8_t kind,
+    uint32_t section,uint32_t consumer,uint32_t target_section,uint32_t target,
+    uint16_t width,uint16_t resolved,int32_t displacement,const char *name) {
+  M68kRoutineDependency d={.kind=kind,.section=section,.consumer=consumer,
+    .target_section=target_section,.target=target,.width=width,.resolved_type=resolved,
+    .displacement=displacement,.name=name};
+  routine_record_dependency(lookup,&d);
+}
+
+static int typed_declared_runtime_allocation(const M68kRenderLookup *lookup,uint32_t address,
+    M68kRenderTypedRegValue *out,size_t section,uint32_t producer) {
+  if(!lookup || !lookup->policy) return 0;
+  for(size_t i=0;i<lookup->policy->runtime_data_range_count;i++) {
+    const M68kAnalysisRuntimeDataRange *r=&lookup->policy->runtime_data_ranges[i];
+    if(address<r->address || address-r->address>=r->size) continue;
+    /* Do not silently pick current RAM over a competing source-image alias.
+     * That boundary needs an explicit epoch/overwrite contract. */
+    uint32_t target_section,target;
+    if(m68k_analysis_policy_runtime_source(lookup->policy,address,
+        M68K_ANALYSIS_RUNTIME_RANGE_USE_POINTER_TARGET,&target_section,&target)) return 0;
+    uint16_t id=lookup_policy_struct_id_by_name(lookup->policy,r->struct_name);
+    if(id==AMIGA_OS_STRUCT_ID_NONE || lookup_policy_struct_size_by_id(lookup->policy,id)!=r->stride) return 0;
+    memset(out,0,sizeof(*out));out->known=1;out->struct_id=id;
+    out->array_element_count=(uint16_t)r->count;
+    out->array_element_index=(uint16_t)((address-r->address)/r->stride);
+    out->byte_cursor=(int32_t)((address-r->address)%r->stride);
+    out->pointer_value_known=out->pointer_candidate_count=1;
+    out->pointer_value=out->pointer_candidates[0]=address;
+    out->raw_long_value_known=out->raw_long_candidate_count=1;
+    out->raw_long_value=out->raw_long_candidates[0]=address;
+    out->provenance=typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_POLICY_SEED,section,producer);
+    return 1;
+  }
+  return 0;
+}
+
 static uint16_t lookup_policy_struct_id_for_static_data_target(const M68kRenderLookup *lookup,
     size_t section_index, uint32_t offset, uint16_t *out_array_element_count,
     uint16_t *out_array_element_index, int32_t *out_byte_cursor, uint16_t *out_conflict_struct_id) {
@@ -2849,6 +2902,14 @@ static uint16_t lookup_policy_struct_id_for_static_data_target(const M68kRenderL
   if (out_array_element_count != NULL) *out_array_element_count = resolved_array_element_count;
   if (out_array_element_index != NULL) *out_array_element_index = resolved_array_element_index;
   if (out_byte_cursor != NULL) *out_byte_cursor = resolved_byte_cursor;
+  if(lookup && lookup->routine_inputs) {
+    M68kRoutineDependency d={.kind=M68K_ROUTINE_SOURCE_TYPE,.section=lookup->routine_inputs->consumer_section,
+      .consumer=lookup->routine_inputs->consumer_offset,.target_section=(uint32_t)section_index,
+      .target=offset,.resolved_type=resolved_struct_id,.array_count=resolved_array_element_count,
+      .array_index=resolved_array_element_index,.byte_cursor=resolved_byte_cursor,
+      .result_name=lookup_policy_struct_name_by_id(lookup->policy,resolved_struct_id)};
+    routine_record_dependency(lookup,&d);
+  }
   return resolved_struct_id;
 }
 
@@ -2926,6 +2987,27 @@ static int lookup_policy_resolve_struct_field(const M68kAnalysisPolicy *policy, 
   return 0;
 }
 
+/* The edit planner and full typed analysis share both normalization and
+ * this policy-aware field resolver. No renderer text is used as evidence. */
+int m68k_record_projection_resolve(const M68kAnalysisPolicy *policy, const char *name,
+    const M68kRecordProjectionInput *input, M68kRecordProjectionResult *out) {
+  if (!policy || !name || !input || !out) return -1;
+  uint16_t id = lookup_policy_struct_id_by_name(policy, name);
+  if (id == AMIGA_OS_STRUCT_ID_NONE || lookup_policy_struct_size_by_id(policy, id) != input->struct_size ||
+      (input->array_count && input->array_index >= input->array_count)) return -1;
+  m68k_record_projection_normalize(input, out);
+  M68kRenderResolvedStructField field;
+  if (!out->span_known || !lookup_policy_resolve_struct_field(policy, id,
+      out->field_displacement, input->access_width, &field)) return 0;
+  out->resolved = 1;
+  out->field_offset = field.offset; out->field_size = field.size;
+  snprintf(out->root_struct_name, sizeof(out->root_struct_name), "%s", field.root_struct_name);
+  snprintf(out->owner_struct_name, sizeof(out->owner_struct_name), "%s", field.owner_struct_name);
+  snprintf(out->field_name, sizeof(out->field_name), "%s", field.field_name);
+  snprintf(out->field_expression, sizeof(out->field_expression), "%s", field.field_expr);
+  return 0;
+}
+
 /* Rendering shares the policy-aware resolver used by typed value analysis.
  * Custom IDs are not generated AmigaOS IDs; never send them to the OS-only
  * field/extent tables or maintain a second custom-field walker. */
@@ -2956,6 +3038,32 @@ int render_lookup_struct_field_expression(const M68kRenderLookup *lookup, uint16
     written = snprintf(expression, expression_size, "%s+%d", field.field_expr, byte_addend);
   else written = snprintf(expression, expression_size, "%s", field.field_expr);
   if (written < 0 || (size_t)written >= expression_size) { expression[0] = '\0'; return 0; }
+  return 1;
+}
+
+/* A source pointer/cursor is not a concrete CPU value after a position join.
+ * A literal PC-relative producer CAN independently prove the whole value,
+ * provided code and target have unique, mutually consistent physical maps. */
+int m68k_analysis_literal_pc_address_input(const M68kRenderLookup *lookup,size_t section,
+    const M68kDecodeCandidate *candidate,M68kLiteralPcAddressInput *out) {
+  M68kInstructionIR ins;M68kAsmOperandValue operands[M68K_DECODE_IR_MAX_OPERANDS];
+  size_t target_section;uint32_t target,pc,runtime;uint8_t reg;
+  if(!lookup || !candidate || !out || m68k_decode_candidate_to_instruction(candidate,&ins) ||
+      m68k_instruction_operand_decoded_ea_shape(&ins.operands[0])!=M68K_SIM_EA_SHAPE_PC_DISPLACEMENT ||
+      !candidate_loads_data_target_to_address_reg(candidate,&ins,&target_section,&target,&reg) || reg>=7 ||
+      target_section!=section ||
+      !lookup_source_unique_runtime_span(lookup,section,candidate->offset,candidate->byte_count,&pc) ||
+      !lookup_source_unique_runtime_span(lookup,target_section,target,1,&runtime)) return 0;
+  for(size_t n=0;n<ins.operand_count;++n) {operands[n]=ins.operands[n].value;operands[n].kind=ins.operands[n].kind;}
+  size_t base=m68k_asm_operand_relative_base_offset(candidate->asm_form_index,operands,
+    ins.operand_count,ins.size_suffix,0,0);
+  int32_t displacement=(int32_t)m68k_sign_extend32(ins.operands[0].value.value,16U);
+  int64_t source_value=(int64_t)candidate->offset+(int64_t)base+displacement;
+  int64_t value=(int64_t)pc+(int64_t)base+displacement;
+  if(base==SIZE_MAX || base>candidate->byte_count || source_value!=target || value<0 ||
+      value>UINT32_MAX || (uint32_t)value!=runtime) return 0;
+  *out=(M68kLiteralPcAddressInput){section,target_section,candidate->offset,candidate->byte_count,
+    target,pc,runtime,(uint32_t)base,displacement,reg};
   return 1;
 }
 
@@ -3190,7 +3298,11 @@ static void typed_state_copy_register_identity_result(M68kRenderTypedState *stat
    * register that the callee may have clobbered. */
   if (destination_kind == M68K_ANALYSIS_REGISTER_ADDRESS)
     typed_state_clear_addr_alias_for_reg(state, destination_index);
-  if (input_struct_id != AMIGA_OS_STRUCT_ID_NONE)
+  /* An identity result already carries its proved pointee coordinates. A
+   * fresh assignment of the SAME type would erase array/cursor and physical
+   * origin facts. Introduce a nominal interpretation only when it is new;
+   * incompatible known types are rejected by the caller before this copy. */
+  if (input_struct_id != AMIGA_OS_STRUCT_ID_NONE && source->struct_id != input_struct_id)
     typed_state_set_reg_struct_id(state, destination_kind, destination_index, input_struct_id,
       &source->provenance);
 }
@@ -3285,7 +3397,7 @@ static void typed_state_apply_function_summary_results(M68kRenderTypedState *sta
 static void typed_state_clear_all(M68kRenderTypedState *state) {
   size_t index;
   if (state == NULL) return;
-  memset(state, 0, sizeof(*state));
+  typed_state_zero_live(state);
   for (index = 0U; index < 8U; ++index) {
     state->data_regs[index].struct_id = AMIGA_OS_STRUCT_ID_NONE;
     state->addr_regs[index].struct_id = AMIGA_OS_STRUCT_ID_NONE;
@@ -4043,6 +4155,7 @@ static void typed_state_set_stack_slot(M68kRenderTypedState *state, int16_t disp
   state->stack_slots[state->stack_slot_count].displacement = displacement;
   state->stack_slots[state->stack_slot_count].value = *value;
   if (memory_base != NULL) state->stack_slots[state->stack_slot_count].memory_base = *memory_base;
+  else typed_memory_base_clear(&state->stack_slots[state->stack_slot_count].memory_base);
   ++state->stack_slot_count;
 }
 
@@ -4148,10 +4261,9 @@ static M68kRenderTypedBaseSlot *typed_state_mutable_base_slot_entry(M68kRenderTy
 /* Local register-relative cells and typed fields share the instruction's
  * decoded full write footprint, including every MOVEM element. Base identity
  * and field byte-cursor semantics are unchanged. */
-static void typed_state_clear_base_write(M68kRenderTypedState *state, uint8_t base_reg,
-    int16_t displacement, uint8_t width) {
+static void typed_state_clear_base_write_at(M68kRenderTypedState *state, uint8_t base_reg,
+    int16_t displacement, int64_t field_start, uint8_t width) {
   size_t index = 0U;
-  int64_t field_start;
   if (state == NULL || base_reg >= 8U) return;
   while (index < state->base_slot_count) {
     M68kRenderTypedBaseSlot *slot = &state->base_slots[index];
@@ -4160,7 +4272,6 @@ static void typed_state_clear_base_write(M68kRenderTypedState *state, uint8_t ba
       *slot = state->base_slots[--state->base_slot_count];
     } else ++index;
   }
-  field_start = (int64_t)state->addr_regs[base_reg].byte_cursor + displacement;
   index = 0U;
   while (index < state->field_slot_count) {
     M68kRenderTypedFieldSlot *slot = &state->field_slots[index];
@@ -4170,6 +4281,7 @@ static void typed_state_clear_base_write(M68kRenderTypedState *state, uint8_t ba
     } else ++index;
   }
 }
+
 
 static void typed_state_set_base_slot(M68kRenderTypedState *state, uint8_t base_reg, int16_t displacement,
     const M68kRenderTypedStoredValue *value) {
@@ -4484,6 +4596,42 @@ static void typed_state_forget_memory_cells(M68kRenderTypedState *state) {
   }
 }
 
+/* Build and consume the very same model operator. A configured unknown
+ * partition is a constant kill of canonical storage IDs, NOT an empty effect
+ * and NOT a proof about runtime RAM/escape. Register results are separate. */
+static int typed_region_apply_call_memory(M68kRenderLookup *lookup,M68kRenderTypedState *state,
+    uint32_t section,uint32_t site,uint32_t target_section,uint32_t target,
+    const M68kAnalysisFunctionSummary *summary,int generated) {
+  int invalid=!summary || summary->effects_invalid;
+  int writes=invalid || summary->memory_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ||
+    summary->escape_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT || summary->escape_count;
+  if(!writes) for(uint8_t n=0;n<summary->memory_effect_count;++n)
+    if(summary->memory_effects[n].kind==M68K_FUNCTION_SUMMARY_MEMORY_WRITE) writes=1;
+  if(lookup->record_region_storage && lookup->routine_inputs->effect_output) {
+    for(uint8_t domain=M68K_REGION_EFFECT_MEMORY;domain<=M68K_REGION_EFFECT_ESCAPE;++domain) {
+      uint8_t configured=invalid ? 0 : domain==M68K_REGION_EFFECT_MEMORY ? summary->memory_effect_state : summary->escape_effect_state;
+      size_t count=invalid ? 0 : domain==M68K_REGION_EFFECT_MEMORY ? summary->memory_effect_count : summary->escape_count;
+      M68kRegionEffect e={.section=section,.site=site,.target_section=target_section,.target=target,.domain=domain,
+        .state=configured==M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ? M68K_REGION_EFFECT_KNOWN : M68K_REGION_EFFECT_UNKNOWN,
+        .operation=domain==M68K_REGION_EFFECT_MEMORY ? M68K_REGION_EFFECT_BARRIER_ABSOLUTE : M68K_REGION_EFFECT_NONE};
+      if(invalid || generated || count || summary->callable_kind!=M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT)
+        e.state=M68K_REGION_EFFECT_UNBOUNDED;
+      /* The domain retains its configured meaning even when another
+       * partition supplies the kill. Nonempty effects need input/alias closure
+       * and are deliberately not eligible for opaque equality reuse. */
+      if(domain==M68K_REGION_EFFECT_MEMORY) {
+        if(writes) e.operation=M68K_REGION_EFFECT_KILL_CANONICAL;
+      } else if(configured!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT || count || invalid)
+        e.operation=M68K_REGION_EFFECT_KILL_CANONICAL;
+      if(m68k_region_effects_record(lookup->routine_inputs->effect_output,&e)) return -1;
+    }
+  }
+  if(writes && lookup->record_region_storage) lookup->routine_inputs->storage_output->unknown_effect=1;
+  if(writes) typed_state_forget_memory_cells(state);
+  else state->memory_write_barriers|=M68K_CELL_WRITTEN_ABSOLUTE;
+  return 0;
+}
+
 static int typed_storage_key_for_lookup_memory_operand(const M68kRenderLookup *lookup,
     const M68kRenderTypedState *state, const M68kRenderPlatformState *platform_state,
     size_t current_section_index, const M68kOperandIR *operand, uint8_t access_kind, uint8_t *out_kind,
@@ -4596,88 +4744,115 @@ static uint8_t typed_runtime_address_candidates(const M68kRenderTypedRegValue *v
   return 0U;
 }
 
-/* Preserve only cells proved disjoint from every concrete EA candidate. This
- * uses instruction footprints (including MOVEM/predecrement), not the width
- * of one scalar element. Unknown owners and wrapped bus spans still kill. */
-static int typed_state_note_concrete_runtime_write(M68kRenderTypedState *state,
-    const M68kRenderLookup *lookup, const M68kInstructionIR *instruction, size_t operand_index) {
-  uint8_t reg, access, width, element, transfers;
-  int16_t displacement;
-  uint32_t addresses[4];
-  if (!typed_register_memory_span(instruction, operand_index, &reg, &displacement,
-      &access, &width, &element, &transfers)) return 0;
-  uint8_t count = typed_runtime_address_candidates(&state->addr_regs[reg], addresses);
-  if (!count) return 0;
-  for (size_t i = 0U; i < state->base_slot_count;) {
-    const M68kRenderTypedBaseSlot *cell = &state->base_slots[i];
-    if (!cell->storage_id) { ++i; continue; }
-    const M68kRenderTypedStorageSlot *owner = &lookup->typed_storage_slots[cell->storage_id - 1U];
-    uint32_t cell_lo, cell_hi;
-    int disjoint = owner->kind == M68K_RENDER_TYPED_STORAGE_ABSOLUTE &&
-      typed_runtime_bus_span(owner->address, owner->address, 4U, &cell_lo, &cell_hi);
-    for (uint8_t j = 0U; disjoint && j < count; ++j) {
-      uint32_t lo, hi;
-      int64_t first = (int64_t)addresses[j] + displacement;
-      disjoint = typed_runtime_bus_span(first, first, width, &lo, &hi) &&
-        (hi <= cell_lo || lo >= cell_hi);
+/* A disposable effect product shared by full transfer and incremental
+ * checks. UNKNOWN keeps the existing all-cells kill; it is never no-write. */
+enum { TYPED_WRITE_HARDWARE=1,TYPED_WRITE_APP=2,TYPED_WRITE_SPANS=3,TYPED_WRITE_UNKNOWN=4 };
+typedef struct M68kTypedWriteFootprint {
+  uint8_t kind,count;uint32_t width;int32_t displacement;
+  uint32_t lo[4],hi[4];
+} M68kTypedWriteFootprint;
+
+/* Physical kills are sets, independent of finite-value join order. */
+static void typed_write_footprint_normalize(M68kTypedWriteFootprint *out) {
+  for(uint8_t i=1;i<out->count;++i) {
+    uint32_t lo=out->lo[i],hi=out->hi[i];uint8_t j=i;
+    while(j && (out->lo[j-1]>lo || (out->lo[j-1]==lo && out->hi[j-1]>hi))) {
+      out->lo[j]=out->lo[j-1];out->hi[j]=out->hi[j-1];--j;
     }
-    if (!disjoint) state->base_slots[i] = state->base_slots[--state->base_slot_count];
-    else ++i;
+    out->lo[j]=lo;out->hi[j]=hi;
   }
-  return 1;
+  uint8_t n=0;
+  for(uint8_t i=0;i<out->count;++i) {
+    if(n && out->lo[i]<=out->hi[n-1]) {
+      if(out->hi[i]>out->hi[n-1]) out->hi[n-1]=out->hi[i];
+    } else {out->lo[n]=out->lo[i];out->hi[n]=out->hi[i];++n;}
+  }
+  out->count=n;
+  for(;n<4;++n) out->lo[n]=out->hi[n]=0;
 }
 
-/* Both domains use the same canonical storage IDs and sparse must-value cells.
- * Cross-domain addresses are not assumed disjoint. Unknown aliases/calls kill
- * reaching cells; a known same-domain write retains only disjoint LONGs. */
-static void typed_state_note_storage_write(M68kRenderTypedState *state, const M68kRenderLookup *lookup,
-    const M68kRenderPlatformState *platform_state, size_t section, const M68kInstructionIR *instruction,
-    size_t operand_index, uint8_t width) {
-  const M68kOperandIR *operand = &instruction->operands[operand_index];
-  uint8_t kind = 0U;
-  size_t owner_section = section, index = 0U;
-  int32_t displacement = 0;
-  uint32_t address = 0U;
-  int has_cells = 0;
-  if (typed_storage_write_is_hardware(lookup, platform_state, operand, width)) return;
-  state->memory_write_barriers |= M68K_CELL_WRITTEN_ALL;
-  for (size_t i = 0U; i < state->base_slot_count; ++i)
-    if (state->base_slots[i].storage_id) { has_cells = 1; break; }
-  if (!has_cells) return;
-  if (!typed_storage_key_for_lookup_memory_operand(lookup, state, platform_state, section, operand,
-      M68K_SIM_ACCESS_MEMORY_WRITE, &kind, &owner_section, &displacement, &address) ||
-      kind == M68K_RENDER_TYPED_STORAGE_BASE_SLOT) {
-    uint8_t reg; int16_t delta; M68kRenderTypedMemoryBaseValue effective;
-    if (operand_is_address_memory_local(operand, &reg, &delta) && reg < 8U &&
-        typed_memory_base_with_displacement(&state->memory_base_regs[reg], delta, &effective) &&
-        lookup_source_unique_runtime_span(lookup, effective.section_index, effective.offset, width, &address)) {
-      kind = M68K_RENDER_TYPED_STORAGE_ABSOLUTE;
+static void typed_storage_write_footprint(const M68kRenderTypedState *state,const M68kRenderLookup *lookup,
+    const M68kRenderPlatformState *platform_state,size_t section,const M68kInstructionIR *instruction,
+    size_t operand_index,uint8_t width,M68kTypedWriteFootprint *out) {
+  const M68kOperandIR *operand=&instruction->operands[operand_index];
+  uint8_t kind=0;size_t owner_section=section;int32_t delta=0;uint32_t address=0;
+  memset(out,0,sizeof(*out));out->kind=TYPED_WRITE_UNKNOWN;out->width=width;
+  if(typed_storage_write_is_hardware(lookup,platform_state,operand,width)) {
+    out->kind=TYPED_WRITE_HARDWARE;return;
+  }
+  int key=typed_storage_key_for_lookup_memory_operand(lookup,state,platform_state,section,operand,
+    M68K_SIM_ACCESS_MEMORY_WRITE,&kind,&owner_section,&delta,&address);
+  if(key && kind==M68K_RENDER_TYPED_STORAGE_APP_SLOT) {
+    out->kind=TYPED_WRITE_APP;out->displacement=delta;return;
+  }
+  if(!key || kind==M68K_RENDER_TYPED_STORAGE_BASE_SLOT) {
+    uint8_t reg;int16_t displacement;M68kRenderTypedMemoryBaseValue effective;
+    if(operand_is_address_memory_local(operand,&reg,&displacement) && reg<8 &&
+        typed_memory_base_with_displacement(&state->memory_base_regs[reg],displacement,&effective) &&
+        lookup_source_unique_runtime_span(lookup,effective.section_index,effective.offset,width,&address)) {
+      kind=M68K_RENDER_TYPED_STORAGE_ABSOLUTE;
     } else {
-      if (!typed_state_note_concrete_runtime_write(state, lookup, instruction, operand_index))
-        typed_state_forget_memory_cells(state);
-      return;
+      uint8_t access,element,transfers,span;uint32_t addresses[4];
+      if(!typed_register_memory_span(instruction,operand_index,&reg,&displacement,&access,&span,&element,&transfers)) return;
+      uint8_t count=typed_runtime_address_candidates(&state->addr_regs[reg],addresses);
+      if(!count) return;
+      for(uint8_t i=0;i<count;++i) {
+        int64_t first=(int64_t)addresses[i]+displacement;
+        if(!typed_runtime_bus_span(first,first,span,&out->lo[i],&out->hi[i])) {
+          memset(out->lo,0,sizeof(out->lo));memset(out->hi,0,sizeof(out->hi));return;
+        }
+      }
+      out->kind=TYPED_WRITE_SPANS;out->count=count;typed_write_footprint_normalize(out);return;
     }
   }
-  state->memory_write_barriers |= M68K_CELL_WRITTEN_ALL;
-  while (index < state->base_slot_count) {
-    M68kRenderTypedBaseSlot *cell = &state->base_slots[index];
-    if (cell->storage_id) {
-      const M68kRenderTypedStorageSlot *owner = &lookup->typed_storage_slots[cell->storage_id - 1U];
-      int overlap = owner->kind != kind;
-      if (kind == M68K_RENDER_TYPED_STORAGE_APP_SLOT && owner->kind == kind)
-        overlap = typed_long_cell_overlaps_write(owner->displacement, displacement, width);
-      else if (kind == M68K_RENDER_TYPED_STORAGE_ABSOLUTE && owner->kind == kind) {
-        uint32_t write_lo,write_hi,cell_lo,cell_hi;
-        /* Absolute operands and register EAs share the same physical bus.
-         * A source-section tag is not proof that aliases are disjoint. */
-        overlap = !typed_runtime_bus_span(address,address,width,&write_lo,&write_hi) ||
-          !typed_runtime_bus_span(owner->address,owner->address,4U,&cell_lo,&cell_hi) ||
-          (write_hi>cell_lo && write_lo<cell_hi);
-      }
-      if (overlap) { *cell = state->base_slots[--state->base_slot_count]; continue; }
+  if(kind==M68K_RENDER_TYPED_STORAGE_ABSOLUTE &&
+      typed_runtime_bus_span(address,address,width,&out->lo[0],&out->hi[0])) {
+    out->kind=TYPED_WRITE_SPANS;out->count=1;
+  }
+}
+
+/* Both domains use canonical IDs and sparse must-value cells. This consumes
+ * the same effect product as incremental comparison; no second alias resolver. */
+static void typed_state_apply_write_footprint(M68kRenderTypedState *state,const M68kRenderLookup *lookup,
+    const M68kTypedWriteFootprint *effect) {
+  if(effect->kind==TYPED_WRITE_HARDWARE) return;
+  state->memory_write_barriers|=M68K_CELL_WRITTEN_ALL;
+  int has_cells=0;
+  for(size_t i=0;i<state->base_slot_count;++i) if(state->base_slots[i].storage_id) {has_cells=1;break;}
+  if(!has_cells) return; /* Preserve the ordinary full-transfer cheap path. */
+  size_t index=0;
+  while(index<state->base_slot_count) {
+    M68kRenderTypedBaseSlot *cell=&state->base_slots[index];
+    if(!cell->storage_id) {++index;continue;}
+    const M68kRenderTypedStorageSlot *owner=&lookup->typed_storage_slots[cell->storage_id-1U];
+    int overlap=1;
+    if(effect->kind==TYPED_WRITE_APP && owner->kind==M68K_RENDER_TYPED_STORAGE_APP_SLOT)
+      overlap=typed_long_cell_overlaps_write(owner->displacement,effect->displacement,effect->width);
+    else if(effect->kind==TYPED_WRITE_SPANS && owner->kind==M68K_RENDER_TYPED_STORAGE_ABSOLUTE) {
+      uint32_t lo,hi;overlap=!typed_runtime_bus_span(owner->address,owner->address,4,&lo,&hi);
+      for(uint8_t i=0;!overlap && i<effect->count;++i)
+        overlap=effect->hi[i]>lo && effect->lo[i]<hi;
     }
+    if(overlap) {state->base_slots[index]=state->base_slots[--state->base_slot_count];continue;}
     ++index;
   }
+}
+
+
+/* Scalar-cell updates also use the same physical invalidation consumer. Keep
+ * their no-live-canonical-cells path cheap; the destination constructor is
+ * needed only for the general store's local/lookup actions. */
+static void typed_state_note_storage_write(M68kRenderTypedState *state,const M68kRenderLookup *lookup,
+    const M68kRenderPlatformState *platform_state,size_t section,const M68kInstructionIR *instruction,
+    size_t operand_index,uint8_t width) {
+  if(typed_storage_write_is_hardware(lookup,platform_state,&instruction->operands[operand_index],width)) return;
+  state->memory_write_barriers|=M68K_CELL_WRITTEN_ALL;
+  int has_cells=0;
+  for(size_t i=0;i<state->base_slot_count;++i) if(state->base_slots[i].storage_id) {has_cells=1;break;}
+  if(!has_cells) return;
+  M68kTypedWriteFootprint effect;
+  typed_storage_write_footprint(state,lookup,platform_state,section,instruction,operand_index,width,&effect);
+  typed_state_apply_write_footprint(state,lookup,&effect);
 }
 
 static void typed_state_cache_storage_store(M68kRenderTypedState *state, const M68kRenderLookup *lookup,
@@ -4720,7 +4895,8 @@ static uint16_t lookup_policy_pointer_struct_id_for_field(const M68kAnalysisPoli
   if (custom_struct != NULL) {
     const M68kAnalysisCustomStructField *field = displacement < 0 ? NULL :
       m68k_analysis_policy_custom_struct_field_at(policy, custom_struct, (uint32_t)displacement, 0U, NULL);
-    if (!field || field->value_kind != M68K_ANALYSIS_STRUCT_FIELD_VALUE_STRUCT_POINTER ||
+    if (!field || field->offset!=(uint32_t)displacement || field->size!=4U ||
+        field->value_kind != M68K_ANALYSIS_STRUCT_FIELD_VALUE_STRUCT_POINTER ||
         !field->pointer_struct[0]) return AMIGA_OS_STRUCT_ID_NONE;
     return lookup_policy_struct_id_by_name(policy, field->pointer_struct);
   }
@@ -4782,7 +4958,7 @@ static int typed_resolve_word_index_field(const M68kRenderLookup *lookup,
 static int typed_independent_auto_update_cursor(const M68kRenderLookup *,
     const M68kRenderTypedState *, const M68kInstructionIR *, size_t, uint8_t *, uint8_t *);
 
-static uint16_t typed_pointer_struct_id_for_field_read(const M68kRenderLookup *lookup,
+static uint16_t typed_pointer_struct_id_for_field_read_impl(const M68kRenderLookup *lookup,
     const M68kRenderTypedState *state, const M68kRenderPlatformState *platform_state,
     const M68kInstructionIR *instruction, uint8_t operand_index, M68kRenderTypedStorageOrigin *out_origin) {
   const M68kOperandIR *operand = &instruction->operands[operand_index];
@@ -4844,6 +5020,36 @@ static uint16_t typed_pointer_struct_id_for_field_read(const M68kRenderLookup *l
     out_origin->displacement = (int32_t)effective_displacement;
   }
   return struct_id;
+}
+
+/* Record the lookup itself, including a scalar/missing pointee contract. A
+ * destination register or callee demand is never evidence of a pointee type. */
+static uint16_t typed_pointer_struct_id_for_field_read(const M68kRenderLookup *lookup,
+    const M68kRenderTypedState *state,const M68kRenderPlatformState *platform_state,
+    const M68kInstructionIR *instruction,uint8_t operand_index,M68kRenderTypedStorageOrigin *out_origin) {
+  uint16_t result=typed_pointer_struct_id_for_field_read_impl(lookup,state,platform_state,instruction,operand_index,out_origin);
+  if(lookup && lookup->routine_inputs && state && operand_index<instruction->operand_count) {
+    uint8_t base=UINT8_MAX,dest=UINT8_MAX;int16_t disp=0;
+    const M68kSimFormMetadata *meta=m68k_sim_metadata_for_instruction(instruction);
+    if(meta && meta->dest_operand_index<instruction->operand_count)
+      (void)operand_address_register_index_local(&instruction->operands[meta->dest_operand_index],&dest);
+    if(operand_is_address_memory_local(&instruction->operands[operand_index],&base,&disp) && base<8) {
+      const M68kRenderTypedRegValue *value=&state->addr_regs[base];
+      int64_t offset=(int64_t)value->byte_cursor+disp;
+      const char *name=value->known && !value->type_conflicted ? lookup_policy_struct_name_by_id(lookup->policy,value->struct_id) : NULL;
+      const M68kAnalysisCustomStruct *type=name ? lookup_policy_custom_struct_by_id(lookup->policy,value->struct_id) : NULL;
+      const M68kAnalysisCustomStructField *field=type && offset>=0 && offset<=UINT32_MAX ?
+        m68k_analysis_policy_custom_struct_field_at(lookup->policy,type,(uint32_t)offset,0,NULL) : NULL;
+      M68kRoutineDependency d={.kind=M68K_ROUTINE_POINTER_FIELD,.section=lookup->routine_inputs->consumer_section,
+        .consumer=lookup->routine_inputs->consumer_offset,.width=m68k_sim_operand_width_bytes(instruction,operand_index),
+        .displacement=disp,.byte_cursor=value->byte_cursor,.array_count=value->array_element_count,
+        .array_index=value->array_element_index,.name=name,.result_name=lookup_policy_struct_name_by_id(lookup->policy,result),
+        .base_register=base,.register_index=dest,.field_size=field ? field->size : 0,
+        .field_value_kind=field ? field->value_kind : 0,.resolved_type=result};
+      routine_record_dependency(lookup,&d);
+    }
+  }
+  return result;
 }
 
 static int typed_stored_value_from_field_pointer_read(M68kRenderTypedStoredValue *value,
@@ -5103,7 +5309,7 @@ static void classify_unresolved_typed_access(uint16_t root_struct_id, int16_t di
 
 static int typed_value_for_memory_read_operand(const M68kRenderLookup *lookup, const M68kRenderTypedState *state,
     const M68kRenderPlatformState *platform_state, size_t current_section_index, const M68kOperandIR *operand,
-    uint8_t access_kind, M68kRenderTypedStoredValue *out_value, M68kRenderTypedStorageOrigin *out_origin) {
+    uint8_t access_kind, uint8_t width, M68kRenderTypedStoredValue *out_value, M68kRenderTypedStorageOrigin *out_origin) {
   uint8_t base_reg = 0U, storage_kind = 0U;
   int16_t base_displacement = 0, stack_displacement = 0;
   size_t storage_section = (size_t)-1;
@@ -5182,6 +5388,22 @@ static int typed_value_for_memory_read_operand(const M68kRenderLookup *lookup, c
         access_kind, &storage_kind, &storage_section, &storage_displacement, &storage_address)) {
       return 0;
     }
+    /* A concrete record root and an absolute entry cell denote the same
+     * LONG. Read only local must-state here, never another global writer.
+     * Partial reads cannot transport a complete pointer interpretation. */
+    if (storage_kind == M68K_RENDER_TYPED_STORAGE_BASE_SLOT && width == 4U) {
+      M68kRenderTypedMemoryBaseValue effective; uint32_t runtime;
+      if (operand_is_address_memory_local(operand, &base_reg, &base_displacement) && base_reg < 8U &&
+          typed_memory_base_with_displacement(&state->memory_base_regs[base_reg], base_displacement, &effective) &&
+          lookup_source_unique_runtime_span(lookup, effective.section_index, effective.offset, 4U, &runtime)) {
+        const M68kRenderTypedBaseSlot *cell = typed_state_cell_for_storage(state, lookup,
+          M68K_RENDER_TYPED_STORAGE_ABSOLUTE, effective.section_index, 0, runtime);
+        if (cell) {
+          value = &cell->value; storage_kind = M68K_RENDER_TYPED_STORAGE_ABSOLUTE;
+          storage_section = effective.section_index; storage_displacement = 0; storage_address = runtime;
+        }
+      }
+    }
     if (storage_kind == M68K_RENDER_TYPED_STORAGE_ABSOLUTE || storage_kind == M68K_RENDER_TYPED_STORAGE_APP_SLOT) {
       const M68kRenderTypedBaseSlot *cell = typed_state_cell_for_storage(state, lookup,
         storage_kind, storage_section, storage_displacement, storage_address);
@@ -5191,6 +5413,8 @@ static int typed_value_for_memory_read_operand(const M68kRenderLookup *lookup, c
           M68K_CELL_WRITTEN_APP : M68K_CELL_WRITTEN_ABSOLUTE)) return 0;
     }
     if (value == NULL) {
+      if(out_origin) {out_origin->summary_lookup=1;out_origin->storage_kind=storage_kind;
+        out_origin->section_index=storage_section;out_origin->displacement=storage_displacement;out_origin->address=storage_address;}
       slot = lookup_typed_storage_slot(lookup, storage_kind, storage_section, storage_displacement, storage_address);
       value = slot != NULL ? &slot->value : NULL;
       /* An inferred cursor writer elsewhere is not a reaching definition at
@@ -5205,8 +5429,12 @@ static int typed_value_for_memory_read_operand(const M68kRenderLookup *lookup, c
         inferred_type.layout_base_id = 0U; inferred_type.entry_value_id = 0U;
         typed_stored_value_forget_concrete_long(&inferred_type);
         if (!typed_stored_value_has_useful_info(&inferred_type)) return 0;
-        inferred_type.provenance = typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_LOOKUP_STORAGE,
-          slot->source_section_index, slot->source_offset);
+        /* The slot's source site is an iteration/bookkeeping witness, not
+         * a reaching producer or complete support set. In particular a
+         * must-result can require both paths. Match an imported joined type
+         * without fabricating one writer's lineage. */
+        memset(&inferred_type.provenance, 0, sizeof(inferred_type.provenance));
+        inferred_type.provenance.merge_conflicted = 1U;
         value = &inferred_type;
       }
     }
@@ -5784,6 +6012,8 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
     int type_conflicted = 0;
     int memory_span_known = 1;
     M68kRenderResolvedStructField field;
+    M68kRecordProjectionInput projection_input = {0};
+    int has_projection_input = 0;
     M68kRenderTypedProvenance app_slot_provenance;
     const M68kRenderTypedProvenance *provenance = NULL;
     const M68kAddressValueTableOriginIR *table_origin = NULL;
@@ -5791,8 +6021,8 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
     container_field_expr[0] = '\0';
     struct_id = AMIGA_OS_STRUCT_ID_NONE;
     if (metadata != NULL && metadata->operand_access_kinds[operand_index] == M68K_SIM_ACCESS_BRANCH_TARGET)
-      continue;
-    if (indexed_only && (operand->kind != M68K_ASM_OPERAND_EA || operand->value.ea_mode != 6U)) continue;
+      goto finish_operand;
+    if (indexed_only && (operand->kind != M68K_ASM_OPERAND_EA || operand->value.ea_mode != 6U)) goto finish_operand;
     if (operand->kind == M68K_ASM_OPERAND_EA &&
         (operand->value.ea_mode == 3U || operand->value.ea_mode == 4U) && operand->value.ea_reg < 8U) {
       base_reg = operand->value.ea_reg;
@@ -5805,7 +6035,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
         : (int32_t)operand->value.value;
     } else {
       int16_t fixed_displacement;
-      if (!operand_is_address_memory_local(operand, &base_reg, &fixed_displacement) || base_reg >= 8U) continue;
+      if (!operand_is_address_memory_local(operand, &base_reg, &fixed_displacement) || base_reg >= 8U) goto finish_operand;
       displacement = fixed_displacement;
     }
     if (struct_id == AMIGA_OS_STRUCT_ID_NONE && state->addr_regs[base_reg].known) {
@@ -5824,9 +6054,9 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
       app_slot_provenance = typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_APP_SLOT, section_index, offset);
       provenance = &app_slot_provenance;
     } else {
-      continue;
+      goto finish_operand;
     }
-    if (struct_id == AMIGA_OS_STRUCT_ID_NONE) continue;
+    if (struct_id == AMIGA_OS_STRUCT_ID_NONE) goto finish_operand;
     if (state->addr_regs[base_reg].known) base_cursor = state->addr_regs[base_reg].byte_cursor;
     struct_size = lookup_policy_struct_size_by_id(lookup->policy, struct_id);
     access_size = instruction_size_suffix_bytes_local(instruction->size_suffix);
@@ -5854,7 +6084,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           instruction, offset, (uint8_t)operand_index, base_reg, struct_id, struct_size, displacement, base_cursor,
           provenance, table_origin) : 0;
         if (indexed < 0) return -1;
-        if (indexed > 0) continue;
+        if (indexed > 0) goto finish_operand;
         const char *root_struct_name = lookup_policy_struct_name_by_id(lookup->policy, struct_id);
         if (root_struct_name != NULL &&
             render_lookup_add_unresolved_typed_access_by_names(lookup, section_index, offset,
@@ -5865,7 +6095,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           return -1;
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (type_conflicted) {
       if (record_accesses) {
@@ -5880,7 +6110,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           return -1;
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (typed_access_has_unmodelled_base_update(lookup, state, instruction, operand_index, base_reg, &access_size)) {
       if (record_accesses) {
@@ -5894,7 +6124,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           return -1;
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (effective_displacement < INT16_MIN || effective_displacement > INT16_MAX) {
       if (record_accesses) {
@@ -5905,31 +6135,29 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
             0U, NULL, provenance, source_zero_write && operand_index == zero_operand,
               metadata != NULL ? metadata->operand_access_kinds[operand_index] : M68K_SIM_ACCESS_NONE) != 0) return -1;
       }
-      continue;
+      goto finish_operand;
     }
-    field_displacement = (int16_t)effective_displacement;
-    if (state->addr_regs[base_reg].known && state->addr_regs[base_reg].array_element_count != 0U &&
-        struct_size != 0U) {
-      int64_t array_offset = (int64_t)state->addr_regs[base_reg].array_element_index * (int64_t)struct_size +
-        effective_displacement;
-      if (array_offset >= 0 && (uint64_t)array_offset <
-          (uint64_t)state->addr_regs[base_reg].array_element_count * struct_size) {
-        array_element_addend = (int16_t)((int32_t)((uint64_t)array_offset / struct_size) -
-          (int32_t)state->addr_regs[base_reg].array_element_index);
-        field_displacement = (int16_t)((uint64_t)array_offset % struct_size);
-        /* Naming one row field must not borrow the next row's storage for a
-         * wider memory transfer. Address formation has no transfer footprint. */
-        if (array_element_addend &&
-            platform_operand_memory_access(instruction, operand_index) != M68K_SIM_ACCESS_NONE &&
-            access_size > struct_size - (uint32_t)field_displacement &&
-            typed_new_source_array_row_footprint(lookup->policy, struct_id, provenance))
-          memory_span_known = 0;
-      } else {
-        memory_span_known = 0;
-      }
-    }
-    if (!memory_span_known ||
-        !lookup_policy_resolve_struct_field(lookup->policy, struct_id, field_displacement, access_size, &field)) {
+    projection_input = (M68kRecordProjectionInput){effective_displacement, struct_size,
+      state->addr_regs[base_reg].known ? state->addr_regs[base_reg].array_element_count : 0,
+      state->addr_regs[base_reg].array_element_index, access_size,
+      platform_operand_memory_access(instruction, operand_index) != M68K_SIM_ACCESS_NONE,
+      typed_new_source_array_row_footprint(lookup->policy, struct_id, provenance), memory_span_known};
+    projection_input.base_cursor = base_cursor;
+    has_projection_input = 1;
+    M68kRecordProjectionResult projection;
+    m68k_record_projection_normalize(&projection_input, &projection);
+    field_displacement = projection.field_displacement;
+    array_element_addend = projection.array_addend;
+    memory_span_known = projection.span_known;
+    int routine_field_resolved = memory_span_known &&
+      lookup_policy_resolve_struct_field(lookup->policy, struct_id, field_displacement, access_size, &field);
+    M68kRoutineDependency routine_field={.kind=M68K_ROUTINE_FIELD,.section=(uint32_t)section_index,.consumer=offset,
+      .width=access_size,.resolved_type=routine_field_resolved ? struct_id : AMIGA_OS_STRUCT_ID_NONE,
+      .displacement=field_displacement,.name=lookup_policy_struct_name_by_id(lookup->policy,struct_id),
+      .array_count=projection_input.array_count,.array_index=projection_input.array_index,
+      .byte_cursor=base_cursor,.result_name=routine_field_resolved ? field.field_expr : NULL};
+    routine_record_dependency(lookup,&routine_field);
+    if (!routine_field_resolved) {
       int refined_exact_field_access_recorded = 0;
       M68kRenderTypedProvenance guarded_provenance;
       if (memory_span_known && !array_element_addend &&
@@ -5938,7 +6166,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
         if (record_accesses && render_lookup_add_typed_access_by_names(lookup, section_index, offset,
             (uint8_t)operand_index, base_reg, (int16_t)displacement, struct_size, 0, base_cursor,
             (uint16_t)(field_displacement - field.offset), &field, &guarded_provenance, NULL, NULL)) return -1;
-        continue;
+        goto finish_operand;
       }
       if (memory_span_known && amiga_os_name(M68K_PLATFORM_NAME_STRUCT, struct_id) != NULL) {
         classify_unresolved_typed_access(struct_id, field_displacement, struct_size, access_size,
@@ -5983,7 +6211,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           }
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (field.field_expr[0] == '\0') {
       if (record_accesses) {
@@ -5996,7 +6224,7 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           return -1;
         }
       }
-      continue;
+      goto finish_operand;
     }
     if (record_accesses) {
       if (render_lookup_add_typed_access_by_names(lookup, section_index, offset, (uint8_t)operand_index,
@@ -6004,6 +6232,18 @@ static int render_lookup_record_typed_struct_accesses(M68kRenderLookup *lookup, 
           (uint16_t)(field_displacement - field.offset), &field, provenance, table_origin, NULL) != 0) {
         return -1;
       }
+    }
+finish_operand:
+    if (record_accesses && has_projection_input) {
+      M68kRecordProjectionEvidence evidence = {projection_input, 1,
+        provenance ? provenance->transfer_truncated : 1,
+        provenance ? provenance->merge_conflicted : 1};
+      for (size_t n = 0; n < lookup->typed_access_count; ++n)
+        if (lookup->typed_accesses[n].section_index == section_index && lookup->typed_accesses[n].offset == offset &&
+            lookup->typed_accesses[n].operand_index == operand_index) lookup->typed_accesses[n].record_projection = evidence;
+      for (size_t n = 0; n < lookup->unresolved_typed_access_count; ++n)
+        if (lookup->unresolved_typed_accesses[n].section_index == section_index && lookup->unresolved_typed_accesses[n].offset == offset &&
+            lookup->unresolved_typed_accesses[n].operand_index == operand_index) lookup->unresolved_typed_accesses[n].record_projection = evidence;
     }
   }
   return 0;
@@ -6208,6 +6448,7 @@ static int render_lookup_record_typed_call_consumer(M68kRenderLookup *lookup, si
     const char *contract_name, const char *function_summary_id, uint32_t contract_section_index, uint32_t contract_offset,
     const M68kAnalysisFunctionSummaryInput *platform_input, const M68kRenderTypedState *state,
     const M68kRenderTypedStoredValue *direct_value);
+
 static int typed_flow_callback_table_identity(const M68kRenderTypedState *state,
     const M68kDecodeSectionIR *section, const M68kDecodeCandidate *candidate,
     const M68kInstructionIR *instruction, const M68kRenderTypedStoredValue *direct_value,
@@ -6849,14 +7090,149 @@ static int render_lookup_record_typed_address_store(M68kRenderLookup *lookup,
   return 0;
 }
 
+/* One width-normalization contract shared by full transfer and incremental
+ * producer comparison. BYTE/WORD writes cannot carry the source's whole LONG
+ * identity; presentation-only/dead tags are not constructive stored payload. */
+static void typed_stored_value_normalize_write(M68kRenderTypedStoredValue *value,char width) {
+  if(width!='l' && (width!='w' || !(value->read_relation&1U))) value->read_relation=0;
+  if(width!='l') {
+    value->layout_base_id=0;value->entry_value_id=0;value->app_address_known=0;
+    value->app_displacement=0;value->app_base_evidence_kind=M68K_APP_SLOT_BASE_UNSPECIFIED;
+    typed_stored_value_forget_concrete_long(value);
+  }
+}
+
+/* Destination actions shared by scalar MOVE, destructive writes and edit
+ * comparison. UNKNOWN is an explicit all-cell kill, not an empty effect.
+ * Source payload/usefulness and allow_lookup_storage select which declared
+ * creation actions run; this product never contains a register packet. */
+typedef struct M68kTypedWriteDestination {
+  M68kTypedWriteFootprint physical;
+  uint8_t span,width,stack,local_base,base_reg,requires_address,field_create;
+  uint8_t move_lookup_reachable,key_known,key_kind,hardware_known;
+  int16_t displacement;
+  int64_t field_start;
+  uint16_t field_struct;
+  size_t key_section;
+  int32_t key_displacement;
+  uint32_t key_address,hardware_address;
+} M68kTypedWriteDestination;
+
+static void typed_write_destination(const M68kRenderLookup *lookup,const M68kRenderTypedState *state,
+    const M68kRenderPlatformState *platform,size_t section,const M68kInstructionIR *ins,size_t operand,
+    M68kTypedWriteDestination *out) {
+  const M68kOperandIR *dest=&ins->operands[operand];uint8_t reg;int16_t displacement;
+  memset(out,0,sizeof(*out));
+  out->width=m68k_sim_operand_width_bytes(ins,operand);
+  (void)platform_operand_memory_span(ins,operand,NULL,NULL,&out->span);
+  typed_storage_write_footprint(state,lookup,platform,section,ins,operand,out->span,&out->physical);
+  out->requires_address=typed_memory_destination_requires_address_value(lookup,state,platform,dest)!=0;
+  if(operand_is_stack_displacement_local(dest,&displacement)) {
+    out->stack=1;out->displacement=displacement;
+  } else if(operand_is_address_memory_local(dest,&reg,&displacement) && reg<7 &&
+      !typed_operand_has_app_storage_owner(lookup,platform,reg,displacement)) {
+    out->local_base=1;out->base_reg=reg;out->displacement=displacement;
+    out->field_start=(int64_t)state->addr_regs[reg].byte_cursor+displacement;
+    if(out->requires_address && state->addr_regs[reg].known &&
+        state->addr_regs[reg].struct_id!=AMIGA_OS_STRUCT_ID_NONE) {
+      out->field_create=1;out->field_struct=state->addr_regs[reg].struct_id;
+    }
+    out->move_lookup_reachable=state->memory_base_regs[reg].known!=0;
+  } else out->move_lookup_reachable=1;
+  out->key_known=typed_storage_key_for_lookup_memory_operand(lookup,state,platform,section,dest,
+    M68K_SIM_ACCESS_MEMORY_WRITE,&out->key_kind,&out->key_section,&out->key_displacement,&out->key_address)!=0;
+  if(out->physical.kind==TYPED_WRITE_HARDWARE) {
+    uint32_t base;
+    if(operand_absolute_offset_local(dest,&out->hardware_address)) out->hardware_known=1;
+    else if(platform && operand_is_address_memory_local(dest,&reg,&displacement) && reg<8 &&
+        platform_facts_v2_hardware_base_address(lookup->object ? lookup->object->platform_backend_kind : 0,
+          platform->address_hardware_base_id[reg],&base)) {
+      out->hardware_known=1;out->hardware_address=(uint32_t)((int64_t)base+displacement);
+    }
+  }
+}
+
+/* Canonical identities are not writer values. Reserve only the exact closed
+ * absolute-LONG lane before transfer so local stores/readers share its ID. */
+static int typed_region_destination_cell(M68kRenderLookup *lookup,const M68kTypedWriteDestination *dest,
+    uint32_t *section,uint32_t *offset) {
+  size_t owner;uint32_t runtime;
+  if(dest->width!=4 || dest->physical.kind!=TYPED_WRITE_SPANS || dest->physical.count!=1 ||
+      dest->physical.hi[0]-dest->physical.lo[0]!=4 || !dest->key_known ||
+      dest->key_kind!=M68K_RENDER_TYPED_STORAGE_ABSOLUTE ||
+      dest->key_address!=dest->physical.lo[0] ||
+      !lookup_runtime_unique_source_point(lookup,dest->physical.lo[0],&owner,offset) ||
+      owner!=dest->key_section || !lookup_source_unique_runtime_span(lookup,owner,*offset,4,&runtime) ||
+      runtime!=dest->physical.lo[0]) return 0;
+  *section=(uint32_t)owner;return 1;
+}
+static int typed_region_prepare_destination(M68kRenderLookup *lookup,const M68kTypedWriteDestination *dest) {
+  if(!lookup->routine_inputs || !lookup->routine_inputs->storage_output) return 0;
+  uint32_t section,offset;
+  if(!typed_region_destination_cell(lookup,dest,&section,&offset)) return 0;
+  return typed_storage_reserve_identity(lookup,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,section,0,
+    dest->key_address,NULL) ? 0 : -1;
+}
+static int typed_region_record_destination(M68kRenderLookup *lookup,const M68kTypedWriteDestination *dest,
+    const M68kRenderTypedStoredValue *value,uint8_t operand) {
+  if(!lookup->record_region_storage) return 0;
+  /* Hardware side effects are outside this nominal RAM contribution lane. */
+  if(lookup->routine_inputs->effect_output) {
+    M68kRegionEffect e={.section=lookup->routine_inputs->consumer_section,
+      .site=lookup->routine_inputs->consumer_offset,.width=dest->width,.operand=operand,
+      .domain=dest->physical.kind==TYPED_WRITE_HARDWARE ? M68K_REGION_EFFECT_HARDWARE : M68K_REGION_EFFECT_MEMORY,
+      .state=M68K_REGION_EFFECT_UNBOUNDED,.operation=M68K_REGION_EFFECT_WRITE};
+    uint32_t target_section,target_offset;
+    if(typed_region_destination_cell(lookup,dest,&target_section,&target_offset)) {
+      e.state=M68K_REGION_EFFECT_KNOWN;e.target_section=target_section;e.target=target_offset;
+    }
+    if(m68k_region_effects_record(lookup->routine_inputs->effect_output,&e)) return -1;
+  }
+  if(dest->physical.kind==TYPED_WRITE_HARDWARE) {
+    lookup->routine_inputs->storage_output->unknown_effect=1;return 0;
+  }
+  uint32_t section,offset;
+  if(!typed_region_destination_cell(lookup,dest,&section,&offset)) {
+    lookup->routine_inputs->storage_output->unknown_effect=1;return 0;
+  }
+  return typed_region_record_store(lookup,section,offset,value);
+}
+
+static void typed_state_apply_destination_invalidation(M68kRenderTypedState *state,
+    const M68kRenderLookup *lookup,const M68kTypedWriteDestination *dest,int move) {
+  typed_state_apply_write_footprint(state,lookup,&dest->physical);
+  if(dest->stack) typed_state_clear_stack_write(state,dest->displacement,move ? dest->width : dest->span);
+  /* A register-relative cell has no physical identity merely because its
+   * receiver has a nominal structure role. A write through another register
+   * (including a copied alias) may overlap it. Keep the exact same-base byte
+   * exclusion, but do not let noncanonical local/field cells survive an
+   * unproved cross-base write. Canonical cells were handled by the shared
+   * physical footprint above. This is a must-definition, not a global field
+   * type declaration or an assertion that independent inputs are disjoint. */
+  size_t index=0;
+  while(index<state->base_slot_count) {
+    M68kRenderTypedBaseSlot *cell=&state->base_slots[index];
+    if(!cell->storage_id && (!dest->local_base || cell->base_reg!=dest->base_reg))
+      *cell=state->base_slots[--state->base_slot_count];
+    else ++index;
+  }
+  index=0;
+  while(index<state->field_slot_count) {
+    M68kRenderTypedFieldSlot *cell=&state->field_slots[index];
+    if(!dest->local_base || cell->base_reg!=dest->base_reg)
+      *cell=state->field_slots[--state->field_slot_count];
+    else ++index;
+  }
+  if(dest->local_base) typed_state_clear_base_write_at(state,dest->base_reg,dest->displacement,
+    dest->field_start,dest->span);
+}
+
 static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M68kRenderTypedState *state,
     const M68kRenderPlatformState *platform_state, size_t section_index, const M68kInstructionIR *instruction,
     const M68kDecodeCandidate *candidate, uint32_t offset, int allow_lookup_storage, int *io_changed) {
   const M68kSimFormMetadata *metadata = NULL;
   size_t source_index = 0U, dest_index = 0U;
-  uint8_t base_reg = 0U;
-  int16_t base_displacement = 0, stack_displacement = 0;
-  int destination_requires_address = 0;
+  M68kTypedWriteDestination destination;
   if (lookup == NULL || state == NULL || instruction == NULL) return 0;
   if (!instruction_move_operand_indices_from_metadata(instruction, &source_index, &dest_index, &metadata))
     return 0;
@@ -6865,6 +7241,8 @@ static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M6
     const M68kOperandIR *source_operand = &instruction->operands[source_index];
     const M68kOperandIR *dest_operand = &instruction->operands[dest_index];
     M68kRenderTypedStoredValue value = typed_stored_value_for_operand(state, source_operand);
+  typed_write_destination(lookup,state,platform_state,section_index,instruction,dest_index,&destination);
+  if(typed_region_prepare_destination(lookup,&destination)) return -1;
   {
     uint32_t immediate_value = 0U;
     if (instruction->size_suffix == 'l' && m68k_sim_operand_immediate_value(instruction, (uint8_t)source_index, &immediate_value)) {
@@ -6873,9 +7251,7 @@ static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M6
         section_index, offset);
       value.provenance.producer_operand_index = (uint8_t)source_index;
     }
-    destination_requires_address = typed_memory_destination_requires_address_value(lookup, state, platform_state,
-      dest_operand);
-    if (destination_requires_address && instruction->size_suffix == 'l') {
+    if (destination.requires_address && instruction->size_suffix == 'l') {
       typed_stored_value_activate_address(&value);
       if (instruction->size_suffix == 'l' && m68k_sim_operand_immediate_value(instruction, (uint8_t)source_index, &immediate_value)) {
         if (candidate != NULL) {
@@ -6894,37 +7270,22 @@ static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M6
   if (!typed_stored_value_has_useful_info(&value) &&
       metadata->operand_access_kinds[source_index] == M68K_SIM_ACCESS_MEMORY_READ) {
     (void)typed_value_for_memory_read_operand(lookup, state, platform_state, section_index, source_operand,
-      metadata->operand_access_kinds[source_index], &value, NULL);
+      metadata->operand_access_kinds[source_index], m68k_sim_operand_width_bytes(instruction, (uint8_t)source_index), &value, NULL);
     if (!typed_stored_value_has_useful_info(&value) && instruction->size_suffix == 'l')
       (void)typed_stored_value_from_field_pointer_read(&value, lookup, state, platform_state, instruction, (uint8_t)source_index, section_index, offset, NULL);
   }
-  if (instruction->size_suffix != 'l' &&
-      (instruction->size_suffix != 'w' || !(value.read_relation & 1U))) value.read_relation = 0U;
-  if (instruction->size_suffix != 'l') {
-    value.layout_base_id = 0U;
-    value.entry_value_id = 0U;
-    value.app_address_known = 0U;
-    value.app_displacement = 0;
-    value.app_base_evidence_kind = M68K_APP_SLOT_BASE_UNSPECIFIED;
-    typed_stored_value_forget_concrete_long(&value);
-  }
+  typed_stored_value_normalize_write(&value,instruction->size_suffix);
   typed_provenance_append_transfer(&value.provenance, section_index, offset,
     (uint8_t)source_index, (uint8_t)dest_index);
   if (render_lookup_record_typed_address_store(lookup, state, platform_state, section_index, instruction,
       source_index, dest_index, offset, &value) != 0) {
     return -1;
   }
-  {
-    uint8_t span = 0U;
-    (void)platform_operand_memory_span(instruction, dest_index, NULL, NULL, &span);
-    typed_state_note_storage_write(state, lookup, platform_state, section_index, instruction, dest_index, span);
-  }
-  if (operand_is_stack_displacement_local(dest_operand, &stack_displacement)) {
-    typed_state_clear_stack_write(state, stack_displacement,
-      m68k_sim_operand_width_bytes(instruction, (uint8_t)dest_index));
-    if (instruction->size_suffix == 'l' && typed_stored_value_has_useful_info(&value))
-      typed_state_set_stack_slot(state, stack_displacement, 0U,
-        M68K_FUNCTION_SUMMARY_ABI_STACK_CALLER_ARGUMENT, &value, NULL);
+  typed_state_apply_destination_invalidation(state,lookup,&destination,1);
+  if(destination.stack) {
+    if(instruction->size_suffix=='l' && typed_stored_value_has_useful_info(&value))
+      typed_state_set_stack_slot(state,destination.displacement,0U,
+        M68K_FUNCTION_SUMMARY_ABI_STACK_CALLER_ARGUMENT,&value,NULL);
     return 0;
   }
   /* Exact LONG bits belong in the reaching sparse cell even without pointer
@@ -6932,27 +7293,21 @@ static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M6
    * a later read may use this must-definition, never a writer elsewhere.
    * No pointee or address-value fact is inferred for an untyped RAM slot. */
   M68kRenderTypedStoredValue local_value = value;
-  if (!destination_requires_address && value.raw_long_value_known != 0U &&
+  if (!destination.requires_address && value.raw_long_value_known != 0U &&
       value.pointer_value_known == 0U && value.output == NULL &&
       value.struct_id == AMIGA_OS_STRUCT_ID_NONE && value.app_address_known == 0U) {
     uint32_t entry_value_id = value.entry_value_id;
     typed_stored_value_clear(&value);
     value.entry_value_id = entry_value_id;
   }
-  if (operand_is_address_memory_local(dest_operand, &base_reg, &base_displacement) && base_reg < 8U &&
-      base_reg != 7U && !typed_operand_has_app_storage_owner(lookup, platform_state, base_reg, base_displacement)) {
-    uint8_t span = 0U;
-    (void)platform_operand_memory_span(instruction, dest_index, NULL, NULL, &span);
-    typed_state_clear_base_write(state, base_reg, base_displacement, span);
-    if (destination_requires_address && state->addr_regs[base_reg].known &&
-        state->addr_regs[base_reg].struct_id != AMIGA_OS_STRUCT_ID_NONE &&
-        typed_stored_value_has_useful_info(&value)) {
-      typed_state_set_field_slot(state, base_reg, state->addr_regs[base_reg].struct_id,
-        state->addr_regs[base_reg].byte_cursor + (int32_t)base_displacement, &value);
-    }
-    if (typed_stored_value_has_useful_info(&value)) typed_state_set_base_slot(state, base_reg, base_displacement,
-      &value);
-    if (!allow_lookup_storage || !state->memory_base_regs[base_reg].known) return 0;
+  if(typed_region_record_destination(lookup,&destination,&value,(uint8_t)dest_index)) return -1;
+  if(destination.local_base) {
+    if(destination.field_create && typed_stored_value_has_useful_info(&value))
+      typed_state_set_field_slot(state,destination.base_reg,destination.field_struct,
+        (int32_t)destination.field_start,&value);
+    if(typed_stored_value_has_useful_info(&value))
+      typed_state_set_base_slot(state,destination.base_reg,destination.displacement,&value);
+    if(!allow_lookup_storage || !destination.move_lookup_reachable) return 0;
   }
   if (!allow_lookup_storage) {
     if (instruction->size_suffix == 'l')
@@ -6960,16 +7315,12 @@ static int render_lookup_record_typed_storage_store(M68kRenderLookup *lookup, M6
     return 0;
   }
   {
-    uint8_t storage_kind = 0U;
-    size_t storage_section = (size_t)-1;
-    int32_t storage_displacement = 0;
-    uint32_t storage_address = 0U;
-    int added = 0;
-    if (!typed_storage_key_for_lookup_memory_operand(lookup, state, platform_state, section_index, dest_operand,
-        metadata->operand_access_kinds[dest_index], &storage_kind, &storage_section, &storage_displacement,
-        &storage_address)) {
-      return 0;
-    }
+    uint8_t storage_kind=destination.key_kind;
+    size_t storage_section=destination.key_section;
+    int32_t storage_displacement=destination.key_displacement;
+    uint32_t storage_address=destination.key_address;
+    int added=0;
+    if(!destination.key_known) return 0;
     if (!typed_stored_value_has_useful_info(&value)) {
       if (instruction->size_suffix == 'l' && typed_stored_value_has_useful_info(&local_value)) {
         int reserved = 0;
@@ -7035,23 +7386,31 @@ static int render_lookup_record_untyped_memory_writes(M68kRenderLookup *lookup, 
     uint32_t offset, int allow_lookup_storage, int *io_changed) {
   const M68kSimFormMetadata *metadata = NULL;
   size_t source_index = 0U, dest_index = 0U, operand_index;
-  uint8_t base_reg = 0U;
-  int16_t base_displacement = 0, stack_displacement = 0;
   if (lookup == NULL || state == NULL || instruction == NULL) return 0;
   if (instruction_move_operand_indices_from_metadata(instruction, &source_index, &dest_index, &metadata))
     return 0;
   metadata = m68k_sim_metadata_for_instruction(instruction);
   if (metadata == NULL) return 0;
-  if (!instruction_has_call_flow_local(instruction) && typed_instruction_implicit_stack_write(instruction))
+  if (!instruction_has_call_flow_local(instruction) && typed_instruction_implicit_stack_write(instruction)) {
+    if(lookup->record_region_storage) {
+      lookup->routine_inputs->storage_output->unknown_effect=1;
+      M68kRegionEffect e={.section=(uint32_t)section_index,.site=offset,.domain=M68K_REGION_EFFECT_STACK,
+        .state=M68K_REGION_EFFECT_UNBOUNDED,.operation=M68K_REGION_EFFECT_WRITE};
+      if(m68k_region_effects_record(lookup->routine_inputs->effect_output,&e)) return -1;
+    }
     typed_state_forget_memory_cells(state);
+  }
   for (operand_index = 0U; operand_index < instruction->operand_count && operand_index < 4U; ++operand_index) {
     const M68kOperandIR *operand = &instruction->operands[operand_index];
+    M68kTypedWriteDestination destination;
     uint8_t storage_kind = 0U;
     size_t storage_section = (size_t)-1;
     int32_t storage_displacement = 0;
     uint32_t storage_address = 0U;
     int added = 0;
     if (platform_operand_memory_access(instruction, operand_index) != M68K_SIM_ACCESS_MEMORY_WRITE) continue;
+    typed_write_destination(lookup,state,platform_state,section_index,instruction,operand_index,&destination);
+    if(typed_region_prepare_destination(lookup,&destination)) return -1;
     {
       M68kRenderTypedStoredValue updated;
       uint8_t span = 0U;
@@ -7082,26 +7441,13 @@ static int render_lookup_record_untyped_memory_writes(M68kRenderLookup *lookup, 
           }
         }
       }
-      typed_state_note_storage_write(state, lookup, platform_state, section_index, instruction, operand_index, span);
+      typed_state_apply_destination_invalidation(state,lookup,&destination,0);
       typed_state_set_memory_cell(state, id, &updated);
     }
-    if (operand_is_stack_displacement_local(operand, &stack_displacement)) {
-      uint8_t span = 0U;
-      (void)platform_operand_memory_span(instruction, operand_index, NULL, NULL, &span);
-      typed_state_clear_stack_write(state, stack_displacement, span);
-    }
-    if (operand_is_address_memory_local(operand, &base_reg, &base_displacement) && base_reg < 8U &&
-        base_reg != 7U && !typed_operand_has_app_storage_owner(lookup, platform_state, base_reg, base_displacement)) {
-      uint8_t span = 0U;
-      (void)platform_operand_memory_span(instruction, operand_index, NULL, NULL, &span);
-      typed_state_clear_base_write(state, base_reg, base_displacement, span);
-    }
-    if (!allow_lookup_storage) continue;
-    if (!typed_storage_key_for_lookup_memory_operand(lookup, state, platform_state, section_index, operand,
-        metadata->operand_access_kinds[operand_index], &storage_kind, &storage_section, &storage_displacement,
-        &storage_address)) {
-      continue;
-    }
+    if(typed_region_record_destination(lookup,&destination,NULL,(uint8_t)operand_index)) return -1;
+    if(!allow_lookup_storage || !destination.key_known) continue;
+    storage_kind=destination.key_kind;storage_section=destination.key_section;
+    storage_displacement=destination.key_displacement;storage_address=destination.key_address;
     if (render_lookup_conflict_typed_storage_slot(lookup, storage_kind, storage_section, storage_displacement,
         storage_address, section_index, offset, &added) != 0) {
       return -1;
@@ -7405,6 +7751,23 @@ static uint8_t typed_flow_instruction_written_unsaved_address_mask(const M68kIns
   return (uint8_t)(writes >> 8U) & requested_mask & (uint8_t)~saved_mask;
 }
 
+/* Foreign interfaces are selected by their authenticated caller site and
+ * actual decoded target. They never become local code roots or call edges. */
+static const M68kAnalysisFunctionSummary *lookup_imported_call_summary(
+    const M68kRenderLookup *lookup,size_t section,const M68kDecodeCandidate *candidate) {
+  M68kInstructionIR instruction;uint32_t address;
+  if (!lookup || !lookup->policy || !candidate || m68k_decode_candidate_to_instruction(candidate,&instruction)) return NULL;
+  const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&instruction);
+  if (!m || m->flow_kind!=M68K_SIM_FLOW_CALL || m->target_operand_index>=instruction.operand_count ||
+      !operand_absolute_offset_local(&instruction.operands[m->target_operand_index],&address)) return NULL;
+  for (uint16_t i=0;i<lookup->policy->function_summary_count;++i) {
+    const M68kAnalysisFunctionSummary *s=&lookup->policy->function_summaries[i];
+    if(s->callable_kind==M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT && s->section_index==section &&
+        s->call_site==candidate->offset && s->callee_runtime_address==address) return s;
+  }
+  return NULL;
+}
+
 static int typed_flow_local_absolute_jump_target(const M68kRenderLookup *lookup,
     const M68kDecodeCandidate *candidate, size_t *out_section, uint32_t *out_offset);
 
@@ -7696,7 +8059,7 @@ static int local_callee_write_preserves_dispatch_image(const M68kRenderLookup *l
   while (lo) {
     const M68kDecodeCandidate *other = &section->candidates[--lo];
     if ((uint64_t)other->offset + UINT8_MAX <= offset) break;
-    if (other->offset < section->size && accepted_start[section_index][other->offset] &&
+    if (other->offset < section->size && accepted_start_at(section,accepted_start[section_index],other->offset) &&
         (uint64_t)other->offset + other->byte_count > offset) return 0;
   }
   for (size_t i = 0U; i < lookup->closed_dispatch_count; ++i) {
@@ -7727,7 +8090,7 @@ static int instruction_register_identity_copy(const M68kInstructionIR *instructi
 
 static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup,
     const M68kDecodeIR *decode, uint8_t **accepted_start, size_t section_index, uint32_t target_offset,
-    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit) {
+    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit, uint32_t *out_stop_offset) {
   M68kTypedLocalCalleeState *worklist = NULL, initial = {0};
   M68kLocalCalleeInputs inputs = {0};
   size_t work_count = 0U, work_capacity = 0U, peak_pending = 0U;
@@ -7745,10 +8108,11 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
   uint8_t dispatch_image_may_change = 0U, used_closed_dispatch = 0U;
   const uint8_t requested_mask = 0xffU;
   if (out_limit_hit != NULL) *out_limit_hit = 0U;
+  if(out_stop_offset) *out_stop_offset=UINT32_MAX;
   if (out_summary == NULL || lookup == NULL || decode == NULL || accepted_start == NULL ||
       section_index >= decode->section_count || accepted_start[section_index] == NULL) goto cleanup;
   section = &decode->sections[section_index];
-  if (target_offset >= section->size || accepted_start[section_index][target_offset] == 0U) goto cleanup;
+  if (target_offset >= section->size || accepted_start_at(section,accepted_start[section_index],target_offset) == 0U) goto cleanup;
   memset(&returned_hardware, 0, sizeof(returned_hardware));
   initial.offset = target_offset;
   initial.preserved_mask = requested_mask;
@@ -7772,9 +8136,10 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
       if (visit == 0) break;
       if (visit == -2) goto resource_limit;
       if (visit < 0) { frame_conflict = 1; goto cleanup; }
+      if(out_stop_offset) *out_stop_offset=state.offset;
       candidate = m68k_decode_ir_find_candidate_at_offset(section, state.offset);
       if (state.offset >= section->size || candidate == NULL || candidate->byte_count == 0U ||
-          accepted_start[section_index][state.offset] == 0U ||
+          accepted_start_at(section,accepted_start[section_index],state.offset) == 0U ||
           m68k_decode_candidate_to_instruction(candidate, &instruction) != 0) goto cleanup;
       metadata = m68k_sim_metadata_for_instruction(&instruction);
       if (metadata == NULL) goto cleanup;
@@ -8344,6 +8709,7 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
 resource_limit:
   if (out_limit_hit != NULL) *out_limit_hit = 1U;
 cleanup:
+  if(result && out_stop_offset) *out_stop_offset=UINT32_MAX;
   {
     const char *trace = getenv("AMIGA_REVERSING_DIRECT_BODY_TRACE");
     if (trace != NULL && (strcmp(trace, "*") == 0 || strtoul(trace, NULL, 0) == target_offset))
@@ -8519,6 +8885,7 @@ static int render_lookup_append_inferred_direct_function_summary(M68kRenderLooku
   }
   record = &lookup->inferred_function_summaries[lookup->inferred_function_summary_count++];
   memset(record, 0, sizeof(*record));
+  record->terminal_offset=UINT32_MAX;
   record->summary.callable_kind = M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT;
   record->summary.has_section_index = 1U;
   record->summary.section_index = (uint32_t)section_index;
@@ -8549,7 +8916,7 @@ static int render_lookup_collect_inferred_direct_function_summaries(M68kRenderLo
       uint32_t target_offset;
       M68kFunctionSummaryUseIR use;
       if (candidate->offset >= section->size || accepted_start[section_index] == NULL ||
-          accepted_start[section_index][candidate->offset] == 0U ||
+          accepted_start_at(section,accepted_start[section_index],candidate->offset) == 0U ||
           !typed_flow_local_call_target(lookup, candidate, &target_section_index, &target_offset)) continue;
       if (lookup_configured_direct_function_summary(lookup, target_section_index, target_offset) == NULL) {
         if (render_lookup_append_inferred_direct_function_summary(lookup,
@@ -8606,9 +8973,25 @@ static int render_lookup_collect_resolved_call_target_summaries(M68kRenderLookup
   return 0;
 }
 
+typedef struct M68kSourceNodeEntry { uint32_t offset; size_t node; } M68kSourceNodeEntry;
+typedef struct M68kSourceNodeIndex {
+  size_t *dense;
+  M68kSourceNodeEntry *selected;
+  size_t count, owned_request_bytes;
+} M68kSourceNodeIndex;
+static size_t source_node_at(const M68kSourceNodeIndex *index,uint32_t offset) {
+  if(!index) return SIZE_MAX;
+  if(index->dense) return offset<index->count ? index->dense[offset] : SIZE_MAX;
+  size_t lo=0,hi=index->count;
+  while(lo<hi) {size_t mid=lo+(hi-lo)/2;
+    if(index->selected[mid].offset<offset) lo=mid+1;else hi=mid;
+  }
+  return lo<index->count && index->selected[lo].offset==offset ? index->selected[lo].node : SIZE_MAX;
+}
+
 static int typed_flow_successors_for_candidate(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
-    const size_t *node_by_offset, uint32_t node_by_offset_count, const M68kDecodeCandidate *candidate,
+    const M68kSourceNodeIndex *node_by_offset, uint32_t node_by_offset_count, const M68kDecodeCandidate *candidate,
     size_t *out_successors, size_t successor_capacity);
 
 #include "m68k_direct_call_graph.inc"
@@ -8618,6 +9001,15 @@ static int render_lookup_solve_inferred_direct_function_summaries(M68kRenderLook
   if (lookup == NULL || decode == NULL || accepted_start == NULL) return -1;
   return direct_call_graph_prove(lookup, decode, accepted_start);
 }
+
+static int render_lookup_construct_direct_call_contracts(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode,uint8_t **accepted) {
+  if(render_lookup_collect_inferred_direct_function_summaries(lookup,decode,accepted) ||
+      render_lookup_collect_resolved_call_target_summaries(lookup,decode,accepted) ||
+      render_lookup_solve_inferred_direct_function_summaries(lookup,decode,accepted)) return -1;
+  return 0;
+}
+
 
 /* Resolve the callback table backing an indirect dispatch from the common
  * typed value/origin state.  Direct table-EA dispatch has no synthetic
@@ -9154,7 +9546,7 @@ static void typed_state_update_after_instruction(M68kRenderTypedState *state, M6
         move_metadata != NULL &&
         move_metadata->operand_access_kinds[source_index] == M68K_SIM_ACCESS_MEMORY_READ &&
         typed_value_for_memory_read_operand(lookup, state, platform_state, section_index, source_operand,
-          move_metadata->operand_access_kinds[source_index], &stored_value, &source_origin)) {
+          move_metadata->operand_access_kinds[source_index], m68k_sim_operand_width_bytes(instruction, (uint8_t)source_index), &stored_value, &source_origin)) {
       source_output = stored_value.output;
       source_struct_id = stored_value.struct_id;
       source_is_app_address = stored_value.app_address_known;
@@ -9480,8 +9872,14 @@ static void typed_state_update_after_instruction(M68kRenderTypedState *state, M6
         typed_state_set_memory_base(state, 2U, dest_reg, target_section_index, target_offset);
         typed_memory_base_bind_pointer_table(&state->memory_base_regs[dest_reg], lookup);
         {
-          uint32_t target_runtime_address = 0U;
-          if (lookup_source_runtime_address(lookup, target_section_index, target_offset,
+          uint32_t target_runtime_address = 0U, literal_section = 0U, literal_offset = 0U;
+          /* A scoped alias does not change the literal loaded by LEA. Do not
+           * replace it with the source image's other canonical placement. */
+          int literal_mapping = operand_absolute_offset_local(&instruction->operands[0],&target_runtime_address) &&
+            m68k_analysis_policy_runtime_source(lookup->policy,target_runtime_address,
+              M68K_ANALYSIS_RUNTIME_RANGE_USE_POINTER_TARGET,&literal_section,&literal_offset) &&
+            literal_section==target_section_index && literal_offset==target_offset;
+          if (literal_mapping || lookup_source_runtime_address(lookup, target_section_index, target_offset,
               &target_runtime_address)) {
             /* A static address remains a pointer value even when overlapping
              * structured-data facts leave its pointee type conflicted.  Do
@@ -9492,6 +9890,13 @@ static void typed_state_update_after_instruction(M68kRenderTypedState *state, M6
             state->addr_regs[dest_reg].pointer_value = target_runtime_address;
             state->addr_regs[dest_reg].pointer_candidate_count = 1U;
             state->addr_regs[dest_reg].pointer_candidates[0] = target_runtime_address;
+          }
+          M68kLiteralPcAddressInput literal;
+          if(m68k_analysis_literal_pc_address_input(lookup,section_index,candidate,&literal)) {
+            M68kRenderTypedRegValue *value=&state->addr_regs[dest_reg];
+            value->raw_long_value_known=value->raw_long_candidate_count=1U;
+            value->raw_long_value=value->raw_long_candidates[0]=literal.target_runtime;
+            if(!value->type_conflicted) value->known=1U;
           }
         }
       } else if (operand_is_address_memory_local(&instruction->operands[0], &source_base_reg,
@@ -9512,6 +9917,12 @@ static void typed_state_update_after_instruction(M68kRenderTypedState *state, M6
         value->raw_long_value = value->raw_long_candidates[0] = immediate_value;
         value->provenance = typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_CONSTANT_VALUE,
           section_index, offset);
+      }
+      if(!state->memory_base_regs[dest_reg].known &&
+          operand_absolute_offset_local(&instruction->operands[0],&immediate_value)) {
+        M68kRenderTypedRegValue declared;
+        if(typed_declared_runtime_allocation(lookup,immediate_value,&declared,section_index,offset))
+          state->addr_regs[dest_reg]=declared;
       }
       /* An address into an untyped byte array is still an address. Keep this
        * independent of pointee-struct inference and of a self-LEA overwrite. */
@@ -10889,7 +11300,7 @@ static int typed_flow_merge_input(M68kRenderTypedFlowNode *node, const M68kRende
   int changed = 0;
   if (node == NULL || typed_state == NULL || platform_state == NULL) return 0;
   if (node->has_in == 0U) {
-    node->typed_in = *typed_state;
+    typed_state_copy(&node->typed_in, typed_state);
     node->platform_in = *platform_state;
     node->has_in = 1U;
     return 1;
@@ -10901,7 +11312,7 @@ static int typed_flow_merge_input(M68kRenderTypedFlowNode *node, const M68kRende
 
 static int typed_flow_successors_for_candidate(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
-    const size_t *node_by_offset, uint32_t node_by_offset_count, const M68kDecodeCandidate *candidate,
+    const M68kSourceNodeIndex *node_by_offset, uint32_t node_by_offset_count, const M68kDecodeCandidate *candidate,
     size_t *out_successors, size_t successor_capacity) {
   size_t count = 0U;
   size_t target_index;
@@ -10916,8 +11327,8 @@ static int typed_flow_successors_for_candidate(const M68kRenderLookup *lookup,
     uint32_t target_offset;
     if (typed_flow_local_absolute_jump_target(lookup, candidate, &target_section, &target_offset)) {
       if (target_section == section->section_index && target_offset < node_by_offset_count &&
-          node_by_offset[target_offset] != SIZE_MAX && successor_capacity != 0U) {
-        out_successors[0] = node_by_offset[target_offset]; return 1;
+          source_node_at(node_by_offset,target_offset) != SIZE_MAX && successor_capacity != 0U) {
+        out_successors[0] = source_node_at(node_by_offset,target_offset); return 1;
       }
       return 0;
     }
@@ -10926,16 +11337,16 @@ static int typed_flow_successors_for_candidate(const M68kRenderLookup *lookup,
     const M68kDecodeTarget *target = &candidate->targets[target_index];
     if ((target->kind != M68K_DECODE_TARGET_BRANCH && target->kind != M68K_DECODE_TARGET_JUMP) ||
         !target->has_section || target->section_index != section->section_index ||
-        target->offset >= node_by_offset_count || node_by_offset[target->offset] == SIZE_MAX) {
+        target->offset >= node_by_offset_count || source_node_at(node_by_offset,target->offset) == SIZE_MAX) {
       continue;
     }
-    if (count < successor_capacity) out_successors[count++] = node_by_offset[target->offset];
+    if (count < successor_capacity) out_successors[count++] = source_node_at(node_by_offset,target->offset);
   }
   has_fallthrough = render_cfg_candidate_has_fallthrough(candidate);
   next_offset = candidate->offset + candidate->byte_count;
   if (has_fallthrough && next_offset < node_by_offset_count && accepted_start_at(section, accepted_start, next_offset) &&
-      node_by_offset[next_offset] != SIZE_MAX && count < successor_capacity) {
-    out_successors[count++] = node_by_offset[next_offset];
+      source_node_at(node_by_offset,next_offset) != SIZE_MAX && count < successor_capacity) {
+    out_successors[count++] = source_node_at(node_by_offset,next_offset);
   }
   return (int)count;
 }
@@ -11056,7 +11467,7 @@ static int typed_flow_infer_local_helper_output_reg_at(M68kRenderLookup *lookup,
           nested_resolution.output_reg_known, nested_resolution.output_reg_kind, nested_resolution.output_reg_index,
           &generated_platform_summary)) {
       call_summary = &generated_platform_summary;
-      call_input_state = typed_state;
+      typed_state_copy(&call_input_state, &typed_state);
     }
     typed_state_update_after_instruction(&typed_state, lookup, &platform_state, section->section_index,
       &instruction, candidate, call_summary, candidate->offset, 0);
@@ -11343,15 +11754,21 @@ static void typed_state_project_layout_roots(const M68kRenderTypedState *typed, 
 static void typed_flow_instruction_input(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const M68kRenderTypedFlowNode *node,
     M68kRenderTypedState *typed, M68kRenderPlatformState *platform) {
-  *typed = node->typed_in;
+  typed_state_copy(typed, &node->typed_in);
   *platform = node->platform_in;
-  typed_state_apply_policy_register_seeds(typed, lookup, section->section_index,
-    node->candidate->offset);
-  typed_state_apply_function_summaries(typed, lookup, section->section_index, node->candidate->offset);
-  if (lookup_uses_amiga_semantics(lookup))
-    platform_state_apply_policy_register_seeds(platform, lookup->policy, section->section_index,
+  /* A provided root is the complete external-entry state, including explicit
+   * unknowns. Reapplying declaration defaults here resurrects withdrawn roles
+   * after typed_flow_provided_entry cleared them. Interior point assertions
+   * and ordinary full analysis keep their existing transfer semantics. */
+  if (!(lookup->routine_inputs && node->is_root)) {
+    typed_state_apply_policy_register_seeds(typed, lookup, section->section_index,
       node->candidate->offset);
-  else memset(platform, 0, sizeof(*platform));
+    typed_state_apply_function_summaries(typed, lookup, section->section_index, node->candidate->offset);
+    if (lookup_uses_amiga_semantics(lookup))
+      platform_state_apply_policy_register_seeds(platform, lookup->policy, section->section_index,
+        node->candidate->offset);
+    else memset(platform, 0, sizeof(*platform));
+  }
   typed_state_import_layout_roots(typed, lookup, platform, section->section_index,
     node->candidate->offset);
 }
@@ -11375,6 +11792,36 @@ static void typed_state_apply_produced_storage_contracts(M68kRenderTypedState *s
 
 static int typed_flow_guarded_call_prefix(M68kRenderLookup *,const M68kDecodeIR *,uint8_t **,
     size_t,uint32_t,M68kRenderTypedState *,M68kRenderPlatformState *,M68kAnalysisFunctionSummary *,int,int *);
+
+/* Observe the exact selected ordinary call contract; never resolve again or
+ * promote an unknown component to an empty effect. This is not a closure. */
+static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t section,uint32_t consumer,
+    int known,size_t target_section,uint32_t target,const M68kAnalysisFunctionSummary *summary,int generated) {
+  if(!lookup->definition_dependencies) return 0;
+  JsonBuilder b={0};char *json=NULL;int rc=-1;
+  if(json_builder_create(&b) || json_builder_appendf(&b,
+      "{\"consumer\":%u,\"section\":%u,\"target_known\":%s,\"target_section\":%zu,\"target\":%u,\"summary_id\":",
+      consumer,section,known?"true":"false",target_section,target) ||
+      (summary ? json_builder_append_json_string(&b,summary->function_summary_id) : json_builder_append(&b,"null")) ||
+      json_builder_appendf(&b,",\"generated_platform\":%s,\"register_state\":%u,\"memory_state\":%u,\"escape_state\":%u,"
+      "\"invalid\":%s,\"result_count\":%u,\"memory_effect_count\":%u,\"escape_count\":%u,\"complete_for_retraction\":false",
+      generated?"true":"false",summary?summary->register_effect_state:0,
+      summary?summary->memory_effect_state:0,summary?summary->escape_effect_state:0,
+      !summary || summary->effects_invalid || summary->result_contract_invalid ? "true":"false",
+      summary?summary->result_count:0,summary?summary->memory_effect_count:0,summary?summary->escape_count:0)) goto done;
+  if (summary && summary->callable_kind==M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT) {
+    if(json_builder_append(&b,",\"canonical_callee\":{\"owner\":") ||
+       json_builder_append_json_string(&b,summary->callee_owner) ||
+       json_builder_appendf(&b,",\"entry_offset\":%u,\"contract_sha256\":",summary->callee_entry_offset) ||
+       json_builder_append_json_string(&b,summary->callee_contract_sha256) || json_builder_append(&b,"}")) goto done;
+  }
+  if(json_builder_append(&b,"}")) goto done;
+  json=json_builder_build(&b);if(!json) goto done;
+  M68kRoutineDependency d={.kind=M68K_ROUTINE_CALL_EFFECT,.section=section,.consumer=consumer,
+    .semantic_inputs_json=json};
+  rc=lookup->definition_dependencies(lookup->definition_dependencies_user,&d);
+done:free(json);json_builder_destroy(&b);return rc;
+}
 
 static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDecodeIR *decode, uint8_t **accepted_start,
     const M68kDecodeSectionIR *section, const M68kRenderTypedFlowNode *node, int allow_lookup_storage,
@@ -11425,7 +11872,10 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   if (instruction_has_call_flow_local(&instruction)) {
     uint8_t requested_address = 0U;
     uint8_t reg;
-    if (typed_flow_local_call_target(lookup, node->candidate, &target_section_index, &target_offset)) {
+    selected_local_effects=lookup_imported_call_summary(lookup,section->section_index,node->candidate);
+    if (selected_local_effects != NULL) {
+      /* Keep local_call_target_known false: the pointee is a different owner. */
+    } else if (typed_flow_local_call_target(lookup, node->candidate, &target_section_index, &target_offset)) {
       local_call_target_known = 1U;
       /* A target-declared summary is the durable callable contract.  Inferred
        * local effects remain useful only when no declared direct contract
@@ -11578,10 +12028,14 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   if ((instruction_has_call_flow_local(&instruction) || generated_platform_contract_selected != 0U) &&
       selected_local_effects != NULL &&
       selected_local_effects->result_contract_invalid == 0U && selected_local_effects->result_count != 0U) {
-    call_input_state = *out_typed_state;
+    typed_state_copy(&call_input_state, out_typed_state);
     result_summary = selected_local_effects;
     call_has_result_summary = 1U;
   }
+  if(record_typed_accesses && instruction_has_call_flow_local(&instruction) &&
+      definition_record_call_effect(lookup,(uint32_t)section->section_index,node->candidate->offset,
+        local_call_target_known,target_section_index,target_offset,selected_local_effects,
+        generated_platform_contract_selected)) return -1;
   typed_state_update_after_instruction(out_typed_state, lookup, out_platform_state, section->section_index,
     &instruction, node->candidate, selected_local_effects, node->candidate->offset,
     lookup->affine_entry_context == NULL);
@@ -11631,15 +12085,9 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   }
   if (instruction_has_call_flow_local(&instruction)) {
     out_typed_state->source_snapshot_entry &= M68K_TYPED_SOURCE_CONTEXT_IMAGE;
-    const M68kAnalysisFunctionSummary *effects = selected_local_effects;
-    uint8_t index;
-    int writes = effects == NULL || effects->effects_invalid ||
-      effects->memory_effect_state != M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ||
-      effects->escape_effect_state != M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT || effects->escape_count != 0U;
-    if (!writes) for (index = 0U; index < effects->memory_effect_count; ++index)
-      if (effects->memory_effects[index].kind == M68K_FUNCTION_SUMMARY_MEMORY_WRITE) writes = 1;
-    if (writes) typed_state_forget_memory_cells(out_typed_state);
-    else out_typed_state->memory_write_barriers |= M68K_CELL_WRITTEN_ABSOLUTE;
+    if(typed_region_apply_call_memory(lookup,out_typed_state,(uint32_t)section->section_index,
+        node->candidate->offset,(uint32_t)target_section_index,target_offset,selected_local_effects,
+        generated_platform_contract_selected)) return -1;
   }
   {
     int may_produce = instruction_has_call_flow_local(&instruction);
@@ -11653,8 +12101,17 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   typed_state_project_layout_roots(out_typed_state, lookup, out_platform_state);
   typed_state_import_layout_roots(out_typed_state, lookup, out_platform_state, section->section_index,
     node->candidate->offset);
-  if (candidate_terminates_a6_state(node->candidate) && node->successor_count == 0U)
-    typed_state_clear_all(out_typed_state);
+  if (candidate_terminates_a6_state(node->candidate) && node->successor_count == 0U) {
+    int admitted_exit=0;
+    if(lookup->routine_inputs) for(size_t t=0;t<node->candidate->target_count;++t) {
+      const M68kDecodeTarget *v=&node->candidate->targets[t];
+      if(v->has_section && v->section_index==section->section_index &&
+          (v->kind==M68K_DECODE_TARGET_BRANCH || v->kind==M68K_DECODE_TARGET_JUMP))
+        for(size_t e=0;e<lookup->routine_inputs->exit_target_count;++e)
+          if(v->offset==lookup->routine_inputs->exit_targets[e]) admitted_exit=1;
+    }
+    if(!admitted_exit) typed_state_clear_all(out_typed_state);
+  }
   return 0;
 }
 
@@ -11667,20 +12124,44 @@ static int typed_flow_process_node(M68kRenderLookup *lookup, const M68kDecodeIR 
   uint8_t before = lookup->suppress_address_value_observations;
   int result;
   lookup->suppress_address_value_observations = before || !record_typed_accesses;
+  if(lookup->routine_inputs) {
+    lookup->routine_inputs->consumer_section=(uint32_t)section->section_index;
+    lookup->routine_inputs->consumer_offset=node->candidate->offset;
+    M68kInstructionIR ins;
+    if(!m68k_decode_candidate_to_instruction(node->candidate,&ins))
+      for(uint8_t k=0;k<ins.operand_count && k<4;++k) {
+        uint8_t access=platform_operand_memory_access(&ins,k);
+        if(access!=M68K_SIM_ACCESS_NONE) routine_dependency(lookup,M68K_ROUTINE_MEMORY_ACCESS,(uint32_t)section->section_index,
+          node->candidate->offset,0,0,m68k_sim_operand_width_bytes(&ins,k),0,k,NULL);
+      }
+  }
+  uint8_t previous_recording=lookup->record_region_storage;
+  lookup->record_region_storage=record_typed_accesses && lookup->routine_inputs && lookup->routine_inputs->storage_output;
   result = typed_flow_process_node_impl(lookup, decode, accepted_start, section, node,
     allow_lookup_storage, record_typed_accesses, out_typed_state, out_platform_state, io_changed);
   if (result == 0 && node->word_proof_ready)
     memcpy(out_platform_state->word_values, node->platform_out.word_values,
       sizeof(out_platform_state->word_values));
+  lookup->record_region_storage=previous_recording;
   lookup->suppress_address_value_observations = before;
-  return result;
+  return lookup->routine_inputs && lookup->routine_inputs->failed ? -1 : result;
+}
+
+/* Keep cold cell capacity out of initialization traffic. Platform/control
+ * fields are all live and must reset; typed inactive tails are unspecified. */
+static size_t typed_flow_node_initialize(M68kRenderTypedFlowNode *node) {
+  memset(node,0,offsetof(M68kRenderTypedFlowNode,typed_in));
+  typed_state_zero_live(&node->typed_in);typed_state_zero_live(&node->typed_out);
+  memset(&node->platform_in,0,sizeof(*node)-offsetof(M68kRenderTypedFlowNode,platform_in));
+  return offsetof(M68kRenderTypedFlowNode,typed_in)+
+    2*typed_state_live_bytes(&node->typed_in)+sizeof(*node)-offsetof(M68kRenderTypedFlowNode,platform_in);
 }
 
 static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
-    M68kRenderTypedFlowNode **out_nodes, size_t *out_node_count, size_t **out_node_by_offset,
-    uint32_t *out_node_by_offset_count, Arena *arena) {
+    M68kRenderTypedFlowNode **out_nodes, size_t *out_node_count, M68kSourceNodeIndex **out_node_by_offset,
+    uint32_t *out_node_by_offset_count, Arena *arena, M68kRoutineNodeWorkspace *workspace) {
   M68kRenderTypedFlowNode *nodes = NULL;
-  size_t *node_by_offset = NULL;
+  M68kSourceNodeIndex *node_by_offset = NULL;
   size_t candidate_index;
   uint32_t render_extent;
   size_t node_count = 0U;
@@ -11700,19 +12181,47 @@ static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint
     if (candidate_is_accepted_start(section, accepted_start, candidate) && candidate->offset < render_extent)
       ++node_count;
   }
-  nodes = (M68kRenderTypedFlowNode *)arena_calloc(arena,
-    node_count != 0U ? node_count : 1U, sizeof(*nodes));
-  node_by_offset = (size_t *)arena_alloc(arena, ((size_t)render_extent + 1U) * sizeof(*node_by_offset));
+  size_t capacity=node_count ? node_count : 1;
+  if(capacity>SIZE_MAX/sizeof(*nodes)) return -1;
+  if(workspace) {
+    if(workspace->borrowed) return -1;
+    if(workspace->capacity<capacity) {
+      void *grown=realloc(workspace->nodes,capacity*sizeof(*nodes));
+      if(!grown) return -1;
+      workspace->nodes=grown;workspace->capacity=capacity;++workspace->allocations;
+    }
+    nodes=workspace->nodes;workspace->borrowed=1;
+  } else nodes=arena_alloc(arena,capacity*sizeof(*nodes));
+  if(nodes) for(size_t n=0;n<capacity;++n) {
+    size_t bytes=typed_flow_node_initialize(nodes+n);
+    if(workspace) workspace->initialized_bytes+=bytes;
+  }
+  node_by_offset = arena_calloc(arena,1,sizeof(*node_by_offset));
   if (nodes == NULL || node_by_offset == NULL) goto oom;
-  for (candidate_index = 0U; candidate_index <= (size_t)render_extent; ++candidate_index)
-    node_by_offset[candidate_index] = SIZE_MAX;
+  node_by_offset->owned_request_bytes=sizeof(*node_by_offset);
+  if(section->selected_presence_token) {
+    node_by_offset->count=node_count;
+    node_by_offset->selected=arena_calloc(arena,node_count ? node_count : 1,sizeof(*node_by_offset->selected));
+    node_by_offset->owned_request_bytes+=(node_count ? node_count : 1)*sizeof(*node_by_offset->selected);
+    if(!node_by_offset->selected) goto oom;
+  } else {
+    node_by_offset->count=(size_t)render_extent+1;
+    node_by_offset->dense=arena_alloc(arena,node_by_offset->count*sizeof(size_t));
+    node_by_offset->owned_request_bytes+=node_by_offset->count*sizeof(size_t);
+    if(!node_by_offset->dense) goto oom;
+    for(candidate_index=0;candidate_index<node_by_offset->count;++candidate_index) node_by_offset->dense[candidate_index]=SIZE_MAX;
+  }
   node_count = 0U;
   for (candidate_index = 0U; candidate_index < section->candidate_count; ++candidate_index) {
     const M68kDecodeCandidate *candidate = &section->candidates[candidate_index];
     if (!candidate_is_accepted_start(section, accepted_start, candidate) || candidate->offset >= render_extent)
       continue;
     nodes[node_count].candidate = candidate;
-    node_by_offset[candidate->offset] = node_count;
+    if(node_by_offset->dense) node_by_offset->dense[candidate->offset]=node_count;
+    else {
+      if(node_count && node_by_offset->selected[node_count-1].offset>=candidate->offset) goto oom;
+      node_by_offset->selected[node_count]=(M68kSourceNodeEntry){candidate->offset,node_count};
+    }
     ++node_count;
   }
   *out_nodes = nodes;
@@ -11731,7 +12240,7 @@ typedef struct M68kLoopCellDependency { size_t entry, exit; } M68kLoopCellDepend
 typedef struct M68kRenderTypedFlowGraph {
   M68kRenderTypedFlowNode *nodes;
   size_t node_count;
-  size_t *node_by_offset;
+  M68kSourceNodeIndex *node_by_offset;
   uint32_t node_by_offset_count;
   size_t *predecessor_offsets;
   size_t *predecessors;
@@ -11771,6 +12280,9 @@ typedef struct M68kRenderTypedFlowWorkflow {
   uint8_t loop_cells_loaned;
 } M68kRenderTypedFlowWorkflow;
 
+static int typed_flow_record_definition_dependencies(M68kRenderLookup *,const M68kDecodeIR *,
+    uint8_t **,const M68kRenderTypedFlowWorkflow *);
+
 static void typed_flow_workflow_destroy(M68kRenderTypedFlowWorkflow *workflow) {
   size_t section_index;
   if (workflow == NULL) return;
@@ -11806,7 +12318,7 @@ typedef struct M68kTypedIndirectSuccessor {
  * in every large typed-flow node. */
 static int typed_flow_build_successors_for_nodes(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
-    M68kRenderTypedFlowNode *nodes, size_t node_count, const size_t *node_by_offset,
+    M68kRenderTypedFlowNode *nodes, size_t node_count, const M68kSourceNodeIndex *node_by_offset,
     uint32_t node_by_offset_count, Arena *arena) {
   Arena *scratch = NULL;
   size_t *heads, *seen, *edge_pool = NULL;
@@ -11832,7 +12344,7 @@ static int typed_flow_build_successors_for_nodes(const M68kRenderLookup *lookup,
     if (ref == NULL || ref->reason != M68K_FACT_CODE_START_REASON_CONTROL_TARGET ||
         ref->section_index != section->section_index || ref->source_section_index != section->section_index ||
         ref->source_offset >= node_by_offset_count || ref->offset >= node_by_offset_count) continue;
-    source = node_by_offset[ref->source_offset]; target = node_by_offset[ref->offset];
+    source = source_node_at(node_by_offset,ref->source_offset); target = source_node_at(node_by_offset,ref->offset);
     if (source == SIZE_MAX || target == SIZE_MAX || source >= node_count || target >= node_count ||
         !accepted_start_at(section, accepted_start, ref->offset) ||
         !analysis_candidate_is_indirect_control(nodes[source].candidate, M68K_SIM_FLOW_JUMP)) continue;
@@ -11904,7 +12416,7 @@ static int typed_flow_offset_is_policy_entry_point(const M68kAnalysisPolicy *pol
 
 static int typed_flow_mark_roots(const M68kAnalysisPolicy *policy, const M68kDecodeSectionIR *section,
     const uint8_t *accepted_start,
-    M68kRenderTypedFlowNode *nodes, size_t node_count, const size_t *node_by_offset,
+    M68kRenderTypedFlowNode *nodes, size_t node_count, const M68kSourceNodeIndex *node_by_offset,
     uint32_t node_by_offset_count, Arena *arena) {
   uint16_t *incoming_counts = NULL;
   ArenaMark mark;
@@ -12001,11 +12513,15 @@ static void typed_state_seed_raw_image_cells(M68kRenderTypedState *state, const 
   }
 }
 
-static void typed_flow_reset_roots(const M68kRenderLookup *lookup, size_t section,
-    M68kRenderTypedFlowNode *nodes, size_t node_count) {
+static int typed_flow_provided_entry(const M68kRenderLookup *,const M68kDecodeSectionIR *,
+  uint32_t,M68kRenderTypedState *,M68kRenderPlatformState *);
+
+static void typed_flow_reset_region_roots(const M68kRenderLookup *lookup, size_t section,
+    M68kRenderTypedFlowNode *nodes, size_t node_count, const uint8_t *active) {
   size_t node_index;
   for (node_index = 0U; node_index < node_count; ++node_index) {
     M68kHardwareWordSet input_words[8], output_words[8];
+    if (active && !active[node_index]) continue;
     if (nodes[node_index].word_proof_ready) {
       memcpy(input_words, nodes[node_index].platform_in.word_values, sizeof(input_words));
       memcpy(output_words, nodes[node_index].platform_out.word_values, sizeof(output_words));
@@ -12033,9 +12549,14 @@ static void typed_flow_reset_roots(const M68kRenderLookup *lookup, size_t sectio
   }
 }
 
+static void typed_flow_reset_roots(const M68kRenderLookup *lookup, size_t section,
+    M68kRenderTypedFlowNode *nodes, size_t node_count) {
+  typed_flow_reset_region_roots(lookup, section, nodes, node_count, NULL);
+}
+
 static int typed_flow_initialize_roots(const M68kRenderLookup *lookup, const M68kAnalysisPolicy *policy, const M68kDecodeSectionIR *section,
     const uint8_t *accepted_start,
-    M68kRenderTypedFlowNode *nodes, size_t node_count, const size_t *node_by_offset,
+    M68kRenderTypedFlowNode *nodes, size_t node_count, const M68kSourceNodeIndex *node_by_offset,
     uint32_t node_by_offset_count, Arena *arena) {
   if (typed_flow_mark_roots(policy, section, accepted_start, nodes, node_count, node_by_offset,
       node_by_offset_count, arena) != 0) {
@@ -12049,7 +12570,7 @@ static int typed_flow_initialize_roots(const M68kRenderLookup *lookup, const M68
         (entry->reason != M68K_FACT_CODE_START_REASON_SECTION_ENTRY &&
          entry->reason != M68K_FACT_CODE_START_REASON_POLICY_ENTRY_OFFSET &&
          entry->code_start_evidence_kind != M68K_CODE_ORIGIN_EVIDENCE_RAW_IMAGE_ENTRY)) continue;
-    size_t n = node_by_offset[entry->offset];
+    size_t n = source_node_at(node_by_offset,entry->offset);
     if (n < node_count) nodes[n].source_snapshot_root |=
       entry->code_start_evidence_kind == M68K_CODE_ORIGIN_EVIDENCE_RAW_IMAGE_ENTRY ? TYPED_SOURCE_RAW_IMAGE_ENTRY : TYPED_SOURCE_SNAPSHOT_ENTRY;
   }
@@ -12068,7 +12589,8 @@ static int typed_flow_graph_build(M68kRenderTypedFlowGraph *graph, M68kRenderLoo
   if (graph == NULL) return -1;
   memset(graph, 0, sizeof(*graph));
   if (typed_flow_build_nodes(section, accepted_start, &graph->nodes, &graph->node_count,
-      &graph->node_by_offset, &graph->node_by_offset_count, arena) != 0) {
+      &graph->node_by_offset, &graph->node_by_offset_count, arena,
+      lookup->routine_inputs ? lookup->routine_inputs->node_workspace : NULL) != 0) {
     return -1;
   }
   if (typed_flow_build_successors_for_nodes(lookup, section, accepted_start, graph->nodes, graph->node_count,
@@ -12206,6 +12728,135 @@ static int hardware_relative_refine_compare_edge(const M68kRenderLookup *lookup,
   return 1;
 }
 
+/* The provider supplies a complete external-entry domain, not a policy seed
+ * pretending to kill incoming edges. Ordinary predecessors are still joined.
+ * Unimplemented shared-cell/platform/stack imports explicitly refuse. */
+static int typed_flow_provided_entry(const M68kRenderLookup *lookup,
+    const M68kDecodeSectionIR *section,uint32_t offset,M68kRenderTypedState *typed,
+    M68kRenderPlatformState *platform) {
+  M68kRoutineInputs *in=lookup->routine_inputs;
+  if(!in) return 0;
+  M68kRoutineInputDefinition d={0};
+  if(in->provide(in->user,(uint32_t)section->section_index,offset,&d)!=1 ||
+      !d.identity || !d.identity[0] || d.memory_unknown!=1 || d.stack_unknown!=1 ||
+      d.platform_unknown!=1 || d.register_count>7 || (d.register_count && !d.registers) ||
+      d.cell_count>16 || (d.cell_count && !d.cells) || d.type_import_count>16 ||
+      (d.type_import_count && !d.type_imports)) {
+    in->failed=1;return -1;
+  }
+  typed_state_clear_all(typed);memset(platform,0,sizeof(*platform));
+  /* Unknown memory means no original-prefix reads may be resurrected. */
+  typed->memory_write_barriers=M68K_CELL_WRITTEN_ALL;
+  uint8_t seen=0;
+  for(size_t n=0;n<d.register_count;++n) {
+    const M68kRoutineRegisterInput *r=&d.registers[n];uint8_t reg=r->address_register;
+    if(reg>=7 || (seen&(1U<<reg)) || r->alias_of < -1 || r->alias_of>=7) goto invalid;
+    if(r->alias_of>=0) {
+      if(!(seen&(1U<<r->alias_of)) || (r->struct_name && r->struct_name[0]) ||
+          r->array_count || r->array_index || r->byte_cursor || r->has_source_origin) goto invalid;
+      typed_state_copy_register_identity_result(typed,typed,M68K_ANALYSIS_REGISTER_ADDRESS,reg,
+        M68K_ANALYSIS_REGISTER_ADDRESS,(uint8_t)r->alias_of,AMIGA_OS_STRUCT_ID_NONE);
+      M68kRegisterAliasSnapshot aliases;typed_register_alias_snapshot(typed,&aliases);
+      aliases.roots[reg+8]=aliases.roots[r->alias_of+8];
+      aliases.offsets[reg+8]=aliases.offsets[r->alias_of+8];typed_register_alias_store(typed,&aliases);
+    } else {
+      if(!r->struct_name || !r->struct_name[0]) goto invalid;
+      uint16_t id=lookup_policy_struct_id_by_name(lookup->policy,r->struct_name);
+      if(id==AMIGA_OS_STRUCT_ID_NONE ||
+          (!r->array_count && r->array_index) || (r->array_count && r->array_index>=r->array_count) ||
+          r->byte_cursor<0 || r->byte_cursor>=lookup_policy_struct_size_by_id(lookup->policy,id)) goto invalid;
+      M68kRenderTypedProvenance provenance=typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_POLICY_SEED,
+        section->section_index,offset);
+      typed_state_set_reg_struct_id_array(typed,M68K_ANALYSIS_REGISTER_ADDRESS,reg,id,
+        r->array_count,r->array_index,&provenance);
+      typed->addr_regs[reg].byte_cursor=r->byte_cursor;
+      /* Like an ordinary independent policy input, this role is not a table
+       * selection. Canonicalize absent table coordinates with the shared helper. */
+      typed_table_origin_clear(&typed->addr_regs[reg].table_origin);
+      if(r->has_source_origin) {
+        uint32_t stride=lookup_policy_struct_size_by_id(lookup->policy,id);
+        uint64_t consumed=(uint64_t)r->array_index*stride+(uint32_t)r->byte_cursor;
+        if(r->source_section>=lookup->object->section_count || r->source_offset<consumed ||
+            (uint64_t)r->source_offset-consumed+(uint64_t)(r->array_count ? r->array_count : 1)*stride>
+              lookup->object->sections[r->source_section].size) goto invalid;
+        uint32_t runtime;
+        uint32_t owner_start=(uint32_t)((uint64_t)r->source_offset-consumed);
+        uint32_t owner_size=(uint32_t)((uint64_t)(r->array_count ? r->array_count : 1)*stride);
+        /* Equal source bytes do not identify one physical store when several
+         * execution/load views map the span. Require the existing unique-map proof. */
+        if(!lookup_source_unique_runtime_span(lookup,r->source_section,owner_start,owner_size,&runtime)) goto invalid;
+        typed_state_set_memory_base(typed,M68K_ANALYSIS_REGISTER_ADDRESS,reg,r->source_section,r->source_offset);
+      }
+    }
+    seen|=(uint8_t)(1U<<reg);
+  }
+  /* Only these explicitly admitted cells are known in this entry epoch.
+   * Reserve disposable canonical identities, never global writer values.
+   * Ordinary memory reads, overlap invalidation and joins consume the cells. */
+  for(size_t n=0;n<d.cell_count;++n) {
+    const M68kRoutineCellInput *c=&d.cells[n];uint32_t address,target;
+    uint16_t id=c->struct_name ? lookup_policy_struct_id_by_name(lookup->policy,c->struct_name) : AMIGA_OS_STRUCT_ID_NONE;
+    uint32_t bytes=id==AMIGA_OS_STRUCT_ID_NONE ? 0 : lookup_policy_struct_size_by_id(lookup->policy,id);
+    if(!bytes || !lookup_source_unique_runtime_span(lookup,c->source_section,c->source_offset,4,&address) ||
+        !lookup_source_unique_runtime_span(lookup,c->target_section,c->target_offset,bytes,&target)) goto invalid;
+    for(size_t j=0;j<n;++j) if(d.cells[j].source_section==c->source_section &&
+      (uint64_t)d.cells[j].source_offset+4>c->source_offset && (uint64_t)c->source_offset+4>d.cells[j].source_offset) goto invalid;
+    int added=0;
+    M68kRenderLookup *mutable_lookup=(M68kRenderLookup *)lookup;
+    if(!typed_storage_reserve_identity(mutable_lookup,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,c->source_section,0,address,&added)) goto invalid;
+    uint32_t key=typed_memory_storage_id(lookup,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,c->source_section,0,address);
+    M68kRenderTypedStoredValue value;typed_stored_value_clear(&value);
+    value.struct_id=id;value.pointer_value_known=1;value.pointer_value=target;
+    value.pointer_candidate_count=1;value.pointer_candidates[0]=target;
+    value.pointer_target_known=1;value.pointer_target_section_index=c->target_section;value.pointer_target_offset=c->target_offset;
+    value.provenance=typed_provenance_make(M68K_PLATFORM_TYPE_PROVENANCE_POLICY_SEED,section->section_index,offset);
+    typed_stored_value_update_known(&value);typed_state_set_memory_cell(typed,key,&value);
+    if(!key || !typed_state_memory_cell(typed,key)) goto invalid;
+    routine_dependency(lookup,M68K_ROUTINE_INPUT,(uint32_t)section->section_index,offset,c->source_section,c->source_offset,4,
+      id,0,d.identity);
+  }
+  for(size_t n=0;n<d.type_import_count;++n) {
+    const M68kRoutineTypeImport *c=&d.type_imports[n];uint32_t address;
+    uint16_t id=c->struct_name && c->struct_name[0] ? lookup_policy_struct_id_by_name(lookup->policy,c->struct_name) : AMIGA_OS_STRUCT_ID_NONE;
+    if(c->state>M68K_REGION_CELL_CONFLICTING ||
+        !lookup_source_unique_runtime_span(lookup,c->source_section,c->source_offset,4,&address) ||
+        (c->state==M68K_REGION_CELL_KNOWN ? id==AMIGA_OS_STRUCT_ID_NONE : id!=AMIGA_OS_STRUCT_ID_NONE) ||
+        (c->state!=M68K_REGION_CELL_KNOWN && (c->array_count || c->array_index || c->byte_cursor)) ||
+        (!c->array_count && c->array_index) || (c->array_count && c->array_index>=c->array_count) ||
+        c->byte_cursor<0 || (id!=AMIGA_OS_STRUCT_ID_NONE && c->byte_cursor>=lookup_policy_struct_size_by_id(lookup->policy,id))) goto invalid;
+    for(size_t j=0;j<n;++j) if(d.type_imports[j].source_section==c->source_section &&
+        (uint64_t)d.type_imports[j].source_offset+4>c->source_offset && (uint64_t)c->source_offset+4>d.type_imports[j].source_offset) goto invalid;
+    for(size_t j=0;j<d.cell_count;++j) if(d.cells[j].source_section==c->source_section &&
+        (uint64_t)d.cells[j].source_offset+4>c->source_offset && (uint64_t)c->source_offset+4>d.cells[j].source_offset) goto invalid;
+    M68kRenderLookup *mutable_lookup=(M68kRenderLookup *)lookup;
+    if(!typed_storage_reserve_identity(mutable_lookup,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,c->source_section,0,address,NULL)) goto invalid;
+    M68kRenderTypedStoredValue value;typed_stored_value_clear(&value);
+    if(c->state==M68K_REGION_CELL_KNOWN) {
+      value.struct_id=id;value.array_element_count=c->array_count;value.array_element_index=c->array_index;value.byte_cursor=c->byte_cursor;
+      /* The import may summarize several writer regions. Its entry is not
+       * a fabricated unique producer; the named input dependency owns it. */
+      value.provenance.merge_conflicted=1;
+      typed_stored_value_update_known(&value);
+      uint32_t key=typed_memory_storage_id(lookup,M68K_RENDER_TYPED_STORAGE_ABSOLUTE,c->source_section,0,address);
+      typed_state_set_memory_cell(typed,key,&value);
+      if(!key || !typed_state_memory_cell(typed,key)) goto invalid;
+    }
+    M68kRoutineDependency dep={.kind=M68K_ROUTINE_TYPE_IMPORT,.section=(uint32_t)section->section_index,.consumer=offset,
+      .target_section=c->source_section,.target=c->source_offset,.width=4,.field_value_kind=c->state,
+      .result_name=c->state==M68K_REGION_CELL_KNOWN ? c->struct_name : NULL,.name=d.identity};
+    static const char *states[]={"absent","known","unknown","conflicting"};
+    char details[384];snprintf(details,sizeof(details),
+      "{\"source_section\":%u,\"source_offset\":%u,\"state\":\"%s\",\"pointer_value_known\":%s,\"pointer_target_known\":%s,\"raw_long_value_known\":%s}",
+      c->source_section,c->source_offset,states[c->state],value.pointer_value_known ? "true" : "false",
+      value.pointer_target_known ? "true" : "false",value.raw_long_value_known ? "true" : "false");
+    dep.semantic_inputs_json=details;routine_record_dependency(lookup,&dep);
+  }
+  routine_dependency(lookup,M68K_ROUTINE_INPUT,(uint32_t)section->section_index,offset,0,0,0,0,0,d.identity);
+  return 1;
+invalid:
+  in->failed=1;return -1;
+}
+
 static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size_t node_index,
     const M68kRenderLookup *lookup, const M68kDecodeSectionIR *section) {
   M68kRenderTypedFlowNode *node;
@@ -12219,7 +12870,10 @@ static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size
   memset(&typed_input, 0, sizeof(typed_input));
   memset(&platform_input, 0, sizeof(platform_input));
   has_input = node->is_root != 0U;
-  if (has_input) {
+  if (has_input && lookup->routine_inputs) {
+    if(typed_flow_provided_entry(lookup,section,node->candidate->offset,&typed_input,&platform_input)<0)
+      return 0;
+  } else if (has_input) {
     typed_state_seed_declared_app_cells(&typed_input, lookup, section->section_index, node->candidate->offset);
     typed_input.source_snapshot_entry = node->source_snapshot_root ? M68K_TYPED_SOURCE_CONTEXT_IMAGE : 0U;
     if (node->source_snapshot_root & TYPED_SOURCE_RAW_IMAGE_ENTRY)
@@ -12239,13 +12893,13 @@ static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size
     int loop_cells = predecessor->candidate->mnemonic_id == M68K_ASM_MNEMONIC_DBF &&
       typed_flow_has_loop_cell_edge(graph, pred_index, node_index);
     if ((lookup && edge->zero_read_relation) || loop_cells) {
-      refined = *edge;
+      typed_state_copy(&refined, edge);
       if (lookup && edge->zero_read_relation) typed_read_refine_edge(lookup, predecessor, node, &refined);
       if (loop_cells) typed_flow_refine_loop_cell_edge(graph, lookup, pred_index, node_index, &refined);
       edge = &refined;
     }
     if (!has_input) {
-      typed_input = *edge;
+      typed_state_copy(&typed_input, edge);
       platform_input = predecessor->platform_out;
       has_input = 1;
     } else {
@@ -12261,7 +12915,7 @@ static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size
       M68kRenderPlatformState platform;
       if (!caller->has_in) continue;
       typed_flow_call_entry_input(lookup, section, caller, &entry, &platform);
-      if (!has_input) { typed_input = entry; platform_input = platform; has_input = 1; }
+      if (!has_input) { typed_state_copy(&typed_input, &entry); platform_input = platform; has_input = 1; }
       else { (void)typed_state_merge_into(&typed_input, &entry, lookup ? lookup->policy : NULL);
         (void)platform_state_merge_into(&platform_input, &platform); }
     }
@@ -12274,7 +12928,7 @@ static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size
       (typed_state_equal(&node->typed_in, &typed_input) && platform_states_equal(&node->platform_in, &platform_input)))) {
     return 0;
   }
-  node->typed_in = typed_input;
+  typed_state_copy(&node->typed_in, &typed_input);
   node->platform_in = platform_input;
   node->has_in = has_input ? 1U : 0U;
   return 1;
@@ -12347,6 +13001,7 @@ static int hardware_relative_analyze_graph(M68kRenderLookup *lookup, const M68kD
    * Failed/incomplete solves leave unknown values, never a stale proof. */
   for (index = 0U; index < graph->node_count; ++index) {
     graph->nodes[index].word_proof_ready = 0U;
+    memset(graph->nodes[index].definition_relative_inputs,0,sizeof(graph->nodes[index].definition_relative_inputs));
     memset(graph->nodes[index].platform_in.word_values, 0, sizeof(graph->nodes[index].platform_in.word_values));
     memset(graph->nodes[index].platform_out.word_values, 0, sizeof(graph->nodes[index].platform_out.word_values));
   }
@@ -12504,6 +13159,11 @@ static int hardware_relative_analyze_graph(M68kRenderLookup *lookup, const M68kD
       sizeof(inputs[index].word_values));
     memcpy(graph->nodes[index].platform_out.word_values, outputs[index].word_values,
       sizeof(outputs[index].word_values));
+    /* Retain the converged relative domain beside the existing word packet.
+     * Empty packets retract old hints; no second solver or policy echo. */
+    if(lookup->definition_dependencies)
+      memcpy(graph->nodes[index].definition_relative_inputs, inputs[index].relative_hardware,
+        sizeof(inputs[index].relative_hardware));
     graph->nodes[index].word_proof_ready = 1U;
     if (!record_accesses || !has_in[index]) continue;
     M68kRenderPlatformState proof = inputs[index];
@@ -12589,9 +13249,9 @@ typedef struct TypedFlowVisitTrace {
   size_t platform_first_changed_byte, typed_first_changed_byte;
 } TypedFlowVisitTrace;
 
-static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
+static int typed_flow_solve_region_mode(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
     uint8_t **accepted_start, const M68kDecodeSectionIR *section, M68kRenderTypedFlowGraph *graph,
-    int final_pass, int *io_changed, Arena *arena) {
+    int final_pass, int *io_changed, Arena *arena, const uint8_t *active, size_t *visits, size_t *record_visits, int boundary) {
   size_t iteration_limit = typed_flow_limit_from_env("AMIGA_REVERSING_TYPED_FLOW_MAX_ITERATIONS",
     M68K_RENDER_TYPED_FLOW_DEFAULT_ITERATION_LIMIT);
   size_t node_visit_limit = typed_flow_limit_from_env("AMIGA_REVERSING_TYPED_FLOW_MAX_NODE_VISITS",
@@ -12605,8 +13265,14 @@ static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup
   ArenaMark mark;
   int result = -1;
   if (graph == NULL || arena == NULL) return -1;
-  typed_flow_reinitialize_roots(lookup, section->section_index, graph->nodes, graph->node_count);
+  if (active) typed_flow_reset_region_roots(lookup, section->section_index, graph->nodes, graph->node_count, active);
+  else typed_flow_reinitialize_roots(lookup, section->section_index, graph->nodes, graph->node_count);
   if (graph->node_count == 0U) return 0;
+  if(lookup->routine_inputs) for(size_t n=0;n<graph->node_count;++n)
+    if(graph->nodes[n].is_root) (void)typed_flow_recompute_node_input(graph,n,lookup,section);
+  if(lookup->routine_inputs && lookup->routine_inputs->failed) return -1;
+  if(boundary) for(size_t n=0;n<graph->node_count;++n) if(active[n])
+    (void)typed_flow_recompute_node_input(graph,n,lookup,section);
   mark = arena_mark(arena);
   queue = (size_t *)arena_alloc(arena, graph->node_count * sizeof(*queue));
   queued = (uint8_t *)arena_calloc(arena, graph->node_count, sizeof(*queued));
@@ -12615,9 +13281,14 @@ static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup
     trace_nodes = arena_calloc(arena, graph->node_count, sizeof(*trace_nodes));
     if (trace_nodes == NULL) goto cleanup;
   }
-  max_visits = typed_flow_visit_limit(graph->node_count, iteration_limit, node_visit_limit);
+  size_t solve_count=graph->node_count;
+  if(active) {
+    solve_count=0;
+    for(size_t n=0;n<graph->node_count;++n) solve_count+=active[n]!=0;
+  }
+  max_visits = typed_flow_visit_limit(solve_count, iteration_limit, node_visit_limit);
   for (node_index = 0U; node_index < graph->node_count; ++node_index) {
-    if (graph->nodes[node_index].has_in != 0U &&
+    if ((!active || active[node_index]) && graph->nodes[node_index].has_in != 0U &&
         typed_flow_enqueue_node(queue, queued, graph->node_count, &queue_head, &queue_count, node_index) != 0) {
       goto cleanup;
     }
@@ -12645,13 +13316,8 @@ static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup
       TypedFlowVisitTrace *trace_node = &trace_nodes[node_index];
       ++trace_node->visits;
       if (!typed_state_equal(&node->typed_out, &next_typed_state)) {
-        const unsigned char *old_bytes = (const unsigned char *)&node->typed_out;
-        const unsigned char *new_bytes = (const unsigned char *)&next_typed_state;
-        size_t byte_index;
         ++trace_node->typed_changes;
-        for (byte_index = 0U; byte_index < sizeof(next_typed_state); ++byte_index)
-          if (old_bytes[byte_index] != new_bytes[byte_index]) break;
-        trace_node->typed_first_changed_byte = byte_index;
+        trace_node->typed_first_changed_byte = typed_state_first_changed_byte(&node->typed_out, &next_typed_state);
       }
       if (!platform_states_equal(&node->platform_out, &next_platform_state)) {
         const unsigned char *old_bytes = (const unsigned char *)&node->platform_out;
@@ -12664,14 +13330,15 @@ static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup
       }
     }
     }
+    if (active && !boundary && node->call_target < graph->node_count && !active[node->call_target]) goto cleanup;
     if (graph->call_inputs_enabled && node->call_target < graph->node_count &&
-        typed_flow_recompute_node_input(graph, node->call_target, lookup, section) &&
+        (!boundary || active[node->call_target]) && typed_flow_recompute_node_input(graph, node->call_target, lookup, section) &&
         typed_flow_enqueue_node(queue, queued, graph->node_count, &queue_head, &queue_count,
           node->call_target) != 0) goto cleanup;
     if (inactive || node->has_out == 0U || !typed_state_equal(&node->typed_out, &next_typed_state) ||
         !platform_states_equal(&node->platform_out, &next_platform_state)) {
       if(!inactive) {
-        node->typed_out = next_typed_state;
+        typed_state_copy(&node->typed_out, &next_typed_state);
         node->platform_out = next_platform_state;
         node->has_out = 1U;
       }
@@ -12680,6 +13347,7 @@ static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup
       for (size_t d = typed_flow_loop_cell_dependency_start(graph, node_index);
           d < graph->loop_cell_dependency_count && graph->loop_cell_dependencies[d].entry == node_index; ++d) {
         size_t exit = graph->loop_cell_dependencies[d].exit;
+        if(active && !active[exit]) {if(boundary) continue;goto cleanup;}
         if (typed_flow_recompute_node_input(graph, exit, lookup, section) &&
             typed_flow_enqueue_node(queue, queued, graph->node_count, &queue_head, &queue_count, exit) != 0)
           goto cleanup;
@@ -12687,6 +13355,7 @@ static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup
       for (successor_index = 0U; successor_index < node->successor_count; ++successor_index) {
         size_t successor = node->successors[successor_index];
         if (successor >= graph->node_count) continue;
+        if (active && !active[successor]) {if(boundary) continue;goto cleanup;}
         if (typed_flow_recompute_node_input(graph, successor, lookup, section)) {
           if (typed_flow_enqueue_node(queue, queued, graph->node_count, &queue_head, &queue_count, successor) != 0)
             goto cleanup;
@@ -12700,17 +13369,19 @@ static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup
     for (node_index = 0U; node_index < graph->node_count; ++node_index) {
       M68kRenderTypedState ignored_typed_state;
       M68kRenderPlatformState ignored_platform_state;
-      if (graph->nodes[node_index].has_in == 0U) continue;
+      if ((active && !active[node_index]) || graph->nodes[node_index].has_in == 0U) continue;
+      if (record_visits) ++*record_visits;
       if (typed_flow_process_node(lookup, decode, accepted_start, section, &graph->nodes[node_index], 0,
           1, &ignored_typed_state, &ignored_platform_state, NULL) != 0) {
         goto cleanup;
       }
     }
-    if (hardware_relative_analyze_graph(lookup, section, graph, arena, 1) != 0) goto cleanup;
+    if (!active && hardware_relative_analyze_graph(lookup, section, graph, arena, 1) != 0) goto cleanup;
   }
   result = 0;
 
 cleanup:
+  if (visits) *visits = node_visit_count;
   {
     const char *trace = getenv("AMIGA_REVERSING_PROFILE_TYPED_FLOW");
     if (trace != NULL && strcmp(trace, "1") == 0)
@@ -12735,6 +13406,20 @@ cleanup:
   }
   arena_rewind(arena, mark);
   return result;
+}
+
+static int typed_flow_solve_region(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
+    uint8_t **accepted, const M68kDecodeSectionIR *section, M68kRenderTypedFlowGraph *graph,
+    int final_pass, int *changed, Arena *arena, const uint8_t *active, size_t *visits, size_t *records) {
+  return typed_flow_solve_region_mode(lookup,decode,accepted,section,graph,final_pass,changed,
+    arena,active,visits,records,0);
+}
+
+static int render_lookup_analyze_typed_refs_for_section(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
+    uint8_t **accepted_start, const M68kDecodeSectionIR *section, M68kRenderTypedFlowGraph *graph,
+    int final_pass, int *io_changed, Arena *arena) {
+  return typed_flow_solve_region(lookup, decode, accepted_start, section, graph,
+    final_pass, io_changed, arena, NULL, NULL, NULL);
 }
 
 static int amiga_vector_has_typed_flow_info(const AmigaOsLibraryVectorInfo *vector) {
@@ -12798,6 +13483,7 @@ static int render_lookup_has_typed_flow_sources(const M68kRenderLookup *lookup, 
     uint8_t **accepted_start) {
   size_t index;
   if (lookup == NULL) return 0;
+  if (lookup->routine_inputs) return 1;
   if (lookup->inferred_function_summary_count && lookup->control_facts &&
       lookup->control_facts->relative_dispatch_count) return 1;
   if (lookup->typed_app_slot_count != 0U || lookup->typed_storage_slot_count != 0U ||
@@ -12826,7 +13512,7 @@ static int render_lookup_has_typed_flow_sources(const M68kRenderLookup *lookup, 
         const M68kDecodeCandidate *candidate = &section->candidates[candidate_index];
         M68kInstructionIR instruction;
         if (accepted_start[index] == NULL || candidate->offset >= section->size ||
-            accepted_start[index][candidate->offset] == 0U ||
+            accepted_start_at(section,accepted_start[index],candidate->offset) == 0U ||
             m68k_decode_candidate_to_instruction(candidate, &instruction) != 0) continue;
         if (instruction.mnemonic_id == M68K_ASM_MNEMONIC_LEA && instruction.operand_count == 2U &&
             operand_address_register_index_local(&instruction.operands[1], NULL)) return 1;
@@ -12865,7 +13551,8 @@ static int typed_flow_workflow_prepare(M68kRenderTypedFlowWorkflow *workflow,
   size_t section_index;
   if (workflow == NULL || lookup == NULL || decode == NULL || accepted_start == NULL) return -1;
   memset(workflow, 0, sizeof(*workflow));
-  if ((!lookup_uses_amiga_semantics(lookup) && !lookup_has_custom_record_seed(lookup)) ||
+  if ((!lookup_uses_amiga_semantics(lookup) && !lookup_has_custom_record_seed(lookup) &&
+       !lookup->definition_dependencies) ||
       !render_lookup_has_typed_flow_sources(lookup, decode, accepted_start)) {
     return 0;
   }
@@ -12886,6 +13573,244 @@ static int typed_flow_workflow_prepare(M68kRenderTypedFlowWorkflow *workflow,
 fail:
   typed_flow_workflow_destroy(workflow);
   return -1;
+}
+
+/* Rebuild only the selected accepted CFG with named entry facts. No member
+ * platform passes, call discovery, source planner or retained value baseline.
+ * The caller owns the isolated lookup/candidate; failure must not be published. */
+int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,const M68kDecodeIR *decode,
+    uint8_t **accepted,uint32_t start,uint32_t end,M68kRoutineInputs *inputs,M68kRoutineSolveReport *report) {
+  if(!report) return -1;memset(report,0,sizeof(*report));report->reason="invalid routine subject";
+  if(!lookup || !decode || decode->section_count!=1 || !accepted || !accepted[0] ||
+      !inputs || !inputs->provide || !inputs->record || start>=end || end>decode->sections[0].size ||
+      lookup->routine_inputs || lookup->pending_source_flow) return -1;
+  if(inputs->storage_output) {
+    m68k_region_storage_destroy(inputs->storage_output);
+    inputs->storage_output->arena=arena_create(512);
+    if(!inputs->storage_output->arena) return -1;
+  }
+  if(inputs->effect_output) {
+    if(inputs->effect_output==inputs->effect_import) return -1;
+    m68k_region_effects_destroy(inputs->effect_output);
+    inputs->effect_output->start=start;inputs->effect_output->end=end;
+    if(inputs->effect_import && (inputs->effect_import->start!=start || inputs->effect_import->end!=end)) return -1;
+  }
+  const M68kDecodeSectionIR *section=&decode->sections[0];
+  /* An exit names an already accepted instruction, never permission to decode
+   * or discover a new destination. Extra/duplicate/interior exits are errors. */
+  if(inputs->exit_target_count && !inputs->exit_targets) return -1;
+  for(size_t e=0;e<inputs->exit_target_count;++e) {
+    uint32_t target=inputs->exit_targets[e];int found=0;
+    if(target>=section->size || (target>=start && target<end)) return -1;
+    for(size_t k=0;k<e;++k) if(inputs->exit_targets[k]==target) return -1;
+    for(size_t n=0;n<section->candidate_count;++n) {
+      const M68kDecodeCandidate *c=&section->candidates[n];
+      if(c->offset==target && candidate_is_accepted_start(section,accepted[0],c)) found=1;
+    }
+    if(!found) return -1;
+  }
+  uint8_t presence_token=1;
+  uint8_t *mask=section->selected_presence_token ? &presence_token : calloc((size_t)section->size+1,1);
+  if(!mask) return -1;
+  M68kDecodeSectionIR *selected_section=(M68kDecodeSectionIR *)section;
+  if(section->selected_presence_token) {
+    selected_section->region_presence_token=mask;
+    selected_section->region_presence_start=start;selected_section->region_presence_end=end;
+  }
+  uint8_t *local[1]={mask};M68kRenderTypedFlowWorkflow flow={0};int rc=1;clock_t began=clock();
+  M68kTypedStateCopyWork state_work={0}, *parent_work=typed_state_copy_work;
+  typed_state_copy_work=&state_work;
+  inputs->failed=0;lookup->routine_inputs=inputs;
+  uint32_t cursor=start;
+  for(size_t i=0;i<section->candidate_count;++i) {
+    const M68kDecodeCandidate *c=&section->candidates[i];
+    if(!candidate_is_accepted_start(section,accepted[0],c)) continue;
+    if(c->offset>=start && c->offset<end) {
+      if(c->offset<cursor || c->byte_count>end-c->offset) goto done;
+      if(c->offset!=start && typed_flow_exposed_entry(lookup,0,c->offset)) {
+        report->reason="exposed interior entry requires its own input boundary";goto done;
+      }
+      cursor=c->offset+c->byte_count;if(!section->selected_presence_token) mask[c->offset]=1;
+      M68kInstructionIR ins;const M68kSimFormMetadata *m=analysis_cfg_candidate_metadata(c,&ins);
+      if(!m) goto done;
+      if(m->flow_kind==M68K_SIM_FLOW_TRAP ||
+          analysis_candidate_is_indirect_control(c,M68K_SIM_FLOW_JUMP)) {
+        report->reason="opaque control requires wider routine boundary";goto done;
+      }
+      if(instruction_has_call_flow_local(&ins)) {
+        size_t target_section;uint32_t target;
+        int known=typed_flow_local_call_target(lookup,c,&target_section,&target);
+        const M68kAnalysisFunctionSummary *summary=known ?
+          lookup_configured_direct_function_summary(lookup,target_section,target) : NULL;
+        routine_dependency(lookup,M68K_ROUTINE_CALL,0,c->offset,known ? (uint32_t)target_section : UINT32_MAX,
+          known ? target : 0,0,summary ? 1 : 0,0,summary ? summary->function_summary_id : NULL);
+        if(!summary || summary->effects_invalid || summary->result_contract_invalid) {
+          report->reason="call requires admitted input/effect boundary";goto done;
+        }
+      }
+      if(render_cfg_candidate_has_fallthrough(c) && c->offset+c->byte_count<end &&
+          !accepted_start_at(section,accepted[0],c->offset+c->byte_count)) {
+        report->reason="unaccepted fallthrough inside routine";goto done;
+      }
+      for(size_t t=0;t<c->target_count;++t) {
+        const M68kDecodeTarget *v=&c->targets[t];
+        if((v->kind==M68K_DECODE_TARGET_BRANCH || v->kind==M68K_DECODE_TARGET_JUMP) &&
+            (!v->has_section || v->section_index || v->offset<start || v->offset>=end ||
+              !accepted_start_at(section,accepted[0],v->offset))) {
+          int admitted=0;
+          if(v->has_section && !v->section_index) for(size_t k=0;k<inputs->exit_target_count;++k)
+            if(inputs->exit_targets[k]==v->offset) admitted=1;
+          if(!admitted) {report->reason="outgoing control requires wider routine boundary";goto done;}
+        }
+      }
+      if(render_cfg_candidate_has_fallthrough(c) && c->offset+c->byte_count==end) {
+        int admitted=0;for(size_t k=0;k<inputs->exit_target_count;++k) if(inputs->exit_targets[k]==end) admitted=1;
+        if(!admitted) {report->reason="routine fallthrough leaves boundary";goto done;}
+      }
+    } else for(size_t t=0;t<c->target_count;++t) {
+      const M68kDecodeTarget *v=&c->targets[t];
+      if((v->kind==M68K_DECODE_TARGET_BRANCH || v->kind==M68K_DECODE_TARGET_JUMP ||
+          ((v->kind==M68K_DECODE_TARGET_CALL || v->kind==M68K_DECODE_TARGET_DATA) && v->offset!=start)) &&
+          v->has_section && !v->section_index && v->offset>=start && v->offset<end) {
+        report->reason="incoming control requires additional admitted entry";goto done;
+      }
+    }
+  }
+  if(cursor!=end) goto done;
+  for(uint16_t n=0;n<lookup->policy->named_label_count;++n) {
+    const M68kAnalysisNamedLabel *label=&lookup->policy->named_labels[n];
+    if(label->domain==M68K_ANALYSIS_LABEL_DOMAIN_SOURCE &&
+        (!label->has_section_index || !label->section_index) &&
+        label->offset>=start && label->offset<end && !accepted_start_at(section,mask,label->offset)) {
+      report->reason="required interior label invalidates accepted routine";goto done;
+    }
+  }
+  if(render_lookup_build_static_record_arrays(lookup) || typed_flow_workflow_prepare(&flow,lookup,decode,local) ||
+      !flow.graphs || !flow.graphs[0].node_count) {rc=-1;goto done;}
+  M68kRenderTypedFlowGraph *g=&flow.graphs[0];report->nodes=g->node_count;
+  for(size_t n=0;n<g->node_count;++n) {
+    if(g->nodes[n].is_root) ++report->entry_reads;
+    for(size_t e=0;e<g->nodes[n].successor_count;++e) routine_dependency(lookup,M68K_ROUTINE_CONTROL_EDGE,0,g->nodes[n].candidate->offset,
+      0,g->nodes[g->nodes[n].successors[e]].candidate->offset,0,0,0,NULL);
+  }
+  /* Withdraw both hits and misses in this routine before the new epoch. */
+  size_t kept=0;
+  for(size_t i=0;i<lookup->typed_access_count;++i) {
+    M68kRenderTypedAccess *a=&lookup->typed_accesses[i];
+    if(a->section_index || a->offset<start || a->offset>=end) lookup->typed_accesses[kept++]=*a;
+  }
+  lookup->typed_access_count=kept;kept=0;
+  for(size_t i=0;i<lookup->unresolved_typed_access_count;++i) {
+    M68kRenderUnresolvedTypedAccess *a=&lookup->unresolved_typed_accesses[i];
+    if(a->section_index || a->offset<start || a->offset>=end) lookup->unresolved_typed_accesses[kept++]=*a;
+  }
+  lookup->unresolved_typed_access_count=kept;
+  /* A new input epoch owns its observations as well as its value packets.
+   * In particular, old call-input observations must not feed later exposure
+   * discovery after their supporting role has been removed. */
+#define WITHDRAW_ROUTINE_ROWS(rows,count,section_field,offset_field) do { \
+  size_t retained=0; \
+  for(size_t k=0;k<lookup->count;++k) { \
+    if(lookup->rows[k].section_field || lookup->rows[k].offset_field<start || \
+        lookup->rows[k].offset_field>=end) lookup->rows[retained++]=lookup->rows[k]; \
+  } \
+  lookup->count=retained; \
+} while(0)
+  WITHDRAW_ROUTINE_ROWS(affine_address_uses,affine_address_use_count,section_index,offset);
+  WITHDRAW_ROUTINE_ROWS(layout_field_uses,layout_field_use_count,section_index,offset);
+  WITHDRAW_ROUTINE_ROWS(hardware_address_uses,hardware_address_use_count,section_index,use.offset);
+  WITHDRAW_ROUTINE_ROWS(address_value_consumers,address_value_consumer_count,section_index,fact.offset);
+  WITHDRAW_ROUTINE_ROWS(function_summary_uses,function_summary_use_count,caller_section_index,caller_offset);
+  WITHDRAW_ROUTINE_ROWS(source_read_requests,source_read_request_count,producer.section_index,producer.offset);
+#undef WITHDRAW_ROUTINE_ROWS
+  for(size_t n=0;n<g->node_count;++n) if(g->nodes[n].is_root)
+    (void)typed_flow_recompute_node_input(g,n,lookup,section);
+  if(inputs->failed || hardware_relative_analyze_graph(lookup,section,g,flow.arena,0)) {rc=-1;goto done;}
+  rc=typed_flow_solve_region(lookup,decode,local,section,g,1,NULL,flow.arena,NULL,
+    &report->visits,&report->recorded_nodes);
+  if(!rc) for(size_t e=0;e<inputs->exit_target_count;++e) {
+    uint32_t target=inputs->exit_targets[e],consumer=0;size_t paths=0;
+    M68kRenderTypedRegValue merged[7];memset(merged,0,sizeof(merged));
+    for(size_t n=0;n<g->node_count;++n) {
+      const M68kRenderTypedFlowNode *node=&g->nodes[n];if(!node->has_out) continue;
+      int reaches=render_cfg_candidate_has_fallthrough(node->candidate) &&
+        node->candidate->offset+node->candidate->byte_count==target;
+      for(size_t t=0;t<node->candidate->target_count;++t) {
+        const M68kDecodeTarget *v=&node->candidate->targets[t];
+        if(v->has_section && !v->section_index && v->offset==target &&
+            (v->kind==M68K_DECODE_TARGET_BRANCH || v->kind==M68K_DECODE_TARGET_JUMP)) reaches=1;
+      }
+      if(!reaches) continue;
+      routine_dependency(lookup,M68K_ROUTINE_CONTROL_EDGE,0,node->candidate->offset,0,target,0,0,0,NULL);
+      for(uint8_t reg=0;reg<7;++reg) {
+        if(!paths) merged[reg]=node->typed_out.addr_regs[reg];
+        else (void)typed_reg_merge(&merged[reg],&node->typed_out.addr_regs[reg],lookup->policy);
+      }
+      consumer=paths ? UINT32_MAX : node->candidate->offset;++paths;
+    }
+    if(!paths) {report->reason="declared exit has no converged predecessor";rc=1;break;}
+    for(uint8_t reg=0;reg<7;++reg) {
+      const M68kRenderTypedRegValue *v=&merged[reg];int known=v->known && !v->type_conflicted;
+      M68kRoutineDependency d={.kind=M68K_ROUTINE_EXIT_REGISTER,.section=0,.consumer=consumer,
+        .target_section=0,.target=target,.register_index=reg,.width=4,
+        .result_name=known ? lookup_policy_struct_name_by_id(lookup->policy,v->struct_id) : NULL,
+        .array_count=known ? v->array_element_count : 0,.array_index=known ? v->array_element_index : 0,
+        .byte_cursor=known ? v->byte_cursor : 0,
+        .origin_kind=known ? v->origin.kind : 0,.origin_base_register=known ? v->origin.base_reg : 0,
+        .origin_displacement=known ? v->origin.displacement : 0,
+        .producer_offset=known ? v->provenance.offset : 0,.provenance_kind=known ? v->provenance.kind : 0};
+      routine_record_dependency(lookup,&d);
+    }
+  }
+  if(!rc && inputs->storage_output) {
+    M68kRoutineDependencySink previous=lookup->definition_dependencies;
+    void *previous_user=lookup->definition_dependencies_user;
+    lookup->definition_dependencies=inputs->record;lookup->definition_dependencies_user=inputs->user;
+    if(typed_flow_record_definition_dependencies(lookup,decode,local,&flow)) rc=-1;
+    lookup->definition_dependencies=previous;lookup->definition_dependencies_user=previous_user;
+  }
+  if(inputs->failed || lookup->typed_flow_incomplete_count) rc=-1;
+  if(inputs->storage_output && inputs->storage_output->unknown_effect && !inputs->effect_output) {
+    report->reason="region storage requires wider unknown/alias/call effect boundary";rc=1;goto done;
+  }
+  report->reason=rc ? "routine input/dependency or convergence refused" :
+    "routine recomputed; complete writer dependency admission not claimed";
+done:
+  lookup->routine_inputs=NULL;
+  typed_state_copy_work=parent_work;
+  if(flow.graphs && flow.graphs[0].node_by_offset) {
+    report->node_bytes=flow.graphs[0].node_count*sizeof(*flow.graphs[0].nodes);
+    report->node_state_capacity_bytes=flow.graphs[0].node_count*2*sizeof(M68kRenderTypedState);
+    for(size_t n=0;n<flow.graphs[0].node_count;++n) {
+      report->node_state_live_bytes+=typed_state_live_bytes(&flow.graphs[0].nodes[n].typed_in);
+      report->node_state_live_bytes+=typed_state_live_bytes(&flow.graphs[0].nodes[n].typed_out);
+    }
+    report->typed_state_copy_calls=state_work.calls;
+    report->typed_state_copy_bytes=state_work.bytes;
+    report->typed_state_copy_capacity_bytes=state_work.capacity_bytes;
+    report->typed_state_clear_calls=state_work.clear_calls;
+    report->typed_state_clear_bytes=state_work.clear_bytes;
+    report->typed_state_clear_capacity_bytes=state_work.clear_capacity_bytes;
+
+    report->offset_index_bytes=flow.graphs[0].node_by_offset->owned_request_bytes;
+  }
+  report->presence_heap_bytes=section->selected_presence_token ? 0 : (size_t)section->size+1;
+  report->graph_arena_owned_bytes=arena_owned_requested_bytes(flow.arena);
+  if(inputs->node_workspace) {
+    size_t peak=arena_stats(flow.arena).peak_capacity;
+    if(peak>inputs->node_workspace->peak_arena_capacity) inputs->node_workspace->peak_arena_capacity=peak;
+  }
+  if(section->selected_presence_token) selected_section->region_presence_token=NULL;else free(mask);
+  typed_flow_workflow_destroy(&flow);
+  if(inputs->node_workspace) inputs->node_workspace->borrowed=0;
+  report->cpu_seconds=elapsed_seconds_local(began,clock());return rc;
+}
+
+/* Preserve the original closed-routine contract for existing callers. */
+int m68k_analysis_render_lookup_solve_routine(M68kRenderLookup *lookup,const M68kDecodeIR *decode,
+    uint8_t **accepted,uint32_t start,uint32_t end,M68kRoutineInputs *inputs,M68kRoutineSolveReport *report) {
+  if(inputs && inputs->exit_target_count) return -1;
+  return m68k_analysis_render_lookup_solve_source_region(lookup,decode,accepted,start,end,inputs,report);
 }
 
 static int render_lookup_analyze_typed_refs(M68kRenderLookup *lookup,
@@ -12990,8 +13915,8 @@ static void typed_flow_filter_nonapp_fallbacks(M68kRenderLookup *lookup, const M
         ref->section_index < workflow->section_count && ref->ref.base_reg < 8U) {
       const M68kRenderTypedFlowGraph *graph = &workflow->graphs[ref->section_index];
       if (ref->ref.offset < graph->node_by_offset_count &&
-          graph->node_by_offset[ref->ref.offset] != SIZE_MAX) {
-        const M68kRenderTypedFlowNode *node = &graph->nodes[graph->node_by_offset[ref->ref.offset]];
+          source_node_at(graph->node_by_offset,ref->ref.offset) != SIZE_MAX) {
+        const M68kRenderTypedFlowNode *node = &graph->nodes[source_node_at(graph->node_by_offset,ref->ref.offset)];
         if (node->has_in) {
           M68kRenderTypedState typed;
           M68kRenderPlatformState platform;
@@ -13029,6 +13954,231 @@ static void typed_flow_filter_nonapp_fallbacks(M68kRenderLookup *lookup, const M
 }
 
 #include "m68k_counter_relative_loop.inc"
+
+/* Optional diagnostics over the same converged native platform packet.
+ * Values, masks and bounds remain separate; an empty set is top, not zero. */
+static int definition_word_domain(JsonBuilder *b,const M68kHardwareWordSet *w) {
+  if(json_builder_append(b,"{\"values\":[")) return -1;
+  for(unsigned i=0;i<w->count;i++)
+    if((i && json_builder_append(b,",")) || json_builder_appendf(b,"%u",w->values[i])) return -1;
+  return json_builder_appendf(b,"],\"known_bits_mask\":%u,\"known_bits_value\":%u,"
+    "\"has_bounds\":%s,\"lower_bound\":%u,\"upper_bound\":%u,\"requires_input_contract\":%s}",
+    w->known_bits_mask,w->known_bits_value,w->has_bounds ? "true":"false",w->lower_bound,w->upper_bound,
+    w->requires_input_contract ? "true":"false");
+}
+static char *definition_hardware_input(const M68kRenderPlatformState *state,uint8_t reg) {
+  JsonBuilder b={0};char *result=NULL;
+  const M68kHardwareRelativeBase *relative=&state->relative_hardware[reg];
+  const char *base=relative->base_id ? platform_facts_v2_hardware_base_symbol(
+    M68K_PLATFORM_BACKEND_AMIGA_HUNK,relative->base_id) : NULL;
+  if(json_builder_create(&b) || json_builder_append(&b,"{\"base_symbol\":")) goto done;
+  if(base ? json_builder_append_json_string(&b,base) : json_builder_append(&b,"null")) goto done;
+  if(json_builder_append(&b,",\"byte_offsets\":") || definition_word_domain(&b,&relative->offsets) ||
+      json_builder_append(&b,",\"data_registers\":{")) goto done;
+  for(unsigned i=0;i<8;i++)
+    if((i && json_builder_append(&b,",")) || json_builder_appendf(&b,"\"D%u\":",i) ||
+        definition_word_domain(&b,&state->word_values[i])) goto done;
+  if(json_builder_append(&b,"}}")) goto done;
+  result=json_builder_build(&b);
+done: json_builder_destroy(&b);return result;
+}
+
+/* The write invalidation consumer and this observer share physical alias
+ * normalization. Unknown means a potential all-cell dependency, not no access.
+ * A read hit/miss uses the ordinary storage-value resolver on converged input. */
+static int definition_record_storage_access(M68kRenderLookup *lookup,size_t section,uint32_t consumer,
+    const M68kInstructionIR *ins,uint8_t operand,const M68kRenderTypedState *input,
+    const M68kRenderPlatformState *platform) {
+  uint8_t access=platform_operand_memory_access(ins,operand),width=m68k_sim_operand_width_bytes(ins,operand);
+  if(access!=M68K_SIM_ACCESS_MEMORY_READ && access!=M68K_SIM_ACCESS_MEMORY_WRITE) return 0;
+  M68kTypedWriteFootprint footprint;
+  typed_storage_write_footprint(input,lookup,platform,section,ins,operand,width,&footprint);
+  M68kRenderTypedStoredValue value;M68kRenderTypedStorageOrigin origin={0};
+  int available=access==M68K_SIM_ACCESS_MEMORY_READ && typed_value_for_memory_read_operand(lookup,input,
+    platform,section,&ins->operands[operand],access,width,&value,&origin);
+  if(access==M68K_SIM_ACCESS_MEMORY_READ && origin.summary_lookup) {
+    size_t target_section;uint32_t target_offset,runtime;
+    if(width!=4 || origin.storage_kind!=M68K_RENDER_TYPED_STORAGE_ABSOLUTE ||
+        !lookup_runtime_unique_source_point(lookup,origin.address,&target_section,&target_offset) ||
+        !lookup_source_unique_runtime_span(lookup,target_section,target_offset,4,&runtime) || runtime!=origin.address) {
+      M68kRoutineDependency d={.kind=M68K_ROUTINE_STORAGE_SUMMARY_READ,.section=(uint32_t)section,
+        .consumer=consumer,.target_section=UINT32_MAX,.target=0,.width=width,.name="unclosed summary read"};
+      if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+    } else {
+      M68kRoutineDependency d={.kind=M68K_ROUTINE_STORAGE_SUMMARY_READ,.section=(uint32_t)section,
+        .consumer=consumer,.target_section=(uint32_t)target_section,.target=target_offset,.width=4};
+      if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+    }
+  }
+  const char *domain=footprint.kind==TYPED_WRITE_SPANS ? "physical_bus" :
+    footprint.kind==TYPED_WRITE_APP ? "application_cell" :
+    footprint.kind==TYPED_WRITE_HARDWARE ? "hardware" : "unknown_alias";
+  JsonBuilder b={0};char *json=NULL;int rc=-1;
+  if(json_builder_create(&b) || json_builder_appendf(&b,
+      "{\"consumer\":%u,\"section\":%zu,\"operand\":%u,\"access\":\"%s\",\"width\":%u,\"domain\":\"%s\","
+      "\"application_displacement\":%d,\"value_available\":%s,\"value_producer\":%u,\"spans\":[",
+      consumer,section,operand,access==M68K_SIM_ACCESS_MEMORY_READ?"read":"write",width,domain,
+      footprint.displacement,available?"true":"false",available?value.provenance.offset:0)) goto done;
+  for(uint8_t i=0;i<footprint.count;i++) if(json_builder_appendf(&b,"%s[%u,%u]",i?",":"",footprint.lo[i],footprint.hi[i])) goto done;
+  if(json_builder_appendf(&b,"],\"invalidates\":\"%s\",\"complete_for_retraction\":false,\"provenance\":",
+      access!=M68K_SIM_ACCESS_MEMORY_WRITE ? "not_a_write" :
+      footprint.kind==TYPED_WRITE_UNKNOWN ? "all_potentially_aliased_cells" : "ordinary_footprint_consumer")) goto done;
+  /* Advisory origins are not support sets: joins can retain a type while
+   * erasing equal-rank origins, or choose a ranked origin over another one.
+   * Preserve that loss instead of inventing a unique causal owner. No transfer
+   * history is copied or persisted, and this never enables a narrow writer. */
+  if(!available) {
+    if(json_builder_append(&b,"null}")) goto done;
+  } else if(json_builder_appendf(&b,
+      "{\"origin_kind\":%u,\"origin_section\":%zu,\"origin_offset\":%u,\"merge_conflicted\":%s,"
+      "\"transfer_truncated\":%s,\"transfer_count\":%u,\"single_producer\":null,\"support_complete\":false}}",
+      value.provenance.kind,value.provenance.section_index,value.provenance.offset,
+      value.provenance.merge_conflicted?"true":"false",value.provenance.transfer_truncated?"true":"false",
+      value.provenance.transfer_count)) goto done;
+  json=json_builder_build(&b);if(!json) goto done;
+  M68kRoutineDependency d={.kind=M68K_ROUTINE_STORAGE_ACCESS,.section=(uint32_t)section,.consumer=consumer,
+    .semantic_inputs_json=json};
+  rc=lookup->definition_dependencies(lookup->definition_dependencies_user,&d);
+done:free(json);json_builder_destroy(&b);return rc;
+}
+
+/* A composition witness, not a new transfer/resolver. Only immutable literal
+ * address inputs, read-only memory and closed direct control are admitted.
+ * Unknowns remain explicit refusals. Observe each converged input once, even
+ * where source-type lookup misses: a newly bound owner may resolve that miss. */
+static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode, uint8_t **accepted, const M68kRenderTypedFlowWorkflow *flow) {
+  if (!lookup->definition_dependencies) return 0;
+  for (size_t s=0;s<decode->section_count;++s) {
+    const M68kDecodeSectionIR *section=&decode->sections[s];
+    const M68kRenderTypedFlowGraph *g=flow->graphs && s<flow->section_count ? &flow->graphs[s] : NULL;
+    for (size_t i=0;i<section->candidate_count;++i) {
+      const M68kDecodeCandidate *c=&section->candidates[i];
+      if (!accepted_start_at(section,accepted[s],c->offset)) continue;
+      M68kInstructionIR ins; const M68kSimFormMetadata *m=analysis_cfg_candidate_metadata(c,&ins);
+      M68kRoutineDependency proof={.kind=M68K_ROUTINE_CLOSED_SOURCE_SUBJECT,
+        .section=(uint32_t)s,.consumer=c->offset,.width=c->byte_count,.resolved_type=1};
+      const M68kRenderTypedFlowNode *node=NULL;
+      M68kRenderTypedState input; M68kRenderPlatformState platform;
+      if(g && c->offset<g->node_by_offset_count && source_node_at(g->node_by_offset,c->offset)<g->node_count)
+        node=&g->nodes[source_node_at(g->node_by_offset,c->offset)];
+      if(!m || !node || !node->has_in) proof.name="missing converged instruction input";
+      else {
+        typed_flow_instruction_input(lookup,section,node,&input,&platform);
+        if(m->sp_effect_count && m->flow_kind!=M68K_SIM_FLOW_CALL && m->flow_kind!=M68K_SIM_FLOW_RETURN)
+          proof.name="implicit stack effect";
+        if(m->flow_conditional || (m->flow_kind!=M68K_SIM_FLOW_NONE && m->flow_kind!=M68K_SIM_FLOW_SEQUENTIAL &&
+            m->flow_kind!=M68K_SIM_FLOW_RETURN && m->flow_kind!=M68K_SIM_FLOW_CALL))
+          proof.name="data-dependent or unsupported control";
+        if(m->flow_kind==M68K_SIM_FLOW_CALL) {
+          size_t ts; uint32_t to;
+          if(!candidate_direct_control_target(lookup,s,c,&ts,&to) || ts>=decode->section_count) proof.name="opaque call";
+          else {
+            const M68kDecodeSectionIR *target=&decode->sections[ts];
+            /* A selected mask owns output only inside the region. Explicitly
+             * imported accepted heads remain read-only control evidence; no
+             * node/body/effect is inferred from a configured function name. */
+            const uint8_t *presence=lookup->routine_inputs && target->selected_presence_token ?
+              target->selected_presence_token : accepted[ts];
+            if(!accepted_start_at(target,presence,to)) proof.name="opaque call";
+          }
+        }
+        for(uint8_t k=0;k<ins.operand_count && k<4;++k) {
+          uint8_t access=platform_operand_memory_access(&ins,k),reg; int16_t displacement;
+          if(definition_record_storage_access(lookup,s,c->offset,&ins,k,&input,&platform)) return -1;
+          size_t ts=SIZE_MAX; uint32_t to=0; int root=0;
+          if (operand_is_address_memory_local(&ins.operands[k],&reg,&displacement) && reg<7) {
+            /* A declared pointee role and an established source target are
+             * distinct solver facts. Do not map a backing cell's origin to
+             * the value read from it, or synthesize an unknown from absence.
+             * Only observed converged memory-operand inputs are recorded. */
+            const M68kRenderTypedRegValue *v=&input.addr_regs[reg];
+            int known=v->known && !v->type_conflicted;
+            M68kRoutineDependency d={.kind=M68K_ROUTINE_OBSERVED_ADDRESS_INPUT,
+              .section=(uint32_t)s,.consumer=c->offset,.register_index=reg,
+              .width=m68k_sim_operand_width_bytes(&ins,k),
+              .resolved_type=known ? v->struct_id : AMIGA_OS_STRUCT_ID_NONE,
+              .result_name=known ? lookup_policy_struct_name_by_id(lookup->policy,v->struct_id) : NULL,
+              .array_count=v->array_element_count,.array_index=v->array_element_index,.byte_cursor=v->byte_cursor,
+              .has_source_root=v->pointer_target_known,.pointer_value_known=v->pointer_value_known,
+              .target_section=v->pointer_target_known ? (uint32_t)v->pointer_target_section_index : 0,
+              .target=v->pointer_target_known ? v->pointer_target_offset : 0,
+              .provenance_kind=v->provenance.kind,.producer_offset=v->provenance.offset,
+              .origin_kind=v->origin.kind,.origin_displacement=v->origin.displacement};
+            char value_flags[128];
+            snprintf(value_flags,sizeof(value_flags),"{\"raw_long_value_known\":%s}",v->raw_long_value_known ? "true" : "false");
+            d.semantic_inputs_json=lookup->routine_inputs && lookup->routine_inputs->storage_output ? value_flags : NULL;
+            char *hardware=NULL;
+            d.hardware_input_available=node->word_proof_ready;
+            if(d.hardware_input_available) {
+              /* Entry contracts are applied by the native transfer, exactly as
+               * in the independent hardware solve. They remain assumptions. */
+              memcpy(platform.relative_hardware,node->definition_relative_inputs,sizeof(platform.relative_hardware));
+              hardware_relative_apply_policy_inputs(&platform,lookup->policy,(uint32_t)s,c->offset);
+              hardware=definition_hardware_input(&platform,reg);
+              if(!hardware) return -1;
+              d.hardware_inputs_json=hardware;
+            }
+            int recorded=lookup->definition_dependencies(lookup->definition_dependencies_user,&d);
+            free(hardware);
+            if(recorded) return -1;
+          }
+          if(access==M68K_SIM_ACCESS_MEMORY_WRITE ||
+              m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_LIST_WRITE ||
+              m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_LIST_READ ||
+              m68k_sim_operand_ea_update(&ins,k) || m->operand_ea_uses_index[k])
+            proof.name="destructive, indexed or multiple memory effect";
+          if(operand_address_register_index_local(&ins.operands[k],&reg) &&
+              m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_WRITE) {
+            size_t target_section; uint32_t target; uint8_t dest;
+            int literal=candidate_loads_data_target_to_address_reg(c,&ins,&target_section,&target,&dest) ||
+              candidate_loads_runtime_address_ref_target_to_address_reg(lookup,s,c,&ins,&target_section,&target,&dest);
+            /* An immutable, directly addressed source load is also a literal
+             * input; no pointee/type claim is imported from its numeric bits. */
+            if(!literal && ins.operand_count==2 && k==1 &&
+                platform_operand_memory_access(&ins,0)==M68K_SIM_ACCESS_MEMORY_READ)
+              literal=candidate_local_target_for_operand(c,0,&target_section,&target);
+            if(!literal || reg==7) proof.name="nonliteral address producer";
+          }
+          if(access==M68K_SIM_ACCESS_MEMORY_READ) {
+            if(operand_is_address_memory_local(&ins.operands[k],&reg,&displacement)) {
+              if(reg<7 && input.memory_base_regs[reg].known) {
+                ts=input.memory_base_regs[reg].section_index;to=input.memory_base_regs[reg].offset;root=1;
+              }
+            } else root=candidate_local_target_for_operand(c,k,&ts,&to);
+            if(!root || ts>=decode->section_count || to>=decode->sections[ts].size)
+              proof.name="unknown memory root";
+            else {
+              M68kRoutineDependency d={.kind=M68K_ROUTINE_SOURCE_MEMORY_ROOT,.section=(uint32_t)s,
+                .consumer=c->offset,.target_section=(uint32_t)ts,.target=to,
+                .width=m68k_sim_operand_width_bytes(&ins,k),.has_source_root=1};
+              if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+              d.kind=M68K_ROUTINE_SOURCE_TYPE;
+              d.resolved_type=lookup_policy_struct_id_for_static_data_target(lookup,ts,to,
+                &d.array_count,&d.array_index,&d.byte_cursor,NULL);
+              d.result_name=lookup_policy_struct_name_by_id(lookup->policy,d.resolved_type);
+              if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+            }
+          }
+          if(k==0 && m->operand_access_kinds[k]==M68K_SIM_ACCESS_COMPUTE_ADDRESS &&
+              candidate_local_target_for_operand(c,k,&ts,&to)) {
+            M68kRoutineDependency d={.kind=M68K_ROUTINE_SOURCE_MEMORY_ROOT,.section=(uint32_t)s,
+              .consumer=c->offset,.target_section=(uint32_t)ts,.target=to,.has_source_root=1};
+            if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+            d.kind=M68K_ROUTINE_SOURCE_TYPE;
+            d.resolved_type=lookup_policy_struct_id_for_static_data_target(lookup,ts,to,
+              &d.array_count,&d.array_index,&d.byte_cursor,NULL);
+            d.result_name=lookup_policy_struct_name_by_id(lookup->policy,d.resolved_type);
+            if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
+          }
+        }
+      }
+      proof.resolved_type=proof.name ? 0 : 1;
+      if(lookup->definition_dependencies(lookup->definition_dependencies_user,&proof)) return -1;
+    }
+  }
+  return 0;
+}
 
 static int typed_flow_record_final_accesses(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
     uint8_t **accepted_start, const M68kRenderTypedFlowWorkflow *workflow) {
@@ -13298,6 +14448,20 @@ static int candidate_loads_runtime_address_ref_target_to_address_reg(const M68kR
       !operand_address_register_index_local(&instruction->operands[1], &dest_reg)) {
     return 0;
   }
+  uint32_t literal, mapped_section, mapped_offset;
+  if(operand_absolute_offset_local(&instruction->operands[0],&literal) &&
+      m68k_analysis_policy_runtime_source(lookup->policy,literal,
+        M68K_ANALYSIS_RUNTIME_RANGE_USE_POINTER_TARGET,&mapped_section,&mapped_offset)) {
+    if(mapped_section>=lookup->object->section_count || mapped_offset>=lookup->object->sections[mapped_section].size) return 0;
+    /* An independently discovered copy is not erased by a declaration. */
+    for(size_t i=0;i<lookup->runtime_address_range_count;i++) {
+      const M68kFact *r=lookup->runtime_address_ranges[i].fact;
+      if(!r || !r->has_runtime_address || literal<r->runtime_address || literal-r->runtime_address>=r->size) continue;
+      if(r->section_index!=mapped_section || (uint64_t)r->offset+literal-r->runtime_address!=mapped_offset) return 0;
+    }
+    *out_section_index=mapped_section;*out_offset=mapped_offset;*out_reg=dest_reg;
+    return 1;
+  }
   for (runtime_ref_index = lookup->runtime_address_ref_count; runtime_ref_index > 0U; --runtime_ref_index) {
     const M68kFact *fact = lookup->runtime_address_refs[runtime_ref_index - 1U].fact;
     if (fact == NULL || fact->kind != M68K_FACT_RUNTIME_ADDRESS_REF ||
@@ -13403,6 +14567,11 @@ static int append_render_lookup_typed_accesses_for_section(const M68kRenderLooku
         access->inherited, access->nested, access->provenance.kind, access->provenance.producer_operand_index, access->provenance.section_index,
         access->provenance.offset, &access->table_origin, &access->word_index) != 0) {
       return -1;
+    }
+    for (size_t j = 0; j < section_analysis->recovered_platform_typed_access_count; ++j) {
+      M68kRecoveredPlatformTypedAccessIR *row = &section_analysis->recovered_platform_typed_accesses[j];
+      if (row->offset == access->offset && row->operand_index == access->operand_index)
+        row->record_projection = access->record_projection;
     }
     if (access->cursor_loop.domain.state) {
       for (size_t j = 0U; j < section_analysis->recovered_platform_typed_access_count; ++j) {
@@ -13776,6 +14945,11 @@ static int append_render_lookup_unresolved_typed_accesses_for_section(const M68k
         access->refinement_applied, access->refined_struct_name, access->provenance.kind,
         access->provenance.section_index, access->provenance.offset, access->source_zero_write, access->access_kind) != 0) {
       return -1;
+    }
+    for (size_t j = 0; j < section_analysis->recovered_platform_unresolved_typed_access_count; ++j) {
+      M68kRecoveredPlatformUnresolvedTypedAccessIR *row = &section_analysis->recovered_platform_unresolved_typed_accesses[j];
+      if (row->offset == access->offset && row->operand_index == access->operand_index)
+        row->record_projection = access->record_projection;
     }
   }
   return 0;
@@ -15494,6 +16668,8 @@ static int typed_storage_merge_value(M68kRenderTypedStorageSlot *slot,
   return changed;
 }
 
+#include "m68k_region_storage.inc"
+
 static M68kRenderTypedStorageSlot *typed_storage_reserve_identity(M68kRenderLookup *lookup,
     uint8_t kind, size_t section_index, int32_t displacement, uint32_t address, int *out_added) {
   M68kRenderTypedStorageSlot *grown;
@@ -15577,8 +16753,15 @@ int render_lookup_conflict_typed_storage_slot(M68kRenderLookup *lookup, uint8_t 
     }
     return 0;
   }
-  (void)source_section_index;
-  (void)source_offset;
+  /* An unknown writer contributes even before any useful type is known.
+   * Otherwise discovery/worklist order can resurrect a later writer's type.
+   * Keep an explicit tombstone in the same keyed table used by known writes. */
+  M68kRenderTypedStorageSlot *created = typed_storage_reserve_identity(lookup,kind,section_index,displacement,address,NULL);
+  if(created == NULL) return -1;
+  created->source_section_index=source_section_index;
+  created->source_offset=source_offset;
+  created->conflicted=1U;
+  if(out_added != NULL) *out_added=1;
   return 0;
 }
 
@@ -16652,7 +17835,7 @@ static int render_lookup_pointer_table_target_can_take_auto_label(const M68kRend
     uint32_t offset) {
   if (lookup == NULL || section == NULL || offset >= section->size) return 0;
   if (accepted_range_has_code_byte(accepted_bytes, section->size, offset, 1U) &&
-      (accepted_start == NULL || accepted_start[offset] == 0U)) {
+      (accepted_start == NULL || !accepted_start_at(section,accepted_start,offset))) {
     return 0;
   }
   if (lookup_offset_is_inside_relocation_payload(lookup, section->section_index, offset)) return 0;
@@ -18743,9 +19926,7 @@ int m68k_analysis_render_lookup_run_platform_passes(M68kRenderLookup *lookup, co
   /* Discover the complete direct-call graph before any typed transfer.  The
    * solver then owns recursive edges; typed flow only consumes its facts. */
   typed_stage_start = clock();
-  if (render_lookup_collect_inferred_direct_function_summaries(lookup, decode, accepted_start) != 0) return -1;
-  if (render_lookup_collect_resolved_call_target_summaries(lookup, decode, accepted_start) != 0) return -1;
-  if (render_lookup_solve_inferred_direct_function_summaries(lookup, decode, accepted_start) != 0) return -1;
+  if (render_lookup_construct_direct_call_contracts(lookup, decode, accepted_start) != 0) return -1;
   if (render_lookup_collect_platform_call_thunks(lookup, decode, accepted_start) != 0) return -1;
   /* A direct inferred summary guarantees the post-callback solve below. Its
    * final access walk supersedes the provisional one, so the discovery solve
@@ -18787,10 +19968,12 @@ int m68k_analysis_render_lookup_run_platform_passes(M68kRenderLookup *lookup, co
   typed_flow_filter_nonapp_fallbacks(lookup, decode, &typed_flow_workflow);
   if (callable_dispatch_capture(lookup, decode, &typed_flow_workflow)) goto typed_flow_fail;
   if (collect_control_word_selectors(lookup,decode,&typed_flow_workflow)!=0) goto typed_flow_fail;
+  /* Observe the final inputs before the loop proof loans node value storage. */
+  if (typed_flow_record_definition_dependencies(lookup,decode,accepted_start,&typed_flow_workflow)) goto typed_flow_fail;
   /* Loop proof deliberately borrows node value storage after projection. */
   if (typed_flow_record_app_loop_ranges(lookup, decode, accepted_start, &typed_flow_workflow, 0) != 0) goto typed_flow_fail;
   if (typed_prune_resolved_indexed_diagnostics(lookup) != 0 || lookup->source_domain_error) goto typed_flow_fail;
-  if (typed_flow_workflow.graphs && (lookup->source_read_request_count || lookup->dispatch_request_count)) {
+  if (typed_flow_workflow.graphs && (lookup->retain_edit_flow || lookup->source_read_request_count || lookup->dispatch_request_count)) {
     lookup->pending_source_flow = arena_alloc(lookup->arena, sizeof(*lookup->pending_source_flow));
     if (!lookup->pending_source_flow) goto typed_flow_fail;
     *lookup->pending_source_flow = typed_flow_workflow;
@@ -19648,3 +20831,440 @@ fail:
 
 #include "m68k_callable_dispatch.inc"
 #include "m68k_typed_source_domains.inc"
+
+static void typed_region_contract_report(const M68kRenderLookup *lookup,size_t section,
+    uint32_t target,M68kTypedCallContractReport *out) {
+  memset(out,0,sizeof(*out));out->entry=target;out->stop_offset=UINT32_MAX;
+  const M68kAnalysisFunctionSummary *summary=lookup_configured_direct_function_summary(lookup,section,target);
+  if(summary) {out->present=1;out->declared=1;}
+  else for(size_t n=0;n<lookup->inferred_function_summary_count;++n) {
+    const M68kRenderInferredFunctionSummary *r=&lookup->inferred_function_summaries[n];
+    if(r->summary.section_index==section && r->summary.entry_offset==target) {
+      summary=&r->summary;out->present=1;out->terminal_reason=r->terminal_reason;
+      out->stop_offset=r->terminal_offset;break;
+    }
+  }
+  if(!summary) return;
+  out->invalid=summary->effects_invalid;out->register_state=summary->register_effect_state;
+  out->memory_state=summary->memory_effect_state;out->escape_state=summary->escape_effect_state;
+  out->input_count=summary->input_count;out->memory_effect_count=summary->memory_effect_count;
+  out->escape_count=summary->escape_count;
+  if(summary->memory_effect_count) {
+    const M68kFunctionSummaryEffectSubjectIR *subject=&summary->memory_effects[0].subject;
+    out->first_memory_subject_kind=subject->kind;out->first_memory_input_index=subject->input_index;
+    out->first_memory_section=subject->section_index;out->first_memory_offset=subject->offset;
+  }
+  out->closed_no_effect=!summary->effects_invalid &&
+    summary->register_effect_state==M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT &&
+    summary->memory_effect_state==M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT &&
+    summary->escape_effect_state==M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT &&
+    !summary->memory_effect_count && !summary->escape_count && !summary->result_count;
+  for(uint8_t kind=M68K_ANALYSIS_REGISTER_DATA;kind<=M68K_ANALYSIS_REGISTER_ADDRESS;++kind)
+    for(uint8_t reg=0;reg<8;++reg)
+      if(function_summary_register_effect(summary,kind,reg)!=M68K_FUNCTION_SUMMARY_LOCATION_PRESERVED)
+        out->closed_no_effect=0;
+}
+
+static void typed_region_enqueue(size_t n, size_t count, uint8_t *active,
+    size_t *queue, size_t *tail) {
+  if(n<count && !active[n]) { active[n]=1;queue[(*tail)++]=n; }
+}
+
+/* Review-only candidate operation. The caller owns an isolated candidate lookup
+ * and compatible record/input-contract changes with frozen CFG/entry roots.
+ * Failure discards that candidate;
+ * this is not a writer, persisted solver image or live-owner transaction.
+ * Full reconstruction and this boundary use exactly the same transfer/worklist.
+ */
+static int typed_region_recompute(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode, uint8_t **accepted, size_t section,
+    uint32_t owner_start, uint32_t owner_end, const char *type_name,
+    M68kTypedRegionRecompute *report, int scope_only) {
+  M68kRenderTypedFlowWorkflow *flow;
+  M68kRenderTypedFlowGraph *g;
+  uint8_t *active = NULL, *ordinary=NULL;
+  size_t *queue=NULL, head=0, tail=0;
+  int status = 1;
+  clock_t started=clock(), solving=0;
+  if (!report) return -1;
+  memset(report, 0, sizeof(*report));
+  report->reason = "missing retained candidate CFG";
+  if (!lookup || !lookup->retain_edit_flow || !decode || !accepted || !(flow = lookup->pending_source_flow) ||
+      decode->section_count != 1 || flow->section_count != 1 ||
+      section >= flow->section_count || section >= decode->section_count || !type_name ||
+      owner_start >= owner_end || owner_end > decode->sections[section].size) return 1;
+  g = &flow->graphs[section];
+  report->reason="changed source owner overlaps admitted code";
+  for (size_t n=0; n<g->node_count; ++n) {
+    const M68kDecodeCandidate *c=g->nodes[n].candidate;
+    if(c->offset<owner_end && (uint64_t)c->offset+c->byte_count>owner_start) return 1;
+    for(uint16_t i=0;i<lookup->policy->named_label_count;++i) {
+      const M68kAnalysisNamedLabel *label=&lookup->policy->named_labels[i];
+      if(label->domain==M68K_ANALYSIS_LABEL_DOMAIN_SOURCE &&
+          (!label->has_section_index || label->section_index==section) &&
+          label->offset>c->offset && (uint64_t)label->offset<(uint64_t)c->offset+c->byte_count) {
+        report->reason="required interior label invalidates frozen instruction ownership";
+        return 1;
+      }
+    }
+  }
+  active = calloc(g->node_count ? g->node_count : 1, 1);
+  queue = calloc(g->node_count ? g->node_count : 1, sizeof(*queue));
+  if (!active || !queue) {free(active);free(queue);return -1;}
+  report->graph_nodes = g->node_count;
+  report->first_expansion_from=report->first_expansion_to=UINT32_MAX;
+  for(size_t n=0;n<g->node_count;++n) report->retained_packets+=g->nodes[n].has_out!=0;
+  for (size_t n=0; n<g->node_count; ++n) {
+    const M68kDecodeCandidate *c = g->nodes[n].candidate;
+    ++report->source_probe_nodes;
+    M68kInstructionIR ins;
+    size_t target_section; uint32_t target; uint8_t reg;
+    if (m68k_decode_candidate_to_instruction(c, &ins)) { status=-1; goto done; }
+    /* Same static-source lookup admission as typed_state transfer, before
+     * testing whether the old policy supplied a type. Misses are dependencies. */
+    if (!typed_operand_is_runtime_only(lookup, section, c->offset, 0) &&
+        (candidate_loads_data_target_to_address_reg(c, &ins, &target_section, &target, &reg) ||
+         candidate_loads_runtime_address_ref_target_to_address_reg(lookup, section, c, &ins,
+           &target_section, &target, &reg)) && target_section == section &&
+        target >= owner_start && target < owner_end) {
+      uint16_t id = lookup_policy_struct_id_for_static_data_target(lookup, target_section, target,
+        NULL, NULL, NULL, NULL);
+      ++report->source_reads; report->source_misses += id == AMIGA_OS_STRUCT_ID_NONE;
+      typed_region_enqueue(n,g->node_count,active,queue,&tail);
+    }
+    /* A register seed is an additional input frontier, never a kill of the
+     * incoming packet. Include its upstream component and report it. */
+    for (uint16_t i=0; i<lookup->policy->register_seed_count; ++i) {
+      const M68kAnalysisRegisterSeed *seed=&lookup->policy->register_seeds[i];
+      if ((!seed->has_section_index || seed->section_index==section) &&
+          (seed->has_entry_offset ? seed->entry_offset==c->offset :
+            lookup->policy->has_entry_offset && !section && lookup->policy->entry_offset==c->offset) &&
+          !strcmp(seed->type_name,type_name)) { typed_region_enqueue(n,g->node_count,active,queue,&tail); ++report->seed_frontiers; }
+    }
+  }
+  ordinary=calloc(g->node_count ? g->node_count : 1,1);
+  if(!ordinary) {status=-1;goto done;}
+  memcpy(ordinary,active,g->node_count);
+  /* Expose the exact constructive-input/return-effect obligations BEFORE
+   * crossing call edges. This is a diagnostic cut, never an input-state reset
+   * or permission to discard an incoming packet. */
+  while(head<tail) {
+    size_t n=queue[head++];const M68kRenderTypedFlowNode *node=&g->nodes[n];
+    for(size_t j=0;j<node->successor_count;++j)
+      typed_region_enqueue(node->successors[j],g->node_count,ordinary,queue,&tail);
+    for(size_t j=g->predecessor_offsets[n];j<g->predecessor_offsets[n+1];++j)
+      typed_region_enqueue(g->predecessors[j],g->node_count,ordinary,queue,&tail);
+    for(size_t j=0;j<g->loop_cell_dependency_count;++j) {
+      size_t from=g->loop_cell_dependencies[j].entry,to=g->loop_cell_dependencies[j].exit;
+      if(from==n) typed_region_enqueue(to,g->node_count,ordinary,queue,&tail);
+      if(to==n) typed_region_enqueue(from,g->node_count,ordinary,queue,&tail);
+    }
+  }
+  report->first_incoming_caller=report->first_incoming_entry=UINT32_MAX;
+  report->first_outgoing_caller=report->first_outgoing_target=UINT32_MAX;
+  for(size_t j=0;j<tail;++j) {
+    size_t n=queue[j];const M68kRenderTypedFlowNode *node=&g->nodes[n];
+    ++report->ordinary_nodes;report->ordinary_bytes+=node->candidate->byte_count;
+    M68kInstructionIR ins;const M68kSimFormMetadata *m=analysis_cfg_candidate_metadata(node->candidate,&ins);
+    if(m && m->flow_kind==M68K_SIM_FLOW_CALL) {
+      if(!report->outgoing_calls) {
+        report->first_outgoing_caller=node->candidate->offset;
+        if(node->call_target<g->node_count) {
+          report->first_outgoing_target=g->nodes[node->call_target].candidate->offset;
+          report->first_outgoing_has_declared_contract=lookup_configured_direct_function_summary(lookup,
+            section,report->first_outgoing_target)!=NULL;
+        }
+      }
+      ++report->outgoing_calls;
+    }
+    if(g->call_predecessor_offsets)
+      for(size_t k=g->call_predecessor_offsets[n];k<g->call_predecessor_offsets[n+1];++k) {
+        size_t caller=g->call_predecessors[k];
+        if(!ordinary[caller]) {
+          if(!report->incoming_calls) {
+            report->first_incoming_caller=g->nodes[caller].candidate->offset;
+            report->first_incoming_entry=node->candidate->offset;
+          }
+          ++report->incoming_calls;
+        }
+      }
+  }
+  head=tail=0;
+  for(size_t n=0;n<g->node_count;++n) if(active[n]) queue[tail++]=n;
+  /* Whole connected CFG components supply all upstream producer packets and
+   * downstream/loop consumers. This intentionally sacrifices precision rather
+   * than treating an unchanged typed projection as a whole-state barrier. */
+  while(head<tail) {
+    size_t n=queue[head++];
+    const M68kRenderTypedFlowNode *node=&g->nodes[n];
+    for(size_t j=0;j<node->successor_count;++j) {
+      ++report->ordinary_edge_walks;
+      typed_region_enqueue(node->successors[j],g->node_count,active,queue,&tail);
+    }
+    for(size_t j=g->predecessor_offsets[n];j<g->predecessor_offsets[n+1];++j) {
+      ++report->ordinary_edge_walks;
+      typed_region_enqueue(g->predecessors[j],g->node_count,active,queue,&tail);
+    }
+    if(node->call_target<g->node_count) {
+      ++report->call_edge_walks;
+      if(!ordinary[node->call_target] && report->first_expansion_from==UINT32_MAX) {
+        report->first_expansion_from=node->candidate->offset;
+        report->first_expansion_to=g->nodes[node->call_target].candidate->offset;
+      }
+    }
+    typed_region_enqueue(node->call_target,g->node_count,active,queue,&tail);
+    if(g->call_predecessor_offsets)
+      for(size_t j=g->call_predecessor_offsets[n];j<g->call_predecessor_offsets[n+1];++j) {
+        size_t caller=g->call_predecessors[j];
+        ++report->call_edge_walks;
+        if(!ordinary[caller] && report->first_expansion_from==UINT32_MAX) {
+          report->first_expansion_from=node->candidate->offset;
+          report->first_expansion_to=g->nodes[caller].candidate->offset;
+        }
+        typed_region_enqueue(caller,g->node_count,active,queue,&tail);
+      }
+    for(size_t j=0;j<g->loop_cell_dependency_count;++j) {
+      ++report->loop_dependency_walks;
+      size_t from=g->loop_cell_dependencies[j].entry,to=g->loop_cell_dependencies[j].exit;
+      if(from==n) typed_region_enqueue(to,g->node_count,active,queue,&tail);
+      if(to==n) typed_region_enqueue(from,g->node_count,active,queue,&tail);
+    }
+  }
+  for(size_t n=0;n<g->node_count;++n) if(active[n]) {
+    const M68kDecodeCandidate *c=g->nodes[n].candidate;
+    M68kInstructionIR ins;
+    if(m68k_decode_candidate_to_instruction(c,&ins)) {status=-1;goto done;}
+    const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&ins);
+    ++report->selected_nodes;report->selected_bytes+=c->byte_count;
+    int unclosed=!m || m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_TRAP ||
+      analysis_candidate_is_indirect_control(c,M68K_SIM_FLOW_JUMP);
+    if(m && m->flow_kind==M68K_SIM_FLOW_JUMP && !g->nodes[n].successor_count) unclosed=1;
+    for(size_t j=0;j<c->target_count;++j) {
+      const M68kDecodeTarget *t=&c->targets[j];
+      if((t->kind==M68K_DECODE_TARGET_BRANCH || t->kind==M68K_DECODE_TARGET_JUMP) &&
+          (!t->has_section || t->section_index!=section || t->offset>=g->node_by_offset_count ||
+           source_node_at(g->node_by_offset,t->offset)==SIZE_MAX)) unclosed=1;
+    }
+    if(render_cfg_candidate_has_fallthrough(c) &&
+        !accepted_start_at(&decode->sections[section],accepted[section],c->offset+c->byte_count)) unclosed=1;
+    if(unclosed) ++report->effect_frontiers;
+    for(uint8_t j=0;j<ins.operand_count && j<4;++j)
+      if(platform_operand_memory_access(&ins,j)==M68K_SIM_ACCESS_MEMORY_WRITE) ++report->memory_frontiers;
+  }
+  report->first_effect_offset=UINT32_MAX;
+  for(size_t n=0;n<g->node_count;++n) if(active[n]) {
+    M68kInstructionIR ins;
+    const M68kSimFormMetadata *m=analysis_cfg_candidate_metadata(g->nodes[n].candidate,&ins);
+    if(!m || m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_TRAP ||
+        analysis_candidate_is_indirect_control(g->nodes[n].candidate,M68K_SIM_FLOW_JUMP)) {
+      report->first_effect_offset=g->nodes[n].candidate->offset;break;
+    }
+  }
+  report->reason="unclosed call/control effects";
+  if(report->effect_frontiers) goto done;
+  report->reason="unclosed region memory escape";
+  if(report->memory_frontiers) goto done;
+  report->reason="unclosed shared storage/summary/source-domain dependencies";
+  if(lookup->typed_storage_slot_count || lookup->global_base_slot_count ||
+      lookup->inferred_function_summary_count || lookup->typed_slot_effect_count ||
+      lookup->source_read_request_count || lookup->dispatch_request_count ||
+      lookup->source_domain_count || g->loop_cell_count || lookup->typed_flow_incomplete_count ||
+      lookup->address_value_consumer_count || lookup->layout_field_use_count ||
+      lookup->hardware_address_use_count || lookup->app_slot_ref_count) goto done;
+  report->reason="no source or seed dependency";
+  if(!report->selected_nodes) goto done;
+  if(scope_only) {
+    report->reason="portable CFG prepared; constructive input/effect contracts required before solve";
+    goto done;
+  }
+  /* Withdraw old resolved AND unresolved facts for the entire candidate region
+   * before the converged recording epoch. Previously missing fields can appear,
+   * and formerly accepted fields can disappear without accumulating overlays. */
+  report->dependency_seconds=elapsed_seconds_local(started,clock());
+  solving=clock();
+  size_t kept=0;
+  for(size_t i=0;i<lookup->typed_access_count;++i) {
+    M68kRenderTypedAccess *a=&lookup->typed_accesses[i];
+    size_t n=a->section_index==section && a->offset<g->node_by_offset_count ?
+      source_node_at(g->node_by_offset,a->offset) : SIZE_MAX;
+    if(n<g->node_count && active[n]) {++report->withdrawn_resolved;continue;}
+    lookup->typed_accesses[kept++]=*a;
+  }
+  lookup->typed_access_count=kept;kept=0;
+  for(size_t i=0;i<lookup->unresolved_typed_access_count;++i) {
+    M68kRenderUnresolvedTypedAccess *a=&lookup->unresolved_typed_accesses[i];
+    size_t n=a->section_index==section && a->offset<g->node_by_offset_count ?
+      source_node_at(g->node_by_offset,a->offset) : SIZE_MAX;
+    if(n<g->node_count && active[n]) {++report->withdrawn_unresolved;continue;}
+    lookup->unresolved_typed_accesses[kept++]=*a;
+  }
+  lookup->unresolved_typed_access_count=kept;kept=0;
+  for(size_t i=0;i<lookup->affine_address_use_count;++i) {
+    M68kRenderAffineAddressUse *a=&lookup->affine_address_uses[i];
+    size_t n=a->section_index==section && a->offset<g->node_by_offset_count ?
+      source_node_at(g->node_by_offset,a->offset) : SIZE_MAX;
+    if(n<g->node_count && active[n]) {++report->withdrawn_affine;continue;}
+    lookup->affine_address_uses[kept++]=*a;
+  }
+  lookup->affine_address_use_count=kept;
+  if(render_lookup_build_static_record_arrays(lookup) ||
+      typed_flow_solve_region(lookup,decode,accepted,&decode->sections[section],g,1,NULL,
+        flow->arena,active,&report->node_visits,&report->record_visits)) {status=-1;goto done;}
+  if(lookup->typed_flow_incomplete_count) {
+    report->reason="candidate region did not converge; discard candidate";status=-1;goto done;
+  }
+  report->reason="candidate typed region recomputed; durable writer not certified";
+  status=0;
+done:
+  if(solving) report->recompute_seconds=elapsed_seconds_local(solving,clock());
+  else report->dependency_seconds=elapsed_seconds_local(started,clock());
+  free(active);free(ordinary);free(queue);
+  return status;
+}
+
+#include "m68k_typed_incremental.inc"
+
+int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode,uint8_t **accepted,size_t section,uint32_t start,uint32_t end,
+    const char *name,M68kTypedRegionRecompute *report) {
+  return typed_region_recompute(lookup,decode,accepted,section,start,end,name,report,0);
+}
+
+int m68k_analysis_render_lookup_prepare_record_scope(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode,uint8_t **accepted,uint32_t start,uint32_t end,
+    const char *name,M68kTypedRegionRecompute *report) {
+  if(!lookup || lookup->pending_source_flow) return -1;
+  M68kRenderTypedFlowWorkflow flow={0};
+  clock_t started=clock();
+  if(render_lookup_construct_direct_call_contracts(lookup,decode,accepted)) return -1;
+  double contract_seconds=elapsed_seconds_local(started,clock());
+  if(render_lookup_build_static_record_arrays(lookup) ||
+      typed_flow_workflow_prepare(&flow,lookup,decode,accepted) ||
+      typed_flow_enable_call_inputs(lookup,decode,accepted,&flow)) {
+    typed_flow_workflow_destroy(&flow);return -1;
+  }
+  lookup->pending_source_flow=&flow;lookup->retain_edit_flow=1;
+  int status=typed_region_recompute(lookup,decode,accepted,0,start,end,name,report,1);
+  report->contract_cpu_seconds=contract_seconds;
+  report->constructed_contracts=lookup->inferred_function_summary_count;
+  if(status>=0) {
+    typed_region_contract_report(lookup,0,report->first_incoming_entry,&report->incoming_contract);
+    typed_region_contract_report(lookup,0,report->first_outgoing_target,&report->outgoing_contract);
+  }
+  lookup->pending_source_flow=NULL;lookup->retain_edit_flow=0;
+  typed_flow_workflow_destroy(&flow);return status;
+}
+
+/* Portable semantic admission uses the same direct-call proof and summary
+ * exporter as clean analysis. It does not initialize typed value packets or
+ * discover code. Unknown indirect targets stay unknown, regardless of xrefs. */
+int m68k_analysis_render_lookup_call_boundaries(M68kRenderLookup *lookup,const M68kDecodeIR *decode,
+    uint8_t **accepted,const uint32_t *sites,size_t count,M68kSourceAnalysisIR *out,char **out_sites) {
+  M68kSectionAnalysisIR section;JsonBuilder b={0};int rc=-1;size_t used=0;
+  if(!lookup || !decode || decode->section_count!=1 || !sites || !count || count>256 || !out_sites) return -1;
+  *out_sites=NULL;memset(&section,0,sizeof(section));
+  if(m68k_ir_section_analysis_create(&section,out->arena) || json_builder_create(&b)) return -1;
+  section.section_index=0;section.section_size=decode->sections[0].size;
+  if(render_lookup_construct_direct_call_contracts(lookup,decode,accepted) ||
+      append_render_lookup_function_summaries_for_section(lookup,&section) || json_builder_append(&b,"[")) goto done;
+  /* Select after the standard export, preserving every named effect field. */
+  uint8_t *selected=calloc(section.function_summary_count?section.function_summary_count:1,1);
+  if(!selected) goto done;
+  for(size_t i=0;i<count;++i) {
+    const M68kDecodeCandidate *c=find_candidate_at_offset_local(&decode->sections[0],sites[i]);
+    M68kInstructionIR ins;size_t target_section=0;uint32_t target=0;
+    if(!c || !candidate_is_accepted_start(&decode->sections[0],accepted[0],c) ||
+        m68k_decode_candidate_to_instruction(c,&ins) || !instruction_has_call_flow_local(&ins)) {free(selected);goto done;}
+    for(size_t j=0;j<i;++j) if(sites[i]<=sites[j]) {free(selected);goto done;}
+    int known=typed_flow_local_call_target(lookup,c,&target_section,&target);
+    const M68kAnalysisFunctionSummary *summary=NULL;
+    if(known) {
+      summary=lookup_configured_direct_function_summary(lookup,target_section,target);
+      if(!summary) summary=lookup_inferred_direct_function_summary(lookup,target_section,target);
+      if(!summary) {free(selected);goto done;}
+      int found=0;
+      for(size_t j=0;j<section.function_summary_count;++j)
+        if(!strcmp(section.function_summaries[j].function_summary_id,summary->function_summary_id)) {selected[j]=1;found=1;}
+      if(!found) {free(selected);goto done;}
+    }
+    if(json_builder_appendf(&b,"%s{\"section\":0,\"offset\":%u,\"size\":%u,\"target_known\":%s,\"target_section\":%zu,\"target_offset\":%u,\"summary_id\":",
+        i?",":"",sites[i],c->byte_count,known?"true":"false",target_section,target) ||
+        json_builder_append_json_string(&b,summary?summary->function_summary_id:"")) {free(selected);goto done;}
+    char *probe=NULL;
+    if(m68k_analysis_call_effect_probe(lookup->policy,summary,&probe) || json_builder_append(&b,",\"effect_probe\":") ||
+        json_builder_append(&b,probe) || json_builder_append(&b,"}")) {free(probe);free(selected);goto done;}
+    free(probe);
+  }
+  for(size_t j=0;j<section.function_summary_count;++j) if(selected[j]) section.function_summaries[used++]=section.function_summaries[j];
+  section.function_summary_count=used;section.function_summary_use_count=0;free(selected);
+  if(json_builder_append(&b,"]") || !(*out_sites=json_builder_build(&b)) ||
+      m68k_ir_source_analysis_append_section(out,&section)) goto done;
+  rc=0;
+ done:
+  if(rc && *out_sites) {free(*out_sites);*out_sites=NULL;}
+  json_builder_destroy(&b);m68k_ir_section_analysis_destroy(&section);return rc;
+}
+
+/* A discriminating fixture input to the actual ordinary call-effect transfer.
+ * This is an observation of effects, not a second transfer implementation or
+ * a register-state import API. No guest or platform runtime state is touched. */
+int m68k_analysis_call_effect_probe(const M68kAnalysisPolicy *policy,const M68kAnalysisFunctionSummary *summary,char **out) {
+  M68kRenderTypedState state={0},before;M68kRenderLookup lookup={0};M68kObject object={0};
+  JsonBuilder b={0};unsigned data=0,address=0;
+  lookup.policy=policy;lookup.object=&object;object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  if(!out) return -1;*out=NULL;
+  for(unsigned r=0;r<8;++r) {
+    state.data_regs[r].known=state.addr_regs[r].known=1;
+    state.data_regs[r].struct_id=state.addr_regs[r].struct_id=AMIGA_OS_STRUCT_ID_LIB;
+    state.addr_regs[r].pointer_value_known=state.addr_regs[r].pointer_candidate_count=1;
+    state.addr_regs[r].pointer_value=state.addr_regs[r].pointer_candidates[0]=0x1000+r*0x100;
+    state.addr_regs[r].raw_long_value_known=state.addr_regs[r].raw_long_candidate_count=1;
+    state.addr_regs[r].raw_long_value=state.addr_regs[r].raw_long_candidates[0]=0x1000+r*0x100;
+    state.addr_regs[r].array_element_count=4;state.addr_regs[r].array_element_index=1;
+    state.addr_regs[r].byte_cursor=2;
+    state.addr_regs[r].table_origin.has_origin=1;state.addr_regs[r].table_origin.table_start_offset=0x200+r*16;
+    typed_state_set_memory_base(&state,2,r,0,0x200+r*16);
+  }
+  if(summary) for(unsigned i=0;i<summary->input_count;++i) {
+    const M68kAnalysisFunctionSummaryInput *input=&summary->inputs[i];
+    if(input->seed_kind==M68K_ANALYSIS_REGISTER_SEED_STRUCT_PTR) {
+      uint16_t id=lookup_policy_struct_id_by_name(policy,input->struct_name);
+      if(id==AMIGA_OS_STRUCT_ID_NONE) return -1;
+      for(unsigned j=0;j<input->location.register_count;++j) {
+        const M68kFunctionSummaryAbiRegisterMember *reg=&input->location.registers[j];
+        M68kRenderTypedRegValue *v=reg->register_kind==M68K_ANALYSIS_REGISTER_ADDRESS ? &state.addr_regs[reg->register_index] : &state.data_regs[reg->register_index];
+        v->struct_id=id;
+      }
+    }
+  }
+  before=state;
+  state.base_slot_count=1;state.base_slots[0].known=1;state.base_slots[0].storage_id=1;
+  state.base_slots[0].value.known=1;state.base_slots[0].value.struct_id=AMIGA_OS_STRUCT_ID_LIB;
+  typed_state_apply_function_summary_effects(&state,summary);
+  typed_state_apply_function_summary_results(&state,&before,&lookup,summary,0,0);
+  for(unsigned r=0;r<8;++r) {if(state.data_regs[r].known) data|=1U<<r;if(state.addr_regs[r].known) address|=1U<<r;}
+  if(json_builder_create(&b) || json_builder_appendf(&b,
+      "{\"preserved_data_mask\":%u,\"preserved_address_mask\":%u,\"canonical_cells_remaining\":%zu,\"identity_results\":[",data,address,state.base_slot_count)) {json_builder_destroy(&b);return -1;}
+  int first=1;
+  if(summary) for(unsigned i=0;i<summary->result_count;++i) {
+    const M68kAnalysisFunctionSummaryResult *result=&summary->results[i];
+    if(result->kind!=M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_IDENTITY_INPUT || result->input_index>=summary->input_count) continue;
+    const M68kAnalysisFunctionSummaryInput *input=&summary->inputs[result->input_index];
+    if(input->location.kind==M68K_FUNCTION_SUMMARY_ABI_LOCATION_STACK || result->location.kind==M68K_FUNCTION_SUMMARY_ABI_LOCATION_STACK) continue;
+    for(unsigned j=0;j<result->location.register_count;++j) {
+      const M68kFunctionSummaryAbiRegisterMember *src=&input->location.registers[j],*dst=&result->location.registers[j];
+      const M68kRenderTypedRegValue *a=typed_state_register_value(&before,src->register_kind,src->register_index);
+      const M68kRenderTypedRegValue *v=typed_state_register_value(&state,dst->register_kind,dst->register_index);
+      int memory_equal=src->register_kind==M68K_ANALYSIS_REGISTER_ADDRESS && dst->register_kind==M68K_ANALYSIS_REGISTER_ADDRESS &&
+        typed_memory_bases_equal(&before.memory_base_regs[src->register_index],&state.memory_base_regs[dst->register_index]);
+      if(json_builder_appendf(&b,"%s{\"input_index\":%u,\"known\":%u,\"pointer_origin_preserved\":%s,\"array_count\":%u,\"array_index\":%u,\"cursor\":%d,\"memory_origin_preserved\":%s,\"table_origin_preserved\":%s}",
+          first?"":",",result->input_index,v->known,
+          a->pointer_value_known && v->pointer_value_known && a->pointer_value==v->pointer_value ? "true":"false",
+          v->array_element_count,v->array_element_index,v->byte_cursor,memory_equal?"true":"false",
+          typed_table_origins_equal(&a->table_origin,&v->table_origin)?"true":"false")) {json_builder_destroy(&b);return -1;}
+      first=0;
+    }
+  }
+  if(json_builder_append(&b,"]}")) {json_builder_destroy(&b);return -1;}
+  *out=json_builder_build(&b);json_builder_destroy(&b);return *out?0:-1;
+}

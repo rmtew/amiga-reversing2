@@ -1,0 +1,74 @@
+{
+  "schema": "restore-shared-comment-red-v1",
+  "baseline": "7820103b8bb8693992e755af6380473914c154b8",
+  "command": "PYTHONPATH=. python -m pytest -q -s tests/test_restore_shared_comment_writer.py",
+  "failed": 11,
+  "passed": 0,
+  "seconds": 22.48,
+  "test_sha256": "68b8dd5a568e4bc6795da9f2f684e48352c4d4cabd86adcf638a8e543767962c",
+  "log_sha256": "631cacaa3e17d53876ad198f740f54a29ca79cd89d1d7700caab066769ac54d8",
+  "failures": [
+    "Normal add/replace/remove bypass ScopedComponentUpdate.commit.",
+    "Independent and conflicting comments do not reach the common prepared-write boundary.",
+    "Comment replacements lack scoped consumed/written object authentication counts; old implementation authenticates unrelated owner definitions."
+  ],
+  "reused_controls": {
+    "mutation_interruption_reopen": "tests/test_restore_mutable_boundary.py::test_mutable_failed_publication_keeps_prior_head_and_reopens",
+    "published_read_progress_competing_write": "tests/test_restore_mutable_boundary.py::test_published_read_progresses_during_mutable_writer_authentication",
+    "same_size_mmap_and_write": "tests/test_authenticated_media.py::test_normal_cli_change_during_edit_refuses_without_moving_head",
+    "direct_durable_faults": "tests/test_definition_components.py"
+  },
+  "no_production_diff": true,
+  "wider_adapter_red": {
+    "test": "tests/test_definition_components.py::test_wider_preparation_uses_shared_publisher_and_preserves_lexical_reconciliation",
+    "passed": 0,
+    "failed": 1
+  },
+  "corrected_baseline": {
+    "runtime_source_commit": "7820103b",
+    "failed": 3,
+    "passed": 0,
+    "seconds": 5.96,
+    "repairs": "Raw export explicitly requests binary_assets; normal last-comment removal is rollback, not unsupported text=None. Both now reach shared-writer assertion.",
+    "scope_control": "Unused source-presentation corruption is preserved by a scoped write and refused by full snapshot/export, while consumed corruption still refuses. Old whole-owner comment writer fails this explicit scoped contract.",
+    "log": "SHA256 retained in final receipt."
+  },
+  "authored_order_control": {
+    "failed": 2,
+    "seconds": 4.7,
+    "scope": "In-progress shared implementation before the common comment merge fix; not a clean historical source pin. Three-way merge sorts addresses and changes authored order, breaking exact inverse.",
+    "log_sha256": "0549802cdd4650643656252c14e8ff938da6950b034bbd83de088b87e43f3114"
+  },
+  "flat_writer_retirement_control": {
+    "failed": 1,
+    "seconds": 0.69,
+    "test": "test_flat_migration_keeps_reader_but_no_second_current_writer",
+    "reason": "RevisionStore.write still ships a second exact-parent durable writer; caller audit finds test-only uses. Migration reader and import_current must remain usable.",
+    "log_sha256": "adcf6a4268b8d0e24496094c3082c75352e681d9c134449bf7e299230ff0a43e"
+  },
+  "flat_reader_exit_condition": "Keep legacy flat open_view/checkpoint readers until existing saved flat projects and explicit export/inspect callers are migrated to current components. Retire the write-only implementation: production caller scan finds none; old transform helpers are test oracles, not normal operations.",
+  "mixed_comment_ownership_red": {
+    "failed": 6,
+    "seconds": 10.62,
+    "test": "test_mixed_save_keeps_comment_order_provenance_and_exact_inverse",
+    "scope": "Normal raw/disk scoped and forced genuine wider branches before shared lexical reducer; producer sorts ordinal rows and drops existing row provenance. In-progress shared publisher, no clean final implementation pin.",
+    "log_sha256": "017b9b616ec249a8cdab091695f32ae3b9b586d2dde79216529e05189a96da63"
+  },
+  "real_wider_codec_red": {
+    "commit": "a74f3854",
+    "failed": 2,
+    "seconds": 3.94,
+    "test": "test_invalid_mixed_comment_refuses_before_real_wider_preparation",
+    "result": "Disk reaches actual target.custom_struct.add plus 192-byte comment publication bug; raw initially stops on optional target_context. Corrected both-route replay below is the actual paired negative.",
+    "log_sha256": "5817b4534840360ed9149864be6c77f0e071f7c98e159dc802b03501d9bf77e0",
+    "qualification_note": "First run: disk reached the publication bug; raw stopped on absent optional target_context. Corrected normal target fallback is replayed on clean a74f3854 source in an isolated worktree below."
+  },
+  "real_wider_codec_corrected_red": {
+    "commit": "a74f3854",
+    "failed": 2,
+    "seconds": 4.52,
+    "test": "test_invalid_mixed_comment_refuses_before_real_wider_preparation",
+    "result": "Both raw/disk reach the assertion: refused=false, head_unchanged=false, wider_native_calls=1. Same native fa8514b6 engine, existing build reused; no compile.",
+    "log_sha256": "32da98a626874dfe2ce74ff45bf8368584240a637befd7d84d520372c8b94f1a"
+  }
+}

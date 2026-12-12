@@ -1,0 +1,552 @@
+{
+  "base_commit": "fe0024f47fd2b5ca857c319faa49163762a29d03",
+  "baseline": {
+    "result": {
+      "failures": 1,
+      "seconds": 21.173,
+      "tests": 2
+    },
+    "samples": [
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 483,
+          "object_hash_bytes": 169288,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 1.2621622690057848,
+        "save_phases": {
+          "route_save:interpret_batch": {
+            "index_node_lookups": 196,
+            "native_tool_auth_read_bytes": 28909360,
+            "object_hash_bytes": 45898,
+            "object_json_bytes_parsed": 20641,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.0524075600260403
+          },
+          "route_save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.09379592598997988,
+            "exclusive_lock_wait_seconds": 3.747199662029743e-05,
+            "filesystem_file_syncs": 60,
+            "filesystem_fsync_seconds": 0.07883574208244681,
+            "index_keys_enumerated": 619,
+            "index_keys_enumerated_under_lock": 145,
+            "index_node_lookups": 6214,
+            "index_node_lookups_under_lock": 1268,
+            "index_serialized_bytes": 33938,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 352426,
+            "object_hash_bytes_under_lock": 196880,
+            "object_json_bytes_parsed": 110759,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.4743408719950821
+          }
+        },
+        "save_seconds": 0.6034462079987861,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.09379592598997988,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.07883574208244681,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 6410,
+          "index_serialized_bytes": 33939,
+          "object_hash_bytes": 398324,
+          "object_hash_bytes_under_lock": 196880,
+          "object_json_bytes_parsed": 131400
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 0
+      },
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 483,
+          "object_hash_bytes": 169288,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 8.61638401899836,
+        "save_phases": {
+          "route_save:interpret_batch": {
+            "index_node_lookups": 196,
+            "native_tool_auth_read_bytes": 28909360,
+            "object_hash_bytes": 45898,
+            "object_json_bytes_parsed": 20641,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.09867876599309966
+          },
+          "route_save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.36588971901801415,
+            "exclusive_lock_wait_seconds": 5.328099359758198e-05,
+            "filesystem_file_syncs": 60,
+            "filesystem_fsync_seconds": 0.08970891093485989,
+            "index_keys_enumerated": 2923,
+            "index_keys_enumerated_under_lock": 401,
+            "index_node_lookups": 32678,
+            "index_node_lookups_under_lock": 4472,
+            "index_serialized_bytes": 58141,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 620824,
+            "object_hash_bytes_under_lock": 331080,
+            "object_json_bytes_parsed": 188274,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 1.3429526629915927
+          }
+        },
+        "save_seconds": 1.4989300829765853,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.36588971901801415,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.08970891093485989,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 32874,
+          "index_serialized_bytes": 58142,
+          "object_hash_bytes": 666722,
+          "object_hash_bytes_under_lock": 331080,
+          "object_json_bytes_parsed": 208915
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 64
+      }
+    ]
+  },
+  "candidate_code_sha256": {
+    "amiga_reversing/tools/definition_components.py": "4a7a63de415a0b3261b3ff0ba43de8dbdd27edc6ef3a899a00bb525f767a753f",
+    "amiga_reversing/tools/definition_group_index.py": "39c878501eabe238f6ea7b9ccad2ba5df7d46364d9a4e010d109047537b838e2",
+    "amiga_reversing/tools/definition_project_index.py": "aa216bfccd9e660975f49b58d5188a69a4301eb23d7945df6cd5b15a4d8719bc",
+    "amiga_reversing/tools/definition_source_diff.py": "4021eec5627151fb886cac29682f0a84bed2989b75644bd60d360060ca85feb5",
+    "amiga_reversing/tools/definition_type_scopes.py": "4cd9e07cf63ef92ed703cdc422b5a65fa12f726111d2e8d7b84c6ad806c9393c"
+  },
+  "commands": {
+    "final_focused": "PYTHONPATH=. RESTORE_SOURCE_ROUTING_VERIFY=1 python -m pytest \"tests/test_restore_source_diff_readset.py::test_normal_diff_fixed_touch_total_work[candidate]\" tests/test_restore_source_diff_readset.py::test_source_routing_semantic_verifier_fixed_touch tests/test_restore_source_diff_readset.py::test_source_routing_history_comparison_is_explicit_compatibility tests/test_restore_source_diff_readset.py::test_diff_different_unique_before_after_extents_remain_unassigned tests/test_restore_source_diff_readset.py::test_source_routing_explicit_admission_old_reader_and_failure -q",
+    "safety": "PYTHONPATH=. python -m pytest tests/test_definition_type_scopes.py tests/test_definition_group_index.py tests/test_definition_components.py tests/test_restore_source_diff_readset.py::test_source_routing_history_comparison_is_explicit_compatibility tests/test_restore_source_diff_readset.py::test_diff_different_unique_before_after_extents_remain_unassigned tests/test_restore_source_diff_readset.py::test_source_routing_does_not_readmit_stale_semantic_scope tests/test_restore_source_diff_readset.py::test_normal_diff_authenticated_read_set_safety_and_interchange -q"
+  },
+  "diff_controls": {
+    "history_compatibility": {
+      "authored_delta_empty": true,
+      "index_keys_enumerated": 172,
+      "scope": "encoding_compatibility_scan"
+    },
+    "unique_extent_union": {
+      "actual_delta_visible": true,
+      "after": [
+        2
+      ],
+      "assigned": false,
+      "before": [
+        0
+      ],
+      "full_oracle": true
+    }
+  },
+  "final": {
+    "result": {
+      "failures": 1,
+      "seconds": 30.084,
+      "tests": 5
+    },
+    "samples": [
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 483,
+          "object_hash_bytes": 169288,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 1.1202373409760185,
+        "save_phases": {
+          "route_save:interpret_batch": {
+            "index_node_lookups": 196,
+            "native_tool_auth_read_bytes": 28909360,
+            "object_hash_bytes": 45898,
+            "object_json_bytes_parsed": 20641,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.055477301008068025
+          },
+          "route_save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.05340106302173808,
+            "exclusive_lock_wait_seconds": 3.758197999559343e-05,
+            "filesystem_file_syncs": 60,
+            "filesystem_fsync_seconds": 0.05977090069791302,
+            "index_keys_enumerated": 109,
+            "index_keys_enumerated_under_lock": 13,
+            "index_node_lookups": 3695,
+            "index_node_lookups_under_lock": 529,
+            "index_serialized_bytes": 33064,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 337878,
+            "object_hash_bytes_under_lock": 189613,
+            "object_json_bytes_parsed": 112012,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.3026876270014327
+          }
+        },
+        "save_seconds": 0.4723646829952486,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.05340106302173808,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.05977090069791302,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 3891,
+          "index_serialized_bytes": 33065,
+          "object_hash_bytes": 383776,
+          "object_hash_bytes_under_lock": 189613,
+          "object_json_bytes_parsed": 132653
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 0
+      },
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 483,
+          "object_hash_bytes": 169288,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 9.389151111012325,
+        "save_phases": {
+          "route_save:interpret_batch": {
+            "index_node_lookups": 196,
+            "native_tool_auth_read_bytes": 28909360,
+            "object_hash_bytes": 45898,
+            "object_json_bytes_parsed": 20641,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.05369330500252545
+          },
+          "route_save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.0766088250093162,
+            "exclusive_lock_wait_seconds": 4.483899101614952e-05,
+            "filesystem_file_syncs": 60,
+            "filesystem_fsync_seconds": 0.04756076101330109,
+            "index_keys_enumerated": 493,
+            "index_keys_enumerated_under_lock": 77,
+            "index_node_lookups": 7637,
+            "index_node_lookups_under_lock": 1186,
+            "index_serialized_bytes": 33066,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 384492,
+            "object_hash_bytes_under_lock": 212921,
+            "object_json_bytes_parsed": 143331,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.32059116402524523
+          }
+        },
+        "save_seconds": 0.5127769749960862,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.0766088250093162,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.04756076101330109,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 7833,
+          "index_serialized_bytes": 33067,
+          "object_hash_bytes": 430390,
+          "object_hash_bytes_under_lock": 212921,
+          "object_json_bytes_parsed": 163972
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 64
+      }
+    ]
+  },
+  "first_cut": {
+    "result": {
+      "failures": 1,
+      "seconds": 33.371,
+      "tests": 4
+    },
+    "samples": [
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 483,
+          "object_hash_bytes": 169288,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 1.0375346399960108,
+        "save_phases": {
+          "route_save:interpret_batch": {
+            "index_node_lookups": 196,
+            "native_tool_auth_read_bytes": 28909360,
+            "object_hash_bytes": 45898,
+            "object_json_bytes_parsed": 20641,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.07269139800337143
+          },
+          "route_save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.072179442999186,
+            "exclusive_lock_wait_seconds": 4.232701030559838e-05,
+            "filesystem_file_syncs": 60,
+            "filesystem_fsync_seconds": 0.06897409306839108,
+            "index_keys_enumerated": 373,
+            "index_keys_enumerated_under_lock": 57,
+            "index_node_lookups": 3923,
+            "index_node_lookups_under_lock": 567,
+            "index_serialized_bytes": 33064,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 345410,
+            "object_hash_bytes_under_lock": 193379,
+            "object_json_bytes_parsed": 115778,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.37504911501309834
+          }
+        },
+        "save_seconds": 0.5953320380067453,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.072179442999186,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.06897409306839108,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 4119,
+          "index_serialized_bytes": 33065,
+          "object_hash_bytes": 391308,
+          "object_hash_bytes_under_lock": 193379,
+          "object_json_bytes_parsed": 136419
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 0
+      },
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 483,
+          "object_hash_bytes": 169288,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 12.236804859014228,
+        "save_phases": {
+          "route_save:interpret_batch": {
+            "index_node_lookups": 196,
+            "native_tool_auth_read_bytes": 28909360,
+            "object_hash_bytes": 45898,
+            "object_json_bytes_parsed": 20641,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.062055296992184594
+          },
+          "route_save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.12768566599697806,
+            "exclusive_lock_wait_seconds": 4.258699482306838e-05,
+            "filesystem_file_syncs": 60,
+            "filesystem_fsync_seconds": 0.12828180703218095,
+            "index_keys_enumerated": 1141,
+            "index_keys_enumerated_under_lock": 185,
+            "index_node_lookups": 8351,
+            "index_node_lookups_under_lock": 1305,
+            "index_serialized_bytes": 33066,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 436014,
+            "object_hash_bytes_under_lock": 238682,
+            "object_json_bytes_parsed": 169092,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.8620602519949898
+          }
+        },
+        "save_seconds": 1.1806096140062436,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.12768566599697806,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.12828180703218095,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 8547,
+          "index_serialized_bytes": 33067,
+          "object_hash_bytes": 481912,
+          "object_hash_bytes_under_lock": 238682,
+          "object_json_bytes_parsed": 189733
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 64
+      }
+    ]
+  },
+  "implementation": [
+    "Select control dependency names before opening headers, using the existing primary family routes plus the unknown literal bucket. Logical accepted dependency fingerprints do not change.",
+    "Select the actual source-cell pages for guards and publication; use the existing immutable index changed() rather than recreating the entire source-cell metadata inventory.",
+    "Use existing index deltas for absent-group inventory guards, preserving added/removed-name conflicts and disjoint composition.",
+    "Replace profiling-only whole-owner descriptor serialization with explicitly named selected_source_descriptor_bytes. Total actual authenticated/parsed/index work remains observed and gated."
+  ],
+  "independent_byte_proof": {
+    "exact": true,
+    "scope": "Frozen public raw fixture; separate from interactive metrics.",
+    "seconds": 0.37367176698171534
+  },
+  "initial_diff_control_red": {
+    "failure": "Missing comparison_scope field; encoding migration already had empty authored delta. Extent attribution control passed before implementation.",
+    "failures": 1,
+    "seconds": 5.98,
+    "tests": 2
+  },
+  "native_engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "preexisting_safety_reds": {
+    "disposition": "Keep separate qualification limitation; exact selected/full nominal identity remapping is required before these cases qualify as bounded.",
+    "observed": "Other_extra selected native declaration nominal_type_plus_one=1, current full declaration=2; declaration ownership differs causes whole accepted-CFG fallback. Reproduced with definition_type_scopes.py restored from fe0024f4 in an isolated subprocess, then candidate restored exactly. No test weakened and no declaration semantics changed in this cut.",
+    "tests": [
+      "test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[sequential]",
+      "test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[gated]"
+    ]
+  },
+  "process_accounting": {
+    "final_focused": {
+      "failures": 1,
+      "seconds": 30.084,
+      "tests": 5
+    },
+    "full_disk_runs": 0,
+    "independent_raw_proofs": 1,
+    "initial_control_red_seconds": 5.98,
+    "integrated_runs": 0,
+    "iteration_overhead": "Public fixture admission repeated by the existing focused matrix, about 1.0\u20131.3 s at 0 and 8.6\u201312.2 s at 64 routines. Untimed full native semantic oracles remain correctness checks in that matrix; no native binary rebuilt. Final exact assembly ran once, separately. The 88-case safety pass cost 129.36 s and was not repeated after identifying its two pre-existing fallback failures. Targeted attribution and preimage probes used normal saves without another full clean/export run.",
+    "native_compilations": 0,
+    "private_media_runs": 0,
+    "safety": {
+      "failures": 2,
+      "seconds": 129.361,
+      "tests": 88
+    },
+    "selected_family_cut": {
+      "failures": 1,
+      "seconds": 22.886,
+      "tests": 2
+    },
+    "semantic_red": {
+      "failures": 1,
+      "seconds": 21.173,
+      "tests": 2
+    },
+    "source_cell_and_inventory_cut": {
+      "failures": 1,
+      "seconds": 33.371,
+      "tests": 4
+    },
+    "unmeasured": "Allocation counts/high-water and CPU cache misses not collected; no claim of a memory or cache-locality qualification."
+  },
+  "remaining_blocker": {
+    "attributed_growth": [
+      {
+        "shape": {
+          "definition": 13416,
+          "definitions/facts/chunks": 6738,
+          "definitions/label_requests/chunks": 6732,
+          "definitions/labels/chunks": 6736,
+          "definitions/relative_dispatches/value|policy/absolute_code_labels/value|policy/absolute_storage_slots/value|policy/abstract_regions/value|policy/data_block_layouts/value|policy/entry_comments/value|policy/function_summaries/value|policy/manual_data_references/value|policy/manual_representations/value|policy/manual_runtime_address_refs/value|policy/rsset_layout_regions/value|policy/rsset_use_site_bindings/value|policy/seeded_code_labels/value|policy/seeded_entities/value|policy/suppressed_seeded_items/value|policy/target_equates/value|source_globals/runtime_aliases/value": 8,
+          "definitions/spans/chunks": 6736,
+          "group-routing": 126743,
+          "index": 126,
+          "owner-metadata": 28775,
+          "policy/custom_structs/chunks": 21747,
+          "policy/entry_comments/chunks": 10098,
+          "policy/entry_register_seeds/chunks": 6912,
+          "policy/seeded_code_entrypoints/chunks": 6738,
+          "policy/target_type/value": 36,
+          "source_globals/declarations/chunks": 41136,
+          "source_globals/expressions/chunks": 16970,
+          "source_globals/identifier_contract/value": 501,
+          "source_globals/labels/chunks": 23764,
+          "source_routine_boundaries/00000006/value": 9444,
+          "source_selections/chunks": 40433,
+          "source_type_inputs/Pair/value": 9987
+        },
+        "unrelated": 0
+      },
+      {
+        "shape": {
+          "definition": 13416,
+          "definitions/facts/chunks": 6744,
+          "definitions/label_requests/chunks": 6732,
+          "definitions/labels/chunks": 6740,
+          "definitions/relative_dispatches/value|policy/absolute_code_labels/value|policy/absolute_storage_slots/value|policy/abstract_regions/value|policy/data_block_layouts/value|policy/entry_comments/value|policy/function_summaries/value|policy/manual_data_references/value|policy/manual_representations/value|policy/manual_runtime_address_refs/value|policy/rsset_layout_regions/value|policy/rsset_use_site_bindings/value|policy/seeded_code_labels/value|policy/seeded_entities/value|policy/suppressed_seeded_items/value|policy/target_equates/value|source_globals/runtime_aliases/value": 8,
+          "definitions/spans/chunks": 6740,
+          "group-routing": 126743,
+          "index": 126,
+          "owner-metadata": 28775,
+          "policy/custom_structs/chunks": 21747,
+          "policy/entry_comments/chunks": 10098,
+          "policy/entry_register_seeds/chunks": 6912,
+          "policy/seeded_code_entrypoints/chunks": 6744,
+          "policy/target_type/value": 36,
+          "source_globals/declarations/chunks": 41144,
+          "source_globals/expressions/chunks": 16970,
+          "source_globals/identifier_contract/value": 501,
+          "source_globals/labels/chunks": 70344,
+          "source_routine_boundaries/00000006/value": 9447,
+          "source_selections/chunks": 40433,
+          "source_type_inputs/Pair/value": 9990
+        },
+        "unrelated": 64
+      }
+    ],
+    "evidence": "Exact accepted scalar scope dependencies currently hash canonical logical source_globals/labels metadata. Recomputing that existing fingerprint enumerates the entire label chunk map. Source and routine families are no longer opened just to discard their headers.",
+    "label_chunk_auth_bytes": [
+      23764,
+      70344
+    ],
+    "next_boundary": "An authenticated primary dependency identity bound to the exact immutable label metadata must be captured/admitted and maintained by all relevant writers before this logical-fingerprint scan can be removed. Do not substitute a selected label subset, change an old proof digest, or bless a stale proof.",
+    "status": "RED for both total and under-lock authenticated bytes",
+    "test": "tests/test_restore_source_diff_readset.py::test_source_routing_semantic_verifier_fixed_touch"
+  },
+  "safety": {
+    "failures": 2,
+    "seconds": 129.361,
+    "tests": 88
+  },
+  "schema": "restore-source-routing-save-verifier-v1",
+  "scope": "Explicit raw source-routes-v2 only; no new disk admission, default, authority, target, main, merge or Pandora change.",
+  "status": "Diff controls and safe metadata reduction pass; exact semantic-verifier work remains red."
+}

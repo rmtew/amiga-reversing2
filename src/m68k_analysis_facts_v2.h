@@ -8,6 +8,43 @@
 #include "m68k_source_export.h"
 
 #include <stdint.h>
+#include "m68k_fact_ir.h"
+#include "m68k_control_graph.h"
+
+/* Opt-in review prototype: explicit current definitions, not a native cache.
+ * No bytes, render rows, queue state or pointers survive serialization. */
+typedef struct M68kDefinitionSpan {
+  uint32_t section_index, offset, size;
+} M68kDefinitionSpan;
+typedef int (*M68kDefinitionSink)(const M68kFactIR *, const M68kDefinitionSpan *, size_t,
+  const M68kLabelRequest *, size_t, void *);
+struct M68kRenderSourceSelection;
+struct M68kRoutineDependency;
+typedef int (*M68kDefinitionSourceSelectionSink)(const struct M68kRenderSourceSelection *, void *);
+/* Complete region contribution emitted with the exact fact/request arrays.
+ * Occurrence ordinals, not sets or incidental origins, retain multiplicity.
+ * The canonical owner/input/engine binding is the enclosing definition IO. */
+typedef struct M68kDefinitionOutputOwnership {
+  uint32_t version, complete, section, start, end;
+  size_t fact_count, label_request_count;
+} M68kDefinitionOutputOwnership;
+typedef int (*M68kDefinitionOwnershipSink)(const M68kDefinitionOutputOwnership *,void *);
+typedef struct M68kDefinitionIO {
+  const M68kFactIR *facts;
+  const M68kDefinitionSpan *spans;
+  size_t span_count;
+  const M68kLabelRequest *labels;
+  size_t label_count;
+  M68kDefinitionSink capture;
+  void *user;
+  int (*dependencies)(void *, const struct M68kRoutineDependency *);
+  uint8_t reconcile_control; /* Explicit root change; never ordinary reopen. */
+  uint8_t data_only; /* No executable entry: current data owner, not a guessed root. */
+  uint8_t control_output_owned; /* Authenticated unchanged imported control contribution. */
+  M68kDefinitionOwnershipSink capture_ownership;
+} M68kDefinitionIO;
+
+
 
 #define M68K_FACTS_V2_RELOCATION_FAILURE_NONE 0U
 #define M68K_FACTS_V2_RELOCATION_FAILURE_INVALID_FIXUP 1U
@@ -202,6 +239,10 @@ typedef struct M68kFactsV2Profile {
   double control_discovery_seconds;
   double control_read_proof_seconds;
   uint32_t control_read_proof_passes;
+  uint64_t control_root_provenance_edge_reads;
+  uint64_t control_graph_builds;
+  uint64_t control_graph_sort_comparisons;
+  M68kControlGraphWork control_graph;
   uint64_t control_read_pointer_proofs;
   uint64_t control_read_selector_proofs;
 } M68kFactsV2Profile;
@@ -245,5 +286,29 @@ int m68k_facts_v2_collect_source_analysis_profile(const M68kObject *object,
   const M68kAnalysisPolicy *policy, M68kFactsV2Profile *out_profile,
   M68kSourceAnalysisIR *out_source_analysis, M68kDiagSink diagnostics);
 void m68k_facts_v2_free_text(char *text);
+
+int m68k_facts_v2_definition_plan_alloc(const M68kObject *, const M68kAnalysisPolicy *,
+  M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
+  const M68kDefinitionIO *, M68kDiagSink);
+
+
+/* Review-only admission capture through the shared source-selection interface.
+ * IO consumers and saved subjects bind the exact native backend identity. */
+int m68k_facts_v2_definition_plan_with_selection_sink_alloc(const M68kObject *, const M68kAnalysisPolicy *,
+  M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
+  const M68kDefinitionIO *, M68kDefinitionSourceSelectionSink, M68kDiagSink);
+
+/* Recompute source decisions over saved accepted boundaries, without listing
+ * text. Explicit reconcile_control additionally replaces root contributions
+ * and admits new direct code using the existing queue; unknown effects refuse. */
+int m68k_facts_v2_reconcile_definition_plan_alloc(const M68kObject *, const M68kAnalysisPolicy *,
+  M68kRenderPlan *, M68kFactsV2Profile *, M68kSourceAnalysisIR *, M68kRenderEvidenceIR *,
+  const M68kDefinitionIO *, M68kDefinitionSourceSelectionSink, M68kDiagSink);
+
+typedef struct M68kAcceptedControlBoundary {
+  uint32_t version, phase, begin, end, source_entry, runtime_address;
+} M68kAcceptedControlBoundary;
+int m68k_facts_v2_selected_control(const M68kObject *,const M68kAnalysisPolicy *,
+  const M68kDefinitionIO *,uint32_t,uint32_t,const M68kAcceptedControlBoundary *,M68kFactsV2Profile *,uint32_t *,M68kDiagSink);
 
 #endif

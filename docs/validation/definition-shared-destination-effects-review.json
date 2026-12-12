@@ -1,0 +1,180 @@
+{
+  "schema": "definition-shared-destination-effects-review-v1",
+  "parent_framework": "299ce54882107a1de95430c8cbf43a95297f6303",
+  "scope": {
+    "draft_PR": 1,
+    "production_defaults_changed": false,
+    "main_or_target_exports_changed": false,
+    "new_CLI_operations": false,
+    "private_payloads_or_native_cache_published": false,
+    "durable_wider_Main_save_qualified": false
+  },
+  "implementation": {
+    "constructor": "typed_write_destination in src/m68k_analysis_render_lookup.c",
+    "fields": [
+      "physical invalidation kind and canonical span union",
+      "decoded element width and total span",
+      "stack invalidation coordinate",
+      "local base-cell coordinate",
+      "field invalidation coordinate and conditional field creation type",
+      "requires-address condition",
+      "MOVE lookup reachability",
+      "canonical lookup identity or explicit unknown",
+      "hardware address identity"
+    ],
+    "ordinary_consumers": [
+      "render_lookup_record_typed_storage_store consumes the product for invalidation, local creation and canonical lookup",
+      "render_lookup_record_untyped_memory_writes consumes the same product for destructive invalidation and lookup conflict",
+      "scalar_word_note_writes retains its own relative WORD semantics and shares the physical invalidation consumer"
+    ],
+    "incremental": "Scalar MOVE compares constructor actions and normalized source inputs. Destructive BYTE/WORD single-element generated forms compare the same destination product, modeled read/cell inputs, explicit scalar inputs and implicit platform state. No per-target offsets or opcode-by-opcode allowances.",
+    "control": "Call-target syntax and implicit call stack effects are not scalar data stores. Direct calls use the existing call graph; changed opaque-call inputs still refuse before any candidate is admitted.",
+    "unknowns": "UNKNOWN physical domains remain all-cell kills. Distinct cell creation, field coordinates, lookup domains, source values, hardware identities and finite-versus-unknown transitions remain distinguishable. Pointer-width, bulk, memory-source and unresolved call/control effects retain wider fallback.",
+    "authority": "Destination products and CFG/effect indexes are transient derived state, not a second persisted analysis database or serialized solver arena. No new portable checkpoint boundary records were admitted in this change."
+  },
+  "real_Main": {
+    "scope": "investigative accepted-CFG resident; no current-engine authoring admission/reseal",
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "accepted_reference_backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+    "oracle_backend": "e97af32630a1b8ea88e80478128a9ac8be4ea60827eb998b32eb4a9ae5a7bf2b",
+    "reference_revision": "c035591bfd853c0a8a709150069df9384020a0a1a44bd645c051e476d235b379",
+    "hydration_seconds": 3.7671932819648646,
+    "session_create_seconds": 3.683367335004732,
+    "runs": [
+      {
+        "enabled": 1,
+        "rc": -1,
+        "wall_seconds": 115.83291978697525,
+        "error": "record edit requires wider analysis at source $57BD0: changed opaque-call input lacks a closed dependency contract; discard session",
+        "summary": {
+          "status": "wider_analysis_required",
+          "refusal_offset": 359376,
+          "graph_nodes": 32077,
+          "recomputed_nodes": 36,
+          "node_visits": 36,
+          "edge_walks": 44,
+          "source_reads": 9,
+          "reused_components": 12610,
+          "dependency_cpu_seconds": 0.030397,
+          "recompute_cpu_seconds": 0.015481,
+          "reason": "record edit requires wider analysis at source $57BD0: changed opaque-call input lacks a closed dependency contract; discard session",
+          "preparation_profile": {
+            "accepted_decode_cpu_seconds": 1.148726,
+            "platform_pass_cpu_seconds": 115.451371,
+            "base_slots": 0.166831,
+            "call_summaries": 0.098903,
+            "app_slots": 17.651128,
+            "typed_total": 97.501088,
+            "typed_summaries": 0.21554,
+            "typed_graph": 7.256466,
+            "typed_flow": 9.149648,
+            "typed_callbacks_and_final_flow": 80.879429,
+            "call_comments": 1e-06,
+            "runtime_data": 0.0,
+            "hardware_data": 1e-06,
+            "generic_data": 0.0
+          },
+          "dependency_frontier": {
+            "scope": "static_dependency_upper_envelope",
+            "admission": false,
+            "nodes": 370,
+            "instruction_bytes": 1244,
+            "scalar_moves": 55,
+            "scalar_destructive_writes": 34,
+            "other_width_or_bulk_writes": 14,
+            "direct_calls": 11,
+            "opaque_calls": 1,
+            "opaque_control": 1
+          }
+        }
+      }
+    ]
+  },
+  "first_integration": {
+    "backend": "73c0cacec470e2be199a9ad863b5972765b4a430e3cec5ba5624e7ed3ccdc7ff",
+    "wall_seconds": 119.03287331404863,
+    "result": "Same source $57BD0 was initially misclassified by the generic write guard. Native decode confirms JSR (A0); final run uses the separate opaque-call refusal. This was a diagnostic/control-boundary correction, not permission to cross the call."
+  },
+  "frontier": {
+    "source_offset": 359376,
+    "runtime_address_under_fixture_mapping": 361424,
+    "instruction": "JSR (A0)",
+    "kind": "changed opaque-call input lacks a closed dependency contract",
+    "retained_static_xref_candidates": [
+      359512,
+      359430,
+      359496
+    ],
+    "candidate_limit": "These three static references do not close the writable callback target set or establish its current lifetime. No game execution or live bank identity is inferred.",
+    "counts": {
+      "scope": "static_dependency_upper_envelope",
+      "admission": false,
+      "nodes": 370,
+      "instruction_bytes": 1244,
+      "scalar_moves": 55,
+      "scalar_destructive_writes": 34,
+      "other_width_or_bulk_writes": 14,
+      "direct_calls": 11,
+      "opaque_calls": 1,
+      "opaque_control": 1
+    },
+    "counts_meaning": "Upper envelope over the existing source-read/CFG/call/loop dependency edges; mutually distinct instruction categories can overlap the call/control counts. Not all nodes execute, recompute or remain unproved. Actual recomputation stopped after 36 nodes.",
+    "durable_add_or_inverse": "Not attempted after refusal. Session is poisoned, no partial candidate is authoritative. Main clean-reference source/findings parity is therefore not claimed."
+  },
+  "cost_and_next_cut": {
+    "measured": "Fresh original hash and sealed accepted definitions were checked. Final native preparation and dependency counters are retained above. Hydration/session-create/project wall timings exclude Python startup, the initial 103 MB JSON parse and initial original-byte hash; no full fresh-process latency claim.",
+    "cold_preparation": "Final platform preparation 115.451371 CPU seconds: app slots 17.651128; typed total 97.501088, of which callback collection/final flow 80.879429, graph 7.256466, initial flow 9.149648 and summary construction 0.215540. typed_total contains those subphases and must not be summed with them.",
+    "bounded_update": "Dependency 0.030397 CPU seconds and recomputation 0.015481; request-to-refusal 115.83291978697525 wall seconds still includes preparation. No ordinary successful Main semantic-save latency is established.",
+    "admit_once_needed": [
+      "Portable named call transfer definitions, including modeled clobbers, preserved inputs/outputs and conservative unknown effects, with provenance for target selection and negative source/type lookups",
+      "Accepted shared/app storage effect definitions and alias domains with exact byte, mapping, type, seed and backend dependencies",
+      "Source expressions/declarations remain current accepted definitions; incremental reconciliation must not reconstruct the baseline through a full planner"
+    ],
+    "derive_on_demand": [
+      "Authenticated accepted-instruction decode and direct CFG indexes",
+      "Literal PC producer coordinates and uniquely consistent mappings",
+      "Changed source-type queries including misses",
+      "Scalar destination action products and affected dependency cone"
+    ],
+    "recommended_next": "A shared call-effect constructor used by ordinary transfer and incremental comparison, then a portable source-defining admission format for its named dependency/effect boundaries. Preserve unknown effects as unknown; propagate or retract only changed modeled outputs. Do not prove every callback, bypass an opaque call on equal physical spans, or add another instruction-specific guard.",
+    "limits": [
+      "No reduction of cold Main semantic preparation claimed",
+      "Independent relative-WORD solve and wider alias/control changes remain separate admission/fallback domains",
+      "Successful synthetic resident add/remove reuses prepared state; a refused Main candidate must poison its session rather than become a retry baseline",
+      "No full planner, assembly, export or media proof was run for this refused subject"
+    ]
+  },
+  "validation": {
+    "build": "make -j4 all passed",
+    "native": {
+      "passed": 898,
+      "baseline_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry (src/test_m68k_ir.c:8137)"
+    },
+    "focused_python": {
+      "passed": 89,
+      "seconds": 34.74,
+      "extra_frontier_assertion": "1 passed in 0.72s on same final backend"
+    },
+    "exact_comparisons": [
+      "Existing native incremental add/remove fixtures compare complete emitted source and global declarations with clean full analysis",
+      "Existing resident component add/remove and fresh-read exact undo controls passed",
+      "Absolute-cell alias fixtures reassemble source back to original bytes",
+      "New destination fixture applies ordinary MOVE and destructive writes, checking field/base creation, overlap deletion, disjoint preservation and UNKNOWN invalidation"
+    ],
+    "negative_controls": [
+      "Equal physical spans but changed field coordinate or creation eligibility",
+      "Changed canonical lookup identity",
+      "Finite physical domain versus unknown",
+      "Changed scalar value/read relation or modeled memory cell",
+      "Pointer-width, bulk/stack and unresolved control/call fallback",
+      "Original-image scalar context refuses without durable mutation",
+      "Stale source/revision/owner and concurrent annotation controls retained"
+    ],
+    "foreground": "Existing split-client/view/comment tests passed; no foreground Python routing, revision writer or lexical-edit path changed. Prior real Main foreground timing proof is preserved, not resampled here.",
+    "test_correction": "Frontier scalar_moves counts stores, not loads: fixture expectation corrected to zero for its four MOVE reads. No implementation weakening.",
+    "release_proof": "No target export, original media or assembly subject changed; no new disk gate. Existing target release proofs remain separate."
+  }
+}

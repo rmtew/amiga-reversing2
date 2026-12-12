@@ -134,9 +134,9 @@ static int memory_region_append_facts(JsonBuilder *b, const PlatformFileListingA
 
     }
   }
-  for(i=0;i<a->source_analysis.section_count;i++)
-    for(j=0;j<a->source_analysis.sections[i].data_reference_count;j++) {
-      uint32_t v=a->source_analysis.sections[i].data_references[j].raw_value;
+  for(i=0;i<listing_artifact_analysis(a)->section_count;i++)
+    for(j=0;j<listing_artifact_analysis(a)->sections[i].data_reference_count;j++) {
+      uint32_t v=listing_artifact_analysis(a)->sections[i].data_references[j].raw_value;
       if(v>=r->runtime_address && v<r->runtime_address+r->size) open++;
     }
   if(json_builder_append(b,"],\"typed_data_pointer_sites\":[")) return -1;
@@ -314,8 +314,8 @@ int platform_file_facts_v2_listing_artifact_memory_region_plan_json_alloc(
         mr_overlaps(destination,reservation_size,(uint32_t)owner->value,owner->extent_bytes))
       refusal="runtime_equate_overlap";
   }
-  for(i=0;i<a->source_analysis.section_count;i++) {
-    const M68kSectionAnalysisIR *section=&a->source_analysis.sections[i];
+  for(i=0;i<listing_artifact_analysis(a)->section_count;i++) {
+    const M68kSectionAnalysisIR *section=&listing_artifact_analysis(a)->sections[i];
     for(j=0;j<section->runtime_view_count;j++) {
       const M68kRuntimeViewIR *view=&section->runtime_views[j];
       if(view->materialized && m68k_memory_layout_overlaps(destination,reservation_size,view->runtime_address,view->size))

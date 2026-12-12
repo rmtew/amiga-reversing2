@@ -1,6 +1,7 @@
 #ifndef PLATFORM_FILE_LIB_H
 #define PLATFORM_FILE_LIB_H
 
+#include "m68k_record_projection.h"
 #include "m68k_diagnostics.h"
 #include "m68k_ir.h"
 
@@ -146,6 +147,68 @@ PLATFORM_FILE_API int platform_file_reproduction_compare_buffer_bytes_profile_al
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_path_create(const char *backend_name,
     const char *path, const char *metadata_path, const char *include_dir,
     PlatformFileListingArtifact **out_artifact, char **out_error);
+/* Experimental current-definition constructor. Normal Restore is unchanged. */
+struct M68kDefinitionIO;
+struct M68kAcceptedSourceProgram;
+struct M68kAcceptedInstructionDefinition;
+/* Review-only pure field queries. This supplies no dependency-closure or
+ * edit-admission certificate and never constructs an analysis artifact. */
+PLATFORM_FILE_API int platform_file_record_projection_batch(const char *metadata_path,
+    const char *struct_name, const M68kRecordProjectionInput *queries, size_t count,
+    M68kRecordProjectionResult *results, char **out_error);
+
+typedef struct PlatformFileRecordSession PlatformFileRecordSession;
+struct M68kRoutineRegisterInput;
+struct M68kRoutineInputDefinition;
+/* Admission-only control-extent proof using the ordinary routine solver.
+ * This does not grant the scalar source editor ownership of calls or memory. */
+PLATFORM_FILE_API int platform_file_routine_boundary(const void *,uint32_t,
+  const struct M68kAcceptedInstructionDefinition *,size_t,const char *,uint32_t,uint32_t,
+  const struct M68kRoutineRegisterInput *,size_t,uint32_t,char **,char **);
+PLATFORM_FILE_API int platform_file_routine_layout_definitions(const void *,uint32_t,
+  const struct M68kAcceptedInstructionDefinition *,size_t,const char *,const char *,uint32_t,uint32_t,
+  const struct M68kRoutineRegisterInput *,size_t,const struct M68kRoutineRegisterInput *,size_t,char **,char **);
+PLATFORM_FILE_API int platform_file_routine_source_definitions(const void *,uint32_t,
+  const struct M68kAcceptedInstructionDefinition *,size_t,const char *,uint32_t,uint32_t,
+  const struct M68kRoutineRegisterInput *,size_t,const struct M68kRoutineRegisterInput *,size_t,char **,char **);
+PLATFORM_FILE_API int platform_file_call_source_inputs(const void *,uint32_t,
+  const struct M68kAcceptedInstructionDefinition *,size_t,const char *,uint32_t,uint32_t,
+  const struct M68kRoutineRegisterInput *,size_t,char **,char **);
+PLATFORM_FILE_API int platform_file_call_source_context(const void *,uint32_t,
+  const struct M68kAcceptedInstructionDefinition *,size_t,const char *,uint32_t,uint32_t,
+  const struct M68kRoutineInputDefinition *,uint32_t,char **,char **);
+PLATFORM_FILE_API int platform_file_record_store_definition(const void *,uint32_t,
+  const struct M68kAcceptedInstructionDefinition *,const char *,const char *,
+  const M68kRecordProjectionInput *,uint8_t,char **,char **);
+PLATFORM_FILE_API int platform_file_record_session_raw_path_create(const char *,const char *,
+  uint32_t,uint32_t,uint32_t,const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
+  PlatformFileRecordSession **,char **);
+PLATFORM_FILE_API int platform_file_record_session_project(PlatformFileRecordSession *,uint32_t,uint32_t,
+  const char *,int,char **,char **);
+PLATFORM_FILE_API void platform_file_record_session_destroy(PlatformFileRecordSession *);
+PLATFORM_FILE_API int platform_file_record_scope_raw_path(const char *,const char *,uint32_t,uint32_t,uint32_t,
+  const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
+  uint32_t,uint32_t,const char *,char **,char **);
+PLATFORM_FILE_API int platform_file_record_update_probe_raw_path(const char *,const char *,uint32_t,uint32_t,uint32_t,
+  const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
+  uint32_t,uint32_t,const char *,char **,char **);
+PLATFORM_FILE_API int platform_file_record_roundtrip_raw_path(const char *,const char *,uint32_t,uint32_t,uint32_t,
+  const char *,const struct M68kDefinitionIO *,const struct M68kAcceptedSourceProgram *,
+  uint32_t,uint32_t,const char *,char **,char **);
+PLATFORM_FILE_API int platform_file_source_definitions_raw_path_create(const char *, const char *,
+  uint32_t, uint32_t, uint32_t, const char *, PlatformFileListingArtifact **, char **,
+  const struct M68kDefinitionIO *, const struct M68kAcceptedSourceProgram *);
+PLATFORM_FILE_API int platform_file_definition_checkpoint_raw_path_create(const char *,const char *,
+  uint32_t,uint32_t,uint32_t,const char *,const char *,PlatformFileListingArtifact **,char **,
+  const struct M68kDefinitionIO *);
+struct M68kRenderSourceSelection;
+typedef int (*PlatformFileDefinitionSelectionSink)(const struct M68kRenderSourceSelection *, void *);
+PLATFORM_FILE_API int platform_file_definition_checkpoint_with_selection_sink_raw_path_create(const char *,const char *,
+  uint32_t,uint32_t,uint32_t,const char *,const char *,PlatformFileListingArtifact **,char **,
+  const struct M68kDefinitionIO *, PlatformFileDefinitionSelectionSink);
+PLATFORM_FILE_API int platform_file_definition_reconcile_raw_path_create(const char *,const char *,
+  uint32_t,uint32_t,uint32_t,const char *,const char *,PlatformFileListingArtifact **,char **,
+  const struct M68kDefinitionIO *, PlatformFileDefinitionSelectionSink);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_raw_path_create(const char *platform_name,
     const char *path, uint32_t entry_address, uint32_t has_runtime_load_address, uint32_t runtime_load_address,
     const char *metadata_path, const char *include_dir, PlatformFileListingArtifact **out_artifact,
@@ -186,8 +249,20 @@ PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_anchor_window_json
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_package_json_alloc(
   PlatformFileListingArtifact *artifact, uint32_t minimum_asset_size, char **out_text);
 /* Internal presentation projection: canonical plan coordinates, never new facts. */
+PLATFORM_FILE_API int platform_file_definition_checkpoint_source_presentation_json_alloc(
+    PlatformFileListingArtifact *, char **);
+PLATFORM_FILE_API int platform_file_definition_checkpoint_source_globals_json_alloc(
+    PlatformFileListingArtifact *, char **);
+struct M68kAcceptedControlBoundary;
+PLATFORM_FILE_API int platform_file_selected_control_raw(const unsigned char *,uint32_t,uint32_t,const char *,
+  const struct M68kDefinitionIO *,uint32_t,uint32_t,const struct M68kAcceptedControlBoundary *,char **,char **);
+PLATFORM_FILE_API int platform_file_definition_checkpoint_canonical_program_json_alloc(
+    PlatformFileListingArtifact *, char **);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_plan_json_alloc(
   PlatformFileListingArtifact *artifact, char **out_text);
+/* Read-only source-program ownership; never renders or constructs analysis. */
+PLATFORM_FILE_API int platform_file_source_program_owned_capacity_json_alloc(
+    PlatformFileListingArtifact *artifact, char **out_json);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_text_profile_alloc(
     PlatformFileListingArtifact *artifact, char **out_text, char **out_profile_json);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_summary_json_alloc(PlatformFileListingArtifact *artifact,

@@ -1,0 +1,230 @@
+{
+  "schema": "restore-region-output-publication-v1",
+  "baseline_revision": "bbb75ceaf6ef70145af40e45fa73b668df5e8373",
+  "review_only": true,
+  "production_defaults_or_authority_changed": false,
+  "target_changes_or_private_media": false,
+  "native_engine_sha256": "ceea011c6a611f4edf337f8ce1516e8c14ddc438e1c7f14bf2f69213407b32cb",
+  "qualification": "normal current-definition source-region save with atomic contribution/source/model publication on public raw fixtures; not whole Restore cutover qualification",
+  "supported_scope": {
+    "selected_member": "one canonical single-section explicitly based raw owner",
+    "edits": "one region nominal register-type seed add/remove, optionally its comment",
+    "definitions": "flat unguarded custom types, existing pinned declarations and ordinal namespace",
+    "storage": "uniquely mapped exact absolute LONG cells; complete affected writer-region replacement; retained producer contributions",
+    "readers": "qualified read-only regions with exact summary-read hit/miss dependencies; re-evaluated only when joined summary changes",
+    "limits": "existing 512 accepted instructions / 4096 source-byte region caps; no new control discovery"
+  },
+  "boundary": {
+    "authoritative": "portable accepted current definitions, original and exact native identity",
+    "native": "existing fixed-point transfer/join and routine_source_projection; semantic-only lookup with no member-sized render grids",
+    "publication": "existing MetadataMap components and ScopedComponentUpdate; no second store, renderer or writer",
+    "derived_outputs": "owned instruction definitions, field-expression cells and converged model rows; static controls and authored/shared declarations retained with exact dependencies",
+    "negative_dependencies": "source-summary query misses, absent interpretation groups, selected source/model cells, reader inputs, namespace/layout/control identities"
+  },
+  "measurement_scope": {
+    "native": "TRACK_ALLOCATIONS=1 counts every successful explicit project C malloc/calloc/realloc request in reconciliation, including policy parsing, both solves, source projection, JSON and summary joins; realloc requests are not net resident growth",
+    "excluded": "external libc/Python allocator internals, C stack and process peak are not measured by this heap counter",
+    "python": "actual component-row reads, canonical JSON copy bytes and whole-operation immutable-index traversal/hash/parse counters",
+    "counter_enablement": "required explicitly; a disabled/missing allocator counter cannot pass",
+    "limits": "index ancestry changes are visible; these are bounded selected-work results, not identical total metadata cost or 250 ms qualification"
+  },
+  "fixed_touch": [
+    {
+      "case": "test_region_only_replacement_misses_exported_storage[0-0]",
+      "source_region_nodes": 14,
+      "source_rows": 14,
+      "unrelated_nodes": 0,
+      "unrelated_source_rows": 0,
+      "document_calls": 0,
+      "native_heap_request_bytes": 3697044,
+      "native_allocation_calls": 336,
+      "dense_lookup_extent_bytes": 0,
+      "native_node_counts": [
+        11,
+        3
+      ],
+      "native_lookup_arena_owned_bytes": [
+        16488,
+        16488
+      ],
+      "copied_json_bytes": 46579,
+      "index_node_lookups": 3784,
+      "index_keys_enumerated": 3,
+      "index_metadata_hash_bytes": 220834,
+      "object_json_bytes_parsed": 130990,
+      "exclusive_lock_held_seconds": 0.061679027014179155,
+      "exclusive_lock_wait_seconds": 4.608297604136169e-05,
+      "discarded_work": 0,
+      "retried_work": 0
+    },
+    {
+      "case": "test_region_only_replacement_misses_exported_storage[32-0]",
+      "source_region_nodes": 14,
+      "source_rows": 14,
+      "unrelated_nodes": 0,
+      "unrelated_source_rows": 0,
+      "document_calls": 0,
+      "native_heap_request_bytes": 3697130,
+      "native_allocation_calls": 336,
+      "dense_lookup_extent_bytes": 0,
+      "native_node_counts": [
+        11,
+        3
+      ],
+      "native_lookup_arena_owned_bytes": [
+        16488,
+        16488
+      ],
+      "copied_json_bytes": 61404,
+      "index_node_lookups": 3984,
+      "index_keys_enumerated": 3,
+      "index_metadata_hash_bytes": 241382,
+      "object_json_bytes_parsed": 144823,
+      "exclusive_lock_held_seconds": 0.05167206501937471,
+      "exclusive_lock_wait_seconds": 3.9265985833480954e-05,
+      "discarded_work": 0,
+      "retried_work": 0
+    },
+    {
+      "case": "test_region_only_replacement_misses_exported_storage[0-32]",
+      "source_region_nodes": 14,
+      "source_rows": 14,
+      "unrelated_nodes": 0,
+      "unrelated_source_rows": 0,
+      "document_calls": 0,
+      "native_heap_request_bytes": 3697130,
+      "native_allocation_calls": 336,
+      "dense_lookup_extent_bytes": 0,
+      "native_node_counts": [
+        11,
+        3
+      ],
+      "native_lookup_arena_owned_bytes": [
+        16488,
+        16488
+      ],
+      "copied_json_bytes": 46696,
+      "index_node_lookups": 3815,
+      "index_keys_enumerated": 3,
+      "index_metadata_hash_bytes": 223160,
+      "object_json_bytes_parsed": 132218,
+      "exclusive_lock_held_seconds": 0.05098014199757017,
+      "exclusive_lock_wait_seconds": 3.720499807968736e-05,
+      "discarded_work": 0,
+      "retried_work": 0
+    }
+  ],
+  "correctness_controls": [
+    "both unknown/known store orders",
+    "normal add, removal and rejoin plus exact inverse",
+    "two writer-region contributions; unchanged producer source and component not replanned",
+    "external reader update and clean same-engine full oracle",
+    "all source globals/selections/presentation; rejoin compares all source dependency rows and accepted definitions",
+    "disjoint concurrent nominal edit accepted with zero semantic discard/retry",
+    "selective inverse preserves disjoint accepted output",
+    "real same-input conflict refuses and keeps the accepted save",
+    "concurrent comment and fresh process reopen",
+    "partial write, alias and unknown-call escape use normal conservative broad path",
+    "independent exact frozen raw rebuild through normal verify"
+  ],
+  "runs": {
+    "normal_region_gate": {
+      "tests": 9,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 108.575
+    },
+    "final_native_and_record_page_controls": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 15.488
+    },
+    "final_observer_scope_and_broad_controls": {
+      "tests": 4,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 25.403
+    },
+    "shared_component_type_index_compatibility": {
+      "tests": 70,
+      "failures": 0,
+      "errors": 0,
+      "seconds": 95.225,
+      "engine_sha256": "d7b1d4d0517976186fe857e128326e2090b9bdfc0036b871cc1adb943b339ee2",
+      "qualification": "before final bundle length-refusal/format-only C delta; unchanged shared writer/type/index code tested; no whole-suite rerun claimed"
+    }
+  },
+  "red_evidence": {
+    "original_normal_gate": "bbb75cea still materializes CurrentDefinitions.document after correctness/concurrency/inverse",
+    "actual_work_gate": {
+      "failure": "heap request total missing, despite selected-arena counters",
+      "tests": 1,
+      "seconds": 18.44
+    },
+    "unknown_before_known": {
+      "failure": "ordinary table dropped the first unknown writer",
+      "tests": 1,
+      "seconds": 0.86
+    },
+    "index_enumeration": {
+      "failure": "fixed region publication still enumerated unrelated unchanged chunks; storage-growth row 215 keys against <200 bound",
+      "tests": 4,
+      "failed": 2,
+      "seconds": 72.11
+    },
+    "record_page_preflight": {
+      "failure": "existing retained owner preflight used PAGE instead of source_selections.page_size=2",
+      "tests": 3,
+      "failed": 3,
+      "seconds": 3.29,
+      "green_seconds": 9.1
+    }
+  },
+  "retirements": [
+    "replaced lossy unknown-before-known characterization with order-independent tombstone control",
+    "removed full chunk enumeration from indexed authentication, inverse and disjoint source composition",
+    "removed full source-page enumeration from bounded source selection; retained old nonindexed migration fallback"
+  ],
+  "open": [
+    "arbitrary writer/reader SCCs, shared call-memory effects and unknown alias closure remain broad async work",
+    "disk/linked-view qualification of this new semantic region scope and private real-Main pilot not performed",
+    "record-layout mutation and changed summary contracts are not admitted by this nominal-input lane",
+    "11 selected nodes still request 852720 node bytes; sparse lookup does not make node records compact",
+    "full process/Python allocation and memory high-water not qualified here",
+    "mutable original/native authentication, older latency/retained-operation/cutover gates remain unchanged"
+  ],
+  "iteration_accounting": {
+    "native_builds": 7,
+    "native_build_rough_total_seconds": 182,
+    "build_timing_basis": "first two wrapper timers ~25/39 seconds; other private log creation-to-final-output spans ~44/26/10/20/17 seconds; approximate compile/setup time, not analysis latency",
+    "full_suite_rounds": 0,
+    "private_media_admissions": 0,
+    "fixture_repairs": "one reader import provenance mismatch fixed in shared global lookup; caller-bearing independent control replaced by a genuinely uncalled routine; canonical raw view admission and expected Other_other symbol corrected; one initial probe preceded its instrumentation symbol build",
+    "known_existing_lint": "two pre-existing F841 assignments remain in definition_type_scopes and test_restore_caller_session; new module passes configured ruff rules",
+    "verification": "frozen raw proof remains explicit and separate from edit; repeated focused cases during iteration, not another Main/IPF run"
+  },
+  "reproduce": [
+    "make -B -j4 TRACK_ALLOCATIONS=1 src/build/libamiga_backend.so",
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_caller_session.py -k 'region_only_replacement or region_storage_composes or region_storage_unclosed or region_storage_rejoins or region_merged_slot_table_preserves'"
+  ],
+  "changed_source_sha256": {
+    "Makefile": "07984b013591c4b19b984922baf66e3e5e3f976a9006e746060f2e197c5c057e",
+    "amiga_reversing/tools/definition_component_merge.py": "03a40e2c65f098e0198fa1cde276331c5422b640090c51737d775614629f38be",
+    "amiga_reversing/tools/definition_components.py": "7096af062756c989ae5b6620939907ac24cbcbb8929e1973f656d530145c82bf",
+    "amiga_reversing/tools/definition_edit_session.py": "ea5930ca22b0ac8b226fcc3e342fa2e9cad47bd1842e40364d52d45874d3d053",
+    "amiga_reversing/tools/definition_record_view.py": "e2c17212c2025abaa516c584f6bb78d377a448e34458d7789d25c0c1775604fe",
+    "amiga_reversing/tools/definition_region_storage.py": "30ed88f0b1fc5ac577bd5a46a8c4d4fc11c3c4f6725db980a419d32d487c5f7b",
+    "amiga_reversing/tools/definition_type_scopes.py": "9a2e30cd2b4e6ba2f1a3e6408ebdc7fe6a26dfcbb72f6e70989a395ded695dbd",
+    "src/m68k_analysis_render_lookup.c": "ea03c42de52d22ee79d43bb2b9d46e8d1a839556549dbd6b0df220b9095f4e54",
+    "src/m68k_region_source_bundle.inc": "b32017a1a0a0fe4fa8d3fc1ad79960ae52d93efbc50b4c2ea05f04572ef001a4",
+    "src/m68k_region_storage.inc": "4f4928c9647b950d37faa87c482277e7af95da651628ae28ce4c74bc9b61edfc",
+    "src/m68k_render_ir.c": "1a98ddccfdbdab639c03b6c3270ffd5d0a6c008baa98d9133d9ab7fd60726aa6",
+    "src/m68k_render_lookup_internal.h": "0f3728252521ea946c9354598f0e95b4af7c52bca2a58d208e93cefeb10517a5",
+    "src/platform_file_lib.c": "a91cdab3a3d3133dfdf208399202f6be920233790e095b76e14aff13a2082295",
+    "src/util_allocation_scope.c": "0c49714d825e3177bb811251cebf649dc39246a35368f26fe6965193e62c2137",
+    "src/util_allocation_scope.h": "db0d9cfb184ac1b9f9d23e60c88053e3d690a9066212baeeb0bcd9d9e0378c6e",
+    "tests/restore_workflow/scope.py": "6c73795e7a2ffeae65f52aca96001370c9875f8aabe3344d4804f8cff332e8c8",
+    "tests/test_restore_caller_session.py": "cdf19c9319a7b3730fcb6effb9389fa508fca5e00d72e3e056e94e3da7207dc2"
+  }
+}

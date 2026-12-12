@@ -35,6 +35,8 @@ def editable(
     owner_tail=b"",
     entry_comments=(),
     reference_entry=False,
+    project_root=None,
+    target_name="amiga_disk_fixture",
 ):
     from amiga_reversing.disasm import restoration, server
 
@@ -94,7 +96,7 @@ def editable(
         assert owner_scope and isinstance(owner_tail, bytes)
         extra["main_data"] += owner_tail
         extra["main_text"] += " dc.b " + ",".join(f"${b:02X}" for b in owner_tail) + "\n"
-    project, target, paths, manifest = fixture(tmp_path, **extra)
+    project, target, paths, manifest = fixture(tmp_path, project_root=project_root, target_name=target_name, **extra)
     metadata_path = target / manifest["members"][0]["analysis"]["metadata"]["path"]
     metadata = json.loads(metadata_path.read_bytes())
     metadata.setdefault("entry_comments", []).extend(entry_comments)
@@ -219,8 +221,9 @@ def editable(
     data = json.dumps(metadata).encode()
     metadata_path.write_bytes(data)
     manifest["members"][0]["analysis"]["metadata"]["sha256"] = digest(data)
-    (project / "tools").mkdir()
-    (project / "tools/vasmm68k_mot.exe").symlink_to(ROOT / "tools/vasmm68k_mot.exe")
+    if project_root is None:
+        (project / "tools").mkdir()
+        (project / "tools/vasmm68k_mot.exe").symlink_to(ROOT / "tools/vasmm68k_mot.exe")
     for member in manifest["members"]:
         if not member["analysis"]:
             continue
@@ -265,7 +268,7 @@ def editable(
     publish_source_package(package, target)
     manifest["package_sha256"] = package["sha256"]
     (target / "manifest.json").write_text(json.dumps(manifest))
-    monkeypatch.setattr(server, "PROJECT_ROOT", project)
+    if monkeypatch is not None:monkeypatch.setattr(server, "PROJECT_ROOT", project)
 
     def call(operation, member="main", **body):
         return restoration.execute(

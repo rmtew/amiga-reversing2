@@ -1,0 +1,140 @@
+{
+  "schema": "restore-session-reuse-v2",
+  "status": "implementation qualification; unchanged replacement gates remain mandatory",
+  "authority": "Existing current definitions and authenticated originals; Git history. No cached object, native arena, renderer text or journal becomes authoritative.",
+  "normal_entry": "Existing RestorationClient / restoration CLI / server; one current-definition workflow",
+  "budgets_seconds": {
+    "cold_saved_project_open": 3.0,
+    "foreground": 0.25,
+    "bounded_durable_save": 5.0,
+    "background_dispatch": 0.25,
+    "frozen_source_export": 5.0
+  },
+  "unchanged_gates": {
+    "workflow": "restore-workflow-v20.json",
+    "correctness_scenarios": 46,
+    "compatibility_tests": 159,
+    "unproved_operations": [
+      "allocation_plan",
+      "behaviour",
+      "history",
+      "probe",
+      "regenerate"
+    ],
+    "native_defect": "facts_v2_copied_range_base_keeps_data_before_internal_entry"
+  },
+  "decision": "One revision-owned resource model: authenticated input/tool capabilities, immutable canonical-owner snapshots, compact lazy source/dependency indexes, and frozen collectors over the same resources. Not caches attached to commands.",
+  "resource_key": [
+    "project identity",
+    "canonical owner",
+    "owner revision",
+    "input byte identity",
+    "decoder/schema/renderer/settings identity",
+    "exact positive and negative dependency identities"
+  ],
+  "first_cut": {
+    "tool_validation": "At most two complete image-content validations per ordinary operation (entry and completion/publication), independent of nested calls and unrelated owners; cold image admission is separate and measured. Consume an owned immutable loaded image. No timestamp or watch-only authentication.",
+    "repeat_export": "Exact file tree; reuse accepted native source programs across leases, never whole rendered text or packages. Every requested export still walks the existing emitter and authenticates consumed objects. Native programs are disposable, not portable truth.",
+    "annotation_export": "A note changes only its owner source. Reuse every unaffected owner; no eager project-wide materialization for the save. This is not proof of broad semantic reuse.",
+    "cold": "No journal or discovery. Rebuild disposable indexes lazily from required authenticated pages. Report cold authentication I/O, CPU, peak memory and first-use work; never hide admission or whole-member solve as startup."
+  },
+  "layout": {
+    "authority": "Portable JSON definition pages and a versioned indexed project root; explicit one-time migration from v1. Original bytes remain external.",
+    "hot": "Offset-sorted immutable page records, stable owner/section/offset and interned symbol IDs, sparse lookup indexes and dependency adjacency ranges",
+    "cold": "Review prose, optional diagnostics, full export metadata and opaque asset bytes excluded from hot records",
+    "scratch": "Bounded per-job reusable buffers, leased snapshot lifetime, copy only changed pages and bounded response rows",
+    "growth": "If root owner/type directories force linear hot traversal or publication, migrate them to paged persistent maps using existing component objects; do not mask it with a warm cache."
+  },
+  "invalidation": {
+    "positive": "Exact read cells and source/alias/call effects",
+    "negative": "Absent lookup plus namespace/interval queried; insertion invalidates that miss",
+    "views": "Canonical owner identity plus selected view extent; independent same-address overlay never aliases",
+    "unrelated_save": "Accept original computed delta with no whole-job discard/retry when dependencies still match",
+    "overlap": "Explicit conflict or recompute, preserving accepted edits",
+    "unknown": "Unknown effects remain conservative; wider job is visible and off foreground",
+    "input": "Wrong/replaced same-size inputs, decoder/settings changes, corrupt consumed objects and stale revisions refuse; missing/lost watches use portable authentication",
+    "eviction": "Eviction cannot invalidate an active lease; reconstruct disposable indexes after restart"
+  },
+  "test_plan": {
+    "new_normal_witness": "tests/test_restore_session_reuse.py: 0/8/32 owners, actual save and first/repeat/changed export samples, exact path set, 12 distinct mixed revisions, held reader across eviction, exact inverse and fresh process",
+    "scale": "Existing ordinary_work_scale and disk_work_scale: fixed touched dependencies, grow unrelated code, chunks, owners and media separately",
+    "composition": "Existing live_working_session, concurrent_unrelated/conflict, selective inverses, disjoint-field and negative dependency controls",
+    "frozen": "Existing frozen_verification_overlap, retained_frozen_build and independent native/vasm/media proof; never borrow cached proof conclusions",
+    "measurement": "Actual per-operation image validation, parse/hash/serialization, source constructions and native emitter work. Root validation <=4096 bytes per operation and <=2048 under lock. Server PID RSS/HWM, libc live allocation and native source-plan allocation subsets; no total allocator count or hardware cache misses claimed."
+  },
+  "supersedes": "restore-session-reuse-v1.json; frozen red baseline retained",
+  "retention": {
+    "pages": "32 MiB/256 entries charged once per object identity; active native leases may exceed idle bound until released",
+    "native_programs": "One idle generation per owner family; active old generation survives eviction. Charge is conservative estimate, not total native heap guarantee.",
+    "jobs": "8 active; 8 completed per owner, 128 globally and 8 MiB disposable result records; expired polling refuses explicitly, durable edits/action tokens survive."
+  },
+  "limits": [
+    "Whole-media cold authentication/recovery remains explicit and may scale with media.",
+    "Owner/group directories and broad fallback are not proved bounded by the project-root index.",
+    "Index metadata traversal is separately counted; existing exact-total work gate remains visible, not waived.",
+    "Non-Linux tool loading remains conservative and has no claimed sealed-image speed guarantee."
+  ],
+  "ordinary_live_loop": {
+    "schema": "restore-ordinary-live-loop-v1",
+    "test": "tests/test_restore_persistent_session.py::test_repeated_ordinary_save_has_one_validation_and_stage_evidence",
+    "samples": "3 distinct saves per transport/size, one admitted fixture at each 0/64 size, exact undo after each",
+    "separation": [
+      "setup/admission",
+      "MCP startup/first access",
+      "foreground acceptance and continued browse",
+      "native/background stages",
+      "durable commit",
+      "historical observation/polls",
+      "fresh current rendered readback",
+      "undo"
+    ],
+    "evidence": "docs/validation/restore-ordinary-live-loop-v1.json",
+    "current_scope": "Final focused raw run passes; earlier CLI 250 ms misses remain open. No integrated replacement score change.",
+    "no_missing_metrics": "All stage timestamps/work/writer barriers must have real samples. No whole analysis/replay and no fake saved/current claim for proposals or historical jobs.",
+    "concurrency": "Gated real producer with foreground comment success and genuine overlapping input conflict; deterministic events rather than delay guesses.",
+    "publication_required_write_set": {
+      "tests": [
+        "tests/test_restore_persistent_session.py::test_ordinary_publication_accounts_final_reachable_set",
+        "tests/test_restore_persistent_session.py::test_normal_semantic_publication_process_crash_reopens_exact_root"
+      ],
+      "evidence": "docs/validation/restore-publication-required-write-set-v1.json",
+      "status": "Accounting and four crash boundaries pass; no production alternative qualified. Ordinary latency gate remains red.",
+      "invariant": "Every new immutable object has file-content durability before rename and is final-root reachable; child/root names durable before HEAD. Old frozen readers and fresh process reopen preserve exact old/new semantics.",
+      "limits": "Whole frozen graph observer is untimed and test-only. Process crashes do not prove power-loss semantics; existing barriers are unchanged. No thresholds or acceptance scoring changed.",
+      "batch_feasibility": {
+        "test": "tests/test_restore_persistent_session.py::test_single_batch_feasibility_rejects_read_amplification",
+        "evidence": "docs/validation/restore-publication-batch-feasibility-v1.json",
+        "verdict": "rejected before production integration: one data sync, but every selected lookup reads extra routing bytes",
+        "limits": "Test-only primitive candidate, not another operational format. No end-to-end speed, project crash/restart/migration or production adoption credit. No existing correctness/work/latency gate changed."
+      }
+    },
+    "invocation_publication_proof": {
+      "test": "tests/test_scoped_publication_proof.py",
+      "evidence": "docs/validation/restore-request-publication-proof-v1.json",
+      "requirement": "One actual logical/ownership derivation per exact root, write set and dependency/absence identity; changed stage inputs refuse, changed parent re-derives; final bytes and HEAD always checked.",
+      "scope": "Same verifier and publisher. Opaque callbacks/legacy shapes retain conservative checks; no persisted or cross-request result.",
+      "status": "Focused correctness and repeated logical/index-work reduction pass. Matched wall timings mixed; existing CLI, parsed/exact work, label-mutation and full replacement gates remain open."
+    },
+    "normal_cli_session": {
+      "test": "tests/test_restore_cli_session.py",
+      "evidence": "docs/validation/restore-normal-cli-session-v1.json",
+      "entry": "python -m amiga_reversing.tools.restoration --server ORIGIN --stdio",
+      "protocol": "existing MCP stdio tools and shared RestorationClient/HTTP operations; explicit mode, one-shot preserved",
+      "process_request_gate": "Three cycles: 1 session process, 1 contract handshake, 16 server operations and exactly 3 historical completion waits; real process/request hooks.",
+      "currency": "Exact historical wait_seconds 0\u201330 never implies current source or cancellation. Inspect acknowledged revision through normal current route; stale/conflicts/timeouts explicit.",
+      "concurrency": "Same session browses, saves and exactly undoes foreground state while the real background job/wait remain deterministically gated; genuine dependency conflict and fresh reopen retained.",
+      "budgets": {
+        "session_foreground_read_view_seconds": 0.25,
+        "durable_observed_and_usable_seconds": 5
+      },
+      "limits": "Session startup/admission separate. Cold one-shot tail remains red; existing storage/parse/label/full replacement/default gates unchanged. No disk admission or private pilot."
+    }
+  },
+  "unchanged_gates_scope": "Frozen v20 design-time snapshot; not the current acceptance scoreboard. Historical fields retained unchanged.",
+  "current_acceptance": {
+    "contract": "restore-workflow-v26.json",
+    "receipt": "../validation/restore-integrated-0bc64a5c-qualification.json",
+    "candidate": "0bc64a5cc5ae19630407ef9c97dc24b517281c99",
+    "status": "red; supplemental session proofs do not replace normal one-shot gates"
+  }
+}

@@ -1,0 +1,110 @@
+{
+  "command": "RESTORE_UNIFIED_SOURCE_RECEIPTS=/tmp/restore-unified-source PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_unified_source_session.py -q",
+  "framework_base": "e8cfcbf803d66007da774430a5b7ee9d08697cd5",
+  "independent_media_rebuilds": 0,
+  "integrated_runs": 0,
+  "native_backend_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "native_rebuilds": 0,
+  "prerequisites": [
+    "canonical reference reader through existing native resolved DTOs",
+    "canonical semantic output producer plus exact dependency/proof migration in the shared solver/publisher",
+    "explicit import preserves or deliberately migrates source-routes manifest identity"
+  ],
+  "process_accounting": {
+    "admission_clock": "Fixture capture/import only; source-routes setup, process startup, operations and clean oracle are not included. Not an ordinary latency or 250 ms result.",
+    "first_probe": "16.78 s: source-routes arm passed; canonical stopped at missing source_routing metadata before intended effect checks. Replaced premature test assertion with explicit observed routing classification, not credited as product success.",
+    "qualified_red": "21.85 s: ordinary arm passes, canonical arm reaches both actual refusal assertions after browse/rename/clean/reopen/inverse checks.",
+    "tail_negative": "3.72 s: unclassified body capture refuses and leaves current source/HEAD unchanged."
+  },
+  "samples": {
+    "canonical-symbols": {
+      "admission": {
+        "capture": {
+          "arrays": 6,
+          "owned_array_requested_bytes": 361296,
+          "symbols": 8,
+          "uses": 20
+        },
+        "seconds": 0.9669195169990417
+      },
+      "base_revision": "e65a4c7aa688ee4f13d16c4a6c3977de88279ab60e65d02f0b40c70386946cfc",
+      "candidate_mode": "canonical-symbols",
+      "exact_inverse": true,
+      "existing_type_or_routine_proof_count": 0,
+      "failures": [
+        "ordinary references: query: canonical source normal operation not yet qualified; frozen export remains supported",
+        "ordinary scalar save: semantic propagation: canonical edit requires wider producer admission"
+      ],
+      "fresh_reopen_export": true,
+      "no_second_admission": true,
+      "original_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+      "receipt_sha256": "6dd65cf30f358d3a0c723799ad84b4591ba96389210b95150e12e35163752457",
+      "results": {
+        "code_rename": true,
+        "references": false,
+        "scalar_dependent_operand": false,
+        "source_routing_profile": "legacy-literal"
+      }
+    },
+    "source-routes-v2": {
+      "admission": {
+        "capture": {},
+        "seconds": 5.449983291327953e-07
+      },
+      "base_revision": "55ffb33824fec472ba2f0bd1bd15fc86dee40882e3424f3bcaa72d88329cf54a",
+      "candidate_mode": "source-routes-v2",
+      "exact_inverse": true,
+      "existing_type_or_routine_proof_count": 4,
+      "failures": [],
+      "fresh_reopen_export": true,
+      "no_second_admission": true,
+      "original_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+      "receipt_sha256": "464df31fcfaafa932b2a88720c58855cd08f3774abf64bae3b7195bceb2e3d50",
+      "results": {
+        "code_rename": true,
+        "references": true,
+        "scalar_dependent_operand": true,
+        "source_routing_profile": "source-routes-v2"
+      }
+    }
+  },
+  "schema": "restore-unified-source-session-v1",
+  "scope": "public raw owner; normal Restore Session; explicit existing source-routes-v2 and canonical capture compared, no production changes",
+  "scope_limits": [
+    "Not a completed replacement or green bounded semantic lane",
+    "No proof refresh by policy digest substitution",
+    "No alias/unknown-body/reachability waiver",
+    "Existing full semantic source/metadata oracle is not a new independent byte/media proof",
+    "No default, authority, disk, private-media or target change"
+  ],
+  "source_pins": {
+    "amiga_reversing/disasm/restoration_current.py": "8c2ca031ea3807fd3708845eb7cf62d6142c53a3a1e22bbcfa0c3f8dad65fdcf",
+    "amiga_reversing/disasm/restoration_current_semantics.py": "38a6ca9a5c6c3b591f2d1ba9e37e9605ab40c68ba43d46434924f1c00367a607",
+    "amiga_reversing/tools/definition_components.py": "906876ae9bf899513a3223318eb65564e4cce85a0ebc0deb833a1dfa5da78957",
+    "amiga_reversing/tools/definition_type_scopes.py": "0544c5a312b7deae1030698b789a96324c6de918287add47e42f2cc62e96e4bc",
+    "amiga_reversing/tools/source_definition_records.py": "63f20a369672087196e18179810b8925b8b1151c1e5be462eb850c2b6d27e823",
+    "amiga_reversing/tools/source_symbol_program.py": "bac47aaba4975006af94645b474bba8347b326998b962ce0d0934613523c96f3",
+    "src/m68k_source_definitions.c": "57472f5e09a8dc837c45e5dc9253f8eabe42a9790736cef0999973de24c8c93f",
+    "tests/test_restore_local_code_label.py": "cca7ae91c4306b0f98407a09c1380a625cbf248d2567afb30007b07878e6dd0b",
+    "tests/test_restore_unified_source_session.py": "14055e89886a4717633c483db1c8dd50438c35f170aac24c7bea03a11f757476"
+  },
+  "status": "red",
+  "tests": {
+    "restore-unified-source.xml": {
+      "errors": "0",
+      "failures": "1",
+      "sha256": "dc94ed4d431b8dd92910afe3eff6b1bbbf07758b5b483f27aae22b03dec8c530",
+      "skipped": "0",
+      "tests": "2",
+      "time": "21.854"
+    },
+    "restore-unified-tail.xml": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "57b07d7f41030fa7562e213cda04f0beb254b4552239b79c0adfe7bec56ef7d8",
+      "skipped": "0",
+      "tests": "1",
+      "time": "3.721"
+    }
+  }
+}

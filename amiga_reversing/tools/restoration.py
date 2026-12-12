@@ -18,9 +18,10 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--server", default="http://127.0.0.1:8123")
     parser.add_argument("--timeout", type=float, help="Positive HTTP wait seconds; does not change verification limits")
-    parser.add_argument("--target", required=True)
+    parser.add_argument("--target")
+    parser.add_argument("--stdio", action="store_true", help="Keep this CLI process open using the existing MCP stdio protocol")
     parser.add_argument(
-        "operation",
+        "operation", nargs="?",
         choices=(
             "state",
             "draft_create",
@@ -32,9 +33,11 @@ def main(argv: list[str] | None = None) -> int:
             "export",
             "query",
             "inspect",
+            "plan_local_scopes",
             "interpret",
             "interpret_batch",
             "verify",
+            "verify_member",
             "regenerate",
             "probe",
             "behaviour",
@@ -105,6 +108,19 @@ def main(argv: list[str] | None = None) -> int:
     try:
         if args.timeout is not None and (not math.isfinite(args.timeout) or args.timeout <= 0):
             raise ValueError("timeout must be positive and finite")
+        client_options = {"timeout": args.timeout} if args.timeout is not None else {}
+        if args.stdio:
+            if any(value is not None for name,value in vars(args).items() if name not in {'server','timeout','stdio'}):
+                raise ValueError('stdio uses existing MCP operation parameters; do not mix one-shot arguments')
+            try:
+                from amiga_reversing.tools.restoration_mcp import create_server
+                adapter = create_server(RestorationClient(args.server, **client_options))
+            except ImportError as exc:
+                raise ValueError('stdio mode requires the optional mcp dependency') from exc
+            adapter.run(transport='stdio')
+            return 0
+        if args.target is None or args.operation is None:
+            raise ValueError('one-shot invocation requires --target and operation')
         parameters = {}
         if args.request:
             parameters = json.loads(
@@ -142,7 +158,6 @@ def main(argv: list[str] | None = None) -> int:
             value = getattr(args, name)
             if value is not None:
                 parameters[name] = value
-        client_options = {"timeout": args.timeout} if args.timeout is not None else {}
         result = RestorationClient(args.server, **client_options).call(
             args.target, args.operation, **parameters
         )

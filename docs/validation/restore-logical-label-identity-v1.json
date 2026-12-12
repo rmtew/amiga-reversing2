@@ -1,0 +1,444 @@
+{
+  "base_commit": "e20c86cd50b56f38958ed244d243a9eefc0bae7a",
+  "baseline": {
+    "admitted_object_bytes": [
+      271168,
+      3005770
+    ],
+    "admitted_object_counts": [
+      582,
+      4692
+    ],
+    "candidate_commit": "e20c86cd50b56f38958ed244d243a9eefc0bae7a",
+    "receipt": "restore-source-routing-save-verifier-v1.json",
+    "samples": [
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 483,
+          "object_hash_bytes": 169288,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 1.1202373409760185,
+        "save_seconds": 0.4723646829952486,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.05340106302173808,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.05977090069791302,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 3891,
+          "index_serialized_bytes": 33065,
+          "object_hash_bytes": 383776,
+          "object_hash_bytes_under_lock": 189613,
+          "object_json_bytes_parsed": 132653
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 0
+      },
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 483,
+          "object_hash_bytes": 169288,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 9.389151111012325,
+        "save_seconds": 0.5127769749960862,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.0766088250093162,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.04756076101330109,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 7833,
+          "index_serialized_bytes": 33067,
+          "object_hash_bytes": 430390,
+          "object_hash_bytes_under_lock": 212921,
+          "object_json_bytes_parsed": 163972
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 64
+      }
+    ]
+  },
+  "candidate": {
+    "diff_controls": {
+      "source_routing_admission": {
+        "fresh_reopen": true,
+        "idempotent_admission": true,
+        "interrupted_head_unchanged": true,
+        "old_reader_held_across_publication": true,
+        "ordinary_analysis_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "payload_and_definition_document_exact": true
+      },
+      "source_routing_independent_proof": {
+        "exact": true,
+        "scope": "Frozen public raw fixture; separate from interactive metrics.",
+        "seconds": 0.3337424730125349
+      }
+    },
+    "result": {
+      "failures": 1,
+      "seconds": 23.3,
+      "tests": 4
+    },
+    "samples": [
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 491,
+          "object_hash_bytes": 169474,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 1.082402567990357,
+        "admission_work": {
+          "filesystem_file_syncs": 586,
+          "immutable_object_written_bytes": 271261,
+          "immutable_objects_created": 582,
+          "logical_label_metadata_serialization_calls": 4,
+          "logical_label_metadata_serialized_bytes": 1971
+        },
+        "admitted_storage": {
+          "bytes": 271261,
+          "objects": 582
+        },
+        "save_label_index_auth_bytes": 11658,
+        "save_phases": {
+          "route_save:interpret_batch": {
+            "index_node_lookups": 196,
+            "object_hash_bytes": 46084,
+            "object_json_bytes_parsed": 20641,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.04494103600154631
+          },
+          "route_save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.055095737014198676,
+            "exclusive_lock_wait_seconds": 3.6721990909427404e-05,
+            "index_keys_enumerated": 91,
+            "index_keys_enumerated_under_lock": 10,
+            "index_node_lookups": 3461,
+            "index_node_lookups_under_lock": 490,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 325832,
+            "object_hash_bytes_under_lock": 183590,
+            "object_json_bytes_parsed": 105896,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.2683551450027153
+          }
+        },
+        "save_seconds": 0.4749006049823947,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.055095737014198676,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.050592523941304535,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 3657,
+          "index_serialized_bytes": 33065,
+          "logical_label_metadata_serialization_calls": 0,
+          "logical_label_metadata_serialized_bytes": 0,
+          "object_hash_bytes": 371916,
+          "object_hash_bytes_under_lock": 183590,
+          "object_json_bytes_parsed": 126537
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 0
+      },
+      {
+        "actual_work": {
+          "index_keys_enumerated": 1,
+          "index_node_lookups": 491,
+          "object_hash_bytes": 169474,
+          "object_json_bytes_parsed": 77390
+        },
+        "admission_seconds": 7.931410292017972,
+        "admission_work": {
+          "filesystem_file_syncs": 4696,
+          "immutable_object_written_bytes": 3005863,
+          "immutable_objects_created": 4692,
+          "logical_label_metadata_serialization_calls": 4,
+          "logical_label_metadata_serialized_bytes": 33316
+        },
+        "admitted_storage": {
+          "bytes": 3005863,
+          "objects": 4692
+        },
+        "save_label_index_auth_bytes": 11658,
+        "save_phases": {
+          "route_save:interpret_batch": {
+            "index_node_lookups": 196,
+            "object_hash_bytes": 46084,
+            "object_json_bytes_parsed": 20641,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.05180084201856516
+          },
+          "route_save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.05390200699912384,
+            "exclusive_lock_wait_seconds": 3.7196004996076226e-05,
+            "index_keys_enumerated": 91,
+            "index_keys_enumerated_under_lock": 10,
+            "index_node_lookups": 3461,
+            "index_node_lookups_under_lock": 490,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 325866,
+            "object_hash_bytes_under_lock": 183608,
+            "object_json_bytes_parsed": 113925,
+            "phase_entries": 1,
+            "route_elapsed_seconds": 0.3502190219878685
+          }
+        },
+        "save_seconds": 0.5391832440218423,
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.05390200699912384,
+          "filesystem_file_syncs": 60,
+          "filesystem_fsync_seconds": 0.05640038408455439,
+          "immutable_object_written_bytes": 32230,
+          "immutable_objects_created": 58,
+          "index_node_lookups": 3657,
+          "index_serialized_bytes": 33067,
+          "logical_label_metadata_serialization_calls": 0,
+          "logical_label_metadata_serialized_bytes": 0,
+          "object_hash_bytes": 371950,
+          "object_hash_bytes_under_lock": 183608,
+          "object_json_bytes_parsed": 134566
+        },
+        "semantic_work": {
+          "copied_definition_bytes": 4384,
+          "decoded_instruction_visits": 2,
+          "definition_materializations": 6,
+          "dependency_nodes_visited": 4,
+          "distinct_semantic_owners_reopened": 1,
+          "source_selections_replanned": 2,
+          "whole_owner_document_materialized": false
+        },
+        "unrelated_routines": 64
+      }
+    ]
+  },
+  "candidate_code_sha256": {
+    "amiga_reversing/tools/definition_components.py": "9f3f77ea16be4217391fb0df5abb90ae62e88da773dfa43390e48a85f4baeba7",
+    "amiga_reversing/tools/definition_group_index.py": "c12d3a2cfcae920a5f77a8e25713888fbcdc1a9e757e4ba3e669c8a9abb3d935",
+    "amiga_reversing/tools/definition_source_diff.py": "bec5cc12d6008e3484da66203e0ad645ab824f4c3ba07bf35196175f0dc3943a",
+    "amiga_reversing/tools/definition_source_routing.py": "dd3e5cc56df7a6a066905e022d8c218cbec60986b6ff9d51e2fa3b5e494c2b32",
+    "amiga_reversing/tools/definition_type_scopes.py": "50ef200fb2076599f0f53b18be43c5e9b3e9986ce21a22a6dbde1063b5406bb7",
+    "tests/restore_workflow/scope.py": "33514ca95fe0758decb866cc9194c4f1e9b51eedfe507d9012d43d54a7c01bc6",
+    "tests/test_restore_source_diff_readset.py": "9c72af8ad6883fdb06f627b0fde48d10cd71fdc0478c178136a41f75dd7f2967"
+  },
+  "commands": {
+    "labels": "PYTHONPATH=. python -m pytest tests/test_restore_source_diff_readset.py::test_normal_label_writers_maintain_primary_dependency_identity tests/test_restore_source_diff_readset.py::test_label_changes_do_not_refresh_accepted_scalar_proof tests/test_restore_source_diff_readset.py::test_out_of_band_primary_label_metadata_change_refuses_pending_save tests/test_restore_source_diff_readset.py::test_label_identity_versioned_admission_and_full_audit tests/test_restore_source_diff_readset.py::test_concurrent_label_change_conflicts_without_losing_foreground_comment -q",
+    "separate_disjoint_gate": "PYTHONPATH=. python -m pytest \"tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[sequential]\" \"tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[gated]\" -q",
+    "work": "PYTHONPATH=. RESTORE_SOURCE_ROUTING_VERIFY=1 python -m pytest \"tests/test_restore_source_diff_readset.py::test_normal_diff_fixed_touch_total_work[candidate]\" tests/test_restore_source_diff_readset.py::test_source_routing_semantic_verifier_fixed_touch tests/test_restore_source_diff_readset.py::test_admitted_label_fingerprint_does_not_walk_label_index tests/test_restore_source_diff_readset.py::test_source_routing_explicit_admission_old_reader_and_failure -q"
+  },
+  "disjoint_declaration_gate": {
+    "reason": "Existing selected/full declaration nominal ordinal mismatch widens the Other edit to whole_accepted_cfg_reconciliation. Safe fallback preserved; no assertion or declaration semantics changed.",
+    "result": {
+      "failures": 2,
+      "seconds": 7.676,
+      "tests": 2
+    },
+    "status": "BLOCKED / RED, separate from label qualification",
+    "tests": [
+      "tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[sequential]",
+      "tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses[gated]"
+    ]
+  },
+  "identity_model": {
+    "admission": "Existing opt-in source-routes-v2 explicit admission now admits the v3 label header. It authenticates and reconstructs metadata once and compares old/new dependency identities, without rewriting scope proofs. Full snapshot authentication checks the admitted relationship.",
+    "history": "Old/new label-header capability is explicitly classified encoding_compatibility_scan even under the same family-routing profile; no authored delta or bounded-history claim.",
+    "integrity_scope": "Ordinary publication authenticates consumed header/root objects and actual new writes. A same-size out-of-band change of the consumed primary header after preparation is refused. Unread unchanged immutable subtrees retain their admitted identities, as elsewhere in the component store; full snapshot verification remains distinct. No claim of a per-edit all-object corruption scan.",
+    "primary_record": "source_globals/labels existing source_group header, source-group-header-v3; logical_metadata_sha256 is the exact previous sha(canonical(decoded logical group)). Complete chunk-root binding is in the same authenticated record.",
+    "producer": "definition_group_index.store_group computes the value for every admitted label write, including native reconciliation and inverse. No supplied hint is copied from a logical group. It is not a second cache/index or an independently updated post-save store.",
+    "reader": "definition_type_scopes.dependencies reads this primary identity. Logical document/proof identities stay byte-for-byte equal across encoding-only migration. Old headers use the existing full logical fingerprint; ordinary reopen never auto-converts."
+  },
+  "label_safety": {
+    "concurrent_conflict_and_comment": {
+      "failures": 0,
+      "seconds": 7.507,
+      "tests": 1
+    },
+    "result": {
+      "failures": 0,
+      "seconds": 43.623,
+      "tests": 15
+    },
+    "versioned_admission": {
+      "false_binding_full_audit_refuses": true,
+      "logical_document_exact": true,
+      "old_save_label_metadata_serialized_bytes": 3420,
+      "proof_exact": true,
+      "work": {
+        "immutable_object_written_bytes": 0,
+        "immutable_objects_created": 0,
+        "index_serialized_bytes": 134869,
+        "logical_label_metadata_serialization_calls": 2,
+        "logical_label_metadata_serialized_bytes": 1140,
+        "object_hash_bytes": 510427,
+        "object_json_bytes_parsed": 136928
+      }
+    },
+    "writer_witnesses": [
+      {
+        "add_work": {
+          "exclusive_lock_held_seconds": 0.16338731101131998,
+          "filesystem_file_syncs": 62,
+          "immutable_object_written_bytes": 33417,
+          "index_serialized_bytes": 35554,
+          "logical_label_metadata_serialization_calls": 3,
+          "logical_label_metadata_serialized_bytes": 1710,
+          "object_hash_bytes": 602803
+        },
+        "mutation": "add",
+        "primary_identity_exact": true,
+        "reopen_and_inverse": true
+      },
+      {
+        "add_work": {
+          "exclusive_lock_held_seconds": 0.12158569399616681,
+          "filesystem_file_syncs": 62,
+          "immutable_object_written_bytes": 33417,
+          "index_serialized_bytes": 35554,
+          "logical_label_metadata_serialization_calls": 3,
+          "logical_label_metadata_serialized_bytes": 1710,
+          "object_hash_bytes": 602803
+        },
+        "mutation": "edit",
+        "primary_identity_exact": true,
+        "reopen_and_inverse": true
+      },
+      {
+        "add_work": {
+          "exclusive_lock_held_seconds": 0.09552406400325708,
+          "filesystem_file_syncs": 62,
+          "immutable_object_written_bytes": 33417,
+          "index_serialized_bytes": 35554,
+          "logical_label_metadata_serialization_calls": 3,
+          "logical_label_metadata_serialized_bytes": 1710,
+          "object_hash_bytes": 602803
+        },
+        "mutation": "delete",
+        "primary_identity_exact": true,
+        "reopen_and_inverse": true
+      },
+      {
+        "add_work": {
+          "exclusive_lock_held_seconds": 0.10221133401500992,
+          "filesystem_file_syncs": 62,
+          "immutable_object_written_bytes": 33417,
+          "index_serialized_bytes": 35554,
+          "logical_label_metadata_serialization_calls": 3,
+          "logical_label_metadata_serialized_bytes": 1710,
+          "object_hash_bytes": 602803
+        },
+        "mutation": "rename",
+        "primary_identity_exact": true,
+        "reopen_and_inverse": true
+      }
+    ]
+  },
+  "native_engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "process_accounting": {
+    "concurrent_control": {
+      "failures": 0,
+      "seconds": 7.507,
+      "tests": 1
+    },
+    "final_safety": {
+      "failures": 0,
+      "seconds": 43.623,
+      "tests": 15
+    },
+    "final_work": {
+      "failures": 1,
+      "seconds": 23.3,
+      "tests": 4
+    },
+    "first_label_candidate_controls": {
+      "failures": 0,
+      "seconds": 22.188,
+      "tests": 7
+    },
+    "first_work_run": {
+      "failures": 2,
+      "seconds": 23.343,
+      "tests": 4
+    },
+    "fixture_repairs": [
+      {
+        "problem": "Fault injector attempted writing a read-only object; did not reach corruption assertion. Corrected chmod/restore like existing controls; unchanged preimage then passed in 3.63 s.",
+        "seconds": 3.57
+      },
+      {
+        "problem": "New observer incorrectly expected zero authentication for every node also reachable from the label index. Content-addressed nodes are shared with other consumed indexes. Repaired observer keeps shared bytes visible and uses actual logical-serialization counter plus authentic old-header positive control; frozen total work gate unchanged.",
+        "seconds": 23.34
+      }
+    ],
+    "full_disk_runs": 0,
+    "independent_raw_proofs": 1,
+    "integrated_runs": 0,
+    "native_compilations": 0,
+    "private_media_runs": 0,
+    "repetition": "Two fixed-touch candidate runs, one before and one after the observer repair. Existing fixture couples admission and untimed same-engine clean semantic oracles; no iterative full build/render or native engine rebuild was used. Final safety and separate ordinal checks ran in parallel on independent public fixtures. Earlier checkpoint counters serve as matched preimage evidence rather than rerunning the old full matrix.",
+    "separate_ordinal": {
+      "failures": 2,
+      "seconds": 7.676,
+      "tests": 2
+    },
+    "unmeasured": "No allocator counts, native high-water or CPU cache-miss result collected."
+  },
+  "red_first": {
+    "failures": 6,
+    "seconds": 13.865,
+    "tests": 6
+  },
+  "schema": "restore-logical-label-identity-qualification-v1",
+  "scope": "Existing draft only; explicit raw profile, no disk admission broadening, default/authority/main/target/Pandora changes, private F.O.F.T. pilot or merge.",
+  "status": "Primary label identity controls and removal of growing label scan pass. Exact total save-work and broader qualification remain red.",
+  "work_gate": {
+    "label_metadata_serialization_on_ordinary_save": [
+      0,
+      0
+    ],
+    "observer_control": "An authentic old v2 primary header exercises the normal field save and records 3420 logical-label metadata serialization bytes. The admitted v3 path records zero. Nodes shared with other indexes still count as authenticated bytes and are not excluded from the total.",
+    "remaining_lock_growth_bytes": 18,
+    "remaining_parsed_bytes": [
+      126537,
+      134566
+    ],
+    "remaining_total_growth_bytes": 34,
+    "shared_node_auth_bytes": [
+      11658,
+      11658
+    ],
+    "status": "Exact total/under-lock gate remains red; no allowance, threshold, exclusion or padding added. Label scan growth is removed; remaining small descriptor/binding sizes and parse work are not qualified."
+  }
+}

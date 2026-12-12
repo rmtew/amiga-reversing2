@@ -1,0 +1,677 @@
+{
+  "actual_nested_planner_fixture": {
+    "assembly_text_sha256": "2664d7599eb15f1e2546b76d5c6170bcc14ec118792e2da0663ccaadd5a81657",
+    "metadata_fields_sha256": "9f1c62ce88d2035be6572126202eacb0130e1d0a26a6247b00b4fb646f4bd3eb",
+    "scope": "The selected scenario constructs this nested namespace fixture; the outer harness fixture_source hash is not this source."
+  },
+  "after": [
+    {
+      "actual_work": {
+        "component_view_constructions": 3,
+        "current_snapshot_constructions": 1,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 21,
+        "index_metadata_hash_bytes": 93970,
+        "index_node_lookups": 879,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 100830,
+        "object_json_bytes_parsed": 45113,
+        "owner_manifest_serialized_bytes": 1015,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 5.47399977222085e-05,
+        "shared_lock_wait_seconds": 6.158801261335611e-05,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.10628246501437388,
+        "server_route_seconds": 0.06737996899755672
+      },
+      "seconds": 0.1738084240059834,
+      "stage": "first",
+      "value_calls": {
+        "policy/absolute_code_labels": 2,
+        "policy/seeded_code_entrypoints": 2,
+        "policy/seeded_code_labels": 3,
+        "policy/seeded_entities": 3,
+        "source_globals/declarations": 1,
+        "source_globals/labels": 3
+      }
+    },
+    {
+      "actual_work": {
+        "component_view_constructions": 3,
+        "current_snapshot_constructions": 1,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 21,
+        "index_metadata_hash_bytes": 93970,
+        "index_node_lookups": 879,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 100830,
+        "object_json_bytes_parsed": 45113,
+        "owner_manifest_serialized_bytes": 1015,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 7.815199205651879e-05,
+        "shared_lock_wait_seconds": 5.6841992773115635e-05,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.09535507502732798,
+        "server_route_seconds": 0.055908946989802644
+      },
+      "seconds": 0.15147261298261583,
+      "stage": "repeat",
+      "value_calls": {
+        "policy/absolute_code_labels": 2,
+        "policy/seeded_code_entrypoints": 2,
+        "policy/seeded_code_labels": 3,
+        "policy/seeded_entities": 3,
+        "source_globals/declarations": 1,
+        "source_globals/labels": 3
+      }
+    },
+    {
+      "actual_work": {
+        "component_view_constructions": 4,
+        "current_snapshot_constructions": 2,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 29,
+        "index_metadata_hash_bytes": 104514,
+        "index_node_lookups": 1277,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 111374,
+        "object_json_bytes_parsed": 50385,
+        "owner_manifest_serialized_bytes": 2030,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 6.780499825254083e-05,
+        "shared_lock_wait_seconds": 6.0973019571974874e-05,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.08425078500295058,
+        "server_route_seconds": 0.062074152985587716
+      },
+      "seconds": 0.14657317698583938,
+      "stage": "prior_namespace",
+      "value_calls": {
+        "policy/absolute_code_labels": 3,
+        "policy/seeded_code_entrypoints": 3,
+        "policy/seeded_code_labels": 5,
+        "policy/seeded_entities": 5,
+        "source_globals/declarations": 1,
+        "source_globals/labels": 4
+      }
+    }
+  ],
+  "after_with_cold_process": [
+    {
+      "actual_work": {
+        "component_view_constructions": 3,
+        "current_snapshot_constructions": 1,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 21,
+        "index_metadata_hash_bytes": 93970,
+        "index_node_lookups": 879,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 100830,
+        "object_json_bytes_parsed": 45113,
+        "owner_manifest_serialized_bytes": 1015,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "route_elapsed_seconds": 0.056986262992722914,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 5.39079774171114e-05,
+        "shared_lock_wait_seconds": 8.605400216765702e-05,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.11202193598728627,
+        "server_route_seconds": 0.05700769802206196
+      },
+      "seconds": 0.16923007598961703,
+      "stage": "first",
+      "value_calls": {
+        "policy/absolute_code_labels": 2,
+        "policy/seeded_code_entrypoints": 2,
+        "policy/seeded_code_labels": 3,
+        "policy/seeded_entities": 3,
+        "source_globals/declarations": 1,
+        "source_globals/labels": 3
+      }
+    },
+    {
+      "actual_work": {
+        "component_view_constructions": 3,
+        "current_snapshot_constructions": 1,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 21,
+        "index_metadata_hash_bytes": 93970,
+        "index_node_lookups": 879,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 100830,
+        "object_json_bytes_parsed": 45113,
+        "owner_manifest_serialized_bytes": 1015,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "route_elapsed_seconds": 0.05087526998249814,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 4.2374012991786e-05,
+        "shared_lock_wait_seconds": 5.335299647413194e-05,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.07428133097710088,
+        "server_route_seconds": 0.050895911001134664
+      },
+      "seconds": 0.1253484120243229,
+      "stage": "repeat",
+      "value_calls": {
+        "policy/absolute_code_labels": 2,
+        "policy/seeded_code_entrypoints": 2,
+        "policy/seeded_code_labels": 3,
+        "policy/seeded_entities": 3,
+        "source_globals/declarations": 1,
+        "source_globals/labels": 3
+      }
+    },
+    {
+      "actual_work": {
+        "component_view_constructions": 4,
+        "current_snapshot_constructions": 2,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 29,
+        "index_metadata_hash_bytes": 104514,
+        "index_node_lookups": 1277,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 111374,
+        "object_json_bytes_parsed": 50385,
+        "owner_manifest_serialized_bytes": 2030,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "route_elapsed_seconds": 0.060907428996870294,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 4.3535983422771096e-05,
+        "shared_lock_wait_seconds": 5.425600102171302e-05,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.07686494500376284,
+        "server_route_seconds": 0.06092883300152607
+      },
+      "seconds": 0.13796526298392564,
+      "stage": "prior_namespace",
+      "value_calls": {
+        "policy/absolute_code_labels": 3,
+        "policy/seeded_code_entrypoints": 3,
+        "policy/seeded_code_labels": 5,
+        "policy/seeded_entities": 5,
+        "source_globals/declarations": 1,
+        "source_globals/labels": 4
+      }
+    },
+    {
+      "actual_work": {
+        "component_view_constructions": 3,
+        "current_snapshot_constructions": 1,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 21,
+        "index_metadata_hash_bytes": 93970,
+        "index_node_lookups": 879,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 14410168,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 100830,
+        "object_json_bytes_parsed": 50415,
+        "owner_manifest_serialized_bytes": 1015,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "route_elapsed_seconds": 0.2173672839999199,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 8.31460056360811e-05,
+        "shared_lock_wait_seconds": 0.0003531250113155693,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Actual scoped child-server route; remainder includes CLI/transport. Server startup excluded.",
+        "outside_server_seconds": 0.18640780900022946,
+        "server_route_seconds": 0.2173672839999199
+      },
+      "seconds": 0.40377509300014935,
+      "stage": "fresh_process",
+      "value_calls": null
+    }
+  ],
+  "base_commit": "2ec42acb221754a7607741199b5d3c91994b1a94",
+  "before": [
+    {
+      "actual_work": {
+        "component_view_constructions": 4,
+        "current_snapshot_constructions": 1,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 36,
+        "index_metadata_hash_bytes": 93970,
+        "index_node_lookups": 1551,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 100830,
+        "object_json_bytes_parsed": 45113,
+        "owner_manifest_serialized_bytes": 1015,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 4.817100125364959e-05,
+        "shared_lock_wait_seconds": 6.625699461437762e-05,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.10727511602453887,
+        "server_route_seconds": 0.06178273697150871
+      },
+      "seconds": 0.16928595799254254,
+      "stage": "first",
+      "value_calls": {
+        "policy/absolute_code_labels": 4,
+        "policy/seeded_code_entrypoints": 4,
+        "policy/seeded_code_labels": 6,
+        "policy/seeded_entities": 6,
+        "source_globals/declarations": 1,
+        "source_globals/labels": 5
+      }
+    },
+    {
+      "actual_work": {
+        "component_view_constructions": 4,
+        "current_snapshot_constructions": 1,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 36,
+        "index_metadata_hash_bytes": 93970,
+        "index_node_lookups": 1551,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 100830,
+        "object_json_bytes_parsed": 45113,
+        "owner_manifest_serialized_bytes": 1015,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 8.547600009478629e-05,
+        "shared_lock_wait_seconds": 5.759400664828718e-05,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.08812011798727326,
+        "server_route_seconds": 0.06940280200797133
+      },
+      "seconds": 0.15771510900231078,
+      "stage": "repeat",
+      "value_calls": {
+        "policy/absolute_code_labels": 4,
+        "policy/seeded_code_entrypoints": 4,
+        "policy/seeded_code_labels": 6,
+        "policy/seeded_entities": 6,
+        "source_globals/declarations": 1,
+        "source_globals/labels": 5
+      }
+    },
+    {
+      "actual_work": {
+        "component_view_constructions": 4,
+        "current_snapshot_constructions": 2,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 6860,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "index_keys_enumerated": 36,
+        "index_metadata_hash_bytes": 104514,
+        "index_node_lookups": 1551,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 111374,
+        "object_json_bytes_parsed": 50385,
+        "owner_manifest_serialized_bytes": 2030,
+        "phase_entries": 1,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0,
+        "shared_lock_held_seconds": 7.653798093087971e-05,
+        "shared_lock_wait_seconds": 5.221401806920767e-05,
+        "tool_binding_checks": 1,
+        "tool_full_auth_checks": 1
+      },
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.08951108602923341,
+        "server_route_seconds": 0.0912937409884762
+      },
+      "seconds": 0.18097898599808104,
+      "stage": "prior_namespace",
+      "value_calls": {
+        "policy/absolute_code_labels": 4,
+        "policy/seeded_code_entrypoints": 4,
+        "policy/seeded_code_labels": 6,
+        "policy/seeded_entities": 6,
+        "source_globals/declarations": 1,
+        "source_globals/labels": 5
+      }
+    }
+  ],
+  "contract": {
+    "changed": false,
+    "file": "docs/contracts/restore-workflow-v26.json",
+    "foreground_budget_seconds": 0.25,
+    "sha256": "89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec"
+  },
+  "design": "Reuse only the already authenticated owner row tuple and same-object policy inside one plan. Prepare the same ordinary row/action/element payload without inspect review-note and revision data that never entered the plan. Full current-label/declaration scans, native boundary checks, catalog enabled/coordinate checks, input/decoder/owner headers, final root guard and operation-frame byte rechecks remain. No persistent or cross-request cache, new index, validator bypass or side route.",
+  "disposition": {
+    "duplicate_owner_and_unused_inspect_work": "fixed_in_shared_existing_planner",
+    "explicit_pinned_gate": "previous_narrow_pass_unchanged",
+    "integrated_score": "not_rerun_or_relabelled",
+    "local_scope_latency_gate": "red_preserved",
+    "mutable_default_and_authentication": "unchanged"
+  },
+  "engine_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+  "environment": {
+    "kernel": "6.18.64",
+    "machine": "x86_64",
+    "python": "3.14.10"
+  },
+  "existing_normal_case": {
+    "admission_seconds": 1.0635615069768392,
+    "correctness": "pass",
+    "evidence": {
+      "accepted_boundaries": true,
+      "fresh_reopen": true,
+      "gated_stale_refused": true,
+      "isolated": true,
+      "no_legacy_authority": true,
+      "portable_namespace": true,
+      "scope": "Source spelling/ownership proposal only. No apply, code admission, routine-boundary inference or runtime evidence.",
+      "stable_plan": true,
+      "stale_wrong_owner_refused": true,
+      "zero_mutation": true
+    },
+    "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+    "fixture_source": "tests/restore_workflow/original.s",
+    "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+    "id": "retained_local_scope_plans",
+    "latency": "fail",
+    "metrics": [
+      {
+        "budget": 0.25,
+        "minimum_samples": 3,
+        "name": "local_scope_plan_foreground",
+        "operation": "plan_local_scopes",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.13641985101276077,
+          0.16009846900124103,
+          0.3138952979934402,
+          0.13594863601610996,
+          0.16046246900805272,
+          0.1517725109879393,
+          0.5048305400123354
+        ],
+        "status": "over_budget"
+      }
+    ],
+    "one_time_admission_seconds": 0.8851611939899158,
+    "total_seconds": 18.242569669993827
+  },
+  "existing_positive_request_timings": [
+    {
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.08147743402514607,
+        "server_route_seconds": 0.054942416987614706
+      },
+      "seconds": 0.13641985101276077
+    },
+    {
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.11860884400084615,
+        "server_route_seconds": 0.04148962500039488
+      },
+      "seconds": 0.16009846900124103
+    },
+    {
+      "route_timing": {
+        "available": false,
+        "reason": "No unique same-process domain route in this client interval."
+      },
+      "seconds": 0.3138952979934402
+    },
+    {
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.08699200401315466,
+        "server_route_seconds": 0.0489566320029553
+      },
+      "seconds": 0.13594863601610996
+    },
+    {
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.09431215698714368,
+        "server_route_seconds": 0.06615031202090904
+      },
+      "seconds": 0.16046246900805272
+    },
+    {
+      "route_timing": {
+        "available": true,
+        "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+        "outside_server_seconds": 0.08322369799134322,
+        "server_route_seconds": 0.0685488129965961
+      },
+      "seconds": 0.1517725109879393
+    },
+    {
+      "route_timing": {
+        "available": false,
+        "reason": "No unique same-process domain route in this client interval."
+      },
+      "seconds": 0.5048305400123354
+    }
+  ],
+  "focused_controls": {
+    "accepted_source_integrity_failure": "pass",
+    "declaration_only_collision": "pass",
+    "gated_head_movement_wrong_owner_global_collision_archived_namespace_linked_overlay": "unchanged normal case passed",
+    "held_immutable_definition_rows": "unchanged",
+    "new_read_of_corrupt_object": "refused",
+    "recorded_before_duplicate_work_negative": "All three recorded unmodified samples fail the new 3/4-label-read assertion; evaluated directly, not a second old-path run.",
+    "restored_exact_evidence": "normal plan succeeds",
+    "same_size_consumed_global_object_mutation_before_return": "refused_by_existing_operation_frame"
+  },
+  "iteration_accounting": {
+    "baseline_seconds": 4.88,
+    "cold_instrumented_test_seconds": 7.21,
+    "cold_instrumented_test_status": "one expected latency failure, one correctness pass",
+    "driver_repair": "Initial stdin invocation cannot support multiprocessing spawn; reran via existing importable module CLI, no new runner.",
+    "focused_guard_seconds": 4.92,
+    "frozen_rebuilds": "Existing selected normal case contains its one public raw exact rebuild; no disk/media rebuild or extra release gate.",
+    "guard_fixture_repair": "Object files are intentionally readonly; corruption witness first failed to mutate. Test now explicitly changes/restores only its synthetic object permission and bytes. No product behavior credited before the control reached the guard.",
+    "guard_fixture_repair_seconds": 4.07,
+    "initial_after_seconds": 5.99,
+    "integrated_runs": 0,
+    "native_compiles": 0,
+    "normal_case_driver_seconds": 19.768264067999553,
+    "normal_case_total_seconds": 18.242569669993827
+  },
+  "remaining_boundary": "Current/archived namespace absence still requires global evidence. The measured cold request remains 403.8 ms (217.4 server,186.4 outside), including 14,410,168 native-image admission bytes plus 28,820,336 unchanged mutable-tool authentication bytes. Label/index reuse alone cannot certify a stable <250 ms cold normal request. Do not change authority or begin the parked namespace/index representation project for this slice.",
+  "reproduce": [
+    "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case retained_local_scope_plans --receipt /tmp/local-scope.json",
+    "PYTHONPATH=. python -m pytest -q tests/test_current_local_scope_plans.py"
+  ],
+  "schema": "restore-local-scope-read-reuse-v1",
+  "source_sha256": {
+    "amiga_reversing/disasm/restoration_current_scopes.py": "4fdefe4dd40effe2df3a26c86443bf5a5e405d6994344e93dae3b78abff2e7a5",
+    "tests/restore_workflow/scope.py": "aa7bf7b6c7ec2d1cf8901e38239b173e329627cfb3cbe85298124864e1d18565",
+    "tests/test_current_local_scope_plans.py": "3a59e56a02fd9590a87d29e4757c7ba55481dcf68af1784946dd800c74915983"
+  },
+  "timing_limits": [
+    "Scoped work observer active, no cProfile; timing includes real normal CLI startup/transport and complete request.",
+    "Fresh-server startup is outside the cold request timer, explicitly; cold request has no preceding state or inspect warm-up in that process.",
+    "Baseline warm three samples were already below 250 ms; no claim of a reproduced warm latency regression or statistical speedup.",
+    "The existing case includes two fresh-process samples with unavailable parent-process route attribution; the added existing child scoped timer supplies a direct matched observation instead.",
+    "Only this scenario selected; harness overall status fail also includes 51 intentionally unexecuted cases, not 51 product regressions."
+  ]
+}

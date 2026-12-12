@@ -1,0 +1,281 @@
+{
+  "schema": "restore-shared-expression-ownership-validation-v1",
+  "parent_commit": "691344cded44de97c162298c5b694540cf966f3b",
+  "scope": {
+    "review_only": true,
+    "production_defaults_main_targets_changed": false,
+    "native_backend_changed": false,
+    "payloads_source_text_or_raw_captures_committed": false,
+    "runtime_memory_disjointness_claimed": false
+  },
+  "model": {
+    "authority": "source_expression_ownership is a portable current transformation definition shared by bounded routine and constant-base record source writers. The existing source_globals/expressions list remains the emitter input; coherence is verified at mutation, snapshot materialization, import and source export.",
+    "cell": "An operand cell is identified by expression kind, source section, instruction source offset and operand index. One owner claims its full source range and exact cells; overlapping ranges, duplicate cells, competing values or changed owner dependencies refuse.",
+    "baseline": "All active owners refer to one baseline fingerprint. Only claimed baseline rows, nullable current bindings and their fixed baseline presentation slots are retained. No whole baseline table, source text, history, operation log or native state is persisted. A request reconstructs and authenticates the baseline from unowned current rows plus the claimed base rows.",
+    "composition": "Owners replace their own cells. Existing cells retain baseline presentation order; added cells have a deterministic source-key insertion boundary. Materialization composes all active owners, sorted independently of edit order. Release removes one owner, leaving the others exact. The final release removes the registry and restores the original table exactly.",
+    "not_the_old_workaround": "There is no per-routine visible-table digest or relative expression-position undo dependency. Shared baseline slots describe source presentation, not creation order; both edit orders and both reset orders converge to identical current states.",
+    "boundaries": "An unregistered expression change cannot silently rebase owned definitions: the reconstructed unowned baseline must still match. Source/type/control dependencies and the native closed-routine/record preflights are unchanged. This owns source interpretation cells, not guest allocation, alias, shared-memory effects or call lifetimes.",
+    "atomicity": "Source units, expression list, active ownership definitions and both source-view families are published together through the existing exact-parent object/manifest/HEAD writer. Stale writes still refuse; no automatic concurrent rebase, new service, lock bypass, emitter or analysis cache was introduced.",
+    "legacy": "Readable legacy single-family routine or record transforms can be adopted once from their current portable provenance without journal or native readmission. New tagged views with a missing registry refuse. Mixed legacy families lack a proved shared baseline and require explicit migration/reset; they are not guessed or silently rebased."
+  },
+  "real_Main": {
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "backend_sha256": "2c14ec67960a3d709fccf3916c3c41bb9d8935ebc64e0bce8fa9901713601696",
+    "baseline_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+    "routines": [
+      {
+        "name": "AudioApplyVolumeDelta",
+        "source_range_half_open": [
+          359496,
+          359512
+        ],
+        "runtime_range_half_open": [
+          361544,
+          361560
+        ],
+        "accepted_instructions": 4,
+        "owned_scalar_bindings": 3
+      },
+      {
+        "name": "AudioUpdatePeriodModulation",
+        "source_range_half_open": [
+          359588,
+          359646
+        ],
+        "runtime_range_half_open": [
+          361636,
+          361694
+        ],
+        "accepted_instructions": 17,
+        "owned_scalar_bindings": 10
+      }
+    ],
+    "independence": "Both source regions lie in the same stored source page. They have separate accepted A2/A3 nominal input contracts and keyed operand cells; no claim is made that their runtime receivers or interrupt lifetimes are independent.",
+    "route": "Existing definition_edit_session JSON-lines client. Add an ordinary annotation at source $57CA8, apply both empty role subsets in either order, close/reopen the process, reset in either order with rendered checks and fresh reopen after each step, verify the annotation and exact final revision, then remove the annotation.",
+    "cases": [
+      {
+        "apply_order": [
+          "period",
+          "volume"
+        ],
+        "reset_order": [
+          "period",
+          "volume"
+        ],
+        "commands": 12,
+        "fresh_process_opens": 4,
+        "fresh_open_seconds": [
+          0.3684086310095154,
+          0.22297493898076937,
+          0.2710723949712701,
+          0.2570876899990253
+        ],
+        "durable_role_seconds": [
+          1.8821333209634759,
+          0.8024779779952951,
+          1.2399145520175807,
+          1.9399482189910486
+        ],
+        "exact_undo": true
+      },
+      {
+        "apply_order": [
+          "period",
+          "volume"
+        ],
+        "reset_order": [
+          "volume",
+          "period"
+        ],
+        "commands": 12,
+        "fresh_process_opens": 4,
+        "fresh_open_seconds": [
+          0.34316548897186294,
+          0.2522167559945956,
+          0.23631130799185485,
+          0.30269121000310406
+        ],
+        "durable_role_seconds": [
+          1.0855145329842344,
+          0.7291476110112853,
+          1.6549135919776745,
+          1.1765493630082346
+        ],
+        "exact_undo": true
+      },
+      {
+        "apply_order": [
+          "volume",
+          "period"
+        ],
+        "reset_order": [
+          "period",
+          "volume"
+        ],
+        "commands": 12,
+        "fresh_process_opens": 4,
+        "fresh_open_seconds": [
+          0.24532965500839055,
+          0.24217501399107277,
+          0.21457904600538313,
+          0.23972916399361566
+        ],
+        "durable_role_seconds": [
+          1.4676908469991758,
+          1.0561111549613997,
+          1.2075550020090304,
+          1.2072622430277988
+        ],
+        "exact_undo": true
+      },
+      {
+        "apply_order": [
+          "volume",
+          "period"
+        ],
+        "reset_order": [
+          "volume",
+          "period"
+        ],
+        "commands": 12,
+        "fresh_process_opens": 4,
+        "fresh_open_seconds": [
+          0.26322739699389786,
+          0.3917725710198283,
+          0.2507078690105118,
+          0.2137234410038218
+        ],
+        "durable_role_seconds": [
+          1.3906246889964677,
+          0.8072297010221519,
+          1.116276603017468,
+          1.272221025021281
+        ],
+        "exact_undo": true
+      }
+    ],
+    "combined_revision": "3e4612f391293e2cb0576b5b5fe65c73247fa64411b40da019e32b0b7ac89f0b",
+    "remaining_owner_revisions": {
+      "period": [
+        "c50e27866a86cc799734175a8fed2c60058aaf5fa9a56cc68819f024aad2602c"
+      ],
+      "volume": [
+        "0a0f4c8e917912966c0fad3ad9c03f497b6aeb2c387aa55aeb284c008adacf79"
+      ]
+    },
+    "same_combined_state_for_either_edit_order": true,
+    "same_remaining_owner_state_for_either_reset_order": true,
+    "commands": 48,
+    "fresh_process_opens": 16,
+    "registry": {
+      "baseline_expression_identity": "8cbdb3809c2592b16b95c87f3af10899adf9dd9b05c4ee650695ac8e573d9fd8",
+      "owners": 2,
+      "claimed_cells": 13
+    },
+    "new_Main_admissions": 0,
+    "whole_Main_source_plans": 0,
+    "local_native_and_vasm_checks": [
+      {
+        "native_exact": true,
+        "original_bytes": 16,
+        "revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+        "source_range": [
+          359496,
+          359512
+        ],
+        "vasm_exact": true
+      },
+      {
+        "native_exact": true,
+        "original_bytes": 58,
+        "revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+        "source_range": [
+          359588,
+          359646
+        ],
+        "vasm_exact": true
+      },
+      {
+        "native_exact": true,
+        "original_bytes": 16,
+        "revision": "3e4612f391293e2cb0576b5b5fe65c73247fa64411b40da019e32b0b7ac89f0b",
+        "source_range": [
+          359496,
+          359512
+        ],
+        "vasm_exact": true
+      },
+      {
+        "native_exact": true,
+        "original_bytes": 58,
+        "revision": "3e4612f391293e2cb0576b5b5fe65c73247fa64411b40da019e32b0b7ac89f0b",
+        "source_range": [
+          359588,
+          359646
+        ],
+        "vasm_exact": true
+      },
+      {
+        "native_exact": true,
+        "original_bytes": 16,
+        "revision": "c50e27866a86cc799734175a8fed2c60058aaf5fa9a56cc68819f024aad2602c",
+        "source_range": [
+          359496,
+          359512
+        ],
+        "vasm_exact": true
+      },
+      {
+        "native_exact": true,
+        "original_bytes": 58,
+        "revision": "c50e27866a86cc799734175a8fed2c60058aaf5fa9a56cc68819f024aad2602c",
+        "source_range": [
+          359588,
+          359646
+        ],
+        "vasm_exact": true
+      },
+      {
+        "native_exact": true,
+        "original_bytes": 16,
+        "revision": "0a0f4c8e917912966c0fad3ad9c03f497b6aeb2c387aa55aeb284c008adacf79",
+        "source_range": [
+          359496,
+          359512
+        ],
+        "vasm_exact": true
+      },
+      {
+        "native_exact": true,
+        "original_bytes": 58,
+        "revision": "0a0f4c8e917912966c0fad3ad9c03f497b6aeb2c387aa55aeb284c008adacf79",
+        "source_range": [
+          359588,
+          359646
+        ],
+        "vasm_exact": true
+      }
+    ],
+    "byte_proof_scope": "Eight source windows: 16-byte volume leaf and 58-byte period leaf at baseline, both disabled and each one-owner state, each read from its saved immutable revision. Native and vasm both match the original region bytes. This is not whole-disk, DMA, IRQ or runtime evidence."
+  },
+  "regressions": [
+    "Synthetic pair: both application orders x both reset orders, portable import, reopen, annotations and exact baseline restoration; identical composed revision",
+    "Routine plus record owners: both application and removal orders, identical composed revision and exact baseline",
+    "Original deliberately non-address-sorted expression list restored exactly, not globally sorted",
+    "Two new cells sharing one insertion boundary compose deterministically in either order",
+    "Overlapping owner dependencies, changed owner cells, ambiguous baseline cells, altered owned/unowned rows, bad source binding and corrupt baseline slot refuse",
+    "Legacy routine and record portable transforms adopt and reset without analysis entry points; missing shared registry cannot be reinterpreted as legacy",
+    "Portable snapshot with a missing registry refuses; existing wrong-byte, stale-annotation, ordinal, crash, source/type dependency and buffer-tamper controls remain passing"
+  ],
+  "tests": {
+    "focused_python_passes": 115,
+    "focused_python_seconds": 49.16,
+    "ruff_and_diff_check": "passed",
+    "native": "No C/backend change. Prior pinned-engine native baseline remains 902 passes plus the known copied-range failure; not rerun or relabelled.",
+    "not_run": "No Main admission, full Main render/export, full-media/placement verification, emulator, target publication, default switch or merge. Original assets and prior release proofs are unchanged."
+  },
+  "supersedes": "The reverse-order-only limitation in definition-current-session-review.json is removed for current managed expression owners. Wider shared-memory/call-dependent analysis remains unqualified."
+}

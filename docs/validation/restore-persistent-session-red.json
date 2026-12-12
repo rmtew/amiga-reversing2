@@ -1,0 +1,24 @@
+{
+  "base": "f03bbf6a6be91b437b737a0bed16754ea9f26519",
+  "existing_positive": "Matched raw single-job persistent route already completes; this is not an engine speed improvement.",
+  "failed": 5,
+  "fixture_correction": "Removed an unnecessary pre-edit export; disk export explicitly requires complete package mode. First raw negative already reached actual job mis-selection.",
+  "no_authority_change": true,
+  "no_full_qualification": true,
+  "passed": 1,
+  "raw_log_sha256": "0a547e6cc27b7ff8b92fb5979780d6e1d5d68a98479766cf093012b418296dd5",
+  "red_reasons": [
+    "Raw: explicit requested gated job is silently replaced by a later independent job because MCP state omits job_id.",
+    "Disk: MCP state omits member scope, so completion cannot obtain selected canonical owner job."
+  ],
+  "schema": "restore-persistent-session-red-v1",
+  "seconds": 16.49,
+  "test_hashes": {
+    "tests/restore_workflow/persistent_session.py": "0a5a8757dafd612d788ba8ff070a3141fc05a0c0b5ccf11ea8a0daf08b1f4f4a",
+    "tests/test_restore_persistent_session.py": "32b9bdb9b03b3a467e8967fd866ebb73cd01181a9b25880a6e1bf8baaf0e752c"
+  },
+  "tests": [
+    "tests/test_restore_persistent_session.py",
+    "tests/restore_workflow/persistent_session.py"
+  ]
+}

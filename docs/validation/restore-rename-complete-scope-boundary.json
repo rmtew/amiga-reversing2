@@ -1,0 +1,441 @@
+{
+  "base_commit": "1f40f72b0e9f46ab19b0380bce0321287016550c",
+  "code_evidence": {
+    "amiga_reversing/disasm/effective_metadata.py": {
+      "functions": [
+        "reduce_definition_label_intent"
+      ],
+      "sha256": "5d03f57aa5353eeec79769632eac5d9bd56372a08d3220f8a350e25171c1797c"
+    },
+    "amiga_reversing/disasm/restoration_current.py": {
+      "functions": [
+        "_source_references",
+        "_references"
+      ],
+      "sha256": "b59efbabc21a71f162619acdc9539c68c839449173f084ad7e516811d55277d5"
+    },
+    "amiga_reversing/disasm/restoration_current_semantics.py": {
+      "functions": [
+        "_save_impl",
+        "undo"
+      ],
+      "sha256": "4c7aa0571a54a71f6cf66f4b1aac263d7c9289a11709b30a9bdee04c2636451a"
+    },
+    "amiga_reversing/tools/definition_components.py": {
+      "functions": [
+        "ScopedComponentUpdate.commit",
+        "prepare_update"
+      ],
+      "sha256": "05d68bcc72c45d275a076f665534ecd9031cd80822ac2696fd985755e16b7c4d"
+    },
+    "amiga_reversing/tools/definition_expression_ownership.py": {
+      "functions": [
+        "Ownership",
+        "Transaction.write"
+      ],
+      "sha256": "b26da4dad7fef57e8ec5992d21096e28c846809049af44b3f319e0335b0af92c"
+    },
+    "amiga_reversing/tools/definition_record_view.py": {
+      "functions": [
+        "save",
+        "_dependencies"
+      ],
+      "sha256": "e2c17212c2025abaa516c584f6bb78d377a448e34458d7789d25c0c1775604fe"
+    },
+    "amiga_reversing/tools/definition_region_storage.py": {
+      "functions": [
+        "save",
+        "replace_expressions"
+      ],
+      "sha256": "3852cdbb2323f6bea388ad14c92f662147f1d0ac8c12af29bfd4b82b8db14b32"
+    },
+    "amiga_reversing/tools/definition_type_scopes.py": {
+      "functions": [
+        "save",
+        "_replace_expressions"
+      ],
+      "sha256": "6cad885091431b58834c8303b755d47f18341480c3cfc028cf19725b1781a2a4"
+    },
+    "amiga_reversing/tools/source_definition_records.py": {
+      "functions": [
+        "capture_source_definitions",
+        "prepare_program"
+      ],
+      "sha256": "c99932d3abbcd6d4ef46a5c918418efc48ab0735267f3dfaa809c1f6c326541f"
+    },
+    "src/m68k_source_package.c": {
+      "functions": [
+        "asset candidate/fixup/overlap checks",
+        "symbol_name_conflict"
+      ],
+      "sha256": "7d295e3f7748bf0032aaf40bee143d83e0fa2a467377da44fb6c7c493d2536bc"
+    },
+    "src/platform_file_lib.c": {
+      "functions": [
+        "platform_file_definition_checkpoint_source_globals_json_alloc"
+      ],
+      "sha256": "45dfbe361266194ed23194525f834e4857d5945fd528376f3ecf25cb1000bfcf"
+    }
+  },
+  "executable_cases": [
+    {
+      "node": "tests/test_current_rename_publication.py::test_target_label_identity_does_not_cover_new_or_retracted_consumers",
+      "properties": {
+        "consumer_membership_boundary": {
+          "actual_admission_work": {
+            "admit_consumer:GET": {
+              "current_subject_requests": 0,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_read_bytes": 0,
+              "phase_entries": 8,
+              "protocol_only_requests": 8,
+              "route_elapsed_seconds": 0.00023335905279964209,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0
+            },
+            "admit_consumer:inspect": {
+              "component_view_constructions": 1,
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 1874,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 51912,
+              "index_node_lookups": 101,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28820336,
+              "object_hash_bytes": 53786,
+              "object_json_bytes_parsed": 25142,
+              "owner_manifest_serialized_bytes": 1015,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.053690041007939726,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "admit_consumer:interpret": {
+              "component_view_constructions": 1,
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 1874,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 51912,
+              "index_node_lookups": 101,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28820336,
+              "object_hash_bytes": 53786,
+              "object_json_bytes_parsed": 25142,
+              "owner_manifest_serialized_bytes": 1015,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.05904109400580637,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "admit_consumer:semantic_job": {
+              "current_snapshot_constructions": 2,
+              "current_snapshot_constructions_under_lock": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 303899,
+              "definition_object_hash_bytes_under_lock": 272046,
+              "document_calls": 1,
+              "document_definition_rows": 16,
+              "exclusive_lock_held_seconds": 0.11148785598925315,
+              "exclusive_lock_wait_seconds": 4.4289015932008624e-05,
+              "filesystem_directory_syncs": 26,
+              "filesystem_directory_syncs_under_lock": 1,
+              "filesystem_file_syncs": 201,
+              "filesystem_file_syncs_under_lock": 1,
+              "filesystem_fsync_seconds": 0.14576953084906563,
+              "filesystem_fsync_seconds_under_lock": 0.0010285100142937154,
+              "historical_job_requests": 0,
+              "image_hash_bytes": 0,
+              "image_hash_bytes_under_lock": 0,
+              "image_read_bytes": 0,
+              "image_read_bytes_under_lock": 0,
+              "immutable_object_written_bytes": 125776,
+              "immutable_objects_created": 199,
+              "index_file_syncs": 173,
+              "index_fsync_seconds": 0.11261109405313618,
+              "index_keys_enumerated": 513,
+              "index_keys_enumerated_under_lock": 176,
+              "index_metadata_hash_bytes": 308304,
+              "index_metadata_hash_bytes_under_lock": 94698,
+              "index_node_lookups": 9880,
+              "index_node_lookups_under_lock": 2714,
+              "index_objects_created": 173,
+              "index_put_attempts": 194,
+              "index_serialized_bytes": 114375,
+              "index_written_bytes": 112803,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_image_admission_read_bytes_under_lock": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_calls_under_lock": 1,
+              "native_tool_auth_read_bytes": 28820336,
+              "native_tool_auth_read_bytes_under_lock": 14410168,
+              "object_hash_bytes": 612203,
+              "object_hash_bytes_under_lock": 366744,
+              "object_json_bytes_parsed": 178935,
+              "owner_manifest_serialized_bytes": 6246,
+              "owner_manifest_serialized_bytes_under_lock": 3123,
+              "owner_metadata_serialized_bytes": 3087,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "resource_evictions_under_lock": 0,
+              "route_elapsed_seconds": 0.5337903610197827,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_media_read_bytes_under_lock": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_auth_read_bytes_under_lock": 0,
+              "sealed_native_guard_checks": 0,
+              "sealed_native_guard_checks_under_lock": 0,
+              "tool_binding_checks": 1,
+              "tool_binding_checks_under_lock": 1,
+              "tool_full_auth_checks": 1,
+              "tool_full_auth_checks_under_lock": 1
+            },
+            "admit_consumer:state": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "historical_job_requests": 5,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 11356,
+              "index_node_lookups": 8,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28820336,
+              "object_hash_bytes": 11356,
+              "object_json_bytes_parsed": 5527,
+              "owner_manifest_serialized_bytes": 1015,
+              "phase_entries": 6,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.03795813606120646,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            }
+          },
+          "clean_analysis_and_inverse": true,
+          "consumer_sets": [
+            [
+              0
+            ],
+            [
+              0,
+              8
+            ],
+            [
+              0
+            ]
+          ],
+          "normal_rename_updates_new_consumer": true,
+          "safe_fallback_work": {
+            "accepted_cfg_input_bytes": 6,
+            "accepted_cfg_input_instructions": 2,
+            "baseline_materialization_seconds": 0.08907477001775987,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 16,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.000112,
+              "platform_analysis_typed_graph_seconds": 4e-05,
+              "queue_iterations": 3
+            },
+            "original_bytes_authenticated": 14,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 5,
+            "whole_owner_document_materialized": true
+          },
+          "target_label_identity_unchanged": true
+        }
+      },
+      "seconds": 11.666
+    },
+    {
+      "node": "tests/test_current_rename_publication.py::test_pending_rename_refuses_concurrent_namespace_occupation",
+      "properties": {},
+      "seconds": 5.204
+    },
+    {
+      "node": "tests/test_current_rename_publication.py::test_existing_reference_absence_cannot_certify_a_bounded_presentation_rename[0]",
+      "properties": {
+        "name_cone_prerequisite": {
+          "fallback_work": {
+            "accepted_cfg_input_bytes": 10,
+            "accepted_cfg_input_instructions": 3,
+            "baseline_materialization_seconds": 0.053690975008066744,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 22,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 9.2e-05,
+              "platform_analysis_typed_graph_seconds": 3.4e-05,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 12,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 4,
+            "whole_owner_document_materialized": true
+          },
+          "fast_scope": "not_certified",
+          "partial_page_misses_real_consumer": true,
+          "presentation_change_matches_clean_source": true,
+          "reference_query_rows": {
+            "source_globals/expressions": 2,
+            "source_selections": 4
+          },
+          "unrelated_code": 0,
+          "zero_refs_does_not_prove_name_absent": true
+        }
+      },
+      "seconds": 6.61
+    },
+    {
+      "node": "tests/test_current_rename_publication.py::test_existing_reference_absence_cannot_certify_a_bounded_presentation_rename[64]",
+      "properties": {
+        "name_cone_prerequisite": {
+          "fallback_work": {
+            "accepted_cfg_input_bytes": 266,
+            "accepted_cfg_input_instructions": 131,
+            "baseline_materialization_seconds": 0.2947955020063091,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 598,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.004443,
+              "platform_analysis_typed_graph_seconds": 0.002087,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 268,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 132,
+            "whole_owner_document_materialized": true
+          },
+          "fast_scope": "not_certified",
+          "partial_page_misses_real_consumer": true,
+          "presentation_change_matches_clean_source": true,
+          "reference_query_rows": {
+            "source_globals/expressions": 2,
+            "source_selections": 132
+          },
+          "unrelated_code": 64,
+          "zero_refs_does_not_prove_name_absent": true
+        }
+      },
+      "seconds": 14.016
+    }
+  ],
+  "existing_information_limit": "The source-defining tables remain sufficient for full native reconstruction and broad collision validation. This is not lost source information or a claim that hashing an entire revision is unsound. Binding every old component/revision is safe but invalidates on unrelated changes and requires broad traversal; it does not meet the requested bounded edit contract.",
+  "missing_invariant": "For every admitted source-record producer, current definitions must own an exhaustive versioned contribution of identifier uses and namespace definitions, including empty/unknown cases. Each emitted identifier must bind to a canonical symbol identity and namespace/role or explicitly refuse closure. Producer add/retract/reinterpret must atomically replace that contribution; combined consumer membership and destination-name absence must be complete for the exact owner/input/engine/revision. Neither a referenced-label hash, source-site expression claims, type dependency witness nor positive physical-xref pages supply that invariant.",
+  "native_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+  "python": "3.12.14",
+  "reproduce": "PYTHONPATH=. python -m pytest -q tests/test_current_rename_publication.py::test_target_label_identity_does_not_cover_new_or_retracted_consumers tests/test_current_rename_publication.py::test_pending_rename_refuses_concurrent_namespace_occupation tests/test_current_rename_publication.py::test_existing_reference_absence_cannot_certify_a_bounded_presentation_rename -o junit_family=legacy",
+  "result": "No bounded rename permission enabled. Full accepted state still regenerates source; its current ownership/dependency model lacks an incremental complete symbol-use/name-absence invariant.",
+  "schema": "restore-rename-complete-scope-boundary-v1",
+  "smallest_coherent_boundary": [
+    "Extend the existing native source-program construction/capture contract, not an independent Python reference scanner: canonical source/name identities and complete per-owned-record identifier/name contributions, with exact supported/unknown classification and namespace semantics. Include non-instruction expressions, declarations, local/runtime/storage forms and asset admission where permitted; otherwise explicit broad fallback.",
+    "Use those same authoritative source records in the existing component store/emitter and publisher. Every broad, scoped type/view/region/call and inverse writer must add/remove/replace its complete producer contribution in the same immutable root as the changed output. Disposable lookup indexes may reference these records but cannot independently grant completeness.",
+    "Only then certify per-symbol membership and negative destination-name reads through the existing dependency/atomic publisher. Require root-admission/retraction, omitted use, concurrent namespace occupancy, scope/alias/asset negatives, clean full source and one independent frozen byte oracle on the final changed lane, with fixed touch under unrelated code/type growth. Legacy records without this coverage contract retain the broad path."
+  ],
+  "test_sha256": "1f2fe3805c408eb5e246ec44c6623f6101f549769d78076aefdf50c65761e6b6",
+  "tests_and_costs": {
+    "clean_native_comparison": "Used existing untimed clean_reopen_agreement on changed, retracted and concurrent accepted states. No byte-exact claim from a source diff.",
+    "existing_scaled_and_namespace_controls_seconds": 26.27,
+    "existing_scaled_cases": 2,
+    "full_media_or_independent_rebuild_runs": 0,
+    "independent_byte_oracle": "Not rerun: no production/source transformation change or bounded lane was admitted. Prior published ordinary-rename proof remains pinned; independent byte gate remains mandatory if that lane changes.",
+    "integrated_runs": 0,
+    "native_compiles": 0,
+    "new_consumer_control_seconds": 12.13,
+    "new_controls": 2,
+    "new_fast_lane": false
+  },
+  "unchanged": "No production code, auth/fallback/default, source codec, scoped-diff encoding, private media/main/target, full qualification or merge change.",
+  "why_not_ship_index": "A reverse map filled from present positive hits has no invariant making all reference/name producers update it; keeping it as an optional cache cannot certify absence. Hooking only rename, a region writer or target-label changes misses the executable root-admission and equate counterexamples. Rebuilding it by scanning the owner on each request disguises the same unbounded work.",
+  "writer_audit": [
+    {
+      "disposition": "keep safe fallback; no target-cell-only proof",
+      "effect": "Global labels/equates, code-root/type/control edits may replace complete native source globals, selections and presentation. Ordinary rename uses this broad path. Creation/removal of a root can add/retract consumers without modifying the referenced label cell.",
+      "path": "restoration_current_semantics._save_impl -> source_definition_records.capture_source_definitions"
+    },
+    {
+      "disposition": "must participate in any future canonical source-use contribution contract; read-only audit here",
+      "effect": "Scoped field/input add/change/remove replaces selected instruction definitions (including symbol_accesses), expression cells and layout declarations together. Negative type dependencies bound semantic solver inputs, not all source-name lookups.",
+      "path": "definition_type_scopes.save / _replace_expressions"
+    },
+    {
+      "disposition": "reuse ownership mechanisms, not claim their cell owner set is a rename consumer universe; ordinary broad rename explicitly refuses active scoped views today",
+      "effect": "Selected kind1 expression ownership supports independent retraction/undo of active views. It is not symbol-wide ownership of all uses, declarations, namespace keys or source-package paths. Some writers materialize expression overrides independently of original instruction symbol_accesses.",
+      "path": "definition_expression_ownership.Transaction.write; definition_record_view.save; routine-input/current views"
+    },
+    {
+      "disposition": "a future rename membership proof must replace all affected region use contributions atomically; no new analysis here",
+      "effect": "Region summary propagation replaces source units, dependency rows and expressions for changed/external reader regions; call/import edits may change those source outputs.",
+      "path": "definition_region_storage.save / replace_expressions"
+    },
+    {
+      "disposition": "keep restrictions; do not infer a narrower supported lane from a positive fixture",
+      "effect": "Current admitted global rename reuses reducer and forbids physical-owner composition/local scope; full native capture checks actual resulting declarations and consumers.",
+      "path": "effective_metadata.reduce_definition_label_intent"
+    },
+    {
+      "disposition": "keep query semantics; do not repurpose as a complete rename certificate",
+      "effect": "Iterates source selections and expression tables; intentionally applies physical-reference and xref_generation_mode filters, including none/source_only. Positive pagination and total are not a complete identifier-use/namespace absence API.",
+      "path": "restoration_current._source_references"
+    },
+    {
+      "disposition": "source-confirmed boundary only, no new asset experiment or claim of bounded coverage",
+      "effect": "Uses labels, declarations, runtime aliases, expressions, fixups and span overlap to choose asset/name/path behavior. A symbol use can include a storage/runtime/asset context rather than a simple incoming physical edge.",
+      "path": "m68k_source_package asset/name admission"
+    }
+  ]
+}

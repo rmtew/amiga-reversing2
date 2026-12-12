@@ -97,7 +97,8 @@ static int direct_call_graph_collect(M68kDirectCallGraph *graph, M68kRenderLooku
         }
         continue;
       }
-      count = typed_flow_successors_for_candidate(lookup, section, accepted_start[section_index], index->by_offset,
+      M68kSourceNodeIndex nodes={.dense=index->by_offset,.count=(size_t)section->size+1};
+      count = typed_flow_successors_for_candidate(lookup, section, accepted_start[section_index], &nodes,
         section->size + 1U, candidate, successors, 5U);
       for (successor = 0; successor < count; ++successor) {
         i = successors[successor];
@@ -221,6 +222,7 @@ static int direct_call_graph_prove(M68kRenderLookup *lookup, const M68kDecodeIR 
   for (i = 0U; i < graph.count; ++i) {
     M68kRenderInferredFunctionSummary *record = &lookup->inferred_function_summaries[i];
     size_t component = graph.component[i], anchor = graph.component_anchor[component];
+    record->terminal_offset=UINT32_MAX;
     int recursive = graph.component_size[component] > 1U;
     for (size_t e = graph.offsets[i]; e < graph.offsets[i + 1U]; ++e)
       if (graph.targets[e] == i) recursive = 1;
@@ -243,7 +245,7 @@ static int direct_call_graph_prove(M68kRenderLookup *lookup, const M68kDecodeIR 
     if (record->summary.effects_invalid ||
         record->summary.callable_kind != M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT) continue;
     if (!typed_flow_local_callee_effect_summary(lookup, decode, accepted_start,
-          record->summary.section_index, record->summary.entry_offset, &next, &limit_hit)) {
+          record->summary.section_index, record->summary.entry_offset, &next, &limit_hit, &record->terminal_offset)) {
       record->summary.effects_invalid = 1U;
       record->summary.register_effect_state = M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_INVALID;
       record->summary.memory_effect_state = M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_INVALID;

@@ -1,0 +1,385 @@
+{
+  "schema": "restore-a2-observed-entry-cell-context-v1",
+  "status": "one_original_runtime_cell_interval_qualified_not_a_saved_editor_fact",
+  "parent_review_commit": "61726768f295155796d04f5bb892819e5d90f5b6",
+  "scope": {
+    "review_only": true,
+    "runtime_release": "1.3.0",
+    "execution_origin": "original_media_cold_boot",
+    "guest_memory_writes": 0,
+    "guest_register_writes": 0,
+    "flat_definition_admissions": 0,
+    "render_or_assembly_gates": 0,
+    "disk_placement_or_rebuild_gates": 0,
+    "target_export_changes": false,
+    "raw_media_states_and_captures_committed": false
+  },
+  "provenance": {
+    "runtime_framework_commit": "a68d4551e560a0718aea3c0d7b903dca6a27086a",
+    "runtime_target_revision": "c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134",
+    "raw_receipt_sha256": "e407e8b22978d6936020701d5b967ba1c3724b45256493aa8684e6ef5f2c117c",
+    "scenario": "runtime/scenarios/foft-a2-return-cell-bus.json",
+    "scenario_file_sha256": "bb96cf809ba3377f16242717b7b7626ae4afb750ce5430716b0853ef866983d9",
+    "all_source_phases_matched": true,
+    "inputs": {
+      "rom": {
+        "size": 524288,
+        "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+        "status": "verified"
+      },
+      "runtime": {
+        "size": 99123512,
+        "sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+        "status": "verified"
+      },
+      "media:game-disc": {
+        "size": 995846,
+        "sha256": "da33fc1e068d73078094fc4cb6f72ab69a9c2f30f4094b8321033aedb6237b93",
+        "status": "verified"
+      }
+    },
+    "loaded_members": [
+      {
+        "member": "boot",
+        "byte_exact": true,
+        "size": 4000,
+        "sha256": "b52575d366313c1648976925c368e7a990d30477e7a099301dcabb031a3939a1"
+      },
+      {
+        "member": "main",
+        "byte_exact": true,
+        "size": 489472,
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+      }
+    ]
+  },
+  "observed_cell": {
+    "voice_root_runtime": 361054,
+    "source_voice_root": 359006,
+    "record_stride": 34,
+    "field": "Audio2.instrument_ptr",
+    "field_offset": 30,
+    "width": 4,
+    "physical_runtime_span": [
+      361084,
+      361088
+    ],
+    "value": 364780,
+    "instrument_source_span": [
+      362732,
+      362760
+    ],
+    "instrument_runtime_span": [
+      364780,
+      364808
+    ],
+    "interpretation_scope": "Only this natural run and observed interval; no global pointer_struct or complete writer/callback set."
+  },
+  "setter": {
+    "source_site": 359088,
+    "runtime_site": 361136,
+    "CPU_watch_length": 4,
+    "filter_confirmed": true,
+    "writer_qualification": {
+      "status": "verified",
+      "stable_key": "s0:00057AB0:instruction",
+      "source_offset": 359088,
+      "runtime_address": 361136,
+      "identity_view": {
+        "section_index": 0,
+        "source_start": 359040,
+        "source_end": 359344,
+        "base_addr": 361088,
+        "mapping_source": "canonical_accepted_code_window"
+      }
+    },
+    "post_access": {
+      "registers": {
+        "a0": 364780,
+        "a1": 361054,
+        "a2": 14676176,
+        "a3": 366978
+      },
+      "cell_LONG": 364780
+    },
+    "return_snapshot": {
+      "phase": "setter_rte_bus_interval",
+      "event": {
+        "pc": 361278,
+        "frame": 2221,
+        "vpos": 13,
+        "hpos": 99,
+        "cck": 157807321,
+        "retired_instructions": 27931959
+      },
+      "registers": {
+        "a0": 364780,
+        "a1": 361054,
+        "a2": 14676176,
+        "a3": 361560
+      },
+      "cell_LONG": 364780
+    },
+    "store_to_RTE_limit": "The store was observed and RTE has the value. Continuous bus coverage starts at RTE, not at the earlier store; no unique-last-writer claim for that earlier subinterval."
+  },
+  "continuous_bus_interval": {
+    "start_event": {
+      "cck": 157807321,
+      "detail": "Breakpoint at $05833E",
+      "frame": 2221,
+      "hpos": 99,
+      "pc": 361278,
+      "reason": "breakpoint",
+      "retired_instructions": 27931959,
+      "seconds": 44.49168103369285,
+      "vpos": 13
+    },
+    "profile_frames": [
+      {
+        "frame": 2222,
+        "seconds": 44.52355257203836,
+        "retired": 19031,
+        "pc": "0x0001DB26",
+        "partial": true,
+        "rows": 313,
+        "line_cck": 227,
+        "slots_sha256": "52ebf4b849e8e424dfc7d54adedceda8f75842aa612fecb0040b9bffa472009c",
+        "slots_bytes": 1705224
+      },
+      {
+        "frame": 2223,
+        "seconds": 44.53956996189625,
+        "retired": 10610,
+        "pc": "0x0001DB2A",
+        "partial": false,
+        "rows": 313,
+        "line_cck": 227,
+        "slots_sha256": "1ec7e915a674ea2c0d5a70d535cf4b1c0eb9a1d7bb326488c1b68c5af0f27466",
+        "slots_bytes": 1705224
+      }
+    ],
+    "profile_summary": {
+      "version": 1,
+      "started": {
+        "frame": 2221,
+        "seconds": 44.49168103369285
+      },
+      "ended": {
+        "frame": 2224,
+        "seconds": 44.55560595957873
+      },
+      "frames_written": 2,
+      "samples_dropped": 0
+    },
+    "independent_decoder_matches_runner": true,
+    "scanned_slots": 142102,
+    "physical_projection_matches_mirror_partitions": true,
+    "OCS_chip_mask": 524287,
+    "CPU_chip_window": [
+      0,
+      2097152
+    ],
+    "CPU_bus_mask": 16777215,
+    "cell_alias_addresses": [
+      361084,
+      885372,
+      1409660,
+      1933948
+    ],
+    "matching_records": 116,
+    "omitted_matching_records": 0,
+    "samples_dropped": 0,
+    "cell_writes_all_engines_and_aliases": 0,
+    "getter_selector_writes_all_aliases": 0,
+    "instrument_header_writes_all_aliases": 0,
+    "cell_read": {
+      "engine": "cpu",
+      "physical_WORD_addresses": [
+        361084,
+        361086
+      ],
+      "WORD_transfers": 2,
+      "reconstructed_LONG": 364780,
+      "native_frame": 2223,
+      "row": 2,
+      "hpos": [
+        133,
+        135
+      ]
+    },
+    "code_read_chain": {
+      "CPU_WORD_accesses": 12,
+      "addresses": [
+        361382,
+        361384,
+        361386,
+        361388,
+        361390,
+        361060,
+        361392,
+        361394,
+        361396,
+        361398,
+        361084,
+        361086
+      ],
+      "original_code_words_match": true,
+      "phase_field_read": {
+        "address": 361060,
+        "value": 2
+      },
+      "meaning": "Original LEA voice3 -> TST phase/BNE active -> instrument LONG read; no intervening unrelated CPU access in this captured chain. Records are address reads, not asserted instruction-PC tags.",
+      "preceding_stack_return_PC": 361382
+    },
+    "retired_code_counters": {
+      "0x583a6": 2,
+      "0x583aa": 8,
+      "0x583b2": 4,
+      "0x583b6": 4
+    },
+    "getter_identity": {
+      "name": "getter_code",
+      "address": 361386,
+      "size": 92,
+      "source_start": 359338,
+      "source_sha256": "7167a0b98bd029c80b020f352af496a0e05310519ffb9baf554d08b4ee5c1ad9",
+      "before_sha256": "7167a0b98bd029c80b020f352af496a0e05310519ffb9baf554d08b4ee5c1ad9",
+      "before_matches": true,
+      "after_sha256": "7167a0b98bd029c80b020f352af496a0e05310519ffb9baf554d08b4ee5c1ad9",
+      "after_matches": true,
+      "bus_writes": 0,
+      "bus_unknown_accesses": 0,
+      "retired_instructions": 96,
+      "distinct_pcs": 22,
+      "source_bytes_stable": true
+    },
+    "instrument_identity": {
+      "name": "instrument_header",
+      "address": 364780,
+      "size": 28,
+      "source_start": 362732,
+      "source_sha256": "5ea02157dfdb080b05bcd43f014c8032a0164f1b3d4a9eb65e3a32f90273c169",
+      "before_sha256": "5ea02157dfdb080b05bcd43f014c8032a0164f1b3d4a9eb65e3a32f90273c169",
+      "before_matches": true,
+      "after_sha256": "5ea02157dfdb080b05bcd43f014c8032a0164f1b3d4a9eb65e3a32f90273c169",
+      "after_matches": true,
+      "bus_writes": 0,
+      "bus_unknown_accesses": 0,
+      "retired_instructions": 0,
+      "distinct_pcs": 0,
+      "source_bytes_stable": true
+    },
+    "retired_coverage_sha256": "721bdfb088ad04d9d93421755296d04e66fcbd69d7cab019c63e7f933a8a6271",
+    "start_is_paused_RTE_clock": true,
+    "frame_scope": "The first file is partial from arming; the second completes the captured next-frame interval. Native file labels are preserved and are not equated blindly with stop-event frame labels."
+  },
+  "bank_lifetime": {
+    "observed_prefix_span": [
+      360448,
+      360512
+    ],
+    "only_prefix_write": {
+      "address": 360456,
+      "width": 1,
+      "value": 255,
+      "owner": "gAudioSongRunState high BYTE",
+      "same_value_write_recorded": true
+    },
+    "byte_bearing_original_plus_observed_status_candidate_matches_live_prefix_hashes": true,
+    "normal_loader_entry_writes_observed": 0,
+    "limit": "Only the relevant source code/header/cell and entry prefix were qualified, including chip aliases. No entire 50,000-byte live-bank hash or universal bank lifetime is claimed.",
+    "candidate_before_after_sha256": "6d42d1d5814bed7bd1a0b1439b0e443d1adb1baa9157b6b52503e6387f799444"
+  },
+  "later_direct_load": {
+    "before": {
+      "phase": "later_voice_three_getter",
+      "event": {
+        "pc": 361394,
+        "frame": 2225,
+        "vpos": 2,
+        "hpos": 149,
+        "cck": 158089078,
+        "retired_instructions": 27982547
+      },
+      "registers": {
+        "a0": 361560,
+        "a1": 14676128,
+        "a2": 364752,
+        "a3": 361054
+      },
+      "cell_LONG": 364780
+    },
+    "after": {
+      "phase": "later_voice_three_loaded",
+      "event": {
+        "pc": 361398,
+        "frame": 2225,
+        "vpos": 2,
+        "hpos": 157,
+        "cck": 158089086,
+        "retired_instructions": 27982548
+      },
+      "registers": {
+        "a0": 361560,
+        "a1": 14676128,
+        "a2": 364780,
+        "a3": 361054
+      },
+      "cell_LONG": 364780
+    },
+    "retired_instruction_delta": 1,
+    "CCK_delta": 8,
+    "limit": "This later getter is outside the earlier two-frame continuous profile and is reported separately; it does not extend that exclusion interval."
+  },
+  "private_reusable_checkpoint": {
+    "saved": true,
+    "receipt_sha256": "8febf2f8fa3f2ae389a599fb0046594ddc6bb7c06968074e91164ae5f357d780",
+    "snapshot_sha256": "dfcda45421ca6dc698f0142143fa82c8872f2fd417258d323224965138b79a34",
+    "stable_key": "s0:00057BB6:instruction",
+    "source_revision": "c94190f57b2b671d8bdb007386d20ce9c362326d299a06dbbae0b2f04ed8b134",
+    "scope": "Unedited original-media cold-root descendant at post-load PC. Not fresh-process restore-qualified in this pass."
+  },
+  "host_only_negative_controls": {
+    "mirror_same_value_overlap_write": "Inserted only into a copied decoded record list: proof refuses despite unchanged snapshot values. No guest edit or extra execution.",
+    "changed_header_identity": "proof refuses",
+    "changed_getter_identity": "proof refuses"
+  },
+  "editor_boundary": {
+    "positive_Main_entry_memory_saved": false,
+    "reason": "Existing M68kRoutineInputDefinition has no named entry-cell value import; memory_unknown=0 refuses. No direct A2 seed was substituted.",
+    "required_definition": [
+      "Immutable run/context identity and byte-bearing evidence admission, separate from global field typing.",
+      "Exact A3 origin, physical cell/width/value and mapped pointee ownership/header-layout dependency.",
+      "Setter/return/first-load boundary, complete slot/alias coverage and source-window dependencies; permit unrelated lexical edits without re-admission.",
+      "Partial known cells with all other memory/stack/platform unknown, consumed by ordinary canonical storage transfer.",
+      "On changed/unknown overlapping effects, code, root, header/type or bank context, withdraw or refuse; runtime witness never certifies all invocations."
+    ],
+    "save_readback_withdrawal_status": "Not claimed for Main; still requires that reusable provider/writer boundary. Prior synthetic closed-flow controls remain separate."
+  },
+  "wall_time_seconds": {
+    "method": "Filesystem birth/last-write boundaries, approximate wall time; native substage timers unavailable in this CLI invocation.",
+    "CLI_preparation_until_state_directory": 755.659107,
+    "session_input_setup_until_initial_receipt": 6.075618,
+    "runtime_receipt_interval": 74.377763,
+    "total_successful_invocation": 837.358977,
+    "earlier_attempts": [
+      "Cold session group refused before preparation: groups require checkpoint loads.",
+      "Frame-budget declaration refused before emulator launch; 8.61 seconds measured from log creation/write.",
+      "A source prerequisite was found missing and preparation was cancelled before emulator launch; last observed CPU elapsed was at least 119 seconds. No completed game run was repeated."
+    ]
+  },
+  "pinned_profiler_semantics": {
+    "release": "v1.3.0",
+    "profile_start": {
+      "url": "https://github.com/CopperlineHQ/Copperline/blob/v1.3.0/src/emulator.rs#L737-L786",
+      "git_blob": "6fcfe29cb30a04edfb0b4ea016ffdd4df2803035",
+      "checked": "Arms and restarts the frame analyzer before resuming; capture starts at the recorded paused RTE clock."
+    },
+    "chip_mirrors": {
+      "url": "https://github.com/CopperlineHQ/Copperline/blob/v1.3.0/src/cpu.rs#L4134-L4155",
+      "git_blob": "62207eaf093271aee7f6e94de5ff6c1972b1760e",
+      "checked": "CPU chip-window accesses repeat through the OCS 512-KiB decode. Both literal mirror partitions and independent all-slot physical projection were checked."
+    },
+    "scope": "Pinned upstream source was read; no emulator was rebuilt or substituted."
+  }
+}

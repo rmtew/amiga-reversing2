@@ -176,7 +176,16 @@ def binding_revision(family,target):
 def target_link(root, target):
     found=[]
     for path in (root/'games').glob('*.json'):
-        family=load_family(root,path.stem)
+        # Selection is not admission. An unrelated family may require a private
+        # owner which is not installed in this workspace. Validate all recipe,
+        # owner and binding identities when (and only when) it claims this target.
+        # Read the current file, not a cached membership index: a newly added
+        # duplicate binding must still be detected on the very next request.
+        candidate=json.loads(path.read_text())
+        targets=candidate.get('targets') if isinstance(candidate,dict) else None
+        if isinstance(targets,dict) and target not in targets:
+            continue
+        family=validate(candidate,root)
         if target in family['targets']:
             b=family['targets'][target]
             result=dict(game_family=family['id'],release_id=b['release'],artifact_id=b['artifact'])

@@ -1,0 +1,336 @@
+{
+  "baseline": "docs/validation/restore-unified-source-session-v1.json",
+  "boundary": {
+    "authority": "Same authenticated canonical owner and immutable roots; ordinary operations forbid symbols.capture and cc.import_current; compatible source-routes-v2 survives initial explicit symbol admission and subsequent saves.",
+    "names_only": "Retains current selective name certificate. Coarse dependent flow proofs may become stale after rename; they are not refreshed. Next canonical semantic save is whole-owner, not a bounded permission.",
+    "proofs": "Initial explicit import and whole-owner semantic output rederive two types/two routines using existing native boundary solver and authenticated original. Final staged primary identities bind those newly derived records. False/missing prior records widen; inconsistent policy and consumed-byte corruption refuse.",
+    "read": "Existing native slot resolver plus shared native accepted-source DTO serialization feeds the ordinary reference iterator. No parallel spelling store or reference interpreter.",
+    "write": "Existing reducer + whole accepted-CFG solver/source planner; native canonical project before the existing atomic publisher. Accepted source, policy, symbols/uses and rederived proofs publish together."
+  },
+  "commands": {
+    "focused": "RESTORE_UNIFIED_SOURCE_RECEIPTS=/tmp/restore-unified PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_unified_source_session.py -q",
+    "independent_frozen_byte_control": "RESTORE_UNIFIED_FINAL_VERIFY=1 PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_unified_source_session.py -k \"canonical-symbols-field-rename\" -q",
+    "native": "make -j2 TRACK_ALLOCATIONS=1 src/build/libamiga_backend.so",
+    "reference_negative_regression": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_current_rename_mixed_universe.py::test_canonical_symbol_program_refuses_omission_collision_and_unsupported_producers -q"
+  },
+  "framework_base": "27b31bd2d530e38ae91b8e46fd09c5aa3487737c",
+  "independent_frozen_byte_control": {
+    "current_definition_identity": {
+      "backend_sha256": "a04d18b3b28e0517f0bd935dc0a6fce912f8d2899d62d236d163307ea28ea986",
+      "context": {
+        "entry_address": 4096,
+        "load_address": 4096,
+        "platform": "amiga-raw"
+      },
+      "input": {
+        "sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+        "size": 408
+      },
+      "member": "amiga_restore_contract_cqpf89gg",
+      "schema": "restore-current-definitions-review-v1"
+    },
+    "exact": true,
+    "framework_exact": true,
+    "frozen_revision": "bb38254f3dc6608a44f3a0fbd593274529b2e1f15a8973edfc49c09f46aa677d",
+    "native_assembly_stage_seconds": 0.01742497499799356,
+    "oracle": {
+      "assembler_status": "accepted",
+      "comparison_level": "oracle.full_file_match",
+      "message": "oracle output matched original bytes",
+      "oracle_id": "vasm",
+      "output_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a"
+    },
+    "original_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+    "output_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+    "qualification": "Specific frozen public raw subject at this engine, before subsequent validation-order guard repair. Not a certificate for a later revision; final candidate independently has clean-source/metadata equality and refusal/concurrency qualification. No output/emitter algorithm changed after this control.",
+    "receipt_id": "41d805fee79db6a8607d7b3ded8a7ee60249b03ff3fb875c873f03864d9efae3",
+    "receipt_sha256": "acb35ced0acfdf46d966ffde8399e2b35dcc724ec7bba0537d06a30cb46b60df",
+    "source_sha256": "07325e84959e622178b0729c1ee490e2cba14775d657831ce7a4f9b32ca036f0",
+    "vasm_stage_seconds": 0.01698566001141444
+  },
+  "native_backend": {
+    "sha256": "a04d18b3b28e0517f0bd935dc0a6fce912f8d2899d62d236d163307ea28ea986",
+    "size": 14455256
+  },
+  "process_accounting": {
+    "boundary": "4 pass43.82s for stale proof, changed policy, deterministic disjoint note and real conflict.",
+    "final_authority_assertions": "1 pass14.74s for canonical reverse-order; checks authority/profile/canonical storage after each saved operation.",
+    "final_module": "11 pass112.04s, no integrated harness.",
+    "first_final_attempt": "3 pass/2 fail37.48s: readonly corruption fixture never reached mutation; malformed canonical output reached proof rederivation before proper refusal. Byte oracle, old allocation control and alias negative passed in this invocation.",
+    "focused_repairs": "1 pass/1 fail11.02s after mutation fixture and native validation ordering repair; remaining failure was stale expected query refusal. Replaced it with exact equality to ordinary instruction+data-pointer effects,1 pass4.85s.",
+    "full_media_or_integrated_runs": 0,
+    "independent_byte_runs": 1,
+    "initial_shared_path": "3 pass26.58s at new engine on original pinned module.",
+    "native_build_log_sha256": "de7c972da609dcf384bd0a468e14fc01e88f024369ed7d91709e6e877baa709b",
+    "native_build_seconds": "not separately measured",
+    "native_rebuilds": 1,
+    "orders_and_references": "5 pass56.17s after adding both edit orders and exact affected anchors."
+  },
+  "remaining": [
+    "Whole-owner semantic materialization/reconciliation, canonicalization and proof derivation; whole-owner reference DTO resolution",
+    "No selected canonical semantic output/proof reuse qualification; no 250 ms or fixed-touch/allocation claim",
+    "Other canonical producers/operations, alias/reachability/runtime contexts, disk/default/cold/mutable and full replacement gates unchanged",
+    "Old checkpoints need reviewed native-engine re-admission; no old identity relabelled",
+    "No integrated run, private media, default/authority change, merge, main/target or Pandora edits"
+  ],
+  "samples": [
+    {
+      "affected_reference_anchors": true,
+      "candidate_mode": "canonical-symbols",
+      "exact_inverse": true,
+      "existing_type_or_routine_proof_count": 4,
+      "export_sha256": "4959a199f590256ace1462d9c80a406915f61b497c884a0a30989c8ac1b9a2f4",
+      "failures": [],
+      "field_request_to_readback_seconds": 1.2694752500101458,
+      "fresh_reopen_export": true,
+      "no_second_admission": true,
+      "order": [
+        "field",
+        "rename"
+      ],
+      "original_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+      "profile": "source-routes-v2",
+      "receipt_sha256": "2f44f81ffacad12c3b5f7066426cda7169b1971a1a879fcd9da7e101914f4642",
+      "reconciliation": {
+        "canonical_projection": "native accepted-source output; whole owner and fresh semantic proofs",
+        "canonical_proof_rederivation": {
+          "input_source_units": 71,
+          "prepare_seconds": 0.3306366310280282,
+          "routine_boundaries": 2,
+          "scope": "whole accepted owner; native boundary re-evaluation, not digest refresh",
+          "type_inputs": 2
+        },
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 146,
+          "accepted_cfg_input_instructions": 70,
+          "baseline_materialization_seconds": 0.18273756600683555,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 289,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001777,
+            "platform_analysis_typed_graph_seconds": 0.001675,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 408,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 71,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "rename_request_to_readback_seconds": 0.740617729985388
+    },
+    {
+      "affected_reference_anchors": true,
+      "candidate_mode": "canonical-symbols",
+      "exact_inverse": true,
+      "existing_type_or_routine_proof_count": 4,
+      "export_sha256": "a03b37f4603097796c3dd1e530d031a3efb3addf6820566d5b17bfd2d0b790e9",
+      "failures": [],
+      "field_request_to_readback_seconds": 1.3024142959911842,
+      "fresh_reopen_export": true,
+      "no_second_admission": true,
+      "order": [
+        "rename",
+        "field"
+      ],
+      "original_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+      "profile": "source-routes-v2",
+      "receipt_sha256": "3ec089538eafd5cf11dd7735f325c63f3e13a4f184b242fad1cb40bd370b108e",
+      "reconciliation": {
+        "canonical_projection": "native accepted-source output; whole owner and fresh semantic proofs",
+        "canonical_proof_rederivation": {
+          "input_source_units": 71,
+          "prepare_seconds": 0.41782275401055813,
+          "routine_boundaries": 2,
+          "scope": "whole accepted owner; native boundary re-evaluation, not digest refresh",
+          "type_inputs": 2
+        },
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 146,
+          "accepted_cfg_input_instructions": 70,
+          "baseline_materialization_seconds": 0.15041373801068403,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 289,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001539,
+            "platform_analysis_typed_graph_seconds": 0.000783,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 408,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 71,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "rename_request_to_readback_seconds": 0.6639617590117268
+    },
+    {
+      "affected_reference_anchors": true,
+      "candidate_mode": "source-routes-v2",
+      "exact_inverse": true,
+      "existing_type_or_routine_proof_count": 4,
+      "export_sha256": "0c423fa230c9d4c1e8ab8dff07c5fc5cabbebe1f2e4754d06a5edf45b5e77d72",
+      "failures": [],
+      "field_request_to_readback_seconds": 0.909533457015641,
+      "fresh_reopen_export": true,
+      "no_second_admission": true,
+      "order": [
+        "field",
+        "rename"
+      ],
+      "original_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+      "profile": "source-routes-v2",
+      "receipt_sha256": "04afaf137a87c6aec5e51ac7ae32575d7d1adc26c696231a75e734a008f65c09",
+      "reconciliation": {
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 146,
+          "accepted_cfg_input_instructions": 70,
+          "baseline_materialization_seconds": 0.10186853000777774,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 289,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001462,
+            "platform_analysis_typed_graph_seconds": 0.000916,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 408,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 71,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "rename_request_to_readback_seconds": 1.056195935991127
+    },
+    {
+      "affected_reference_anchors": true,
+      "candidate_mode": "source-routes-v2",
+      "exact_inverse": true,
+      "existing_type_or_routine_proof_count": 4,
+      "export_sha256": "3bed95b897b867ac5d9a4249012d927c45160836519737c6a95b620383146af6",
+      "failures": [],
+      "field_request_to_readback_seconds": 1.0092051090032328,
+      "fresh_reopen_export": true,
+      "no_second_admission": true,
+      "order": [
+        "rename",
+        "field"
+      ],
+      "original_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+      "profile": "source-routes-v2",
+      "receipt_sha256": "20693fc7533b3ba692017fdb0d9617bbf3db6c416b5ce87f4b56c54a29328a4d",
+      "reconciliation": {
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 146,
+          "accepted_cfg_input_instructions": 70,
+          "baseline_materialization_seconds": 0.11891346899210475,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 289,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.001236,
+            "platform_analysis_typed_graph_seconds": 0.000846,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 408,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 71,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "rename_request_to_readback_seconds": 1.0223221239866689
+    }
+  ],
+  "schema": "restore-unified-source-session-v2",
+  "source_pins": {
+    "amiga_reversing/disasm/restoration_current.py": "48d028d7ff52a10f341150d39545ba8762f485c3e26fcc50b5166f5eba54f8c9",
+    "amiga_reversing/disasm/restoration_current_semantics.py": "4cd8a492a7c3dead2394f192601b4f8a35ae35d8ee5e5157fc8a325e9a0878d3",
+    "amiga_reversing/tools/definition_components.py": "45e8d9fe80b96aeac1d4a8f847513911669c412276565bda45e49734b842472c",
+    "amiga_reversing/tools/source_symbol_program.py": "ad1373cbe7d7325503f0ccf2c9fbef576b8568bd10c360bbe4f04b32bfd727bc",
+    "src/m68k_render_ir.h": "572eb767b45c6543efa238f1f470402189df2a7fabb51ff59e7213c03c4fd533",
+    "src/m68k_source_definitions.c": "1ccc721a4b6cd43444b58b39cee1998e754d0957bf689b8218bf8ef91a55329d",
+    "tests/test_current_rename_mixed_universe.py": "679ffa58998ce3e855bf1fcb5083dc2662a74edc7513260ac268305d8bb04948",
+    "tests/test_restore_unified_source_session.py": "662faf8019419f6b2285c7dadf71e785254bf96d61c8cab0095d98d735ab401a"
+  },
+  "status": "focused_raw_capability_pass_not_bounded_workflow",
+  "tests": {
+    "restore-unified-authority-final.xml": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "fcace89abeac429a5969e2968af41eed61694ea886199bc2892ff36d15f052bc",
+      "skipped": "0",
+      "tests": "1",
+      "time": "14.742"
+    },
+    "restore-unified-boundary.xml": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "95f86e7cbe9bc4e42033b4c0ef0162ea6fc6bafc13665aaa06e10bad7dd141b0",
+      "skipped": "0",
+      "tests": "4",
+      "time": "43.820"
+    },
+    "restore-unified-final.xml": {
+      "errors": "0",
+      "failures": "2",
+      "sha256": "433c771c4812c1dbb89bf513add77e1218d61ebb6928c65452fa9d037b63651d",
+      "skipped": "0",
+      "tests": "5",
+      "time": "37.484"
+    },
+    "restore-unified-green.xml": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "d6a0bcfcd17a67b12b396353142fe599eac86f8b568ea48d3a2da6d8f3055ea6",
+      "skipped": "0",
+      "tests": "5",
+      "time": "56.160"
+    },
+    "restore-unified-qualification.xml": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "62bba4c0197573d91ea6a5c71b9e3368858cff185b90965de808b3720ea75c39",
+      "skipped": "0",
+      "tests": "11",
+      "time": "112.034"
+    },
+    "restore-unified-reference-regression.xml": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "2760d7e42af8097b225714039201919cf53d34228b1407dd42e5b220877773f2",
+      "skipped": "0",
+      "tests": "1",
+      "time": "4.847"
+    },
+    "restore-unified-refusals.xml": {
+      "errors": "0",
+      "failures": "1",
+      "sha256": "12215b1c890379b41f07fee9e0dc5b2d18d350076373051ddb6ca22dd3c3771e",
+      "skipped": "0",
+      "tests": "2",
+      "time": "11.018"
+    },
+    "restore-unified-semantic-first.xml": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "be28c6f0014302625e384518350c28870f1ca1efca262db94b60019fc018ef7c",
+      "skipped": "0",
+      "tests": "3",
+      "time": "26.578"
+    }
+  }
+}

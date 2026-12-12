@@ -1,0 +1,69 @@
+{
+  "capture_is_not_an_analysis_free_export": true,
+  "capture_is_opt_in": true,
+  "capture_requires_existing_typed_analysis_and_reference_emission": true,
+  "captured_records": [
+    "instruction source span and byte-free operand/reference definition",
+    "structured data span and explicit owner/type/view metadata",
+    "unknown byte span kept distinct from typed data",
+    "string/reserve/relocation selections with source coordinates"
+  ],
+  "controls": {
+    "checkpoint_suite": {
+      "passed": 30,
+      "seconds": 5.14
+    },
+    "missing_owner_or_relocation": "refused",
+    "native_suite": {
+      "classification": "known baseline; no new failures",
+      "failed": 1,
+      "failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+      "passed": 873
+    },
+    "old_v3_backend_default_callers": {
+      "deselected": 4,
+      "new_capture_capability_disabled": true,
+      "passed": 26,
+      "seconds": 4.92
+    },
+    "ruff": "passed",
+    "selection_cases_after_parity_assertions": {
+      "deselected": 26,
+      "passed": 4,
+      "seconds": 0.71
+    },
+    "selection_span_conservation": "exact dense nonoverlapping fixture spans, total original length",
+    "source_package_parity": "same fixture package with capture enabled or disabled",
+    "unknown_vs_typed": "same tail remains raw bytes without a declaration; explicit WORD owner is preserved when declared"
+  },
+  "main_qualification": {
+    "fast_export": "not_proved",
+    "last_main_qualified_commit": "be0bd190b7e8a5fe49a26a36dbd5afaab64d9b28",
+    "no_additional_main_migration_or_disk_run_for_this_seam": true,
+    "semantic_edit_and_removal": "not_attempted"
+  },
+  "next_action": "Capture global accepted expressions/declarations/labels/runtime aliases, formatting owner views and source-visible header facts at the same admission seam, then wire the independent existing-emitter consumer before the next Main migration.",
+  "no_copied_fields": [
+    "rendered listing or rows",
+    "original numeric payload or data_hex",
+    "native pointers/arena images",
+    "custom type/field interning IDs",
+    "text lengths or padding bytes"
+  ],
+  "normal_defaults_changed": false,
+  "parent_commit": "c1b4ea43f741b1cc64d26ad5925d7eae0e1c365c",
+  "purpose": "Capture actual selected source statements and owner/reference definitions before formatting instead of reverse-parsing generated listing text.",
+  "schema": "definition-checkpoint-admission-selection-review-v1",
+  "schema_boundary": "Each serialized record explicitly says complete_source_definition=false. These records are not accepted by a new export path; that path is not wired yet.",
+  "source_file_sha256": {
+    "amiga_reversing/tools/definition_checkpoint.py": "ade27e518a2538c21577040ba10559d229c1feffdfffb465227d6249f19fa6b8",
+    "src/m68k_analysis_facts_v2.c": "ea4721a31dac925090a4838f31f9748af713db03ab43c160999719fb62f2e2b7",
+    "src/m68k_analysis_facts_v2.h": "0aced24da7e79b24bb7c4932ae4e16f8031fa45bc2de30be9a564384ea3c1e10",
+    "src/m68k_render_ir.c": "4c65d6f1d02690e92bee8b371f8b4ec75e392655254fbececbd50063b313d9af",
+    "src/m68k_render_ir.h": "fc3ffba09927b5a4af73eda1251679488fbb9161122daf9adbaf560e82a3e196",
+    "src/m68k_source_definitions.c": "8ac020f6bf9f8e964ec9482989ab64c20e959f792f1045466204dfe2e3bf9c96",
+    "tests/test_definition_checkpoint.py": "f63322d978e2330d45d03539a2bea3f18bf6f4e30a11ae3b13e598a73e5794e4"
+  },
+  "source_reference_lifetime": "Borrowed context is read synchronously during admission callback and cleared before the render call returns.",
+  "status": "admission_producer_seam_tested_not_complete_fast_export"
+}

@@ -199,7 +199,235 @@ def _manual_semantic_hint_source_locator(hint: dict[str, object]) -> str:
 
 def _manual_action_citation(action_object: Mapping[str, object], id_field: str) -> str:
     action_id = _manual_seed_text(action_object, id_field) or "unnamed"
+    if action_object.get('_current_definition_intent') is True:
+        return 'current_definition:'+action_id
     return f"manual_action_log:{action_id}"
+
+
+def reduce_definition_layout_intent(target_dir, metadata, command_id, parameters, *,
+                                    binary_source, intent_identity, independent_fields):
+    """Compose one current owner intent using the ordinary reducer/projector.
+
+    Independent fields are current definitions, not a prior effective snapshot
+    to expand again. The normal projector derives all active owner contributions
+    once. Imported merged owners need a one-time provenance migration first.
+    """
+    import copy
+
+    from amiga_reversing.disasm.assembler_profiles import load_assembler_profile
+    from amiga_reversing.disasm.manual_action_catalog import (
+        target_catalog_manual_payload,
+    )
+    from amiga_reversing.disasm.manual_actions import (
+        ManualActionKind,
+        _ManualAction,
+        _reduce_action_records,
+        build_target_identity,
+        validate_manual_action_payload,
+    )
+
+    allowed = {'target.data_block.layout.create', 'target.data_block.layout.rename',
+               'target.data_block.layout.resize', 'target.data_block.layout.remove',
+               'target.data_block.element.set', 'target.data_block.layout.describe',
+               'target.data_block.elements.rename', 'target.data_block.element.interpret_ref'}
+    if command_id not in allowed:
+        raise ValueError('current owner command family is not qualified')
+    if not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
+        raise ValueError('current owner intent requires an immutable definition identity')
+    from .restoration_owner_definitions import SelectedOwner
+    if isinstance(parameters, SelectedOwner):
+        kind, payload = parameters.action, parameters.payload
+        if kind not in {'create_manual_data_block_layout', 'remove_manual_data_block_element',
+                        'represent_manual_data_block_element', 'declare_manual_record_array',
+                        'extend_manual_record_array', 'declare_manual_record_list'}:
+            raise ValueError('unqualified selected owner action')
+    else:
+        kind, payload = target_catalog_manual_payload(command_id, parameters)
+    validate_manual_action_payload(payload)
+    payload = copy.deepcopy(payload)
+    values = (payload.get('data_block_elements') or payload.get('data_block_element_renames') or
+              [next(payload[key] for key in ('data_block_layout', 'data_block_element', 'data_block_interpreted_ref') if key in payload)])
+    for value in values:
+        matches = [row for row in metadata.data_block_layouts if row.layout_id == value['layout_id']]
+        if len(matches) > 1:
+            raise ValueError('ambiguous current layout owner')
+        owner = matches[0] if matches else None
+        if kind != 'create_manual_data_block_layout' and owner is None:
+            raise ValueError('current layout owner does not exist')
+    value = values[0]
+    if (kind == 'create_manual_data_block_layout') == (owner is not None):
+        raise ValueError('current layout owner already exists' if owner else 'current layout owner does not exist')
+    if command_id not in {'target.data_block.layout.resize', 'target.data_block.elements.rename'}:
+        value['_current_definition_intent'] = True
+    identity = build_target_identity(binary_source)
+    projection = _reduce_action_records(
+        Path(target_dir), pinned_target_identity=identity, current_target_identity=identity,
+        binary_source=binary_source, stronger_metadata=metadata,
+        assembler_profile=load_assembler_profile('vasm'),
+        canonical_layouts=[asdict(row) for row in metadata.data_block_layouts],
+        actions=[_ManualAction(intent_identity, 1, 'current-definition', ManualActionKind(kind), payload)],
+        review_items=[])
+    if projection.review_items:
+        raise ValueError('current owner intent requires conflict resolution')
+    inputs = replace(metadata, **independent_fields)
+    return _apply_manual_seed_projection(Path(target_dir), inputs, projection=projection, binary_source=binary_source)
+
+
+def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, *,
+                                  binary_source, intent_identity):
+    """Reduce one current type intent with the existing authoring semantics.
+
+    This returns proposed definition fields, not accepted analysis or a save.
+    The caller must invalidate/recompute their source dependents before commit.
+    No history, persisted metadata, source planner or analysis is read here.
+    Unknown effective-policy extensions stay outside this codec's ownership.
+    """
+    import copy
+    import re
+
+    from amiga_reversing.disasm.assembler_profiles import load_assembler_profile
+    from amiga_reversing.disasm.manual_action_catalog import (
+        target_catalog_manual_payload,
+    )
+    from amiga_reversing.disasm.manual_actions import (
+        ManualActionKind,
+        _ManualAction,
+        _reduce_action_records,
+        build_target_identity,
+        validate_manual_action_payload,
+    )
+    from amiga_reversing.disasm.target_metadata import target_metadata_json_payload
+
+    if not isinstance(metadata, TargetMetadata):
+        raise TypeError('current type intent requires canonical current definitions')
+    if not isinstance(intent_identity, str) or not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
+        raise ValueError('current type intent requires an immutable definition identity')
+    allowed = {
+        'target.custom_struct.add', 'target.custom_struct.edit', 'target.custom_struct.rename', 'target.custom_struct.remove',
+        'target.custom_struct_field.add', 'target.custom_struct_field.edit',
+        'target.custom_struct_field.rename', 'target.custom_struct_field.remove',
+    }
+    if command_id not in allowed:
+        raise ValueError('current-definition reducer has not qualified this command family')
+    kind, payload = target_catalog_manual_payload(command_id, parameters)
+    validate_manual_action_payload(payload)
+    payload = copy.deepcopy(payload)
+    if command_id in {'target.custom_struct.add', 'target.custom_struct.edit'}:
+        exists = any(row.name == payload['custom_struct']['name'] for row in metadata.custom_structs)
+        if command_id.endswith('.add') and exists:
+            raise ValueError('current type already exists; choose an explicit change')
+        if command_id.endswith('.edit') and not exists:
+            raise ValueError('current type owner does not exist')
+        payload['custom_struct'].update(custom_struct_id=intent_identity, _current_definition_intent=True)
+    else:
+        value = payload.get('custom_struct', payload.get('custom_struct_field', {}))
+        name = value.get('previous_name', value.get('struct_name', value.get('name')))
+        owner = next((row for row in metadata.custom_structs if row.name == name), None)
+        if owner is None:
+            raise ValueError('current type owner does not exist')
+        if command_id == 'target.custom_struct.rename' and any(
+                row.name == value['name'] and row.name != owner.name for row in metadata.custom_structs):
+            raise ValueError('current type rename would replace another owner')
+        if ('custom_struct_field' in payload and command_id != 'target.custom_struct_field.add'
+                and not any(field.offset == value.get('offset') for field in owner.fields)):
+            raise ValueError('current type field does not exist')
+    identity = build_target_identity(binary_source)
+    projection = _reduce_action_records(
+        Path(target_dir), pinned_target_identity=identity, current_target_identity=identity,
+        binary_source=binary_source, stronger_metadata=metadata,
+        assembler_profile=load_assembler_profile('vasm'),
+        actions=[_ManualAction(intent_identity, 1, 'current-definition', ManualActionKind(kind), payload)],
+        review_items=[])
+    if projection.review_items:
+        raise ValueError('current definition intent requires conflict resolution')
+    structs, reference_shapes, renamed_fields = _apply_custom_type_definitions(metadata.custom_structs, projection)
+    candidate = replace(metadata,
+        custom_structs=tuple({row.name: row for row in structs}.values()),
+        seeded_entities=tuple(_rename_seeded_custom_field_references(
+            list(metadata.seeded_entities), reference_shapes, renamed_fields)))
+    from .target_metadata import rename_custom_type_identities
+    renamed_types = dict(_manual_custom_struct_rename(row) for row in projection.renamed_custom_structs)
+    candidate = rename_custom_type_identities(candidate, renamed_types, definitions=False)
+    changed_fields = [field.name for field in fields(TargetMetadata)
+                      if getattr(metadata, field.name) != getattr(candidate, field.name)]
+    changed = target_metadata_json_payload(candidate, selected_fields=changed_fields)
+    return candidate, {'changed_definition_fields': changed, 'renamed_type_identities': renamed_types,
+                       'intent_identity': intent_identity, 'intent_reductions': 1,
+                       'history_records_replayed': 0, 'semantic_analysis_runs': 0,
+                       'accepted_source_updated': False, 'requires_dependency_recomputation': True,
+                       'validation_scope': 'catalog parameters and current type ownership; native admission pending'}
+
+
+# The data-owner label projector's complete read contract. Other metadata is
+# passthrough for a label-only projection; owner expansion/suppression needs
+# its full-context caller and is not certified by this scope.
+LABEL_DATA_POLICY_KEYS=frozenset(('target_type','seeded_code_labels','absolute_code_labels',
+    'seeded_entities','data_block_layouts','suppressed_seeded_items'))
+LABEL_DATA_POLICY_EMPTY=frozenset(('data_block_layouts','suppressed_seeded_items'))
+
+
+def reduce_definition_label_intent(target_dir, metadata, payload, *, binary_source, intent_identity, policy_scope=None):
+    """One exact current label action through the existing label projector.
+
+    Physical owner expansion needs its independent assertion inputs; callers
+    keep that wider case out of this first global-label lane.
+    """
+    import copy
+
+    from amiga_reversing.disasm.assembler_profiles import load_assembler_profile
+    from amiga_reversing.disasm.manual_actions import (
+        ManualActionKind,
+        _ManualAction,
+        _reduce_action_records,
+        build_target_identity,
+        validate_manual_action_payload,
+    )
+    from amiga_reversing.disasm.target_metadata import target_metadata_json_payload
+
+    if policy_scope is not None:
+        policy_scope.require(LABEL_DATA_POLICY_KEYS,metadata)
+    if not re.fullmatch(r'current_definition:[0-9a-f]{64}', intent_identity):
+        raise ValueError('label intent requires an immutable definition identity')
+    if metadata.data_block_layouts:
+        raise ValueError('wider label analysis required: physical owner composition')
+    payload = copy.deepcopy(payload)
+    validate_manual_action_payload(payload)
+    if payload['label'].get('scope', 'global') != 'global':
+        raise ValueError('wider label analysis required: source-local ownership')
+    payload['label'].update(label_id=intent_identity, _current_definition_intent=True)
+    identity = build_target_identity(binary_source)
+    projection = _reduce_action_records(Path(target_dir), pinned_target_identity=identity,
+        current_target_identity=identity, binary_source=binary_source, stronger_metadata=metadata,
+        assembler_profile=load_assembler_profile('vasm'), actions=[_ManualAction(
+            intent_identity, 1, 'current-definition', ManualActionKind.CREATE_MANUAL_LABEL, payload)], review_items=[])
+    if projection.review_items:
+        raise ValueError('current label intent requires conflict resolution')
+    candidate = _apply_manual_seed_projection(Path(target_dir), metadata, projection=projection,
+                                              binary_source=binary_source)
+    old, new = target_metadata_json_payload(metadata), target_metadata_json_payload(candidate)
+    allowed = {'seeded_code_labels', 'absolute_code_labels', 'seeded_entities'}
+    if any(old[k] != new[k] for k in old if k not in allowed):
+        raise ValueError('wider label analysis required: additional definition family changed')
+    changed = {k: new[k] for k in allowed if old[k] != new[k]}
+    if policy_scope is not None:
+        # The typed codec adds optional defaults. Preserve the accepted bytes
+        # of every semantically unchanged row rather than rewriting unrelated
+        # claims as a side effect of a selected label action. The same codec
+        # supplies both sides of this equality; no field is ignored.
+        import json
+        key=lambda row:json.dumps(row,sort_keys=True,separators=(',',':'))
+        for family,rows in changed.items():
+            original=policy_scope.values.get(family,[])
+            if len(original)!=len(old[family]):
+                raise ValueError('wider label reconciliation: policy row ownership differs')
+            retained={}
+            for normalized,raw in zip(old[family],original,strict=True):
+                identity=key(normalized)
+                if identity in retained and retained[identity]!=raw:
+                    raise ValueError('wider label reconciliation: ambiguous accepted claim')
+                retained[identity]=raw
+            changed[family]=[retained.get(key(row),row) for row in rows]
+    return changed
 
 
 def _manual_seed_comment(seed: dict[str, object]) -> str | None:
@@ -347,7 +575,7 @@ def _manual_label_to_code_label(label: dict[str, object], metadata=None, labels=
         seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
         review_status=TargetMetadataReviewStatus.SEEDED,
         citation=_manual_action_citation(label, "label_id"),
-        source_id="manual_action_log",
+        source_id="current_definition" if label.get('_current_definition_intent') is True else "manual_action_log",
         source_locator=_manual_label_source_locator(label),
     )
 
@@ -754,6 +982,8 @@ def _manual_execution_view_to_metadata(view: dict[str, object]) -> ExecutionView
         review_status=TargetMetadataReviewStatus.SEEDED,
         citation=_manual_action_citation(view, "execution_view_id"),
         comment=_manual_seed_text(view, "comment"),
+        runtime_view_provenance=_manual_seed_text(view, "runtime_view_provenance"),
+        runtime_view_use=_manual_seed_text(view, "runtime_view_use"),
     )
 
 
@@ -850,8 +1080,10 @@ def _manual_custom_struct_to_metadata(struct: dict[str, object]) -> CustomStruct
         fields=tuple(fields),
         seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
         review_status=TargetMetadataReviewStatus.SEEDED,
-        citation=f"manual_action_log:{_manual_seed_text(struct, 'custom_struct_id') or name}",
-        source="manual_action_log",
+        citation=(_manual_seed_text(struct, 'custom_struct_id')
+                  if struct.get('_current_definition_intent') is True else
+                  f"manual_action_log:{_manual_seed_text(struct, 'custom_struct_id') or name}"),
+        source='current_definition' if struct.get('_current_definition_intent') is True else 'manual_action_log',
         base_offset=base_offset if base_offset is not None else 0,
         base_struct=_manual_seed_text(struct, "base_struct"),
         tag_offset=_manual_seed_int(struct, "tag_offset"),
@@ -1143,7 +1375,9 @@ def _manual_data_block_layout_to_metadata(
             elements=projected_elements,
             seed_origin=TargetMetadataSeedOrigin.MANUAL_ANALYSIS,
             review_status=TargetMetadataReviewStatus.SEEDED,
-            citation=_manual_action_citation(layout, "layout_id"),
+            citation=(layout['citation'] if isinstance(layout.get('citation'), str)
+                      and layout['citation'].startswith('current_definition:')
+                      else _manual_action_citation(layout, "layout_id")),
         )
     except AssertionError:
         return None
@@ -2513,9 +2747,84 @@ def _manual_execution_view_key(view: dict[str, object]) -> tuple[int, int, int] 
     return source_start, source_end, base_addr
 
 
+def _apply_custom_type_definitions(custom_structs, projection):
+    """Shared type definitions only; no journal or derived record expansion."""
+    custom_structs = list(custom_structs)
+    custom_struct_projections = projection.custom_structs
+    renamed_custom_struct_projections = projection.renamed_custom_structs
+    removed_custom_struct_projections = projection.removed_custom_structs
+    custom_struct_field_projections = projection.custom_struct_fields
+    renamed_custom_struct_field_projections = projection.renamed_custom_struct_fields
+    removed_custom_struct_field_projections = projection.removed_custom_struct_fields
+    removed_custom_struct_names = {
+        removed_struct_name
+        for struct in removed_custom_struct_projections
+        if (removed_struct_name := _manual_seed_text(struct, "name")) is not None
+    }
+    renamed_custom_structs = {
+        previous_struct_name: new_struct_name
+        for struct in renamed_custom_struct_projections
+        if (rename := _manual_custom_struct_rename(struct)) is not None
+        for previous_struct_name, new_struct_name in (rename,)
+    }
+    if renamed_custom_structs:
+        custom_structs = [
+            replace(struct, name=renamed_custom_structs.get(struct.name, struct.name))
+            for struct in custom_structs
+        ]
+    if removed_custom_struct_names:
+        custom_structs = [
+            struct
+            for struct in custom_structs
+            if struct.name not in removed_custom_struct_names
+        ]
+    removed_custom_struct_field_keys = {
+        removed_field_key
+        for field in removed_custom_struct_field_projections
+        if (removed_field_key := _manual_custom_struct_field_key(field)) is not None
+    }
+    renamed_custom_struct_fields = {
+        renamed_field_key: renamed_field_name
+        for field in renamed_custom_struct_field_projections
+        if (renamed_field_key := _manual_custom_struct_field_key(field)) is not None
+        if (renamed_field_name := _manual_seed_text(field, "name")) is not None
+    }
+    for struct in custom_struct_projections:
+        custom_struct = _manual_custom_struct_to_metadata(struct)
+        if custom_struct is not None:
+            if struct.get("bounded_record_declaration"):
+                from .record_arrays import record_shape
+                prior = next((s for s in custom_structs if s.name == custom_struct.name), None)
+                if prior is not None:
+                    # Compare the effective existing field contract, not its
+                    # pre-journal import names. Retain the original object here:
+                    # the normal projection below applies these facts once.
+                    effective_prior = _custom_struct_with_manual_field_projection(
+                        prior, custom_struct_field_projections,
+                        removed_custom_struct_field_keys, renamed_custom_struct_fields,
+                    )
+                    if record_shape(effective_prior) != record_shape(custom_struct):
+                        raise ValueError("record declaration conflicts with existing custom type")
+                    continue  # Reuse the original type, including its provenance.
+            custom_structs.append(custom_struct)
+    reference_types = list(custom_structs)
+    if custom_struct_field_projections or renamed_custom_struct_fields or removed_custom_struct_field_keys:
+        custom_structs = [
+            _custom_struct_with_manual_field_projection(
+                struct,
+                custom_struct_field_projections,
+                removed_custom_struct_field_keys,
+                renamed_custom_struct_fields,
+            )
+            for struct in custom_structs
+        ]
+    return custom_structs, reference_types, renamed_custom_struct_fields
+
+
 def _apply_manual_seed_projection(
     target_dir: Path, metadata: TargetMetadata | None, *,
     projection: ManualActionLogProjection, binary_source: BinarySource | None = None,
+    materialize_current_owners: bool = False,
 ) -> TargetMetadata | None:
     conflicted_seed_ids: set[str] = set()
     conflicted_label_ids: set[str] = set()
@@ -2572,7 +2881,8 @@ def _apply_manual_seed_projection(
     execution_view_projections = projection.execution_views
     removed_execution_view_projections = projection.removed_execution_views
     if (
-        not required_seeds
+        not materialize_current_owners
+        and not required_seeds
         and projection.source_output_policy is None
         and not labels
         and not comments
@@ -2666,28 +2976,8 @@ def _apply_manual_seed_projection(
             for view in execution_views
             if (view.source_start, view.source_end, view.base_addr) not in removed_execution_view_keys
         ]
-    removed_custom_struct_names = {
-        removed_struct_name
-        for struct in removed_custom_struct_projections
-        if (removed_struct_name := _manual_seed_text(struct, "name")) is not None
-    }
-    renamed_custom_structs = {
-        previous_struct_name: new_struct_name
-        for struct in renamed_custom_struct_projections
-        if (rename := _manual_custom_struct_rename(struct)) is not None
-        for previous_struct_name, new_struct_name in (rename,)
-    }
-    if renamed_custom_structs:
-        custom_structs = [
-            replace(struct, name=renamed_custom_structs.get(struct.name, struct.name))
-            for struct in custom_structs
-        ]
-    if removed_custom_struct_names:
-        custom_structs = [
-            struct
-            for struct in custom_structs
-            if struct.name not in removed_custom_struct_names
-        ]
+    custom_structs, type_reference_shapes, renamed_custom_struct_fields = _apply_custom_type_definitions(
+        custom_structs, projection)
     removed_rsset_layout_region_keys = {
         removed_region_key
         for region in removed_rsset_layout_region_projections
@@ -2890,48 +3180,9 @@ def _apply_manual_seed_projection(
         if a5_entry_comment is not None:
             entry_comments.append(a5_entry_comment)
     merged_target_equates = {equate.name: equate for equate in target_equates}
-    removed_custom_struct_field_keys = {
-        removed_field_key
-        for field in removed_custom_struct_field_projections
-        if (removed_field_key := _manual_custom_struct_field_key(field)) is not None
-    }
-    renamed_custom_struct_fields = {
-        renamed_field_key: renamed_field_name
-        for field in renamed_custom_struct_field_projections
-        if (renamed_field_key := _manual_custom_struct_field_key(field)) is not None
-        if (renamed_field_name := _manual_seed_text(field, "name")) is not None
-    }
-    for struct in custom_struct_projections:
-        custom_struct = _manual_custom_struct_to_metadata(struct)
-        if custom_struct is not None:
-            if struct.get("bounded_record_declaration"):
-                from .record_arrays import record_shape
-                prior = next((s for s in custom_structs if s.name == custom_struct.name), None)
-                if prior is not None:
-                    # Compare the effective existing field contract, not its
-                    # pre-journal import names. Retain the original object here:
-                    # the normal projection below applies these facts once.
-                    effective_prior = _custom_struct_with_manual_field_projection(
-                        prior, custom_struct_field_projections,
-                        removed_custom_struct_field_keys, renamed_custom_struct_fields,
-                    )
-                    if record_shape(effective_prior) != record_shape(custom_struct):
-                        raise ValueError("record declaration conflicts with existing custom type")
-                    continue  # Reuse the original type, including its provenance.
-            custom_structs.append(custom_struct)
     seeded_entities = _rename_seeded_custom_field_references(
-        seeded_entities, custom_structs, renamed_custom_struct_fields,
+        seeded_entities, type_reference_shapes, renamed_custom_struct_fields,
     )
-    if custom_struct_field_projections or renamed_custom_struct_fields or removed_custom_struct_field_keys:
-        custom_structs = [
-            _custom_struct_with_manual_field_projection(
-                struct,
-                custom_struct_field_projections,
-                removed_custom_struct_field_keys,
-                renamed_custom_struct_fields,
-            )
-            for struct in custom_structs
-        ]
     merged_custom_structs = {struct.name: struct for struct in custom_structs}
     for region in rsset_layout_region_projections:
         rsset_layout_region = _manual_rsset_layout_region_to_metadata(region)
@@ -3007,6 +3258,23 @@ def _apply_manual_seed_projection(
     effective_data_block_layouts = list(merged_data_block_layouts.values())
     for label in labels:
         effective_data_block_layouts = _rename_manual_layout_owner(effective_data_block_layouts, label)
+    if renamed_custom_struct_projections:
+        # Resolve identity changes before expanding record owners. Applying
+        # this only to the final wire rows would lose the binding's old type.
+        from .target_metadata import rename_custom_type_identities
+        moved=rename_custom_type_identities(replace(metadata,
+            custom_structs=tuple(merged_custom_structs.values()),
+            entry_register_seeds=tuple(entry_register_seeds),function_summaries=tuple(function_summaries),
+            seeded_entities=tuple(seeded_entities),rsset_layout_regions=tuple(merged_rsset_layout_regions.values()),
+            absolute_storage_slots=tuple(merged_absolute_storage_slots.values()),
+            data_block_layouts=tuple(effective_data_block_layouts)),
+            dict(_manual_custom_struct_rename(row) for row in renamed_custom_struct_projections),definitions=False)
+        merged_custom_structs={row.name:row for row in moved.custom_structs}
+        entry_register_seeds=list(moved.entry_register_seeds);function_summaries=list(moved.function_summaries)
+        seeded_entities=list(moved.seeded_entities)
+        merged_rsset_layout_regions={(row.layout_name or "app",row.base_symbol or "__amiga_app_base__",row.offset):row for row in moved.rsset_layout_regions}
+        merged_absolute_storage_slots={row.address:row for row in moved.absolute_storage_slots}
+        effective_data_block_layouts=list(moved.data_block_layouts)
     # A bound structure emits its fields, not the enclosing element's display
     # representation. Preserve an explicit symbolic identity of an exact scalar
     # field; broad/partial overlaps and pointer identities keep their owners.
@@ -3328,6 +3596,14 @@ def _a5_decision_identity_matches_ref(identity: Mapping[str, object], ref: Mappi
     return True
 
 
+def _merge_runtime_declarations(current, added, removed, key):
+    """One-time legacy projection preserves independent current declarations."""
+    withdrawn={key(row) for row in removed}
+    merged={key(row):dict(row) for row in current if key(row) not in withdrawn}
+    merged.update({key(row):dict(row) for row in added})
+    return list(merged.values())
+
+
 def effective_metadata_text(
     target_dir: Path, *, include_decision_journal: bool = True,
     pending_actions: Sequence[dict[str, object]] = (), binary_source: BinarySource | None = None,
@@ -3339,31 +3615,30 @@ def effective_metadata_text(
     if metadata is None:
         return ""
     payload = target_metadata_json_payload(metadata)
-    if projection.runtime_observation_views:
-        observations = [dict(view) for view in projection.runtime_observation_views]
-        # A runtime observation is valid pointer-address evidence, but is not
-        # control-flow evidence.  Feed that scope through the shared C view
-        # representation while preserving the projection for debugger lookup.
-        raw_execution_views = payload.get("execution_views")
-        execution_views = list(raw_execution_views) if isinstance(raw_execution_views, list) else []
-        execution_views.extend(
-            {
-                **view,
-                "runtime_view_provenance": "observed",
-                "runtime_view_use": "pointer_target",
-            }
-            for view in observations
-        )
-        payload["execution_views"] = execution_views
+    observations = _merge_runtime_declarations(
+        payload.get("runtime_observation_views", []), projection.runtime_observation_views,
+        projection.removed_runtime_observation_views, _manual_execution_view_key)
+    if observations:
+        # Retain the existing pointer-only native view representation; neither
+        # a saved declaration nor a migration attests that execution occurred.
+        views = list(payload.get("execution_views", []))
+        views.extend({**view, "runtime_view_provenance":"observed", "runtime_view_use":"pointer_target"}
+                     for view in observations)
+        payload["execution_views"] = views
         payload["runtime_observation_views"] = observations
+    else:
+        payload.pop("runtime_observation_views", None)
     if projection.memory_regions:
         payload["memory_regions"] = [dict(region) for region in projection.memory_regions]
     if projection.memory_layouts:
         payload["memory_layouts"] = [dict(layout) for layout in projection.memory_layouts]
     if projection.bootstrap_contracts:
         payload["bootstrap_contracts"] = [dict(contract) for contract in projection.bootstrap_contracts]
-    if projection.runtime_data_ranges:
-        payload["runtime_data_ranges"] = [dict(data_range) for data_range in projection.runtime_data_ranges]
+    data_ranges = _merge_runtime_declarations(payload.get("runtime_data_ranges", []),
+        projection.runtime_data_ranges, projection.removed_runtime_data_ranges,
+        lambda row: row["runtime_address"])
+    if data_ranges: payload["runtime_data_ranges"] = data_ranges
+    else: payload.pop("runtime_data_ranges", None)
     _add_source_context(target_dir, payload)
     _add_source_descriptor_execution_view(target_dir, payload, binary_source=binary_source)
     return json.dumps(payload, indent=2, sort_keys=True) + "\n"

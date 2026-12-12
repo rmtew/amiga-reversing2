@@ -1,0 +1,1717 @@
+{
+  "audit": {
+    "currency": "Completion always current_evidence=false, no top-level current revision. Success reports published immutable revision only. The next normal inspect authenticates current bytes/tools and requires that exact revision; later save makes old expected revision refuse. Timeouts never cancel, retry or imply unchanged HEAD.",
+    "prior_cli": "tools/restoration.main parsed one operation, constructed one RestorationClient, emitted result and exited; a new process negotiated app-contract again.",
+    "prior_persistent": "tools/restoration_mcp.create_server already had concurrent stdio tools and one reusable HTTP client. It was a separate startup entry; normal CLI had no mode. historical_job accepted exact snapshots only, so hosts polled for completion.",
+    "replacement": "Normal CLI selects that same stdio lifecycle explicitly; existing state(state_scope=job, job_id, canonical owner) accepts optional finite wait_seconds in [0,30]. One Condition over existing job registry releases its lock while waiting and wakes on terminal publication. No filesystem/source/authentication lock held by wait.",
+    "timeouts": "Positive wait timeout returns running/timeout; zero is nonblocking/running; terminal completed or failed returns terminal. HTTP/client timeout remains an explicit transport error, not a save outcome. Unknown/expired jobs, wrong owner, current options in historical scope and wait in current scope refuse."
+  },
+  "base_commit": "f2c4186834f14397f8e5feb5cf59f2e896c066a7",
+  "candidate_sha256": {
+    "amiga_reversing/disasm/restoration.py": "65f836c6f62d6c26927db4018539b0b4e1817f90d7d8caa3ec3fd421a2a3a4f4",
+    "amiga_reversing/disasm/restoration_current_semantics.py": "38a6ca9a5c6c3b591f2d1ba9e37e9605ab40c68ba43d46434924f1c00367a607",
+    "amiga_reversing/tools/restoration.py": "81ce5f918a2b83c9e22342c51d8bef23059b0509192d7f347de98d69a800f7b2",
+    "amiga_reversing/tools/restoration_mcp.py": "ca348fe9ad72fea9f6896a84051c2f7973479e07ecb390670fb751110aeb474d",
+    "tests/restore_workflow/persistent_session.py": "9d903f4eb52ac73401978e5d2c32196f681bfd51fd959bb473ea496cfab4a026",
+    "tests/test_restoration_interfaces.py": "7b3b23c543607d9f20c587d11a8a579c879611b4c2ee24e080bbf074f82cb9a6",
+    "tests/test_restore_cli_session.py": "bb5fd66106acb16a24e91fc5042f36a251a3d0c4ee52694c34275c35c581a9f2"
+  },
+  "commands": {
+    "controls": "PYTHONPATH=. python -m pytest tests/test_restore_cli_session.py -k \"not lifecycle\" -q",
+    "lifecycle": "PYTHONPATH=. python -m pytest tests/test_restore_cli_session.py::test_normal_cli_session_lifecycle_process_and_request_contract -q"
+  },
+  "compatibility_catalog": {
+    "candidate_tool_names": [
+      "restoration_allocation_plan",
+      "restoration_behaviour",
+      "restoration_build",
+      "restoration_export",
+      "restoration_history",
+      "restoration_inspect",
+      "restoration_interpret",
+      "restoration_interpret_batch",
+      "restoration_memory_build",
+      "restoration_memory_plan",
+      "restoration_plan_local_scopes",
+      "restoration_probe",
+      "restoration_query",
+      "restoration_regenerate",
+      "restoration_review",
+      "restoration_review_batch",
+      "restoration_rollback",
+      "restoration_source_diff",
+      "restoration_state",
+      "restoration_verify"
+    ],
+    "identical": true,
+    "pinned_tool_names": [
+      "restoration_allocation_plan",
+      "restoration_behaviour",
+      "restoration_build",
+      "restoration_export",
+      "restoration_history",
+      "restoration_inspect",
+      "restoration_interpret",
+      "restoration_interpret_batch",
+      "restoration_memory_build",
+      "restoration_memory_plan",
+      "restoration_plan_local_scopes",
+      "restoration_probe",
+      "restoration_query",
+      "restoration_regenerate",
+      "restoration_review",
+      "restoration_review_batch",
+      "restoration_rollback",
+      "restoration_source_diff",
+      "restoration_state",
+      "restoration_verify"
+    ],
+    "repair": "Three legacy interface tests had stale len(tools)==18, while f2c41868 already exposes the exact same 20 tools including plan_local_scopes/source_diff. Replaced with the explicit exact pinned name set; no new tools or semantic coverage credit. Existing three route-parity variants and raw historical/current refusal control pass."
+  },
+  "final_lifecycle": {
+    "elapsed_seconds": 24.02,
+    "failures": 0,
+    "observations": [
+      {
+        "admission_seconds": 1.0089084659994114,
+        "first_authenticated_state_seconds": 0.11020150099648163,
+        "fixture_seconds": 0.28786828799638897,
+        "forbidden_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "latency_250ms_violations": [
+          {
+            "clock": "foreground_seconds",
+            "iteration": 2,
+            "mode": "one_shot",
+            "seconds": 0.38525092400959693
+          }
+        ],
+        "one_shot_completion_requests": 6,
+        "one_shot_contract_requests": 18,
+        "one_shot_processes": 18,
+        "processes": [
+          {
+            "phase": "one_shot",
+            "pid": 767602,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767605,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767608,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767611,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767614,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767617,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767620,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767623,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767626,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767629,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767632,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767635,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767638,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767641,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767644,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767647,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767650,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767653,
+            "stdio": false
+          },
+          {
+            "phase": "session",
+            "pid": 767656,
+            "stdio": true
+          }
+        ],
+        "requests": [
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "state",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "session",
+            "wait_seconds": 10.0
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "session",
+            "wait_seconds": 10.0
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "session",
+            "wait_seconds": 10.0
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "session",
+            "wait_seconds": null
+          }
+        ],
+        "samples": [
+          {
+            "commit_seconds": 0.13908452799660154,
+            "completion_requests": 2,
+            "current_view_seconds": 0.16618172099697404,
+            "durable_observed_seconds": 0.44487507099984214,
+            "durable_seconds": 0.3981711349915713,
+            "foreground_seconds": 0.16443709799204953,
+            "iteration": 0,
+            "mode": "one_shot",
+            "native_seconds": 0.0019559679785743356,
+            "observation_lag_seconds": 0.04670393600827083,
+            "read_seconds": 0.14691384497564286,
+            "undo_seconds": 0.22002945299027488,
+            "usable_seconds": 0.6110567919968162,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424873,
+              "object_json_bytes_parsed": 150055
+            }
+          },
+          {
+            "commit_seconds": 0.17559240499394946,
+            "completion_requests": 2,
+            "current_view_seconds": 0.1606688799802214,
+            "durable_observed_seconds": 0.4927379180153366,
+            "durable_seconds": 0.3969735029968433,
+            "foreground_seconds": 0.16363575201830827,
+            "iteration": 1,
+            "mode": "one_shot",
+            "native_seconds": 0.001282332988921553,
+            "observation_lag_seconds": 0.09576441501849331,
+            "read_seconds": 0.15701665898086503,
+            "undo_seconds": 0.23406487400643528,
+            "usable_seconds": 0.653406797995558,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424873,
+              "object_json_bytes_parsed": 150055
+            }
+          },
+          {
+            "commit_seconds": 0.1141568620223552,
+            "completion_requests": 2,
+            "current_view_seconds": 0.16402220400050282,
+            "durable_observed_seconds": 0.6600956629845314,
+            "durable_seconds": 0.5180220520123839,
+            "foreground_seconds": 0.38525092400959693,
+            "iteration": 2,
+            "mode": "one_shot",
+            "native_seconds": 0.0011955340160056949,
+            "observation_lag_seconds": 0.14207361097214743,
+            "read_seconds": 0.2485213789914269,
+            "undo_seconds": 0.24670302399317734,
+            "usable_seconds": 0.8241178669850342,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424873,
+              "object_json_bytes_parsed": 150055
+            }
+          },
+          {
+            "commit_seconds": 0.11288322097971104,
+            "completion_requests": 1,
+            "current_view_seconds": 0.05630791999283247,
+            "durable_observed_seconds": 0.23920596099924296,
+            "durable_seconds": 0.23505757297971286,
+            "foreground_seconds": 0.0528231339994818,
+            "iteration": 0,
+            "mode": "session",
+            "native_seconds": 0.001537289994303137,
+            "observation_lag_seconds": 0.004148388019530103,
+            "read_seconds": 0.04947485800948925,
+            "undo_seconds": 0.13570451200939715,
+            "usable_seconds": 0.29551388099207543,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424873,
+              "object_json_bytes_parsed": 150055
+            }
+          },
+          {
+            "commit_seconds": 0.1066604120132979,
+            "completion_requests": 1,
+            "current_view_seconds": 0.08368492301087826,
+            "durable_observed_seconds": 0.23556123199523427,
+            "durable_seconds": 0.2302823300124146,
+            "foreground_seconds": 0.05840316700050607,
+            "iteration": 1,
+            "mode": "session",
+            "native_seconds": 0.0012442799925338477,
+            "observation_lag_seconds": 0.0052789019828196615,
+            "read_seconds": 0.04136332799680531,
+            "undo_seconds": 0.20333535599638708,
+            "usable_seconds": 0.31924615500611253,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424873,
+              "object_json_bytes_parsed": 150055
+            }
+          },
+          {
+            "commit_seconds": 0.10624036798253655,
+            "completion_requests": 1,
+            "current_view_seconds": 0.0470520019880496,
+            "durable_observed_seconds": 0.25210006200359203,
+            "durable_seconds": 0.24875501898350194,
+            "foreground_seconds": 0.08522466800059192,
+            "iteration": 2,
+            "mode": "session",
+            "native_seconds": 0.0012644570088014007,
+            "observation_lag_seconds": 0.0033450430200900882,
+            "read_seconds": 0.07262456900207326,
+            "undo_seconds": 0.09620262097450905,
+            "usable_seconds": 0.2991520639916416,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424873,
+              "object_json_bytes_parsed": 150055
+            }
+          }
+        ],
+        "session_completion_requests": 3,
+        "session_contract_requests": 1,
+        "session_processes": 1,
+        "session_startup_seconds": 0.8362875210004859,
+        "summary": {
+          "one_shot": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.17559240499394946,
+              "median": 0.13908452799660154,
+              "min": 0.1141568620223552
+            },
+            "current_view_seconds": {
+              "count": 3,
+              "max": 0.16618172099697404,
+              "median": 0.16402220400050282,
+              "min": 0.1606688799802214
+            },
+            "durable_observed_seconds": {
+              "count": 3,
+              "max": 0.6600956629845314,
+              "median": 0.4927379180153366,
+              "min": 0.44487507099984214
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.5180220520123839,
+              "median": 0.3981711349915713,
+              "min": 0.3969735029968433
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.38525092400959693,
+              "median": 0.16443709799204953,
+              "min": 0.16363575201830827
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.0019559679785743356,
+              "median": 0.001282332988921553,
+              "min": 0.0011955340160056949
+            },
+            "observation_lag_seconds": {
+              "count": 3,
+              "max": 0.14207361097214743,
+              "median": 0.09576441501849331,
+              "min": 0.04670393600827083
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.2485213789914269,
+              "median": 0.15701665898086503,
+              "min": 0.14691384497564286
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.24670302399317734,
+              "median": 0.23406487400643528,
+              "min": 0.22002945299027488
+            },
+            "usable_seconds": {
+              "count": 3,
+              "max": 0.8241178669850342,
+              "median": 0.653406797995558,
+              "min": 0.6110567919968162
+            }
+          },
+          "session": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.11288322097971104,
+              "median": 0.1066604120132979,
+              "min": 0.10624036798253655
+            },
+            "current_view_seconds": {
+              "count": 3,
+              "max": 0.08368492301087826,
+              "median": 0.05630791999283247,
+              "min": 0.0470520019880496
+            },
+            "durable_observed_seconds": {
+              "count": 3,
+              "max": 0.25210006200359203,
+              "median": 0.23920596099924296,
+              "min": 0.23556123199523427
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.24875501898350194,
+              "median": 0.23505757297971286,
+              "min": 0.2302823300124146
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.08522466800059192,
+              "median": 0.05840316700050607,
+              "min": 0.0528231339994818
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.001537289994303137,
+              "median": 0.0012644570088014007,
+              "min": 0.0012442799925338477
+            },
+            "observation_lag_seconds": {
+              "count": 3,
+              "max": 0.0052789019828196615,
+              "median": 0.004148388019530103,
+              "min": 0.0033450430200900882
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.07262456900207326,
+              "median": 0.04947485800948925,
+              "min": 0.04136332799680531
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.20333535599638708,
+              "median": 0.13570451200939715,
+              "min": 0.09620262097450905
+            },
+            "usable_seconds": {
+              "count": 3,
+              "max": 0.31924615500611253,
+              "median": 0.2991520639916416,
+              "min": 0.29551388099207543
+            }
+          }
+        },
+        "unrelated_code": 0,
+        "warmup_seconds": 1.1261290550173726
+      },
+      {
+        "admission_seconds": 5.067154726013541,
+        "first_authenticated_state_seconds": 0.04781485701096244,
+        "fixture_seconds": 0.018353886000113562,
+        "forbidden_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "latency_250ms_violations": [],
+        "one_shot_completion_requests": 7,
+        "one_shot_contract_requests": 19,
+        "one_shot_processes": 19,
+        "processes": [
+          {
+            "phase": "one_shot",
+            "pid": 767698,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767701,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767704,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767707,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767710,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767713,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767716,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767719,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767722,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767725,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767728,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767731,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767734,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767737,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767740,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767743,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767746,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767749,
+            "stdio": false
+          },
+          {
+            "phase": "one_shot",
+            "pid": 767752,
+            "stdio": false
+          },
+          {
+            "phase": "session",
+            "pid": 767755,
+            "stdio": true
+          }
+        ],
+        "requests": [
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "one_shot",
+            "wait_seconds": null
+          },
+          {
+            "contract": true,
+            "historical": false,
+            "operation": null,
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "state",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "session",
+            "wait_seconds": 10.0
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "session",
+            "wait_seconds": 10.0
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "interpret_batch",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": true,
+            "operation": "state",
+            "phase": "session",
+            "wait_seconds": 10.0
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "inspect",
+            "phase": "session",
+            "wait_seconds": null
+          },
+          {
+            "contract": false,
+            "historical": false,
+            "operation": "rollback",
+            "phase": "session",
+            "wait_seconds": null
+          }
+        ],
+        "samples": [
+          {
+            "commit_seconds": 0.11976827899343334,
+            "completion_requests": 2,
+            "current_view_seconds": 0.17036536199157126,
+            "durable_observed_seconds": 0.34897006599931046,
+            "durable_seconds": 0.3181408289819956,
+            "foreground_seconds": 0.11792946100467816,
+            "iteration": 0,
+            "mode": "one_shot",
+            "native_seconds": 0.0013168820005375892,
+            "observation_lag_seconds": 0.03082923701731488,
+            "read_seconds": 0.11699272200348787,
+            "undo_seconds": 0.274281851015985,
+            "usable_seconds": 0.5193354279908817,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424907,
+              "object_json_bytes_parsed": 150067
+            }
+          },
+          {
+            "commit_seconds": 0.12083691198495217,
+            "completion_requests": 3,
+            "current_view_seconds": 0.12799067198648117,
+            "durable_observed_seconds": 0.42866290599340573,
+            "durable_seconds": 0.31886644498445094,
+            "foreground_seconds": 0.12357423899811693,
+            "iteration": 1,
+            "mode": "one_shot",
+            "native_seconds": 0.001401943009113893,
+            "observation_lag_seconds": 0.1097964610089548,
+            "read_seconds": 0.12687964498763904,
+            "undo_seconds": 0.3161574749974534,
+            "usable_seconds": 0.5566535779798869,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424907,
+              "object_json_bytes_parsed": 150067
+            }
+          },
+          {
+            "commit_seconds": 0.11771622599917464,
+            "completion_requests": 2,
+            "current_view_seconds": 0.11836199599201791,
+            "durable_observed_seconds": 0.3425853050139267,
+            "durable_seconds": 0.31987685602507554,
+            "foreground_seconds": 0.122475538024446,
+            "iteration": 2,
+            "mode": "one_shot",
+            "native_seconds": 0.0015378209936898202,
+            "observation_lag_seconds": 0.02270844898885116,
+            "read_seconds": 0.1106798289983999,
+            "undo_seconds": 0.33002623202628456,
+            "usable_seconds": 0.4609473010059446,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424907,
+              "object_json_bytes_parsed": 150067
+            }
+          },
+          {
+            "commit_seconds": 0.1792909499781672,
+            "completion_requests": 1,
+            "current_view_seconds": 0.040917726000770926,
+            "durable_observed_seconds": 0.34862541599432006,
+            "durable_seconds": 0.34542361297644675,
+            "foreground_seconds": 0.04123236000305042,
+            "iteration": 0,
+            "mode": "session",
+            "native_seconds": 0.0015840730047784746,
+            "observation_lag_seconds": 0.003201803017873317,
+            "read_seconds": 0.04984031300409697,
+            "undo_seconds": 0.24369079401367344,
+            "usable_seconds": 0.389543141995091,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424907,
+              "object_json_bytes_parsed": 150067
+            }
+          },
+          {
+            "commit_seconds": 0.14232322899624705,
+            "completion_requests": 1,
+            "current_view_seconds": 0.04172578998259269,
+            "durable_observed_seconds": 0.31841451401123777,
+            "durable_seconds": 0.3138607839937322,
+            "foreground_seconds": 0.06471246399451047,
+            "iteration": 1,
+            "mode": "session",
+            "native_seconds": 0.0012939049920532852,
+            "observation_lag_seconds": 0.004553730017505586,
+            "read_seconds": 0.03640687101869844,
+            "undo_seconds": 0.19638594999560155,
+            "usable_seconds": 0.36014030399383046,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424907,
+              "object_json_bytes_parsed": 150067
+            }
+          },
+          {
+            "commit_seconds": 0.283423219982069,
+            "completion_requests": 1,
+            "current_view_seconds": 0.0464791469858028,
+            "durable_observed_seconds": 0.6351301240210887,
+            "durable_seconds": 0.6285242660087533,
+            "foreground_seconds": 0.08559541901922785,
+            "iteration": 2,
+            "mode": "session",
+            "native_seconds": 0.0021598129824269563,
+            "observation_lag_seconds": 0.006605858012335375,
+            "read_seconds": 0.04967638201196678,
+            "undo_seconds": 0.20337782899150625,
+            "usable_seconds": 0.6816092710068915,
+            "work": {
+              "filesystem_file_syncs": 51,
+              "index_node_lookups": 2789,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 424907,
+              "object_json_bytes_parsed": 150067
+            }
+          }
+        ],
+        "session_completion_requests": 3,
+        "session_contract_requests": 1,
+        "session_processes": 1,
+        "session_startup_seconds": 1.273195559013402,
+        "summary": {
+          "one_shot": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.12083691198495217,
+              "median": 0.11976827899343334,
+              "min": 0.11771622599917464
+            },
+            "current_view_seconds": {
+              "count": 3,
+              "max": 0.17036536199157126,
+              "median": 0.12799067198648117,
+              "min": 0.11836199599201791
+            },
+            "durable_observed_seconds": {
+              "count": 3,
+              "max": 0.42866290599340573,
+              "median": 0.34897006599931046,
+              "min": 0.3425853050139267
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.31987685602507554,
+              "median": 0.31886644498445094,
+              "min": 0.3181408289819956
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.12357423899811693,
+              "median": 0.122475538024446,
+              "min": 0.11792946100467816
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.0015378209936898202,
+              "median": 0.001401943009113893,
+              "min": 0.0013168820005375892
+            },
+            "observation_lag_seconds": {
+              "count": 3,
+              "max": 0.1097964610089548,
+              "median": 0.03082923701731488,
+              "min": 0.02270844898885116
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.12687964498763904,
+              "median": 0.11699272200348787,
+              "min": 0.1106798289983999
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.33002623202628456,
+              "median": 0.3161574749974534,
+              "min": 0.274281851015985
+            },
+            "usable_seconds": {
+              "count": 3,
+              "max": 0.5566535779798869,
+              "median": 0.5193354279908817,
+              "min": 0.4609473010059446
+            }
+          },
+          "session": {
+            "commit_seconds": {
+              "count": 3,
+              "max": 0.283423219982069,
+              "median": 0.1792909499781672,
+              "min": 0.14232322899624705
+            },
+            "current_view_seconds": {
+              "count": 3,
+              "max": 0.0464791469858028,
+              "median": 0.04172578998259269,
+              "min": 0.040917726000770926
+            },
+            "durable_observed_seconds": {
+              "count": 3,
+              "max": 0.6351301240210887,
+              "median": 0.34862541599432006,
+              "min": 0.31841451401123777
+            },
+            "durable_seconds": {
+              "count": 3,
+              "max": 0.6285242660087533,
+              "median": 0.34542361297644675,
+              "min": 0.3138607839937322
+            },
+            "foreground_seconds": {
+              "count": 3,
+              "max": 0.08559541901922785,
+              "median": 0.06471246399451047,
+              "min": 0.04123236000305042
+            },
+            "native_seconds": {
+              "count": 3,
+              "max": 0.0021598129824269563,
+              "median": 0.0015840730047784746,
+              "min": 0.0012939049920532852
+            },
+            "observation_lag_seconds": {
+              "count": 3,
+              "max": 0.006605858012335375,
+              "median": 0.004553730017505586,
+              "min": 0.003201803017873317
+            },
+            "read_seconds": {
+              "count": 3,
+              "max": 0.04984031300409697,
+              "median": 0.04967638201196678,
+              "min": 0.03640687101869844
+            },
+            "undo_seconds": {
+              "count": 3,
+              "max": 0.24369079401367344,
+              "median": 0.20337782899150625,
+              "min": 0.19638594999560155
+            },
+            "usable_seconds": {
+              "count": 3,
+              "max": 0.6816092710068915,
+              "median": 0.389543141995091,
+              "min": 0.36014030399383046
+            }
+          }
+        },
+        "unrelated_code": 64,
+        "warmup_seconds": 0.8065698519931175
+      }
+    ],
+    "tests": 2
+  },
+  "launch": {
+    "caller_polling": "The CLI itself never contained an automatic poll loop: the before control is the existing host Session.complete, which launches one-shot CLI state requests. The new state wait also works with one-shot JSON parameters. No claim that default one-shot invocation was silently converted into a resident client.",
+    "compatibility": "restoration_mcp.main delegates to the same CLI parser/lifecycle with --stdio; removed its duplicate startup argparse code. Existing MCP host configurations remain valid. Factory and typed tool definitions remain shared, not duplicated per operation.",
+    "normal_session": "python -m amiga_reversing.tools.restoration --server http://127.0.0.1:8123 --stdio",
+    "one_shot": "Existing --target PROJECT OPERATION --request/flags path remains one operation and exit. It does not import MCP unless --stdio is requested.",
+    "protocol": "Existing MCP stdio, with existing restoration_* tool names and parameters; same RestorationClient, loopback HTTP server, reducer, solver and publisher. No REPL grammar, JSON-lines dialect, daemon, source cache or alternate application."
+  },
+  "limits": "Linux public fixture and installed MCP SDK exercised. No disk admission, default switch, main/target publication, private F.O.F.T. pilot, merge or universal cold latency qualification.",
+  "measured_reading": {
+    "clocks": "Median session foreground 58/65 ms, durable 235/345 ms, observed completion 239/349 ms, usable current readback 299/390 ms at 0/64. One-shot usable 653/519 ms. Backend commit is mixed (139/120 ms one-shot vs 107/179 ms session); no backend speedup inferred.",
+    "counts": "Final 3-cycle sessions: 1 process/1 handshake/16 server operations/3 completion requests at both sizes. One-shot controls: 18/19 processes and handshakes, 6/7 completion requests. Counts observe real subprocess starts and incoming server requests, not command dispatch mocks.",
+    "remaining": "Cold one-shot foreground 385 ms reproduced at size 0; prior 397/257/253 ms tails remain. Storage, exact-byte/parsing growth, actual label mutation, broad semantics, disk qualification and full replacement status unchanged.",
+    "startup": "Session process/SDK startup 0.836/1.273 s and first authenticated state 0.110/0.048 s are separate; admission 1.009/5.067 s and structural warmup also separate. A persistent result does not erase cold normal-request budgets.",
+    "unchanged_work": "Every timed edit still performs 51 file syncs, 14,454,680 native-tool authentication bytes under the writer lock and four native visits. No whole-member discovery, manual replay or decision journal use; watcher evidence retained. No full render/rebuild per edit."
+  },
+  "native_engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "process_accounting": {
+    "bounds_review_final": {
+      "elapsed_seconds": 4.032,
+      "failures": 0,
+      "tests": 7
+    },
+    "bounds_review_red": {
+      "elapsed_seconds": 1.046,
+      "failures": 1,
+      "tests": 6
+    },
+    "deterministic_timeout_control": {
+      "elapsed_seconds": 3.752,
+      "failures": 0,
+      "tests": 1
+    },
+    "explicit_foreground_undo_control": {
+      "elapsed_seconds": 10.452,
+      "failures": 0,
+      "tests": 2
+    },
+    "final_lifecycle": {
+      "elapsed_seconds": 24.02,
+      "failures": 0,
+      "tests": 2
+    },
+    "first_lifecycle": {
+      "elapsed_seconds": 22.596,
+      "failures": 0,
+      "tests": 3
+    },
+    "focused_safety_and_interfaces": {
+      "elapsed_seconds": 23.751,
+      "failures": 3,
+      "tests": 41
+    },
+    "integrated_runs": 0,
+    "media_builds": 0,
+    "native_compilations": 0,
+    "only_failed_interfaces_plus_raw_record_control": {
+      "elapsed_seconds": 9.751,
+      "failures": 0,
+      "tests": 4
+    },
+    "post_timing_review": "Bound validation now checks numeric range before math.isfinite to avoid OverflowError on an enormous integer. Six before-lookup controls plus normal positive/timeout wait pass; timed valid-request paths unchanged and not rerun for this refusal-order change.",
+    "private_media": 0,
+    "red": {
+      "elapsed_seconds": 3.479,
+      "failures": 3,
+      "tests": 3
+    },
+    "repeat_reason": "Final lifecycle adds exact 16-request and per-session 250 ms gates plus setup/admission separation. Focused timeout rerun proves the request reached the intended wait; focused concurrency rerun additionally proves ordinary undo while analysis/wait remain gated. Failed compatibility checks were repaired only after exact pinned name-set confirmation; no repeated integrated suite."
+  },
+  "red": {
+    "elapsed_seconds": 3.479,
+    "failures": 3,
+    "tests": 3
+  },
+  "red_evidence": "Two normal CLI cases fail at missing --stdio before fixture work; existing historical state rejects wait_seconds at its strict body validation. These are unsupported-entry reds, not measured old throughput.",
+  "safety": {
+    "bounded_wait_and_transport": {
+      "elapsed_seconds": 3.752,
+      "failures": 0,
+      "tests": 1
+    },
+    "bounds_review_final": {
+      "elapsed_seconds": 4.032,
+      "failures": 0,
+      "tests": 7
+    },
+    "bounds_review_red": {
+      "elapsed_seconds": 1.046,
+      "failures": 1,
+      "tests": 6
+    },
+    "compatibility_repair": {
+      "elapsed_seconds": 9.751,
+      "failures": 0,
+      "tests": 4
+    },
+    "foreground_undo_while_waiting": {
+      "elapsed_seconds": 10.452,
+      "failures": 0,
+      "tests": 2
+    },
+    "initial_focused": {
+      "elapsed_seconds": 23.751,
+      "failures": 3,
+      "tests": 41
+    },
+    "scope": "Deterministic actual condition-wait entry plus gated native work: same CLI session performs browse, foreground comment, its exact undo/readback and replacement before release; disjoint composition has no discarded/retried native work. Real changed entry seed fails pending job as conflict, accepted changes survive. A post-ack comment makes old current lookup refuse while exact historical record remains readable. Normal inverses restore exact base and fresh server reopens without admission/replay/discovery.",
+    "timeout_controls": "Invalid bool/negative/NaN/infinite/>30 waits, wrong owner, unknown job, mixed current binding and current-scope wait refuse. Actual HTTP timeout is observed after a deterministic marker proves server reached Condition.wait; job remains running until explicitly released. No automatic retry/cancel."
+  },
+  "schema": "restore-normal-cli-session-v1",
+  "status": "Opt-in normal CLI session lifecycle and single exact-job completion wait qualified on public raw 0/64 fixtures. Cold one-shot/default and full replacement gates remain open."
+}

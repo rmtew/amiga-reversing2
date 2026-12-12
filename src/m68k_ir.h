@@ -142,7 +142,8 @@ typedef struct M68kAnalysisRegisterSeed {
 typedef enum M68kAnalysisFunctionSummaryCallableKind {
   M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_NONE = 0,
   M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT = 1,
-  M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE = 2
+  M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE = 2,
+  M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_IMPORT = 3
 } M68kAnalysisFunctionSummaryCallableKind;
 
 /* This is the canonical ABI location identity for callable inputs, results,
@@ -322,6 +323,10 @@ typedef struct M68kAnalysisFunctionSummary {
   uint32_t entry_count;
   char function_summary_id[96];
   char context_name[64];
+  /* Imported interfaces identify a caller site and a foreign canonical entry,
+   * never an invented object-local target. Effect transfer remains shared. */
+  uint32_t call_site, callee_entry_offset, callee_runtime_address;
+  char callee_owner[96], callee_input_sha256[65], callee_contract_sha256[65];
   M68kAnalysisFunctionSummaryInput inputs[M68K_ANALYSIS_FUNCTION_SUMMARY_INPUT_LIMIT];
   M68kAnalysisFunctionSummaryResult results[M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_LIMIT];
   M68kFunctionSummaryLocationEffectIR location_effects[M68K_ANALYSIS_FUNCTION_SUMMARY_LOCATION_EFFECT_LIMIT];
@@ -677,6 +682,14 @@ typedef enum M68kAnalysisRuntimeRangeUse {
   M68K_ANALYSIS_RUNTIME_RANGE_USE_POINTER_TARGET = 2
 } M68kAnalysisRuntimeRangeUse;
 
+/* An authored runtime allocation type; no original bytes or stored pointer
+ * values are supplied by this declaration. */
+#define M68K_ANALYSIS_RUNTIME_DATA_RANGE_LIMIT 64U
+typedef struct M68kAnalysisRuntimeDataRange {
+  uint32_t address, size, count, stride;
+  char id[96], name[64], struct_name[64];
+} M68kAnalysisRuntimeDataRange;
+
 typedef struct M68kAnalysisRuntimeRange {
   uint8_t has_section_index;
   uint8_t provenance;
@@ -953,7 +966,12 @@ typedef struct M68kAnalysisPolicy {
   char source_context_parent_disk_id[M68K_ANALYSIS_SOURCE_CONTEXT_TEXT_SIZE];
   M68kAnalysisRegisterSeed register_seeds_inline[M68K_ANALYSIS_REGISTER_SEED_INLINE_CAPACITY];
   M68kAnalysisRegisterSeed *register_seeds;
-  M68kAnalysisFunctionSummary function_summaries[M68K_ANALYSIS_FUNCTION_SUMMARY_LIMIT];
+  /* Common policies have no or few callable contracts. Overflow is owned,
+   * like the other variable-sized policy tables, not 192 resident records. */
+  M68kAnalysisFunctionSummary function_summaries_inline[4];
+  M68kAnalysisFunctionSummary *function_summaries;
+  uint16_t function_summary_capacity;
+  uint8_t function_summaries_owner;
   M68kAnalysisEntryPoint entry_points[M68K_ANALYSIS_ENTRY_POINT_LIMIT];
   /* These collections may contain thousands of facts.  Keep policy values
      cheap to pass through recursive analysis and own overflow storage here. */
@@ -963,6 +981,8 @@ typedef struct M68kAnalysisPolicy {
   M68kAnalysisNamedLabel *named_labels;
   M68kAnalysisEntryComment entry_comments_inline[4];
   M68kAnalysisEntryComment *entry_comments;
+  uint16_t runtime_data_range_count;
+  M68kAnalysisRuntimeDataRange runtime_data_ranges[M68K_ANALYSIS_RUNTIME_DATA_RANGE_LIMIT];
   M68kAnalysisRuntimeRange runtime_ranges[M68K_ANALYSIS_RUNTIME_RANGE_LIMIT];
   M68kAnalysisRuntimeEntryPoint runtime_entry_points[M68K_ANALYSIS_RUNTIME_ENTRY_POINT_LIMIT];
   M68kAnalysisRssetLayoutRegion rsset_layout_regions_inline[4];
@@ -1479,7 +1499,21 @@ typedef struct M68kRecordCursorLoopIR {
   uint16_t base_record_index;
 } M68kRecordCursorLoopIR;
 
+/* Portable pre-field-resolution input. Bounds are current analysis facts,
+ * not a runtime lifetime or dependency-closure claim. */
+typedef struct M68kRecordProjectionInput {
+  int32_t effective_displacement;
+  uint16_t struct_size, array_count, array_index;
+  uint8_t access_width, memory_access, enforce_row_footprint, span_known;
+  int32_t base_cursor;
+} M68kRecordProjectionInput;
+typedef struct M68kRecordProjectionEvidence {
+  M68kRecordProjectionInput input;
+  uint8_t available, provenance_truncated, provenance_conflicted;
+} M68kRecordProjectionEvidence;
+
 typedef struct M68kRecoveredPlatformTypedAccessIR {
+  M68kRecordProjectionEvidence record_projection;
   M68kRecordCursorLoopIR cursor_loop;
   M68kWordIndexAccessIR word_index;
   uint32_t offset;
@@ -1549,6 +1583,7 @@ typedef enum M68kPlatformTypeProvenanceKind {
 } M68kPlatformTypeProvenanceKind;
 
 typedef struct M68kRecoveredPlatformUnresolvedTypedAccessIR {
+  M68kRecordProjectionEvidence record_projection;
   uint32_t offset;
   uint8_t operand_index;
   uint8_t base_reg;
@@ -3155,7 +3190,14 @@ void m68k_render_policy_init_default(M68kRenderPolicy *policy);
 void m68k_render_policy_init_for_syntax(M68kRenderPolicy *policy, uint8_t syntax_mode);
 int m68k_ir_parse_syntax_mode_name(const char *text, uint8_t *out_syntax_mode);
 void m68k_analysis_policy_init_default(M68kAnalysisPolicy *policy);
+int m68k_analysis_policy_function_summaries_valid(const M68kAnalysisPolicy *policy);
+int m68k_analysis_policy_reserve_function_summaries(M68kAnalysisPolicy *policy, size_t required_count);
 /* 0: unmapped, 1: unique, 2: ambiguous. No section-offset fallback. */
+/* Unique configured/observed source identity for the requested evidence use.
+ * Missing or conflicting mappings return zero; observations never gain control. */
+int m68k_analysis_policy_runtime_source(const M68kAnalysisPolicy *policy, uint32_t address,
+    uint8_t use_mask, uint32_t *section, uint32_t *offset);
+
 int m68k_analysis_policy_resolve_pointer_address(const M68kAnalysisPolicy *policy, uint32_t value,
   uint32_t *out_section, uint32_t *out_offset);
 void m68k_analysis_policy_destroy(M68kAnalysisPolicy *policy);

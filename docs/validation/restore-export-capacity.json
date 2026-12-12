@@ -1,0 +1,493 @@
+{
+  "authorization": {
+    "default_switch": false,
+    "draft_only": true,
+    "main_or_target_change": false,
+    "merge": false,
+    "private_pilot": false,
+    "source_authority_change": false
+  },
+  "baseline": "fe46aac46a9175373ca466c355a8c464fdab9886",
+  "baseline_receipt": "restore-export-capacity-red.json",
+  "corrected_pressure_fixture_commit": "1e21dc35",
+  "design": {
+    "allocation_consumer": "Source-only declared allocation plan with actual fixups and actual-base positive result remains available without full analysis.",
+    "artifact_base_after": 624760,
+    "artifact_base_before": 2703728,
+    "cause": "Fixed full source-analysis policy and 192 callable-summary slots per native artifact cause byte-pressure scan churn at 32 owners. No entry-pressure eviction.",
+    "correction": "Full-analysis storage is optional and owned only by analysis constructors. Policies retain all consumers but use four inline callable summaries plus bounded owned overflow. Copy/reserve/destruction share existing ownership contracts. The renderer, lookup order, cache policy/limits and authenticated originals stay unchanged.",
+    "no_authoritative_cache_or_output_cache": true,
+    "policy_size_after": 622920,
+    "policy_size_before": 1350840,
+    "unchanged_limits": {
+      "function_summary_limit": 192,
+      "pool_bytes": 33554432,
+      "pool_entries": 256
+    }
+  },
+  "engine": {
+    "baseline_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+    "new_bytes": 14341664,
+    "new_sha256": "fa8514b6ab3aa2fde81291ba4d7b2b53ce3d8b6c6c6bbf2e186d9b055ad22bdc",
+    "re_admission": "Public fixtures admitted afresh. Existing private owners are not relabelled or re-admitted; no pilot or target work."
+  },
+  "focused_qualification": {
+    "corrected_pressure_command": "PYTHONPATH=. python -m pytest -q -s tests/test_restore_session_reuse.py::test_idle_byte_pressure_preserves_older_revision_reader",
+    "corrected_pressure_result": {
+      "failed": 0,
+      "passed": 1,
+      "seconds": 7.82
+    },
+    "final_oracle_contract_command": "PYTHONPATH=. python -m pytest -q tests/test_restore_workflow_contract.py tests/test_current_frozen_build.py",
+    "final_oracle_contract_result": {
+      "failed": 0,
+      "passed": 40,
+      "seconds": 3.93
+    },
+    "native_command": "src/build/m68k_c_unit_tests.exe",
+    "native_failed": 0,
+    "native_passed": 909,
+    "pinned_command": "PYTHONPATH=. python -m pytest -q -s tests/test_restore_session_reuse.py::test_revision_owned_resources_through_normal_entry tests/test_restore_session_reuse.py::test_typed_owner_capacity_charge_and_held_eviction tests/test_restore_session_reuse.py::test_idle_byte_pressure_preserves_older_revision_reader tests/test_source_definition_records.py tests/test_definition_resources.py tests/test_runtime_allocation_plan.py tests/test_current_disk_definitions.py",
+    "pinned_result": {
+      "failed": 1,
+      "failure": "New pressure fixture called extend on tuple-backed metadata before admission; no pressure assertion reached.",
+      "passed": 94,
+      "seconds": 71.64
+    },
+    "twenty_export_case_not_repeated": true
+  },
+  "frozen_publication": {
+    "build_seconds": [
+      0.3369353449961636,
+      0.5725811520242132,
+      0.20557584401103668
+    ],
+    "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case retained_frozen_build --receipt PRIVATE_JSON",
+    "contract_sha256": "cd3b7cfd591a36db6b4c108d81a4ff2b062cc9eb8cb5efb48c7acb621cce51a7",
+    "correctness": "pass",
+    "evidence": {
+      "actual_persisted_media": true,
+      "canonical_and_linked_inputs": true,
+      "foreground_save_and_state_seconds": 0.34550329099874943,
+      "fresh_readback": true,
+      "frozen_build_overlap_seconds": 0.5736564810213167,
+      "frozen_overlap": true,
+      "no_replay_after_reopen": true,
+      "opaque_tail_exact": true,
+      "ordinary_work_after_cold_reopen": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "regenerate_requires_explicit_publication": true,
+      "stale_proof_refused_matching_accepted": true,
+      "wrong_scope_and_stale_refused": true
+    },
+    "full_runner_status": "fail: 51 cases intentionally not executed; no full qualification or retained-coverage credit",
+    "identity_stable": true,
+    "inputs_stable": true,
+    "native_sha256": "fa8514b6ab3aa2fde81291ba4d7b2b53ce3d8b6c6c6bbf2e186d9b055ad22bdc",
+    "pinned_commit": "1e21dc351c9cc969e3f78929d54bdfcd1a1648bc",
+    "seconds": 6.590997957013315
+  },
+  "log_sha256": {
+    "restore-export-byte-pressure-fixed.log": "34bdb13f929c5b29218e30988626657c90b377a3a365c877339c608627a6eed2",
+    "restore-export-capacity-pinned.log": "17d84348156b1f259b014fc6675b52b02d8e0fe7d2ffc58b80343567e707e41e",
+    "restore-export-cliff-capacity.log": "db7a77b0c650e3135bca3818317766604243b1a77dddcaa0e221857a2d2431ad",
+    "restore-export-cliff-green-first.log": "a24134a1e0e8cb3fb1382300b8563abdfc542ab32454ad52388be5535245308e",
+    "restore-export-cliff-red.log": "ef3cebf4f6655f7dfea894ea1fdf4638fd900f6a1991bb9278d82c626304689a",
+    "restore-export-final-guards-fixed.log": "bea46f4cbe63dba2d407a6b70023bd567f5734dd2313a88291ccfe5491e4edec",
+    "restore-export-frozen-build.json": "a16f7fe22aa22c382ccc450f5e3f3f4a264433069f905d5e318d4afa815bf268",
+    "restore-export-native-tests.log": "b9db4c1f867923fb9996676c35d9976ee878750e8f1d91f34d2d385256b46eb6",
+    "restore-export-ownership-focused.log": "109d876b07ea48726e4ddf1c72f2c5829df51043a477196433d38f79a46032fb",
+    "restore-export-summary-metadata2.log": "bfe2b4eeda4b771affaa7df3f63d650cb327b75895450aae1f170ea21e51aef6"
+  },
+  "open_findings": [
+    "Mutable publication/authentication work and 250 ms latency misses remain separate.",
+    "Native copied-range/retained-operation/full-stack and real-media migration/pilot gates are not qualified by this slice.",
+    "Source-confirmed unique frozen Copperline scratch/ADF cleanup follow-up is recorded; repeated/overlapping/failure consumers not tested or changed.",
+    "Pools above their genuine byte capacity still evict. No arbitrary-project all-resident reuse claim.",
+    "Legacy raw-reference source-identity ambiguity and raw-comment shared-writer retirement remain separately unqualified."
+  ],
+  "pressure": {
+    "entry_limit": 256,
+    "events": [
+      {
+        "active_charge": 5471712,
+        "byte_pressure": true,
+        "charged": 35772173,
+        "entries": 238,
+        "entry_pressure": false,
+        "expired": 7,
+        "idle_charge": 30300461,
+        "retained_charge": 33018727,
+        "source_active_native": 5333256,
+        "source_idle_native": 29332908,
+        "source_native_evicted": 2666628,
+        "unique_native_ownership": true
+      },
+      {
+        "active_charge": 5472076,
+        "byte_pressure": true,
+        "charged": 35757484,
+        "entries": 234,
+        "entry_pressure": false,
+        "expired": 2,
+        "idle_charge": 30285408,
+        "retained_charge": 33019819,
+        "source_active_native": 5333256,
+        "source_idle_native": 29332908,
+        "source_native_evicted": 2666628,
+        "unique_native_ownership": true
+      },
+      {
+        "active_charge": 5471712,
+        "byte_pressure": true,
+        "charged": 35757484,
+        "entries": 234,
+        "entry_pressure": false,
+        "expired": 2,
+        "idle_charge": 30285772,
+        "retained_charge": 33019817,
+        "source_active_native": 5333256,
+        "source_idle_native": 29332908,
+        "source_native_evicted": 2666628,
+        "unique_native_ownership": true
+      },
+      {
+        "active_charge": 3408376,
+        "byte_pressure": true,
+        "charged": 33698216,
+        "entries": 236,
+        "entry_pressure": false,
+        "expired": 2,
+        "idle_charge": 30289840,
+        "retained_charge": 30960549,
+        "source_active_native": 3332716,
+        "source_idle_native": 29332908,
+        "source_native_evicted": 2666628,
+        "unique_native_ownership": true
+      }
+    ],
+    "exact_old_new_output": true,
+    "idle_demand_charge": 38974868,
+    "idle_demand_native": 37998880,
+    "limit": 33554432,
+    "retained_after_export": {
+      "active": 1,
+      "builds": 526,
+      "entries": 247,
+      "evictions": 32,
+      "families": 11,
+      "hits": 6346,
+      "retained_bytes": 30992246
+    },
+    "unique_idle_programs": 15
+  },
+  "process_accounting": {
+    "abandoned_draft": "First broad private layout compile failed; discarded before adoption after by-value artifact and allocation-policy caller audit. No full native test or media run paid for it.",
+    "contract_schema_assertion_repair": "Expected current version updated additively, preserving v25 predecessor hash; first guard run 39 pass/1 expected version mismatch in 3.77 s, corrected 40 pass in 3.93 s.",
+    "first_scale_green_seconds": 13.97,
+    "fixture_repairs": "Two sub-second allocation-test authoring refusals fixed by existing native-layout fixture semantics; metadata-summary fixture initially omitted mandatory explicit unknown effects (0.84 s). No production guard weakened.",
+    "full_workflow_qualification_runs": 0,
+    "measurement_limits": "Build durations approximate inode creation-to-last-output times. No native allocator count or CPU cache-miss sampling; owned requested bytes, constructor/eviction work and process memory measured.",
+    "metadata_capacity_controls_seconds": 0.98,
+    "native_build_log_elapsed_seconds_approx": [
+      2,
+      43,
+      14
+    ],
+    "ownership_controls_seconds": 14.14,
+    "pressure_fixture_repair_seconds": 7.82,
+    "private_media_admissions": 0,
+    "runtime_runs": 0,
+    "twenty_export_retention_runs": 1
+  },
+  "red_commit": "51ae7f3f",
+  "retention": {
+    "allocator_live_bytes_range": [
+      14069296,
+      14308256
+    ],
+    "distinct_save_export_revisions": 24,
+    "exact_held_old_source_every_iteration": true,
+    "final_pool_empty_before_diagnostic_gc": true,
+    "held_handle_closed_after_release": true,
+    "one_run_only": true,
+    "open_fds_range": [
+      13,
+      13
+    ],
+    "process_high_water_bytes": 95514624,
+    "same_native_image_count": true,
+    "scope": "Isolated server/native process. libc live bytes are not allocation count; RSS includes interpreter, executable mappings and transient scratch.",
+    "steady_export_samples": 20
+  },
+  "scale": [
+    {
+      "artifact_and_names_bytes_per_program": 624760,
+      "exact_inverse_and_fresh_reopen": true,
+      "first_owner_builds": {
+        "main": 1,
+        "overlay": 1,
+        "palette": 1
+      },
+      "full_source_tree_paths_and_only_main_changed": true,
+      "ordinary_replay": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "phases": {
+        "changed_export": {
+          "image_read_bytes": 3604480,
+          "native_tool_auth_read_bytes": 28683328,
+          "object_hash_bytes": 159866,
+          "object_json_bytes_parsed": 14875,
+          "resource_evictions": 1,
+          "source_dto_byte_pressure_evictions": 0,
+          "source_dto_constructions": 1,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_dto_evictions": 1
+        },
+        "first_export": {
+          "image_read_bytes": 5406720,
+          "native_tool_auth_read_bytes": 28683328,
+          "object_hash_bytes": 194512,
+          "object_json_bytes_parsed": 35151,
+          "resource_evictions": 0,
+          "source_dto_byte_pressure_evictions": 0,
+          "source_dto_constructions": 3,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_dto_evictions": 0
+        },
+        "repeat_export": {
+          "image_read_bytes": 3604480,
+          "native_tool_auth_read_bytes": 28683328,
+          "object_hash_bytes": 135096,
+          "object_json_bytes_parsed": 14875,
+          "resource_evictions": 0,
+          "source_dto_byte_pressure_evictions": 0,
+          "source_dto_constructions": 0,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_dto_evictions": 0
+        }
+      },
+      "retained_bytes_after_changed": 2218773,
+      "retained_programs": 3,
+      "source_analysis_owned_bytes": [
+        0
+      ],
+      "unique_native_owned_bytes": 2067180,
+      "unrelated_owners": 0,
+      "violations": []
+    },
+    {
+      "artifact_and_names_bytes_per_program": 624760,
+      "exact_inverse_and_fresh_reopen": true,
+      "first_owner_builds": {
+        "extra_0": 1,
+        "extra_1": 1,
+        "extra_2": 1,
+        "extra_3": 1,
+        "extra_4": 1,
+        "extra_5": 1,
+        "extra_6": 1,
+        "extra_7": 1,
+        "main": 1,
+        "overlay": 1,
+        "palette": 1
+      },
+      "full_source_tree_paths_and_only_main_changed": true,
+      "ordinary_replay": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "phases": {
+        "changed_export": {
+          "image_read_bytes": 3604480,
+          "native_tool_auth_read_bytes": 28683328,
+          "object_hash_bytes": 379666,
+          "object_json_bytes_parsed": 20855,
+          "resource_evictions": 1,
+          "source_dto_byte_pressure_evictions": 0,
+          "source_dto_constructions": 1,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_dto_evictions": 1
+        },
+        "first_export": {
+          "image_read_bytes": 5406720,
+          "native_tool_auth_read_bytes": 28683328,
+          "object_hash_bytes": 531428,
+          "object_json_bytes_parsed": 48145,
+          "resource_evictions": 0,
+          "source_dto_byte_pressure_evictions": 0,
+          "source_dto_constructions": 11,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_dto_evictions": 0
+        },
+        "repeat_export": {
+          "image_read_bytes": 3604480,
+          "native_tool_auth_read_bytes": 28683328,
+          "object_hash_bytes": 354896,
+          "object_json_bytes_parsed": 20855,
+          "resource_evictions": 0,
+          "source_dto_byte_pressure_evictions": 0,
+          "source_dto_constructions": 0,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_dto_evictions": 0
+        }
+      },
+      "retained_bytes_after_changed": 7858621,
+      "retained_programs": 11,
+      "source_analysis_owned_bytes": [
+        0
+      ],
+      "unique_native_owned_bytes": 7532268,
+      "unrelated_owners": 8,
+      "violations": []
+    },
+    {
+      "artifact_and_names_bytes_per_program": 624760,
+      "exact_inverse_and_fresh_reopen": true,
+      "first_owner_builds": {
+        "extra_0": 1,
+        "extra_1": 1,
+        "extra_10": 1,
+        "extra_11": 1,
+        "extra_12": 1,
+        "extra_13": 1,
+        "extra_14": 1,
+        "extra_15": 1,
+        "extra_16": 1,
+        "extra_17": 1,
+        "extra_18": 1,
+        "extra_19": 1,
+        "extra_2": 1,
+        "extra_20": 1,
+        "extra_21": 1,
+        "extra_22": 1,
+        "extra_23": 1,
+        "extra_24": 1,
+        "extra_25": 1,
+        "extra_26": 1,
+        "extra_27": 1,
+        "extra_28": 1,
+        "extra_29": 1,
+        "extra_3": 1,
+        "extra_30": 1,
+        "extra_31": 1,
+        "extra_4": 1,
+        "extra_5": 1,
+        "extra_6": 1,
+        "extra_7": 1,
+        "extra_8": 1,
+        "extra_9": 1,
+        "main": 1,
+        "overlay": 1,
+        "palette": 1
+      },
+      "full_source_tree_paths_and_only_main_changed": true,
+      "ordinary_replay": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "phases": {
+        "changed_export": {
+          "image_read_bytes": 3604480,
+          "native_tool_auth_read_bytes": 28683328,
+          "object_hash_bytes": 1042624,
+          "object_json_bytes_parsed": 40441,
+          "resource_evictions": 1,
+          "source_dto_byte_pressure_evictions": 0,
+          "source_dto_constructions": 1,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_dto_evictions": 1
+        },
+        "first_export": {
+          "image_read_bytes": 5406720,
+          "native_tool_auth_read_bytes": 28683328,
+          "object_hash_bytes": 1547646,
+          "object_json_bytes_parsed": 89729,
+          "resource_evictions": 0,
+          "source_dto_byte_pressure_evictions": 0,
+          "source_dto_constructions": 35,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_dto_evictions": 0
+        },
+        "repeat_export": {
+          "image_read_bytes": 3604480,
+          "native_tool_auth_read_bytes": 28683328,
+          "object_hash_bytes": 1017854,
+          "object_json_bytes_parsed": 40441,
+          "resource_evictions": 0,
+          "source_dto_byte_pressure_evictions": 0,
+          "source_dto_constructions": 0,
+          "source_dto_entry_pressure_evictions": 0,
+          "source_dto_evictions": 0
+        }
+      },
+      "retained_bytes_after_changed": 24778593,
+      "retained_programs": 35,
+      "source_analysis_owned_bytes": [
+        0
+      ],
+      "unique_native_owned_bytes": 23927532,
+      "unrelated_owners": 32,
+      "violations": []
+    }
+  ],
+  "schema": "restore-export-capacity-v1",
+  "scope_contract_commit": "af88f0cf",
+  "scope_decision": {
+    "Restore_required": [
+      "authored semantic review",
+      "general Copperline probes"
+    ],
+    "contract": "restore-workflow-v26.json",
+    "integration_or_retirement": false,
+    "no_gate_waiver": true,
+    "specialist_only": [
+      "pandora_volume_cpu",
+      "pandora_shared_scratch_dma",
+      "pandora_renderer_dma"
+    ],
+    "tools_and_real_callers_preserved": true
+  },
+  "source_implementation_commit": "1dffc7572decb538809f406495647bed9873bc4e",
+  "typed_capacity": [
+    {
+      "actual_native_capacity_within_charge": true,
+      "held_old_exact_across_eviction": true,
+      "programs": 3,
+      "release_closes_and_reclaims": true,
+      "retained_bytes": 2168968,
+      "typed_owners": 1,
+      "unique_native_owned_bytes": 2067180
+    },
+    {
+      "actual_native_capacity_within_charge": true,
+      "held_old_exact_across_eviction": true,
+      "programs": 6,
+      "release_closes_and_reclaims": true,
+      "retained_bytes": 4431574,
+      "typed_owners": 5,
+      "unique_native_owned_bytes": 4255868
+    },
+    {
+      "actual_native_capacity_within_charge": true,
+      "held_old_exact_across_eviction": true,
+      "programs": 9,
+      "release_closes_and_reclaims": true,
+      "retained_bytes": 6657396,
+      "typed_owners": 8,
+      "unique_native_owned_bytes": 6409736
+    }
+  ]
+}

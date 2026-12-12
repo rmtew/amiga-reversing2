@@ -139,7 +139,7 @@ static void typed_flow_refine_loop_cell_edge(const M68kRenderTypedFlowGraph *gra
         (uint32_t)count->values[0] + 1U != c->iterations) return;
     for (size_t j = 0U; j < c->requirement_count; ++j)
       if (!loop_cell_root_matches(&c->requirements[j], &node->typed_out)) return;
-    if (!i) entry = node->typed_out;
+    if (!i) typed_state_copy(&entry, &node->typed_out);
     else (void)typed_state_merge_into(&entry, &node->typed_out, lookup->policy);
   }
   for (size_t i = 0U; i < c->storage_count; ++i) {
@@ -468,6 +468,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   M68kLoopEntryRoot roots[M68K_LOOP_ROOT_LIMIT];
   M68kLoopEntrySnapshot entry;
   M68kLoopRangeRow *rows = NULL;
+  M68kRenderTypedFlowNode *retained_nodes=NULL;
   M68kLoopFieldRow *fields = NULL;
   size_t field_count = 0U, field_capacity = 0U;
   size_t row_count = 0U, row_capacity = 0U;
@@ -529,7 +530,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
     const M68kLoopEntryEdge *edge = &candidate->entries[i];
     if (graph->nodes[edge->node].has_out) continue;
     if (!edge->snapshot || !edge->iterations) { reason = "unknown_entry_counter"; goto cleanup; }
-    if (!found_entry) { entry = *edge->snapshot; iterations = edge->iterations; found_entry = 1; }
+    if (!found_entry) { typed_state_copy(&entry.typed, &edge->snapshot->typed); entry.platform = edge->snapshot->platform; iterations = edge->iterations; found_entry = 1; }
     else {
       if (iterations != edge->iterations) { reason = "different_entry_counts"; goto cleanup; }
       (void)typed_state_merge_into(&entry.typed, &edge->snapshot->typed, lookup->policy);
@@ -537,6 +538,13 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
     }
   }
   if (!found_entry) goto cleanup;
+  /* The final induction pass may loan packets only when nobody retains
+   * them for a later edit. Snapshot the touched body, not the whole member. */
+  if(lookup->retain_edit_flow && !preserve_cells) {
+    retained_nodes=malloc(body_count*sizeof(*retained_nodes));
+    if(!retained_nodes) goto allocation;
+    for(size_t i=0;i<body_count;++i) retained_nodes[i]=graph->nodes[body[i]];
+  }
   for (size_t i = 0U; i < body_count; ++i) {
     M68kRenderTypedFlowNode *node = &graph->nodes[body[i]];
     typed_state_clear_all(&node->typed_in); typed_state_clear_all(&node->typed_out);
@@ -609,7 +617,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   }
   if (context.failed) goto allocation;
   queue = malloc(body_count * sizeof(*queue)); if (!queue) goto allocation;
-  graph->nodes[candidate->header].typed_in = entry.typed;
+  typed_state_copy(&graph->nodes[candidate->header].typed_in, &entry.typed);
   graph->nodes[candidate->header].platform_in = entry.platform;
   graph->nodes[candidate->header].has_in = 2U; queue[queue_count++] = candidate->header;
   while (queue_count) {
@@ -636,7 +644,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
     for (size_t i = 0U; i < node->successor_count; ++i) {
       M68kRenderTypedFlowNode *next = &graph->nodes[node->successors[i]];
       int changed = !next->has_in;
-      if (!next->has_in) { next->typed_in = node->typed_out; next->platform_in = node->platform_out; }
+      if (!next->has_in) { typed_state_copy(&next->typed_in, &node->typed_out); next->platform_in = node->platform_out; }
       else {
         changed |= typed_state_merge_into(&next->typed_in, &node->typed_out, lookup->policy);
         changed |= platform_state_merge_into(&next->platform_in, &node->platform_out);
@@ -873,6 +881,8 @@ cleanup:
   }
   lookup->affine_entry_context = NULL;
   for (size_t i = 0U; i < body_count; ++i) graph->nodes[body[i]].has_in = graph->nodes[body[i]].has_out = 0U;
+  if(retained_nodes) for(size_t i=0;i<body_count;++i) graph->nodes[body[i]]=retained_nodes[i];
+  free(retained_nodes);
   affine_entry_destroy(&context); free(body); free(queue); free(rows); free(fields); return result;
 }
 
@@ -882,6 +892,7 @@ static int typed_flow_record_app_loop_ranges(M68kRenderLookup *lookup, const M68
   for (size_t section_index = 0U; section_index < workflow->section_count; ++section_index) {
     M68kRenderTypedFlowGraph *graph = &workflow->graphs[section_index];
     M68kCounterLoopCandidate *candidates = NULL; size_t count = 0U, capacity = 0U, snapshot_bytes = 0U;
+    uint8_t *retained_flags=NULL;
     int result = 0;
     /* Snapshot only potential external entry contexts before loaning the
      * existing CFG state storage. No second per-PC value/slot array exists. */
@@ -931,19 +942,30 @@ static int typed_flow_record_app_loop_ranges(M68kRenderLookup *lookup, const M68
           edge->iterations = (uint32_t)word->values[0] + 1U;
           edge->snapshot = malloc(sizeof(*edge->snapshot));
           if (!edge->snapshot) { result = -1; goto done; }
-          edge->snapshot->typed = node->typed_out; edge->snapshot->platform = node->platform_out;
+          typed_state_copy(&edge->snapshot->typed, &node->typed_out); edge->snapshot->platform = node->platform_out;
           snapshot_bytes += sizeof(*edge->snapshot);
         }
       }
     }
     if (preserve_cells && !count) { free(candidates); continue; }
     if (preserve_cells) workflow->loop_cells_loaned = 1U;
+    if(lookup->retain_edit_flow && !preserve_cells) {
+      retained_flags=malloc(graph->node_count ? graph->node_count*2 : 1);
+      if(!retained_flags) {result=-1;goto done;}
+      for(size_t i=0;i<graph->node_count;++i) {
+        retained_flags[2*i]=graph->nodes[i].has_in;retained_flags[2*i+1]=graph->nodes[i].has_out;
+      }
+    }
     for (size_t i = 0U; i < graph->node_count; ++i) graph->nodes[i].has_in = graph->nodes[i].has_out = 0U;
     for (size_t i = 0U; i < count; ++i)
       if (counter_loop_prove(lookup, decode, accepted_start, section_index, graph, &candidates[i], snapshot_bytes, preserve_cells) < 0) {
         result = -1; break;
       }
 done:
+    if(retained_flags) for(size_t i=0;i<graph->node_count;++i) {
+      graph->nodes[i].has_in=retained_flags[2*i];graph->nodes[i].has_out=retained_flags[2*i+1];
+    }
+    free(retained_flags);
     for (size_t i = 0U; i < count; ++i) {
       for (size_t j = 0U; j < candidates[i].entry_count; ++j) free(candidates[i].entries[j].snapshot);
       free(candidates[i].entries);

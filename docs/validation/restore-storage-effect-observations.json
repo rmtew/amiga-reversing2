@@ -1,0 +1,968 @@
+{
+  "schema": "restore-storage-effect-observations-v1",
+  "baseline": "091ac562b8cb2136910441356897ba72a30f530f",
+  "engine_sha256": "1e6295716999ba66fe5bf30b3f7eac242077945352b7ba8c7cfaa96a79e2f220",
+  "fast_save_enabled": false,
+  "complete_retraction_contract": false,
+  "authority_changed": false,
+  "native_semantics_changed": false,
+  "native_builds": 1,
+  "build_log_wall_span_seconds": 24.532,
+  "build_timing_scope": "Log birth-to-last-write, not an isolated CPU profile. No repeat compilation.",
+  "red": {
+    "passed": 0,
+    "failed": 2,
+    "seconds": 7.04,
+    "reason": "Normal writer/source effects already present; missing kind-12 storage and kind-13 selected-call observations. Alias case reached its real named-then-numeric operands before failing."
+  },
+  "focused_green": {
+    "passed": 5,
+    "seconds": 45.84,
+    "command": "PYTHONPATH=. python -m pytest tests/test_restore_caller_session.py -k 'summary_replacement or canonical_storage or fixed_touch' -q",
+    "scope": "Independent code/storage scale clean oracle; initial replacement/removal and alias; public raw frozen proof in baseline fixed-touch case."
+  },
+  "final_lifecycle": {
+    "passed": 4,
+    "seconds": 76.96,
+    "command": "PYTHONPATH=. python -m pytest tests/test_restore_caller_session.py -k 'summary_replacement or canonical_storage' -q",
+    "scope": "Three independently scaled four-transaction sequences plus alias negative, clean source/dependency equality, fresh reopen and exact inverse."
+  },
+  "compatibility": {
+    "passed": 13,
+    "failed": 1,
+    "seconds": 2.72,
+    "command": "PYTHONPATH=. python -m pytest tests/test_definition_call_boundaries.py -q",
+    "failure": "test_typed_identity_results_keep_origin_and_aliases expects stale component writer refusal for a disjoint old-base annotation. Shared writer composes it. Not changed or claimed qualified; writer code untouched in this candidate."
+  },
+  "transactions": [
+    {
+      "unrelated_code": 0,
+      "unrelated_storage_words": 8,
+      "transactions": [
+        {
+          "mode": "identity",
+          "save_seconds": 0.7709105270041618,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [],
+            "added": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ]
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "catalog-function-summary-entry-h0-00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 0,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 1,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.05747049697674811,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 98,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.002162,
+              "platform_analysis_typed_graph_seconds": 0.000123,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 74,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 25,
+            "whole_owner_document_materialized": true
+          }
+        },
+        {
+          "mode": "clobber",
+          "save_seconds": 0.6497804059763439,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ],
+            "added": []
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "catalog-function-summary-entry-h0-00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 0,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.08140711797750555,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 98,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.001436,
+              "platform_analysis_typed_graph_seconds": 7.8e-05,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 74,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 25,
+            "whole_owner_document_materialized": true
+          }
+        },
+        {
+          "mode": "absent",
+          "save_seconds": 0.554605426004855,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [],
+            "added": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ]
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "inferred_local_s0_o00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            },
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "inferred_local_s0_o00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.06276086199795827,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 98,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.002559,
+              "platform_analysis_typed_graph_seconds": 9.3e-05,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 74,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 25,
+            "whole_owner_document_materialized": true
+          }
+        },
+        {
+          "mode": "clobber_added",
+          "save_seconds": 0.5761129849997815,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ],
+            "added": []
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "catalog-function-summary-entry-h0-00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 0,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.09952051300206222,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 98,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.002536,
+              "platform_analysis_typed_graph_seconds": 9.8e-05,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 74,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 25,
+            "whole_owner_document_materialized": true
+          }
+        }
+      ]
+    },
+    {
+      "unrelated_code": 32,
+      "unrelated_storage_words": 0,
+      "transactions": [
+        {
+          "mode": "identity",
+          "save_seconds": 1.5312344190024305,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [],
+            "added": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ]
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "catalog-function-summary-entry-h0-00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 0,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 1,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 360,
+            "accepted_cfg_input_instructions": 141,
+            "baseline_materialization_seconds": 0.2794689260190353,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 818,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.007254,
+              "platform_analysis_typed_graph_seconds": 0.001572,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 378,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 145,
+            "whole_owner_document_materialized": true
+          }
+        },
+        {
+          "mode": "clobber",
+          "save_seconds": 1.5755957619985566,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ],
+            "added": []
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "catalog-function-summary-entry-h0-00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 0,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 360,
+            "accepted_cfg_input_instructions": 141,
+            "baseline_materialization_seconds": 0.3410095379804261,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 818,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.009771,
+              "platform_analysis_typed_graph_seconds": 0.00227,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 378,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 145,
+            "whole_owner_document_materialized": true
+          }
+        },
+        {
+          "mode": "absent",
+          "save_seconds": 1.3170296500029508,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [],
+            "added": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ]
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "inferred_local_s0_o00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            },
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "inferred_local_s0_o00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 360,
+            "accepted_cfg_input_instructions": 141,
+            "baseline_materialization_seconds": 0.2972940129984636,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 818,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.003264,
+              "platform_analysis_typed_graph_seconds": 0.002083,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 378,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 145,
+            "whole_owner_document_materialized": true
+          }
+        },
+        {
+          "mode": "clobber_added",
+          "save_seconds": 1.300107304006815,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ],
+            "added": []
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "catalog-function-summary-entry-h0-00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 0,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 360,
+            "accepted_cfg_input_instructions": 141,
+            "baseline_materialization_seconds": 0.28211378600099124,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 818,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.010987,
+              "platform_analysis_typed_graph_seconds": 0.00256,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 378,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 145,
+            "whole_owner_document_materialized": true
+          }
+        }
+      ]
+    },
+    {
+      "unrelated_code": 0,
+      "unrelated_storage_words": 32,
+      "transactions": [
+        {
+          "mode": "identity",
+          "save_seconds": 0.7209181019861717,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [],
+            "added": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ]
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "catalog-function-summary-entry-h0-00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 0,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 1,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.07687796201207675,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 146,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.002229,
+              "platform_analysis_typed_graph_seconds": 0.000329,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 122,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 49,
+            "whole_owner_document_materialized": true
+          }
+        },
+        {
+          "mode": "clobber",
+          "save_seconds": 0.7058824060077313,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ],
+            "added": []
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "catalog-function-summary-entry-h0-00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 0,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.10473351698601618,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 146,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.001731,
+              "platform_analysis_typed_graph_seconds": 0.000215,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 122,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 49,
+            "whole_owner_document_materialized": true
+          }
+        },
+        {
+          "mode": "absent",
+          "save_seconds": 0.6701735669921618,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [],
+            "added": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ]
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "inferred_local_s0_o00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            },
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "inferred_local_s0_o00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 1,
+              "escape_state": 1,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.08719554799608886,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 146,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.000703,
+              "platform_analysis_typed_graph_seconds": 0.000208,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 122,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 49,
+            "whole_owner_document_materialized": true
+          }
+        },
+        {
+          "mode": "clobber_added",
+          "save_seconds": 0.5506738950207364,
+          "source_selection_sites": [
+            [
+              0,
+              18
+            ]
+          ],
+          "emitted_expressions": {
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 18
+              }
+            ],
+            "added": []
+          },
+          "accepted_fact_change_count": 0,
+          "causal_producer_ownership_available": false,
+          "effects": [
+            {
+              "consumer": 14,
+              "section": 0,
+              "target_known": true,
+              "target_section": 0,
+              "target": 24,
+              "summary_id": "catalog-function-summary-entry-h0-00000018",
+              "generated_platform": false,
+              "register_state": 1,
+              "memory_state": 0,
+              "escape_state": 0,
+              "invalid": false,
+              "result_count": 0,
+              "memory_effect_count": 0,
+              "escape_count": 0,
+              "complete_for_retraction": false
+            }
+          ],
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 40,
+            "accepted_cfg_input_instructions": 13,
+            "baseline_materialization_seconds": 0.07365540598402731,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 146,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.001595,
+              "platform_analysis_typed_graph_seconds": 0.000121,
+              "queue_iterations": 0
+            },
+            "original_bytes_authenticated": 122,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 49,
+            "whole_owner_document_materialized": true
+          }
+        }
+      ]
+    }
+  ],
+  "limitations": [
+    "Observations are optional source-capture diagnostics, not a complete portable dependency/retraction contract.",
+    "Call observations may repeat across native recording passes; exact multiplicity is compared to clean analysis, not silently dropped.",
+    "Stored interpretation hit is not proof of concrete numeric contents or global reaching definition.",
+    "Effect states use native enum values: 0 unknown, 1 explicit. Unknown memory/escape effects never become no-ops.",
+    "No complete epoch-bound physical cell/alias/escape read/write set, transitive exported-result ownership, or scoped-call source planner.",
+    "Full canonical-owner fallback remains; no bounded-work or latency closure claimed.",
+    "No full v26/native qualification, private admission, authority/default/target/main change or release gate."
+  ],
+  "storage": {
+    "known": [
+      {
+        "consumer": 58,
+        "section": 0,
+        "operand": 1,
+        "access": "write",
+        "width": 4,
+        "domain": "physical_bus",
+        "application_displacement": 0,
+        "value_available": false,
+        "value_producer": 0,
+        "spans": [
+          [
+            4138,
+            4142
+          ]
+        ],
+        "invalidates": "ordinary_footprint_consumer",
+        "complete_for_retraction": false
+      },
+      {
+        "consumer": 62,
+        "section": 0,
+        "operand": 0,
+        "access": "read",
+        "width": 4,
+        "domain": "physical_bus",
+        "application_displacement": 0,
+        "value_available": true,
+        "value_producer": 58,
+        "spans": [
+          [
+            4138,
+            4142
+          ]
+        ],
+        "invalidates": "not_a_write",
+        "complete_for_retraction": false
+      },
+      {
+        "consumer": 72,
+        "section": 0,
+        "operand": 0,
+        "access": "read",
+        "width": 4,
+        "domain": "physical_bus",
+        "application_displacement": 0,
+        "value_available": false,
+        "value_producer": 0,
+        "spans": [
+          [
+            4138,
+            4142
+          ]
+        ],
+        "invalidates": "not_a_write",
+        "complete_for_retraction": false
+      }
+    ],
+    "unknown": {
+      "consumer": 70,
+      "section": 0,
+      "operand": 1,
+      "access": "write",
+      "width": 4,
+      "domain": "unknown_alias",
+      "application_displacement": 0,
+      "value_available": false,
+      "value_producer": 0,
+      "spans": [],
+      "invalidates": "all_potentially_aliased_cells",
+      "complete_for_retraction": false
+    }
+  },
+  "observation_proof_source_sha256": {
+    "src/m68k_analysis_render_lookup.c": "55f5ecd09c12a06770a9e503673c4f078fc22687bbb082d6cf82c1c78c046018",
+    "src/m68k_render_lookup_internal.h": "e8495dbe9de966ec734343e402faa65f9e0dd0aba5b636f8c36e9de4637e147d",
+    "amiga_reversing/tools/definition_checkpoint.py": "047d6382963e96a0711d72819217ddf24ccdb6d84cd66781ba0408a2134b2cef",
+    "tests/restore_workflow/cases.py": "aaf7e5b1b665d2faf6a59ec2c0b9b077eee83fb81b06b2315c33e779413d9b99",
+    "tests/test_restore_caller_session.py": "2224f1fa118aedc5c8df436f1bf5f8e44bf57771c8e303be1bfe60823f42787b"
+  },
+  "final_source_sha256": {
+    "src/m68k_analysis_render_lookup.c": "55f5ecd09c12a06770a9e503673c4f078fc22687bbb082d6cf82c1c78c046018",
+    "src/m68k_render_lookup_internal.h": "e8495dbe9de966ec734343e402faa65f9e0dd0aba5b636f8c36e9de4637e147d",
+    "amiga_reversing/tools/definition_checkpoint.py": "71d3099f33d307af3c94093eb1a35e72206cd5b88184a7a2295584ef22123ac5",
+    "tests/restore_workflow/cases.py": "aaf7e5b1b665d2faf6a59ec2c0b9b077eee83fb81b06b2315c33e779413d9b99",
+    "tests/test_restore_caller_session.py": "2224f1fa118aedc5c8df436f1bf5f8e44bf57771c8e303be1bfe60823f42787b",
+    "amiga_reversing/tools/definition_type_scopes.py": "b9ff903624d0193abf9ee2cf9ccf32bdfd0a5a4d6d1e7be2cb6918642760db72",
+    "amiga_reversing/disasm/restoration_owner_composition.py": "2d1b434672945b4532a0d9a01f8df2a1a21ec7296bef6d30d928f387886802f1",
+    "tests/test_definition_mixed_batches.py": "426596d437d77e3968a8ec4817253bee6bec6980bf0c727bbe9c0ddc4891514a"
+  },
+  "withdrawal": {
+    "red": {
+      "failed": 1,
+      "seconds": 2.14,
+      "scope": "Nominal routine-input edit under former kind-11-only withdrawal retains stale kind-12 snapshot. Temporary old guard restored immediately after test."
+    },
+    "green": {
+      "passed": 8,
+      "seconds": 12.7,
+      "command": "PYTHONPATH=. python -m pytest tests/test_definition_mixed_batches.py -q",
+      "scope": "Full existing mixed-family controls plus changed-site observation withdrawal/unaffected-site preservation."
+    },
+    "fix": "Shared optional observation classification (11,12,13) in existing scoped and independent-composition withdrawal. No new recomputation or authority."
+  },
+  "observer_repairs": [
+    {
+      "seconds": 2.06,
+      "failed": 1,
+      "reason": "Initially tested withdrawal on scalar field rename, which intentionally preserves unchanged input snapshots."
+    },
+    {
+      "seconds": 10.97,
+      "passed": 7,
+      "failed": 1,
+      "reason": "Same incorrect field-rename observer; corrected to actual nominal input change, then reproduced old withdrawal red separately."
+    }
+  ]
+}

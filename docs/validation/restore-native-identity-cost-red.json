@@ -1,0 +1,275 @@
+{
+  "schema": "restore-native-identity-cost-red-v1",
+  "implementation_base": "dcb1d50a",
+  "profile_command": "RESTORE_WORKFLOW_PROFILE_DIR=PRIVATE_DIR PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case references --case rename --case comments --case disk_work_scale --receipt PRIVATE_RESULT.json",
+  "measurement_limit": "Instrumented profiles identify cumulative costs; independent unprofiled before/after runs measure latency. Profiles overlap, are not wall-time partitions, and do not include background native job CPU.",
+  "profile_fixture_correctness": {
+    "references": "pass",
+    "rename": "pass",
+    "comments": "pass",
+    "disk_work_scale": "pass"
+  },
+  "profiles": {
+    "app-contract": {
+      "requests": 156,
+      "profiled_seconds": 0.014886898,
+      "calls": {}
+    },
+    "commands": {
+      "requests": 2,
+      "profiled_seconds": 0.13962605900000002,
+      "calls": {
+        "c_backend.py:_require_loaded_native_identity": {
+          "primitive_calls": 8,
+          "total_calls": 8,
+          "self_seconds": 0.0008926060000000001,
+          "cumulative_seconds": 0.123605135
+        },
+        "definition_components.py:_authenticate": {
+          "primitive_calls": 2,
+          "total_calls": 2,
+          "self_seconds": 5.9835000000000006e-05,
+          "cumulative_seconds": 0.062359039000000005
+        },
+        "c_backend.py:native_backend_identity": {
+          "primitive_calls": 4,
+          "total_calls": 4,
+          "self_seconds": 2.2863e-05,
+          "cumulative_seconds": 0.123672183
+        }
+      }
+    },
+    "inspect": {
+      "requests": 20,
+      "profiled_seconds": 1.469742291,
+      "calls": {
+        "c_backend.py:_require_loaded_native_identity": {
+          "primitive_calls": 72,
+          "total_calls": 72,
+          "self_seconds": 0.003020811,
+          "cumulative_seconds": 1.0870425320000001
+        },
+        "definition_components.py:_authenticate": {
+          "primitive_calls": 20,
+          "total_calls": 20,
+          "self_seconds": 0.0014713450000000004,
+          "cumulative_seconds": 0.65999558
+        },
+        "c_backend.py:native_backend_identity": {
+          "primitive_calls": 36,
+          "total_calls": 36,
+          "self_seconds": 0.000261818,
+          "cumulative_seconds": 1.088140591
+        },
+        "definition_projects.py:open_owner": {
+          "primitive_calls": 10,
+          "total_calls": 10,
+          "self_seconds": 0.000136368,
+          "cumulative_seconds": 0.33264120900000005
+        }
+      }
+    },
+    "interpret": {
+      "requests": 11,
+      "profiled_seconds": 1.049736254,
+      "calls": {
+        "c_backend.py:_require_loaded_native_identity": {
+          "primitive_calls": 53,
+          "total_calls": 53,
+          "self_seconds": 0.0015537790000000001,
+          "cumulative_seconds": 0.793701104
+        },
+        "definition_components.py:_authenticate": {
+          "primitive_calls": 17,
+          "total_calls": 17,
+          "self_seconds": 0.0011590130000000002,
+          "cumulative_seconds": 0.535717545
+        },
+        "c_backend.py:native_backend_identity": {
+          "primitive_calls": 25,
+          "total_calls": 25,
+          "self_seconds": 0.00014453700000000003,
+          "cumulative_seconds": 0.7516602550000001
+        },
+        "definition_projects.py:open_owner": {
+          "primitive_calls": 5,
+          "total_calls": 5,
+          "self_seconds": 6.346700000000001e-05,
+          "cumulative_seconds": 0.164511829
+        }
+      }
+    },
+    "query": {
+      "requests": 10,
+      "profiled_seconds": 0.5992860390000002,
+      "calls": {
+        "c_backend.py:_require_loaded_native_identity": {
+          "primitive_calls": 38,
+          "total_calls": 38,
+          "self_seconds": 0.0013872300000000001,
+          "cumulative_seconds": 0.557049231
+        },
+        "definition_components.py:_authenticate": {
+          "primitive_calls": 10,
+          "total_calls": 10,
+          "self_seconds": 0.000782718,
+          "cumulative_seconds": 0.315182866
+        },
+        "c_backend.py:native_backend_identity": {
+          "primitive_calls": 19,
+          "total_calls": 19,
+          "self_seconds": 0.00011819700000000001,
+          "cumulative_seconds": 0.557491367
+        }
+      }
+    },
+    "rollback": {
+      "requests": 10,
+      "profiled_seconds": 1.895862656,
+      "calls": {
+        "c_backend.py:_require_loaded_native_identity": {
+          "primitive_calls": 101,
+          "total_calls": 101,
+          "self_seconds": 0.0035703149999999997,
+          "cumulative_seconds": 1.623516799
+        },
+        "definition_components.py:_authenticate": {
+          "primitive_calls": 50,
+          "total_calls": 50,
+          "self_seconds": 0.001955902,
+          "cumulative_seconds": 1.632413127
+        },
+        "c_backend.py:native_backend_identity": {
+          "primitive_calls": 50,
+          "total_calls": 50,
+          "self_seconds": 0.00036570400000000006,
+          "cumulative_seconds": 1.6115366830000002
+        },
+        "definition_projects.py:open_owner": {
+          "primitive_calls": 5,
+          "total_calls": 5,
+          "self_seconds": 7.4017e-05,
+          "cumulative_seconds": 0.20058999500000002
+        }
+      }
+    },
+    "source-export": {
+      "requests": 46,
+      "profiled_seconds": 74.11267852600002,
+      "calls": {
+        "c_backend.py:_require_loaded_native_identity": {
+          "primitive_calls": 4281,
+          "total_calls": 4281,
+          "self_seconds": 0.13891889500000001,
+          "cumulative_seconds": 60.461441224
+        },
+        "definition_components.py:_authenticate": {
+          "primitive_calls": 1438,
+          "total_calls": 1438,
+          "self_seconds": 0.05520168700000001,
+          "cumulative_seconds": 42.95404498
+        },
+        "source_definition_records.py:open_source_artifact": {
+          "primitive_calls": 296,
+          "total_calls": 296,
+          "self_seconds": 0.362113021,
+          "cumulative_seconds": 26.33555194700001
+        },
+        "source_definition_records.py:inline_source_text_with_profile": {
+          "primitive_calls": 571,
+          "total_calls": 571,
+          "self_seconds": 0.0069367230000000005,
+          "cumulative_seconds": 0.167113853
+        },
+        "c_backend.py:native_backend_identity": {
+          "primitive_calls": 1988,
+          "total_calls": 1988,
+          "self_seconds": 0.031756360000000004,
+          "cumulative_seconds": 57.553598011000005
+        },
+        "c_backend.py:inline_source_text_with_profile": {
+          "primitive_calls": 571,
+          "total_calls": 571,
+          "self_seconds": 0.006840606,
+          "cumulative_seconds": 0.15887516599999998
+        },
+        "c_backend.py:source_package_payload": {
+          "primitive_calls": 275,
+          "total_calls": 275,
+          "self_seconds": 0.005830694000000001,
+          "cumulative_seconds": 0.09593445699999999
+        },
+        "definition_projects.py:open_owner": {
+          "primitive_calls": 275,
+          "total_calls": 275,
+          "self_seconds": 0.005929106999999999,
+          "cumulative_seconds": 8.874232966
+        },
+        "source_definition_records.py:_fresh_export_inputs": {
+          "primitive_calls": 550,
+          "total_calls": 550,
+          "self_seconds": 0.032938271000000005,
+          "cumulative_seconds": 34.117579842
+        },
+        "restoration_current_disk.py:_render_owner": {
+          "primitive_calls": 275,
+          "total_calls": 275,
+          "self_seconds": 0.030213169,
+          "cumulative_seconds": 69.521374321
+        },
+        "source_definition_records.py:source_package_payload": {
+          "primitive_calls": 275,
+          "total_calls": 275,
+          "self_seconds": 0.004895028,
+          "cumulative_seconds": 34.138769899
+        },
+        "restoration_current_disk.py:_render": {
+          "primitive_calls": 25,
+          "total_calls": 25,
+          "self_seconds": 0.010187364,
+          "cumulative_seconds": 66.568506014
+        }
+      }
+    },
+    "state": {
+      "requests": 59,
+      "profiled_seconds": 15.973254376000002,
+      "calls": {
+        "c_backend.py:_require_loaded_native_identity": {
+          "primitive_calls": 884,
+          "total_calls": 892,
+          "self_seconds": 0.03110832600000001,
+          "cumulative_seconds": 12.074359996000004
+        },
+        "definition_components.py:_authenticate": {
+          "primitive_calls": 106,
+          "total_calls": 110,
+          "self_seconds": 0.0044179100000000015,
+          "cumulative_seconds": 3.4407395080000005
+        },
+        "c_backend.py:native_backend_identity": {
+          "primitive_calls": 408,
+          "total_calls": 411,
+          "self_seconds": 0.006154938,
+          "cumulative_seconds": 11.619492432999998
+        },
+        "definition_projects.py:open_owner": {
+          "primitive_calls": 7,
+          "total_calls": 7,
+          "self_seconds": 0.000912352,
+          "cumulative_seconds": 0.585501791
+        }
+      }
+    }
+  },
+  "red_control": {
+    "command": "PYTHONPATH=. python -m pytest tests/test_native_identity_cost.py -q",
+    "failed": [
+      "test_native_identity_authenticates_once_each_call"
+    ],
+    "passed": 2,
+    "observed": "Two reads/hashes of identical backend bytes for one identity request. Replacement and wrong-root checks already refuse.",
+    "log_sha256": "3031de64f20887df143007ebfd5331346dcc5578ca1dfecfa1b369e5c691eaf7"
+  },
+  "limits": "All existing correctness, latency, retained-operation and native copied-range gates stay unchanged. No claim of full replacement qualification."
+}

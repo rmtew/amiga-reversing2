@@ -1,0 +1,78 @@
+{
+  "additional_setup_boundary": "Normal TargetMetadata dropped layouts/bootstrap contracts; corrected wire comparison first reproduced missing memory_layouts, then shared validation/transport passed.",
+  "baseline": {
+    "reached_operation": "allocation_plan",
+    "reason": "OperationRefusal: allocation_plan: current-definition normal operation not yet implemented: allocation_plan",
+    "seconds": 1.5615407760051312,
+    "setup_admission_and_source_export": "passed",
+    "status": "red"
+  },
+  "candidate": {
+    "evidence": {
+      "clean_agreement": true,
+      "fresh_reopen": true,
+      "native_candidate_and_actual_geometry": true,
+      "readonly_and_exact_inverse": true,
+      "samples": [
+        {
+          "clean_equal": true,
+          "fresh_equal": true,
+          "mode": "raw",
+          "readonly_source_exact": true,
+          "unresolved": false
+        },
+        {
+          "clean_equal": true,
+          "fresh_equal": true,
+          "mode": "disk",
+          "readonly_source_exact": true,
+          "unresolved": false
+        },
+        {
+          "clean_equal": true,
+          "fresh_equal": true,
+          "mode": "raw",
+          "readonly_source_exact": true,
+          "unresolved": true
+        }
+      ],
+      "scope": "Canonical owner declared geometry only; no runtime allocator observation, patch or derived-image admission.",
+      "scope_and_stale_refused": true
+    },
+    "normal_requests": 41,
+    "operation_seconds": [
+      0.09722965699620545,
+      0.09592560700548347,
+      0.10287965201132465,
+      0.2916262140061008,
+      0.12131674200645648,
+      0.1020722600078443,
+      0.08433067200530786,
+      0.08955817300011404,
+      0.1983154619956622,
+      0.10835952700290363,
+      0.21427303200471215
+    ],
+    "seconds": 7.81724326001131,
+    "status": "pass"
+  },
+  "case": "retained_allocation_plan",
+  "fixture_scope": "Public retained-prefix original and authored runtime-only pointer; not runtime allocation evidence.",
+  "focused_controls": {
+    "metadata_roundtrip_passed": 1,
+    "metadata_roundtrip_seconds": 0.19,
+    "native_units_failed": 0,
+    "native_units_passed": 908,
+    "passed": 47,
+    "seconds": 9.33
+  },
+  "native_backend_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+  "reproduce": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case retained_allocation_plan --receipt /tmp/restore-allocation.json (focused run intentionally reports unexercised full-suite gates as red)",
+  "schema": "restore-focused-qualification-v1",
+  "setup_repairs": [
+    "complete authored metadata provenance",
+    "bounded assembler input lines",
+    "raw source_text versus disk package response"
+  ],
+  "source_definition_dependency": "runtime-only nominal symbol and logical value capture fixed separately; clean package and plan parity passed."
+}

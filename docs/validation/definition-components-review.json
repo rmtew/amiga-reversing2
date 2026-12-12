@@ -1,0 +1,241 @@
+{
+  "schema": "definition-components-review-proof-v1",
+  "base_framework": "18e83e4aa1acda3802cdef467f0ef898ef2e51aa",
+  "fixture": "F.O.F.T. Main",
+  "input": {
+    "size": 489472,
+    "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+  },
+  "backend_sha256": "49a1a09f5297892b15385c913012f6c0ee7c470e8ed985e434a0ac74f76e59d5",
+  "environment": {
+    "python": "3.14.10",
+    "os": "Linux",
+    "machine": "x86_64"
+  },
+  "migration": {
+    "parse": 2.256552552978974,
+    "migration": 4.347598091000691,
+    "base_revision": "e7deb8e9c38eb3334a8145a00ba43d61fbb7caaef66938b4c9505394c1deeb16",
+    "edits": [
+      {
+        "elapsed": 0.16022421000525355,
+        "authenticated_component_bytes": 105726818,
+        "changed_object_bytes": 29970,
+        "manifest_bytes": 35640,
+        "whole_document_materialized": false,
+        "semantic_analysis_runs": 0
+      },
+      {
+        "elapsed": 0.19073183299042284,
+        "authenticated_component_bytes": 105726825,
+        "changed_object_bytes": 29968,
+        "manifest_bytes": 35640,
+        "whole_document_materialized": false,
+        "semantic_analysis_runs": 0
+      },
+      {
+        "elapsed": 0.1688059859443456,
+        "authenticated_component_bytes": 105726823,
+        "changed_object_bytes": 29963,
+        "manifest_bytes": 35640,
+        "whole_document_materialized": false,
+        "semantic_analysis_runs": 0
+      }
+    ],
+    "materialize": 6.545230327988975,
+    "exact_materialized_parity": true
+  },
+  "fresh_lookup": {
+    "cli_entry_wall_seconds": 0.145575569011271,
+    "decoder_sha256": "49a1a09f5297892b15385c913012f6c0ee7c470e8ed985e434a0ac74f76e59d5",
+    "disk_verified": false,
+    "first_query_seconds": 0.037262625992298126,
+    "latest_head_claimed": false,
+    "native_artifact_constructions": 0,
+    "open_seconds": 0.10742657200898975,
+    "operation": "inspect",
+    "render_rows_built": 2,
+    "revision": "e7deb8e9c38eb3334a8145a00ba43d61fbb7caaef66938b4c9505394c1deeb16",
+    "scope": "immutable_revision_rendered_lookup",
+    "semantic_analysis_runs": 0,
+    "view_profile": {
+      "lazy_components": true
+    },
+    "warm_query_seconds": 0.0007345610065385699,
+    "fresh_process_wall_seconds": 0.300180085003376,
+    "rendered_instruction_matches_reference": true
+  },
+  "repeated_edits_and_fresh_reopen": [
+    {
+      "commit_seconds": 0.20247062802081928,
+      "fresh_process_lookup_seconds": 0.38880925002740696,
+      "receipt": {
+        "cli_entry_wall_seconds": 0.15773311303928494,
+        "decoder_sha256": "49a1a09f5297892b15385c913012f6c0ee7c470e8ed985e434a0ac74f76e59d5",
+        "disk_verified": false,
+        "first_query_seconds": 0.03771814604988322,
+        "latest_head_claimed": false,
+        "native_artifact_constructions": 0,
+        "open_seconds": 0.11885989003349096,
+        "operation": "inspect",
+        "render_rows_built": 2,
+        "revision": "117b1bad15743095bb6a9e159b9be129ba9acc6bd7ca2c503c2b39a2fa7960c4",
+        "scope": "immutable_revision_rendered_lookup",
+        "semantic_analysis_runs": 0,
+        "view_profile": {
+          "lazy_components": true
+        },
+        "warm_query_seconds": 0.0009911000379361212
+      },
+      "authenticated_component_bytes": 105726818,
+      "changed_object_bytes": 29970,
+      "manifest_bytes": 35640,
+      "whole_document_materialized": false,
+      "semantic_analysis_runs": 0
+    },
+    {
+      "commit_seconds": 0.18244923499878496,
+      "fresh_process_lookup_seconds": 0.5059785220073536,
+      "receipt": {
+        "cli_entry_wall_seconds": 0.19477507896954194,
+        "decoder_sha256": "49a1a09f5297892b15385c913012f6c0ee7c470e8ed985e434a0ac74f76e59d5",
+        "disk_verified": false,
+        "first_query_seconds": 0.05056042200885713,
+        "latest_head_claimed": false,
+        "native_artifact_constructions": 0,
+        "open_seconds": 0.14330195396905765,
+        "operation": "inspect",
+        "render_rows_built": 2,
+        "revision": "b2b608cb46e855cb576ec64ebbdc7959fff97dafce6e3c08537cb21bb4bbbfea",
+        "scope": "immutable_revision_rendered_lookup",
+        "semantic_analysis_runs": 0,
+        "view_profile": {
+          "lazy_components": true
+        },
+        "warm_query_seconds": 0.0007608539890497923
+      },
+      "authenticated_component_bytes": 105726825,
+      "changed_object_bytes": 29968,
+      "manifest_bytes": 35640,
+      "whole_document_materialized": false,
+      "semantic_analysis_runs": 0
+    },
+    {
+      "commit_seconds": 0.20188497501658276,
+      "fresh_process_lookup_seconds": 0.2814673649845645,
+      "receipt": {
+        "cli_entry_wall_seconds": 0.12626871600514278,
+        "decoder_sha256": "49a1a09f5297892b15385c913012f6c0ee7c470e8ed985e434a0ac74f76e59d5",
+        "disk_verified": false,
+        "first_query_seconds": 0.030497575004119426,
+        "latest_head_claimed": false,
+        "native_artifact_constructions": 0,
+        "open_seconds": 0.09494906500913203,
+        "operation": "inspect",
+        "render_rows_built": 2,
+        "revision": "e7deb8e9c38eb3334a8145a00ba43d61fbb7caaef66938b4c9505394c1deeb16",
+        "scope": "immutable_revision_rendered_lookup",
+        "semantic_analysis_runs": 0,
+        "view_profile": {
+          "lazy_components": true
+        },
+        "warm_query_seconds": 0.0006722339894622564
+      },
+      "authenticated_component_bytes": 105726823,
+      "changed_object_bytes": 29963,
+      "manifest_bytes": 35640,
+      "whole_document_materialized": false,
+      "semantic_analysis_runs": 0
+    }
+  ],
+  "source_export": {
+    "checkpoint_load_seconds": 6.654207406973001,
+    "cli_entry_wall_seconds": 40.739234350970946,
+    "component_revision": "e7deb8e9c38eb3334a8145a00ba43d61fbb7caaef66938b4c9505394c1deeb16",
+    "disk_verified": false,
+    "full_analysis_json": "unavailable; independent analysis required",
+    "operation": "export",
+    "package_json_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+    "packaging_seconds": 6.190687428985257,
+    "profile": {
+      "authentication_seconds": 1.2008474069880322,
+      "control_discovery_runs": 0,
+      "dto_hydration_seconds": 5.707136776007246,
+      "full_analysis_json_available": false,
+      "post_freshness_seconds": 1.0714916749857366,
+      "semantic_analysis_runs": 0,
+      "source_emission_seconds": 19.699603441986255,
+      "total_seconds": 27.679079967958387
+    },
+    "revision": "872734b544d670b1cc1c0a88f30dbe8108d95bb574f9372bce55c994b9c62aa5",
+    "scope": "accepted_source_definitions",
+    "fresh_process_wall_seconds": 41.19858609698713,
+    "exact_package_parity": true
+  },
+  "semantic_limit": {
+    "source_range": [
+      358904,
+      359040
+    ],
+    "dependent_operands": [
+      359286,
+      359290,
+      359294
+    ],
+    "result": "explicit_wider_analysis_required",
+    "reason": "full analysis required: owner is not an isolated primitive scalar",
+    "local_semantic_parity_claimed": false
+  },
+  "controls": {
+    "focused_suite": {
+      "passed": 60,
+      "failed": 0
+    },
+    "process_exit_fault_stages": [
+      "objects_durable",
+      "manifest_durable",
+      "head_pending_durable",
+      "head_published"
+    ],
+    "crash_scope": "process crash with fsync ordering, not a hardware power-loss test",
+    "rejections": [
+      "stale writer parent",
+      "same-size wrong original",
+      "tampered unused component",
+      "incompatible schema",
+      "wrong backend",
+      "modified manifest"
+    ],
+    "small_fixture_source_parity": true,
+    "measurement_entry_point_smoke_test": true
+  },
+  "tree_parity": {
+    "materialized_files": 41,
+    "main_asset_descriptors": 32,
+    "package_exact": true,
+    "reanalysis_runs": 0,
+    "discovery_runs": 0
+  },
+  "prior_whole_disk_proof": "definition-checkpoint-source-consumer.json",
+  "disk_gate_rerun": false,
+  "proof_scope": "Exact previous Main package recovered; no changed frozen final artifact. No new disk-level or runtime proof claimed.",
+  "budgets": {
+    "cold_open_under_3_seconds": true,
+    "warm_lexical_commit_under_250_ms": true,
+    "semantic_edit_under_5_seconds": "not established; dependent arrays require wider analysis",
+    "fresh_complete_export_under_5_seconds": false
+  },
+  "limits": [
+    "Opt-in review prototype only; production defaults unchanged.",
+    "Query marks unloaded facts and indexes unavailable.",
+    "Export explicitly materializes and validates the full definition document.",
+    "All referenced component bytes rehashed at commit and export; no cross-request semantic cache.",
+    "Current definitions only; no parent-chain replay, asset blobs or original payload.",
+    "Native source-only profile currently reports zero header/walk/footer counters; 19.7 seconds is native constructor aggregate, not a proven phase attribution."
+  ],
+  "next_steps": [
+    "Expose actual source-only constructor parse/lookup/header/walk/footer stage costs before choosing a native optimization.",
+    "Remove proven duplicate whole-tree work in the existing emitter; retain exact source/asset tree and separate media proof.",
+    "Prove dependency closure for Audio2 array add/remove and compare both directions to clean analysis; current primitive edit cannot do so."
+  ]
+}
