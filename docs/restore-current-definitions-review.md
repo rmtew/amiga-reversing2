@@ -10006,3 +10006,9 @@ or a hidden edit prerequisite. General initial-project admission, isolated
 native live/peak, Python allocation totals and hardware cache misses are not
 measured here. The receipt records work transferred to admission and costs
 introduced under lock, rather than treating source-cell reads alone as success.
+
+The retained field interpret-request foreground samples are0.160–0.207 s on
+the candidate, separately from durable/current completion. They are one
+heavy-observer observation per cohort, not a repeated250 ms qualification. The
+unchanged strict effect observer does not separately measure foreground ack;
+that measurement gap remains explicit rather than inferred from durable time.
