@@ -358,7 +358,44 @@ def _ordered_group(path, value, put):
     return {"path": path, "kind": "ordered-list", "count": len(value), "order": order, "chunks": chunks}
 
 
-def _group_layout(path, value, put):
+CONTROL_SITES = 'native-control-site-v1'
+
+
+def control_site_rows(rows):
+    """Stable site/producer occurrence IDs, never global discovery ordinals.
+
+    A cell replaces ALL contributions at one native source site. These IDs do
+    not pretend an incidental origin is a sufficient independent support.
+    """
+    counts=defaultdict(int);result=[]
+    for row in sorted(rows,key=dc.canonical):
+        identity={k:row[k] for k in ('kind','section_index','offset','reason','source_section_index',
+            'source_offset','code_start_evidence_kind','has_runtime_address','runtime_address') if k in row}
+        producer=dc.sha(dc.canonical(identity));occurrence=counts[producer];counts[producer]+=1
+        result.append([producer+':'+str(occurrence),row])
+    return result
+
+
+def control_site_value(group, chunks):
+    if group.get('row_identity')!=CONTROL_SITES or group.get('page_size')!=1 or group['path'] not in (
+            ['definitions','facts'],['definitions','spans']):raise ValueError('unsupported native control-site schema')
+    result=[]
+    for key,rows in sorted(chunks):
+        if rows!=control_site_rows([r for _,r in rows]):raise ValueError('native control producer identity differs')
+        if any(key!=f"{r['section_index']:08x}:{r['offset']:08x}" for _,r in rows):raise ValueError('native control site owner differs')
+        result.extend(r for _,r in rows)
+    if len(result)!=group['count']:raise ValueError('incomplete native control-site contributions')
+    return result
+
+
+def _group_layout(path, value, put, *, control_sites=False):
+    if control_sites and path in (['definitions','facts'],['definitions','spans']):
+        cells=defaultdict(list)
+        for row in value:cells[f"{row['section_index']:08x}:{row['offset']:08x}"].append(row)
+        chunks={key:{**put(control_site_rows(rows)),'start':rows[0]['offset'],
+            'end':max(r['offset']+max(1,r.get('size',1)) for r in rows),'count':len(rows)} for key,rows in sorted(cells.items())}
+        return {'path':path,'kind':'paged-list','row_identity':CONTROL_SITES,'page_size':1,'count':len(value),'chunks':chunks}
+
     if path==['source_globals','symbol_program']:
         from .source_symbol_program import partition
         return partition(value,put)
@@ -435,8 +472,12 @@ def _group_layout(path, value, put):
     return {"path": path, "kind": "value", "object": put(value)}
 
 
-def _group(root, path, value):
-    return _group_layout(path, value, lambda rows: _put(root, rows))
+def _group(root, path, value, *, control_sites=False):
+    group=_group_layout(path, value, lambda rows: _put(root, rows),control_sites=control_sites)
+    if group.get('row_identity')==CONTROL_SITES:
+        from .definition_group_index import MetadataMap
+        group['chunks']=MetadataMap.create(root,group['chunks'])
+    return group
 
 
 def _group_identity(path, value):
@@ -587,7 +628,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             if not document[name]:
                 groups[name] = _group(store.root, [name], {})
             for field, value in document[name].items():
-                groups[name + "/" + field] = _group(store.root, [name, field], value)
+                groups[name + "/" + field] = _group(store.root, [name, field], value,control_sites="symbol_program" in document["source_globals"])
         for name in ("source_selections", "source_presentation"):
             groups[name] = _group(store.root, [name], document[name])
         if 'review_notes' in document:
@@ -690,6 +731,9 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                     raise ValueError('stale control extent definitions; require explicit admission')
             if capture_type_inputs:record={**record,'dependencies':scope_dependencies}
             groups[type_scopes.ROUTINES+key]=_group(store.root,['source_routine_boundaries',key],record)
+        if 'symbol_program' in document['source_globals']:
+            from .definition_control_regions import admit_boundaries
+            groups.update(admit_boundaries(store.root,document,raw,groups))
         manifest = {"schema": SCHEMA, "header": header, "groups": groups}
         if "record_projection_inputs" in document:
             from amiga_reversing.tools.definition_record_dependencies import (
@@ -831,6 +875,8 @@ class CurrentDefinitions:
             if len(rows) != group["count"]:
                 raise ValueError("incomplete ordered component")
             return rows
+        if 'row_identity' in group:
+            return control_site_value(group,((k,self._chunk(name,d)) for k,d in group['chunks'].items()))
         rows = [r for d in group["chunks"].values() for r in self._chunk(name, d)]
         rows.sort(key=lambda r: r[0])
         if [r[0] for r in rows] != list(range(group["count"])):
@@ -865,6 +911,9 @@ class CurrentDefinitions:
             return
         if group["kind"] != "paged-list":
             raise ValueError("unrecognized current definition representation")
+        if 'row_identity' in group:
+            for row in self._borrow_value(name):yield MappingProxyType(row)
+            return
         count = group["count"]
         seen = bytearray(count)
         found = 0
@@ -995,6 +1044,8 @@ class CurrentDefinitions:
                     value.extend(rows)
                 if len(value) != group["count"]:
                     raise ValueError("incomplete ordered component")
+            elif 'row_identity' in group:
+                value=control_site_value(group,((k,_read(self.store.root,d)) for k,d in group['chunks'].items()))
             elif group["kind"] == "paged-list":
                 rows = [
                     r
@@ -1266,7 +1317,7 @@ class CurrentDefinitions:
             for field, value in document[family].items():
                 name = family+'/'+field
                 if name not in existing and name not in ignore_groups and name not in remove_groups:
-                    changes[name] = _group(self.store.root, [family, field], value)
+                    changes[name] = _group(self.store.root, [family, field], value,control_sites=canonical)
         for name, group in self.manifest['groups'].items():
             if name in ignore_groups or name in remove_groups or name in retired_proofs:
                 continue
@@ -1282,7 +1333,7 @@ class CurrentDefinitions:
                 # remain independent definitions (including ignored lanes).
                 continue
             if value != old_value:
-                changes[name] = _group(self.store.root, group['path'], value)
+                changes[name] = _group(self.store.root, group['path'], value,control_sites=canonical)
         if 'source_scope_epoch' in self.manifest['groups'] and document['policy'].get('entry_register_seeds',[])!=self.value('policy/entry_register_seeds'):
             # Wider reconciliation may introduce escaping consumers/callers.
             # Only the bounded routine writer can preserve the prior closure.
@@ -1299,6 +1350,10 @@ class CurrentDefinitions:
                 changes[key]=_group(self.store.root,['source_type_inputs',name],record)
             for key,record in document['source_routine_boundaries'].items():
                 changes[type_scopes.ROUTINES+key]=_group(self.store.root,['source_routine_boundaries',key],{**record,'dependencies':dependency})
+        if canonical:
+            from .definition_control_regions import admit_boundaries
+            proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+            changes.update(admit_boundaries(self.store.root,document,self.raw,proposed))
         # Conservative wider preparation shares publication, not a second
         # exact-parent writer. Full authentication remains explicit here.
         return ScopedComponentUpdate(self, changes,

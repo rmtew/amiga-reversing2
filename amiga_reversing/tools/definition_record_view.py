@@ -66,7 +66,10 @@ def _pages(current, key, start, end):
         page = f"00000000:{number:08x}"
         descriptor = group["chunks"].get(page)
         if descriptor is not None:
-            result.append((page, current._chunk(key, descriptor)))
+            rows=current._chunk(key,descriptor)
+            if 'row_identity' in group:
+                cc.control_site_value({**group,'count':descriptor['count']},[(page,rows)])
+            result.append((page,rows))
     return result
 
 

@@ -253,8 +253,9 @@ PLATFORM_FILE_API int platform_file_definition_checkpoint_source_presentation_js
     PlatformFileListingArtifact *, char **);
 PLATFORM_FILE_API int platform_file_definition_checkpoint_source_globals_json_alloc(
     PlatformFileListingArtifact *, char **);
+struct M68kAcceptedControlBoundary;
 PLATFORM_FILE_API int platform_file_selected_control_raw(const unsigned char *,uint32_t,uint32_t,const char *,
-  const struct M68kDefinitionIO *,uint32_t,uint32_t,char **,char **);
+  const struct M68kDefinitionIO *,uint32_t,uint32_t,const struct M68kAcceptedControlBoundary *,char **,char **);
 PLATFORM_FILE_API int platform_file_definition_checkpoint_canonical_program_json_alloc(
     PlatformFileListingArtifact *, char **);
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_source_plan_json_alloc(

@@ -123,6 +123,9 @@ def seed_id(start, register="A0"):
 def clean_disk(client, *, unavailable_ranges=(), control_occurrences=False):
     project, current = selected(client.fixture)
     saved = current.document()
+    # Versioned primary native sites own support multisets, not discovery order.
+    # Legacy ordinal checkpoints retain their exact ordered compatibility check.
+    control_occurrences = control_occurrences or current.manifest['groups']['definitions/facts'].get('row_identity') == cc.CONTROL_SITES
     clean, artifact, _ = dc.migrate(
         client.fixture["original"],
         saved["policy"],

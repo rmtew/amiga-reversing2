@@ -12688,7 +12688,7 @@ int m68k_facts_v2_reconcile_definition_plan_alloc(const M68kObject *object,const
  * uses the ordinary decoder, root producer, queue and transfer; unknown closure
  * is a refusal, never an empty external effect. */
 int m68k_facts_v2_selected_control(const M68kObject *object,const M68kAnalysisPolicy *policy,
-    const M68kDefinitionIO *io,uint32_t begin,uint32_t end,M68kFactsV2Profile *profile,uint32_t *outside_queue,M68kDiagSink diagnostics) {
+    const M68kDefinitionIO *io,uint32_t begin,uint32_t end,const M68kAcceptedControlBoundary *boundary,M68kFactsV2Profile *profile,uint32_t *outside_queue,M68kDiagSink diagnostics) {
   if(outside_queue)*outside_queue=0;
   if(!outside_queue || !object || !policy || !io || !io->facts || !io->capture || !io->control_output_owned ||
       object->section_count!=1 || object->fixup_count || object->symbol_count ||
@@ -12773,10 +12773,22 @@ int m68k_facts_v2_selected_control(const M68kObject *object,const M68kAnalysisPo
   stage="authenticated edges";
   for(size_t n=0;n<io->facts->fact_count;n++) {
     const M68kFact *f=io->facts->facts+n;
+    /* Imported arrivals still use actual authenticated instruction bytes at
+     * their original source coordinates. The boundary imports phase, never
+     * guessed control edges or concrete register values. */
+    if(boundary && f->kind==M68K_FACT_CODE_START && f->reason>=M68K_FACT_CODE_START_REASON_CONTROL_TARGET) {
+      const M68kDecodeCandidate *source=NULL;
+      if(f->source_offset>=end || m68k_decode_ir_ensure_candidate_at(&decode,0,f->source_offset,policy->max_cpu,&source,diagnostics) || !source)goto done;
+    }
     if(!definition_control_fact_supported(f) || !definition_control_edge_proved(f,&decode,&runtime))goto done;
     if(f->kind==M68K_FACT_CODE_START && f->offset>=begin && f->offset<end &&
         f->reason>=M68K_FACT_CODE_START_REASON_CONTROL_TARGET && f->source_offset<begin && f->offset!=begin)goto done;
   }
+  if(boundary) {
+    stage="authenticated entry boundary";
+    if(boundary->version!=1 || boundary->phase!=1 || boundary->begin!=begin || boundary->end!=end ||
+        boundary->source_entry || boundary->runtime_address!=runtime.ranges[0].runtime_address)goto done;
+  } else {
   stage="independent support";
   if(m68k_control_graph_build(&graph,points,io->span_count,io->facts->facts,io->facts->fact_count))goto done;
   roots=malloc((graph.root_count?graph.root_count:1)*sizeof(*roots));if(!roots)goto done;
@@ -12791,6 +12803,7 @@ int m68k_facts_v2_selected_control(const M68kObject *object,const M68kAnalysisPo
   }
   if(!nr || m68k_control_graph_walk(&graph,roots,nr,&walk))goto done;
   for(size_t n=0;n<graph.node_count;n++)if(!walk.reachable[n])goto done;
+  }
   stage="runtime/queue";
   if(work_queue_init_for_decode(&queue,&decode))goto done;
   /* Root order is the ordinary producer's order: explicit entries are queued

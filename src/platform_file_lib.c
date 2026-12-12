@@ -17060,7 +17060,7 @@ cleanup:
 #include "m68k_memory_region.inc"
 
 int platform_file_selected_control_raw(const unsigned char *raw,uint32_t size,uint32_t load,const char *metadata,
-    const M68kDefinitionIO *io,uint32_t begin,uint32_t end,char **out,char **error) {
+    const M68kDefinitionIO *io,uint32_t begin,uint32_t end,const M68kAcceptedControlBoundary *boundary,char **out,char **error) {
   M68kObject object;M68kSection section={0};M68kAnalysisPolicy policy;M68kDiagList diagnostics={0};M68kFactsV2Profile profile;uint32_t outside=0;
   if(!out || !error)return -1;*out=NULL;*error=NULL;int rc=-1;JsonBuilder b={0};
   m68k_object_create(&object);m68k_analysis_policy_init_default(&policy);
@@ -17070,7 +17070,7 @@ int platform_file_selected_control_raw(const unsigned char *raw,uint32_t size,ui
   object.sections[0].data=(uint8_t *)raw;
   if(configure_analysis_policy_for_alloc(&policy,"amiga-raw",metadata,NULL,&diagnostics) ||
       !policy_add_raw_runtime_load_range_local(&policy,&object,1,load,&diagnostics) ||
-      m68k_facts_v2_selected_control(&object,&policy,io,begin,end,&profile,&outside,m68k_diag_sink(&diagnostics)) || json_builder_create(&b))goto done;
+      m68k_facts_v2_selected_control(&object,&policy,io,begin,end,boundary,&profile,&outside,m68k_diag_sink(&diagnostics)) || json_builder_create(&b))goto done;
   if(json_builder_appendf(&b,"{\"nodes\":%u,\"decoded_candidates\":%u,\"queue_iterations\":%u,\"boundary_nodes\":%llu,\"boundary_edges\":%llu,\"prefix_presence_bytes\":%u,\"outside_queue_items\":%u}",
       profile.accepted_instructions,profile.decoded_candidates,profile.queue_iterations,
       (unsigned long long)profile.control_graph.nodes,(unsigned long long)profile.control_graph.edges,2*end,outside))goto done;

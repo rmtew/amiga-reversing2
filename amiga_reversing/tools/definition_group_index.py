@@ -94,8 +94,7 @@ class MetadataMap(Mapping):
         if decoded.get('path')!=key.split('/'):raise ValueError('source group record owner/path differs')
         identity=record.get('logical_metadata_sha256')
         if verify and identity is not None:
-            from .definition_checkpoint import sha,canonical
-            if sha(canonical(self[key]))!=identity:
+            if logical_identity(self[key])!=identity:
                 kind='label' if key=='source_globals/labels' else 'control'
                 raise ValueError('logical '+kind+' metadata identity differs')
         return identity
@@ -171,6 +170,22 @@ class MetadataMap(Mapping):
         return MetadataMap(self.root, index.descriptor, groups=self.groups)
 
 
+def logical_identity(group):
+    """Versioned control-site identity binds the primary authenticated root.
+
+    Legacy groups retain their exact expanded logical descriptor identity. A
+    native-site admission owns a new root-based identity; no old permission is
+    silently refreshed. Cold verification still authenticates every child.
+    """
+    from .definition_checkpoint import sha,canonical
+    from .definition_components import CONTROL_SITES
+    if group.get('row_identity')==CONTROL_SITES:
+        chunks=group['chunks']
+        if not isinstance(chunks,MetadataMap):raise ValueError('control-site identity requires primary indexed admission')
+        return sha(canonical({**group,'chunks':{'schema':CHUNKS,'index':chunks.descriptor}}))
+    return sha(canonical(group))
+
+
 def store_group(root, value, *, inline=False,version=1):
     from .definition_components import _put
 
@@ -178,13 +193,12 @@ def store_group(root, value, *, inline=False,version=1):
     # routing migration must preserve the exact existing logical descriptors:
     # accepted semantic scopes fingerprint them, including known-empty shape.
     group = point_policy_group(root,value) if inline and (version==1 or value.get('point_schema') is not None) else dict(value)
-    logical_identity=None
+    logical_digest=None
     from .definition_type_scopes import _control_dependency
     if inline and version==2 and _control_dependency('/'.join(group['path'])):
-        from .definition_checkpoint import sha,canonical
-        # Every writer computes the authoritative identity before converting
-        # logical chunk descriptors to their primary indexed representation.
-        logical_identity=sha(canonical(group))
+        # Legacy logical descriptors and admitted primary control roots have
+        # distinct versioned identities; neither expands the other implicitly.
+        logical_digest=logical_identity(group)
     if group.get("kind") != "value":
         chunks = group["chunks"]
         if not isinstance(chunks, MetadataMap):
@@ -214,7 +228,7 @@ def store_group(root, value, *, inline=False,version=1):
         from .definition_source_routing import encode_header as encode
         # Names-only enumeration/structural deltas must not pull cold extent
         # proofs into every hot routing leaf. One primary reference, no copy.
-        return {'source_group':_put(root,encode(group,logical_metadata_sha256=logical_identity),category='owner-metadata')}
+        return {'source_group':_put(root,encode(group,logical_metadata_sha256=logical_digest),category='owner-metadata')}
     return {'group_record':encode_header(group)} if inline else _put(root, group, category="owner-metadata")
 
 

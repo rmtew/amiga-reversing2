@@ -775,3 +775,18 @@ def test_unknown_component_context_or_legacy_algorithm_refuses(call_routine):
         ri.validate_call_contexts(document)
     with pytest.raises(ValueError, match="unsupported legacy call fingerprint"):
         ri._call_subject({}, {}, {}, {}, [], version=3)
+
+
+def test_canonical_site_admission_keeps_active_call_view_refusal(call_routine):
+    from amiga_reversing.tools import definition_components as cp, source_symbol_program as symbols
+    current=derive(call_routine)
+    document=current.document()
+    assert document[ri.GROUP][0]['call_context']['schema']=='nominal-direct-call-source-context-v4'
+    ri.validate_call_contexts(document)
+    before=current.store.resolve_head()
+    # Existing canonical producer already refuses this unintegrated scope;
+    # never convert its physical component proof behind that guard.
+    with pytest.raises(ValueError,match='active source views need canonical producer integration'):
+        candidate=symbols.capture(document)
+        cp.import_current(current.store,candidate,current.original,expected_parent=current.revision)
+    assert current.store.resolve_head()==before and current.document()==document

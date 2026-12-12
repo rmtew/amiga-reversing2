@@ -4,7 +4,6 @@ The first closed class is an independently reachable linear read-only leaf.
 Native root/queue production certifies both preimage and replacement. No Python
 instruction semantics, guessed request ownership, alternate store or writer.
 """
-import copy
 import ctypes as C
 import json
 import tempfile
@@ -22,10 +21,19 @@ from amiga_reversing.disasm.behaviour_validation import LoadedSource
 LOADED_SOURCE=LoadedSource(__file__)
 
 
-def project(current, spans, facts, policy, start, end):
+class NativeBoundary(C.Structure):
+    _fields_=[(key,dc.U32) for key in ('version','phase','begin','end','source_entry','runtime_address')]
+
+
+def project(current,spans,facts,policy,start,end,*,boundary=None):
+    return _project(current.raw,current.manifest['header']['context']['load_address'],
+        current.manifest['header']['backend_sha256'],spans,facts,policy,start,end,boundary=boundary)
+
+
+def _project(raw,load,backend,spans,facts,policy,start,end,*,boundary=None):
     """Existing native collector over exact stable-coordinate boundary input."""
     LOADED_SOURCE.require_current()
-    dll, _ = _pin_decoder(current.manifest['header']['backend_sha256'])
+    dll, _ = _pin_decoder(backend)
     rows = dc._array(dc.Fact, facts); units = dc._array(dc.Span, spans)
     f = dc.Facts(facts=rows, fact_count=len(rows))
     captured = {}
@@ -43,16 +51,17 @@ def project(current, spans, facts, policy, start, end):
     io = dc.IO(facts=C.pointer(f),spans=units,span_count=len(units),capture=capture,
                control_output_owned=1,capture_ownership=ownership)
     function=dll.platform_file_selected_control_raw
-    function.argtypes=[C.c_void_p,dc.U32,dc.U32,C.c_char_p,C.POINTER(dc.IO),dc.U32,dc.U32,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+    function.argtypes=[C.c_void_p,dc.U32,dc.U32,C.c_char_p,C.POINTER(dc.IO),dc.U32,dc.U32,C.POINTER(NativeBoundary),C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
     function.restype=C.c_int
-    raw=current.raw; output,error=C.c_void_p(),C.c_void_p()
+    output,error=C.c_void_p(),C.c_void_p()
+    imported=NativeBoundary(**boundary) if boundary is not None else None
     from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
     metadata=target_metadata_json_payload(TargetMetadata.from_dict({**json.loads(dc.canonical(target_metadata_json_payload(TargetMetadata(target_type='raw',entry_register_seeds=())))),**policy}))
     before=scopes.native_allocation_snapshot(dll)
     try:
         with tempfile.TemporaryDirectory(prefix='selected-control-') as temp:
             path=Path(temp)/'metadata.json';path.write_bytes(dc.canonical(metadata))
-            status=function(raw,len(raw),current.manifest['header']['context']['load_address'],str(path).encode(),C.byref(io),start,end,C.byref(output),C.byref(error))
+            status=function(raw,len(raw),load,str(path).encode(),C.byref(io),start,end,C.byref(imported) if imported is not None else None,C.byref(output),C.byref(error))
         if status:raise scopes.WiderAnalysisRequired(C.string_at(error).decode() if error.value else 'selected native control refused')
         captured['work']=json.loads(C.string_at(output).decode())
     finally:
@@ -63,6 +72,70 @@ def project(current, spans, facts, policy, start, end):
     if captured['requests'] or captured.get('ownership')!={'version':1,'complete':1,'section':0,'start':start,'end':end,'fact_count':len(captured['facts']),'label_request_count':0}:
         raise scopes.WiderAnalysisRequired('selected output incomplete or request producer not closed')
     return captured
+
+
+def admit_boundaries(root,document,raw,groups):
+    """Full/admission producer exports exact phase imports into existing owners.
+
+    This is cold native production, not a normal edit scan or a cached arena.
+    Primary control cells are the sole source of facts/spans; the boundary owns
+    the authenticated read set needed to reuse the established entry phase.
+    """
+    from .definition_region_storage import binding as owner_binding
+    changes={};binding=owner_binding(document)
+    for name,group in groups.items():
+        if not name.startswith(scopes.ROUTINES):continue
+        key=name[len(scopes.ROUTINES):]
+        record=cc._read(root,group['object'])
+        start,end=record['start'],record['end']
+        if not record.get('closed') or not 0<start<end<=4096:continue
+        if any(groups[n].get('row_identity')!=cc.CONTROL_SITES for n in ('definitions/facts','definitions/spans')):continue
+        roles=[r for r in document['policy'].get('entry_register_seeds',[]) if r.get('entry_offset') is not None and start<=r['entry_offset']<end]
+        if not roles:continue
+        policy={'target_type':'raw','entry_register_seeds':roles,'custom_structs':document['policy'].get('custom_structs',[]),
+            'seeded_code_entrypoints':[r for r in document['policy'].get('seeded_code_entrypoints',[]) if (r.get('hunk') or 0)==0 and start<=r['addr']<end]}
+        inputs={family:[r for r in document['definitions'][family] if r['section_index']==0 and r['offset']<end] for family in ('facts','spans')}
+        try:output=_project(raw,binding['context']['load_address'],binding['backend_sha256'],inputs['spans'],inputs['facts'],policy,start,end)
+        except scopes.WiderAnalysisRequired as refusal:
+            changes[name]=cc._group(root,['source_routine_boundaries',key],{**record,'control_import_refusal':str(refusal)})
+            continue
+        owned=[r for r in inputs['facts'] if start<=r['offset']<end and r['kind'] in (1,2)]
+        if Counter(map(dc.canonical,owned))!=Counter(map(dc.canonical,output['facts'])):
+            changes[name]=cc._group(root,['source_routine_boundaries',key],{**record,'control_import_refusal':'native boundary preimage differs'})
+            continue
+        reads={}
+        for family in ('facts','spans'):
+            name='definitions/'+family
+            keys={f"00000000:{r['offset']:08x}" for r in inputs[family] if r['offset']<start}
+            reads[name]={k:groups[name]['chunks'][k] for k in sorted(keys)}
+        native={'version':1,'phase':1,'begin':start,'end':end,'source_entry':0,'runtime_address':binding['context']['load_address']}
+        imported={'schema':'accepted-control-boundary-v1','binding':binding,'native':native,'reads':reads,'read_counts':{n:len(refs) for n,refs in reads.items()},
+            'meaning':'known established entry phase; register/memory values remain unknown',
+            'producer':'native control independent-runtime-entry walk'}
+        name=scopes.ROUTINES+key
+        changes[name]=cc._group(root,['source_routine_boundaries',key],{**record,'control_import':imported})
+    return changes
+
+
+def require_boundary(current,boundary,start,end,*,authenticate=True):
+    imported=boundary.get('control_import')
+    from .definition_region_storage import binding as owner_binding
+    binding=owner_binding(current.manifest['header'])
+    if not isinstance(imported,dict) or imported.get('schema')!='accepted-control-boundary-v1' or imported.get('binding')!=binding:
+        raise scopes.WiderAnalysisRequired('control phase needs explicit native boundary admission')
+    native=imported['native']
+    if native!={'version':1,'phase':1,'begin':start,'end':end,'source_entry':0,'runtime_address':binding['context']['load_address']}:
+        raise scopes.WiderAnalysisRequired('control phase is absent, unknown or changed')
+    if set(imported['reads'])!={'definitions/facts','definitions/spans'} or any(not refs for refs in imported['reads'].values()):
+        raise scopes.WiderAnalysisRequired('control boundary dependencies omitted')
+    for name,refs in imported['reads'].items():
+        if imported.get('read_counts',{}).get(name)!=len(refs):raise scopes.WiderAnalysisRequired('control boundary dependency omitted')
+        group=current.manifest['groups'][name]
+        if group.get('row_identity')!=cc.CONTROL_SITES:raise scopes.WiderAnalysisRequired('control sites need explicit admission')
+        if any(group['chunks'].get(k)!=v for k,v in refs.items()):raise scopes.WiderAnalysisRequired('control boundary inputs changed')
+        if authenticate:
+            for descriptor in refs.values():cc._read(current.store.root,descriptor,parse=False)
+    return imported
 
 
 def save(current,directory,source,intents,comments,pending):
@@ -112,11 +185,12 @@ def save(current,directory,source,intents,comments,pending):
             raise scopes.WiderAnalysisRequired('root name may change source namespace')
         if any(before.get(k) for k in ('absolute_code_labels','data_block_layouts','suppressed_seeded_items')):
             raise scopes.WiderAnalysisRequired('root has competing alias/owner semantics')
-        # Real source keys only. Prefix boundary records prove independent
-        # incoming support; only selected nodes execute in the native queue.
-        spans=[r for r in _rows(current,'definitions/spans',0,end) if r['section_index']==0 and r['offset']<end]
+        # The admitted boundary supplies exact external dependencies/phase.
+        # Read only old owned source sites; no prefix scan on ordinary edits.
+        imported=require_boundary(current,boundary,start,end)
+        spans=[r for r in _rows(current,'definitions/spans',start,end) if r['section_index']==0 and r['offset']<end]
         spans.sort(key=lambda r:r['offset'])
-        facts=[r for r in _rows(current,'definitions/facts',0,end) if r['section_index']==0 and r['offset']<end]
+        facts=[r for r in _rows(current,'definitions/facts',start,end) if r['section_index']==0 and r['offset']<end]
         own=current._borrow_value('definitions/output_ownership')
         require_control_output_header(own,len(current.raw),(current.manifest['groups']['definitions/facts']['count'],current.manifest['groups']['definitions/label_requests'].get('count',0)))
         def source_rows(owner):
@@ -189,48 +263,32 @@ def save(current,directory,source,intents,comments,pending):
                 if descriptor is not None:actual.extend(current._chunk('source_dependency_rows',descriptor))
             if not _equal(_model(actual,start,end),[r for r in _model(model,start,end) if r['consumer']==u['source_offset']]):
                 raise scopes.WiderAnalysisRequired('native boundary observations do not reproduce current source facts')
-        a=project(current,spans,facts,policy(before),start,end)
-        b=project(current,spans,facts,policy(after),start,end)
+        a=project(current,spans,facts,policy(before),start,end,boundary=imported['native'])
+        b=project(current,spans,facts,policy(after),start,end,boundary=imported['native'])
         owned=lambda r: start<=r['offset']<end and r['kind'] in (1,2)
         old=[r for r in facts if owned(r)]
         if Counter(map(dc.canonical,old))!=Counter(map(dc.canonical,a['facts'])):
             raise scopes.WiderAnalysisRequired('native preimage differs: typed/unknown incoming control needs broader imports')
         if a['work']['nodes']!=len(units) or b['work']['nodes']!=len(units):raise scopes.WiderAnalysisRequired('root changes reachability')
         name='definitions/facts';group=current.manifest['groups'][name]
-        # Update the same primary coordinate cells. Preserve every untouched
-        # occurrence and ordinal; append only genuine new contributions.
-        removed=Counter(map(dc.canonical,a['facts']));added=Counter(map(dc.canonical,b['facts']))
-        subtract=removed-added;insert=added-removed
-        values=[json.loads(k) for k,n in insert.items() for _ in range(n)]
-        updated={};holes=[]
-        for page in range(start//group.get('page_size',cc.PAGE),(end-1)//group.get('page_size',cc.PAGE)+1):
-            cell=f'00000000:{page:08x}';descriptor=group['chunks'].get(cell)
-            if descriptor is None:raise scopes.WiderAnalysisRequired('accepted output cell absent')
-            rows=copy.deepcopy(current._chunk(name,descriptor));out=[]
-            for ordinal,row in sorted(rows,key=lambda pair:pair[0],reverse=True):
-                ident=dc.canonical(row)
-                if subtract[ident]:
-                    subtract[ident]-=1
-                    match=next((i for i,r in enumerate(values) if r['kind']==row['kind'] and r['offset']==row['offset']),None)
-                    if match is None:holes.append(ordinal);continue
-                    row=values.pop(match)
-                out.append([ordinal,row])
-            updated[cell]=sorted(out,key=lambda pair:pair[0])
-        if any(subtract.values()):raise scopes.WiderAnalysisRequired('owned fact occurrence omitted')
-        if holes and sorted(holes)!=list(range(group['count']-len(holes),group['count'])):
-            raise ValueError('selected control occurrence layout requires explicit broader publication: non-tail removal')
-        ordinal=group['count']-len(holes)
-        for row in values:
-            cell=f"00000000:{row['offset']//group.get('page_size',cc.PAGE):08x}"
-            if cell not in updated:raise scopes.WiderAnalysisRequired('selected output escaped fact cells')
-            updated[cell].append([ordinal,row]);ordinal+=1
-        changes={}
-        cells={}
-        for cell,rows in updated.items():
-            if rows:cells[cell]={**group['chunks'][cell],**cc._put(current.store.root,rows)}
-            else:raise scopes.WiderAnalysisRequired('empty output page needs wider extent replacement')
-        changes[name]={**group,'count':ordinal,'chunks':group['chunks'].changed(cells)}
-        changes['definitions/output_ownership']=cc._group(current.store.root,['definitions','output_ownership'],{**own,'facts':ordinal})
+        # Complete source-site replacement, not global ordinal surgery. IDs
+        # belong to the canonical site/producer. Removing an old contribution
+        # cannot renumber or read any unrelated source site.
+        cells={};removed=[];old_count=new_count=0
+        for offset in sorted({r['offset'] for r in a['facts']}|{r['offset'] for r in b['facts']}):
+            cell=f'00000000:{offset:08x}';descriptor=group['chunks'].get(cell)
+            rows=current._chunk(name,descriptor) if descriptor is not None else []
+            before_rows=[r for r in a['facts'] if r['offset']==offset]
+            if rows!=cc.control_site_rows(before_rows):raise scopes.WiderAnalysisRequired('control site has an unowned contribution')
+            after_rows=[r for r in b['facts'] if r['offset']==offset]
+            old_count+=len(rows);new_count+=len(after_rows)
+            if after_rows:
+                cells[cell]={**cc._put(current.store.root,cc.control_site_rows(after_rows)),
+                    'start':offset,'end':max(offset+max(1,r.get('size',1)) for r in after_rows),'count':len(after_rows)}
+            else:removed.append(cell)
+        count=group['count']-old_count+new_count
+        changes={name:{**group,'count':count,'chunks':group['chunks'].changed(cells,removed)}}
+        changes['definitions/output_ownership']=cc._group(current.store.root,['definitions','output_ownership'],{**own,'facts':count})
         changes['policy/seeded_code_entrypoints']=cc._group(current.store.root,['policy','seeded_code_entrypoints'],after['seeded_code_entrypoints'])
         sg=current.manifest['groups'][symbols.GROUP]
         changes[symbols.GROUP]={**sg,'header':symbols.policy_header(sg['header'],fields)}
@@ -241,15 +299,19 @@ def save(current,directory,source,intents,comments,pending):
             changes['source_dependencies']=cc._group(current.store.root,['source_dependencies'],diagnostic)
         expected={**scoped.expected,'policy/seeded_code_entrypoints':current.manifest['groups']['policy/seeded_code_entrypoints'],
                   key:current.manifest['groups'][key],symbols.GROUP:sg,
-                  **{n:current.manifest['groups'].get(n) for n in ('definitions/facts','definitions/spans','definitions/output_ownership','policy/entry_register_seeds','policy/custom_structs','policy/execution_views','policy/runtime_observation_views','policy/runtime_data_ranges','policy/memory_regions','source_scope_epoch','source_dependencies','definitions/label_requests','definitions/labels','definitions/relative_dispatches','source_globals/runtime_aliases')}}
+                  **{n:current.manifest['groups'].get(n) for n in ('definitions/output_ownership','policy/entry_register_seeds','policy/custom_structs','policy/execution_views','policy/runtime_observation_views','policy/runtime_data_ranges','policy/memory_regions','source_scope_epoch','source_dependencies','definitions/label_requests','definitions/labels','definitions/relative_dispatches','source_globals/runtime_aliases')}}
         # No assertion that old whole-control permissions have been refreshed.
         # They become stale under changed fact roots and may be re-proved on use.
+        selected_spans={f'00000000:{r["offset"]:08x}':current.manifest['groups']['definitions/spans']['chunks'][f'00000000:{r["offset"]:08x}'] for r in spans}
         def guard(_base,live):
             LOADED_SOURCE.require_current()
             if live.manifest['header']!=current.manifest['header']:raise cc.DefinitionDependencyConflict(['selected control owner'])
             if any(live.manifest['groups'].get(n)!=d for n,d in expected.items()):raise cc.DefinitionDependencyConflict(['selected control imports/source'])
             if any(live.manifest['groups']['source_dependency_rows']['chunks'].get(k)!=v for k,v in model_cells.items()):raise cc.DefinitionDependencyConflict(['selected observations'])
             if any(live.manifest['groups']['source_globals/expressions']['chunks'].get(k)!=v for k,v in expression_cells.items()):raise cc.DefinitionDependencyConflict(['selected expressions'])
+            if require_boundary(live,boundary,start,end,authenticate=False)!=imported:raise cc.DefinitionDependencyConflict(['control boundary'])
+            if any(live.manifest['groups']['definitions/facts']['chunks'].get(k)!=group['chunks'].get(k) for k in cells.keys()|set(removed)):raise cc.DefinitionDependencyConflict(['owned control sites'])
+            if any(live.manifest['groups']['definitions/spans']['chunks'].get(k)!=v for k,v in selected_spans.items()):raise cc.DefinitionDependencyConflict(['selected spans'])
             if source_rows(live)!=units:raise cc.DefinitionDependencyConflict(['selected source output'])
         guard.publication_inputs=('selected-native-control-v1',start,end,a,b,expected,units,model_cells,expression_cells)
         proof=symbols._SelectedSourceProof(current,changes,expected,guard)
@@ -261,11 +323,11 @@ def save(current,directory,source,intents,comments,pending):
                  'ordinary_work':{'whole_owner_document_materialized':False,'materialized_definition_rows':materialized,
                     'native_input_fact_rows':len(facts),'native_input_span_rows':len(spans),
                     'packed_fact_bytes':2*len(facts)*C.sizeof(dc.Fact),'packed_span_bytes':2*len(spans)*C.sizeof(dc.Span),
-                    'staged_fact_rows':sum(len(rows) for rows in updated.values()),
+                    'staged_fact_rows':new_count,
                     'staged_fact_json_bytes':sum(d['size'] for d in cells.values()),
                     'source_selections_replanned':0,'source_selections_preserved':len(units),
                     'affected_nodes':len(units),'native_work':[a['work'],b['work']],'source_native_work':{k:v for k,v in bundle.native.items() if k in ('nodes','visits','native_allocator','serialized_output_bytes','policy_serialized_bytes','borrowed_ffi_bytes','source_import_ffi_bytes')}, 'outside_queue_items':a['work']['outside_queue_items']+b['work']['outside_queue_items'],
-                    'metadata_limit':'global root-policy list/binding and existing coordinate-page siblings remain measured; not strict metadata qualification'},
+                    'metadata_limit':'global root-policy/type bindings and index ancestors remain measured separately', 'boundary_import':'authenticated accepted entry phase; unknown values', 'boundary_auth_objects':sum(len(r) for r in imported['reads'].values()), 'boundary_auth_bytes':sum(d['size'] for r in imported['reads'].values() for d in r.values())},
                  'proof_permissions':'prior whole-control proofs are not refreshed', 'control_work':{'admitted':0,'retracted':0}}
         pending.update(reconciliation=profile,scope=profile['scope'])
         changed=cc.ScopedComponentUpdate(current,changes,expected,objects=objects,reconcile=guard,_source_proof=proof).commit()

@@ -7424,3 +7424,140 @@ independent native/vasm proof1.88s within that process. Broader safety subset12
 pass179.15s, including actual65-instruction loss/rejoin. Observer repair required
 one focused paired rerun87.07s; no second disk oracle or integrated suite. These
 processes overlapped and are not comparable unprofiled latency benchmarks.
+
+### Affected native-control rows and publication (after 2b58a93d)
+
+**The affected-row contract now spans native admission, ordinary capture,
+primary records and the existing atomic publisher.** The eligible instruction
+class and the4,096-byte/32-instruction limits did not change. This replaces a
+representation/lifecycle boundary; it adds no opcode lane, command, cache,
+shadow graph, authority mode or second writer.
+
+The125→1,085 observed rows had concrete consumers: `_rows` opened the single
+legacy fact page91→795 and span page32→288 before filtering a prefix; two selected
+source rows supplied the actual source producer. Publication deep-copied that
+whole fact page to edit global ordinals. The prefix native walk also repeatedly
+reproved entry phase. One changed cell did not imply a small payload. The
+shared replacement is versioned **primary** `native-control-site-v1` cells,
+keyed by canonical section/source coordinate under the existing owner root.
+They hold complete native contributions at that site, with stable
+producer-kind/source/evidence plus occurrence IDs; not discovery-vector global
+ordinals. Confidence/value changes still change authenticated payloads. IDs
+are storage identity, **not** a guessed support/refcount or permission to retain
+a merged must-result. Native complete before/after output still owns replacement.
+
+`import_current` and the existing broader `prepare_update` share native boundary
+production. The same collector/queue validates independent runtime-entry
+lineage and its complete external fact/span read set once, then stores an
+`accepted-control-boundary-v1` definition in the existing routine component.
+Its binding includes original, engine, context, canonical member and existing
+disk-owner binding. No allocator profile/native arena is persisted. Ordinary
+capture authenticates that exact boundary and external primary identities,
+consumes only the old owned sites, and rechecks the actual incoming instruction
+with the existing decoder. Register/memory values stay unknown; this is modeled
+entry phase, not a runtime witness or global pointee. Missing/unknown, changed
+or omitted imports widen explicitly. External objects are freshly hashed without
+parsing unrelated rows and remain in final publication authentication; a
+same-size consumed-object corruption after preparation refuses publication.
+
+The publisher initially still enumerated the new map to derive its old logical
+fingerprint: **41→297 keys**. A normal-route red makes that expansion an executable
+failure. The new native-site schema instead binds the existing authenticated
+primary index root and header. Legacy groups keep their original expanded
+identity. The owning admission/producer constructs the root, and the same
+verifier checks it; no post-save index or refreshed old proof digest. The cold
+full audit still authenticates all children. The migration control uses the
+actual legacy encoder/native admission, confirms exact old/frozen readback,
+requires explicit new admission for the new boundary, rejects the old logical
+permission against it, and checks full object authentication plus fresh
+save/reopen/inverse. The new format's cold reader rejects malformed producer
+IDs, wrong site ownership and incomplete counts.
+
+| Ownership/lifetime boundary | Actual replacement and limits |
+| --- | --- |
+| Full native output → primary facts/spans | Both full/admission and broader updates use the same site encoder, including data/runtime facts and65-instruction code→data→code output. Old ordinal records remain a migration/read compatibility input and unadmitted fallback, not the writer for new native-site records. |
+| External phase proof | Native-produced accepted definition plus exact fact/span references. Ordinary guard checks current references, owner/input/engine and positive/negative state; final existing authentication covers consumed bytes. No hidden replay of the old graph. |
+| Selected native buffers | Two4-fact/2-span inputs,768/48 packed bytes in total. Two owned instructions execute;3 candidates decode including the incoming call. No outside queue work or repeated prefix graph. Existing prefix presence storage is still60 bytes here; no cutoff tuning or general sparse-allocation claim. |
+| Source output | Existing selected solver/canonical capture reproduces complete operands, expressions, uses and observations before retaining identical slots. Complete-empty region request output is required; global request occurrences stay unchanged. Nonempty/unknown request ownership still widens. |
+| Site output → publisher | Complete site replacement writes6 rows/2,620 bytes at both sizes. It removes global ordinal surgery and the non-tail removal refusal: an earlier root can retract after a later different root has published, preserving that later root. Unknown/unowned extra site contributions refuse/widen. |
+| Primary index / proof identity | Existing immutable index and one publisher; normalization at admission and sparse changed ancestors on save. New primary-root identity avoids full control-map serialization. Legacy identity semantics are preserved; proofs are rederived at explicit admission. |
+| Retention / native ownership | Native queues, walks, arenas and callback output remain request-owned/freed on success/refusal. Raw input is borrowed. No retained native arena or complete revision/output copy was added. Native requests258 /1,572,668 bytes are flat; capacity/isolated peak/cache misses are not inferred from that number. |
+
+Final normal-route matched instrumented samples (unrelated routines in the same
+canonical owner; admission separate, **not** median/unprofiled latency verdicts):
+
+| Cohort | Admission /save seconds | Materialized rows | Hash /parse bytes | Hash under lock | Index enumeration |
+| --- | --- | --- | --- | --- | --- |
+| Raw0 |3.83 /0.663|8|412,347 /172,930|220,932|6|
+| Raw64 |20.55 /0.717|8|475,446 /203,526|261,383|6|
+| Disk0 |4.15 /0.752|8|427,780 /183,309|230,828|6|
+| Disk64 |24.41 /0.746|8|480,001 /209,272|265,840|6|
+
+The original strict <=16-row assertion now passes with **8**, not zero, and the
+four cases forbid whole-owner `document()`/legacy native reconciliation. Phase
+imports hash14 external objects/9,940 bytes without materializing their rows.
+Original page publication was93→797 rows/34,410→296,995 bytes. Initial new primary
+storage is larger/more granular: facts35→291 cells/39,723→348,331 bytes, spans32→288
+cells/3,617→32,801 bytes; full admission/export are explicit traversals. These
+cold costs are not hidden initialization. Root normalization additionally removes
+selected publication's full map scan, with no new format/geometry search.
+
+**Remaining reds are explicit.** Total hash/parse/serialization and index-lookup
+bytes still grow: global root-policy/type bindings and authenticated routing
+work are not all localized by this cut. Full mutable native/media checks remain,
+including the tool image under the lock. The250 ms/whole-work gates are not
+qualified by these~0.7s observed CLI save/readback samples. Historical14-node
+allocation tests still fail354 versus350 requests (3,792,386 versus3,777,920 bytes).
+Canonical14-node live type withdrawal/rejoin, rename, annotation and exact inverse
+pass in raw/disk, also with64 unrelated canonical owners, without whole-owner
+hydration:448 requests/4,108,845 bytes remain their separate qualified bound.
+Arbitrary control SCCs/calls/shared writes/request-producing roots and later
+stale whole-control permissions still require the existing conservative broader
+path. No primitive ID is offered as general provenance.
+
+The broader65-instruction loss/rejoin, overlapping support, actual foreground
+annotation/real namespace conflict, original mutation, consumed-object
+corruption, stale/missing proof, independent reopen and exact inverse pass. All21
+selected-contract cases are green on the completed representation via focused
+runs. One final frozen native/vasm comparison is byte-exact for all canonical
+components, linked placement and opaque media. The clean oracle now selects
+multiset comparison by the **new primary schema**, checking every field and
+duplicate; legacy ordinal input retains ordered comparison. One existing disk
+adapter failed on discovery order only (all other source/definition fields
+matched); its focused rerun passes. The actual emitter permutation and byte
+oracle remain unchanged, not weakened.
+
+Retired for admitted native sites: prefix payload scan on save, full-page
+`deepcopy`/ordinal replacement/non-tail guard, and expanded logical control-map
+fingerprinting. Retain old record decoding for frozen/migration inputs and the
+full native collector for genuinely broader/unproved closure. Overall default/
+cutover/retirement, exact total-metadata and allocation gates remain open.
+Hardware-cache counters and isolated native/Python allocation peak remain
+unavailable; the receipt retains whole-process/pool memory with that limitation.
+
+Process accounting: one changed-native build,16.03s; no unchanged-native rebuild.
+The initial new contract red took3.82s. A missing admission hook (proofs live in
+staged groups, not the flat DTO) caused one5.88s refusal before repair. The
+publication expansion red took5.58s. Focused guard runs, the early193.79s broader
+subset (11pass/1ordering-adapter failure), its10.33s focused correction, final
+151.71s paired/frozen run,114.95s broad/open-control run and125.89s final guards
+are independently accounted in `validation/restore-native-control-sites-v1.json`.
+An early byte proof completed before the remaining fingerprint scan was exposed;
+it is superseded. Final frozen proof1.80s. No per-edit rebuild/verification,
+integrated suite, private original, authority/default/main/target/Pandora change,
+pilot or merge. The useful frozen checks and mutable safety remain in place.
+
+Fresh caller review: `definition_routine_inputs._document_component_call_subject`
+still reconstructs legacy layouts through `_group_identity`; it is **not** a
+new-native-site portable subject provider. Keep that adapter for its real legacy
+callers. The existing `source_symbol_program.install_program` barrier already
+refuses active call/record/expression views before canonical admission, so those
+inputs cannot silently acquire the new layout. A focused real derived v4 call
+context confirms the earlier refusal and unchanged HEAD/document; the legacy
+portable-subject positive also passes (2tests,1.67s). The first test expected a
+later import refusal and failed at this earlier guard (1.18s); that was a test
+expectation correction, not a product fix. **Keep this scope unqualified** until
+one shared portable accepted-definition input provider and normal save/reopen/
+inverse oracle replace the old reconstruction; do not lift the guard by
+refreshing a digest or adding a shadow physical-layout table. No production
+change was needed for this finding.

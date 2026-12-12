@@ -273,7 +273,8 @@ def dependencies(groups):
            sorted(name for name in groups if _control_dependency(name)))
     def identity(name):
         admitted=groups.dependency_identity(name) if hasattr(groups,'dependency_identity') else None
-        return admitted if admitted is not None else dc.sha(dc.canonical(groups[name]))
+        from .definition_group_index import logical_identity
+        return admitted if admitted is not None else logical_identity(groups[name])
     return {name:identity(name) for name in names}
 
 
