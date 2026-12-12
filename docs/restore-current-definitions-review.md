@@ -8612,3 +8612,105 @@ trial, engine rebuild, private inputs, default/authority/main/target, Pandora,
 F.O.F.T. pilot or merge change occurred. Detailed source pins, per-phase work,
 remaining frontier and failure classification are in
 `docs/validation/restore-selected-native-inputs-v1.json`.
+
+### Declaration identity / emission-order boundary (after 57d0a87d)
+
+The portable current v3 symbol program now admits the checked
+`source-declaration-claims-v1` contract. Kind-2 uses identify their declaration
+by an owner-relative claim: physical section/offset for source exports, or the
+existing accepted nominal type/field identity. Nominal symbol definitions carry
+that same claim instead of a global declaration emission ordinal. Names are
+still held in the one symbol definition, and canonical owner/revision binding
+still fences equal coordinates and names in different owners. Type-table
+precedence remains semantic; this does **not** claim arbitrary type insertion
+can retain the same accepted type ID.
+
+This replaces the selected reader's `order_keys` / descriptor-prefix ordinal
+accumulation and the selected field writer's ordinal use lookup. Both use the
+same primary symbol/use objects, authenticated roots and publisher. The full
+emitter translates claims to transient array positions in its existing ABI;
+selected production builds positions only for its selected declarations. No
+secondary lookup authority, persistent map, native feature or cache was added.
+The existing source-symbol domain has a distinct claim-key branch; its natural
+compressed routing remains in the existing index. No padded/fixed-depth trial
+or counter exclusion was introduced.
+
+| Audit / retirement finding | Disposition and qualification |
+| --- | --- |
+| Global declaration-order prefix in `SelectedSourceInputs.__init__` | Removed. Six declaration imports now report zero prefix rows at both sizes, replacing the old logical 9/73 weight. This was metadata/ordinal work, not 73 declaration payload reads. |
+| Numeric declaration uses in `save_selected_field` | Removed from admitted authoring. The checked profile is required; missing/older source contracts retain explicit widening. Shared `selected` and full `resolve` consume the same claims. |
+| Legacy numeric declaration encoding | Keep full read and explicit one-time v3 conversion through existing `migrate_current_definitions`. Migration checks before/after native-resolved source equality and preserves logical proof records. Older v1/v2 source contracts require their own admission; they are not relabelled or interpreted as v3. Retire numeric compatibility only after saved-project migration/cutover qualification. |
+| Remaining point/prefix/index ancestor growth | **Open shared layout issue.** Correct identity no longer requires a declaration prefix, but variable sibling/header records and authenticated prefix-proof/ancestor publication still grow. This cut does not solve generic storage layout or exact total-work equality. No route-specific cache or fourth geometry experiment is warranted by this result. |
+| Nominal type-table IDs / other source IDs | Keep existing authority/precedence. A global stable nominal-ID redesign would require shared producer/proof migration; declaration sequence alone is now emission-only. |
+
+Test-first: the native capture contract fails on 57d0a87d (no identity profile).
+The initial nominal-only proposal was insufficient: real kind-2 uses include
+physical export declarations too. The final contract admits both existing
+producer kinds and refuses missing, wrong, ambiguous or incompatible claims.
+The 10-case contract passes, including removal/reinsertion/reversal of actual
+export/declaration order, full-emitter parity with the legacy representation,
+assembled bytes, a deliberately omitted consumer that the oracle detects,
+equal names/claims across distinct owners, and raw/disk normal migration plus
+selected save/fresh reopen/exact inverse. A final migration guard cohort passes
+four cases, including explicit v1/v2 non-admission. The two raw/disk mutation
+controls pass. Raw/disk concurrent foreground annotations and true changed-call
+conflicts pass (four cases); the existing selected-field no-materialization and namespace-collision
+controls also pass (two cases, 20.12 s). The one independently frozen native+vasm disk
+proof passes, costing 0.569 s separately. No engine build occurred.
+
+The clean-source comparator initially stopped at its obsolete mandatory
+`declaration_ordinal` field. It now normalizes either encoding by the checked
+claim contract for its untimed comparison, keeps the full graph and has an
+omitted-use negative control. It does not normalize away a source delta or
+refresh any saved proof. Wrong-input and same-size consumed-object mutation
+still refuse at final publication. Complete phase counters remain in the
+receipt; the strict total-work assertion is unchanged and **red**.
+
+| Ordinary effect withdrawal + current readback | 57d0a87d 0 / 64 | This cut 0 / 64 |
+| --- | ---: | ---: |
+| Raw authenticated object bytes | 1,129,519 / 1,197,585 | 1,139,381 / 1,205,177 |
+| Raw parsed object bytes | 590,077 / 626,652 | 594,798 / 630,241 |
+| Raw index lookups | 12,024 / 13,228 | 12,043 / 13,235 |
+| Raw constructed bytes | 117,379 / 122,579 | 117,433 / 122,633 |
+| Disk authenticated object bytes | 1,277,462 / 1,345,541 | 1,287,324 / 1,353,133 |
+| Disk parsed object bytes | 675,593 / 712,174 | 680,314 / 715,763 |
+
+The removed ordinal dependency reduces raw growth by 2,270 hash bytes / 1,132
+parsed bytes / 12 lookups, but longer claim records add fixed work: +9,862 hash
+bytes at size zero and +54 constructed bytes. This is a correctness/identity
+replacement, **not an overall work or speed win**. Remaining raw hash growth is
+65,796 bytes; worker observations still attribute 12,862 bytes to policy prefix
+proofs and 4,136 to callable lookup provenance, alongside selected/index and
+new ancestor records. Index writes remain 99/104 objects, 56,164/61,334 bytes
+(raw), 104/109 and 59,449/64,619 (disk). The shared routing/proof/publication
+layout must address those together rather than interpreting the remaining
+variation as declaration semantics.
+
+The native FFI buffer capacity remains 48,996 bytes; scatter copies remain
+9,632 bytes; there is one slot-resolution call and no row JSON round trip.
+Full capture/migration temporarily copies the complete program and builds an
+emission-position map; ordinary selected input does neither. In the measured
+public migration the program grows 4,956 to 5,286 serialized bytes; initial
+raw/disk migration costs about 0.49/0.66 s under instrumentation. These are
+explicit one-time costs, not hidden normal-open work. Whole-process live/peak,
+Python allocator counts and CPU cache events were not measured here. The
+historical 386/350 and 51/49 allocation reds remain pinned and unrelaxed.
+
+Instrumented raw durable/current-usable samples are 1.039/1.370 s (0) and
+1.357/1.790 s (64); the exact disk clocks are in the receipt. They are isolated
+observations, not medians or a 250 ms qualification. Mutable native-tool final
+authentication remains 14,521,728 bytes under lock; disk media authentication
+also remains. No source custody or current-evidence promise changed.
+
+Iteration accounting is preserved with each run's elapsed time. The first
+work run stopped at the comparator, and extra owner controls required test
+fixture normalization/type-identity repairs; these are recorded as observer
+repairs, not product failures or passes. The final contract costs 28.67 s,
+legacy guard 20.54 s, strict work/custody 74.65 s (two intended reds/two passes),
+and concurrency/frozen proof 47.23 s (five passes). No integrated suite,
+private media, F.O.F.T. pilot, default/authority, target, main or merge changes.
+The receipt is `docs/validation/restore-declaration-claims-v1.json`, with exact
+source hashes, unchanged engine identity, full phase counters, migration costs,
+reproduction commands and explicit remaining gates. The final migration-only
+v1/v2 guard was qualified separately; it does not change the already checked
+v3 solver/emitter/export path.

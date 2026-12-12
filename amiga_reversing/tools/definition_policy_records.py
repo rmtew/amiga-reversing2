@@ -257,6 +257,8 @@ def migration(current):
         if group is None or present(group):continue
         value=current.value(name)
         if isinstance(value,list):changes[name]=cc._group(current.store.root,['policy',family],value)
+    from .source_symbol_program import declaration_migration
+    changes.update(declaration_migration(current))
     if not changes:return {}
     before=current.manifest['groups']
     groups=ChainMap(changes,before)

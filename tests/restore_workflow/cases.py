@@ -45,6 +45,10 @@ def canonical_source_graph(value):
     from amiga_reversing.tools import source_symbol_program
     import copy
     value=copy.deepcopy(value);program=value['source_globals']['symbol_program']
+    # Compare either admitted encoding by the same declaration claims. This is
+    # an untimed oracle normalization, never a refresh of a saved proof.
+    program=source_symbol_program.claim_declarations(program,value['source_globals']['declarations'])
+    value['source_globals']['symbol_program']=program
     if program['schema']==source_symbol_program.SCHEMA:
         expressions=value['source_globals']['expressions']
         rows={r['source_symbol_row']:i for i,r in enumerate(expressions)}
@@ -59,7 +63,7 @@ def canonical_source_graph(value):
     for u in program['uses']:
         if u['kind']==3 or (u['kind']==2 and u['field']==0):
             sites[u['symbol']].append((u['kind'],u['row'],u['field'],u['operand']))
-    keys=[(tuple(sorted(sites[i])),s['origin'],s['section'],s['offset'],s['declaration_kind'],s['declaration_ordinal'])
+    keys=[(tuple(sorted(sites[i])),s['origin'],s['section'],s['offset'],s['declaration_kind'],s.get('declaration_key',s.get('declaration_ordinal')))
           for i,s in enumerate(program['symbols'])]
     check(all(sites.values()) and len(set(keys))==len(keys),'ambiguous canonical definition identity')
     order=sorted(range(len(keys)),key=lambda i:keys[i]);ids={old:new for new,old in enumerate(order)}

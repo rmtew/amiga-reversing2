@@ -211,6 +211,8 @@ class OwnerIndex(Mapping):
             if isinstance(key,str) and re.fullmatch(r's:[0-9a-f]{8}',key):return b'\x01'+bytes(int(n,16) for n in key[2:])
             if isinstance(key,str) and re.fullmatch(r'u:0000000[0-9a-f]:[0-9a-f]{8}',key):
                 return bytes((2,int(key[9],16)))+bytes(int(n,16) for n in key[11:])
+            match=re.fullmatch(r'u:00000002:([np]):([0-9a-f]{8}):([0-9a-f]{8})',key) if isinstance(key,str) else None
+            if match:return bytes((3,0 if match[1]=='n' else 1))+bytes(int(n,16) for n in match[2]+match[3])
             raise ValueError('source symbol coordinate is outside the admitted domain')
         return _route(key)
 
@@ -220,7 +222,7 @@ class OwnerIndex(Mapping):
             return minimum(self.domain,prefix)
         if self.domain=='source-offset32':return 8
         if self.domain=='source-symbols':
-            return {0:4,1:9,2:10}[prefix[0]] if prefix else 1
+            return {0:4,1:9,2:10,3:1}[prefix[0]] if prefix else 1
         return DIRECTORY_DEPTH
 
     def __getitem__(self, key):

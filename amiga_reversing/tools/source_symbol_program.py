@@ -16,6 +16,67 @@ SCHEMA='accepted-source-symbols-v3'
 PREVIOUS_SCHEMA='accepted-source-symbols-v2'
 LEGACY_SCHEMA='accepted-source-symbols-v1'
 
+DECLARATION_IDENTITY='source-declaration-claims-v1'
+
+
+def declaration_key(row):
+    """Owner-relative primary claim; emission position is deliberately absent."""
+    if row.get('kind')==1 and row.get('has_source_target'):
+        return f"p:{row.get('section_index',0):08x}:{row.get('offset',0):08x}"
+    if row.get('kind')!=3 or not row.get('nominal_type_plus_one'):
+        raise ValueError('declaration has no supported nominal owner claim')
+    return f"n:{row['nominal_type_plus_one']:08x}:{row.get('nominal_field_plus_one',0):08x}"
+
+
+def use_key(kind,row):
+    if kind==2 and isinstance(row,str):
+        import re
+        if re.fullmatch(r'[np]:[0-9a-f]{8}:[0-9a-f]{8}',row) is None:
+            raise ValueError('invalid declaration owner key')
+        return f'u:{kind:08x}:'+row
+    return f'u:{kind:08x}:{row:08x}'
+
+
+def _native_symbol(value,positions=None):
+    if 'declaration_key' not in value:return value
+    expected=f"n:{value['section']:08x}:{value['offset']:08x}"
+    if (value['origin']!=2 or value['declaration_kind']!=3 or not value['section']
+            or value['declaration_key']!=expected or 'declaration_ordinal' in value):
+        raise ValueError('nominal symbol declaration owner differs')
+    if positions is not None and expected not in positions:
+        raise ValueError('nominal declaration claim missing')
+    return {k:v for k,v in value.items() if k!='declaration_key'}|{
+        'declaration_ordinal':0 if positions is None else positions[expected]}
+
+
+def claim_declarations(program,declarations):
+    """Checked representation admission from the existing complete producer.
+
+    Unsupported declarations keep their old full reader, never guessed keys.
+    This is cold admission/migration, not an ordinary selected input adapter.
+    """
+    if program.get('declaration_identity')==DECLARATION_IDENTITY:return program
+    positions={};rows={}
+    for n,row in enumerate(declarations):
+        try:key=declaration_key(row)
+        except ValueError:continue
+        if key in rows:raise ValueError('ambiguous declaration owner claim')
+        positions[n]=key;rows[key]=row
+    for symbol in program['symbols']:
+        if symbol['origin']!=2:continue
+        ordinal=symbol['declaration_ordinal'];key=positions.get(ordinal)
+        if (key is None or key!=f"n:{symbol['section']:08x}:{symbol['offset']:08x}"
+                or symbol['declaration_kind']!=3):return program
+    if any(u['kind']==2 and u['row'] not in positions for u in program['uses']):return program
+    result=copy.deepcopy(program);result['declaration_identity']=DECLARATION_IDENTITY
+    for symbol in result['symbols']:
+        if symbol['origin']==2:symbol['declaration_key']=positions[symbol.pop('declaration_ordinal')]
+    for use in result['uses']:
+        if use['kind']==2:use['row']=positions[use['row']]
+    return result
+
+
+
 class Symbol(C.Structure):
     _fields_=[(n,C.c_uint32) for n in ('origin','section','offset','declaration_kind','declaration_ordinal')]+[('name',C.c_char*256)]
 class Use(C.Structure):
@@ -58,10 +119,26 @@ def resolve(dll, globals_, instructions, definitions):
     if program is None:return
     LOADED_SOURCE.require_current()
     binding_key='policy_sha256' if program.get('schema')==LEGACY_SCHEMA else 'policy_binding'
-    if set(program)!= {'schema','owner','namespace','symbols','uses',binding_key} or program['schema'] not in (SCHEMA,PREVIOUS_SCHEMA,LEGACY_SCHEMA) or program['owner']!='self' or program['namespace']!='source-global':
+    if set(program)!= {'schema','owner','namespace','symbols','uses',binding_key}|({'declaration_identity'} if 'declaration_identity' in program else set()) or program['schema'] not in (SCHEMA,PREVIOUS_SCHEMA,LEGACY_SCHEMA) or program['owner']!='self' or program['namespace']!='source-global':
         raise ValueError('incompatible canonical source owner/namespace')
-    symbols=(Symbol*len(program['symbols']))(*(sr._record(Symbol,r) for r in program['symbols']))
-    uses_rows=program['uses']
+    claimed=program.get('declaration_identity')
+    if claimed not in (None,DECLARATION_IDENTITY):raise ValueError('incompatible declaration identity')
+    positions={}
+    if claimed:
+        for n,row in enumerate(definitions['declarations']):
+            try:key=declaration_key(row)
+            except ValueError:continue
+            if key in positions:raise ValueError('ambiguous declaration owner claim')
+            positions[key]=n
+        if any(r['origin']==2 and 'declaration_key' not in r for r in program['symbols']):
+            raise ValueError('nominal declaration identity missing')
+    symbols=(Symbol*len(program['symbols']))(*(sr._record(Symbol,_native_symbol(r,positions if claimed else None)) for r in program['symbols']))
+    uses_rows=[]
+    for use in program['uses']:
+        if claimed and use['kind']==2:
+            if use['row'] not in positions:raise ValueError('declaration use owner missing')
+            use={**use,'row':positions[use['row']]}
+        uses_rows.append(use)
     if program['schema']==SCHEMA:
         rows=definitions['expressions']
         if any(type(r.get('source_symbol_row')) is not int or not 0<=r['source_symbol_row']<2**32 for r in rows):raise ValueError('invalid accepted expression identity')
@@ -177,6 +254,8 @@ def install_program(document,encoded,*,schema=SCHEMA,profile=None):
     result['source_globals']['symbol_program']={'schema':schema,'owner':'self','namespace':'source-global',
         'symbols':encoded['symbols'],'uses':encoded['uses'],
         'policy_binding':{'schema':'source-policy-keys-v1','fields':{k:dc.sha(dc.canonical(v)) for k,v in document['policy'].items() if k!='entry_comments'}}}
+    if schema==SCHEMA:
+        result['source_globals']['symbol_program']=claim_declarations(result['source_globals']['symbol_program'],result['source_globals']['declarations'])
     iterator=iter(enumerate(encoded['instructions']))
     for row in result['source_selections']:
         row.pop('identifier_contribution',None)
@@ -323,12 +402,38 @@ def partition(value, put):
         descriptor={**put([symbol]),'symbol':index,'count':1}
         chunks[f's:{index:08x}']=descriptor;chunks[named]=descriptor
     owners={}
-    for use in value['uses']:owners.setdefault(f"u:{use['kind']:08x}:{use['row']:08x}",[]).append(use)
+    for use in value['uses']:owners.setdefault(use_key(use['kind'],use['row']),[]).append(use)
     for key,uses in owners.items():chunks[key]={**put(uses),'count':len(uses)}
     return {'path':['source_globals','symbol_program'],'kind':'symbol-program','format':FORMAT,
         'header':header,'symbol_count':len(value['symbols']),'use_count':len(value['uses']),
         'count':len(value['symbols'])+len(value['uses']),'chunks':chunks}
 
+
+def declaration_migration(current):
+    """One-time checked encoding conversion on the existing metadata route.
+
+    Materialization/full native resolution belong to this explicit transition,
+    never normal reopen or local saves. Native meaning and existing semantic
+    proof identities must stay equal; no discovery or proof refresh is allowed.
+    """
+    from . import definition_components as cc
+    group=current.manifest['groups'].get(GROUP)
+    if group is None or group.get('header',{}).get('declaration_identity')==DECLARATION_IDENTITY:return {}
+    if group['header'].get('schema')!=SCHEMA:return {}
+    document=current.document();program=document['source_globals']['symbol_program']
+    upgraded=claim_declarations(program,document['source_globals']['declarations'])
+    if upgraded is program:return {}
+    before=resolved(document)
+    candidate=copy.deepcopy(document);candidate['source_globals']['symbol_program']=upgraded
+    validate(candidate,current.raw)
+    after=resolved(candidate)
+    if any(before[k]!=after[k] for k in ('source_globals','source_selections','source_presentation')):
+        raise ValueError('declaration identity migration changes native source meaning')
+    # The full DTO has logical policy fields. Persist the already authenticated
+    # primary policy binding; the metadata migration binds any simultaneous
+    # policy encoding conversion at the same existing atomic root.
+    upgraded={**upgraded,'policy_binding':copy.deepcopy(group['header']['policy_binding'])}
+    return {GROUP:cc._group(current.store.root,['source_globals','symbol_program'],upgraded)}
 
 def materialize(current, group):
     LOADED_SOURCE.require_current()
@@ -344,7 +449,7 @@ def materialize(current, group):
     for key in chunks:
         if not key.startswith('u:'):continue
         descriptor=chunks[key];rows=current._chunk(GROUP,descriptor)
-        if len(rows)!=descriptor['count'] or any(key!=f"u:{r['kind']:08x}:{r['row']:08x}" for r in rows):
+        if len(rows)!=descriptor['count'] or any(key!=use_key(r['kind'],r['row']) for r in rows):
             raise ValueError('canonical source use ownership differs')
         uses.extend(copy.deepcopy(rows));seen+=1
     if len(uses)!=group['use_count'] or len(chunks)!=2*len(symbols)+seen:
@@ -358,9 +463,10 @@ def require_header(group):
     header=group.get('header',{});schema=header.get('schema')
     policy='policy_sha256' if schema==LEGACY_SCHEMA else 'policy_binding'
     if (schema not in (SCHEMA,PREVIOUS_SCHEMA,LEGACY_SCHEMA) or
-        set(header)!={'schema','owner','namespace',policy} or
+        set(header)!={'schema','owner','namespace',policy}|({'declaration_identity'} if 'declaration_identity' in header else set()) or
         header['owner']!='self' or header['namespace']!='source-global'):
         raise ValueError('incompatible canonical source owner/namespace/schema')
+    if header.get('declaration_identity') not in (None,DECLARATION_IDENTITY):raise ValueError('incompatible declaration identity')
 
 def read_symbol(current,index,*,group=None):
     LOADED_SOURCE.require_current()
@@ -379,7 +485,7 @@ def owned_uses(current,kind,row):
     group=current.manifest['groups'][GROUP]
     require_header(group)
     if group.get('format') not in FORMATS:raise ValueError('canonical source uses need admission')
-    descriptor=group['chunks'].get(f'u:{kind:08x}:{row:08x}')
+    descriptor=group['chunks'].get(use_key(kind,row))
     if descriptor is None:return []
     uses=current._chunk(GROUP,descriptor)
     if len(uses)!=descriptor['count'] or any(u['kind']!=kind or u['row']!=row for u in uses):
@@ -391,15 +497,18 @@ def selected(current,kind,row,*,instruction=None,label=None,expression=None,decl
     """Same native slot resolver on an authenticated source record, no planner."""
     LOADED_SOURCE.require_current()
     from . import source_definition_records as sr,definition_checkpoint as dc
+    if kind==2 and current.manifest['groups'][GROUP]['header'].get('declaration_identity')==DECLARATION_IDENTITY:
+        if declaration is None:raise ValueError('declaration source claim is required')
+        row=declaration_key(declaration)
     uses=owned_uses(current,kind,row);ids=sorted({u['symbol'] for u in uses})
     definitions=[(replacement[i] if replacement and i in replacement else read_symbol(current,i)) for i in ids]
     if declaration is not None:
         # The existing native resolver checks declaration ownership in its
         # supplied array's coordinates; preserve semantic type/field identity.
-        definitions=[{**value,'declaration_ordinal':0} if value['origin']==2 else value for value in definitions]
+        definitions=[(_native_symbol(value) if 'declaration_key' in value else {**value,'declaration_ordinal':0}) if value['origin']==2 else value for value in definitions]
     local={index:n for n,index in enumerate(ids)}
     refs=[{**u,'row':0,'symbol':local[u['symbol']]} for u in uses]
-    symbols=(Symbol*len(definitions))(*(sr._record(Symbol,r) for r in definitions))
+    symbols=(Symbol*len(definitions))(*(sr._record(Symbol,_native_symbol(r)) for r in definitions))
     references=(Use*len(refs))(*(sr._record(Use,r) for r in refs))
     labels=(sr.Label*1)(sr._record(sr.Label,label)) if label is not None else (sr.Label*0)()
     ins=(sr.Instruction*1)(sr.instruction(instruction,_unresolved_symbols=True)) if instruction is not None else (sr.Instruction*0)()
@@ -440,7 +549,7 @@ def bind_instruction_slice(current,units,dll):
     if len(positions)!=len(units):raise ValueError('ambiguous source instruction ownership')
     uses=[{**use,'row':n} for n,unit in enumerate(units) for use in owned_uses(current,4,unit['source_symbol_row'])]
     ids=sorted({u['symbol'] for u in uses});local={value:n for n,value in enumerate(ids)}
-    definitions=(Symbol*len(ids))(*(sr._record(Symbol,read_symbol(current,index)) for index in ids))
+    definitions=(Symbol*len(ids))(*(sr._record(Symbol,_native_symbol(read_symbol(current,index))) for index in ids))
     refs=(Use*len(uses))(*(sr._record(Use,{**use,'symbol':local[use['symbol']]}) for use in uses))
     instructions=(sr.Instruction*len(units))(*(sr.instruction(u['instruction_definition'],_unresolved_symbols=True) for u in units))
     globals_=sr.Globals();function=dll.m68k_render_source_symbol_slots_resolve
@@ -774,6 +883,8 @@ def selected_field_preflight(current,intents,old=None,new=None):
     require_accepted_owner(current)
     if current.manifest['groups'][GROUP]['header'].get('schema')!=SCHEMA:
         raise WiderAnalysisRequired('legacy canonical policy binding requires wider reconciliation')
+    if current.manifest['groups'][GROUP]['header'].get('declaration_identity')!=DECLARATION_IDENTITY:
+        raise WiderAnalysisRequired('stable declaration claims require checked identity admission')
     allowed={'target_type','seeded_code_labels','seeded_code_entrypoints','seeded_entities',
              'entry_register_seeds','custom_structs','entry_comments','execution_views'}
     # An accepted entry proof binds the unchanged call declarations. This does
@@ -875,8 +986,9 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         owned=decls['chunks'].get(name)
         if owned is None or current._chunk('source_globals/declarations',owned)!=[declaration]:
             raise WiderAnalysisRequired('canonical selected declaration owner differs')
-        expected_uses=[{**u,'row':symbol['declaration_ordinal'],'symbol':index} for u in before['uses'] if u['kind']==2 and u['row']==local['declaration_ordinal']]
-        if owned_uses(current,2,symbol['declaration_ordinal'])!=expected_uses:
+        decl_ref=symbol['declaration_key']
+        expected_uses=[{**u,'row':decl_ref,'symbol':index} for u in before['uses'] if u['kind']==2 and u['row']==local['declaration_ordinal']]
+        if owned_uses(current,2,decl_ref)!=expected_uses:
             raise WiderAnalysisRequired('canonical selected declaration references differ')
         if local['name']==candidate['name']:continue
         target=group['chunks'].get('n:'+candidate['name']);symbol_reads['n:'+candidate['name']]=target
@@ -1005,27 +1117,19 @@ class SelectedSourceInputs:
                 raise scopes.WiderAnalysisRequired('complete region expression ownership needs admission')
             self.sites[key]=d;self.expressions.extend(current._chunk('source_globals/expressions',d))
         declarations=[];decl_ids=[];table=current.manifest['groups']['source_globals/declarations']
-        order=cc.order_keys(current.store.root,table);wanted=[]
+        if self.group['header'].get('declaration_identity')!=DECLARATION_IDENTITY:
+            raise scopes.WiderAnalysisRequired('stable declaration claims require checked identity admission')
         type_group=current.manifest['groups']['policy/custom_structs']
         for value in types:
             type_id=type_group['chunks'][value['name']]['ordinal']+1
-            wanted.extend(f'nominal:{type_id}:{field}:0' for field in [0]+[f['offset']+1 for f in value['fields']])
-        # Existing declaration order is authority. Read each required prefix
-        # descriptor once, never once per field. This prefix work is measured;
-        # old records do not magically acquire a new declaration identity.
-        ranks={};ordinal=0;remaining=set(wanted)
-        for key in order:
-            d=table['chunks'][key]
-            if key in remaining:
+            for field in [0]+[f['offset']+1 for f in value['fields']]:
+                key=f'nominal:{type_id}:{field}:0';d=table['chunks'].get(key)
+                if d is None:raise scopes.WiderAnalysisRequired('nominal declaration import missing')
                 rows=current._chunk('source_globals/declarations',d)
-                if len(rows)!=1:raise scopes.WiderAnalysisRequired('ambiguous nominal declaration import')
-                ranks[key]=(ordinal,rows[0]);remaining.remove(key)
-            ordinal+=d['count']
-            if not remaining:break
-        if remaining:raise scopes.WiderAnalysisRequired('nominal declaration import missing')
-        prefix_count=ordinal
-        for key in wanted:
-            ordinal,row=ranks[key];decl_ids.append(ordinal);declarations.append(row)
+                claim=f'n:{type_id:08x}:{field:08x}'
+                if len(rows)!=1 or declaration_key(rows[0])!=claim:
+                    raise ValueError('declaration owner claim differs')
+                decl_ids.append(claim);declarations.append(rows[0])
         keys={(4,u['source_symbol_row']) for u in self.units}|{(2,n) for n in decl_ids}
         keys.update((1,n) for d in self.sites.values() for n in d['source_symbol_rows'].values())
         self._read_uses(keys)
@@ -1053,9 +1157,9 @@ class SelectedSourceInputs:
         for index in ids:
             symbol=self.symbols[index]
             if symbol['origin']==2:
-                if symbol['declaration_ordinal'] not in declaration_positions:
+                if symbol.get('declaration_key') not in declaration_positions:
                     raise scopes.WiderAnalysisRequired('nominal symbol declaration lies outside selected inputs')
-                symbol={**symbol,'declaration_ordinal':declaration_positions[symbol['declaration_ordinal']]}
+                symbol=_native_symbol(symbol,declaration_positions)
             definitions.append(symbol)
         records=[(4,self.units),(1,physical),(3,labels)]
         refs=[]
@@ -1065,7 +1169,7 @@ class SelectedSourceInputs:
         refs.extend({**u,'row':n,'symbol':local[u['symbol']]} for n,row in enumerate(decl_ids) for u in self.uses[(2,row)])
         self.ins=(sr.Instruction*len(self.units))(*(sr.instruction(u['instruction_definition'],_unresolved_symbols=True) for u in self.units))
         self.g,self.keep=sr.borrow_source_globals({'labels':labels,'expressions':physical,'declarations':declarations})
-        syms=(Symbol*len(definitions))(*(sr._record(Symbol,r) for r in definitions))
+        syms=(Symbol*len(definitions))(*(sr._record(Symbol,_native_symbol(r)) for r in definitions))
         uses=(Use*len(refs))(*(sr._record(Use,r) for r in refs))
         function=dll.m68k_render_source_symbol_slots_resolve
         function.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(Symbol),C.c_size_t,C.POINTER(Use),C.c_size_t];function.restype=C.c_int
@@ -1073,13 +1177,13 @@ class SelectedSourceInputs:
             raise ValueError('canonical selected input binding refused')
         self.keep=(*self.keep,self.ins,syms,uses);self.physical=physical;self.labels=labels
         self.work={'instructions':len(self.units),'expression_sites':len(self.sites),'use_slots':len(self.uses),
-            'symbols':len(self.symbols),'declarations':len(declarations),'declaration_prefix_rows':prefix_count,
+            'symbols':len(self.symbols),'declarations':len(declarations),'declaration_prefix_rows':0,
             'native_slot_resolver_calls':1,'row_json_roundtrips':0,'slice_copy_bytes':0,
             'ffi_owned_bytes':sum(C.sizeof(v) for v in self.keep)}
 
     def _read_uses(self,keys):
         for kind,row in sorted(keys-self.uses.keys()):
-            d=self.group['chunks'].get(f'u:{kind:08x}:{row:08x}')
+            d=self.group['chunks'].get(use_key(kind,row))
             rows=[] if d is None else self.current._chunk(GROUP,d)
             if d is not None and (len(rows)!=d['count'] or any(u['kind']!=kind or u['row']!=row for u in rows)):
                 raise ValueError('canonical use record differs')
