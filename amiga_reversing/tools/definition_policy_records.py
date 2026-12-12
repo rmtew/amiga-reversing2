@@ -7,6 +7,7 @@ positive and absent keys at the owning root.
 """
 import copy
 import json
+from collections import ChainMap
 from . import definition_checkpoint as dc
 from amiga_reversing.disasm.behaviour_validation import LoadedSource
 
@@ -234,7 +235,9 @@ def admit(root,groups):
             group=cc._group(root,['policy',family],value)
         if not isinstance(group['chunks'],MetadataMap):group={**group,'chunks':MetadataMap.create(root,group['chunks'])}
         changed[name]=group
-    effective=groups.changed(changed) if isinstance(groups,MetadataMap) else {**groups,**changed}
+    # Bind against the proposed primary records. Admission's caller owns the
+    # single root construction, just as the normal atomic publisher does.
+    effective=ChainMap(changed,groups)
     marker='source_globals/symbol_program'
     if marker in effective:
         sg=effective[marker];changed[marker]={**sg,'header':bind_header(sg['header'],effective)}
@@ -256,7 +259,7 @@ def migration(current):
         if isinstance(value,list):changes[name]=cc._group(current.store.root,['policy',family],value)
     if not changes:return {}
     before=current.manifest['groups']
-    groups=before.changed(changes) if hasattr(before,'changed') else {**before,**changes}
+    groups=ChainMap(changes,before)
     marker='source_globals/symbol_program'
     if marker in groups:
         group=groups[marker]

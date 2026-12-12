@@ -418,3 +418,103 @@ def test_active_accepted_checkpoint_interchange_keeps_current_call_order(tmp_pat
             producer,(view['start'],view['end']),policy,[{'register':'A2','struct_name':'Cell'},{'register':'A3','struct_name':'Container'}])
         with pytest.raises(scopes.WiderAnalysisRequired,match='ambiguous callable priority'):
             regions._context_subject(None,duplicate,semantic=True,control_basis=view['control_basis'])
+
+
+@pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
+def test_active_transaction_materializes_only_its_final_owner_root(tmp_path,call_routine,disk,code,record_property):
+    """Proof binding borrows proposed records; only publication owns a root.
+
+    Count actual normal root construction, not a response/dispatch proxy. The
+    unchanged lifecycle test owns the full clean oracle and wider controls.
+    """
+    import threading,time
+    from unittest.mock import patch
+    from tests.test_accepted_call_boundary import (normal_active_call,normal_edit,
+        replace_call_effect,instruction_text)
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.cases import undo
+    from tests.restore_workflow.fixture import fresh_server
+    from tests.test_restore_caller_session import MemberSession
+    from amiga_reversing.tools.definition_group_index import MetadataMap
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        base=client.ready()['revision'];samples=[]
+        contract=copy.deepcopy(f['call_contract']);contract['results']=[]
+        for row in contract['effects']['registers']['locations']:
+            if row['location']['register']=='A2':row['effect']='clobbered'
+        original=MetadataMap.changed
+        for state,value in [('withdraw',contract),('rejoin',f['call_contract'])]:
+            roots=[]
+            def constructed(mapping,*a,**kw):
+                if mapping.groups and threading.current_thread().name.startswith('restore-propagation'):
+                    roots.append(mapping.descriptor)
+                return original(mapping,*a,**kw)
+            set_phase('transaction_'+state);began=time.perf_counter()
+            with measured(read_sets=True,allocation_counts=True) as work,patch.object(MetadataMap,'changed',constructed):
+                saved=replace_call_effect(client,f,disk,value)
+                durable=time.perf_counter()-began
+                assert ('Cell_admitted_value' in instruction_text(client,12))==(state=='rejoin')
+                assert 'Cell_admitted_value' in instruction_text(client,18)
+                usable=time.perf_counter()-began
+            assert saved['job']['scope']=='owned_region_storage_outputs'
+            samples.append({'state':state,'owner_roots_constructed':len(roots),'durable_seconds':durable,
+                'usable_seconds':usable,'work':{p:{k:v for k,v in w.items() if isinstance(v,(int,float,bool))}
+                    for p,w in work.items()}})
+            undo(client,saved['action'])
+            assert client.ready()['revision']==base
+        with fresh_server() as (origin,_):
+            reopened=MemberSession(origin,f)
+            assert reopened.ready()['revision']==base
+            assert 'Cell_admitted_value' in instruction_text(reopened,12)
+        record_property('active_transaction_lifetime',{'disk':disk,'unrelated_routines':code,'samples':samples})
+        assert all(s['owner_roots_constructed']==1 for s in samples), 'proof binding persisted intermediate owner roots'
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('failure',['original','consumed_object','abort'])
+def test_active_proposed_records_keep_final_authentication_and_abort(tmp_path,call_routine,disk,failure):
+    from pathlib import Path
+    from threading import Event
+    from unittest.mock import patch
+    from tests.test_accepted_call_boundary import (normal_active_call,normal_edit,normal_owner,
+        replace_call_effect,instruction_text)
+    from tests.restore_workflow.fixture import fresh_server
+    from tests.test_restore_caller_session import MemberSession
+    from amiga_reversing.tools import definition_resources as resources
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        current=normal_owner(f,disk);base=client.ready()['revision'];entered,release=Event(),Event()
+        value=copy.deepcopy(f['call_contract']);value['results']=[]
+        for row in value['effects']['registers']['locations']:
+            if row['location']['register']=='A2':row['effect']='clobbered'
+        if failure=='consumed_object':
+            descriptor=current.manifest['groups'][scopes.ROUTINES+'00000000']['object']
+            path=current.store.root/'objects'/(descriptor['sha256']+'.json')
+        else:path=Path(f['media_paths']['dos']) if disk else Path(current.original)
+        raw=path.read_bytes()
+        native=scopes.region_bundle;publish=resources.before_publish
+        def solve(*args,**kwargs):
+            if not entered.is_set():entered.set();assert release.wait(30)
+            return native(*args,**kwargs)
+        def abort():
+            entered.set();assert release.wait(30)
+            raise OSError('interrupted staged active publication')
+        with patch.object(scopes,'region_bundle',native if failure=='abort' else solve), \
+             patch.object(resources,'before_publish',abort if failure=='abort' else publish):
+            pending=replace_call_effect(client,f,disk,value,wait=False)
+            assert entered.wait(30)
+            try:
+                # A gated background calculation cannot prevent useful current
+                # reads before mutation. Mutation itself must not be concealed.
+                assert 'Cell_admitted_value' in instruction_text(client,12)
+                if failure!='abort':
+                    path.chmod(0o600);path.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+            finally:release.set()
+            result=client.call('state',state_scope='job',job_id=pending['job']['job_id'],wait_seconds=10)
+            assert result['job']['status']=='failed',result
+            assert result['job']['discarded_work']==1 and result['job']['retried_work']==0
+        path.write_bytes(raw)
+        with fresh_server() as (origin,_):
+            reopened=MemberSession(origin,f)
+            assert reopened.ready()['revision']==base
+            assert 'Cell_admitted_value' in instruction_text(reopened,12)

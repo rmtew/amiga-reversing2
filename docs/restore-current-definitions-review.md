@@ -8352,3 +8352,103 @@ disk64 0.411/1.304/1.631. Instrumented clocks include real current source and
 reference readback; no background completion is called current evidence.
 The frozen active disk oracle costs 0.501 s separately and verifies native and
 vasm tools, placements, linked view and both complete synthetic media hashes.
+
+### Proposed records versus published roots (after d677bab7)
+
+The shared live-session trace found no redundant same-object hash/parse inside
+one active save: 526 consumed objects had one initial authenticated read, 134
+were constructed in that operation, and all 660 were checked once at the final
+publication boundary. Native tool authentication ran once on binding and once
+at final publication. These are different safety lifetimes, not removable
+repeated admission. The mutable path contract still requires the final checks;
+a previously authenticated digest or an unchanged timestamp cannot replace them.
+Source bytes are immutable Python values within an operation; the executed
+sealed native image is process-owned; their mutable aliases are rechecked where
+current evidence/publication requires them. No cross-request trust was added.
+
+The avoidable ownership boundary was elsewhere: region proof binding called
+`groups.changed(changes)` twice, then `PreparedUpdate.stage` built the actual
+published root. Proofs need the proposed PRIMARY records, not either temporary
+owner-root identity. Those temporary roots added durable index pages and final
+authentication dependencies without becoming visible revisions.
+
+**Replacement:** selected region binding, primary admission and explicit policy
+encoding migration now borrow a `ChainMap(delta, authenticated_parent)` while
+binding positive/negative dependencies. It is one request-owned view of the
+existing records, not an index, cache or persistent authority. It allocates one
+small view over the affected dictionary, does not enumerate/copy the parent,
+and retains no payload beyond the operation. Mutations of the owned delta are
+visible while subsequent reader proofs are bound. The existing publisher alone
+constructs the final owner root, with its unchanged child/name durability,
+locked HEAD/conflict check and full input/tool/object authentication. No barrier
+was skipped; the eliminated objects are not needed by any published root.
+The two normal speculative root constructions and the admission/migration
+root-as-projection adapters are removed, with no alternate writer or API.
+
+`test_active_transaction_materializes_only_its_final_owner_root` is a normal
+raw/disk 0/64 red/green: original source/reopen/inverse assertions run before
+requiring exactly one actual owner-root construction. The frozen d677bab7
+baseline fails all four at three roots (62.86 s), not at an adapter or missing
+fixture. Its first raw withdrawal measured 18,749 index lookups, 637,121 hash
+bytes, 264,931 parsed bytes, 115 new index objects and 135 file / 41 directory
+syncs. First candidate raw witness: 18,633 lookups, 624,284 hash bytes, 260,453
+parsed bytes, 99 new index objects and 119 / 39 syncs. This is a modest measured
+structural reduction, not a claim that total work is bounded or within budget.
+The full paired counts and foreground/durable/current-readback clocks are in
+`docs/validation/restore-active-transaction-lifetime-v1.json`.
+
+The remaining traversal has source-confirmed owners: native source symbol
+imports, owned-use projection, declaration imports, policy positive/negative
+lookup validation, and publication guards all follow the existing immutable
+indexes. In the traced save the leading individual call chains include 638
+entry-register alias lookups, 560 symbol remap/import lookups, 520 owned-use
+lookups and 440 source-import lookups. Replacing these with a second map or
+retaining a warm result would not prove their semantic read set. Total metadata
+and unrelated-growth tests therefore stay red; this pass does not retune trie
+geometry or exclude any measured path.
+
+Memory/copy ledger: the same paired native solves remain. The traced 5-node
+caller reserves 337,120 state bytes versus 60,640 live, and copies 521,504
+logical typed-state bytes; the 3-node reader reserves 202,272 versus 36,384 live
+and copies 291,072 bytes. Decode arenas are 12,680 bytes per native bundle;
+borrowed instruction/source/head buffers live through the synchronous native
+call. Prefix before/after input solves are additional actual work. These
+capacities/requests and logical copies are not process peak, Python allocator
+counts or measured hardware cache misses. No allocator/copy optimization or
+locality claim was made. The historical 386/350 native assertion remains open.
+
+Safety and qualification: ordinary active saves are gated through mutation of
+same-size originals and consumed object bytes, or interruption after staging;
+reopen must retain the old root. Disjoint annotation and true callable conflict
+controls use the real region solver and publisher. The shared request-resource
+suite retains wrong identity/store, size, corruption, restart/operation and held
+reader controls. The mutable-tool mmap witness still completes its mutation,
+concurrent browse, refusal and restart/inverse checks, then fails at the intended
+14,521,728 under-lock byte gate; no metadata-only authority substitution exists.
+The original four locality/lifecycle and six normal root/ownership assertions
+remain unchanged. Independent frozen output is separate from semantic timing.
+There is no native source change or native rebuild in this pass.
+
+Pinned focused qualification, unchanged engine `a2114809…`: the new four-size
+publication gate plus six active mutation/abort and four disjoint/conflict
+controls pass **14/14 in 157.43 s**. Original four lifecycle and six normal
+root/ownership controls plus their unit control pass **11/11 in 311.81 s**,
+including complete fact/request/source agreement and independent frozen disk
+assembly/media proof. Primary migration/frozen borrowed-policy controls pass
+**4/4 in 18.35 s**, without proof refresh. Resource controls pass **25/25**;
+the same grouped run deliberately remains red for mutable tool bytes after its
+mmap/restart/inverse controls (18.65 s). The known-storage control reaches exact
+source/full-oracle/inverse and still fails **386 vs 350** (8.53 s).
+
+Process accounting: one disposable causal trace cost 6.10 s; the first red
+single case cost 10.54 s and the four-cohort frozen baseline 62.86 s. One first
+positive case cost 9.70 s before the coherent focused qualification. No fixture
+or observer repair, native compile, new media admission policy or integrated
+suite was needed. Public fixture admission is outside save/readback clocks;
+its individual cost was not separately instrumented here. The final focused
+runs overlapped, so wall times are retained without a causal stopwatch-speedup
+claim. The candidate disk64 withdrawal sample is **slower** under that overlap
+(1.947 s durable / 2.287 s usable); nothing is hidden or credited as 250 ms.
+The final original lifecycle clocks and all scalar work counts remain in the
+receipt. This closes speculative root materialization, not the wider live-session
+latency, total metadata growth or native memory-structure gates.

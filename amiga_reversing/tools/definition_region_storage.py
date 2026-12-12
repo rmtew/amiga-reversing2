@@ -9,6 +9,7 @@ import copy
 import ctypes as C
 import json
 from bisect import bisect_right
+from collections import ChainMap
 
 from . import definition_checkpoint as dc
 from . import definition_components as cc
@@ -1750,7 +1751,11 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     from . import definition_policy_records as policy_records
     selected=policy_records.selection(current,recipe['region']['policy_inputs']['selectors'])
     mini['policy']['seeded_code_entrypoints']=selected['seeded_code_entrypoints']
-    effective=groups.changed(changes)
+    # Proofs consume proposed PRIMARY records, not a proposed owner-root ID.
+    # Borrow the affected delta over the authenticated parent. Only the atomic
+    # publisher builds a durable root; persisting here creates unreachable
+    # intermediate roots and pulls their routing pages into the final read set.
+    effective=ChainMap(changes,groups)
     # Consume the actual staged primary order, not a replacement-in-place DTO:
     # a renamed author ID may receive a new ordinal at the same callable target.
     selected_after=policy_records.selection(current,recipe['region']['policy_inputs']['selectors'],groups=effective)
@@ -1767,7 +1772,6 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 next_reader=policy_records.bind_proof(next_reader,effective)
             changes[reader_key]=cc._group(current.store.root,['source_routine_boundaries',f"{view['start']:08x}"],next_reader)
         changes['source_routine_inputs']=cc._group(current.store.root,['source_routine_inputs'],context_updates)
-        effective=groups.changed(changes)
     new_record['region_storage']['region']=bind_region(recipe['region'],effective)
     new_record["control_subject"] = scopes.control_subject(
         mini,
