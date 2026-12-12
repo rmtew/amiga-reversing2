@@ -254,6 +254,7 @@ class OperationFrame:
     def __init__(self):
         self.files = {}
         self.tools = {}
+        self.policy_claims = []
         self.tool_authority = None
         self.checking = False
         self.generation = 0
@@ -317,6 +318,7 @@ class OperationFrame:
         return self.tools[key].identity
 
     def close(self):
+        self.policy_claims.clear()
         self.tools.clear()
 
     def check(self):

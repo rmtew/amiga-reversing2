@@ -251,10 +251,15 @@ def _control_dependency(name):
         'source_globals/labels','source_globals/runtime_aliases','source_presentation','source_scope_epoch'})
 
 
-def dependencies(groups):
+def dependencies(groups,*,record=None):
     """Exact existing logical proof identities, from the selected primary families."""
-    names=(groups.selected_names(_control_dependency) if hasattr(groups,'selected_names') else
-           sorted(name for name in groups if _control_dependency(name)))
+    from .definition_policy_records import FAMILIES
+    # The admitted exact policy read set replaces these global roots. Apply
+    # the existing identity filter before opening/deriving those identities.
+    excluded=frozenset('policy/'+f for f in FAMILIES) if record is not None and 'policy_reads' in record else ()
+    include=lambda name:_control_dependency(name) and name not in excluded
+    names=(groups.selected_names(include) if hasattr(groups,'selected_names') else
+           sorted(name for name in groups if include(name)))
     def identity(name):
         admitted=groups.dependency_identity(name) if hasattr(groups,'dependency_identity') else None
         from .definition_group_index import logical_identity
@@ -268,7 +273,7 @@ def current_dependencies(record,current):
     if 'policy_reads' in record:
         try:policies.check_reads(current,record['policy_reads'])
         except ValueError:return False
-    expected=record.get('dependencies');actual=policies.proof_dependencies(record,dependencies(current.manifest['groups']))
+    expected=record.get('dependencies');actual=dependencies(current.manifest['groups'],record=record)
     if 'source_globals/symbol_program' not in current.manifest['groups']:return expected==actual
     if (record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES or
             current.manifest['header']['context'].get('platform')!='amiga-raw'):return False
@@ -437,7 +442,7 @@ def _source_cells(current,start,end):
 def _dependency_guard(base,roots,type_names,field_names,comments=()):
     from . import definition_policy_records as policies
     scoped=all('policy_reads' in r for r in roots)
-    strict=policies.proof_dependencies(roots[0],dependencies(base.manifest['groups'])) if scoped else dependencies(base.manifest['groups'])
+    strict=dependencies(base.manifest['groups'],record=roots[0] if scoped else None)
     type_group=base.manifest['groups']['policy/custom_structs']
     expected_types={name:type_group['chunks'][name] for name in type_names}
     contexts={name:incoming_type_dependencies(base.manifest['groups'],name,current=base) for name in field_names}
@@ -455,7 +460,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
         if entry_import is not None and ('source_routine_inputs' not in live.manifest['groups'] or policies.semantic_entry(live._borrow_value('source_routine_inputs'))!=entry_import):changed.append('accepted entry import')
         if any(live.manifest['groups']['source_selections']['chunks'].get(key)!=desc for key,desc in comment_cells.items()):
             changed.append('comment source boundary')
-        actual=policies.proof_dependencies(roots[0],dependencies(live.manifest['groups'])) if scoped else dependencies(live.manifest['groups'])
+        actual=dependencies(live.manifest['groups'],record=roots[0] if scoped else None)
         if actual!=strict:changed.append('routine control/input epoch')
         if scoped:
             for r in roots:

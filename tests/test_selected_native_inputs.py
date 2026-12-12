@@ -88,3 +88,23 @@ def test_selected_input_symbol_custody_is_not_warm_trust(tmp_path,call_routine,d
             fresh=MemberSession(origin,f)
             assert fresh.ready()['revision']==base
             assert 'Cell_admitted_value' in instruction_text(fresh,12)
+
+
+def test_current_routing_shape_requires_new_ancestry_not_a_repeat_validation(tmp_path,record_property):
+    from amiga_reversing.tools.definition_project_index import OwnerIndex
+    from amiga_reversing.tools.definition_resources import operation
+    rows=[]
+    for unrelated in (0,64):
+        root=tmp_path/str(unrelated);root.mkdir()
+        index=OwnerIndex.create(root,{'touch':1,**{f'touched_{n}':n for n in range(unrelated)}})
+        with operation() as frame:
+            assert index['touch']==1
+            first={p:len(v[0]) for p,v in frame.files.items() if __import__('pathlib').Path(p).parent.name=='objects'}
+            # Borrowing unchanged proof/data cannot remove an ancestor that
+            # the primary shape really needs on its FIRST cold lookup.
+            assert index['touch']==1
+            second={p:len(v[0]) for p,v in frame.files.items() if __import__('pathlib').Path(p).parent.name=='objects'}
+            assert first==second
+        rows.append({'unrelated':unrelated,'unique_objects':len(first),'unique_bytes':sum(first.values())})
+    record_property('routing_shape_boundary',rows)
+    assert rows[1]['unique_objects']>rows[0]['unique_objects'] and rows[1]['unique_bytes']>rows[0]['unique_bytes']

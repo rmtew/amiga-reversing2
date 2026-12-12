@@ -249,6 +249,11 @@ def measured(*, read_sets=False, allocation_counts=False):
                     record=result[target[0]]['object_read_set'][target[1]]
                     record['parse_calls']+=1;record['parse_bytes']+=len(raw)
         return parse_object(raw)
+    from amiga_reversing.tools import definition_policy_records as policy_records
+    policy_row=policy_records.row
+    def measured_policy_row(*args,**kwargs):
+        add('accepted_policy_row_loads',1)
+        return policy_row(*args,**kwargs)
     document=cc.CurrentDefinitions.document;read=cc._read;sha=dc.sha
     construct=cc.CurrentDefinitions.__init__;view_construct=cc.ComponentView.__init__
     native_auth=c_backend._validate_loaded_native_identity
@@ -510,6 +515,7 @@ def measured(*, read_sets=False, allocation_counts=False):
             patches.enter_context(patch.object(MetadataMap,'__getitem__',measured_metadata_get))
         patches.enter_context(patch.object(sealed_native,'captured_executable',measured_capture))
         patches.enter_context(patch.object(disk_set.DiskSet,'_validate_input_definitions',classmethod(measured_input_definitions)))
+        patches.enter_context(patch.object(policy_records,'row',measured_policy_row))
         for observer in (patch.object(indexes,'_node',measured_index_node),patch.object(indexes.OwnerIndex,'__iter__',measured_index_iter),patch.object(cc,'_put',measured_component_put),patch.object(resources.ResourcePool,'_trim_locked',measured_trim),patch.object(SealedNative,'__init__',measured_sealed_init),patch.object(SealedNative,'check',measured_native_seal_check),patch.object(os,'pread',measured_pread),patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(

@@ -136,7 +136,7 @@ def parent_selection_control():
     return bound
 
 
-@pytest.mark.parametrize('boundary',['proof','durability','selection'])
+@pytest.mark.parametrize('boundary',['proof','durability','selection','policy'])
 @pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('code',[0,64])
 def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,record_property,boundary):
@@ -159,8 +159,9 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
         modes=(selected_mode,) if selected_mode else (('expanded','borrowed') if code==0 else ('borrowed','expanded'))
         observe_work=os.environ.get('RESTORE_TIMELINE_WORK')=='1'
         from amiga_reversing.tools.definition_project_index import OwnerIndex
-        target,key= (cc,'_publication_identity') if boundary=='proof' else ((cc,'object_access') if boundary=='durability' else (OwnerIndex,'_iter_items'))
-        implementations={'expanded':parent_identity_control() if boundary=='proof' else (parent_object_access_control() if boundary=='durability' else parent_selection_control()),'borrowed':getattr(target,key)}
+        from amiga_reversing.tools import definition_policy_records as policy_records,definition_type_scopes as type_scopes
+        target,key= (cc,'_publication_identity') if boundary=='proof' else ((cc,'object_access') if boundary=='durability' else ((OwnerIndex,'_iter_items') if boundary=='selection' else (policy_records,'checked_selection')))
+        implementations={'expanded':parent_identity_control() if boundary=='proof' else (parent_object_access_control() if boundary=='durability' else (parent_selection_control() if boundary=='selection' else policy_records._derive_selection)),'borrowed':getattr(target,key)}
         original_package=client.call('export',binary_assets=True)['package'];rows=[]
         async def run():
             async with connected(client.origin,normal_cli=True) as (session,startup):
@@ -212,6 +213,12 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                                 work=stack.enter_context(measured(read_sets=True,allocation_counts=True)) if observe_work else None
                                 if observe_work:set_phase('full_request_workflow')
                                 stack.enter_context(patch.object(target,key,implementations[mode]))
+                                if boundary=='policy' and mode=='expanded':
+                                    original_dependencies=type_scopes.dependencies
+                                    def expand_dependencies(groups,*,record=None):
+                                        values=original_dependencies(groups)
+                                        return policy_records.proof_dependencies(record,values) if record is not None else values
+                                    stack.enter_context(patch.object(type_scopes,'dependencies',expand_dependencies))
                                 stack.enter_context(patch.object(os,'fsync',barrier));stack.enter_context(patch.object(os,'replace',renamed))
                                 stack.enter_context(patch.object(sem._workers,'submit',worker))
                                 for obj,name,label in [(cc.ScopedComponentUpdate,'commit','commit'),(cc.ScopedComponentUpdate,'stage','stage'),
@@ -258,7 +265,7 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
         record_property('matched_timeline',{'boundary':boundary,'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,
             **startup,'observer_active':observe_work,'implementation_sha256':{str(p):__import__('hashlib').sha256(p.read_bytes()).hexdigest() for p in [__import__('pathlib').Path(cc.__file__),__import__('pathlib').Path(resources.__file__)]},'mode_order':modes,'first_use_rows':[r for r in rows if r['iteration']<0],
             'rows':[r for r in rows if r['iteration']>=0],'exact_reopen_inverse_and_package':True,
-            'control':('Exact parent proof identity reducer' if boundary=='proof' else ('Exact fb8ea175 object-access ownership scope' if boundary=='durability' else 'Exact 5877242d selected-prefix walk'))+' inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.'})
+            'control':('Exact parent proof identity reducer' if boundary=='proof' else ('Exact fb8ea175 object-access ownership scope' if boundary=='durability' else ('Exact 5877242d selected-prefix walk' if boundary=='selection' else 'Prior checked selection and expand-before-filter dependency sequence'))) +' inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.'})
 
 
 @pytest.mark.parametrize('disk',[False,True])

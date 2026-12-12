@@ -9488,3 +9488,128 @@ observer omission; no product improvement is inferred from that correction.
 Zero native builds and zero integrated runs, one final frozen media oracle.
 Prepared fixture admission and first use remain separate; no per-edit full
 render, whole-analysis replay, publication of outputs or hidden readback work.
+
+### One operation-owned accepted policy proof (after 49fae832)
+
+The strict normal raw/disk active/type save and both current views remain the
+acceptance boundary. No current-facade cache, composed-inspect shortcut, native
+build, alternate writer, input-authority change or integrated rerun was added.
+The repeated work was not another snapshot constructor: one admitted exact
+positive/negative/prefix policy assertion was reconstructed by preflight,
+selected input construction and publication verification. The discriminating
+raw/disk red opened nine primary/alias policy rows **three times (27)** for the
+same immutable subject and read set. Global policy identity derivation also
+opened whole families before discarding their identities through the existing
+selected-proof filter.
+
+The common checker now derives an immutable logical policy claim once within
+its existing `OperationFrame`. Its subject binds store/canonical owner, complete
+mutable header and immutable indexed manifest identity; its claim is the exact
+complete read specification, not only positive keys. All original primary,
+alias, prefix and absence checks still run on first derivation. Unsupported or
+unframed subjects use that same original checker. Changed subject/read set
+rederives or refuses. The frame retains every consumed physical path, and the
+final byte guard plus publisher HEAD/input/conflict guards remain mandatory.
+A same-size consumed-object mutation deliberately still permits borrowing the
+logical result but **fails the final physical check**. Frame close clears claims;
+a fresh operation must derive again. Returned values are read-only. This is a
+request-owned proof, not a native artifact, persisted analysis or cross-request
+result cache. Policy families already replaced by an admitted read set are now
+filtered **before** deriving their global identities; exact logical dependency
+maps are unchanged.
+
+Ownership/cost ledger: the frame owns a small list of affected claims and their
+frozen selected values until close. No native state or handles are retained.
+Each call constructs the exact existing publication-subject identity and frozen
+read specification; first derivation freezes its values. Claim comparison is
+linear in the operation's distinct affected claims. No allocator count, native
+capacity/peak, RSS or hardware-cache improvement is inferred from these Python
+changes. A new `accepted_policy_row_loads` observer counts real construction;
+no existing read/parse/hash counter was removed or narrowed.
+
+Heavy full-work raw64 observation (not latency): semantic save row loads
+**72 → 40**, index lookups **11,825 → 9,301**, stdlib serialized bytes
+**288,435 → 284,927**. Actual semantic-save object hash/parse bytes remain
+**563,820 / 189,728**, and constructed bytes **109,317**. Both separately
+requested current views remain unchanged: **551 lookups**, **245,262 hash bytes**,
+**90,722 parsed bytes**. Those are entire observed inspect phases (including
+initial current read), not a claim that only one snapshot was requested. The
+shared check is used by current reads, but this fixture has no repeated policy
+claim within those reads; **no readback work improvement is claimed**.
+
+The original strict end-to-end gate is **still red**, unchanged:
+
+| Cohort | Hash bytes, 0 → 64 | Parsed bytes, 0 → 64 | Lookups before / now, 0 → 64 |
+| --- | ---: | ---: | ---: |
+| raw | 911,453 → 956,067 | 458,007 → 482,022 | 11,482 → 12,658 / 9,308 → 10,134 |
+| disk | 1,022,409 → 1,067,036 | 520,333 → 544,354 | 11,863 → 13,039 / 9,689 → 10,515 |
+
+Constructed bytes also remain **101,290 → 104,809** raw and
+**103,669 → 107,187** disk. Saving repeated proof construction does not eliminate
+unique routing records. In the semantic worker's residual hash growth, about
+15.1 KB is index ancestry/routing, 6,990 bytes symbol-program routing, 4,190 label
+routing, 2,794 expressions and 1,400 selections; smaller boundary/header changes
+remain. The decisive primary-index control reads **5 unique objects / 2,215
+bytes** for `touch`, versus **6 / 2,913** after adding 64 unrelated `touched_n`
+keys. A second lookup in the same operation reads no new objects. Thus this
+remaining counterexample cannot be fixed by memoizing the same proof again.
+
+**Next coherent boundary, not adopted here:** the primary accepted-region
+contribution must be the shared typed input/output/readback unit, including its
+owned source, expressions/uses/declarations and complete imported selectors and
+effects. The present global-family routes and variable selected headers couple
+a small transaction to unrelated ancestors/siblings. Any replacement needs one
+canonical versioned region/coordinate representation and one root transaction,
+checked legacy admission, positive/negative/name completeness and exact source
+parity. It must beat absolute cold reads, writes and admission cost before
+retiring global-family materializers; no parallel lookup store, per-prefix cache
+or fourth geometry trial is authorized by this result. The strict test and new
+ancestry control pin this prerequisite; the representation is **not implemented
+or qualified** in this checkpoint.
+
+Unprofiled matched normal session, three repeats per mode/cohort (prior checker
+and expand-before-filter sequence versus new common checker inside the same
+current runtime; not a whole-parent cold comparison):
+
+| Cohort | Durable median old / new | Both real current views usable old / new | New usable min–max |
+| --- | ---: | ---: | ---: |
+| raw 0 | 207.9 / 203.5 ms | 233.7 / 226.9 ms | 217.4–229.8 ms |
+| sealed disk 0 | 271.9 / 239.1 ms | 311.4 / 279.5 ms | 261.6–279.7 ms |
+| raw 64 | 220.1 / 197.9 ms | 247.4 / 228.4 ms | 224.5–241.0 ms |
+| sealed disk 64 | 281.2 / 232.8 ms | 315.7 / 272.2 ms | 253.4–322.6 ms |
+
+Raw live medians meet 250 ms on these samples; disk live and all cold CLI usable
+medians remain red. New CLI usable medians are **622 / 646 / 578 / 661 ms** in
+the table's order, with spreads and foreground clocks in the receipt. Admission
+was 278–401 ms; session startup 882–1,096 ms; first authenticated access 18–56 ms,
+all separate from repeats. Heavy observation is excluded from stopwatch claims.
+Native absolute allocation controls remain open unchanged (including 386/350);
+no native buffer/layout/copy improvement was attempted.
+
+Final focused safety qualification: **58 passes**, two known callable-composition
+cases deselected after **both failed on exact parent and candidate** at the same
+`source_routine_boundaries/0000001c` conflict. They are genuine existing
+composition gaps, not waived coverage or a claim of safe independent composition
+for every callable edit. This run includes real disjoint/conflicting semantic
+publication, wrong/stale/absence policy, consumed-byte corruption, mutation,
+staging/interruption/retry, read-only migration and exact inverse/fresh reopen.
+The final independent frozen synthetic disk oracle assembled main/overlay/palette
+with native and vasm and preserved every media/opaque byte in **0.681 s**.
+
+Retirement: the repeated identical logical derivation and expand-then-discard
+normal sequence are replaced at their shared callers. `_derive_selection`
+remains the sole checker for first/changed/unframed claims and the benchmark
+control; it is not a second producer/writer. Whole-owner global routing adapters
+remain explicit retirement work dependent on the primary contribution migration.
+No callable-composition, strict metadata, native allocation, cold CLI, broader
+semantic/disk or full replacement gate is relabelled green.
+
+Process accounting: intended proof red 10.16 s; filter negative 5.36 s; strict
+baseline 57.08 s; candidate policy/strict observation 115.89 s; exact-parent
+composition reproduction 13.38 s; four unprofiled matched cohorts 84.67 s;
+separate heavy work pair 45.89 s; final focused safety/frozen oracle 308.44 s.
+The initial fixtures missed admission, the first filter assertion used a missing
+keyword and one timeline collection had a syntax error; these repair iterations
+are not acceptance evidence. Zero native compiles, zero integrated runs, one
+final frozen media proof. Exact commands, source/engine hashes, all stopwatch
+samples and retained reds: `docs/validation/restore-policy-claim-v1.json`.

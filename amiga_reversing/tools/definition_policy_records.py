@@ -386,7 +386,44 @@ def bind_reads(groups,selectors):
     return {'schema':'accepted-policy-read-set-v1','families':result}
 
 
+class _PolicyClaim:
+    """One frame's derived, immutable positive/negative policy assertion.
+
+    This is not portable truth or an inference cache: the exact subject and
+    complete claim must still match, and all consumed paths stay in the final
+    operation guard. Changed/opaque subjects derive again through the same
+    checker; no result or native handle survives frame close.
+    """
+    __slots__=('subject','reads','values')
+    def __init__(self,subject,reads,values):
+        object.__setattr__(self,'subject',subject)
+        object.__setattr__(self,'reads',reads)
+        object.__setattr__(self,'values',values)
+    def __setattr__(self,*args):raise TypeError('immutable accepted policy claim')
+    def __delattr__(self,*args):raise TypeError('immutable accepted policy claim')
+
+
 def checked_selection(current,reads):
+    from . import definition_resources as resources
+    frame=resources.current()
+    if frame is None:return _derive_selection(current,reads)
+    _auth()
+    from .definition_components import _publication_identity
+    try:
+        subject=(str(current.store.root),getattr(current.store,'owner',None),
+                 _publication_identity(current.manifest))
+    except TypeError:return _derive_selection(current,reads)
+    closed=resources.freeze(reads)
+    if not getattr(closed,'_proof_frozen',False):return _derive_selection(current,reads)
+    for proof in frame.policy_claims:
+        if proof.subject==subject and proof.reads==closed:return proof.values
+    values=resources.freeze(_derive_selection(current,reads))
+    if not getattr(values,'_proof_frozen',False):return values
+    frame.policy_claims.append(_PolicyClaim(subject,closed,values))
+    return values
+
+
+def _derive_selection(current,reads):
     """One authenticated selected policy handoff, including negative routes.
 
     Validate complete prefix/absence sets, then construct each PRIMARY value

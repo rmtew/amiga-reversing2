@@ -239,3 +239,57 @@ def test_flat_historical_policy_uses_existing_metadata_migration(call_routine):
     assert migrated.document()==before
     assert all(policies.present(migrated.manifest['groups']['policy/'+family])
         for family in policies.FAMILIES if 'policy/'+family in groups and isinstance(before['policy'][family],list))
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_policy_claim_is_derived_once_per_exact_operation_subject(tmp_path,call_routine,disk,monkeypatch):
+    from amiga_reversing.tools import definition_resources as resources
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_claim'})
+        current=normal_owner(f,disk);reads=current.value('source_routine_boundaries/00000012')['policy_reads']
+        row=policies.row;calls=[]
+        def observed(*a,**kw):calls.append((a[1],a[2]));return row(*a,**kw)
+        monkeypatch.setattr(policies,'row',observed)
+        with resources.operation():
+            a=policies.checked_selection(current,reads);first=len(calls)
+            b=policies.checked_selection(current,reads);policies.check_reads(current,reads)
+            assert first>0 and len(calls)==first,'same accepted claim reconstructed its primary/alias inputs'
+            assert a is b
+            assert len(resources.current().policy_claims)==1
+            original=current.manifest
+            current.manifest={**original,'header':{**original['header'],'test_subject_change':True}}
+            policies.checked_selection(current,reads)
+            assert len(calls)>first,'changed subject silently reused policy proof'
+            current.manifest=original
+            with pytest.raises(TypeError):a['custom_structs'].append({})
+            bad=copy.deepcopy(reads);bad['families'].pop('function_summaries')
+            with pytest.raises(ValueError):policies.checked_selection(current,bad)
+            # A borrowed claim never substitutes for final physical-byte truth.
+            descriptor=current.manifest['groups']['policy/custom_structs']['chunks']['Cell']
+            path=current.store.root/'objects'/(descriptor['sha256']+'.json');raw=path.read_bytes();mode=path.stat().st_mode
+            try:
+                path.chmod(0o600);path.write_bytes(raw[:-1]+bytes([raw[-1]^1]))
+                assert policies.checked_selection(current,reads) is a
+                with pytest.raises(ValueError,match='changed'):resources.current().check()
+            finally:path.write_bytes(raw);path.chmod(mode)
+            closed_frame=resources.current();at_close=len(calls)
+        assert closed_frame.policy_claims==[]
+        with resources.operation():
+            c=policies.checked_selection(current,reads)
+            assert len(calls)>at_close and c is not a,'proof escaped its authentication lifetime'
+
+
+def test_declared_policy_reads_filter_before_global_identity_materialization(tmp_path,call_routine):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'filtered_claim'})
+        current=normal_owner(f,False);record=current.value('source_routine_boundaries/00000012')
+        expected=policies.proof_dependencies(record,scopes.dependencies(current.manifest['groups']))
+        original=current.manifest['groups'];seen=[]
+        class Audited:
+            def selected_names(self,predicate):return original.selected_names(predicate)
+            def dependency_identity(self,name):seen.append(name);return original.dependency_identity(name)
+            def __getitem__(self,name):seen.append(name);return original[name]
+        actual=scopes.dependencies(Audited(),record=record)
+        assert actual==expected
+        assert not (set(seen)&{'policy/'+f for f in policies.FAMILIES}),'global family loaded before its existing proof filter'
