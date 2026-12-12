@@ -28,14 +28,35 @@ static int region_bundle_globals(const M68kRenderLookup *view,M68kRenderIRPrevie
   }
   return 0;
 }
+/* Compare only live policy records, not the maximum field-array capacity.
+ * Exact POD equality is conservative: differing padding can only force a new
+ * declaration contribution, never prove a changed definition unchanged. */
+static int region_nominal_definitions_equal(const M68kAnalysisPolicy *a,const M68kAnalysisPolicy *b) {
+  if(a->custom_struct_count!=b->custom_struct_count) return 0;
+  for(size_t i=0;i<a->custom_struct_count;++i) {
+    const M68kAnalysisCustomStruct *x=a->custom_structs+i,*y=b->custom_structs+i;
+    size_t tail=offsetof(M68kAnalysisCustomStruct,base_struct);
+    if(x->field_count>M68K_ANALYSIS_CUSTOM_STRUCT_FIELD_LIMIT || y->field_count!=x->field_count ||
+        memcmp(x,y,offsetof(M68kAnalysisCustomStruct,fields)) ||
+        memcmp(x->fields,y->fields,x->field_count*sizeof(*x->fields)) ||
+        memcmp((const char *)x+tail,(const char *)y+tail,sizeof(*x)-tail)) return 0;
+  }
+  return 1;
+}
+static int region_nominal_id_compare(const void *a,const void *b) {
+  uint16_t x=*(const uint16_t *)a,y=*(const uint16_t *)b;
+  return (x>y)-(x<y);
+}
 int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,
     const M68kAnalysisPolicy *before_policy,const M68kAnalysisPolicy *after_policy,
     uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before_entry,
     const M68kRoutineInputDefinition *after_entry,M68kRoutineDependencySink before_sink,void *before_user,
-    M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,char **out) {
+    M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,
+    const uint32_t *nominal_ids,size_t nominal_count,char **out) {
   if(!raw || !definitions || !count || count>512 || !before_policy || !after_policy ||
       !before_entry || !after_entry || !out || start>=end || end>size || end-start>4096 || load>UINT32_MAX-size) return -1;
+  if(source_imports && source_imports->declaration_count && !source_imports->declarations) return -1;
   *out=NULL;int rc=-1;M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
   M68kRenderLookup lookup={0},old={0};M68kRenderTypedAccess *old_accesses=NULL;
   M68kRegionStorage storage={0};M68kRegionEffects effects[2]={{0}};M68kRoutineSolveReport report[2]={{0}};
@@ -96,6 +117,31 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     }
   }
   if(source_imports) {
+    /* Portable type identity belongs to accepted definitions, not the ordinal
+     * in a selected policy array. Both phases use this same explicit mapping. */
+    if(nominal_count>M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT || nominal_count!=before_policy->custom_struct_count || nominal_count!=after_policy->custom_struct_count ||
+        (nominal_count&&!nominal_ids)) goto done;
+    uint16_t sorted_ids[M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT];
+    for(size_t i=0;i<nominal_count;++i) {
+      if(!nominal_ids[i] || nominal_ids[i]>UINT16_MAX || strcmp(before_policy->custom_structs[i].name,after_policy->custom_structs[i].name)) goto done;
+      sorted_ids[i]=(uint16_t)nominal_ids[i];
+    }
+    qsort(sorted_ids,nominal_count,sizeof(*sorted_ids),region_nominal_id_compare);
+    for(size_t i=1;i<nominal_count;++i) if(sorted_ids[i-1]==sorted_ids[i]) goto done;
+    uint8_t imported_types[M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT]={0};
+    for(size_t i=0;i<source_imports->declaration_count;++i) {
+      const M68kRenderPlannedDeclaration *d=source_imports->declarations+i;
+      uint16_t id=d->nominal_type_plus_one;
+      const uint16_t *found=bsearch(&id,sorted_ids,nominal_count,sizeof(*sorted_ids),region_nominal_id_compare);
+      if(d->kind!=3 || !found) goto done;
+      if(!d->nominal_field_plus_one) {
+        size_t at=(size_t)(found-sorted_ids);
+        if(imported_types[at]) goto done;
+        imported_types[at]=1;
+      }
+    }
+    for(size_t i=0;i<nominal_count;++i) if(!imported_types[i]) goto done;
+    int same_nominal_definitions=region_nominal_definitions_equal(before_policy,after_policy);
     /* One affected-set array. No named JSON -> Python -> C round trip. The
      * common capture owns its temporary canonical copies, never this buffer. */
     if(source_imports->runtime_alias_count ||
@@ -130,8 +176,23 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
               views[phase]->typed_accesses[j].operand_index==e->operand_index) failed=1;
         if(!failed) failed=m68k_render_plan_append_expression(&globals.asm_source_plan,e);
       }
+      /* Before definitions are the authenticated imported contribution. An
+       * unchanged after contribution is the same input, not a second emitter. */
+      int new_declarations=phase && !same_nominal_definitions;
+      if(new_declarations) {
+        failed=failed || !render_asm_declare_custom_struct_layouts(&globals,policies[phase]);
+        for(size_t n=0;n<globals.asm_source_plan.declaration_count && !failed;++n) {
+          M68kRenderPlannedDeclaration *d=globals.asm_source_plan.declarations+n;
+          if(d->kind!=3 || !d->nominal_type_plus_one || d->nominal_type_plus_one>nominal_count) failed=1;
+          else d->nominal_type_plus_one=nominal_ids[d->nominal_type_plus_one-1];
+        }
+      }
       failed=failed || region_bundle_globals(views[phase],&globals);
       M68kAcceptedSourceGlobals input=*source_imports;
+      if(new_declarations) {
+        input.declarations=globals.asm_source_plan.declarations;
+        input.declaration_count=globals.asm_source_plan.declaration_count;
+      }
       input.expressions=globals.asm_source_plan.expressions;input.expression_count=globals.asm_source_plan.expression_count;
       /* Selected source owns this exact instruction-only range. Imported
        * global body coverage is never inherited as an output contribution. */

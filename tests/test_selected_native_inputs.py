@@ -47,7 +47,7 @@ def test_selected_native_inputs_total_metadata_at_fixed_touch(tmp_path,call_rout
             samples.append({'disk':disk,'unrelated_routines':code,'row_adapters':row_adapters,
                 'durable_seconds':durable,'usable_seconds':usable,'total':total,'work':phases,
                 'selected_input_work':changed['job']['reconciliation']['ordinary_work']['selected_input_work'],
-                'read_frontier':{phase:{key:value for key,value in values.items() if key in ('object_read_set','index_lookup_sources')} for phase,values in work.items() if phase.endswith(':semantic_job')}})
+                'read_frontier':{phase:{key:value for key,value in values.items() if key in ('object_read_set','index_lookup_sources','index_ancestry_by_stage','object_auth_by_stage','implementation_auth_sources')} for phase,values in work.items() if phase.endswith(':semantic_job')}})
     record_property('selected_native_inputs',samples)
     assert all(s['selected_input_work']['native_slot_resolver_calls']==1 and s['selected_input_work']['expression_sites']==8 for s in samples)
     assert all(not s['row_adapters'] for s in samples),'selected handoff still resolves/serializes one source row at a time'

@@ -345,7 +345,7 @@ class SelectedSourceInputs:
         self.positions={u['source_symbol_row']:n for n,u in enumerate(self.units)}
         self.by_offset={u['source_offset']:u for u in self.units}
         if len(self.positions)!=len(self.units) or len(self.by_offset)!=len(self.units):raise ValueError('ambiguous selected source identity')
-        self.sites={};self.expressions=[];self.uses={};self.use_descriptors={};self.symbols={};self.names={};labels=[]
+        self.sites={};self.expressions=[];self.uses={};self.use_descriptors={};self.symbols={};self.symbol_descriptors={};self.names={};labels=[]
         primary_source=present(current)
         if not primary_source:raise scopes.WiderAnalysisRequired('owned source program needs explicit admission')
         for unit in self.units if owned_units is None else owned_units:
@@ -355,12 +355,12 @@ class SelectedSourceInputs:
                     or d.get('source_site_size')!=unit['source_size'] or set(d.get('source_symbol_rows',{}))!={f'1:{n}' for n in range(4)}):
                 raise scopes.WiderAnalysisRequired('complete region expression ownership needs admission')
             self.sites[key]=d;self.expressions.extend(site_expressions(current,d))
-        declarations=[];decl_ids=[];table=current.manifest['groups']['source_globals/declarations']
+        declarations=[];decl_ids=[];self.declaration_records={};table=current.manifest['groups']['source_globals/declarations']
         if self.group['header'].get('declaration_identity')!=symbols.DECLARATION_IDENTITY:
             raise scopes.WiderAnalysisRequired('stable declaration claims require checked identity admission')
-        type_group=current.manifest['groups']['policy/custom_structs']
+        type_group=current.manifest['groups']['policy/custom_structs'];self.nominal_type_ids=[]
         for value in types:
-            type_id=type_group['chunks'][value['name']]['ordinal']+1
+            type_id=type_group['chunks'][value['name']]['ordinal']+1;self.nominal_type_ids.append(type_id)
             for field in [0]+[f['offset']+1 for f in value['fields']]:
                 key=f'nominal:{type_id}:{field}:0';d=table['chunks'].get(key)
                 if d is None:raise scopes.WiderAnalysisRequired('nominal declaration import missing')
@@ -368,7 +368,7 @@ class SelectedSourceInputs:
                 claim=f'n:{type_id:08x}:{field:08x}'
                 if len(rows)!=1 or symbols.declaration_key(rows[0])!=claim:
                     raise ValueError('declaration owner claim differs')
-                decl_ids.append(claim);declarations.append(rows[0])
+                decl_ids.append(claim);declarations.append(rows[0]);self.declaration_records[key]=(d,rows[0])
         keys={(4,u['source_symbol_row']) for u in self.units}|{(2,n) for n in decl_ids}
         keys.update((1,n) for d in self.sites.values() for n in d['source_symbol_rows'].values())
         self._read_uses(keys)
@@ -438,6 +438,7 @@ class SelectedSourceInputs:
             if self.group['chunks'].get('n:'+symbol['name'])!=d:raise ValueError('canonical namespace alias differs')
             if symbol['name'] in self.names:raise ValueError('ambiguous canonical namespace')
             self.symbols[index]=symbol;self.names[symbol['name']]=index
+            self.symbol_descriptors[f's:{index:08x}']=d;self.symbol_descriptors['n:'+symbol['name']]=d
 
     def use_rows(self,kind,row):
         if (kind,row) not in self.uses:raise ValueError('uncollected canonical use owner')
@@ -450,14 +451,24 @@ class SelectedSourceInputs:
         result=(cls*n)(*(array[p] for p in positions));self.work['slice_copy_bytes']+=C.sizeof(result)
         return result
 
+    def discard_transfer_buffers(self):
+        """End the synchronous FFI lifetime, retaining only authenticated records."""
+        if self.ins is None:return 0
+        size=self.work['ffi_owned_bytes']
+        self.ins=None;self.g=None;self.keep=()
+        self.work['released_transfer_bytes']=size
+        return size
+
     def instructions(self,units):
         require_current()
+        if self.ins is None:raise ValueError('selected transfer buffer lifetime ended')
         for u in units:
             if self.by_offset.get(u['source_offset'])!=u:raise ValueError('selected source preimage differs')
         return self._slice(self.ins,(self.positions[u['source_symbol_row']] for u in units))
 
     def globals(self,units):
         require_current()
+        if self.g is None:raise ValueError('selected transfer buffer lifetime ended')
         from . import source_definition_records as sr
         offsets={u['source_offset'] for u in units}
         positions=[n for n,r in enumerate(self.physical) if r['source_offset'] in offsets]
@@ -562,3 +573,79 @@ def region_output(current,units_before,native,*,inputs=None):
             'uses':uses,'removed_uses':removed,'use_delta':count_delta,'expression_dependencies':expected,
             'native_capture_work':[p['work'] for p in programs]}
 
+
+
+def field_generation_handoff(current,regions):
+    """Join affected producer views, never recapture/re-render or hydrate an owner.
+
+    Native arrays remain owned by each synchronous region result. This only
+    remaps selected symbol/use coordinates across disjoint results. Source and
+    cold policy inputs stay separately authenticated; no new durable format.
+    """
+    require_current()
+    if not regions:raise ValueError('empty accepted region handoff')
+    pairs=[region.source_generations(current)[0] for region in regions]
+    units={};inputs={};symbols_by_id={};symbol_descriptors={};uses={};use_descriptors={};sites={};expressions={};declaration_records={}
+    for region in regions:
+        source=region.source_inputs
+        for row in region.selected:
+            offset=row['source_offset']
+            if offset in units:raise ValueError('overlapping field region ownership')
+            units[offset]=row;inputs[offset]=source
+        symbols_by_id.update(source.symbols);symbol_descriptors.update(source.symbol_descriptors)
+        uses.update(source.uses);use_descriptors.update(source.use_descriptors)
+        sites.update(source.sites);declaration_records.update(source.declaration_records)
+        for row in source.expressions:expressions.setdefault(row.get('source_offset',0),[]).append(row)
+    def joined(phase):
+        result={'globals':{},'instructions':[],'symbols':[],'uses':[],
+                'work':{'producer_generations':len(pairs),'native_handoff':True,
+                    'regions':[pair[phase]['work'] for pair in pairs]}}
+        tables={name:{} for name in ('declarations','labels')};symbol_ids={};shared_uses={}
+        for pair in pairs:
+            program=pair[phase];g=program['globals'];maps={}
+            for name in ('declarations','labels'):
+                rows=result['globals'].setdefault(name,[]);mapping={}
+                for index,row in enumerate(g.get(name,[])):
+                    identity=dc.canonical(row)
+                    if identity not in tables[name]:tables[name][identity]=len(rows);rows.append(row)
+                    mapping[index]=tables[name][identity]
+                maps[name]=mapping
+            for name,value in g.items():
+                if name in ('declarations','labels','expressions'):continue
+                if name in result['globals'] and result['globals'][name]!=value:
+                    raise ValueError('region generation global contracts differ')
+                result['globals'][name]=value
+            ids={}
+            for index,symbol in enumerate(program['symbols']):
+                value=dict(symbol)
+                if value['origin']==2:value['declaration_ordinal']=maps['declarations'][value['declaration_ordinal']]
+                identity=tuple(value[k] for k in ('origin','section','offset','declaration_kind'))
+                if identity in symbol_ids:
+                    target=symbol_ids[identity]
+                    if result['symbols'][target]!=value:raise ValueError('ambiguous region symbol contribution')
+                else:target=len(result['symbols']);symbol_ids[identity]=target;result['symbols'].append(value)
+                ids[index]=target
+            ins_base=len(result['instructions']);exprs=result['globals'].setdefault('expressions',[]);expr_base=len(exprs)
+            result['instructions'].extend(program['instructions']);exprs.extend(g.get('expressions',[]))
+            local_shared={}
+            for row in program['uses']:
+                kind=row['kind'];position=row['row']
+                if kind==1:position+=expr_base
+                elif kind==2:position=maps['declarations'][position]
+                elif kind==3:position=maps['labels'][position]
+                elif kind==4:position+=ins_base
+                else:raise ValueError('unknown region source use kind')
+                mapped={**row,'row':position,'symbol':ids[row['symbol']]}
+                if kind in (2,3):local_shared.setdefault((kind,position),[]).append(mapped)
+                else:result['uses'].append(mapped)
+            for identity,rows in local_shared.items():
+                if identity in shared_uses:
+                    if shared_uses[identity]!=rows:raise ValueError('shared declaration/label use contribution differs')
+                else:shared_uses[identity]=rows;result['uses'].extend(rows)
+        return result
+    before,after=joined(0),joined(1)
+    released=sum(region.source_inputs.discard_transfer_buffers() for region in regions)
+    return {'before':before,'after':after,'units':list(units.values()),
+        'declaration_records':declaration_records,'released_transfer_bytes':released,
+        'inputs':inputs,'symbols':symbols_by_id,'symbol_descriptors':symbol_descriptors,
+        'uses':uses,'use_descriptors':use_descriptors,'sites':sites,'expressions':expressions}

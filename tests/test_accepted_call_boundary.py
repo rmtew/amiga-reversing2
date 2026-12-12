@@ -490,14 +490,18 @@ def normal_owner(f,disk):
     return normal_current(f)
 
 
-def replace_call_effect(client,f,disk,contract,*,wait=True):
-    prior=next(r for r in normal_owner(f,disk).value('policy/function_summaries') if r['entry_offset']==contract['entry_offset'])
+def replace_call_effect(client,f,disk,contract,*,wait=True,known_summary_id=None):
+    # Existing strict witnesses retain their auxiliary lookup. A normal client
+    # that already owns the authored ID need not open a Python store to find it.
+    prior_id=known_summary_id
+    if prior_id is None:
+        prior_id=next(r for r in normal_owner(f,disk).value('policy/function_summaries') if r['entry_offset']==contract['entry_offset'])['function_summary_id']
     row=client.call('inspect',source_offset=12)
     context=row.get('target_context',{'kind':'target'})
     evidence={'reason':'Replace the declared register effect and its actual caller reader atomically.',
               'evidence_refs':[row['locator']['row_key']]}
     pending=client.call('interpret_batch',expected_revision=row['revision'],entries=[
-        {'command_id':'target.function_summary.remove','context':context,'parameters':{'function_summary_id':prior['function_summary_id']},'evidence':evidence},
+        {'command_id':'target.function_summary.remove','context':context,'parameters':{'function_summary_id':prior_id},'evidence':evidence},
         {'command_id':'target.function_summary.add','context':context,'parameters':contract,'evidence':evidence}])
     if not wait:return pending
     result=client.complete(pending)

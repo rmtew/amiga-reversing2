@@ -3,6 +3,7 @@
 import shutil
 import tempfile
 from pathlib import Path
+import pytest
 
 from tests.restore_workflow.fixture import ROOT, real_server
 from tests.restore_workflow.run import Session
@@ -556,7 +557,8 @@ def test_paired_field_save_foreground_conflict_and_inverse(tmp_path):
         shutil.rmtree(root, ignore_errors=True)
 
 
-def test_raw_saved_tool_custody_serves_complete_semantic_operation(tmp_path,call_routine,record_property):
+@pytest.mark.parametrize('disk',[False,True])
+def test_raw_saved_tool_custody_serves_complete_semantic_operation(tmp_path,call_routine,record_property,disk):
     """Same complete public operation under explicit and unchanged fallback."""
     import copy,time
     from tests.test_accepted_call_boundary import normal_active_call,normal_edit,replace_call_effect,instruction_text,clean_context_agreement
@@ -567,15 +569,16 @@ def test_raw_saved_tool_custody_serves_complete_semantic_operation(tmp_path,call
     samples=[]
     for extra in (0,64):
         folder=tmp_path/str(extra);folder.mkdir()
-        with normal_active_call(folder,call_routine.document()['policy'],False,extra) as (c,f,_):
+        with normal_active_call(folder,call_routine.document()['policy'],disk,extra) as (c,f,_):
             normal_edit(c,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
             packages=[]
-            for mode in ('mutable','sealed_native_v1'):
+            for mode in ('mutable','sealed_media_tool_v1' if disk else 'sealed_native_v1'):
                 prior=c.ready()['revision']
                 if mode!='mutable':
                     set_phase('raw_tool_admission');started=time.perf_counter()
                     with measured() as admission:
-                        pin=c.call('state',tool_authority=mode,expected_revision=prior)
+                        pin=(Session(c.origin,f).call('state',input_authority=mode,expected_revision=prior) if disk
+                             else c.call('state',tool_authority=mode,expected_revision=prior))
                     admission_seconds=time.perf_counter()-started
                     assert pin['revision']!=prior,'raw tool authority request was ignored'
                     assert pin['tool_authority']['kind']=='sealed_native_v1'
@@ -585,7 +588,7 @@ def test_raw_saved_tool_custody_serves_complete_semantic_operation(tmp_path,call
                     if row['location']['register']=='A2':row['effect']='clobbered'
                 set_phase('raw_tool_custody');began=time.perf_counter()
                 with measured(read_sets=True,allocation_counts=True) as work:
-                    changed=replace_call_effect(c,f,False,contract)
+                    changed=replace_call_effect(c,f,disk,contract,known_summary_id=f['call_contract']['function_summary_id'])
                     durable=time.perf_counter()-began
                     assert 'Cell_admitted_value' not in instruction_text(c,12)
                     assert 'Cell_admitted_value' in instruction_text(c,18)
@@ -593,7 +596,7 @@ def test_raw_saved_tool_custody_serves_complete_semantic_operation(tmp_path,call
                 packages.append(c.call('export',binary_assets=True)['package'])
                 assert changed['job']['binding']['tool_authority']==pin['tool_authority']
                 if mode!='mutable':
-                    clean_context_agreement(f,False)
+                    clean_context_agreement(f,disk)
                     control={}
                     with fresh_server(profile_scope=True,scope_control=control) as (fresh,cold):
                         reopened=MemberSession(fresh,f);control['mark']('raw_cold_reopen')
@@ -604,8 +607,9 @@ def test_raw_saved_tool_custody_serves_complete_semantic_operation(tmp_path,call
                     cold_work=cold['definition_scope']
                 else:undo(c,changed['action']);cold_work={}
                 assert c.ready()['revision']==pin['revision']
-                samples.append({'mode':mode,'unrelated_routines':extra,'durable_seconds':durable,'usable_seconds':usable,
+                samples.append({'disk':disk,'mode':mode,'unrelated_routines':extra,'durable_seconds':durable,'usable_seconds':usable,
                     'admission_seconds':admission_seconds,'admission_work':admission,'cold_work':cold_work,
+                    'implementation_sources':{phase:row.get('implementation_auth_sources',{}) for phase,row in work.items()},
                     'work':{phase:{k:v for k,v in row.items() if isinstance(v,(int,float,bool))} for phase,row in work.items()}})
             assert packages[0]==packages[1],'tool authority changed emitted source/asset tree'
     record_property('raw_native_custody',samples)
@@ -613,7 +617,9 @@ def test_raw_saved_tool_custody_serves_complete_semantic_operation(tmp_path,call
         phases=[v for k,v in sample['work'].items() if k!='__coverage__']
         reads=sum(v.get('native_tool_auth_read_bytes',0) for v in phases)
         locked=sum(v.get('native_tool_auth_read_bytes_under_lock',0) for v in phases)
-        assert sum(v.get('original_input_auth_bytes',0) for v in phases)>0,'raw original currency was silently pinned'
+        if not sample['disk']:assert sum(v.get('original_input_auth_bytes',0) for v in phases)>0,'raw original currency was silently pinned'
+        if sample['disk'] and sample['mode']!='mutable':
+            assert sum(v.get('image_read_bytes_under_lock',0) for v in phases)==0, 'sealed disk reauthenticated bulk media under the writer lock'
         if sample['mode']=='mutable':assert reads>0 and locked>0
         else:
             assert reads==locked==0,'completed operation still authenticates mutable native paths'

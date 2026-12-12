@@ -43,7 +43,12 @@ def test_normal_owned_cells_and_reference_readback(tmp_path,call_routine,disk,re
         contract=copy.deepcopy(f['call_contract']);contract['results']=[]
         for r in contract['effects']['registers']['locations']:
             if r['location']['register']=='A2':r['effect']='clobbered'
-        changed=replace_call_effect(client,f,disk,contract)
+        set_phase('owned_effect')
+        with measured(allocation_counts=True) as effect_work:
+            changed=replace_call_effect(client,f,disk,contract)
+        allocations=sum(v.get('native_allocation_calls',0) for key,v in effect_work.items() if key!='__coverage__')
+        requested=sum(v.get('native_allocation_requested_bytes',0) for key,v in effect_work.items() if key!='__coverage__')
+        assert allocations<=481 and requested<=3325861, 'unchanged imported declarations were rebuilt'
         after=normal_owner(f,disk)
         assert not program.LEGACY & set(after.manifest['groups'])
         assert 'Cell_admitted_value' not in instruction_text(client,12)
@@ -62,7 +67,8 @@ def test_normal_owned_cells_and_reference_readback(tmp_path,call_routine,disk,re
             'old_families_absent':True,'references_match_full_native_resolution':True,
             'unchanged_reader_identity':True,'fresh_inverse_exact':True,
             'admission_reconciliation':admitted['job']['reconciliation'],
-            'admission_seconds':admission_seconds,'admission_work':admission_work})
+            'admission_seconds':admission_seconds,'admission_work':admission_work,
+            'effect_work':effect_work,'effect_native_allocations':allocations,'effect_native_requested_bytes':requested})
 
 
 @pytest.mark.parametrize('disk',[False,True])
@@ -159,3 +165,146 @@ def test_unknown_native_observation_absence_cannot_certify_an_entry():
                 'schema':program.SCHEMA,'page_size':1,'complete':complete,'scope':scope}}})
         with pytest.raises(ValueError,match='coverage is unknown'):
             entry_lookup_provenance(current,[])
+
+
+@pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
+def test_field_publish_consumes_the_owned_region_generation(tmp_path,call_routine,disk,code,record_property):
+    """The publisher must not rebuild a second native program from family DTOs."""
+    from amiga_reversing.tools import source_symbol_program as symbols,definition_region_storage as regions
+    from tests.restore_workflow.scope import measured,set_phase
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        base=client.ready()['revision'];outputs=[];evaluate=regions.evaluate
+        def native(*a,**kw):
+            result=evaluate(*a,**kw);outputs.append(result)
+            return result
+        def recapture(*a,**kw):
+            import inspect
+            reasons=[frame.frame.f_locals['pending'].get('bounded_preflight_refusal') for frame in inspect.stack() if isinstance(frame.frame.f_locals.get('pending'),dict)]
+            raise AssertionError('ordinary field publication recaptured the accepted native generation: '+str(reasons))
+        set_phase('owned_field_handoff')
+        with measured(read_sets=True,allocation_counts=True) as work,patch.object(regions,'evaluate',native),patch.object(symbols,'_selected_native',recapture):
+            saved=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'one_generation'})
+            assert 'Cell_one_generation' in instruction_text(client,12)
+            assert 'Cell_one_generation' in instruction_text(client,18)
+        assert outputs and all(getattr(out,'source_inputs',None) is not None for out in outputs)
+        assert all(len(out.native['canonical_programs'])==2 for out in outputs)
+        assert all(out.source_inputs.ins is None and out.source_inputs.g is None for out in outputs), 'retired transfer buffers survived into publication'
+        clean_context_agreement(f,disk)
+        with fresh_server() as (origin,_):
+            fresh=MemberSession(origin,f)
+            assert 'Cell_one_generation' in instruction_text(fresh,12)
+            undo(fresh,saved['action']);assert fresh.ready()['revision']==base
+            assert 'Cell_admitted_value' in instruction_text(fresh,18)
+        record_property('owned_field_handoff',{'disk':disk,'unrelated_routines':code,
+            'accepted_regions':len(outputs),'native_generations':2*len(outputs),'work':work,
+            'whole_reconstruction_forbidden':True,'clean_reopen_inverse':True})
+
+
+@pytest.mark.parametrize('damage',['zero','overflow','missing'])
+def test_invalid_region_nominal_identity_widens_without_partial_publish(tmp_path,call_routine,damage):
+    native=scopes.region_bundle
+    with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        base=client.ready()['revision']
+        def invalid(*args,**kwargs):
+            if kwargs.get('source_imports') is not None:
+                ids=kwargs['nominal_type_ids']
+                kwargs['nominal_type_ids']=[] if damage=='missing' else [0 if damage=='zero' else value+65536 for value in ids]
+            return native(*args,**kwargs)
+        with patch.object(scopes,'region_bundle',invalid):
+            changed=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'safe_wider_value'})
+        assert changed['job']['scope']=='whole_accepted_cfg_reconciliation'
+        assert 'region source bundle requires wider analysis' in changed['job']['bounded_preflight_refusal']
+        assert 'Cell_safe_wider_value' in instruction_text(client,12)
+        clean_context_agreement(f,False)
+        undo(client,changed['action']);assert client.ready()['revision']==base
+
+
+def test_actual_old_region_image_refuses_before_transfer_buffers():
+    import ctypes as C
+    from pathlib import Path
+    old=Path('/tmp/restore-owned-consolidation-old-engine/libamiga_backend.so')
+    if not old.exists():pytest.skip('actual previous image is optional on a clean host; missing-symbol unit remains reproducible')
+    dll=C.CDLL(str(old));assert not hasattr(dll,'platform_file_region_source_bundle_v3')
+    with pytest.raises(scopes.WiderAnalysisRequired,match='matching-engine re-admission'):
+        scopes.region_bundle(b'',[],{}, {},[],[],[],[],dll,0)
+
+
+def test_missing_region_generation_abi_refuses_before_transfer_buffers():
+    from types import SimpleNamespace
+    with pytest.raises(scopes.WiderAnalysisRequired,match='matching-engine re-admission'):
+        scopes.region_bundle(b'',[],{}, {},[],[],[],[],SimpleNamespace(),0)
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_owned_generation_publish_keeps_loaded_code_custody(tmp_path,call_routine,disk):
+    from pathlib import Path
+    from tests.restore_workflow.cases import OperationRefusal
+    from amiga_reversing.tools import definition_region_storage as regions
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        base=client.ready()['revision'];entered,release=Event(),Event();native=regions.evaluate
+        def gate(*args,**kwargs):
+            value=native(*args,**kwargs)
+            if not entered.is_set():entered.set();assert release.wait(30)
+            return value
+        path=Path(program.__file__);before=path.read_bytes()
+        with patch.object(regions,'evaluate',gate):
+            pending=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'unpublished'},wait=False)
+            assert entered.wait(30)
+            try:
+                path.write_bytes(before[:-1]+(b' ' if before[-1:]!=b' ' else b'\n'))
+                assert path.stat().st_size==len(before)
+                with pytest.raises(OperationRefusal,match='changed|identity|bytes'):
+                    instruction_text(client,12)
+                release.set()
+                with pytest.raises(OperationRefusal,match='changed|identity|bytes'):
+                    client.complete(pending)
+            finally:
+                release.set();path.write_bytes(before)
+        with fresh_server() as (origin,_):
+            fresh=MemberSession(origin,f)
+            assert fresh.ready()['revision']==base
+            assert 'Cell_admitted_value' in instruction_text(fresh,12)
+
+
+def test_region_generation_refuses_a_missing_declaration_buffer(call_routine):
+    from amiga_reversing.tools import definition_checkpoint as dc,source_definition_records as records
+    d=call_routine.document();units=[next(u for u in reversed(d['source_selections']) if u['kind']=='instruction')]
+    dll=dc.cb._platform_file_dll(dc.ROOT);g=records.Globals();g.declaration_count=1
+    with pytest.raises(scopes.WiderAnalysisRequired,match='region source bundle requires wider analysis'):
+        scopes.region_bundle(call_routine.original.read_bytes(),units,d['policy'],d['policy'],[],[],[],[],dll,
+            d['context']['load_address'],source_imports=g,nominal_type_ids=list(range(1,len(d['policy']['custom_structs'])+1)))
+
+
+@pytest.mark.parametrize('damage',['duplicate','foreign'])
+def test_call_nominal_import_identity_cannot_be_forged(tmp_path,call_routine,damage):
+    from tests.restore_workflow.cases import OperationRefusal
+    native=scopes.region_bundle
+    with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        base=client.ready()['revision'];seen=[];refused=[]
+        value=copy.deepcopy(f['call_contract']);value['results']=[]
+        for row in value['effects']['registers']['locations']:
+            if row['location']['register']=='A2':row['effect']='clobbered'
+        def invalid(*args,**kwargs):
+            if kwargs.get('source_imports') is not None:
+                ids=list(kwargs['nominal_type_ids']);assert len(ids)>1
+                if damage=='duplicate':ids[1]=ids[0]
+                else:ids[0]=65535;assert 65535 not in kwargs['nominal_type_ids']
+                kwargs['nominal_type_ids']=ids;seen.append(1)
+            try:return native(*args,**kwargs)
+            except scopes.WiderAnalysisRequired as error:
+                assert 'region source bundle requires wider analysis' in str(error)
+                refused.append(str(error));raise
+        with patch.object(scopes,'region_bundle',invalid):
+            try:changed=replace_call_effect(client,f,False,value)
+            except OperationRefusal:
+                assert seen and refused and client.ready()['revision']==base
+                return
+        assert seen and refused and changed['job']['scope']=='whole_accepted_cfg_reconciliation'
+        assert 'region source bundle requires wider analysis' in changed['job']['region_preflight_refusal']
+        assert 'Cell_admitted_value' not in instruction_text(client,12)
+        clean_context_agreement(f,False)
+        undo(client,changed['action']);assert client.ready()['revision']==base

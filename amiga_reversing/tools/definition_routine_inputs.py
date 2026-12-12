@@ -697,15 +697,7 @@ def _dependencies(current, start=None, end=None):
     return result
 
 
-def _units(current, start, end):
-    units = sorted(
-        (
-            u
-            for u in rv._rows(current, "source_selections", start, end)
-            if start <= u["source_offset"] < end
-        ),
-        key=lambda u: u["source_offset"],
-    )
+def _checked_units(units,start,end):
     cursor = start
     for u in units:
         if (
@@ -718,6 +710,19 @@ def _units(current, start, end):
         cursor += u["source_size"]
     if cursor != end or not units:
         raise ValueError("incomplete routine source boundary")
+    return units
+
+
+def _units(current, start, end):
+    units = sorted(
+        (
+            u
+            for u in rv._rows(current, "source_selections", start, end)
+            if start <= u["source_offset"] < end
+        ),
+        key=lambda u: u["source_offset"],
+    )
+    units=_checked_units(units,start,end)
     if 'source_globals/symbol_program' in current.manifest['groups']:
         from .source_symbol_program import selected
         units=copy.deepcopy(units)

@@ -159,6 +159,10 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
         if selected_mode is not None:assert selected_mode in ('expanded','borrowed')
         modes=(selected_mode,) if selected_mode else (('expanded','borrowed') if code==0 else ('borrowed','expanded'))
         observe_work=os.environ.get('RESTORE_TIMELINE_WORK')=='1'
+        clock_only=os.environ.get('RESTORE_TIMELINE_CLOCK_ONLY')=='1'
+        operation=os.environ.get('RESTORE_TIMELINE_OPERATION','effect')
+        assert operation in ('effect','field')
+        assert not (clock_only and observe_work)
         from amiga_reversing.tools.definition_project_index import OwnerIndex
         from amiga_reversing.tools import definition_policy_records as policy_records,definition_type_scopes as type_scopes
         target,key= (cc,'_publication_identity') if boundary=='proof' else ((cc,'object_access') if boundary=='durability' else ((OwnerIndex,'_iter_items') if boundary=='selection' else (policy_records,'checked_selection')))
@@ -220,21 +224,28 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                                         values=original_dependencies(groups)
                                         return policy_records.proof_dependencies(record,values) if record is not None else values
                                     stack.enter_context(patch.object(type_scopes,'dependencies',expand_dependencies))
-                                stack.enter_context(patch.object(os,'fsync',barrier));stack.enter_context(patch.object(os,'replace',renamed))
+                                if not clock_only:
+                                    stack.enter_context(patch.object(os,'fsync',barrier));stack.enter_context(patch.object(os,'replace',renamed))
                                 stack.enter_context(patch.object(sem._workers,'submit',worker))
                                 for obj,name,label in [(cc.ScopedComponentUpdate,'commit','commit'),(cc.ScopedComponentUpdate,'stage','stage'),
                                     (cc._PublicationProof,'binding','proof_identity'),(cc,'_publish','publication'),
                                     (resources.OperationFrame,'check','authenticate_files'),
                                     (cc.CurrentDefinitions,'__init__','current_snapshot'),(cc,'_seal','root_seal'),
-                                    (cc,'_authenticate','input_binding'),(cc.ComponentView,'query','selected_view')]:stack.enter_context(t.wrap(obj,name,label))
+                                    (cc,'_authenticate','input_binding'),(cc.ComponentView,'query','selected_view')]:
+                                    if not clock_only:stack.enter_context(t.wrap(obj,name,label))
                                 begin=time.perf_counter();cpu=time.process_time()
                                 row=await call('inspect',expected_revision=base,source_offset=12);read_end=time.perf_counter()
                                 evidence={'reason':'Replace the declared register effect and its actual caller reader atomically.',
                                     'evidence_refs':[row['locator']['row_key']]};context=row.get('target_context',{'kind':'target'})
-                                pending=await call('interpret_batch',expected_revision=base,entries=[
+                                entries=[
                                     {'command_id':'target.function_summary.remove','context':context,'parameters':{'function_summary_id':f['call_contract']['function_summary_id']},'evidence':evidence},
                                     {'command_id':'target.function_summary.add','context':context,'parameters':contract,'evidence':evidence},
-                                    {'command_id':'comment.edit','context':row['commands']['context'],'parameters':{'text':note},'evidence':evidence}])
+                                    {'command_id':'comment.edit','context':row['commands']['context'],'parameters':{'text':note},'evidence':evidence}]
+                                field_name='observed_'+transport+('_warm' if iteration<0 else '_'+str(iteration))
+                                if operation=='field':
+                                    entries=[{'command_id':'target.custom_struct_field.rename','context':context,
+                                        'parameters':{'struct_name':'Cell','offset':4,'name':field_name},'evidence':evidence}]
+                                pending=await call('interpret_batch',expected_revision=base,entries=entries)
                                 ack=time.perf_counter();assert pending['pending'] and pending['current_evidence'] is False
                                 status=await call('state',state_scope='job',job_id=pending['job']['job_id'],wait_seconds=10)
                                 observed=time.perf_counter();job=status['job'];assert job['status']=='completed' and status['current_evidence'] is False,job.get('error',job)
@@ -242,17 +253,21 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                                 a=await call('inspect',expected_revision=saved['revision'],source_offset=12)
                                 b=await call('inspect',expected_revision=saved['revision'],source_offset=18)
                                 usable=time.perf_counter();cpu=time.process_time()-cpu
-                                assert note in str(a)
-                                assert 'Cell_timeline_value' not in a['instructions']['items'][0]['text']
-                                assert 'Cell_timeline_value' in b['instructions']['items'][0]['text']
+                                if operation=='effect':
+                                    assert note in str(a)
+                                    assert 'Cell_timeline_value' not in a['instructions']['items'][0]['text']
+                                    assert 'Cell_timeline_value' in b['instructions']['items'][0]['text']
+                                else:
+                                    assert 'Cell_'+field_name in a['instructions']['items'][0]['text']
+                                    assert 'Cell_'+field_name in b['instructions']['items'][0]['text']
                             partition={'initial_current_read':read_end-begin,'submit_to_ack':ack-read_end,
                                 'ack_to_durable_observation':observed-ack,'current_views':usable-observed}
                             assert abs(sum(partition.values())-(usable-begin))<1e-8
                             events=t.finish();publications=[e for e in events if e['name']=='publication']
-                            assert publications and 'worker_end' in clocks
+                            assert (clock_only or publications) and 'worker_end' in clocks
                             rows.append({'transport':transport,'mode':mode,'iteration':iteration,'partition':partition,
                                 'foreground_seconds':ack-begin,'durable_observed_seconds':observed-begin,'usable_seconds':usable-begin,
-                                'publication_durable_offset':publications[-1]['end']-begin,'cpu_server_process_seconds':cpu,
+                                'publication_durable_offset':None if clock_only else publications[-1]['end']-begin,'cpu_server_process_seconds':cpu,
                                 'barriers':dict(barriers),'new_objects':created[0],'events':events,'requests':list(requests),'work':copy.deepcopy(work),
                                 'worker_offsets':{k:v-begin for k,v in clocks.items()},'commit_profile':saved['commit_profile'],
                                 'worker_profile':[{'function':str(path)+':'+str(line)+':'+name,'calls':calls,'self_seconds':self_time,'inclusive_seconds':total} for profile in profiles for (path,line,name),(_,calls,self_time,total,_) in sorted(pstats.Stats(profile).stats.items(),key=lambda item:item[1][2],reverse=True)[:40]]})
@@ -260,10 +275,21 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                             assert inverse['revision']==base
                 return {'session_startup_seconds':startup,'first_authenticated_access_seconds':first_access}
         startup=asyncio.run(run())
+        cold_started=time.perf_counter()
         with fresh_server() as (origin,_):
-            reopened=MemberSession(origin,f);assert reopened.ready()['revision']==base
+            cold_startup=time.perf_counter()-cold_started
+            reopened=MemberSession(origin,f);began=time.perf_counter()
+            cold_first=reopened.call('inspect',expected_revision=base,source_offset=12)
+            cold_first_seconds=time.perf_counter()-began
+            began=time.perf_counter();cold_second=reopened.call('inspect',expected_revision=base,source_offset=18)
+            cold_second_seconds=time.perf_counter()-began
+            assert 'Cell_timeline_value' in cold_first['instructions']['items'][0]['text']
+            assert 'Cell_timeline_value' in cold_second['instructions']['items'][0]['text']
+            assert reopened.ready()['revision']==base
             assert reopened.call('export',binary_assets=True)['package']==original_package
-        record_property('matched_timeline',{'boundary':boundary,'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,
+        record_property('matched_timeline',{'operation':operation,'clock_only':clock_only,
+            'cold_server_startup_seconds':cold_startup,'cold_first_current_cli_seconds':cold_first_seconds,
+            'cold_second_current_cli_seconds':cold_second_seconds,'boundary':boundary,'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,
             **startup,'observer_active':observe_work,'implementation_sha256':{str(p):__import__('hashlib').sha256(p.read_bytes()).hexdigest() for p in [__import__('pathlib').Path(cc.__file__),__import__('pathlib').Path(resources.__file__)]},'mode_order':modes,'first_use_rows':[r for r in rows if r['iteration']<0],
             'rows':[r for r in rows if r['iteration']>=0],'exact_reopen_inverse_and_package':True,
             'control':('Exact parent proof identity reducer' if boundary=='proof' else ('Exact fb8ea175 object-access ownership scope' if boundary=='durability' else ('Exact 5877242d selected-prefix walk' if boundary=='selection' else 'Prior checked selection and expand-before-filter dependency sequence'))) +' inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.'})

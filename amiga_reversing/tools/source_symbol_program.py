@@ -986,7 +986,7 @@ def _selected_native(globals_,units,dll,*,binding,definitions=None):
     return sr.AcceptedProgramInput(binding,g,ins,len(ins),(*keep,ins)).capture(dll,owned_domains=9)
 
 
-def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pending,comments,nodes,visits,decodes,materializations,began):
+def save_selected_field(current,old,new,region_results,guard,objects,pending,comments,nodes,visits,decodes,materializations,began):
     """Publish native-proved equal canonical topology, changing one nominal name.
 
     No append/retraction or external imports are certified by this slice. The
@@ -1000,14 +1000,8 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
     if not owned_source.present(current):raise WiderAnalysisRequired('owned source program needs explicit admission')
     if comments:raise WiderAnalysisRequired('canonical selected mixed comment batch not qualified')
     if len(old)!=1 or len(new)!=1:raise WiderAnalysisRequired('canonical selected field requires one type')
-    offsets=sorted(updates);roots=sorted({r['start'] for r in current.value(scopes.PREFIX+old[0]['name'])['roots']})
-    before_units=[]
-    for start in roots:
-        root=scopes.boundary(current,start);before_units.extend(routines._units(current,start,root['end']))
-    after_units=[updates[o] for o in offsets]
-    dll=dc.cb._platform_file_dll(dc.ROOT)
-    before=_selected_native({'declarations':bd,'expressions':be},before_units,dll,binding={k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')})
-    after=_selected_native({'declarations':ad,'expressions':ae},after_units,dll,binding={k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')})
+    handoff=owned_source.field_generation_handoff(current,region_results)
+    before_units=handoff['units'];before,after=handoff['before'],handoff['after']
     # Native slot topology and canonical source records must be exactly equal;
     # the changed names live only in their definition records.
     key=lambda r:(r['origin'],r['section'],r['offset'],r['declaration_kind'])
@@ -1016,24 +1010,24 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         raise WiderAnalysisRequired('canonical selected source topology changed')
     remapped=[{**u,'symbol':a[key(after['symbols'][u['symbol']])]} for u in after['uses']]
     if remapped!=before['uses']:raise WiderAnalysisRequired('canonical selected use topology changed')
-    group=current.manifest['groups'][GROUP];changes={};aliases={};removed=[];changed=0;imports={};symbol_reads={}
-    decls=current.manifest['groups']['source_globals/declarations']
+    group=current.manifest['groups'][GROUP];changes={};aliases={};removed=[];changed=0;imports={}
+    symbol_reads={**handoff['symbol_descriptors'],**{use_key(*key):value for key,value in handoff['use_descriptors'].items()}}
     for identity,i in a.items():
         local=before['symbols'][i];candidate=after['symbols'][b[identity]]
         if local['origin']!=2:raise WiderAnalysisRequired('canonical selected physical import requires wider reconciliation')
-        descriptor=group['chunks'].get('n:'+local['name'])
+        descriptor=handoff['symbol_descriptors'].get('n:'+local['name'])
         if descriptor is None:raise WiderAnalysisRequired('canonical selected nominal import missing')
-        index=descriptor['symbol'];symbol=read_symbol(current,index);imports[i]=index
+        index=descriptor['symbol'];symbol=handoff['symbols'][index];imports[i]=index
         symbol_reads['n:'+local['name']]=descriptor;symbol_reads[f's:{index:08x}']=descriptor
         if key(symbol)!=identity:raise WiderAnalysisRequired('canonical selected nominal identity differs')
         declaration=before['globals']['declarations'][local['declaration_ordinal']]
         name=f"nominal:{symbol['section']}:{symbol['offset']}:0"
-        owned=decls['chunks'].get(name)
-        if owned is None or current._chunk('source_globals/declarations',owned)!=[declaration]:
+        owned=handoff['declaration_records'].get(name)
+        if owned is None or owned[1]!=declaration:
             raise WiderAnalysisRequired('canonical selected declaration owner differs')
         decl_ref=symbol['declaration_key']
         expected_uses=[{**u,'row':decl_ref,'symbol':index} for u in before['uses'] if u['kind']==2 and u['row']==local['declaration_ordinal']]
-        if owned_uses(current,2,decl_ref)!=expected_uses:
+        if handoff['uses'].get((2,decl_ref))!=expected_uses:
             raise WiderAnalysisRequired('canonical selected declaration references differ')
         if local['name']==candidate['name']:continue
         target=group['chunks'].get('n:'+candidate['name']);symbol_reads['n:'+candidate['name']]=target
@@ -1045,13 +1039,13 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
     # Verify the native baseline at every affected instruction/operand anchor.
     expression_reads={}
     for position,(row,native) in enumerate(zip(before_units,before['instructions'],strict=True)):
-        raw=source_unit_at(current,row['source_offset'])[3][1]
+        raw=handoff['inputs'][row['source_offset']].by_offset[row['source_offset']]
         if raw['instruction_definition']!=native:raise WiderAnalysisRequired('canonical selected baseline unit differs')
         expected_uses=[{**u,'row':raw['source_symbol_row'],'symbol':imports[u['symbol']]} for u in before['uses'] if u['kind']==4 and u['row']==position]
-        symbol_reads[f"u:00000004:{raw['source_symbol_row']:08x}"]=group['chunks'].get(f"u:00000004:{raw['source_symbol_row']:08x}")
-        site=owned_source.require_region_source_site(current,row)
+        symbol_reads[f"u:00000004:{raw['source_symbol_row']:08x}"]=handoff['use_descriptors'].get((4,raw['source_symbol_row']))
+        site=handoff['sites'][f"field:00000000:{row['source_offset']:08x}"]
         expression_reads[f"field:00000000:{row['source_offset']:08x}"]=site
-        if owned_uses(current,4,raw['source_symbol_row'])!=expected_uses:
+        if handoff['uses'].get((4,raw['source_symbol_row']))!=expected_uses:
             raise WiderAnalysisRequired('canonical selected instruction references differ')
     # Consume the same admitted source-site identity as region capture. Page
     # ordinals/order vectors are legacy interchange, never output ownership.
@@ -1064,8 +1058,8 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         offset=row.get('source_offset',0)
         if row.get('source_section_index',0)!=0 or offset not in units_by_offset:
             raise WiderAnalysisRequired('canonical selected expression escapes owned source')
-        desc=owned_source.require_region_source_site(current,units_by_offset[offset])
-        rows=owned_source.site_expressions(current,desc)
+        desc=handoff['sites'][f'field:00000000:{offset:08x}']
+        rows=handoff['expressions'].get(offset,[])
         hits=[r for r in rows if scopes._expression_key(r)==scopes._expression_key(row)]
         if len(hits)!=1 or {k:v for k,v in hits[0].items() if k!='source_symbol_row'}!=row:
             raise WiderAnalysisRequired('canonical selected expression owner differs')
@@ -1074,8 +1068,8 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
         if type(ordinal) is not int or desc['source_symbol_rows'].get(slot)!=ordinal:
             raise WiderAnalysisRequired('canonical selected expression identity differs')
         expected_uses=[{**u,'row':ordinal,'symbol':imports[u['symbol']]} for u in before['uses'] if u['kind']==1 and u['row']==position]
-        symbol_reads[f'u:00000001:{ordinal:08x}']=group['chunks'].get(f'u:00000001:{ordinal:08x}')
-        if owned_uses(current,1,ordinal)!=expected_uses:
+        symbol_reads[f'u:00000001:{ordinal:08x}']=handoff['use_descriptors'].get((1,ordinal))
+        if handoff['uses'].get((1,ordinal))!=expected_uses:
             raise WiderAnalysisRequired('canonical selected expression references differ')
     table=current.manifest['groups']['policy/custom_structs'];name=old[0]['name'];desc=table['chunks'][name]
     from . import definition_policy_records as records
@@ -1117,6 +1111,8 @@ def save_selected_field(current,old,new,bd,ad,be,ae,updates,guard,objects,pendin
             'accepted_cfg_input_bytes':sum(r['source_size'] for r in before_units),'definition_materializations':materializations,
             'decoded_instruction_visits':decodes,'native_visits':visits,'source_selections_replanned':len(before_units),
             'distinct_semantic_owners_reopened':1,'policy_type_rows_for_binding':types_count},
-        'preserved_proof_records':True,'native_capture_work':[before['work'],after['work']]}
+        'preserved_proof_records':True,'native_capture_work':[before['work'],after['work']],
+        'owned_generation_handoff':{'regions':len(region_results),'recaptures':0,
+            'released_transfer_bytes':handoff['released_transfer_bytes']}}
     pending.update(reconciliation=profile,scope=profile['scope']);result.intent_details=[]
     return result

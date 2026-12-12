@@ -101,6 +101,33 @@ def measured(*, read_sets=False, allocation_counts=False):
             row[key]=row.get(key,0)+value
             if getattr(_LOCAL,'exclusive',False):
                 row[key+'_under_lock']=row.get(key+'_under_lock',0)+value
+    def stage_counter(name,key,value):
+        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+        stage=getattr(_LOCAL,'publication_stage','prepare')
+        frame=resources.current()
+        if frame is not None and frame.checking:stage='final_file_auth'
+        key=stage+'|'+key+('|locked' if getattr(_LOCAL,'exclusive',False) else '|unlocked')
+        with guard:
+            rows=result.setdefault(phase,{}).setdefault(name,{})
+            rows[key]=rows.get(key,0)+value
+    def publication_stage(original,label):
+        def observed(*a,**kw):
+            before=getattr(_LOCAL,'publication_stage','prepare');_LOCAL.publication_stage=label
+            try:return original(*a,**kw)
+            finally:_LOCAL.publication_stage=before
+        return observed
+    def implementation_source(path,kind,size):
+        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+        path=str(path).replace('\\','/')
+        path='amiga_reversing/'+path.split('/amiga_reversing/',1)[-1] if '/amiga_reversing/' in path else path
+        with guard:
+            rows=result.setdefault(phase,{}).setdefault('implementation_auth_sources',{})
+            row=rows.setdefault(path,{})
+            row[kind+'_bytes']=row.get(kind+'_bytes',0)+size
+            row[kind+'_calls']=row.get(kind+'_calls',0)+1
+            if getattr(_LOCAL,'exclusive',False):
+                row[kind+'_bytes_under_lock']=row.get(kind+'_bytes_under_lock',0)+size
+                row[kind+'_calls_under_lock']=row.get(kind+'_calls_under_lock',0)+1
     from amiga_reversing.tools import definition_resources as resources
     binding_check=resources.ToolBinding.check
     def measured_binding(tool):
@@ -117,6 +144,7 @@ def measured(*, read_sets=False, allocation_counts=False):
     index_iter=indexes.OwnerIndex.__iter__
     def measured_index_node(*args,**kwargs):
         add('index_node_lookups',1)
+        if read_sets:stage_counter('index_ancestry_by_stage',getattr(_LOCAL,'definition_family',None) or 'unassigned',1)
         if read_sets:
             import sys
             phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
@@ -188,6 +216,7 @@ def measured(*, read_sets=False, allocation_counts=False):
     hash_content=resources.content_hash
     def measured_content(raw,path=None,*,category="definition"):
         if category=='tool-source':
+            implementation_source(path,'publication_bound',len(raw))
             add('implementation_auth_read_bytes',len(raw))
             add('implementation_auth_hash_bytes',len(raw))
             add('implementation_auth_hash_calls',1)
@@ -197,6 +226,7 @@ def measured(*, read_sets=False, allocation_counts=False):
         if category=='native-admission':add('native_alias_admission_auth_bytes',len(raw))
         if path is not None and Path(path).parent.name=='objects':
             add('object_hash_bytes',len(raw))
+            if read_sets:stage_counter('object_auth_by_stage',category,len(raw))
             add('definition_object_hash_bytes' if category=='definition' else 'index_metadata_hash_bytes',len(raw))
             phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
             with guard:
@@ -411,6 +441,7 @@ def measured(*, read_sets=False, allocation_counts=False):
     def measured_bytes(path):
         value=read_bytes(path)
         if getattr(_LOCAL,'implementation_source',None)==str(path.resolve()):
+            implementation_source(path,'loaded_code',len(value))
             add('implementation_auth_read_bytes',len(value))
         if getattr(_LOCAL,'assembly_tool_source',None)==str(path.resolve()):
             add('assembly_tool_source_read_bytes',len(value))
@@ -541,6 +572,10 @@ def measured(*, read_sets=False, allocation_counts=False):
             patches.enter_context(observer)
         patches.enter_context(patch.object(LoadedSource,'require_current',measured_implementation_guard))
         result['__coverage__']['implementation_authentication']=True
+        if read_sets:
+            for obj,name,label in ((cc.ScopedComponentUpdate,'commit','commit'),(cc.ScopedComponentUpdate,'stage','staging'),(cc.ScopedComponentUpdate,'_checked_changes','logical_check'),(cc,'_publish','root_publish')):
+                patches.enter_context(patch.object(obj,name,publication_stage(getattr(obj,name),label)))
+            result['__coverage__']['publication_stage_ancestry']=True
         _RECORDER=add
         try:yield result
         finally:_RECORDER=None

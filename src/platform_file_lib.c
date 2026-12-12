@@ -14598,17 +14598,17 @@ int platform_file_routine_storage_boundary(const void *raw,uint32_t size,
   return routine_boundary_solve(raw,size,definitions,count,metadata,start,end,registers,register_count,load,imports,import_count,1,out,error);
 }
 
-int platform_file_region_source_bundle_v2(const void *raw,uint32_t size,
+int platform_file_region_source_bundle_v3(const void *raw,uint32_t size,
  const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *before_metadata,const char *after_metadata,
  uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before,const M68kRoutineInputDefinition *after,
- M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,char **out,char **error) {
+ M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,const uint32_t *nominal_ids,size_t nominal_count,char **out,char **error) {
   if(!out || !error) return -1;
   *out=NULL;*error=NULL;
   M68kDiagList diagnostics={0};M68kAnalysisPolicy a,b;int rc=-1;
   m68k_analysis_policy_init_default(&a);m68k_analysis_policy_init_default(&b);
   if(!configure_analysis_policy_for_alloc(&a,"amiga-raw",before_metadata,NULL,&diagnostics) &&
      !configure_analysis_policy_for_alloc(&b,"amiga-raw",after_metadata,NULL,&diagnostics))
-    rc=m68k_render_region_bundle(raw,size,definitions,count,&a,&b,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,out);
+    rc=m68k_render_region_bundle(raw,size,definitions,count,&a,&b,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,out);
   m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
   return rc ? listing_artifact_set_error(error,&diagnostics,"region source bundle requires wider analysis") : 0;
 }

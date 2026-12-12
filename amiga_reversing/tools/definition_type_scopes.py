@@ -675,33 +675,36 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     after_roles=baseline_roles if fields else {start:nominal_inputs(policy['entry_register_seeds'],start) for start in roots}
     guard=_dependency_guard(current,list(roots.values()),type_names,field_names,comments)
     dll,_=_pin_decoder(current.manifest['header']['backend_sha256']);updates={};old_expr=[];new_expr=[]
-    old_declarations=new_declarations=None;nodes=visits=decodes=materializations=0;region_work=[]
+    old_declarations=new_declarations=None;nodes=visits=decodes=materializations=0;region_work=[];region_results=[]
     for start,root in sorted(roots.items()):
-        units=routines._units(current,start,root['end'])
+        from . import definition_region_storage as regions
+        units=regions.selected_units(current,start,root['end']) if canonical else routines._units(current,start,root['end'])
         try:
-            from . import definition_region_storage as regions
             before_policy=regions._policy({'policy':{'custom_structs':old}},start,root['end'],old,[])
             after_policy={**before_policy,'custom_structs':new}
-            native=regions.evaluate(current.manifest['header'],current.raw,
-                {'start':start,'end':root['end'],'source_owner':current.manifest['header']['member']},units,
-                before_policy,after_policy,baseline_roles[start],after_roles[start],[],[],dll).native
+            evaluated=regions.evaluate(current.manifest['header'],current.raw,
+                {'start':start,'end':root['end'],'source_owner':current.manifest['header']['member'],'policy':before_policy},units,
+                before_policy,after_policy,baseline_roles[start],after_roles[start],[],[],dll,
+                view=current if canonical else None)
+            native=evaluated.native;region_results.append(evaluated)
             regions.require_closed_queries(native,[])
             region_work.append({k:v for k,v in native.items() if k not in
                 ('instructions','baseline_globals','candidate_globals','baseline_dependencies','candidate_dependencies','canonical_programs')})
-            result={**native,'end':root['end'],'total_visits':native['visits'],'decoded_candidates':native['nodes'],
-                'baseline_type_globals':native['baseline_globals'],'candidate_type_globals':native['candidate_globals']}
+            result={**native,'end':root['end'],'total_visits':native['visits'],'decoded_candidates':native['nodes']}
+            if not canonical:result.update(baseline_type_globals=native['baseline_globals'],candidate_type_globals=native['candidate_globals'])
         except ValueError as error:raise WiderAnalysisRequired('native routine boundary: '+str(error)) from error
         if result['end']!=root['end']:raise WiderAnalysisRequired('native routine extent differs')
         nodes+=result['nodes'];visits+=result['total_visits'];decodes+=result['decoded_candidates'];materializations+=result['definition_materializations']
-        old_declarations=canonical_layout_declarations(current,result['baseline_type_globals']['declarations'],old)
-        new_declarations=canonical_layout_declarations(current,result['candidate_type_globals']['declarations'],new)
-        old_expr.extend(result['baseline_type_globals']['expressions']);new_expr.extend(result['candidate_type_globals']['expressions'])
-        for before,after in zip(units,result['instructions'],strict=True):
-            from .source_identifier_records import adopt_instruction
-            updates[before['source_offset']]=adopt_instruction(work.copy(before),after)
+        if not canonical:
+            old_declarations=canonical_layout_declarations(current,result['baseline_type_globals']['declarations'],old)
+            new_declarations=canonical_layout_declarations(current,result['candidate_type_globals']['declarations'],new)
+            old_expr.extend(result['baseline_type_globals']['expressions']);new_expr.extend(result['candidate_type_globals']['expressions'])
+            for before,after in zip(units,result['instructions'],strict=True):
+                from .source_identifier_records import adopt_instruction
+                updates[before['source_offset']]=adopt_instruction(work.copy(before),after)
     if canonical:
         from .source_symbol_program import save_selected_field
-        changed=save_selected_field(current,old,new,old_declarations,new_declarations,old_expr,new_expr,updates,
+        changed=save_selected_field(current,old,new,region_results,
             guard,objects,pending,comments,nodes,visits,decodes,materializations,began)
         pending['reconciliation']['accepted_region_work']=region_work
         return changed
@@ -751,11 +754,13 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     return changed
 
 
-def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None):
+def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None,nominal_type_ids=()):
     """Complete selected source cells via the existing native projector."""
     import ctypes as C,json,tempfile
     from pathlib import Path
     from . import source_definition_records as sr
+    if not hasattr(dll,'platform_file_region_source_bundle_v3'):
+        raise WiderAnalysisRequired('native region generation identity contract needs matching-engine re-admission')
     defs=definitions if definitions is not None else (sr.Instruction*len(units))(*(sr.instruction(u['instruction_definition']) for u in units))
     heads=call_target_definitions if call_target_definitions is not None else (sr.Instruction*len(call_targets))(*(sr.instruction(u['instruction_definition']) for u in call_targets))
     keep=[]
@@ -777,10 +782,11 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
             return 0
         return sink
     sa,sb=sink_for(0),sink_for(1);output,error=C.c_void_p(),C.c_void_p()
-    function=dll.platform_file_region_source_bundle_v2
+    nominal_ids=(C.c_uint32*len(nominal_type_ids))(*nominal_type_ids)
+    function=dll.platform_file_region_source_bundle_v3
     function.argtypes=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,C.c_char_p,C.c_char_p,
         C.c_uint32,C.c_uint32,C.c_uint32,C.POINTER(routines.EntryInput),C.POINTER(routines.EntryInput),
-        dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(sr.Globals),C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+        dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(sr.Globals),C.POINTER(C.c_uint32),C.c_size_t,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
     function.restype=C.c_int
     try:
         with tempfile.TemporaryDirectory(prefix='region-bundle-') as folder:
@@ -791,7 +797,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
             allocation_before=native_allocation_snapshot(dll)
             if function(C.c_char_p(raw),len(raw),defs,len(units),str(paths[0]).encode(),str(paths[1]).encode(),
                 load,units[0]['source_offset'],units[-1]['source_offset']+units[-1]['source_size'],C.byref(a),C.byref(b),
-                sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,C.byref(output),C.byref(error)):
+                sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,nominal_ids,len(nominal_ids),C.byref(output),C.byref(error)):
                 raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
         allocation_after=native_allocation_snapshot(dll)
         raw_result=C.string_at(output.value);result=json.loads(raw_result)

@@ -775,7 +775,8 @@ class AcceptedRegionInput:
             source_imports=None;import_keep=();target_definitions=None;target_keep=()
         result=scopes.region_bundle(self.raw,self.units,self.before_policy,self.after_policy,
             self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions,source_imports=source_imports,
-            call_targets=targets,call_target_definitions=target_definitions)
+            call_targets=targets,call_target_definitions=target_definitions,
+            nominal_type_ids=inputs.nominal_type_ids if inputs is not None else ())
         output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports,effect_import=self.effect_import)
         output.source_inputs=inputs
         # All borrowed FFI arrays end at this synchronous boundary. The result
@@ -861,11 +862,22 @@ class AcceptedRegionResult:
     def __iter__(self):
         return iter((self.region,self.selected,self.native))
 
+    def source_generations(self,current):
+        """Borrow the producer's pair and its exact authenticated input lifetime."""
+        if {k:current.manifest['header'][k] for k in self.binding}!=self.binding:
+            raise ValueError('region generation current owner differs')
+        inputs=getattr(self,'source_inputs',None)
+        if (inputs is None or inputs.current.store.root!=current.store.root or
+                inputs.current.revision!=current.revision):
+            raise ValueError('region generation lacks its authenticated source preimage')
+        programs=self.native.get('canonical_programs')
+        if not isinstance(programs,list) or len(programs)!=2:
+            raise ValueError('region generation pair is incomplete')
+        return programs,OwnedOutputReplacement.region(current,self)
+
     def canonical(self,current):
         from .definition_owned_program import region_output
-        if {k:current.manifest['header'][k] for k in self.binding}!=self.binding:
-            raise ValueError('region result current owner differs')
-        ownership=OwnedOutputReplacement.region(current,self)
+        _,ownership=self.source_generations(current)
         result=region_output(current,self.selected,self.native,inputs=getattr(self,'source_inputs',None))
         result['owned_output']=ownership
         return result

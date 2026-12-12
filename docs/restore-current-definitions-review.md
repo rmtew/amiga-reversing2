@@ -10012,3 +10012,119 @@ the candidate, separately from durable/current completion. They are one
 heavy-observer observation per cohort, not a repeated250 ms qualification. The
 unchanged strict effect observer does not separately measure foreground ack;
 that measurement gap remains explicit rather than inferred from durable time.
+
+### Consolidating the owned-region handoff (after fdd56587)
+
+The normal canonical field path still resolved accepted units into named DTOs,
+ran the regional producer without source imports, converted its named results
+back into declarations/instructions, and captured another canonical program for
+publication. The active-effect path already consumed the region's generation.
+This was a competing transformation, not a necessary input-authentication cost.
+The new normal-entry negative forbids `_selected_native` during an ordinary
+field save; the frozen fdd56587 implementation fails it at that actual call.
+
+Both paths now use `AcceptedRegionInput` and `AcceptedRegionResult` with an
+explicit authenticated source preimage. The field publisher borrows the native
+before/after pair, stable declarations, source-site uses and positive/negative
+namespace records. It no longer calls the named-unit adapter, reconstructs its
+old declaration DTOs, rereads those source units, or performs a second capture.
+The existing publisher and portable cells are unchanged. Complete native region
+coverage and unchanged topology still have to be proved before a names-only
+field edit can publish. Unknown, overlapping or unsupported contributions refuse
+or use the existing explicitly wider route.
+
+The shared native boundary needed an actual correction: one imported
+before-declaration array could not describe an after-phase field name. The v3
+region entry carries a checked map from accepted type IDs to selected policy
+order. The existing native declaration producer creates a changed contribution;
+authenticated imports are reused for the before phase and for an exactly
+unchanged after definition. Comparison reads only live selected policy records,
+not the unused maximum field-array capacity. It does not classify unknown
+memory/call effects as empty. Zero, duplicate, missing, overflowing or foreign
+IDs and missing declaration buffers refuse; source layout/code changes retain
+wider analysis. The v2 region export is retired after checking its callers.
+Old native images refuse before new transfer arguments cross FFI; saved native
+identities must be re-admitted, never rewritten to the new identity.
+
+Ownership/lifetime ledger:
+
+- Selected accepted units and their keyed policy inputs belong to the request;
+  the one bulk native slot binding replaces per-instruction named conversion.
+- The synchronous solver owns its existing node state and two generations.
+  Declaration changes use its existing contiguous plan storage. Identity
+  validation declares 768 bytes of scratch arrays (256 IDs plus presence
+  bits), no per-cell native allocation or persistent identity registry. Actual
+  compiler/call-stack peak is unmeasured.
+- The field handoff borrows generation rows and joins only affected region
+  coordinates. It preserves exact shared declaration/label-use contributions,
+  including multiplicity; different claims or overlapping source ownership
+  refuse. It does not copy or serialize an owner document.
+- The field publisher releases 15,692 bytes of transfer-buffer capacity before
+  publication, retaining authenticated records rather than duplicate C buffers
+  across filesystem waits. This is owned capacity released, not measured peak.
+- The object read set, final file authentication, final locked root comparison,
+  immutable staging and durability barriers remain the existing ones. Loaded
+  implementation mutation after the actual native solve refuses, preserves
+  HEAD, and is verified through fresh reopen.
+
+The prior whole-file code checks are still a separate custody boundary. The
+new source module is authenticated as a complete implementation image at final
+publication. That cost must not be removed merely because a particular request
+executes only part of the file. The field handoff removes avoidable repeated
+loaded-code reads, but adds necessary implementation bytes under lock. The
+observer now records loaded-code versus publication-bound file reads per module,
+and actual index ancestry/object authentication during preparation, logical
+verification, staging, root publication and final authentication. Full counters
+and stage totals reconcile; no routing ancestors or lock work are excluded.
+
+Audit/retirement dispositions:
+
+| Finding | Disposition and remaining proof |
+| --- | --- |
+| `definition_type_scopes._save` / `source_symbol_program.save_selected_field` named recapture | Replaced in normal canonical fields by the shared region generation; normal red/green, clean source, restart, inverse and real conflict controls. |
+| `definition_routine_inputs._units` named conversion | Removed from this canonical caller; shared contiguous-unit validation remains. Other genuine legacy callers are not deleted. |
+| `_selected_native` | Kept for actual admission/context and compatibility/oracle callers; it is forbidden in the qualified normal field path. Not an alias to a new writer. |
+| Old v2 region C export | Removed; sole runtime caller migrated to checked v3. Actual old-image and missing-entry controls refuse before transfer buffers. |
+| Transfer arrays retained through publication | Released before field publication; exact old/new output and corruption controls retained. General process/native peak remains unmeasured. |
+| Legacy label-identity serialization and independent routing growth | Still red at 0/64. `source_globals/labels` expansion dominates growing lookups; root/permission migration is separate from intrinsic ancestry. No rejected encoding reopened. |
+| Absolute solver reservations / 51-versus-49 entry allocations | Independent red, unchanged ceilings. Snapshot/value-layout debt remains separate. |
+| Mutable tool/original authority | Full authentication retained. Explicit raw cohort pins the native tool only; raw originals remain mutable. Disk cohort explicitly pins media and native tool. No default change. |
+
+Unprofiled observations are separate from resource instrumentation. The existing
+live/CLI witness now has a clock-only setting (no cProfile or resource observer),
+retains three real iterations plus first-use separately, and measures genuine
+fresh-process server startup and first/repeated current access. The complete
+initial parent/candidate blocks and the smaller alternating control are kept.
+They do **not** establish a robust speed win: alternating live field medians are
+251→238 ms on raw zero and 267→286 ms on disk 64, with the recorded spreads.
+The original 250 ms gate and cold CLI gate remain open. No session result erases
+the fresh CLI startup/transport cost or substitutes a historical receipt for
+current views.
+
+The shared handoff removes work rather than relaxing guards: field native
+requests fall 216→172 and requested bytes 916,712→881,562 at both sizes, raw and
+disk; effect requests stay 481 / 3,325,861 after the unchanged-declaration control
+caught and removed a four-allocation regression. Field implementation reads
+fall by 1,693,900 bytes per complete operation; index lookups fall by 858–1,770.
+Object authentication rises by 330–334 bytes and locked implementation reads
+rise by 5,591 bytes. Field and effect object-write/fsync counts are unchanged.
+Exact metadata equality remains red. These introduced costs and the absence of
+a timing qualification are not hidden by the lower native request count.
+
+[Exact engine pins, clocks, consume/publish work, safety results and iteration
+accounting](validation/restore-owned-region-consolidation-v1.json). No storage
+format, cache, alternate service/client, input-authority default, private media,
+F.O.F.T. pilot, target publication, main or merge change is included. Native
+re-admission and independent bytes are qualified separately from semantic scope.
+
+The remaining growth is not all intrinsic index depth. The final raw field trace
+attributes 2,673 extra preparation lookups and 891 extra logical-check lookups
+to `source_globals/labels` when 64 unrelated routines are added. The actual
+call stacks show `_portable_mapping/iterencode` and full key iteration. This
+matches the legacy logical-identity path in
+`definition_type_scopes.dependencies` → `definition_group_index.logical_identity`;
+root-based identity is used only for explicitly admitted identity schemas.
+A checked identity/proof transition at that boundary remains necessary. It must
+verify the old permission rather than silently refreshing a digest. This scan
+is named separately from selected routing ancestors and the native state-layout
+debt; another small source-reader cache would not remove it.

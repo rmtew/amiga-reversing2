@@ -1338,7 +1338,7 @@ def fixed_current(recipe,current):
 def selected_units(current,start,end):
     from . import source_symbol_program as symbols,definition_record_view as rv
     if symbols.GROUP not in current.manifest['groups']:return scopes.routines._units(current,start,end)
-    return sorted((u for u in rv._rows(current,'source_selections',start,end) if start<=u['source_offset']<end),key=lambda u:u['source_offset'])
+    return scopes.routines._checked_units(sorted((u for u in rv._rows(current,'source_selections',start,end) if start<=u['source_offset']<end),key=lambda u:u['source_offset']),start,end)
 
 def save(current, directory, source, intents, *, pending, objects, comments):
     """One native region/reader transaction on the shared atomic publisher."""

@@ -159,13 +159,14 @@ def test_canonical_semantic_save_never_refreshes_stale_evidence(tmp_path,damage)
 def test_canonical_projection_and_proofs_publish_as_one_revision(tmp_path,monkeypatch,conflict):
     import threading
     with admitted_code_owner(tmp_path) as (c,f,current,_):
-        base=current.revision;before=source(c);entered,release=threading.Event(),threading.Event();real=symbols._selected_native
+        from amiga_reversing.tools import definition_region_storage as regions
+        base=current.revision;before=source(c);entered,release=threading.Event(),threading.Event();real=regions.evaluate
         def gate(*args,**kwargs):
             result=real(*args,**kwargs)
             if threading.current_thread() is not threading.main_thread() and not entered.is_set():
                 entered.set();assert release.wait(30),'canonical source publication watchdog'
             return result
-        monkeypatch.setattr(symbols,'_selected_native',gate)
+        monkeypatch.setattr(regions,'evaluate',gate)
         pending=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'},wait_ready=False)
         try:
             assert entered.wait(15),'native output did not reach canonical projection'
