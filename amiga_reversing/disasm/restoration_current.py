@@ -54,8 +54,8 @@ def admit(directory, *, project_root,source_routing=None,expected_revision=None)
         store = RevisionStore(directory/STORE_DIRECTORY)
         if store.resolve_head() is not None:
             current = open_current(directory, project_root=project_root)
+            if expected_revision is not None:_require(current,expected_revision)
             if source_routing is not None:
-                if expected_revision is not None:_require(current,expected_revision)
                 migrated=current.migrate_source_routing(expected_revision=current.revision)
                 return {'revision':migrated.revision,'prior_revision':current.revision,
                     'migration':source_routing,'source_routing':source_routing,

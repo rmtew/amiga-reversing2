@@ -493,12 +493,15 @@ def semantic_entry(views):
 
 
 def bind_proof(record,groups):
-    if 'policy_selectors' not in record:return record
-    return {**record,'policy_reads':bind_reads(groups,record['policy_selectors'])}
+    from .definition_type_scopes import bind_label_boundaries
+    if 'policy_selectors' in record:record={**record,'policy_reads':bind_reads(groups,record['policy_selectors'])}
+    return bind_label_boundaries(record,groups)
 
 
 def proof_dependencies(record,dependencies):
-    return {k:v for k,v in dependencies.items() if 'policy_reads' not in record or k not in {'policy/'+f for f in FAMILIES}}
+    excluded={'policy/'+f for f in FAMILIES} if 'policy_reads' in record else set()
+    if 'label_reads' in record:excluded.update(('source_globals/labels','policy/seeded_code_labels'))
+    return {k:v for k,v in dependencies.items() if k not in excluded}
 
 
 def region_selectors(start,end,type_names,call_targets):

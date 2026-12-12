@@ -396,3 +396,127 @@ def test_selected_outgoing_reference_preserves_native_policy_binding(tmp_path):
         assert current.store.resolve_head()==bad['revision']
         with current.store._lock(exclusive=True):cc._publish(current.store,current.manifest)
         assert c.call('query',kind='references',source_offset=4,direction='outgoing')['items'][0]['target_offset']==10
+
+@pytest.mark.parametrize('collision',[False,True],ids=['unrelated-name-composes','shared-name-conflicts'])
+def test_two_normal_clients_bind_names_not_the_label_family(tmp_path,monkeypatch,collision,record_property):
+    import threading
+    from amiga_reversing.tools import definition_region_storage as regions,definition_type_scopes as scopes
+    with admitted_code_owner(tmp_path,labels=1) as (first,f,current,_):
+        second=Session(first.origin,f);base=first.ready()['revision'];before=source(first)
+        proof=current.value(scopes.PREFIX+'Pair')
+        entered,release=threading.Event(),threading.Event();evaluate=regions.evaluate
+        def gate(*a,**kw):
+            out=evaluate(*a,**kw)
+            if threading.current_thread() is not threading.main_thread() and not entered.is_set():
+                entered.set();assert release.wait(30)
+            return out
+        monkeypatch.setattr(regions,'evaluate',gate)
+        pending=mutate(first,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'next'},wait_ready=False)
+        try:
+            assert entered.wait(20)
+            assert second.ready()['revision']==base
+            assert 'Pair_second' in second.call('inspect',source_offset=6)['instructions']['items'][0]['text']
+            # A different source address, with either no shared name or the
+            # actual nominal destination name produced by the pending save.
+            foreground=mutate(second,'label.rename',{'name':'Pair_next' if collision else 'IndependentName'},offset=16,row_kind='label')
+            assert first.ready()['revision']==foreground['revision']
+        finally:release.set()
+        if collision:
+            with pytest.raises(OperationRefusal,match='conflict|changed|collision|composition') as refused:
+                first.complete(pending)
+            outcome=refused.value.payload
+            assert outcome['status']=='failed' and outcome['outcome']=='conflict'
+            assert outcome['discarded_work']==1 and outcome['retried_work']==0
+            assert first.ready()['revision']==foreground['revision']
+            assert 'Pair_second' in source(first) and 'Pair_next' in source(first)
+        else:
+            changed=first.complete(pending)
+            assert proof['label_reads']['schema']==scopes.LABEL_DEPENDENCIES
+            assert changed['job']['discarded_work']==0 and changed['job']['retried_work']==0
+            outcome=changed['job']
+            assert changed['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
+            assert 'Pair_next' in source(first) and 'IndependentName' in source(first)
+            assert normal.open_current(f['root'],project_root=ROOT).value(scopes.PREFIX+'Pair')==proof
+        clean_reopen_agreement(first)
+        with fresh_server() as (origin,_):
+            fresh=Session(origin,f)
+            assert source(fresh)==source(first)
+            if not collision:
+                undo(fresh,changed['action']);assert 'IndependentName' in source(fresh)
+            undo(fresh,foreground['action']);assert fresh.ready()['revision']==base and source(fresh)==before
+        record_property('two_client_names',{'collision':collision,'separate_clients':True,
+            'same_server':True,'fresh_reopen_inverse':True,'no_discard_or_retry_unrelated':not collision,
+            'discarded_work':outcome['discarded_work'],'retried_work':outcome['retried_work']})
+
+@pytest.mark.parametrize('stale',[False,True],ids=['checked-transition','stale-permission-refuses'])
+def test_label_dependency_migration_checks_the_old_permission(tmp_path,stale,record_property):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    # Produce the actual preceding proof shape via the existing admission
+    # producer. The native/source authority and engine are unchanged.
+    binder=scopes.bind_label_boundaries
+    with patch.object(scopes,'bind_label_boundaries',lambda record,groups:record):
+        with admitted_code_owner(tmp_path) as (c,f,current,_):
+            key=scopes.PREFIX+'Pair';legacy=current.value(key)
+            assert 'label_reads' not in legacy and 'source_globals/labels' in legacy['dependencies']
+            base=current.revision;before=source(c)
+            # Finish admission under the old contract, then use the normal
+            # explicit metadata migration route under the current code.
+            with patch.object(scopes,'bind_label_boundaries',binder):
+                if stale:
+                    damaged=json.loads(json.dumps(legacy));damaged['dependencies']['source_globals/labels']='f'*64
+                    with current.store._lock(exclusive=True):
+                        bad=cc._publish(current.store,{**current.manifest,'groups':current.manifest['groups'].changed({key:cc._group(current.store.root,current.manifest['groups'][key]['path'],damaged)})})
+                    with pytest.raises(OperationRefusal,match='stale canonical permission'):
+                        c.call('state',migrate_current_definitions=True,expected_revision=bad['revision'])
+                    assert current.store.resolve_head()==bad['revision']
+                    return
+                saved=c.call('state',migrate_current_definitions=True,expected_revision=base)
+                assert saved['semantic_analysis_runs']==0
+                with pytest.raises(OperationRefusal,match='stale|revision'):
+                    c.call('state',migrate_current_definitions=True,expected_revision=base)
+                after=normal.open_current(f['root'],project_root=ROOT).value(key)
+                assert after['label_reads']['schema']==scopes.LABEL_DEPENDENCIES
+                assert {k:v for k,v in after.items() if k not in ('label_reads','dependencies')}=={k:v for k,v in legacy.items() if k!='dependencies'}
+                assert after['dependencies']=={k:v for k,v in legacy['dependencies'].items() if k not in ('source_globals/labels','policy/seeded_code_labels')}
+                assert source(c)==before
+                change=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'migrated_value'})
+                assert 'Pair_migrated_value' in c.call('inspect',source_offset=6)['instructions']['items'][0]['text']
+                clean_reopen_agreement(c)
+                undo(c,change['action']);assert c.ready()['revision']==saved['revision'] and source(c)==before
+                record_property('checked_label_transition',{'logical_permission_checked':True,'no_analysis':True,'source_exact':True})
+
+
+def test_keyed_label_permission_has_positive_negative_and_owner_coverage(tmp_path):
+    import copy
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    with admitted_code_owner(tmp_path) as (c,f,current,_):
+        proof=current.value(scopes.PREFIX+'Pair');before=source(c)
+        assert scopes.current_dependencies(proof,current)
+        routes=proof['label_reads']['routes'];assert routes
+        for damage in ('omitted-positive','omitted-interval','owner','namespace','unknown-version'):
+            changed=copy.deepcopy(proof)
+            if damage=='omitted-positive':changed['label_reads']['routes'].pop(next(iter(routes)))
+            elif damage=='omitted-interval':changed['label_reads']['ranges']=[]
+            elif damage=='owner':changed['label_reads']['owner']='another-owner'
+            elif damage=='namespace':changed['label_reads']['namespace']='another-namespace'
+            else:changed['label_reads']['schema']='unknown-label-contract'
+            assert not scopes.current_dependencies(changed,current),damage
+        # A previously empty address is in the authenticated interval proof.
+        group=current.manifest['groups']['source_globals/labels'];key='00000000:00000008'
+        assert key not in group['chunks']
+        altered={**group,'chunks':group['chunks'].changed({key:next(iter(routes.values()))})}
+        groups=current.manifest['groups'].changed({'source_globals/labels':altered})
+        with pytest.raises(ValueError,match='label boundary dependency changed'):
+            scopes.check_label_boundaries(proof,groups)
+        # Same-size mutation of an ACTUALLY consumed positive body cannot be
+        # hidden behind a still-valid immutable route descriptor.
+        descriptor=next(iter(routes.values()));path=current.store.root/'objects'/(descriptor['sha256']+'.json')
+        data=path.read_bytes();mode=path.stat().st_mode
+        try:
+            path.chmod(mode|0o200);path.write_bytes(data[:-1]+bytes([data[-1]^1]))
+            assert not scopes.current_dependencies(proof,current)
+            with pytest.raises(OperationRefusal,match='bytes|hash|identity|digest'):
+                mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'must_not_publish'})
+            assert current.store.resolve_head()==current.revision
+        finally:path.write_bytes(data);path.chmod(mode)
+        assert source(c)==before

@@ -1091,7 +1091,7 @@ def save_selected_field(current,old,new,region_results,guard,objects,pending,com
     strict_names=getattr(guard,'strict_names',None)
     if strict_names is None:strict_names=scopes.dependencies(current.manifest['groups'])
     expected={n:current.manifest['groups'][n] for n in strict_names}
-    if primary and getattr(guard,'primary_policy_reads',False):
+    if primary and (getattr(guard,'primary_policy_reads',False) or getattr(guard,'primary_label_reads',False)):
         original_guard=guard
         def source_guard(base,live):
             original_guard(base,live)

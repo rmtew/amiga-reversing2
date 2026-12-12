@@ -21,6 +21,7 @@ ROUTINES = 'source_routine_boundaries/'
 ROUTINE_SCHEMA = 'accepted-scalar-routine-v1'
 CONTROL_SCHEMA = 'accepted-control-routine-v1'
 CANONICAL_DEPENDENCIES = 'canonical-declared-source-labels-v1'
+LABEL_DEPENDENCIES = 'accepted-canonical-label-boundaries-v1'
 
 
 def control_subject(document,units,calls):
@@ -251,12 +252,127 @@ def _control_dependency(name):
         'source_globals/labels','source_globals/runtime_aliases','source_presentation','source_scope_epoch'})
 
 
+def _label_ranges(record):
+    roots=record.get('roots',[]) if 'roots' in record else [record]
+    spans=sorted({(r.get('start'),r.get('end')) for r in roots})
+    if not spans or any(type(a) is not int or type(b) is not int or not 0<=a<b<=2**32 for a,b in spans):
+        raise WiderAnalysisRequired('canonical label boundary coverage needs admission')
+    result=[]
+    for a,b in spans:
+        if result and a<=result[-1][1]:result[-1][1]=max(b,result[-1][1])
+        else:result.append([a,b])
+    return result
+
+
+def _label_boundaries(groups,ranges):
+    """Primary source-label routes, including complete-empty intervals.
+
+    This is accepted geometry, not a spelling digest or a second name table.
+    Selected native imports and publisher symbol/use guards own actual name
+    resolution; this lifetime proof only certifies complete label boundaries
+    in its owned source regions. Unknown/legacy layouts retain their old proof.
+    """
+    from .definition_policy_records import interval_prefixes
+    from .definition_group_index import MetadataMap
+    from . import source_symbol_program as symbols
+    group=groups['source_globals/labels'];program=groups.get(symbols.GROUP,{})
+    symbols.require_header(program)
+    if (group.get('path')!=['source_globals','labels'] or group.get('kind')!='paged-list'
+            or group.get('page_size')!=1):
+        raise WiderAnalysisRequired('canonical label boundaries need point-owned admission')
+    chunks=group['chunks']
+    prefixes=sorted({p.rstrip(':') for a,b in ranges for p in interval_prefixes(a,b)})
+    if isinstance(chunks,MetadataMap):
+        if chunks.index.domain=='source-offset32':
+            found=dict(chunks.index._iter_items(prefixes=[bytes(int(c,16) for c in p) for p in prefixes]))
+        elif chunks.index.domain is None and chunks.index.legacy is None:
+            found={k:v for p in prefixes for k,v in chunks.prefix_items('00000000:'+p)}
+        else:raise WiderAnalysisRequired('canonical label routes need keyed admission')
+    else:
+        # Full admission already owns all primary descriptors. Ordinary reads
+        # are required to use the authenticated coordinate index above.
+        found={k:v for k,v in chunks.items() if any(k.startswith('00000000:'+p) for p in prefixes)}
+    for key,descriptor in found.items():
+        if (not key.startswith('00000000:') or len(key)!=17 or
+                not any(a<=int(key[9:],16)<b for a,b in ranges) or descriptor.get('scope') is not None):
+            raise WiderAnalysisRequired('canonical label boundary escapes explicit source ownership')
+    return found
+
+
+def bind_label_boundaries(record,groups):
+    """Admission/full re-derivation only; never refresh a live permission.
+
+    Full canonical capture supplied all producers and checked the source slot
+    universe. Retain its selected positive/negative coordinate coverage inside
+    that same accepted proof. Old proofs keep exact legacy dependencies until
+    explicit checked admission; ordinary saves never invent this field.
+    """
+    if record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES:return record
+    try:
+        ranges=_label_ranges(record);routes=_label_boundaries(groups,ranges)
+    except WiderAnalysisRequired:return record
+    return {**record,'label_reads':{'schema':LABEL_DEPENDENCIES,'owner':'self',
+        'namespace':'source-global','ranges':ranges,'routes':routes}}
+
+
+def check_label_boundaries(record,groups):
+    reads=record.get('label_reads')
+    if (not isinstance(reads,dict) or set(reads)!={'schema','owner','namespace','ranges','routes'} or
+            reads.get('schema')!=LABEL_DEPENDENCIES or reads.get('owner')!='self' or
+            reads.get('namespace')!='source-global' or record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES or
+            reads['ranges']!=_label_ranges(record) or not isinstance(reads['routes'],dict)):
+        raise ValueError('canonical label dependency admission differs')
+    if _label_boundaries(groups,reads['ranges'])!=reads['routes']:
+        raise ValueError('canonical label boundary dependency changed')
+    from .definition_components import _read
+    chunks=groups['source_globals/labels']['chunks']
+    if not hasattr(chunks,'root'):raise ValueError('canonical label read requires authenticated primary roots')
+    for key,descriptor in reads['routes'].items():
+        rows=_read(chunks.root,descriptor)
+        if (len(rows)!=1 or len(rows[0])!=2 or not isinstance(rows[0][1],dict) or
+                rows[0][1].get('source_section_index',0)!=0 or
+                rows[0][1].get('source_offset')!=int(key[9:],16) or
+                type(rows[0][1].get('source_symbol_row')) is not int):
+            raise ValueError('canonical label contribution owner differs')
+    return True
+
+
+def migrate_label_proofs(current):
+    """Checked explicit metadata admission of legacy canonical permissions.
+
+    Validate the old permission under its original semantics before replacing
+    only its label dependency representation. No solver result, policy input,
+    source cell, logical type fact or failed permission is refreshed.
+    """
+    from . import definition_components as cc,definition_owned_program as owned
+    groups=current.manifest['groups']
+    if not owned.present(current):return {}
+    changes={}
+    for key in groups.selected_names(lambda name:name.startswith((PREFIX,ROUTINES))):
+        record=current._borrow_value(key)
+        if (record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES or 'label_reads' in record or
+                not (record.get('roots') or type(record.get('start')) is int)):
+            continue
+        if not current_dependencies(record,current):
+            raise ValueError('stale canonical permission cannot migrate label dependencies: '+key)
+        rebound=bind_label_boundaries(record,groups)
+        if 'label_reads' not in rebound:continue # unsupported ownership stays legacy/broad
+        # This checked transition drops exactly the replaced global evidence.
+        # Every other accepted logical identity and semantic input stays exact.
+        rebound={**rebound,'dependencies':{name:value for name,value in record['dependencies'].items()
+            if name not in ('source_globals/labels','policy/seeded_code_labels')}}
+        changes[key]=cc._group(current.store.root,groups[key]['path'],rebound)
+    return changes
+
+
 def dependencies(groups,*,record=None):
     """Exact existing logical proof identities, from the selected primary families."""
     from .definition_policy_records import FAMILIES
     # The admitted exact policy read set replaces these global roots. Apply
     # the existing identity filter before opening/deriving those identities.
-    excluded=frozenset('policy/'+f for f in FAMILIES) if record is not None and 'policy_reads' in record else ()
+    excluded=set('policy/'+f for f in FAMILIES) if record is not None and 'policy_reads' in record else set()
+    if record is not None and 'label_reads' in record:
+        excluded.update(('source_globals/labels','policy/seeded_code_labels'))
     include=lambda name:_control_dependency(name) and name not in excluded
     names=(groups.selected_names(include) if hasattr(groups,'selected_names') else
            sorted(name for name in groups if include(name)))
@@ -272,6 +388,9 @@ def current_dependencies(record,current):
     from . import definition_policy_records as policies
     if 'policy_reads' in record:
         try:policies.check_reads(current,record['policy_reads'])
+        except ValueError:return False
+    if 'label_reads' in record:
+        try:check_label_boundaries(record,current.manifest['groups'])
         except ValueError:return False
     expected=record.get('dependencies');actual=dependencies(current.manifest['groups'],record=record)
     if 'source_globals/symbol_program' not in current.manifest['groups']:return expected==actual
@@ -444,7 +563,8 @@ def _source_cells(current,start,end):
 def _dependency_guard(base,roots,type_names,field_names,comments=()):
     from . import definition_policy_records as policies
     scoped=all('policy_reads' in r for r in roots)
-    strict=dependencies(base.manifest['groups'],record=roots[0] if scoped else None)
+    labels=all('label_reads' in r for r in roots)
+    strict=dependencies(base.manifest['groups'],record=roots[0] if scoped or labels else None)
     type_group=base.manifest['groups']['policy/custom_structs']
     expected_types={name:type_group['chunks'][name] for name in type_names}
     contexts={name:incoming_type_dependencies(base.manifest['groups'],name,current=base) for name in field_names}
@@ -464,12 +584,16 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
         source_group=live.manifest['groups'][primary.GROUP] if primary.present(live) else live.manifest['groups']['source_selections']
         if any(source_group['chunks'].get(key)!=desc for key,desc in comment_cells.items()):
             changed.append('comment source boundary')
-        actual=dependencies(live.manifest['groups'],record=roots[0] if scoped else None)
+        actual=dependencies(live.manifest['groups'],record=roots[0] if scoped or labels else None)
         if actual!=strict:changed.append('routine control/input epoch')
-        if scoped:
-            for r in roots:
-                try:policies.check_reads(live,r['policy_reads'])
-                except ValueError:changed.append('primary policy input')
+        for r in roots:
+            try:
+                if scoped:policies.check_reads(live,r['policy_reads'])
+                if labels:check_label_boundaries(r,live.manifest['groups'])
+            except ValueError:changed.append('primary policy/label input')
+        if labels:
+            from .source_symbol_program import code_policy_binding
+            code_policy_binding(live)
         actual=live.manifest['groups']['policy/custom_structs'].get('chunks',{})
         if any(actual.get(name)!=value for name,value in expected_types.items()):changed.append('routine type inputs')
         if any(incoming_type_dependencies(live.manifest['groups'],name,current=live)!=value for name,value in contexts.items()):changed.append('incoming type context')
@@ -484,9 +608,11 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     # positive/negative ownership, entry, consumer and source-cell dependency;
     # the publisher may reuse this result only for the same immutable parent.
     check.publication_inputs=('scalar-dependency-guard-v1',strict,expected_types,contexts,
-        expected_seeds,expected_units,memberships,proofs,comment_cells,entry_import,scoped)
+        expected_seeds,expected_units,memberships,proofs,comment_cells,entry_import,scoped,
+        [r.get('label_reads') for r in roots])
     check.strict_names=tuple(strict)
     check.primary_policy_reads=scoped
+    check.primary_label_reads=labels
     return check
 
 

@@ -308,3 +308,29 @@ def test_call_nominal_import_identity_cannot_be_forged(tmp_path,call_routine,dam
         assert 'Cell_admitted_value' not in instruction_text(client,12)
         clean_context_agreement(f,False)
         undo(client,changed['action']);assert client.ready()['revision']==base
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_owned_scope_uses_keyed_label_dependencies_not_family_serialization(tmp_path,call_routine,disk,record_property):
+    from amiga_reversing.tools import definition_group_index as index
+    from tests.restore_workflow.scope import measured,set_phase
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,64) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        base=client.ready()['revision'];identity=index.logical_identity
+        proof=normal_owner(f,disk).value(scopes.PREFIX+'Cell')
+        assert proof['label_reads']['schema']==scopes.LABEL_DEPENDENCIES
+        def no_family(group):
+            if group.get('path')==['source_globals','labels']:
+                raise AssertionError('ordinary owned-cell scope serialized the complete label family')
+            return identity(group)
+        set_phase('keyed_label_scope')
+        with measured(read_sets=True,allocation_counts=True) as work,patch.object(index,'logical_identity',no_family):
+            saved=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'keyed_value'})
+            assert 'Cell_keyed_value' in instruction_text(client,12)
+            assert 'Cell_keyed_value' in instruction_text(client,18)
+        assert saved['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
+        clean_context_agreement(f,disk)
+        with fresh_server() as (origin,_):
+            fresh=MemberSession(origin,f)
+            assert 'Cell_keyed_value' in instruction_text(fresh,12)
+            undo(fresh,saved['action']);assert fresh.ready()['revision']==base
+        record_property('keyed_label_scope',{'disk':disk,'work':work,'exact_reopen_inverse':True})

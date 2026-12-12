@@ -28,6 +28,8 @@ def migration_groups(current):
     from . import definition_policy_records as policies
     previous=current.manifest['groups']
     changes=policies.migration(current)
+    from .definition_type_scopes import migrate_label_proofs
+    changes.update(migrate_label_proofs(current))
     rebuild=(not isinstance(previous,MetadataMap) or not previous.index.writable)
     from .definition_routine_index import FIELD
     from .definition_project_index import OwnerIndex

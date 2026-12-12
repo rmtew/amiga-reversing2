@@ -10128,3 +10128,115 @@ A checked identity/proof transition at that boundary remains necessary. It must
 verify the old permission rather than silently refreshing a digest. This scan
 is named separately from selected routing ancestors and the native state-layout
 debt; another small source-reader cache would not remove it.
+
+### Keyed label permissions in the owned-cell workflow (after 41a0d7a9)
+
+`accepted-canonical-label-boundaries-v1` replaces the whole source-label
+fingerprint inside an admitted canonical type/routine permission. It records
+owner-relative, complete positive/empty intervals at the existing primary label
+index. The native producer's source sites, stable symbol/use records and keyed
+namespace claims remain authoritative. The existing field publisher checks the
+actual consumed symbols, uses and destination-name absence; it does not retain
+a second symbol map or digest the full label family to defend a cache.
+
+This is geometry/ownership permission, not an assertion that unknown effects
+are empty. Canonical label rows must have explicit point ownership without an
+implicit scope/alias. Other producer classes retain the old proof and safe
+widening/refusal. Source, input, engine, type/entry, alias/control and namespace
+checks remain independent. In particular the authored code-label policy is
+still authenticated against the accepted program before its spelling is ignored;
+this pass does not qualify all actual label mutation work as bounded.
+
+Full capture and checked explicit metadata admission bind the same proof.
+Ordinary open never promotes an old record. The existing metadata migration
+entry checks each old logical permission first, replaces only the label proof
+representation, and preserves the other inputs, identities and source output.
+Stale permissions refuse. The normal raw state admission now also enforces the
+caller's expected revision for metadata migration, as it already did for source
+routing admission. No solver, replay, command, writer, input authority or native
+ABI was added. The native image remains `084b0d8d`.
+
+The normal two-client test gates actual native output. A different-address code
+rename without a shared name composes with the pending field save, with zero
+discard/retry and unchanged accepted permission. Taking that field's new nominal
+name at the other address conflicts and preserves the foreground rename.
+Fresh current reads, clean full source, selective inverse and independent reopen
+are checked in both arms. Missing positive or interval coverage, wrong
+owner/namespace/version, a newly present formerly empty route, and same-size
+corruption of an actually consumed label object are discriminating negatives.
+
+Matched complete-operation counters use the **same** existing
+`test_admitted_context_edit_uses_selected_region_inputs` witness as the parent
+receipt, including both current views. A preliminary comparison of candidate
+worker counts to parent totals was rejected; the extra same-witness run and its
+cost are preserved rather than crediting that comparison.
+
+| Normal field save + current views | Parent 0 / 64 | Candidate 0 / 64 |
+| --- | ---: | ---: |
+| Raw index lookups | 7,438 / 11,220 | 7,456 / 7,740 |
+| Disk index lookups | 7,743 / 11,525 | 7,761 / 8,045 |
+| Raw authenticated object bytes | 650,771 / 793,088 | 650,593 / 693,076 |
+| Raw parsed object bytes | 265,713 / 357,024 | 265,409 / 307,018 |
+| Disk authenticated object bytes | 728,198 / 870,523 | 728,020 / 770,511 |
+| Disk parsed object bytes | 292,680 / 384,543 | 292,376 / 334,537 |
+
+Zero-size work adds 18 lookups; 64 removes 3,480. The full-family label
+serialization stack is absent from the candidate. Selected prefix ancestry is
+not excluded: its measured worker visits still grow by 66, with remaining
+routing/record work separately retained in the receipt. Total lookup growth is
+284, not zero. The original strict gate stays red. Field native requests remain
+172 / 881,562 bytes; effect requests remain 481 / 3,325,861. Actual object and
+file-sync counts do not change. Registered implementation reads add 2,846 bytes
+per complete operation and 219 under lock. Full mutable native authentication
+still reads 14,574,576 bytes under the write lock. Effect total work does not
+improve and gains small proof/header work; no call-effect total-work pass is
+claimed.
+
+Controlled unprofiled clocks use the existing live session and one-shot CLI,
+three warm iterations per admitted cohort, first use and fresh-process startup
+separate, and the same native image in parent/candidate. Warm live usable
+medians (ranges), parent→candidate, are raw0 213 (210–215)→228 (222–235) ms,
+raw64 247 (228–265)→221 (220–224), disk0 258 (258–262)→259 (248–268), and
+disk64 247 (238–247)→228 (226–243). Foreground acceptance, durable observation,
+server CPU, CLI and cold costs are recorded separately. **No overall timing win
+or 250 ms qualification follows**; disk0 and cold/CLI remain misses. Explicit
+raw custody here pins the native tool only; originals remain mutable. Disk uses
+the existing explicit sealed media/tool authority. Neither becomes a default.
+
+Ownership/cost ledger: the accepted record owns small range/descriptor proof
+values, while the primary index owns labels and the primary program owns names
+and uses. Operation-local prefix/results dictionaries live only through the
+request/publication guard. No native arena, output cache or current snapshot is
+retained. New admission filters already-materialized full label DTOs per proof;
+that cost is explicit admission work, not a bounded-admission or allocator
+claim. Existing indexed live checks select only owned intervals. Hardware cache
+misses, general Python allocation counts and process peak are unmeasured. The
+historical absolute allocation ceilings are unchanged and remain independent
+reds. Transitive custody of every Python implementation module is not newly
+qualified by the registered-source mutation control.
+
+Audit/retirement updates:
+
+| Path / finding | Disposition / exit proof |
+| --- | --- |
+| `definition_type_scopes.dependencies` → `logical_identity(source_globals/labels)` | Retired for admitted canonical permissions; actual normal-entry red before and raw/disk green after. The function remains for genuine legacy/noncanonical/full-audit callers. |
+| Whole `source_globals/symbol_program` expected guard on canonical fields without policy selectors | Replaced by the same existing keyed symbol/use/absence guard when the new complete label permission exists. Unsupported old proofs keep their conservative guard. |
+| Legacy label permission encoding | Readable; explicit metadata migration validates the original permission before replacing it. Stale input refuses; old roots remain readable and inverse remains exact. No ordinary reopen migration. |
+| Active caller naming composition | Unqualified. A trial was rejected and removed: actual imported `Other` declaration/name/use records changed after the foreground rename. The active source-root guard remains conservative; no changed import is called independent. |
+| Stale/missing canonical type proof wider recovery | Reproduced product defect on parent **and** candidate: `owned output missing native capture contribution`. Both original assertions remain red; no stale proof is certified. Normal wider root/code-data ownership is separately tested. |
+| Metadata growth, cold/CLI timing, authored label-policy validation, historical allocation limits | Still open independently. No ceiling, observer or authority change. |
+
+Final focused safety/byte run: seven pass in 72.20 s, including actual call
+conflict/import refusal, disjoint annotation/true field conflict, old component
+migration/held old root/inverse, same-size loaded-code mutation, and one frozen
+synthetic disk independently assembled/redecoded with linked/overlay/data owners
+and opaque bytes. Same-witness field and two-client run: six pass in 101.23 s.
+The strict raw/disk work tests remain two reds with exact output/reopen/inverse
+controls passing. Native builds: zero; integrated runs: zero; full-media oracle:
+one. Fixture/binder debugging, rejected active guard trials and the measurement
+repair are separately inventoried.
+
+[Exact source pins, complete counters and ancestry, cold/live clocks, negatives,
+frozen receipt and process accounting](validation/restore-keyed-label-permissions-v1.json).
+No default, main, target/private media, F.O.F.T. pilot, specialist Pandora or merge
+change is included.
