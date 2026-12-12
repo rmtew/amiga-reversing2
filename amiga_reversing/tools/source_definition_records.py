@@ -668,16 +668,14 @@ class AcceptedCallBoundary:
             policy = {key: current._borrow_value('policy/' + key) if 'policy/' + key in groups else []
                       for key in cls.POLICY}
         else:
-            from .definition_policy_records import selection
             require_accepted_owner(current)
             if (definition.get('schema') != 'accepted-call-entry-input-v1' or
                     definition.get('identity') != cls.entry_identity(binding(current.manifest['header']),units,consumer)):
                 raise ValueError('accepted entry owner/coordinates differ')
-            inputs = require_region_input(current,definition)
+            inputs,policy = require_region_input(current,definition,selected=True)
             views = current._borrow_value('source_routine_inputs') if 'source_routine_inputs' in groups else []
             if sum(view.get('entry_definition') == definition for view in views) != 1:
                 raise ValueError('admitted entry definition changed or absent')
-            policy = selection(current,inputs['selectors'])
             from .definition_policy_records import entry_lookup_provenance,dependency_selectors
             view=next(view for view in views if view.get('entry_definition') == definition)
             if dependency_selectors({'policy':policy,'source_dependencies':entry_lookup_provenance(current,[view])},view) != inputs['selectors']:
@@ -705,7 +703,9 @@ class AcceptedCallBoundary:
         definitions = None; keep = ()
         if getattr(self,'view',None) is not None:
             from .source_symbol_program import bind_instruction_slice
-            definitions,keep = bind_instruction_slice(self.view,value['producer'],dll)
+            if getattr(self,'source_inputs',None) is not None:
+                definitions=self.source_inputs.instructions(value['producer']);keep=(self.source_inputs,definitions)
+            else:definitions,keep = bind_instruction_slice(self.view,value['producer'],dll)
         result = routines._native_call(raw, value['producer'], value['policy']['custom_structs'],
             value['roots'], dll, value['entry_context'], value['binding']['context']['load_address'],
             semantic_policy=value['policy'],definitions=definitions)
@@ -723,7 +723,7 @@ class AcceptedCallBoundary:
 
 class AcceptedRegionInput:
     """The same borrowed owner/boundary input for admission and normal edits."""
-    def __init__(self,binding,region,raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,view=None,effect_import=None):
+    def __init__(self,binding,region,raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,view=None,effect_import=None,source_inputs=None):
         LOADED_SOURCE.require_current()
         if region['source_owner']!=binding['member'] or type(raw) is not bytes or len(raw)!=binding['input']['size']:
             raise ValueError('region input owner/original binding differs')
@@ -739,30 +739,33 @@ class AcceptedRegionInput:
         self.before_imports,self.after_imports=before_imports,after_imports
         self.view=view
         self.effect_import=effect_import
+        self.source_inputs=source_inputs
 
     def solve(self,dll):
         from . import definition_type_scopes as scopes,definition_checkpoint as dc
         if dc.cb._require_loaded_native_identity(dll)['sha256']!=self.binding['backend_sha256']:
             raise ValueError('region input executed engine differs')
-        if self.view is not None:
-            from .source_symbol_program import bind_instruction_slice
-            definitions,keep=bind_instruction_slice(self.view,self.units,dll)
-        else:
-            definitions=(Instruction*len(self.units))(*(instruction(u['instruction_definition']) for u in self.units));keep=(definitions,)
-        source_imports=None;import_keep=()
-        if self.view is not None:
-            from .source_symbol_program import region_source_imports
-            source_imports,import_keep=borrow_source_globals(region_source_imports(self.view,self.units,self.region['policy']['custom_structs']))
-        targets=();target_definitions=None;target_keep=()
+        inputs=self.source_inputs
+        targets=()
         if self.effect_import and self.view is not None:
             from .definition_region_storage import selected_units
             targets=[selected_units(self.view,site,site+size)[0] for site,size in self.effect_import['call_target_sites']]
-            from .source_symbol_program import bind_instruction_slice
-            target_definitions,target_keep=bind_instruction_slice(self.view,targets,dll)
+        if self.view is not None:
+            from .source_symbol_program import SelectedSourceInputs
+            if inputs is None:
+                selected={u['source_offset']:u for u in (*self.units,*targets)}
+                inputs=SelectedSourceInputs(self.view,list(selected.values()),self.region['policy']['custom_structs'],dll,owned_units=self.units)
+            definitions=inputs.instructions(self.units);keep=(definitions,inputs)
+            source_imports,import_keep=inputs.globals(self.units)
+            target_definitions=inputs.instructions(targets);target_keep=(target_definitions,inputs)
+        else:
+            definitions=(Instruction*len(self.units))(*(instruction(u['instruction_definition']) for u in self.units));keep=(definitions,)
+            source_imports=None;import_keep=();target_definitions=None;target_keep=()
         result=scopes.region_bundle(self.raw,self.units,self.before_policy,self.after_policy,
             self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions,source_imports=source_imports,
             call_targets=targets,call_target_definitions=target_definitions)
         output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports,effect_import=self.effect_import)
+        output.source_inputs=inputs
         # All borrowed FFI arrays end at this synchronous boundary. The result
         # owns only portable producer records, not redundant native input.
         return output
@@ -851,7 +854,7 @@ class AcceptedRegionResult:
         if {k:current.manifest['header'][k] for k in self.binding}!=self.binding:
             raise ValueError('region result current owner differs')
         ownership=OwnedOutputReplacement.region(current,self)
-        result=region_output(current,self.selected,self.native)
+        result=region_output(current,self.selected,self.native,inputs=getattr(self,'source_inputs',None))
         result['owned_output']=ownership
         return result
 

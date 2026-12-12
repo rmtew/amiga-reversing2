@@ -459,12 +459,16 @@ def test_active_admission_owns_complete_source_sites(tmp_path,call_routine,disk,
             # branch expression cannot disappear merely because typed solve
             # still yields the same registers and original instruction bytes.
             from amiga_reversing.tools import source_symbol_program as symbols
-            source_imports=symbols.region_source_imports
-            def omit_physical(*args):
-                value=source_imports(*args)
-                value['expressions']=[r for r in value['expressions'] if r.get('source_offset')!=8]
-                return value
-            with patch.object(symbols,'region_source_imports',omit_physical):
+            source_imports=symbols.SelectedSourceInputs.globals
+            def omit_physical(inputs,*args):
+                globals_,keep=source_imports(inputs,*args)
+                rows=[globals_.expressions[n] for n in range(globals_.expression_count)
+                      if globals_.expressions[n].source_offset!=8]
+                expressions=(records.Expression*len(rows))(*rows)
+                value=records.Globals.from_buffer_copy(globals_)
+                value.expressions=expressions;value.expression_count=len(rows)
+                return value,(*keep,expressions,value)
+            with patch.object(symbols.SelectedSourceInputs,'globals',omit_physical):
                 omitted=regions.evaluate(document,current.raw,{'start':0,'end':18,'source_owner':document['member'],
                     'policy':document['policy']},units,document['policy'],document['policy'],roles,roles,[],[],dll,view=current)
                 with pytest.raises(ValueError,match='expression baseline differs'):

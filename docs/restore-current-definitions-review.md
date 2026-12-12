@@ -8452,3 +8452,163 @@ claim. The candidate disk64 withdrawal sample is **slower** under that overlap
 The final original lifecycle clocks and all scalar work counts remain in the
 receipt. This closes speculative root materialization, not the wider live-session
 latency, total metadata growth or native memory-structure gates.
+
+### Shared selected native input/read-set handoff (after 2729ecee)
+
+**Implementation, not a new producer:** `SelectedSourceInputs` collects the
+existing accepted source-site and stable-use IDs, symbol definitions/namespace
+aliases, physical label owners and nominal declaration claims in dependency
+rounds. One operation-owned set serves caller, accepted entry prefix and reader;
+it binds their contiguous native arrays with the existing slot resolver once.
+`AcceptedRegionInput`, `AcceptedCallBoundary` and `region_output` consume that
+same preimage. No per-call-chain memo table, persistent derived store, output
+cache, new command or authority was added.
+
+Primary policy/entry inputs use `checked_selection`: validate exact positive
+keys and complete negative/prefix sets, construct each primary once, and check
+all encountered alias/ordinal claims with the existing row codec. Native values
+and the proof check now come from that one read, rather than checking rows and
+then independently rebuilding the selected values. Publication still rechecks
+current positive/negative dependencies and final backing bytes. Full admission
+continues to use the same primary key/alias semantics and native producer; a
+fresh full semantic/source oracle checks the selected output.
+
+The input object owns borrowed immutable Python records plus bulk FFI buffers,
+not a native analysis arena. The representative transaction has nine input
+instructions (eight owned output instructions and one read-only target head),
+eight complete expression-site reservations, 49 use/absence slots, eight symbols
+and six declarations. Backing FFI capacity is **48,996 bytes**. Contiguous
+instruction slices for caller, prefix and reader are buffer views; the two
+noncontiguous target heads require a **9,632-byte** copy. Globals use bulk
+arrays/views. The one native symbol binding replaces 24 row-specific resolver /
+JSON adapters in the old save; there is no row JSON re-encoding in the new
+handoff. Python/ctypes temporary allocation counts and process peak are not
+measured by these native counters. Hardware cache behavior was not measured.
+
+The operation owns this object through reconciliation and commit. It borrows
+current records without mutating them. `AcceptedRegionResult` retains it only
+until canonical output reconciliation finishes; published jobs retain scalar
+work counts, not the object/FFI arrays. Current readback is independently
+revision/input/tool-authenticated and does not treat a historical completion as
+current evidence. No constructor or retained arena was moved to a hidden phase.
+C policy parsing, paired before/after region solves/captures and prefix flow
+solves remain actual native work; temporary policy serialization and result
+JSON are still measured, not declared eliminated.
+
+**Retired:** `region_source_imports` and its per-declaration/per-expression
+`selected()` adapter are removed. The omission-control test now removes a real
+FFI physical expression from `SelectedSourceInputs.globals`; it must still fail
+owned-baseline reconciliation. `bind_instruction_slice` remains for independent
+call-input probes/readers without a region transaction; normal admitted active
+saves use the shared input object instead. Full emission and independent
+selected queries still need their existing native resolver, so `selected()`
+itself is not stale and is not deleted. No persistent encoding changed and no
+second admission/migration is required by this handoff.
+
+**Red-first total-work gate remains RED.** New normal-entry
+`test_selected_native_inputs_total_metadata_at_fixed_touch` compares raw and
+canonical disk, 0/64 unrelated routines, after clearing retained resource pages
+before each save. It includes real source readback, independent clean analysis,
+fresh process reopen and exact inverse before assertions. The pinned baseline
+fails at 24 row adapters. Candidate passes zero adapters / one native binding /
+eight output-site reservations, then fails the unchanged exact total-work
+assertion. Example raw complete save plus current readback:
+
+| Work | Baseline 0/64 | Candidate 0/64 |
+| --- | ---: | ---: |
+| Index lookups | 19,559 / 21,221 | 12,024 / 13,228 |
+| Object hash bytes | 1,129,519 / 1,197,585 | 1,129,519 / 1,197,585 |
+| Parsed object bytes | 590,077 / 626,652 | 590,077 / 626,652 |
+| Constructed object bytes | 117,379 / 122,579 | 117,379 / 122,579 |
+
+These are actual complete-operation counters, not an assertion that the
+remaining reads are free. The first worker save drops roughly 18.6k to 11.1k
+lookups and 631 to 491 observed native requests; original paired lifecycle
+variants retain their own actual counts in the receipt. Unique authenticated
+object reads, new object writes and their durability barriers do **not** fall.
+The historical known-storage 386/350 test remains separately red, not rewritten
+to give this active-input improvement credit.
+
+Remaining total-work frontier, source-confirmed from the same raw 0/64 observer:
+policy read-set prefix proofs add 12,862 object-hash bytes, symbol routing
+12,610, label routing 6,206, expression routing 4,138 and call lookup provenance
+prefix routing 4,136. Source selection adds 2,072. These are authenticated index
+ancestors / primary headers, not a whole-owner source payload scan. New-write
+routing adds about 5,200 constructed bytes. No routing geometry, padding,
+exclusion or weakened guard was introduced to force exact equality.
+
+**Ordinal boundary remains explicit:** declarations still have globally ordered
+claims in the current portable encoding. Their primary nominal type/field keys
+select exact declaration records, but locating a kind-2 use requires authentic
+prefix counts from the existing order. Collection does this once, not per
+field. `declaration_prefix_rows` reports the *logical ordinal weight* (9/73),
+not 73 payload records visited; unrelated declaration payloads are not loaded.
+A future truly ordinal-independent input contract must change that authoritative
+claim/reader boundary with versioned admission and full-emitter parity; it
+cannot invent row IDs or maintain a shadow lookup. This pass does not pretend
+that input batching resolves that representation or the exact routing bound.
+
+Mutable originals/tool paths retain their separate custody contract. Initial
+operation admission and final publication authentication are distinct safety
+lifetimes. Same-size selected symbol corruption after handoff must refuse at
+publication despite already-bound FFI data; original/object mutation, omitted
+physical output, wrong policy/namespace claims, real callable conflicts and
+concurrent unrelated notes remain controls. Unresolved effects/aliases still
+widen/refuse. 250 ms clocks, mutable tool bytes under the lock, the allocation
+ceiling, broader semantics/default/disk qualification and the original strict
+metadata reds remain independent open gates.
+
+Qualification / resource limits: the final native engine remains
+`a2114809d9a0ea2c0844ae13d0fd7a5dc237f47026c0ad075141657f6aca7671`;
+there was no native build. The unchanged four raw/disk 0/64 lifecycle/locality
+cases pass, as do the raw root regression and native+vasm frozen disk oracle.
+The current owned-input omission control reaches its actual source-baseline
+refusal, then the same test fails at a separate **51 versus 49** provider
+allocation budget. A detached unchanged 2729ecee Python baseline, using this
+exact engine, reproduces 51/49 after all its original safety/omission checks
+(8.00 s). This is retained as a pre-existing red, not assigned to the new
+handoff or relaxed. The historical known-storage test likewise still reaches
+exact source/full-oracle/inverse before 386/350.
+
+All seven policy/alias, disjoint-note and true-call-conflict controls pass.
+The frozen guard cohort passes twelve correctness/mutation/unknown-boundary
+controls and remains red only for the two intended strict total-work cases.
+After final compatibility review, loaded-Python checks were retained at input
+slice/global consumption and regional output, matching the removed adapters'
+checks. A final focused raw/disk cold-work/symbol-custody plus byte cohort passes
+its three correctness/byte checks and remains red for exact total metadata.
+No mutable source/tool/current-evidence contract was silently narrowed.
+
+Representative first lifecycle save: observed native requests are **484** and
+3,916,759 requested bytes at both raw/disk sizes (prior 624 / 4,047,919).
+This includes the new binding's **one C request / 2,208 bytes**, reported as
+`native_input_allocator`; it is not hidden outside the ordinary work interval.
+FFI capacity is now retained for the transaction instead of allocating smaller
+independent arrays at each consumer. It reduces repeated construction but may
+raise instantaneous input-buffer residency; process peak was not measured.
+Paired solver arenas/typed-state copies remain unchanged. Prefix routines still
+hash their supplied raw bytes at their explicit API boundary. Mutable input
+custody and native/tool final authentication remain separate work, not described
+as duplicated checks that this patch removed.
+
+The paired lifecycle median foreground/durable/current-usable clocks are raw0
+0.426/1.166/1.513 s, raw64 0.345/1.048/1.349 s, disk0
+0.449/1.209/1.555 s, disk64 0.455/1.159/1.470 s. These are instrumented live
+requests, not a 250 ms pass or a statistically controlled speedup claim. The
+final independently frozen active disk proof costs 0.559 s separately.
+
+Iteration accounting: a missing temporary cohort directory initially stopped
+one test before the intended assertion (1.12 s); the fixture-only repair then
+produced both genuine baseline reds (57.59 s). One thin code64 trace cost
+24.16 s, first positive 9.85 s, policy/concurrency controls 64.53 s. An avoidable
+orchestration error edited guarded source during an 82.76 s qualification:
+three cases completed, three correctly refused changed loaded implementation.
+Those refusals were not counted as product defects or parity passes. The
+frozen lifecycle/omission/byte/root cohort cost 131.36 s (six pass, the matched
+pre-existing 51/49 budget red). Frozen work/guard cohort cost 159.04 s (twelve
+pass, two strict-work reds); final compatibility-guard/custody/byte cohort
+79.04 s (three pass, two strict-work reds). No integrated matrix, allocator
+trial, engine rebuild, private inputs, default/authority/main/target, Pandora,
+F.O.F.T. pilot or merge change occurred. Detailed source pins, per-phase work,
+remaining frontier and failure classification are in
+`docs/validation/restore-selected-native-inputs-v1.json`.

@@ -384,11 +384,17 @@ def bind_reads(groups,selectors):
     return {'schema':'accepted-policy-read-set-v1','families':result}
 
 
-def check_reads(current,reads):
+def checked_selection(current,reads):
+    """One authenticated selected policy handoff, including negative routes.
+
+    Validate complete prefix/absence sets, then construct each PRIMARY value
+    once. Aliases remain checked by the ordinary row codec; they are not extra
+    copies of the same input or independent semantic definitions.
+    """
     if (not isinstance(reads,dict) or reads.get('schema')!='accepted-policy-read-set-v1' or
             not isinstance(reads.get('families'),dict) or set(reads['families'])!=FAMILIES):
         raise ValueError('missing primary policy read-set')
-    require(current)
+    require(current);result={}
     for family,expected in reads['families'].items():
         if (not isinstance(expected,dict) or set(expected) not in ({'keys','prefixes'},{'keys','prefixes','empty_object'}) or
                 any(not isinstance(expected[k],dict) for k in ('keys','prefixes')) or
@@ -399,16 +405,33 @@ def check_reads(current,reads):
             if (empty_definition(group)!=expected['empty_object'] or any(v is not None for v in expected['keys'].values())
                     or any(expected['prefixes'].values())):raise ValueError('empty policy dependency changed: '+family)
             if group is not None:current._chunk('policy/'+family,group['object'])
-            continue
+            result[family]=[];continue
         if not present(group):raise ValueError('policy read-set admission changed')
-        chunks=group['chunks']
+        chunks=group['chunks'];routes={}
         for key,before in expected['keys'].items():
-            if _dependency(family,chunks.get(key))!=before:raise ValueError('policy dependency changed: '+family+':'+key)
-            if before is not None:row(current,family,key)
+            descriptor=chunks.get(key)
+            if _dependency(family,descriptor)!=before:raise ValueError('policy dependency changed: '+family+':'+key)
+            if descriptor is not None:routes[key]=descriptor
         for prefix,before in expected['prefixes'].items():
-            actual={key:_dependency(family,d) for key,d in chunks.prefix_items(prefix)}
-            if actual!=before:raise ValueError('policy range/absence changed: '+family+':'+prefix)
-            for key in actual:row(current,family,key)
+            found=dict(chunks.prefix_items(prefix))
+            if {key:_dependency(family,d) for key,d in found.items()}!=before:
+                raise ValueError('policy range/absence changed: '+family+':'+prefix)
+            routes.update(found)
+        primaries={d.get('alias_of',key) for key,d in routes.items()};values={}
+        for primary in primaries:values[primary]=row(current,family,primary,group=group)
+        for key,descriptor in routes.items():
+            primary=descriptor.get('alias_of',key);value=values[primary]
+            if value is None:raise ValueError('policy route does not identify its primary row')
+            owner=chunks[primary];actual,aliases=keys(family,value,owner['ordinal'])
+            expected_owner=owner if key==primary else {**owner,'count':0,'alias_of':primary}
+            if actual!=primary or key not in (primary,*aliases) or descriptor!=expected_owner:
+                raise ValueError('policy alias omitted or mismatched')
+        result[family]=[values[key] for key in sorted(values,key=lambda k:chunks[k]['ordinal'])]
+    return result
+
+
+def check_reads(current,reads):
+    checked_selection(current,reads)
     return True
 
 

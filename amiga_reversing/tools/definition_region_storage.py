@@ -29,7 +29,7 @@ def region_definition(region):
                 [r['name'] for r in region['policy']['custom_structs']],region['calls'])}}
 
 
-def require_region_input(current,definition):
+def require_region_input(current,definition,*,selected=False):
     """Validate imported positive/negative dependencies without making a DTO."""
     from . import definition_policy_records as policies
     inputs=definition.get('policy_inputs',{})
@@ -41,16 +41,14 @@ def require_region_input(current,definition):
             for family in policies.FAMILIES for k in ('keys','prefixes'))):
         raise scopes.WiderAnalysisRequired('region policy lookup coverage differs')
     try:
-        policies.check_reads(current,inputs['reads'])
+        values=policies.checked_selection(current,inputs['reads'])
     except ValueError as error:raise scopes.WiderAnalysisRequired(str(error)) from error
-    return inputs
+    return (inputs,values) if selected else inputs
 
 
 def region_input(current,definition):
     """The shared register/call writer and outside-reader input provider."""
-    from . import definition_policy_records as policies
-    inputs=require_region_input(current,definition)
-    selected=policies.selection(current,inputs['selectors'])
+    inputs,selected=require_region_input(current,definition,selected=True)
     # Defaults and validation come from the same native-policy DTO as admission.
     policy=_policy({'policy':selected},definition['start'],definition['end'],
         selected['custom_structs'],definition['calls'])
@@ -507,10 +505,10 @@ def require_closed_queries(native, imports):
 
 
 
-def evaluate(subject,raw,region,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,*,view=None,effect_import=None):
+def evaluate(subject,raw,region,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,*,view=None,effect_import=None,source_inputs=None):
     from .source_definition_records import AcceptedRegionInput
     return AcceptedRegionInput(binding(subject),region,raw,units,before_policy,after_policy,
-        before_roles,after_roles,before_imports,after_imports,view=view,effect_import=effect_import).solve(dll)
+        before_roles,after_roles,before_imports,after_imports,view=view,effect_import=effect_import,source_inputs=source_inputs).solve(dll)
 
 def _model(rows, start, end, kinds=MODEL):
     return [r for r in rows if start <= r["consumer"] < end and r["kind"] in kinds]
@@ -1490,6 +1488,17 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         callable_name_before=groups['policy/function_summaries']['chunks'].get(callable_name)
     dll, _ = _pin_decoder(subject_binding["backend_sha256"])
     allocation_before = scopes.native_allocation_snapshot(dll)
+    source_inputs=None
+    if 'source_globals/symbol_program' in groups:
+        from .source_symbol_program import SelectedSourceInputs
+        selected={u['source_offset']:u for u in units}
+        for view in context_views:
+            selected.update((u['source_offset'],u) for u in selected_units(current,view['start'],view['end']))
+        owned_units=list(selected.values())
+        for site,size in recipe.get('call_target_sites',[]):
+            selected.update((u['source_offset'],u) for u in selected_units(current,site,site+size))
+        source_inputs=SelectedSourceInputs(current,list(selected.values()),type_rows,dll,owned_units=owned_units)
+    input_allocation_after=scopes.native_allocation_snapshot(dll)
     writer = evaluate(
         current.manifest["header"],current.raw,region,
         units,
@@ -1499,7 +1508,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         new_roles,
         [],
         [],
-        dll,view=current if "source_globals/symbol_program" in groups else None,effect_import=recipe if contextual else None,
+        dll,view=current if "source_globals/symbol_program" in groups else None,effect_import=recipe if contextual else None,source_inputs=source_inputs,
     )
     native=writer.native
     try:
@@ -1551,13 +1560,14 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             require_region_input(current,definition)
             producer=selected_units(current,view['request']['start'],view['producer_end'])
             boundary=AcceptedCallBoundary.current(current,producer,(view['start'],view['end']),definition=definition)
+            boundary.source_inputs=source_inputs
             before_entry=boundary.solve(current.raw,dll)
             candidate_policy=copy.deepcopy(boundary.value['policy'])
             candidate_policy['function_summaries']=[new_contract if r['entry_offset']==call_target else r
                 for r in candidate_policy['function_summaries']]
             candidate=AcceptedCallBoundary(boundary.value['binding'],producer,(view['start'],view['end']),
                 candidate_policy,boundary.value['roots'],boundary.value['entry_context'])
-            candidate.view=current
+            candidate.view=current;candidate.source_inputs=source_inputs
             after_entry=candidate.solve(current.raw,dll)
             declared={r['register']:r['struct_name'] for r in scopes.nominal_inputs(candidate_policy['entry_register_seeds'],view['start'])}
             def roles(entry):
@@ -1571,7 +1581,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             next_roles=roles(after_entry)
             reader={'start':view['start'],'end':view['end'],'source_owner':subject_binding['member'],'policy':candidate_policy}
             bundle=evaluate(current.manifest['header'],current.raw,reader,selected_units(current,view['start'],view['end']),
-                boundary.value['policy'],candidate_policy,view['inputs'],next_roles,[],[],dll,view=current)
+                boundary.value['policy'],candidate_policy,view['inputs'],next_roles,[],[],dll,view=current,source_inputs=source_inputs)
             require_closed_queries(bundle.native,[])
             if bundle.native['storage']['cells'] or not bundle.native['storage']['complete']:
                 raise scopes.WiderAnalysisRequired('entry reader writes require broader storage/escape closure')
@@ -1891,6 +1901,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         "ordinary_work": {
             "whole_owner_document_materialized": False,
             "copied_definition_bytes": work.copied,
+            "selected_input_work":None if source_inputs is None else source_inputs.work,
+            "native_input_allocator":{"calls":input_allocation_after.calls-allocation_before.calls,"requested_bytes":input_allocation_after.requested_bytes-allocation_before.requested_bytes},
             "distinct_semantic_owners_reopened": 1,
             "source_selections_replanned": len(source_updates),
             "affected_region_nodes": len(emitted_offsets & selected_offsets),
