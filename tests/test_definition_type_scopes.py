@@ -8,6 +8,7 @@ from amiga_reversing.disasm.restoration_current import _source, admit, open_curr
 from amiga_reversing.disasm.restoration_current_semantics import undo
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import definition_type_scopes as scopes
+from amiga_reversing.tools import definition_region_storage as regions
 from tests.restore_workflow.fixture import ROOT, nominal_pair_metadata, project_fixture
 
 
@@ -113,7 +114,7 @@ def test_concurrent_semantic_publication_refuses_and_keeps_annotation(tmp_path,m
 def test_original_local_result_reconciles_first_comment_without_retry(tmp_path,monkeypatch):
     from amiga_reversing.tools import definition_components as cc
     with owner(tmp_path) as (fixture,current):
-        commit=cc.ScopedComponentUpdate.commit;native=scopes.window;calls=[]
+        commit=cc.ScopedComponentUpdate.commit;native=regions.evaluate;calls=[]
         def count(*args,**kwargs):
             calls.append(1)
             return native(*args,**kwargs)
@@ -122,7 +123,7 @@ def test_original_local_result_reconciles_first_comment_without_retry(tmp_path,m
                 inner.setattr(cc.ScopedComponentUpdate,'commit',commit)
                 current.add_comment(offset=0,text='First foreground comment.',expected_revision=current.revision)
             return commit(update)
-        monkeypatch.setattr(scopes,'window',count)
+        monkeypatch.setattr(regions,'evaluate',count)
         monkeypatch.setattr(cc.ScopedComponentUpdate,'commit',race)
         changed=save(fixture,current,'target.custom_struct_field.remove',{'struct_name':'Pair','offset':2})
         assert len(calls)==1 and changed.commit_profile['reconciled_components']==1
@@ -149,13 +150,13 @@ def test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses(tm
         baseline=open_current(fixture['root'],project_root=ROOT)
         proof_cells={key:value for key,value in baseline.manifest['groups'].items() if key.startswith((scopes.PREFIX,scopes.ROUTINES))}
         entered,release=threading.Event(),threading.Event();calls=[];profiles=[]
-        native=scopes.window
+        native=regions.evaluate
         def gated(*args,**kwargs):
             calls.append(1)
             if mode!='sequential' and len(calls)==1:
                 entered.set();assert release.wait(30),'native field gate watchdog'
             return native(*args,**kwargs)
-        monkeypatch.setattr(scopes,'window',gated)
+        monkeypatch.setattr(regions,'evaluate',gated)
         def start(c,name,new,offset):
             row=c.call('inspect',source_offset=offset)
             return c.call('interpret',expected_revision=row['revision'],
@@ -264,7 +265,7 @@ def test_new_incoming_type_relationship_invalidates_absence_through_normal_route
         current=open_current(f['root'],project_root=ROOT)
         assert scopes.incoming_type_dependencies(current.manifest['groups'],'Pair')==['Wrapper']
         def forbidden(*args,**kwargs):raise AssertionError('old no-incoming proof was reused')
-        monkeypatch.setattr(scopes,'window',forbidden)
+        monkeypatch.setattr(regions,'evaluate',forbidden)
         changed=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'new_second'})
         job=c.call('state')['job']
         assert job['scope']=='whole_accepted_cfg_reconciliation'
@@ -305,12 +306,12 @@ def test_other_type_is_positive_dependency_when_same_routine_reads_it(tmp_path,m
     path=tmp_path/'shared_reader.s';path.write_text(' SECTION code,code\n ORG $1000\n move.w 2(a0),d0\n move.w 2(a1),d1\n rts\n')
     with project_fixture(source_path=path,metadata_fields=metadata) as f,real_server() as origin:
         c=Session(origin,f);c.call('state',migrate_current_definitions=True)
-        entered,release=threading.Event(),threading.Event();calls=[];native=scopes.window
+        entered,release=threading.Event(),threading.Event();calls=[];native=regions.evaluate
         def gate(*args,**kwargs):
             calls.append(1)
             if len(calls)==1:entered.set();assert release.wait(30)
             return native(*args,**kwargs)
-        monkeypatch.setattr(scopes,'window',gate)
+        monkeypatch.setattr(regions,'evaluate',gate)
         def start(name,new):
             row=c.call('inspect',source_offset=0)
             return c.call('interpret',expected_revision=row['revision'],

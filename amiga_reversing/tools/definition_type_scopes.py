@@ -161,6 +161,9 @@ def capture(document,raw,*,canonical_output=False):
     references={row['name']:custom_type_references(row) for row in types}
     records={t['name']:{'schema':SCHEMA,'name':t['name'],'closed':False,'roots':[],
              'reason':'no qualified nominal routine boundary'} for t in types}
+    if document.get('source_routine_inputs') and canonical_output:
+        from .definition_region_storage import capture_entry_inputs
+        return capture_entry_inputs(document,raw,records)
     if any(document.get(k) for k in ('source_record_views','source_routine_inputs','source_expression_ownership')):
         return records
     provenance=document.get('source_dependencies',{})
@@ -450,11 +453,13 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     memberships={name:type_entries(base,name) for name in field_names}
     proofs={ROUTINES+f'{r["start"]:08x}':base.manifest['groups'][ROUTINES+f'{r["start"]:08x}'] for r in roots}
     proofs.update({PREFIX+name:base.manifest['groups'][PREFIX+name] for name in field_names})
+    entry_import=base.manifest['groups'].get('source_routine_inputs') if any(r.get('entry_import') for r in roots) else None
     comment_cells={key:desc for offset,_ in comments for key,desc in _source_cells(base,offset,offset+1)}
     def check(_base,live):
         from amiga_reversing.tools.definition_components import DefinitionDependencyConflict
         changed=[]
         if any(live.manifest['groups'].get(name)!=desc for name,desc in proofs.items()):changed.append('admitted ownership proof')
+        if entry_import is not None and live.manifest['groups'].get('source_routine_inputs')!=entry_import:changed.append('accepted entry import')
         if any(live.manifest['groups']['source_selections']['chunks'].get(key)!=desc for key,desc in comment_cells.items()):
             changed.append('comment source boundary')
         if dependencies(live.manifest['groups'])!=strict:changed.append('routine control/input epoch')
@@ -472,7 +477,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     # positive/negative ownership, entry, consumer and source-cell dependency;
     # the publisher may reuse this result only for the same immutable parent.
     check.publication_inputs=('scalar-dependency-guard-v1',strict,expected_types,contexts,
-        expected_seeds,expected_units,memberships,proofs,comment_cells)
+        expected_seeds,expected_units,memberships,proofs,comment_cells,entry_import)
     return check
 
 
@@ -577,7 +582,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         except WiderAnalysisRequired as error:pending['region_preflight_refusal']=str(error)
         finally:objects.observe_rows=False
     if not fields and not nominal:raise WiderAnalysisRequired('wider semantic dependency family')
-    if any(name in groups for name in ('source_record_views','source_routine_inputs','source_expression_ownership')):
+    contextual='source_routine_inputs' in groups
+    if any(name in groups for name in ('source_record_views','source_expression_ownership')) or contextual and not fields:
         raise WiderAnalysisRequired('explicit source-input views need wider reconciliation')
     roots={};field_names=set();authored=[];seed_changes={};type_names=set()
     if fields:
@@ -586,11 +592,11 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             key=PREFIX+str(name)
             if key not in groups:raise WiderAnalysisRequired('no admitted scalar type owner')
             record=current._borrow_value(key)
-            if not record.get('eligible',record.get('closed')) or not current_dependencies(record,current):
+            if not (record.get('eligible',record.get('closed')) or record.get('source_name_only')) or not current_dependencies(record,current):
                 raise WiderAnalysisRequired('type owner dependencies changed or are not closed')
             if record.get('incoming_type_dependencies')!=incoming_type_dependencies(groups,name):
                 raise WiderAnalysisRequired('incoming type context changed')
-            starts=type_entries(current,name)
+            starts=({r['start'] for r in record['roots']} if record.get('source_name_only') else type_entries(current,name))
             if not starts:raise WiderAnalysisRequired('type has no closed current consumers')
             for start in starts:roots[start]=boundary(current,start)
         type_names|=field_names
@@ -607,7 +613,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             if type(start) is not int:raise WiderAnalysisRequired('exact routine input entry required')
             roots[start]=boundary(current,start)
             if roots[start]['known_inbound']:raise WiderAnalysisRequired('input change requires caller propagation')
-    baseline_roles={start:nominal_inputs(seed_rows(current,start,root['end']),start) for start,root in roots.items()}
+    baseline_roles={start:(root['input_roles'] if root.get('entry_import') else nominal_inputs(seed_rows(current,start,root['end']),start)) for start,root in roots.items()}
     for roles in baseline_roles.values():type_names.update(row['struct_name'] for row in roles)
     table=groups.get('policy/custom_structs',{})
     if table.get('scope_keys')!='name':raise WiderAnalysisRequired('named type cells need admission')
@@ -634,6 +640,14 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             if semantic(row)!=semantic(desired):raise WiderAnalysisRequired('inverse type reducer differs from accepted definition')
             policy['custom_structs'][index]=work.copy(desired)
     new=policy['custom_structs']
+    if contextual or any(root.get('entry_import') for root in roots.values()):
+        if not contextual:raise WiderAnalysisRequired('accepted entry import is absent')
+        from amiga_reversing.disasm.restoration_current_semantics import _type_layout
+        if any(_type_layout({'custom_structs':old},r['name'])!=_type_layout({'custom_structs':new},r['name']) for r in old):
+            raise WiderAnalysisRequired('entry-import type meaning needs wider propagation')
+        for root in roots.values():
+            if not root.get('entry_import') or current._borrow_value('source_routine_inputs')!=root['entry_import']:
+                raise WiderAnalysisRequired('accepted entry import changed or is absent')
     canonical='source_globals/symbol_program' in groups
     if canonical:
         from .source_symbol_program import selected_field_preflight
@@ -644,10 +658,21 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     after_roles=baseline_roles if fields else {start:nominal_inputs(policy['entry_register_seeds'],start) for start in roots}
     guard=_dependency_guard(current,list(roots.values()),type_names,field_names,comments)
     dll,_=_pin_decoder(current.manifest['header']['backend_sha256']);updates={};old_expr=[];new_expr=[]
-    old_declarations=new_declarations=None;nodes=visits=decodes=materializations=0
+    old_declarations=new_declarations=None;nodes=visits=decodes=materializations=0;region_work=[]
     for start,root in sorted(roots.items()):
         units=routines._units(current,start,root['end'])
-        try:result=window(current.raw,units,old,new,work.copy(baseline_roles[start]),dll,copy_units=work.copy,candidate_inputs=work.copy(after_roles[start]))
+        try:
+            from . import definition_region_storage as regions
+            before_policy=regions._policy({'policy':{'custom_structs':old}},start,root['end'],old,[])
+            after_policy={**before_policy,'custom_structs':new}
+            native=regions.evaluate(current.manifest['header'],current.raw,
+                {'start':start,'end':root['end'],'source_owner':current.manifest['header']['member']},units,
+                before_policy,after_policy,baseline_roles[start],after_roles[start],[],[],dll).native
+            regions.require_closed_queries(native,[])
+            region_work.append({k:v for k,v in native.items() if k not in
+                ('instructions','baseline_globals','candidate_globals','baseline_dependencies','candidate_dependencies','canonical_programs')})
+            result={**native,'end':root['end'],'total_visits':native['visits'],'decoded_candidates':native['nodes'],
+                'baseline_type_globals':native['baseline_globals'],'candidate_type_globals':native['candidate_globals']}
         except ValueError as error:raise WiderAnalysisRequired('native routine boundary: '+str(error)) from error
         if result['end']!=root['end']:raise WiderAnalysisRequired('native routine extent differs')
         nodes+=result['nodes'];visits+=result['total_visits'];decodes+=result['decoded_candidates'];materializations+=result['definition_materializations']
@@ -659,8 +684,10 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             updates[before['source_offset']]=adopt_instruction(work.copy(before),after)
     if canonical:
         from .source_symbol_program import save_selected_field
-        return save_selected_field(current,old,new,old_declarations,new_declarations,old_expr,new_expr,updates,
+        changed=save_selected_field(current,old,new,old_declarations,new_declarations,old_expr,new_expr,updates,
             guard,objects,pending,comments,nodes,visits,decodes,materializations,began)
+        pending['reconciliation']['accepted_region_work']=region_work
+        return changed
     changes={}
     if fields:
         changed_types=copy.deepcopy(table)
@@ -707,7 +734,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     profile={'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','selected_source_descriptor_bytes':source_descriptor_bytes,
         'ordinary_work':{'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
         'dependency_nodes_visited':visits,'definition_materializations':materializations,'source_selections_replanned':len(updates),'distinct_semantic_owners_reopened':1},
-        'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}
+        'accepted_region_work':region_work,'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}
     pending.update(reconciliation=profile,scope=profile['scope'])
     strict={name:groups[name] for name in dependencies(groups)}
     # Header/control policy identities remain strict. Source cells and entry

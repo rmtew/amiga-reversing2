@@ -125,7 +125,11 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   for(size_t phase=0;phase<2;++phase) {
     M68kRenderIRPreview globals;char *json=NULL;m68k_render_ir_preview_init(&globals);
     int failed=0;
-    failed=region_bundle_globals(views[phase],&globals);
+    /* Named and canonical consumers need the same native nominal producer.
+     * This is the selected policy's declaration set, not a copied full-owner
+     * source namespace. Canonical handoff above imports accepted declarations. */
+    failed=!render_asm_declare_custom_struct_layouts(&globals,policies[phase]) ||
+      region_bundle_globals(views[phase],&globals);
     failed=failed || m68k_render_global_definitions_json_alloc(&globals.asm_source_plan,&json) ||
       json_builder_append(&result,phase ? ",\"candidate_globals\":" : ",\"baseline_globals\":") ||
       json_builder_append(&result,json ? json : "null");

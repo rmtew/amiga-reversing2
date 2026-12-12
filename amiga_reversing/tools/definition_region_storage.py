@@ -29,7 +29,7 @@ def _require_context_runtime(document):
         raise scopes.WiderAnalysisRequired('accepted context runtime/alias imports are not closed')
 
 
-def _context_subject(document,boundary):
+def _context_subject(document,boundary,*,semantic=False):
     """Bind existing accepted contributions, including negative label geometry.
 
     Occurrence multiplicity matters; discovery/list order and display spelling
@@ -41,8 +41,38 @@ def _context_subject(document,boundary):
     labels=sorted(({'section':r.get('source_section_index',0),'offset':r.get('source_offset',0),
         'runtime':r.get('runtime_address') if r.get('has_runtime_address') else None}
         for r in document['source_globals']['labels']),key=dc.canonical)
-    return dc.sha(dc.canonical({'input':boundary.subject,'controls':controls,'labels':labels}))
+    subject=boundary.subject
+    if semantic:
+        # Nominal field spelling is owned once by the canonical symbol table.
+        # Entry meaning retains type identity, field geometry and pointer origin.
+        from .source_definition_records import AcceptedCallBoundary
+        policy=copy.deepcopy(boundary.value['policy'])
+        for row in policy['custom_structs']:
+            for field in row.get('fields',[]):field.pop('name',None)
+        value=boundary.value
+        subject=AcceptedCallBoundary(value['binding'],value['producer'],value['consumer'],policy,value['roots'],value['entry_context']).subject
+    return dc.sha(dc.canonical({'input':subject,'controls':controls,'labels':labels}))
 
+
+
+def _context_output(document,view,units,expressions):
+    from . import definition_routine_inputs as routines,source_symbol_program as symbols
+    if view['schema']==routines.LEGACY_REGION_SCHEMA:
+        return dc.sha(dc.canonical({'inputs':view['inputs'],'instructions':[u['instruction_definition'] for u in units],'expressions':expressions}))
+    dll,_=_pin_decoder(document['backend_sha256'])
+    program=symbols._selected_native({**document['source_globals'],'expressions':expressions},units,dll,
+        binding={k:document[k] for k in ('member','input','context','backend_sha256')})
+    # Canonical typed slots, not rendered names, define a context result.
+    # Physical spelling and all reference identities/multiplicity remain bound.
+    for symbol in program['symbols']:
+        if symbol['origin']==2:symbol['name']=''
+    # Native capture sorts by spelling. Proof meaning uses canonical identities
+    # instead, including reference multiplicity when a rename changes that order.
+    ordered=sorted(enumerate(program['symbols']),key=lambda item:dc.canonical(item[1]))
+    ids={old:new for new,(old,_) in enumerate(ordered)}
+    program['symbols']=[symbol for _,symbol in ordered]
+    program['uses']=[{**use,'symbol':ids[use['symbol']]} for use in program['uses']]
+    return dc.sha(dc.canonical({'inputs':view['inputs'],**{k:v for k,v in program.items() if k!='work'}}))
 
 def context_definitions(document):
     """Adopt checked legacy intent, never its body copies or physical proof.
@@ -59,8 +89,8 @@ def context_definitions(document):
         raise scopes.WiderAnalysisRequired('record/context ownership is not closed')
     result=[]
     for view in views:
-        if view['schema']==routines.REGION_SCHEMA:
-            result.append(copy.deepcopy(view));continue
+        if view['schema'] in (routines.REGION_SCHEMA,routines.LEGACY_REGION_SCHEMA):
+            result.append({**copy.deepcopy(view),'schema':routines.REGION_SCHEMA});continue
         context=view.get('call_context',{})
         if view['schema']!=routines.CALL_SCHEMA or context.get('entry_cells'):
             raise scopes.WiderAnalysisRequired('source context requires a complete accepted region boundary')
@@ -81,7 +111,7 @@ def validate_context_output(document, view):
     _require_context_runtime(document)
     views=document.get(routines.GROUP,[])
     if (document.get('source_record_views') or document.get('source_expression_ownership') or
-            any(v.get('schema')!=routines.REGION_SCHEMA for v in views)):
+            any(v.get('schema') not in (routines.REGION_SCHEMA,routines.LEGACY_REGION_SCHEMA) for v in views)):
         raise ValueError('accepted context has mixed source ownership')
     if view.get('dependencies')!=binding(document):
         raise ValueError('accepted context canonical owner/input differs')
@@ -99,12 +129,12 @@ def validate_context_output(document, view):
     if units[0]['source_offset']!=request['start'] or units[-1]['source_offset']!=request['site']:
         raise ValueError('omitted accepted context producer boundary')
     boundary=sr.AcceptedCallBoundary.document(document,units,(view['start'],view['end']))
-    if _context_subject(document,boundary)!=view.get('subject_sha256'):
+    if _context_subject(document,boundary,semantic=view['schema']==routines.REGION_SCHEMA)!=view.get('subject_sha256'):
         raise ValueError('stale accepted context input')
     selected=_units(document,view['start'],view['end'])
     expressions=[r for r in document['source_globals']['expressions']
         if view['start']<=r.get('source_offset',-1)<view['end'] and r.get('kind')==1]
-    if view.get('output_sha256')!=dc.sha(dc.canonical({'inputs':view['inputs'],'instructions':[u['instruction_definition'] for u in selected],'expressions':expressions})):
+    if view.get('output_sha256')!=_context_output(document,view,selected,expressions):
         raise ValueError('stale or omitted accepted context output')
 
 
@@ -170,7 +200,7 @@ def project_contexts(document, raw, *, report=None):
         selected=_units(result,start,end)
         expressions=[r for r in globals_['expressions'] if r.get('kind')==1 and start<=r.get('source_offset',-1)<end]
         outputs.append({**view,'inputs':roles,'producer_end':producer[-1]['source_offset']+producer[-1]['source_size'],
-            'subject_sha256':_context_subject(result,boundary),'output_sha256':dc.sha(dc.canonical({'inputs':roles,'instructions':[u['instruction_definition'] for u in selected],'expressions':expressions})),
+            'subject_sha256':_context_subject(result,boundary,semantic=True),'output_sha256':_context_output(result,{**view,'inputs':roles},selected,expressions),
             'owned_region':{'source_owner':result['member'],'start':start,'end':end,'complete':True},
             'contribution':semantic_storage(out['storage'])})
         if report is not None:report.append({'region':[start,end],'call':observed['accepted_boundary_work'],
@@ -180,6 +210,50 @@ def project_contexts(document, raw, *, report=None):
     result[routines.GROUP]=outputs
     return result
 
+
+
+def capture_entry_inputs(document,raw,records):
+    """Admission of the existing complete readonly entry contribution.
+
+    Canonical nominal uses share one declaration identity. Spelling-only edits
+    cannot change pointer values, call effects or consumer membership; semantic
+    changes still require the ordinary wider producer. No call policy family
+    or whole body is stored in this boundary record.
+    """
+    from . import definition_routine_inputs as routines
+    routines.validate_call_contexts(document)
+    boundaries={};dll,_=_pin_decoder(document['backend_sha256'])
+    if document.get('source_record_views') or document.get('source_expression_ownership'):return records
+    for view in document[routines.GROUP]:
+        if view.get('schema')!=routines.REGION_SCHEMA:return records
+        start,end=view['start'],view['end'];units=_units(document,start,end)
+        types=document['policy'].get('custom_structs',[])
+        roles=view['inputs'];names={r['struct_name'] for r in roles}
+        selected=[r for r in types if r['name'] in names]
+        if any(scopes.custom_type_references(t) for t in selected):continue
+        policy=_policy(document,start,end,selected,[])
+        try:
+            output=evaluate(document,raw,{'start':start,'end':end,'source_owner':document['member']},
+                units,policy,policy,roles,roles,[],[],dll).native
+            require_closed_queries(output,[])
+            if semantic_storage(output['storage'])!={'complete':True,'cells':[]}:raise ValueError('entry storage is not readonly '+str(output['storage']))
+            if any(u['instruction_definition']!=v['instruction_definition'] for u,v in zip(units,output['instructions'],strict=True)):raise ValueError('entry selected baseline differs')
+        except (ValueError,KeyError) as error:
+            for name in names:records[name]['reason']=str(error)
+            continue
+        root={'schema':scopes.ROUTINE_SCHEMA,'start':start,'end':end,'closed':True,
+            'binding':{k:document[k] for k in ('input','backend_sha256','context')},
+            'input_roles':roles,'known_inbound':sum(r.get('target_section_index')==0 and r.get('target_offset')==start
+                and not start<=r.get('offset',-1)<end for r in document['definitions']['facts']),
+            'entry_import':document[routines.GROUP],
+            'dependency_semantics':scopes.CANONICAL_DEPENDENCIES}
+        boundaries[f'{start:08x}']=root
+        for name in names:
+            records[name].update(source_name_only=True,roots=records[name]['roots']+[{'start':start,'end':end,'inputs':roles}],
+                binding=root['binding'],dependency_semantics=scopes.CANONICAL_DEPENDENCIES,
+                reason='complete readonly accepted entry; only canonical nominal spelling is certified')
+    records['__routines__']=boundaries
+    return records
 
 def token(group):
     if group is None:

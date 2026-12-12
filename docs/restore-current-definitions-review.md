@@ -7698,3 +7698,109 @@ whole inventory. Classify that assertion as stale, leave the test untouched and
 remaining cases unexecuted; do not claim full compatibility. One changed-native
 build, focused feedback and no integrated rerun. Mutable authentication, full
 replacement, default/private-media/pilot and all other existing red gates remain.
+
+### Selected accepted-entry consumption (after 0c363fd8)
+
+This cut removes whole-owner preparation for the **canonical scalar field
+spelling** operation after accepted-entry admission. It does not qualify a
+changed callee effect, pointer layout, alias/storage meaning, or general call
+closure as bounded. The existing normal type reducer, `AcceptedRegionInput`
+and atomic publisher are shared by ordinary and active-entry routines. The
+normal selected type-save loop no longer rebases and copies instructions/raw
+bytes through `window`; that helper remains for admission/compatibility only.
+Existing concurrency instrumentation now gates the real shared region solve,
+with its assertions unchanged, rather than the retired normal adapter.
+
+The boundary is stored in existing routine/type components. It imports the
+accepted entry's type-only roles, complete-empty readonly contribution and
+exact source-context definition. Full control/call dependency identities and
+negative entry/type relationships remain checked. Missing or changed imports,
+unknown writes and unclosed storage queries widen/refuse. No concrete pointee,
+alias lifetime or empty call-memory effect is inferred. A field spelling does
+not change pointer meaning: the callee is re-evaluated locally, and its outside
+reader follows the same canonical nominal definition/use IDs. Both actual
+rendered operands change; unchanged semantic instruction evidence and all
+admitted proof objects remain exact. Meaning-changing edits retain broad work.
+
+The v2 context certificate binds native canonical identities/reference
+multiplicity rather than a duplicate field spelling. Native alphabetical symbol
+order is normalized by identity before hashing; a rename across SIZEOF's order
+is a real control. v1 retains its original name-sensitive verification reader
+and requires fresh ordinary adoption, not relabelling its digest. No input or
+output data/asset bytes are added to checkpoints. The named region result now
+uses the existing native nominal-declaration producer as well as its expression
+producer; missing declarations previously made canonical publication refuse.
+There is no second solver, source scanner, writer or persistent cache.
+
+Ownership/layout ledger: accepted source cells and policy/type definitions stay
+owned by the immutable component root. The native handoff borrows selected named
+instruction DTOs, an exact entry proof and selected scalar type rows. Preparation
+still reads the whole policy keys identified by the separate red gate below. One
+synchronous region call owns FFI arrays, policy JSON and native before/after
+state/scratch; `finally` frees returned native text. Canonical before/after
+capture owns two affected-set arrays, then only the one definition/type delta is
+published. Existing ancestor indexes, namespace absence and final byte/HEAD
+checks remain. No native arena survives the request. Counts distinguish
+allocator requests, arena ownership, live/capacity, copied and serialized bytes;
+none is asserted to be process peak or hardware-cache evidence.
+
+The initial four normal raw/disk 0/64 checks passed in44.95s, with document and
+whole-symbol resolution made executable failures. Each selected solve used
+3 instructions/6 visits,159 allocation requests/1,064,062 requested bytes,
+202,272 node-state capacity/36,384 live bytes,291,072 logical copy bytes and
+1,888 policy wire bytes. Uninstrumented CLI request-to-durable observations were
+0.38–0.49s and two-view usable readback0.61–0.72s; these are single observations,
+not a250ms or repeated-median qualification. Instrumented final observations and
+the frozen oracle are recorded separately in the receipt.
+
+**The requested complete work gate remains red.** A separate expected-red
+normal test (only an actual family-read refusal receives that classification) forbids whole policy-family materialization, independently of the
+now-working selected source path. Existing canonical policy-key binding still
+reads/hashes the complete custom-struct and register-seed values; callable
+preflight reads the complete function-summary value. Those representations and
+full-key header hashes cannot yet supply selected positive/negative call/entry
+inputs without reading the family. The logical boundary must move with those
+primary definitions and header binding; an additional lookup cache or skipping
+validation would not close it. Index/metadata total work, cold/admission,
+250ms, mutable tool authentication and broader call-effect saves stay separately
+red. The two historical allocation assertions remain unchanged and now observe
+360 versus350 requests (previously354); the extra six requests produce the newly
+complete nominal declarations. No threshold was raised.
+
+Focused controls include fresh readback and exact undo, held old proof identity,
+wrong/missing inputs, source/semantic oracle comparison, concurrent annotation
+without discard/retry and a real changed-caller conflict. The existing upstream
+and outside-reader withdrawal/rejoin and genuinely broader root edit remain
+controls, not bounded-coverage credit. The stale legacy `_loaded` facade
+assertion from the prior checkpoint stays separately classified; it was not
+silently repaired or claimed as compatibility coverage. No integrated run,
+private media, F.O.F.T., default/authority/target/Pandora change or merge.
+
+Final [receipt](validation/restore-selected-entry-consumption-v1.json):22 passed,
+4 explicitly expected-red policy cases,4 preparation-only cases deselected,
+281.33s;16 ordinary type-scope tests passed in41.93s. The final missing-entry and
+actual-family-read controls passed3/expected-red2 in34.88s; a missing entry leaves
+HEAD unchanged and refuses both the selected permission and the incomplete
+ordinary ownership. A subsequent resource-assertion check passed in9.33s.
+The selected raw worker authenticates333,130→489,607 object bytes, parses
+150,378→240,118 bytes and visits6,536→11,994 index nodes at0/64. These are real
+remaining growth, not bounded-work credit. Its complete native worker allocation
+count is213 at both sizes;159 belongs to the region call alone. Instrumented
+raw durable/usable clocks are0.624/0.855→0.770/1.081s; disk0.709/1.004→0.647/0.913s.
+Mutable native authentication remains14,501,872 bytes under lock; disk additionally
+reads/hashes1,802,240 original media bytes there. No250ms claim is made.
+
+One selected frozen state was independently native/vasm/media exact (receipt
+`ff4c20e6756d98e7796c9262954b3046302d7d91a9a95a662ff3c8e4b7da9ebb`,
+engine`128ec6deb6f47faec2b56b50a2d18ab80fe4c4aeab7106a06d76f5eb8e93bec6`).
+The certificate retains its exact revision; later fail-closed Python absence
+checks do not turn it into a receipt for another revision or rerun the byte
+oracle. One changed-native build, no unchanged rebuild, no integrated run.
+Process/fixture repair costs are itemized in the same receipt. The remaining
+primary-family and total-index work are blockers, not deferred acceptance wins.
+The final four-cohort policy control prepares its browse evidence before gating
+the actual `interpret` request; all four refuse the full function-summary read
+(34.37s). Unexpected fixture failures are not classified as expected red. The
+frozen verification's separate request wall time was not retained by the case;
+that observer is corrected for future runs without repeating a byte proof just
+for a stopwatch. No current gate is closed by that instrumentation change.

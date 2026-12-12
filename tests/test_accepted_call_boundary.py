@@ -1,7 +1,7 @@
 """Accepted call inputs are semantic records, never reconstructed page layouts.
 
-The normal active-view publication gate remains an explicit refusal until its
-complete owned outputs can be replaced by the shared region transaction.
+Normal active contexts publish complete owned outputs. Selected-work tests
+keep narrower qualified cases distinct from explicit conservative boundaries.
 """
 import copy
 import contextlib
@@ -486,3 +486,190 @@ def test_current_call_input_work_is_visible_on_admitted_owner(tmp_path, disk, co
             'admission_seconds':admission, 'preparation_seconds':time.perf_counter()-began,
             'work':work, 'boundary_work':result['accepted_boundary_work'],
             'normal_active_context_qualified':False})
+
+
+@pytest.mark.parametrize('disk,code', [(False,0),(True,0),(False,64),(True,64)])
+def test_admitted_context_edit_uses_selected_region_inputs(tmp_path,call_routine,disk,code,record_property):
+    """Migration is setup; the ordinary next save must use accepted region rows."""
+    from unittest.mock import patch
+    from amiga_reversing.tools import definition_components as components,source_symbol_program as symbols
+    from tests.restore_workflow.cases import undo
+    from tests.restore_workflow.fixture import fresh_server
+    from tests.test_restore_caller_session import MemberSession
+    from tests.restore_workflow.scope import measured,set_phase
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
+        admission_started=time.perf_counter()
+        admitted=normal_edit(client,'target.custom_struct_field.rename',
+            {'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        admission_seconds=time.perf_counter()-admission_started
+        before=client.ready()['revision'];owner=normal_owner(f,disk)
+        entry_before=owner.manifest['groups'][routines.GROUP]
+        proofs={k:owner.manifest['groups'][k] for k in owner.manifest['groups'].selected_names(
+            lambda k:k.startswith(('source_type_inputs/','source_routine_boundaries/')))}
+        caller_before=owner.view().query(12,expected_revision=owner.revision)['instruction_evidence']
+        set_phase('selected_context_save')
+        with patch.object(components.CurrentDefinitions,'document',side_effect=AssertionError('whole owner document on admitted region save')), \
+             patch.object(symbols,'resolved',side_effect=AssertionError('whole symbol resolution on admitted region save')), \
+             patch.object(records.AcceptedCallBoundary,'document',side_effect=AssertionError('whole call policy-family copy on admitted region save')):
+            started=time.perf_counter()
+            with measured(read_sets=True,allocation_counts=True) as work:
+                changed=normal_edit(client,'target.custom_struct_field.rename',
+                    {'struct_name':'Cell','offset':4,'name':'selected_value'})
+                durable=time.perf_counter()-started
+                assert 'Cell_selected_value' in instruction_text(client,18)
+                assert 'Cell_selected_value' in instruction_text(client,12)
+                usable=time.perf_counter()-started
+            after=normal_owner(f,disk)
+            assert after.manifest['groups'][routines.GROUP]==entry_before
+            assert {k:after.manifest['groups'][k] for k in proofs}==proofs
+            assert after.view().query(12,expected_revision=after.revision)['instruction_evidence']==caller_before
+            profile=changed['job']['reconciliation']
+            assert profile['ordinary_work']['whole_owner_document_materialized'] is False
+            assert profile['ordinary_work']['accepted_cfg_input_instructions']==3
+            assert profile['accepted_region_work'][0]['nodes']==3
+            assert profile['accepted_region_work'][0]['original_copy_bytes']==0
+        clean_context_agreement(f,disk)
+        proof=None;proof_seconds=None
+        import os
+        if disk and code==0 and os.environ.get('RESTORE_CONTEXT_SELECTED_VERIFY')=='1':
+            proof=client.call('verify',expected_revision=changed['revision'])
+            proof_seconds=client.requests[-1]['seconds']
+            assert proof['exact'] and proof['coverage']['complete']
+        with fresh_server() as (origin,_):
+            reopened=MemberSession(origin,f)
+            assert 'Cell_selected_value' in instruction_text(reopened,18)
+            assert 'Cell_selected_value' in instruction_text(reopened,12)
+            undo(reopened,changed['action']);assert reopened.ready()['revision']==before
+            assert 'Cell_admitted_value' in instruction_text(reopened,18)
+            # Move the native alphabetical symbol order across SIZEOF. Identity
+            # and uses, not incidental declaration spelling order, own the proof.
+            reordered=normal_edit(reopened,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'Aardvark'})
+            assert reordered['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
+            assert 'Cell_Aardvark' in instruction_text(reopened,18)
+            clean_context_agreement(f,disk)
+            undo(reopened,reordered['action']);assert reopened.ready()['revision']==before
+        record_property('selected_context',{'disk':disk,'unrelated_routines':code,
+            'admission_seconds':admission_seconds,'durable_seconds':durable,'usable_seconds':usable,
+            'foreground_seconds':next(r['seconds'] for r in client.requests if r['operation']=='interpret' and r.get('result',{}).get('job',{}).get('job_id')==changed['job']['job_id']),
+            'profile':changed['job']['reconciliation'],'work':work,'independent_frozen_proof':proof,'independent_frozen_proof_seconds':proof_seconds})
+        undo(client,admitted['action'])
+
+
+@pytest.mark.parametrize('disk', [False,True])
+def test_selected_entry_import_composes_annotation_and_refuses_changed_caller(tmp_path,call_routine,disk):
+    from threading import Event
+    from unittest.mock import patch
+    from amiga_reversing.tools import definition_region_storage as regions
+    from tests.restore_workflow.cases import undo
+    from tests.restore_workflow.fixture import fresh_server
+    from tests.test_restore_caller_session import MemberSession
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (client,f,_):
+        admitted=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        base=client.ready()['revision'];entry=regions.evaluate
+        for conflict in (False,True):
+            entered,release=Event(),Event();calls=[]
+            def gate(*a,**k):
+                calls.append(1)
+                if len(calls)==1:entered.set();assert release.wait(30)
+                return entry(*a,**k)
+            with patch.object(regions,'evaluate',gate):
+                pending=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'selected_value'},wait=False)
+                assert entered.wait(30)
+                try:
+                    assert 'Cell_admitted_value' in instruction_text(client,18)
+                    if conflict:
+                        contract=copy.deepcopy(f['gate_contract']);contract['results']=[r for r in contract['results'] if r['location']['register']!='A0']
+                        for effect in contract['effects']['registers']['locations']:
+                            if effect['location']['register']=='A0':effect['effect']='clobbered'
+                        foreground=replace_call_effect(client,f,disk,contract)
+                    else:foreground=normal_edit(client,'comment.edit',{'text':'Concurrent selected entry comment.'})
+                    assert not release.is_set()
+                finally:release.set()
+                if conflict:
+                    result=client.call('state',state_scope='job',job_id=pending['job']['job_id'],wait_seconds=10)['job']
+                    assert result['outcome']=='conflict' and result['discarded_work']==1 and result['retried_work']==0
+                    assert 'Cell_admitted_value' not in instruction_text(client,18)
+                    assert 'Cell_selected_value' not in instruction_text(client,12)
+                else:
+                    saved=client.complete(pending)
+                    assert saved['job']['discarded_work']==0 and saved['job']['retried_work']==0
+                    with fresh_server() as (origin,_):
+                        reopened=MemberSession(origin,f)
+                        assert 'Cell_selected_value' in instruction_text(reopened,18)
+                        assert 'Concurrent selected entry comment.' in instruction_text(reopened,0)
+                        undo(reopened,saved['action'])
+            undo(client,foreground['action']);assert client.ready()['revision']==base
+        undo(client,admitted['action'])
+
+
+@pytest.mark.parametrize('disk,code', [(False,0),(True,0),(False,64),(True,64)])
+def test_selected_context_no_whole_policy_family_materialization(tmp_path,call_routine,disk,code):
+    """Keep the stronger acceptance red, distinct from selected-source success."""
+    from unittest.mock import patch
+    from amiga_reversing.tools.definition_components import CurrentDefinitions
+    from tests.restore_workflow.cases import OperationRefusal
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        read=CurrentDefinitions._borrow_value
+        def selected_only(current,name,*a,**k):
+            if name in {'policy/custom_structs','policy/entry_register_seeds','policy/seeded_code_entrypoints','policy/function_summaries'}:
+                raise AssertionError('whole policy family materialized: '+name)
+            return read(current,name,*a,**k)
+        # Prepare actual normal evidence first: this red must be the write
+        # request, not the preceding browse used by normal_edit().
+        row=client.call('inspect',source_offset=0)
+        with patch.object(CurrentDefinitions,'_borrow_value',selected_only):
+            try:
+                pending=client.call('interpret',expected_revision=row['revision'],command_id='target.custom_struct_field.rename',
+                    context=row.get('target_context',{'kind':'target'}),parameters={'struct_name':'Cell','offset':4,'name':'selected_value'},
+                    evidence={'reason':'Selected policy read-set contract.','evidence_refs':[row['locator']['row_key']]})
+                client.complete(pending)
+            except OperationRefusal as error:
+                if 'whole policy family materialized:' not in str(error):raise
+                pytest.xfail(str(error))
+        assert 'Cell_selected_value' in instruction_text(client,18)
+
+
+def test_legacy_region_certificate_requires_fresh_normal_adoption(tmp_path,call_routine):
+    from amiga_reversing.tools import definition_region_storage as regions,source_symbol_program as symbols
+    from tests.restore_workflow.cases import undo
+    with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
+        admitted=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        current=normal_owner(f,False);document=current.document();named=symbols.resolved(document)
+        view=copy.deepcopy(named[routines.GROUP][0]);view['schema']=routines.LEGACY_REGION_SCHEMA
+        producer=regions._units(named,view['request']['start'],view['producer_end'])
+        boundary=records.AcceptedCallBoundary.document(named,producer,(view['start'],view['end']))
+        view['subject_sha256']=regions._context_subject(named,boundary)
+        expressions=[r for r in named['source_globals']['expressions'] if r.get('kind')==1 and view['start']<=r.get('source_offset',-1)<view['end']]
+        view['output_sha256']=regions._context_output(named,view,regions._units(named,view['start'],view['end']),expressions)
+        legacy=dc.seal({**document,routines.GROUP:[view]})
+        imported=current.store.import_current(legacy,current.original,expected_parent=current.revision)
+        assert imported.value(routines.GROUP)[0]['schema']==routines.LEGACY_REGION_SCHEMA
+        assert 'Cell_admitted_value' in instruction_text(client,18)
+        changed=normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'readopted_value'})
+        fresh=normal_owner(f,False)
+        assert fresh.value(routines.GROUP)[0]['schema']==routines.REGION_SCHEMA
+        assert fresh.value(routines.GROUP)[0]['subject_sha256']!=view['subject_sha256']
+        assert changed['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
+        clean_context_agreement(f,False)
+        undo(client,changed['action']);assert client.ready()['revision']==imported.revision
+        assert 'Cell_admitted_value' in instruction_text(client,18)
+
+
+def test_missing_accepted_entry_never_reuses_old_nominal_permission(tmp_path,call_routine):
+    from amiga_reversing.tools import definition_components as cc
+    from tests.restore_workflow.cases import OperationRefusal
+    with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        current=normal_owner(f,False)
+        # Directly mutate the primary import through the existing publisher,
+        # leaving the old boundary objects to exercise their absence guard.
+        missing=cc.ScopedComponentUpdate(current,{}, {routines.GROUP:current.manifest['groups'][routines.GROUP]},removed={routines.GROUP}).commit()
+        with pytest.raises(OperationRefusal) as refusal:
+            normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'after_absence'})
+        assert 'accepted entry import is absent' in refusal.value.payload['bounded_preflight_refusal']
+        assert client.ready()['revision']==missing.revision
+        assert 'Cell_after_absence' not in instruction_text(client,18)
+        # No complete owned ordinary entry is supplied by deleting a context.
+        # The broad producer also refuses rather than inventing that ownership.
+        assert 'owned output missing native capture contribution' in str(refusal.value)

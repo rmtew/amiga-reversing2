@@ -1755,8 +1755,8 @@ class ComponentView(ImmutableDefinitionView):
             }
         if "source_routine_inputs" in self.current.manifest["groups"]:
             for view in self.current._iter_rows("source_routine_inputs"):
-                from .definition_routine_inputs import REGION_SCHEMA
-                context=view.get('call_context') or ({'request':view['request']} if view.get('schema')==REGION_SCHEMA else None)
+                from .definition_routine_inputs import REGION_SCHEMA,LEGACY_REGION_SCHEMA
+                context=view.get('call_context') or ({'request':view['request']} if view.get('schema') in (REGION_SCHEMA,LEGACY_REGION_SCHEMA) else None)
                 if view["start"] <= offset < view["end"] and context:
                     result["source_input_view"] = {
                         "scope": "call-context source interpretation; global policy unchanged",

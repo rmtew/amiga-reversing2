@@ -764,12 +764,15 @@ def selected_field_preflight(current,intents,old=None,new=None):
     LOADED_SOURCE.require_current()
     if len(intents)!=1 or intents[0][0]!='target.custom_struct_field.rename':
         raise WiderAnalysisRequired('canonical selected output supports field rename only')
-    if current.manifest['header']['context'].get('platform')!='amiga-raw' or getattr(current.store,'project',None) is not None:
-        raise WiderAnalysisRequired('canonical selected field output requires isolated raw owner')
+    from .source_definition_records import require_accepted_owner
+    require_accepted_owner(current)
     if current.manifest['groups'][GROUP]['header'].get('schema')!=SCHEMA:
         raise WiderAnalysisRequired('legacy canonical policy binding requires wider reconciliation')
     allowed={'target_type','seeded_code_labels','seeded_code_entrypoints','seeded_entities',
              'entry_register_seeds','custom_structs','entry_comments','execution_views'}
+    # An accepted entry proof binds the unchanged call declarations. This does
+    # not permit an effect edit or infer their unknown memory domain.
+    if 'source_routine_inputs' in current.manifest['groups']:allowed.add('function_summaries')
     for name in current.manifest['groups'].selected_names(lambda n:n.startswith('policy/')):
         if name.removeprefix('policy/') not in allowed and current._borrow_value(name):
             raise WiderAnalysisRequired('retained/alias producer requires wider canonical reconciliation: '+name)
