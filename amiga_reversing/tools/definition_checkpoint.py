@@ -483,7 +483,10 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
         io.dependencies = save_dependency
     io.data_only = int(document["context"]["entry_address"] is None)
     io.reconcile_control = int(reconcile_control)
-    if capture or reconcile_control:
+    # Every source-producing generation must export its actual complete
+    # control contribution too, including authenticated accepted-CFG imports.
+    # Otherwise ownership/body capture cannot qualify ordinary wider output.
+    if capture or reconcile_control or capture_source_selections:
         io.capture = save
     if not capture:
         defs = document["definitions"]
@@ -537,9 +540,22 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
     else:
         message = ""
     if status or not handle.value:
-        raise ValueError("native definition constructor refused: " + message)
+        raise ValueError("native definition constructor refused: " + (next((captured[k] for k in ("error","ownership_error","source_selection_error","dependency_error") if k in captured),None) or message))
     artifact = cb.CListingArtifact(dll, handle)
     if capture_source_selections:
+        from .definition_resources import freeze
+        from .source_definition_records import body_output_binding
+        families=('facts','spans','labels','label_requests','relative_dispatches')
+        if 'output_ownership' not in captured or any(name not in captured for name in families):
+            artifact.close()
+            raise ValueError('native control capture contribution is missing')
+        # One immutable output generation. Convenience callback fields and its
+        # witness share these arrays; no second complete control tree is kept.
+        for name in (*families,'output_ownership'):captured[name]=freeze(captured[name])
+        control=freeze({'binding':body_output_binding(document),'ownership':captured['output_ownership'],
+            'families':{name:captured[name] for name in families}})
+        captured['owned_control_output']=control
+        artifact._definition_owned_control=control
         name=('platform_file_definition_checkpoint_canonical_program_json_alloc' if canonical_output
               else 'platform_file_definition_checkpoint_source_bodies_json_alloc')
         function=getattr(dll,name)

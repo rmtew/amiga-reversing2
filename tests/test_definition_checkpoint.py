@@ -609,7 +609,9 @@ def test_legacy_definition_entry_does_not_read_a_source_capture_tail(
             super().__init__()
             self.unexpected_tail = unexpected
 
-    assert len(dc.IO._fields_) == 7
+    assert [name for name,_ in dc.IO._fields_] == [
+        'facts','spans','span_count','labels','label_count','capture','user',
+        'dependencies','reconcile_control','data_only','control_output_owned','capture_ownership']
     monkeypatch.setattr(dc, "IO", OversizedIO)
     artifact, captured, _ = dc.open_artifact(document, original)
     try:

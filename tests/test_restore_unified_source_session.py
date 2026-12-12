@@ -19,6 +19,7 @@ from tests.restore_workflow.cases import OperationRefusal, clean_reopen_agreemen
 from tests.restore_workflow.fixture import ROOT, fresh_server
 from tests.restore_workflow.run import Session
 from tests.test_restore_local_code_label import admitted_code_owner
+from tests.test_definition_call_inputs import call_routine
 
 
 @pytest.mark.parametrize('order',[('field','rename'),('rename','field')],ids=['field-rename','rename-field'])
@@ -116,10 +117,13 @@ def test_unclassified_tail_cannot_enter_the_unified_name_model(tmp_path):
         assert 'source_globals/symbol_program' not in normal.open_current(f['root'],project_root=ROOT).manifest['groups']
 
 
+@pytest.mark.parametrize('disk',[False,True],ids=['raw','disk'])
 @pytest.mark.parametrize('damage',['proof','missing','policy'],ids=['stale-proof-widens','missing-proof-widens','changed-policy-refuses'])
-def test_canonical_semantic_save_never_refreshes_stale_evidence(tmp_path,damage):
+def test_canonical_semantic_save_never_refreshes_stale_evidence(tmp_path,damage,disk,record_property):
     from amiga_reversing.tools import definition_type_scopes as scopes
-    with admitted_code_owner(tmp_path) as (c,f,current,_):
+    from tests.test_accepted_call_boundary import normal_edit
+    edit=normal_edit if disk else mutate
+    with admitted_code_owner(tmp_path,disk=disk) as (c,f,current,_):
         key=scopes.PREFIX+'Pair';proof=current.value(key)
         if damage=='proof':
             proof['dependencies']['source_globals/labels']='f'*64
@@ -132,25 +136,37 @@ def test_canonical_semantic_save_never_refreshes_stale_evidence(tmp_path,damage)
             changes={family:cc._group(current.store.root,family.split('/'),rows)}
         with current.store._lock(exclusive=True):
             bad=cc._publish(current.store,{**current.manifest,'groups':current.manifest['groups'].changed(changes,removed=[key] if damage=='missing' else [])})
-        base=bad['revision'];before=None if damage=='policy' else source(c)
+        base=c.ready()['revision'];before=None if damage=='policy' else source(c)
         if damage=='policy':
             with pytest.raises(OperationRefusal,match='policy.*changed'):
-                mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
-            assert current.store.resolve_head()==base
+                edit(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+            assert c.ready()['revision']==base
         else:
             # A deliberately false extent cannot become accepted by rebinding
             # its digest. Whole accepted-CFG solve and actual native re-capture
             # must replace it; no bounded permission is claimed.
-            saved=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
+            saved=edit(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'value'})
             profile=saved['job']['reconciliation']
             assert profile['ordinary_work']['whole_owner_document_materialized'] is True
             assert profile['ordinary_work']['accepted_cfg_input_instructions']>0
-            live=normal.open_current(f['root'],project_root=ROOT);fresh=live.value(key)
-            assert fresh['dependencies']==scopes.dependencies(live.manifest['groups'])
+            live=(__import__('tests.test_restore_region_disk',fromlist=['selected']).selected(f)[1] if disk else normal.open_current(f['root'],project_root=ROOT));fresh=live.value(key)
+            assert scopes.current_dependencies(fresh,live)
+            assert fresh['dependencies']==scopes.dependencies(live.manifest['groups'],record=fresh)
             assert fresh['roots'][0]['end']<len(f['raw']) and fresh['closed']
-            clean_reopen_agreement(c)
+            # Recovery must restore a usable permission, not merely publish a
+            # fresh-looking record. The next ordinary save is selected again.
+            next_edit=edit(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'next_value'})
+            assert next_edit['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
+            assert 'Pair_next_value' in c.call('inspect',source_offset=6)['instructions']['items'][0]['text']
+            undo(c,next_edit['action']);assert c.ready()['revision']==saved['revision']
+            if disk and damage=='missing' and os.environ.get('RESTORE_WIDER_FINAL_VERIFY')=='1':
+                proof=c.call('verify',expected_revision=saved['revision'])
+                assert proof['exact'] and proof['coverage']['complete']
+                record_property('wider_frozen_proof',proof)
+            if disk:__import__('tests.test_restore_region_disk',fromlist=['clean_disk']).clean_disk(c,control_occurrences=True)
+            else:clean_reopen_agreement(c,control_occurrences=True)
             undo(c,saved['action']);assert c.ready()['revision']==base and source(c)==before
-            restored=normal.open_current(f['root'],project_root=ROOT)
+            restored=(__import__('tests.test_restore_region_disk',fromlist=['selected']).selected(f)[1] if disk else normal.open_current(f['root'],project_root=ROOT))
             if damage=='missing':assert key not in restored.manifest['groups']
             else:assert restored.value(key)==proof
 
@@ -520,3 +536,138 @@ def test_keyed_label_permission_has_positive_negative_and_owner_coverage(tmp_pat
             assert current.store.resolve_head()==current.revision
         finally:path.write_bytes(data);path.chmod(mode)
         assert source(c)==before
+
+
+def _without_type_permission(client,current,name='Pair'):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    key=scopes.PREFIX+name
+    with current.store._lock(exclusive=True):
+        cc._publish(current.store,{**current.manifest,'groups':current.manifest['groups'].changed({},removed=[key])})
+    return client.ready()['revision']
+
+
+@pytest.mark.parametrize('disk',[False,True],ids=['raw','disk'])
+@pytest.mark.parametrize('conflict',[False,True],ids=['disjoint-note','true-type-conflict'])
+def test_wider_owned_recovery_is_off_lock_and_atomic(tmp_path,monkeypatch,disk,conflict,record_property):
+    import threading
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_resources as resources
+    from tests.test_accepted_call_boundary import normal_edit
+    from tests.test_restore_caller_session import MemberSession
+    with admitted_code_owner(tmp_path,disk=disk) as (first,f,current,_):
+        second=MemberSession(first.origin,f) if disk else Session(first.origin,f)
+        base=_without_type_permission(first,current);before=source(first)
+        entered,release=threading.Event(),threading.Event();native=dc.reconcile_artifact;calls=[]
+        import contextlib
+        from amiga_reversing.tools.definition_revisions import RevisionStore
+        locking=RevisionStore._lock;held=threading.local()
+        @contextlib.contextmanager
+        def observed_lock(store,*,exclusive):
+            with locking(store,exclusive=exclusive):
+                old=getattr(held,'exclusive',False);held.exclusive=old or exclusive
+                try:yield
+                finally:held.exclusive=old
+        monkeypatch.setattr(RevisionStore,'_lock',observed_lock)
+        def gate(*args,**kwargs):
+            frame=resources.current();assert frame is not None and not getattr(held,'exclusive',False)
+            artifact,captured,elapsed=native(*args,**kwargs)
+            calls.append({'control':bool(kwargs.get('control')),'facts':len(captured.get('facts',[])),
+                'owned':captured.get('output_ownership'),'native_seconds':elapsed})
+            if not entered.is_set():entered.set();assert release.wait(30)
+            return artifact,captured,elapsed
+        monkeypatch.setattr(dc,'reconcile_artifact',gate)
+        pending=normal_edit(first,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'recovered'},wait=False)
+        try:
+            assert entered.wait(20)
+            status=second.call('state',state_scope='job',job_id=pending['job']['job_id'])
+            assert status['current_evidence'] is False and status['job']['status']=='running'
+            assert second.ready()['revision']==base
+            text=second.call('inspect',source_offset=6)['instructions']['items'][0]['text']
+            assert 'Pair_second' in text and 'Pair_recovered' not in text
+            foreground=(normal_edit(second,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'foreground'}) if conflict
+                else mutate(second,'comment.edit',{'text':'Independent note during wider recovery.'},offset=4))
+            assert first.ready()['revision']==foreground['revision'] and not release.is_set()
+        finally:release.set()
+        if conflict:
+            with pytest.raises(OperationRefusal,match='conflict|changed|composition') as error:first.complete(pending)
+            result=error.value.payload
+            assert result['status']=='failed' and result['discarded_work']==1 and result['retried_work']==0
+            assert 'Pair_foreground' in source(first) and 'Pair_recovered' not in source(first)
+            assert first.ready()['revision']==foreground['revision']
+        else:
+            changed=first.complete(pending);result=changed['job']
+            assert result['discarded_work']==0 and result['retried_work']==0
+            assert result['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
+            assert len(calls)==1,'wider native job was discarded/repeated for an unrelated note'
+            assert 'Pair_recovered' in source(first) and 'Independent note during wider recovery.' in source(first)
+        if disk:__import__('tests.test_restore_region_disk',fromlist=['clean_disk']).clean_disk(first)
+        else:clean_reopen_agreement(first,control_occurrences=True)
+        with fresh_server() as (origin,_):
+            fresh=MemberSession(origin,f) if disk else Session(origin,f)
+            assert source(fresh)==source(first)
+            if not conflict:
+                undo(fresh,changed['action']);assert 'Independent note during wider recovery.' in source(fresh)
+            undo(fresh,foreground['action']);assert fresh.ready()['revision']==base and source(fresh)==before
+        record_property('wider_atomic_recovery',{'disk':disk,'conflict':conflict,'native':calls,
+            'discarded_work':result['discarded_work'],'retried_work':result['retried_work'],
+            'foreground_completed_before_release':True,'fresh_inverse_exact':True})
+
+
+@pytest.mark.parametrize('disk',[False,True],ids=['raw','disk'])
+@pytest.mark.parametrize('damage',['missing','incompatible','counts','facts','body'])
+def test_wider_recovery_rejects_invalid_native_contribution(tmp_path,monkeypatch,disk,damage):
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from tests.test_accepted_call_boundary import normal_edit
+    with admitted_code_owner(tmp_path,disk=disk) as (c,f,current,_):
+        base=_without_type_permission(c,current);before=source(c);native=dc.reconcile_artifact;seen=[]
+        def corrupt(*a,**kw):
+            artifact,captured,elapsed=native(*a,**kw);seen.append(1)
+            assert captured['output_ownership']['complete'] is True
+            if damage=='missing':captured.pop('output_ownership')
+            elif damage=='incompatible':captured['output_ownership']={**captured['output_ownership'],'schema':'unqualified-producer'}
+            elif damage=='counts':captured['output_ownership']={**captured['output_ownership'],'facts':captured['output_ownership']['facts']+1}
+            elif damage=='facts':
+                rows=[dict(row) for row in captured['facts']]
+                rows[0]['confidence']=1 if rows[0]['confidence']!=1 else 2
+                captured['facts']=rows # same count, different actual producer output
+            else:
+                body=captured['owned_body_output'];captured['owned_body_output']={**body,'scope':{**body['scope'],'end':body['scope']['end']-1}}
+            return artifact,captured,elapsed
+        monkeypatch.setattr(dc,'reconcile_artifact',corrupt)
+        with pytest.raises(OperationRefusal,match='ownership|capture|native.*body|contribution'):
+            normal_edit(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'must_not_publish'})
+        assert seen==[1] and c.ready()['revision']==base and source(c)==before
+
+
+@pytest.mark.parametrize('disk',[False,True],ids=['raw','disk'])
+def test_active_context_uses_the_same_wider_owned_capture(tmp_path,call_routine,disk,record_property):
+    from tests.test_accepted_call_boundary import normal_active_call,normal_edit,normal_owner,instruction_text,clean_context_agreement
+    from tests.test_restore_caller_session import MemberSession
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_type_scopes as scopes
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk) as (c,f,_):
+        normal_edit(c,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        current=normal_owner(f,disk);base=_without_type_permission(c,current,'Cell');before=source(c)
+        saved=normal_edit(c,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'wider_value'})
+        assert saved['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is True
+        assert 'Cell_wider_value' in instruction_text(c,12) and 'Cell_wider_value' in instruction_text(c,18)
+        assert scopes.current_dependencies(normal_owner(f,disk).value(scopes.PREFIX+'Cell'),normal_owner(f,disk))
+        clean_context_agreement(f,disk)
+        with fresh_server() as (origin,_):
+            fresh=MemberSession(origin,f);assert source(fresh)==source(c)
+            undo(fresh,saved['action']);assert fresh.ready()['revision']==base and source(fresh)==before
+        record_property('active_wider_owned',{'disk':disk,'full_recovery':True,'reconciliation':saved['job']['reconciliation']})
+
+
+@pytest.mark.parametrize('missing',['ownership','sink'])
+def test_reused_native_capture_requires_owned_import_and_callback(call_routine,monkeypatch,missing):
+    from amiga_reversing.tools import definition_checkpoint as dc
+    dll=dc.cb._platform_file_dll(dc.ROOT);native=dll.platform_file_definition_reconcile_raw_path_create
+    def broken(*args):
+        native.argtypes=broken.argtypes;native.restype=broken.restype
+        io=args[-2]._obj
+        assert io.capture and io.control_output_owned and io.capture_ownership
+        if missing=='ownership':io.control_output_owned=0
+        else:io.capture_ownership=dc.OwnershipSink()
+        return native(*args)
+    monkeypatch.setattr(dll,'platform_file_definition_reconcile_raw_path_create',broken)
+    with pytest.raises(ValueError,match='native definition constructor refused'):
+        dc.reconcile_artifact(call_routine.document(),call_routine.original)

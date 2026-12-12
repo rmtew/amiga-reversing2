@@ -12674,7 +12674,12 @@ int m68k_facts_v2_reconcile_definition_plan_alloc(const M68kObject *object,const
     M68kRenderPlan *plan,M68kFactsV2Profile *profile,M68kSourceAnalysisIR *analysis,
     M68kRenderEvidenceIR *evidence,const M68kDefinitionIO *definitions,
     M68kDefinitionSourceSelectionSink selection,M68kDiagSink diagnostics) {
-  if(!definitions || !definitions->facts || (!definitions->reconcile_control && definitions->capture) || !selection) return -1;
+  /* The same producer exports complete contributions for fresh roots and
+   * accepted-CFG reuse. Reuse may capture only with an authenticated imported
+   * control contribution and its ownership sink; it never asserts fresh reachability. */
+  if(!definitions || !definitions->facts || !selection ||
+      (!definitions->reconcile_control && definitions->capture &&
+       (!definitions->control_output_owned || !definitions->capture_ownership))) return -1;
   memset(analysis,0,sizeof(*analysis));m68k_render_plan_init(plan);
   if(m68k_ir_render_evidence_create(evidence)) return -1;
   int status=facts_v2_collect_profile_internal(object,policy,profile,1,0,0,1,0,NULL,analysis,plan,evidence,

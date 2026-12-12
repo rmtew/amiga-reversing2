@@ -1,5 +1,8 @@
 """One names-only code-label contract over native accepted symbol records."""
 import json
+import contextlib
+import shutil
+import tempfile
 import os
 import time
 from contextlib import contextmanager
@@ -18,7 +21,7 @@ from tests.restore_workflow.scope import measured,set_phase
 
 
 @contextmanager
-def admitted_code_owner(folder,labels=0,routines=0,*,canonical=True):
+def admitted_code_owner(folder,labels=0,routines=0,*,canonical=True,disk=False):
     text,metadata,tail=workload(labels,routines)
     # Explicit word-format assertions close the source grammar, not code
     # reachability. The separate legacy seed case owns actual raw admission.
@@ -27,18 +30,34 @@ def admitted_code_owner(folder,labels=0,routines=0,*,canonical=True):
         'citation':'Explicit public word-format source owner.'}]
     if routines:metadata['seeded_entities'].append({**metadata['seeded_entities'][0],'addr':406,'end':408})
     path=folder/'source.s';path.write_text(text)
-    with project_fixture(source_path=path,metadata_fields=metadata) as f,real_server() as origin:
-        c=Session(origin,f);c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')
-        mutate(c,'target.code_label.add',{'hunk':0,'addr':6,'name':'named_helper'})
-        current=normal.open_current(f['root'],project_root=ROOT);before=source(c);started=time.perf_counter();capture={}
-        # Existing explicit native admission and existing primary importer.
-        # Not a new service, command or implicit/default upgrade.
+    with contextlib.ExitStack() as stack:
+        if disk:
+            from tests.test_disk_set import fixture as make_disk
+            from tests.test_restore_caller_session import MemberSession
+            from tests.test_restore_region_disk import selected
+            raw,_=dc.cb.assemble_platform_source_text_with_c_backend('amiga-raw',text,project_root=ROOT)
+            target=Path(tempfile.mkdtemp(prefix='restore_code_owner_',dir=ROOT/'targets'));target.rmdir()
+            _,target,paths,_=make_disk(folder,project_root=ROOT,target_name=target.name,
+                main_data=raw,main_text=text,main_metadata=metadata,return_offset=10)
+            stack.callback(shutil.rmtree,target,ignore_errors=True)
+            original=folder/'main-original.bin';original.write_bytes(raw)
+            f={'root':target,'target':target.name,'raw':raw,'original':original,'media_paths':paths}
+        else:f=stack.enter_context(project_fixture(source_path=path,metadata_fields=metadata))
+        origin=stack.enter_context(real_server());c=MemberSession(origin,f) if disk else Session(origin,f)
+        c.call('state',migrate_current_definitions=True,**({'media_paths':f['media_paths']} if disk else {'source_routing':'source-routes-v2'}))
+        if disk:
+            from tests.test_accepted_call_boundary import normal_edit
+            normal_edit(c,'target.code_label.add',{'hunk':0,'addr':6,'name':'named_helper'})
+        else:mutate(c,'target.code_label.add',{'hunk':0,'addr':6,'name':'named_helper'})
+        current=selected(f)[1] if disk else normal.open_current(f['root'],project_root=ROOT)
+        before=source(c);started=time.perf_counter();capture={}
         if canonical:
             doc=symbols.capture(current.document(),profile=capture)
             current=cc.import_current(current.store,doc,current.original,expected_parent=current.revision)
         admission=time.perf_counter()-started
         assert source(c)==before
         yield c,f,current,{'capture':capture,'seconds':admission}
+
 
 
 @pytest.fixture(scope='module')

@@ -390,8 +390,6 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         contextual=bool(candidate.get('source_routine_inputs'))
         artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, canonical_output=canonical and not contextual, **({'control':True, 'runtime_views':runtime_views} if control else {}))
         with contextlib.closing(artifact):
-            if control:
-                candidate = {**candidate,'definitions':{k:captured[k] for k in candidate['definitions']}}
             candidate = sr.capture_source_definitions(candidate, artifact, captured,raw=current.raw)
             extent_work={'scope':'one shared full/selected admission contract; proofs rederived by atomic publisher; pre-projection refresh retired'}
             profile = dict(artifact._definition_profile)

@@ -1142,8 +1142,9 @@ def capture_source_definitions(document, artifact, captured, *, raw=None):
         function.restype = C.c_int
         document[field] = json.loads(artifact._text_from_artifact_call(function))
     document["source_selections"] = captured["source_selections"]
-    if "output_ownership" in captured:
-        document["definitions"]={**document["definitions"],"output_ownership":captured["output_ownership"]}
+    contribution=require_owned_control_output(document,captured)
+    document['definitions']={**document['definitions'],**contribution['families'],
+        'output_ownership':contribution['ownership']}
     if 'source_dependencies' in captured or document['policy'].get('memory_regions'):
         document['source_dependencies'] = {
             'schema': 'restore-source-dependencies-v1', 'input': document['input'],
@@ -1625,6 +1626,20 @@ def body_output_binding(document):
     from . import definition_checkpoint as dc
     return {**{k:document[k] for k in ('member','input','context','backend_sha256')},
             'policy_sha256':dc.sha(dc.canonical({k:v for k,v in document['policy'].items() if k!='entry_comments'}))}
+
+
+def require_owned_control_output(document,captured):
+    """Actual producer-owned control arrays, not a count-only input claim."""
+    own=captured.get('owned_control_output')
+    names=('facts','spans','labels','label_requests','relative_dispatches')
+    if (not isinstance(own,dict) or own.get('binding')!=body_output_binding(document) or
+            set(own.get('families',{}))!=set(names) or
+            any(captured.get(name)!=own['families'][name] for name in names) or
+            captured.get('output_ownership')!=own.get('ownership')):
+        raise ValueError('native control capture ownership/contribution differs or is missing')
+    require_control_output_header(own['ownership'],document['input']['size'],
+        (len(own['families']['facts']),len(own['families']['label_requests'])))
+    return own
 
 
 def require_owned_body_output(document,captured):

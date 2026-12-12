@@ -54,11 +54,16 @@ def test_normal_output_ownership_and_body_refusals_preserve_head(tmp_path,mode):
                 artifact,captured,elapsed=native(*args,**kwargs)
                 # Discriminating faulty-producer control: a previously owned
                 # structured body cannot silently become an unowned raw tail.
-                unit=next(r for r in captured['source_selections'] if r['kind']=='structured_data')
-                unit['kind']='bytes';unit.pop('selected_owner',None)
+                # Native bodies are immutable. Replace the transport row,
+                # not that frozen witness, so this reaches payload validation.
+                rows=list(captured['source_selections'])
+                index=next(n for n,r in enumerate(rows) if r['kind']=='structured_data')
+                unit=dict(rows[index]);unit['kind']='bytes';unit.pop('selected_owner',None)
+                rows[index]=unit;captured['source_selections']=rows
+                assert any(r['kind']=='structured_data' for r in captured['owned_body_output']['units'])
                 return artifact,captured,elapsed
             with patch.object(dc,'reconcile_artifact',unsupported):
-                with pytest.raises(OperationRefusal,match='producer unsupported'):
+                with pytest.raises(OperationRefusal,match='owned native body payload differs'):
                     root_seed(c,'unowned_raw_body',40)
         else:
             with patch.object(dc,'reconcile_artifact',incomplete if mode=='missing_native' else native):

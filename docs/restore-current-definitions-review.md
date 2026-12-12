@@ -10240,3 +10240,79 @@ repair are separately inventoried.
 frozen receipt and process accounting](validation/restore-keyed-label-permissions-v1.json).
 No default, main, target/private media, F.O.F.T. pilot, specialist Pandora or merge
 change is included.
+
+### Wider owned recovery correctness (after 1d911071)
+
+The original stale/missing type-permission failures now recover through the
+ordinary raw and canonical disk route. The Python constructor suppressed the
+control capture callback on accepted-CFG reuse, and the native entry also
+prohibited that callback. Source/body capture therefore had no actual owned
+control contribution. The shared collector now exports its real five control
+families for both fresh control reconstruction and authenticated accepted-CFG
+reuse. Reuse requires complete imported ownership and an ownership sink; it
+does not assert newly discovered reachability. One native rebuild was required;
+public fixtures actually re-admit engine `6ba43386fc1b17f40bf194de01fedc110bae8a6a02b8f4ca95c34e6f23cfafab`.
+
+The native generation owns immutable control arrays and its body witness.
+The callback projections share those arrays; the operation retains the generation
+until canonical capture finishes. Publication validates input/context/engine and
+policy binding, the exact control payload (not merely counts), body payload and
+ownership. A same-count changed fact is rejected. This adds freezing/wrapper
+work at capture; allocation/peak effects have not been qualified, and no resource
+or timing win is claimed. No new persisted authority or empty contribution was
+introduced.
+
+Final focused normal run: **12 pass in 132.16 s**. Both stale/missing raw/disk
+cases rederive usable permissions: the next ordinary field change is selected,
+then inverse returns exactly to the recovered revision. Independent clean facts
+and request multiplicities agree. The wider native producer runs outside the
+exclusive lock. A gated native result coexists with an accepted foreground note
+without discard/retry; a same-type edit produces an explicit conflict and keeps
+the foreground result. Pending work is explicitly not current evidence. Fresh
+process readback and selective inverses preserve the note. A final missing-proof
+disk frozen revision is independently assembled by native and vasm, rebuilt and
+redecoded exactly, including linked/overlay/data owners and opaque bytes.
+
+Additional focused controls: **16 pass in 132.59 s** for the six original
+proof/policy cases plus ten raw/disk malformed capture cases. Active-context
+wider raw/disk capture passes the same producer contract, including outside
+reader source, clean reference and reopen/inverse. The 65-instruction
+code→data→code control and its independent disk oracle passed on this same
+native engine before the final immutable-control hardening; that earlier source
+pin is kept separate. Final normal run repeats the independent frozen oracle
+after hardening, not the entire broad suite.
+
+Final hardening follow-up: **six pass in 32.55 s** for active raw/disk recovery,
+native missing-import/sink refusal and same-count corrupted payload controls.
+
+Audit/retirement disposition (supersedes the prior wider-recovery red row):
+
+| Actual path / evidence | Disposition and remaining gate |
+| --- | --- |
+| Constructor callback suppression, native blanket sink refusal, control-only Python definitions-copy branch | Replaced/removed by shared actual owned control capture. Native missing-import/sink negatives still refuse. No alternate writer. |
+| `restoration_current_semantics._save_impl` → `current.document()` / `symbols.resolved()` | Still whole-owner compatibility DTO preparation for legitimate wider work. Correctness now qualified for tested raw/disk recovery, not bounded work. Retire only when complete selected imports/output ownership cover its actual callers. |
+| `definition_type_scopes._save` → selected solver → `source_symbol_program.save_selected_field` | Existing selected field route remains; recovery now restores a genuinely usable permission. Original 0/64 strict metadata/absolute allocation/250 ms gates remain open, not rerun on the new engine. |
+| Context-wide `project_contexts` / `symbols.project` reconstruction | Retained for wider contextual output. Active raw/disk test exercises actual caller/outside-reader source; arbitrary call/SCC/alias/shared-memory closure remains conservative. No general semantic independence claim from lexical composition. |
+| Noncanonical definition families, routine/record and selected control writers | Existing real callers retained on the one atomic publisher. This focused repair does not establish their replacement coverage or authorize deleting them. Old-format migration/read/export/inverse remain until their separate compatibility/cutover gates pass; no replay added. |
+| Unsupported-body fault injector and legacy IO assertion | Test repairs separately proved: mutate a transport row rather than frozen native output, and assert the actual existing 12-field ABI plus oversized-tail sentinel. Neither weakens production validation. |
+
+Process accounting: one ~19 s native build, no integrated run, two frozen synthetic
+disk oracles at meaningful ownership milestones. Disk media/owner fixture repair
+preceded the intended red; native callback diagnostic isolated the second guard;
+the first broad control run exposed the frozen-row observer issue, not a product
+failure. Compatibility observer run was 34 pass/one stale ABI assertion in
+12.54 s; final focused normal run proves that repaired assertion. All individual
+runs, source/engine pins and failure classifications are preserved in the
+[receipt](validation/restore-wider-owned-recovery-v1.json). Focused test setup and
+clean comparison times are not ordinary edit latency samples.
+
+Reproduce the final workflow (public fixtures, existing built engine):
+
+```sh
+PYTHONPATH=. RESTORE_WIDER_FINAL_VERIFY=1 /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_unified_source_session.py::test_canonical_semantic_save_never_refreshes_stale_evidence tests/test_restore_unified_source_session.py::test_wider_owned_recovery_is_off_lock_and_atomic tests/test_definition_checkpoint.py::test_legacy_definition_entry_does_not_read_a_source_capture_tail 'tests/test_restore_owned_output.py::test_normal_output_ownership_and_body_refusals_preserve_head[unsupported_data]'
+```
+
+Default mutable media/tool custody and its lock cost, general metadata growth,
+historical allocation ceilings, cold/live timing misses, migration/retained
+operation and integrated acceptance gates remain separate and open. No private
+media, target, authority/default, Pandora, main, pilot or merge change.
