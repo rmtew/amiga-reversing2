@@ -347,7 +347,12 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
     """
     marker='source_globals/symbol_program'
     touched=set(changes)|set(removed)
-    if not any(n.startswith(('source_globals/','source_presentation/','definitions/')) or n=='source_selections' or (n.startswith('policy/') and n!='policy/entry_comments') for n in touched):return
+    # A primary region is an emitter input, including inherited source views.
+    # It is no longer an optional analysis observation that can be replaced
+    # while unchanged relative aliases silently retain their old meaning.
+    unit_names=[name for name in touched if name.startswith('source_routine_boundaries/')
+        and (base.manifest['groups'].get(name,{}).get('contribution_schema') or changes.get(name,{}).get('contribution_schema'))]
+    if not unit_names and not any(n.startswith(('source_globals/','source_presentation/','definitions/')) or n=='source_selections' or (n.startswith('policy/') and n!='policy/entry_comments') for n in touched):return
     if marker not in base.manifest['groups'] and marker not in changes:return
     LOADED_SOURCE.require_current()
     if proof is not None:
@@ -355,7 +360,7 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
         proof.require(base,changes,removed,protection)
         return
     if complete_accepted_restore(base,changes,removed,restore_prior):return
-    if partition_delta(base,changes,removed,restore_prior=restore_prior):return
+    if not unit_names and partition_delta(base,changes,removed,restore_prior=restore_prior):return
     if marker in removed:
         if restore_prior is None or restore_prior.store.root!=base.store.root or restore_prior.manifest['header']!=base.manifest['header']:
             raise ValueError('canonical source requires explicit validated re-admission')
@@ -372,7 +377,16 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
         cursor=document
         for p in path[:-1]:cursor=cursor[p]
         cursor.pop(path[-1],None)
-    for name,group in changes.items():
+    projections=dict(changes)
+    for key in unit_names:
+        previous=base.manifest['groups'].get(key,{})
+        proposed=changes.get(key,{})
+        for group in (previous,proposed):
+            if not group.get('contribution_schema'):continue
+            record=base._chunk(key,group['object'])
+            for family in record.get('accepted_contribution',{}).get('outputs',{}):
+                if family not in projections:projections[family]=references.manifest['groups'][family]
+    for name,group in projections.items():
         if not(group['path'][0] in ('source_globals','source_selections','source_presentation','policy','definitions')):continue
         if '/'.join(group['path'])!=name:raise ValueError('canonical source component path differs')
         cursor=document

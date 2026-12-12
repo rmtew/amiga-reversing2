@@ -430,6 +430,6 @@ def test_primary_region_unknown_effect_preserves_authority_or_refuses(tmp_path,c
         current=normal_owner(f,disk)
         retained=[key for key in ('source_routine_boundaries/00000000','source_routine_boundaries/00000012')
                   if current.manifest['groups'][key].get('contribution_schema')==regions.CONTRIBUTION_SCHEMA]
-        assert 'Retain this independent note' in instruction_text(client,0)
         record_property('primary_wider_output',{'disk':disk,'outcome':outcome,'retained_primary_regions':retained})
+        assert 'Retain this independent note' in instruction_text(client,0)
         assert len(retained)==2,'wider native production silently returned to global cell authority'
