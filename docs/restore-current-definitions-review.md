@@ -10667,3 +10667,129 @@ The focused normal runner deliberately exits nonzero for50 unexecuted required
 cases; its two exercised correctness results are green, not whole replacement.
 Same draft only; defaults, authority, main, targets, private media, Pandora, pilot
 and merge remain unchanged.
+
+## Affected-program transaction work contract after ac83269e
+
+This is a **test-first red checkpoint**, not a bounded-save implementation. The
+new ordinary binding witness is in the existing
+`tests/test_restore_semantic_composition.py`; no second runner, command, input
+mode, publisher or performance threshold is introduced. The unchanged default
+normal server is the subject. [Receipt and exact source/engine pins](validation/restore-affected-program-work-contract-v1.json).
+
+For each base/code64/storage64 cohort: one admission/setup, one actual
+`target.data_block.element.set`, acknowledged durable result, revision-pinned
+instruction and outgoing references, then selected-revision source diff. Clean
+full semantic/source comparison, fresh process reopen and exact inverse follow
+outside the measured path. The full operand/reference oracle is retained and a
+missing operand must fail. Routine attribution scans actual complete admitted
+boundaries; no fixture-proximity guess is credited. Existing independent,
+shared-type/name conflict, comment and non-LIFO controls remain unchanged at
+ac83269e on byte-identical production/native code; they were not rerun or
+arithmetically promoted.
+
+All three cases reach the **intended** `whole_owner_document == 0` assertion red,
+after source/reference/diff/clean/reopen/inverse checks succeed. An initial
+31.76s run reused another fixture's hardcoded routine arithmetic and failed
+before the work gate; it is classified as a fixture error, repaired by the
+independent admitted-boundary scan. The matched intended-red run took46.56s.
+Final base checks also pin actual native refusal and the omission oracle, and
+forbid full source/control/layout-family hydration/iteration or consuming
+unrelated payloads individually. Native work must be real and inside the original
+nine-instruction subsystem, not a missing counter defaulted to zero.
+
+| Stage / observed work | Base | 64 unrelated routines | 64 unrelated storage extents |
+| --- | ---: | ---: | ---: |
+| Whole-owner documents | 1 | 1 | 1 |
+| Materialized definition/source rows | 55 | 631 | 183 |
+| Native accepted input instructions / actual queue iterations | 9 /9 | 137 /137 | 9 /9 |
+| Replanned source units | 12 | 140 | 76 |
+| Semantic-job index lookups | 12,064 | 70,534 | 26,074 |
+| Semantic-job index hash bytes | 241,216 | 1,166,263 | 417,224 |
+| Semantic-job definition hash bytes | 191,737 | 2,084,863 | 578,124 |
+| Semantic-job JSON parse bytes | 158,736 | 1,538,943 | 324,898 |
+| Native allocation requests / requested bytes | 369 /3,753,864 | 7,820 /76,358,155 | 484 /5,392,999 |
+| Exclusive semantic-job lock seconds | .095 | .399 | .175 |
+| Current outgoing-reference lookups | 292 | 1,669 | 1,020 |
+| Scoped-diff lookups | 775 | 1,791 | 783 |
+| Instrumented durable / usable seconds | 1.040 /1.297 | 3.533 /3.875 | 1.463 /1.778 |
+
+These are single heavy-observer samples, not medians or250ms qualification.
+Native allocation requests are neither live bytes nor measured peak. Exact
+Python copy-byte and hardware-cache measurements remain unavailable. Input/tool
+checks and publisher lock work remain separately counted in the receipt.
+
+### Concrete shared boundary, not a local counter fix
+
+`restoration_current_semantics._save_impl` tries selected reconciliation, then
+hydrates `current.document()`. The owner reducer parses the complete metadata and
+projects independent assertions plus all layouts. Full native analysis replans
+all accepted source, and `CurrentDefinitions.prepare_update` validates the full
+candidate (plus full proof rederivation where admitted). Default current
+references/diff still consume legacy family records. The publisher writes only
+changed objects in many cases, but this does not bound preparation or readers.
+
+The actual output is **not just two decorated instructions**: binding converts
+the old bytes cell at30 to a native structured-data owner, changes its required
+control label and physical source name/use at0, and creates typed operands20/24.
+The same public caller at16 reaches callee24. A direct check through the existing
+native boundary API refuses with **`call requires admitted input/effect boundary`**
+using the real accepted code and unchanged empty declared-summary list. The
+paired region bundle also refuses. This is a checked interface prerequisite,
+not permission to infer an empty effect or change the fixture contract.
+`OwnedOutputReplacement.region` further requires instruction-only output,
+complete-empty bodies and preservation of control; `m68k_region_source_bundle.inc`
+explicitly constructs that instruction/expression-only contribution. Applying
+it to this binding would retain the old data/label/source use. No such shortcut
+or partial permission is enabled.
+
+The chosen implementation unit is **one accepted owner-qualified contribution
+transaction**, extending the existing shared region contract rather than adding
+another representation:
+
+1. Admission/full production emits the actual native callee/entry import and its
+   code/policy positive/negative claims into existing cold accepted boundaries.
+   Selected transfer consumes that same import; unknown domains stay unknown.
+   Do not feed a derived contract back as an authored pure-function assertion.
+2. Full and selected native generation own instruction **and physical body,
+   label/control, declaration and use** contributions by stable source ranges.
+   Complete-empty and unknown remain distinct. Region replacement must retract
+   old bytes/instructions/aliases and preserve overlapping support/multiplicity.
+3. Planning consumes keyed canonical owner/type/extent and namespace claims.
+   `source_policy_inputs` full-family fingerprints and `TargetMetadata`/layout
+   projection cannot remain the ordinary authority check. Versioned admission
+   must preserve logical proof identity, old frozen reads and explicit migration.
+4. The existing atomic publisher consumes only the selected complete
+   contribution and authenticated ancestors, not a filtered full document.
+   Disjoint accepted work survives without another solve; actual shared
+   type/name/callee/storage/alias changes conflict or widen off-lock.
+5. Current source/outgoing uses and selected-revision diff read those same
+   primary cells/deltas. Intrinsic routing ancestry and the existing exact
+   metadata/diff red stay counted; a primary-payload win is not flat total work.
+
+Ownership/lifetimes: immutable originals/tools stay with the existing operation
+lease and current mutation/publication guards. Selected policy/source records
+are borrowed until the synchronous solver; compact instruction/body/range and
+claim arrays are operation-owned. Native outputs live until the existing root
+transaction consumes them; unchanged immutable pages are shared. Cold boundary
+proofs do not enter hot source bodies. No whole-document copy, per-cell native
+heap allocation, retained solver packet, optional-diagnostic cache or post-save
+index is justified. These are design requirements, **not measured savings**.
+
+Retirement criteria: remove the ordinary full-document owner reducer/preparation
+for the admitted class only after this exact normal contract, original
+composition/conflict controls, corruption/stale/abort, restart/selective inverse
+and one final independent frozen byte oracle pass. Keep the full producer for
+real broad closure and explicit old-format/migration/export needs; do not simply
+filter its output or revive the old projection/edit session as a second writer.
+The current code has not yet implemented that complete replacement, so the gate
+stays red. There is no new production metadata or speculative cache to retain.
+
+Process: zero native builds, integrated runs or full-media rebuilds. One matched
+three-cohort run after the fixture repair; two base-only contract hardenings
+10.43/9.28s and two small native-interface probes. Existing public fixtures and
+engine `ea3a5869` reused; no private media, targets, defaults, authority, main,
+Pandora, pilot or merge changes. No before/after improvement is claimed.
+
+```sh
+PYTHONPATH=. <repository-python> -m pytest -q tests/test_restore_semantic_composition.py -k affected_program --junitxml=RESULT.xml
+```
