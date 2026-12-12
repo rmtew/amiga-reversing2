@@ -763,7 +763,7 @@ class AcceptedRegionInput:
             from .definition_region_storage import selected_units
             targets=[selected_units(self.view,site,site+size)[0] for site,size in self.effect_import['call_target_sites']]
         if self.view is not None:
-            from .source_symbol_program import SelectedSourceInputs
+            from .definition_owned_program import SelectedSourceInputs
             if inputs is None:
                 selected={u['source_offset']:u for u in (*self.units,*targets)}
                 inputs=SelectedSourceInputs(self.view,list(selected.values()),self.region['policy']['custom_structs'],dll,owned_units=self.units)
@@ -862,7 +862,7 @@ class AcceptedRegionResult:
         return iter((self.region,self.selected,self.native))
 
     def canonical(self,current):
-        from .source_symbol_program import region_output
+        from .definition_owned_program import region_output
         if {k:current.manifest['header'][k] for k in self.binding}!=self.binding:
             raise ValueError('region result current owner differs')
         ownership=OwnedOutputReplacement.region(current,self)
@@ -1177,7 +1177,7 @@ def source_resource(current,original):
     current._fresh_export_subject(original)
     # Register/authenticate every consumed source component on each export;
     # shared parsed pages and DTOs never excuse corrupt backing objects.
-    ignored=('source_type_inputs','source_routine_boundaries','source_dependencies','source_scope_epoch','predicate_reviews/')
+    ignored=('source_type_inputs','source_routine_boundaries','source_dependencies','accepted_source_dependencies','source_scope_epoch','predicate_reviews/')
     groups={k:v for k,v in current.manifest['groups'].items()
             if not k.startswith(ignored) and k not in ('record_projection_inputs','source_policy_inputs','review_notes','legacy_audit')}
     for group in current.manifest['groups'].values():

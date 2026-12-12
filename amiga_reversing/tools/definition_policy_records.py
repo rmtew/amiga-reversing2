@@ -339,6 +339,20 @@ def entry_lookup_provenance(current, views, *, fresh=False):
     absence. Use the existing owner index; never materialize the whole report
     or trust a caller-supplied empty diagnostics array.
     """
+    from . import definition_owned_program as primary
+    if primary.present(current):
+        group=current.manifest['groups'].get(primary.PROOFS)
+        if group is None:raise ValueError('accepted entry lookup ownership needs admission')
+        primary.require_header(group,primary.PROOFS)
+        if group.get('complete') is not True or group.get('scope')!=[0,current.manifest['header']['input']['size']]:
+            raise ValueError('accepted entry lookup absence coverage is unknown')
+        spans={(v['request']['start'],v['producer_end']) for v in views}|{(v['start'],v['end']) for v in views}
+        descriptors={}
+        for start,end in spans:
+            for prefix in interval_prefixes(start,end):
+                descriptors.update(group['chunks'].prefix_items('00000000:'+prefix.rstrip(':')))
+        rows=[r for _,d in sorted(descriptors.items()) for r in primary.observations(current,d,fresh=fresh) if r['kind']==13]
+        return {'schema':'restore-source-dependencies-v1','rows':rows}
     group = current.manifest['groups'].get('source_dependency_rows')
     if (group is None or group.get('path') != ['source_dependencies','rows']
             or not hasattr(group.get('chunks'),'prefix_items')):

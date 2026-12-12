@@ -42,6 +42,16 @@ def migration_groups(current):
             value={**value,'chunks':MetadataMap.create(current.store.root,dict(chunks),domain=chunks.index.domain)}
             changes[name]=value;rebuild=True
         rows[name]=value
+    from . import definition_owned_program as owned_program
+    marker='source_globals/symbol_program'
+    if marker in rows and owned_program.GROUP not in rows:
+        # Explicit existing metadata admission owns this full typed validation.
+        # No semantic proof is rebound just because the source codec changes.
+        rows=owned_program.admit(current.store,current.document(),rows)
+        changes.update({n:rows[n] for n in (owned_program.GROUP,owned_program.PROOFS)})
+        rebuild=True
+    elif owned_program.GROUP in rows and owned_program.PROOFS not in rows:
+        raise ValueError('owned source program lacks dependency authority')
     if not rebuild:
         if not changes and current.manifest['schema']!=LEGACY_SCHEMA:return None
         return previous.changed(changes) if isinstance(previous,MetadataMap) else rows

@@ -62,11 +62,17 @@ def edit(current,*,offset,text,expected_revision,operation,fault=None):
         if operation!='add' and old is None:raise ValueError('comment absent or ambiguous')
         if GROUP not in current.manifest['groups']:
             raise ValueError('comment lane absent; schema admission required')
-        units=current.manifest['groups']['source_selections']
-        key=f"{0:08x}:{offset//units.get('page_size',cc.PAGE):08x}"
-        descriptor=units['chunks'].get(key) if units['kind']=='paged-list' else None
-        matches=[u for _,u in current._chunk('source_selections',descriptor)
-                 if u['section_index']==0 and u['source_offset']==offset] if descriptor else []
+        from . import definition_owned_program as primary
+        primary_source=primary.present(current)
+        if primary_source:
+            key,descriptor,value=primary.at(current,offset)
+            matches=[primary.unit(value)] if value[1]==offset else []
+        else:
+            units=current.manifest['groups']['source_selections']
+            key=f"{0:08x}:{offset//units.get('page_size',cc.PAGE):08x}"
+            descriptor=units['chunks'].get(key) if units['kind']=='paged-list' else None
+            matches=[u for _,u in current._chunk('source_selections',descriptor)
+                     if u['section_index']==0 and u['source_offset']==offset] if descriptor else []
         if len(matches)!=1:raise ValueError('comment requires an admitted source boundary')
         group=current.manifest['groups'][GROUP]
         if operation=='replace' and group['kind']=='paged-list':
@@ -87,7 +93,7 @@ def edit(current,*,offset,text,expected_revision,operation,fault=None):
             changed=cc._group(current.store.root,['policy','entry_comments'],rows)
         def reconcile(base,live):
             require_current()
-            current_units=live.manifest['groups'].get('source_selections',{})
+            current_units=live.manifest['groups'].get(primary.GROUP if primary_source else 'source_selections',{})
             if current_units.get('kind')!='paged-list' or current_units.get('chunks',{}).get(key)!=descriptor:
                 raise ValueError('stale comment source boundary; refresh before retry')
             if comment_at(live,offset)!=old:

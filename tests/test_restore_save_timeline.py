@@ -1,4 +1,5 @@
 """Normal explicit-custody edit timeline; diagnostic nesting is never a budget pass."""
+from amiga_reversing.tools import definition_owned_program as owned_program
 import contextlib
 import cProfile
 import functools
@@ -65,7 +66,7 @@ def test_normal_pinned_save_timeline(tmp_path,call_routine,disk,record_property)
         def barrier(fd):
             with t.span('directory_barrier' if stat.S_ISDIR(os.fstat(fd).st_mode) else 'file_barrier'):return fsync(fd)
         targets=[(scopes,'region_bundle','native_region'),(records.AcceptedCallBoundary,'solve','call_prefix'),
-            (symbols,'region_output','canonical_output'),(symbols.SelectedSourceInputs,'__init__','source_inputs'),
+            (owned_program,'region_output','canonical_output'),(owned_program.SelectedSourceInputs,'__init__','source_inputs'),
             (cc.ScopedComponentUpdate,'commit','commit'),(cc.ScopedComponentUpdate,'stage','stage'),
             (cc._PublicationProof,'binding','proof_identity'),(cc,'_persist_manifest','manifest'),
             (resources,'before_publish','final_guard'),(resources.OperationFrame,'check','authenticate_files'),

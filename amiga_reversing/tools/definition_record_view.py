@@ -74,6 +74,10 @@ def _pages(current, key, start, end):
 
 
 def _rows(current, key, start, end):
+    if key=='source_selections':
+        from . import definition_owned_program as owned_program
+        if owned_program.present(current):
+            return [owned_program.unit(value) for _,_,value in owned_program.window(current,start,end)]
     pages = _pages(current, key, start, end)
     if current.manifest["groups"][key]["kind"] == "value":
         return pages[0][1]

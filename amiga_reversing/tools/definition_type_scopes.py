@@ -433,6 +433,8 @@ def boundary(current,start):
 
 def _source_cells(current,start,end):
     from .definition_record_view import _pages
+    from . import definition_owned_program as primary
+    if primary.present(current):return [(key,d) for key,d,_ in primary.window(current,start,end)]
     group=current.manifest['groups']['source_selections']
     if group['kind']!='paged-list':
         raise WiderAnalysisRequired('source cells require admitted page boundaries')
@@ -458,7 +460,9 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
         changed=[]
         if any(live.manifest['groups'].get(name)!=desc for name,desc in proofs.items()):changed.append('admitted ownership proof')
         if entry_import is not None and ('source_routine_inputs' not in live.manifest['groups'] or policies.semantic_entry(live._borrow_value('source_routine_inputs'))!=entry_import):changed.append('accepted entry import')
-        if any(live.manifest['groups']['source_selections']['chunks'].get(key)!=desc for key,desc in comment_cells.items()):
+        from . import definition_owned_program as primary
+        source_group=live.manifest['groups'][primary.GROUP] if primary.present(live) else live.manifest['groups']['source_selections']
+        if any(source_group['chunks'].get(key)!=desc for key,desc in comment_cells.items()):
             changed.append('comment source boundary')
         actual=dependencies(live.manifest['groups'],record=roots[0] if scoped else None)
         if actual!=strict:changed.append('routine control/input epoch')
@@ -473,7 +477,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
         for (start,end),rows in expected_seeds.items():
             if seed_rows(live,start,end)!=rows:changed.append('policy/entry_register_seeds: routine entry roles')
         for span,rows in expected_units.items():
-            chunks=live.manifest['groups']['source_selections']['chunks']
+            chunks=source_group['chunks']
             if any(chunks.get(key)!=desc for key,desc in rows):changed.append('routine source cells')
         if changed:raise DefinitionDependencyConflict(changed)
     # Pure guard inputs, captured from accepted definitions. Bind every

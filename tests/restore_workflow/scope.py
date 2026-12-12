@@ -187,6 +187,10 @@ def measured(*, read_sets=False, allocation_counts=False):
         return value
     hash_content=resources.content_hash
     def measured_content(raw,path=None,*,category="definition"):
+        if category=='tool-source':
+            add('implementation_auth_read_bytes',len(raw))
+            add('implementation_auth_hash_bytes',len(raw))
+            add('implementation_auth_hash_calls',1)
         if category=='comment-code':add('comment_code_auth_bytes',len(raw))
         if category=='original-input':add('original_input_auth_bytes',len(raw))
         if category=='component-root':add('component_root_auth_bytes',len(raw))
@@ -288,6 +292,16 @@ def measured(*, read_sets=False, allocation_counts=False):
     owner=ProjectDefinitions.open_owner;recover=disk_set.DiskSet.recover
     extract=disk_codecs.ByteRanges.extract;digest=disk_codecs.digest
     lock=RevisionStore._lock;save=sem._save;read_bytes=Path.read_bytes
+    from amiga_reversing.disasm.behaviour_validation import LoadedSource
+    implementation_guard=LoadedSource.require_current
+    def measured_implementation_guard(loaded):
+        before=getattr(_LOCAL,'implementation_source',None)
+        _LOCAL.implementation_source=str(loaded.path.resolve());began=time.perf_counter()
+        add('implementation_auth_calls',1)
+        try:return implementation_guard(loaded)
+        finally:
+            add('implementation_auth_seconds',time.perf_counter()-began)
+            _LOCAL.implementation_source=before
     validate=ProjectDefinitions._validate;fresh=ProjectDefinitions.fresh;revision_path=RevisionStore.path;canonical=dc.canonical
     def measured_validate(*args,**kwargs):
         previous=getattr(_LOCAL,'project_validation',False);_LOCAL.project_validation=True
@@ -396,6 +410,8 @@ def measured(*, read_sets=False, allocation_counts=False):
         finally:_LOCAL.images=before
     def measured_bytes(path):
         value=read_bytes(path)
+        if getattr(_LOCAL,'implementation_source',None)==str(path.resolve()):
+            add('implementation_auth_read_bytes',len(value))
         if getattr(_LOCAL,'assembly_tool_source',None)==str(path.resolve()):
             add('assembly_tool_source_read_bytes',len(value))
         if getattr(_LOCAL,'native_auth',False):add('native_tool_auth_read_bytes',len(value))
@@ -523,6 +539,8 @@ def measured(*, read_sets=False, allocation_counts=False):
             disk_codecs.ByteRanges,'extract',classmethod(measured_extract)),patch.object(RevisionStore,'_lock',measured_lock),patch.object(
             sem,'_save',measured_save)):
             patches.enter_context(observer)
+        patches.enter_context(patch.object(LoadedSource,'require_current',measured_implementation_guard))
+        result['__coverage__']['implementation_authentication']=True
         _RECORDER=add
         try:yield result
         finally:_RECORDER=None

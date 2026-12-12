@@ -9896,3 +9896,113 @@ proofs; no integrated or159-test compatibility loop was run. Python/native total
 peak, cache misses and controlled admission/cold/live regression remain unmeasured.
 Defaults, authority, main, targets, private media, pilot, Pandora and merge are
 unchanged.
+
+### Owned native generation as the canonical source authority (after d37debe8)
+
+The replacement now publishes `accepted-source-sites-v1` through the existing
+immutable component root and atomic writer. One hot cell owns a typed native
+instruction or body, its exact source span, expression slots and native identity.
+Sparse, separately addressed `accepted_source_dependencies` records own actual
+native observations. Authenticated complete absence is different from unknown
+observation coverage; neither declares unknown memory/call effects empty.
+Native unknown/escape and joined region barriers remain authoritative.
+
+This is a primary encoding, not a persisted wrapper around the old source
+families. Canonical roots remove `source_selections`, `source_globals/expressions`
+and `source_dependency_rows`. Full native rederivation and selected replacement
+write the same cells; body topology changes require the complete native body
+output, rather than inheriting old instructions or manufacturing coverage.
+Native static-expression order and instruction/operand order are checked at
+admission and preserved by the explicit full interchange projection.
+
+Ownership/layout ledger:
+
+- The native plan and owned generation retain the existing contiguous body,
+  instruction, expression, symbol and use arrays; this change does not add a
+  native arena or a second solver. Full publication borrows the actual captured
+  body envelope instead of recapturing it to obtain permission.
+- A request owns selected cell DTOs and one native slot-resolution input. C
+  instruction/global arrays are constructed once; contiguous prefix/suffix
+  views borrow the arrays, while discontiguous selections record copy bytes.
+  Their lifetime ends with the operation; nothing is retained as authority.
+- The hot wire cell is `[section,offset,size,kind,payload,expressions,identity]`.
+  Body payload is typed selected-owner/fragment/relocation data, not emitted
+  text or original media. Four stable empty operand reservations preserve
+  negative use dependencies without a global expression ordinal scan.
+- Cold observations retain native multiplicity and per-consumer ownership.
+  The stored header binds coverage to the authenticated owner size. Guards
+  bind both the exact consumed descriptors and that absence/coverage contract.
+- Existing immutable index pages, object durability staging, root locking and
+  HEAD replacement retain their current lifetimes and crash protocol. Public
+  source/reference reads use the cell plus the existing native slot resolver.
+  Full export/clean interchange explicitly materializes all source; ordinary
+  selected preparation does not manufacture old-family lists.
+
+Retirement register update: `SelectedSourceInputs`, `region_output` and
+`require_region_source_site` moved out of `source_symbol_program` without
+forwarding aliases; actual producers now consume the primary cell contract.
+The fake ordinal-page adapter for new cells was removed. Current outgoing
+reference extraction takes typed records through the common extractor, without
+an alias facade. Full/selected canonical writers no longer serialize the three
+retired families. Old canonical roots require the existing explicit metadata
+migration, verified against actual previous indexed input; old frozen readers
+and accepted-root inverse remain supported without refreshing semantic proofs.
+
+**Open retirement boundary:** noncanonical existing scalar/record callers still
+have real legacy source-family writers. They cannot be deleted on this evidence;
+they must migrate through this same native generation contract with their own
+parity gates. Old full interchange/export remains a read projection, not a
+second normal authority. General package/asset/relocation producers, arbitrary
+call/SCC closure, full cutover, historical absolute allocation controls, exact
+metadata scaling and 250 ms usability remain separately unqualified/red.
+
+Measurements and exact executable results are recorded in
+[the owned-cell receipt](validation/restore-owned-program-cells-v1.json).
+No CPU cache-miss measurement, Python allocator total, isolated memory peak or
+unprofiled cold/live latency improvement is claimed. No native engine rebuild,
+integrated suite, private media, default/authority/target/Pandora or merge change
+was made in this slice.
+
+The former family tuple shape also survives at
+`source_symbol_program.source_unit_at` for namespace/label callers. It resolves
+one authenticated primary cell, not a source-family alias, but its consumer API
+retirement is still open. Unknown or wrong-scope observation coverage now refuses
+entry certification even when the selected sparse set is empty. The focused
+negative proves that unknown absence cannot be promoted to complete-empty.
+
+Matched d37debe8/current measurements use the same native image and observer,
+including implementation reads, final guards and both current views. Ordinary
+effect saves create20–21 fewer immutable objects and perform20–21 fewer file
+syncs. Across raw/disk0/64, effect object authentication falls by20,071–23,561
+bytes and implementation reads by757,100 bytes per operation. Native requests
+remain481 /3,325,861 bytes; mutable native reads remain160,284,696 bytes for the
+complete measured operation and14,571,336 under lock. No safety lifetime was
+removed. Field saves reduce implementation reads by149,170 bytes but add130–140
+index lookups; raw/disk64 object authentication rises by90 bytes. The new module's
+final authentication increases locked implementation reads by35,067 bytes. These
+introduced costs remain visible; no all-stage work or locked-byte win is claimed.
+
+The original strict end-to-end equality stays **red**: effect raw hash/parse/
+lookups/constructed bytes at0→64 are887,892→935,996 /443,641→469,052 /
+8,839→9,638 /88,292→91,113; disk998,848→1,046,965 /505,967→531,384 /
+9,220→10,019 /90,671→93,491. Source-family removal is not bounded metadata
+qualification. Field metadata also grows; the receipt preserves it separately.
+Heavy-observer durable/current samples span0.736–1.546 /1.049–1.990 s; they do
+not establish unprofiled performance or a controlled timing improvement.
+
+The final unchanged-engine checks comprise19 ownership/lifecycle controls,
+then7 final family/body/admission/frozen passes with the unchanged51-versus49
+allocation red, four original field lifecycle passes and the two original
+strict-work reds. Unknown observation-absence certification has a focused
+negative. One frozen synthetic disk passes independent native/vasm assembly,
+exact media/opaque coverage and linked/overlay/data-owner checks; the later
+unknown-coverage guard is a fail-closed-only change, with unchanged native
+identity and source output. No second frozen proof or integrated suite was run.
+
+First canonical conversion (a broad field save after the saved v4 input) costs
+2.58 s raw /2.33 s disk with the heavy observer, requesting1,099 native
+allocations /7,767,161 bytes. This is explicit preparation, not ordinary restart
+or a hidden edit prerequisite. General initial-project admission, isolated
+native live/peak, Python allocation totals and hardware cache misses are not
+measured here. The receipt records work transferred to admission and costs
+introduced under lock, rather than treating source-cell reads alone as success.

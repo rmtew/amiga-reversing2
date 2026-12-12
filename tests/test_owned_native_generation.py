@@ -208,6 +208,9 @@ def test_normal_wide_output_generation_owns_every_body_before_publish(tmp_path,d
                           'evidence_refs':[row['locator']['row_key']]}))
         assert captured and captured[-1].get('canonical_program'), 'must reach the actual full canonical producer'
         owner=selected(f)[1] if disk else normal_current(f);doc=owner.document()
+        from amiga_reversing.tools import definition_owned_program as owned_program
+        assert owned_program.present(owner) and not owned_program.LEGACY & set(owner.manifest['groups'])
+        assert 'rows' not in owner._borrow_value('source_dependencies'), 'cold observations must have only their separately addressed authority'
         kinds={'instruction':1,'platform_opcode':2,'relocation_anchor':3,'relocation':4,
                'structured_data':5,'string':6,'bytes':7,'reserve':8}
         expected=[(u['section_index'],u['source_offset'],u['source_size'],kinds[u['kind']])

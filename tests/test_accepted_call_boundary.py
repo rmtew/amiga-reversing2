@@ -3,6 +3,7 @@
 Normal active contexts publish complete owned outputs. Selected-work tests
 keep narrower qualified cases distinct from explicit conservative boundaries.
 """
+from amiga_reversing.tools import definition_owned_program as owned_program
 import copy
 import contextlib
 import json
@@ -389,13 +390,15 @@ def test_active_admission_owns_complete_source_sites(tmp_path,call_routine,disk,
     from amiga_reversing.tools.source_symbol_program import resolved
     with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
         normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
-        current=normal_owner(f,disk);group=current.manifest['groups']['source_globals/expressions']
+        from amiga_reversing.tools import definition_owned_program as owned_program
+        current=normal_owner(f,disk);primary=owned_program.present(current)
+        group=current.manifest['groups'][owned_program.GROUP if primary else 'source_globals/expressions']
         record_property('active_site_admission',{'disk':disk,'unrelated_routines':code,
             'header':{k:v for k,v in group.items() if k not in ('chunks','order')},
             'index_root_bytes':getattr(group['chunks'],'descriptor',{}).get('size'),
-            'admitted_sites':sum(k.startswith('field:') for k in group['chunks']),
+            'admitted_sites':sum('source_site_size' in d for d in group['chunks'].values()) if primary else sum(k.startswith('field:') for k in group['chunks']),
             'descriptor_serialized_bytes':len(dc.canonical(dict(group['chunks'].items())))})
-        assert group.get('source_site_schema')=='accepted-instruction-source-sites-v1'
+        assert group.get('schema')==owned_program.SCHEMA if primary else group.get('source_site_schema')=='accepted-instruction-source-sites-v1'
         view=current.value(routines.GROUP)[0]
         producer=regions.selected_units(current,view['request']['start'],view['producer_end'])
         from unittest.mock import patch
@@ -434,7 +437,7 @@ def test_active_admission_owns_complete_source_sites(tmp_path,call_routine,disk,
             records.AcceptedCallBoundary.current(current,producer,(view['start'],view['end']),definition=omitted)
         units=regions.selected_units(current,0,18)
         for unit in units:
-            descriptor=group['chunks'].get(f"field:00000000:{unit['source_offset']:08x}")
+            descriptor=owned_program.source_site(current,0,unit['source_offset']) if primary else group['chunks'].get(f"field:00000000:{unit['source_offset']:08x}")
             assert descriptor and descriptor['source_site_size']==unit['source_size']
             assert set(descriptor['source_symbol_rows'])=={f'1:{n}' for n in range(4)}
         document=resolved(current.document())
@@ -459,7 +462,7 @@ def test_active_admission_owns_complete_source_sites(tmp_path,call_routine,disk,
             # branch expression cannot disappear merely because typed solve
             # still yields the same registers and original instruction bytes.
             from amiga_reversing.tools import source_symbol_program as symbols
-            source_imports=symbols.SelectedSourceInputs.globals
+            source_imports=owned_program.SelectedSourceInputs.globals
             def omit_physical(inputs,*args):
                 globals_,keep=source_imports(inputs,*args)
                 rows=[globals_.expressions[n] for n in range(globals_.expression_count)
@@ -468,7 +471,7 @@ def test_active_admission_owns_complete_source_sites(tmp_path,call_routine,disk,
                 value=records.Globals.from_buffer_copy(globals_)
                 value.expressions=expressions;value.expression_count=len(rows)
                 return value,(*keep,expressions,value)
-            with patch.object(symbols.SelectedSourceInputs,'globals',omit_physical):
+            with patch.object(owned_program.SelectedSourceInputs,'globals',omit_physical):
                 omitted=regions.evaluate(document,current.raw,{'start':0,'end':18,'source_owner':document['member'],
                     'policy':document['policy']},units,document['policy'],document['policy'],roles,roles,[],[],dll,view=current)
                 with pytest.raises(ValueError,match='expression baseline differs'):

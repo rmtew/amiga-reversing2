@@ -420,13 +420,17 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             from amiga_reversing.tools.definition_comment_edit import set_comment
             set_comment(rows,offset,text)
         candidate = _reseal(candidate)
+        owned_bodies=None
         if contextual:
             from amiga_reversing.tools import source_symbol_program as symbols
-            candidate=symbols.project(candidate)
+            output={}
+            candidate=symbols.project(candidate,owned_output=output)
+            owned_bodies=output['bodies']
             from amiga_reversing.tools.definition_routine_inputs import validate_call_contexts
             validate_call_contexts(candidate)
             profile['canonical_projection']='complete accepted region outputs through the shared native capture'
         elif canonical:
+            owned_bodies=captured['owned_body_output']
             output=sr.OwnedOutputReplacement.full(current,baseline,candidate,captured)
             symbols.require_source_bodies(candidate,output)
             candidate=symbols.install_program(candidate,captured['canonical_program'],schema=current.manifest["groups"][symbols.GROUP]["header"]["schema"])
@@ -437,7 +441,7 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             removed.add(owners.GROUP)
         preparing_at=time.perf_counter()
         prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL,
-            compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed,objects=publication_objects)
+            compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed,objects=publication_objects,owned_bodies=owned_bodies)
         if canonical:
             profile['canonical_proof_rederivation']={'scope':'whole accepted owner; native boundary re-evaluation, not digest refresh',
                 'prepare_seconds':time.perf_counter()-preparing_at,

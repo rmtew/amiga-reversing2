@@ -726,8 +726,10 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             if not document[name]:
                 groups[name] = _group(store.root, [name], {})
             for field, value in document[name].items():
+                if canonical and name=='source_globals' and field=='expressions':continue
                 groups[name + "/" + field] = _group(store.root, [name, field], value,control_sites="symbol_program" in document["source_globals"])
         for name in ("source_selections", "source_presentation"):
+            if canonical and name=='source_selections':continue
             groups[name] = _group(store.root, [name], document[name])
         if 'review_notes' in document:
             groups['review_notes']=_group(store.root,['review_notes'],document['review_notes'])
@@ -745,7 +747,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             groups[owners.GROUP] = _group(store.root, [owners.GROUP], document[owners.GROUP])
         if 'source_dependencies' in document:
             groups['source_dependencies'] = _group(store.root, ['source_dependencies'], {k:v for k,v in document['source_dependencies'].items() if k!='rows'})
-            groups['source_dependency_rows'] = _group(store.root,['source_dependencies','rows'],document['source_dependencies']['rows'])
+            if not canonical:groups['source_dependency_rows'] = _group(store.root,['source_dependencies','rows'],document['source_dependencies']['rows'])
         if "source_record_views" in document:
             if not isinstance(document["source_record_views"], list):
                 raise ValueError("incompatible source record-view binding")
@@ -864,10 +866,14 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             from . import definition_region_storage
             from . import source_symbol_program as symbols
             if document.get('source_globals',{}).get('symbol_program',{}).get('schema') == symbols.SCHEMA or any(record.get('region_storage') for record in boundaries.values()):
-                groups['source_globals/expressions']=definition_region_storage.partition_expressions(store,document,groups['source_globals/expressions'])
+                if not canonical:groups['source_globals/expressions']=definition_region_storage.partition_expressions(store,document,groups['source_globals/expressions'])
                 manifest={**manifest,'groups':groups}
                 manifest=definition_region_storage.bind_admission(store,manifest)
                 groups=manifest["groups"]
+        from . import definition_owned_program as owned_program
+        if canonical:
+            groups=owned_program.admit(store,document,groups)
+            manifest={**manifest,'groups':groups}
         if routing:
             from .definition_group_index import MetadataMap
             from .definition_routine_index import prepare,FIELD
@@ -937,7 +943,9 @@ class CurrentDefinitions:
                 self.manifest.get('source_dependency_metadata')==CONTROL_IDENTITIES and
                 self.manifest['groups'].dependency_identity('source_globals/labels') is not None):
             from .definition_project_index import OwnerIndex
-            return self if (self.manifest['groups'].index.writable and
+            from . import definition_owned_program as owned_program
+            needs_program=('source_globals/symbol_program' in self.manifest['groups'] and not owned_program.present(self))
+            return self if (not needs_program and self.manifest['groups'].index.writable and
                 OwnerIndex(self.store.root,self.manifest[FIELD]['index']).writable) else self.migrate_metadata(expected_revision=expected_revision)
         self._fresh_export_subject(self.original)
         self.authenticate_objects()
@@ -967,7 +975,13 @@ class CurrentDefinitions:
             self._loaded[identity] = _read(self.store.root, descriptor)
         value = self._loaded[identity]
         if access is not None and access.observe_rows:
-            read = access.row_reads.setdefault((key, identity), {'calls':0, 'rows':len(value) if isinstance(value,list) else 1})
+            from . import definition_owned_program as owned_program
+            if key==owned_program.GROUP:
+                rows={'calls':0,'rows':1,'source_offsets':[value[1]],'typed_expression_rows':len(value[5])}
+            elif key==owned_program.PROOFS:
+                rows={'calls':0,'rows':len(value[3]),'source_offsets':[value[1]]}
+            else:rows={'calls':0,'rows':len(value) if isinstance(value,list) else 1}
+            read = access.row_reads.setdefault((key, identity),rows)
             read['calls'] += 1
             if key == 'source_selections':
                 read['source_offsets'] = [row['source_offset'] for _,row in value]
@@ -1103,12 +1117,15 @@ class CurrentDefinitions:
         """Full materialization is explicit, for export/wider analysis only."""
         self.authenticate_objects()
         document = copy.deepcopy(self.manifest["header"])
+        from . import definition_owned_program as owned_program
         for name, group in self.manifest["groups"].items():
+            if name in (owned_program.GROUP,owned_program.PROOFS):continue
             target = document
             for part in group["path"][:-1]:
                 target = target.setdefault(part, {})
             target[group["path"][-1]] = (copy.deepcopy(self._chunk(name,group['object']))
                 if name=='source_dependencies' and 'source_dependency_rows' in self.manifest['groups'] else self.value(name))
+        owned_program.project_interchange(self,document)
         from .definition_policy_records import project_document
         project_document(self,document)
         document["admission_policy_sha256"] = dc.sha(dc.canonical(document["policy"]))
@@ -1147,7 +1164,12 @@ class CurrentDefinitions:
         """
         raw = self._fresh_export_subject(original)
         document = dict(self.manifest["header"])
+        from . import definition_owned_program as owned_program
         for group in self.manifest["groups"].values():
+            if group['path'][0]==owned_program.GROUP:continue
+            if group['path'][0]==owned_program.PROOFS:
+                for descriptor in group['chunks'].values():_read(self.store.root,descriptor,parse=False)
+                continue
             if group['path'][0] in {'legacy_audit','predicate_reviews'}:
                 # Optional migration compatibility, not source or a release
                 # dependency. Its own reader authenticates it when requested.
@@ -1205,6 +1227,7 @@ class CurrentDefinitions:
             for part in group["path"][:-1]:
                 target = target.setdefault(part, {})
             target[group["path"][-1]] = value
+        owned_program.project_interchange(self,document,dependencies=False)
         from .definition_policy_records import project_document
         project_document(self,document)
         document["revision"] = self.revision
@@ -1358,7 +1381,7 @@ class CurrentDefinitions:
                 raise ValueError('note owner/input binding changed')
             # A source change during preflight cannot silently re-anchor a note.
             if any(live.manifest['groups'].get(k)!=self.manifest['groups'].get(k)
-                   for k in ('source_selections','source_globals/labels')):
+                   for k in ('source_selections','accepted_source_program','source_globals/labels')):
                 raise ValueError('stale note source scope; refresh and retry')
             group=live.manifest['groups'].get(notes.GROUP)
             if group is not None and (group['kind']!='ordered-list' or group.get('scope_keys')!='note_id'):
@@ -1420,7 +1443,7 @@ class CurrentDefinitions:
         with self._native_scope():
             return ComponentView(self)
 
-    def prepare_update(self, document, *, ignore_groups=(), remove_groups=(), compose_groups=(), objects=None):
+    def prepare_update(self, document, *, ignore_groups=(), remove_groups=(), compose_groups=(), objects=None, owned_bodies=None):
         """Prepare changed immutable objects off the writer lock.
 
         The full read set is conservative. Only explicitly lexical/disposable
@@ -1478,6 +1501,8 @@ class CurrentDefinitions:
         owners.validate(document)
         if any(document.get(key) != value for key, value in self.manifest['header'].items()):
             raise ValueError('semantic update changed immutable subject binding')
+        from . import definition_owned_program as owned_program
+        use_owned=canonical or owned_program.present(self)
         changes = {}
         if owners.GROUP in document and owners.GROUP not in self.manifest['groups']:
             changes[owners.GROUP] = _group(self.store.root, [owners.GROUP], document[owners.GROUP])
@@ -1489,15 +1514,17 @@ class CurrentDefinitions:
         for family in ('policy', 'definitions', 'source_globals'):
             for field, value in document[family].items():
                 name = family+'/'+field
+                if use_owned and name in owned_program.LEGACY:continue
                 if name not in existing and name not in ignore_groups and name not in remove_groups:
                     changes[name] = _group(self.store.root, [family, field], value,control_sites=canonical)
         for name, group in self.manifest['groups'].items():
+            if use_owned and name in owned_program.LEGACY|{owned_program.GROUP,owned_program.PROOFS}:continue
             if name in ignore_groups or name in remove_groups or name in retired_proofs:
                 continue
             value = document
             for part in group['path']:
                 value = value[part]
-            if name=='source_dependencies' and 'source_dependency_rows' in self.manifest['groups']:
+            if name=='source_dependencies' and ('source_dependency_rows' in self.manifest['groups'] or use_owned):
                 value={k:v for k,v in value.items() if k!='rows'}
                 old_value=self._chunk(name,group['object'])
             else:old_value=self.value(name)
@@ -1536,11 +1563,17 @@ class CurrentDefinitions:
         if rederive_scopes and (canonical or any(record.get('region_storage') for record in document['source_routine_boundaries'].values())):
             from . import definition_region_storage as regions
             expressions='source_globals/expressions'
-            changes[expressions]=regions.partition_expressions(self.store,document,
-                changes.get(expressions,self.manifest['groups'][expressions]))
+            if not use_owned:
+                changes[expressions]=regions.partition_expressions(self.store,document,
+                    changes.get(expressions,self.manifest['groups'][expressions]))
             proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
             bound=regions.bind_admission(self.store,{**self.manifest,'groups':proposed})['groups']
             changes.update({name:bound[name] for name in bound.changed_keys(proposed)})
+        if use_owned:
+            if owned_bodies is None:raise ValueError('canonical publication needs the actual owned native body output')
+            changes[owned_program.GROUP]=owned_program.layout(document,lambda v:_put(self.store.root,v),owned=owned_bodies)
+            changes[owned_program.PROOFS]=owned_program.dependency_layout(document,lambda v:_put(self.store.root,v))
+            retired_proofs.update(set(self.manifest['groups']) & owned_program.LEGACY)
         # Conservative wider preparation shares publication, not a second
         # exact-parent writer. Full authentication remains explicit here.
         return ScopedComponentUpdate(self, changes,
@@ -1856,21 +1889,26 @@ class ComponentView(ImmutableDefinitionView):
         canonical='source_globals/symbol_program' in self.current.manifest['groups']
         if type(offset) is not int or not 0 <= offset < len(self._raw):
             raise ValueError("source offset outside authenticated member")
-        group = self.current.manifest["groups"]["source_selections"]
-        if group["kind"] != "paged-list":
-            raise ValueError("source selection group has no address partition")
-        from .definition_group_index import MetadataMap
-        chunks = group["chunks"]
-        if isinstance(chunks, MetadataMap):
-            # Raw source units are disjoint admitted spans. A unit may extend
-            # beyond its start page, so choose the predecessor, not just an
-            # exact page. Legacy inline inputs retain their old read contract.
-            descriptor = chunks.floor(f"{0:08x}:{offset//group.get('page_size',PAGE):08x}")
-            descriptors = [descriptor] if descriptor is not None else []
+        from . import definition_owned_program as owned_program
+        if owned_program.present(self.current):
+            _,_,cell=owned_program.at(self.current,offset)
+            units=[owned_program.unit(cell)]
         else:
-            descriptors = chunks.values()
-        units = [row for d in descriptors if d["start"] <= offset < d["end"]
-                 for _, row in self.current._chunk("source_selections", d)]
+            group = self.current.manifest["groups"]["source_selections"]
+            if group["kind"] != "paged-list":
+                raise ValueError("source selection group has no address partition")
+            from .definition_group_index import MetadataMap
+            chunks = group["chunks"]
+            if isinstance(chunks, MetadataMap):
+                # Raw source units are disjoint admitted spans. A unit may extend
+                # beyond its start page, so choose the predecessor, not just an
+                # exact page. Legacy inline inputs retain their old read contract.
+                descriptor = chunks.floor(f"{0:08x}:{offset//group.get('page_size',PAGE):08x}")
+                descriptors = [descriptor] if descriptor is not None else []
+            else:
+                descriptors = chunks.values()
+            units = [row for d in descriptors if d["start"] <= offset < d["end"]
+                     for _, row in self.current._chunk("source_selections", d)]
         if canonical:
             from .source_symbol_program import selected
             units=copy.deepcopy(units)

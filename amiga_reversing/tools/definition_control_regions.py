@@ -244,25 +244,32 @@ def save(current,directory,source,intents,comments,pending):
             raise scopes.WiderAnalysisRequired('root changes accepted native source claims')
         if any(current.manifest['groups'][symbols.GROUP]['chunks'].get(k)!=v for k,v in source_output['uses'].items()):
             raise scopes.WiderAnalysisRequired('root changes canonical reference slots')
+        from . import definition_owned_program as primary
+        primary_source=primary.present(current)
         expression_cells={}
-        expressions=current.manifest['groups']['source_globals/expressions']
+        expressions=None if primary_source else current.manifest['groups']['source_globals/expressions']
         for unit in units:
-            cell=f"field:00000000:{unit['source_offset']:08x}";descriptor=expressions['chunks'].get(cell)
+            cell=f"field:00000000:{unit['source_offset']:08x}";descriptor=primary.source_site(current,0,unit['source_offset']) if primary_source else expressions['chunks'].get(cell)
             expression_cells[cell]=descriptor
-            actual=current._chunk('source_globals/expressions',descriptor) if descriptor is not None else []
+            actual=(primary.site_expressions(current,descriptor) if primary_source else current._chunk('source_globals/expressions',descriptor)) if descriptor is not None else []
             expected_rows=[r for r in source_output['baseline_expressions'] if r['source_offset']==unit['source_offset']]
             if actual!=expected_rows:raise scopes.WiderAnalysisRequired('root has an unaccounted source expression producer')
         from .definition_region_storage import _model,_equal
         model=bundle.native['baseline_dependencies'];model_cells={}
-        dependencies=current.manifest['groups']['source_dependency_rows']
+        dependencies=current.manifest['groups'][primary.PROOFS] if primary_source else current.manifest['groups']['source_dependency_rows']
         for u in units:
-            prefix=f"00000000:{u['source_offset']:08x}:"
-            actual=[]
-            for occurrence in range(9):
-                cell=prefix+str(occurrence);descriptor=dependencies['chunks'].get(cell)
-                model_cells[cell]=descriptor
-                if occurrence==8 and descriptor is not None:raise scopes.WiderAnalysisRequired('unbounded observation contributions')
-                if descriptor is not None:actual.extend(current._chunk('source_dependency_rows',descriptor))
+            if primary_source:
+                cell=primary.key(0,u['source_offset']);descriptor=dependencies['chunks'].get(cell)
+                if descriptor is None and dependencies.get('complete') is not True:raise scopes.WiderAnalysisRequired('unknown source dependency contribution')
+                model_cells[cell]=descriptor;actual=primary.observations(current,descriptor) if descriptor is not None else []
+            else:
+                prefix=f"00000000:{u['source_offset']:08x}:"
+                actual=[]
+                for occurrence in range(9):
+                    cell=prefix+str(occurrence);descriptor=dependencies['chunks'].get(cell)
+                    model_cells[cell]=descriptor
+                    if occurrence==8 and descriptor is not None:raise scopes.WiderAnalysisRequired('unbounded observation contributions')
+                    if descriptor is not None:actual.extend(current._chunk('source_dependency_rows',descriptor))
             if not _equal(_model(actual,start,end),[r for r in _model(model,start,end) if r['consumer']==u['source_offset']]):
                 raise scopes.WiderAnalysisRequired('native boundary observations do not reproduce current source facts')
         a=project(current,spans,facts,policy(before),start,end,boundary=imported['native'])
@@ -312,8 +319,9 @@ def save(current,directory,source,intents,comments,pending):
             LOADED_SOURCE.require_current()
             if live.manifest['header']!=current.manifest['header']:raise cc.DefinitionDependencyConflict(['selected control owner'])
             if any(live.manifest['groups'].get(n)!=d for n,d in expected.items()):raise cc.DefinitionDependencyConflict(['selected control imports/source'])
-            if any(live.manifest['groups']['source_dependency_rows']['chunks'].get(k)!=v for k,v in model_cells.items()):raise cc.DefinitionDependencyConflict(['selected observations'])
-            if any(live.manifest['groups']['source_globals/expressions']['chunks'].get(k)!=v for k,v in expression_cells.items()):raise cc.DefinitionDependencyConflict(['selected expressions'])
+            if any(live.manifest['groups'][primary.PROOFS if primary_source else 'source_dependency_rows']['chunks'].get(k)!=v for k,v in model_cells.items()):raise cc.DefinitionDependencyConflict(['selected observations'])
+            if primary_source:primary.verify_sites(live,expression_cells)
+            elif any(live.manifest['groups']['source_globals/expressions']['chunks'].get(k)!=v for k,v in expression_cells.items()):raise cc.DefinitionDependencyConflict(['selected expressions'])
             if require_boundary(live,boundary,start,end,authenticate=False)!=imported:raise cc.DefinitionDependencyConflict(['control boundary'])
             if any(live.manifest['groups']['definitions/facts']['chunks'].get(k)!=group['chunks'].get(k) for k in cells.keys()|set(removed)):raise cc.DefinitionDependencyConflict(['owned control sites'])
             if any(live.manifest['groups']['definitions/spans']['chunks'].get(k)!=v for k,v in selected_spans.items()):raise cc.DefinitionDependencyConflict(['selected spans'])
@@ -321,7 +329,7 @@ def save(current,directory,source,intents,comments,pending):
         guard.publication_inputs=('selected-native-control-v1',start,end,a,b,expected,units,model_cells,expression_cells)
         proof=symbols._SelectedSourceProof(current,changes,expected,guard)
         materialized=sum(read['rows'] for (family,_),read in objects.row_reads.items()
-            if family=='source_selections' or family.startswith('definitions/') and family!='definitions/output_ownership')
+            if family in ('source_selections',primary.GROUP) or family.startswith('definitions/') and family!='definitions/output_ownership')
         profile={'scope':'selected_native_control','owned_output':{'scope':'certified-region','region':{'start':start,'end':end},
                     'before':a['ownership'],'after':b['ownership'],'source':'complete unchanged accepted leaf; authored label and source slots retained',
                     'label_requests':'unchanged; both native contributions complete-empty','source_capture':source_output['native_capture_work']},

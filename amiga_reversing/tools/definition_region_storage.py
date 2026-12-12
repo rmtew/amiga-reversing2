@@ -1346,6 +1346,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
 
     from amiga_reversing.disasm import restoration_definition_intents as definitions
 
+    from . import definition_owned_program as primary
+    primary_source=primary.present(current)
+    if not primary_source and 'source_globals/symbol_program' in current.manifest['groups']:
+        raise scopes.WiderAnalysisRequired('owned source program needs explicit admission')
     call_edit = bool(intents) and all(
         c in {"target.function_summary.add", "target.function_summary.remove"}
         for c, _ in intents
@@ -1360,6 +1364,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     objects.observe_rows = True
     began = time.perf_counter()
     groups = current.manifest["groups"]
+    observation_contract={k:groups[primary.PROOFS].get(k) for k in ('schema','complete','scope')} if primary_source else None
     work = scopes._Work()
     seed_group = groups["policy/entry_register_seeds"]
     from . import definition_policy_records as policies
@@ -1490,7 +1495,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     allocation_before = scopes.native_allocation_snapshot(dll)
     source_inputs=None
     if 'source_globals/symbol_program' in groups:
-        from .source_symbol_program import SelectedSourceInputs
+        from .definition_owned_program import SelectedSourceInputs
         selected={u['source_offset']:u for u in units}
         for view in context_views:
             selected.update((u['source_offset'],u) for u in selected_units(current,view['start'],view['end']))
@@ -1631,43 +1636,50 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             expression_before.update(result['expression_dependencies'])
     spans = [(r["start"], r["end"]) for r, _, _ in outputs]
     source_before = {}
+    emitted_units={};model_contributions=[]
     if contextual:
         for site,size in recipe['call_target_sites']:
             _,descriptor,_,(_,head)=symbols.source_unit_at(current,site)
             if head['source_size']!=size or head['kind']!='instruction':
                 raise scopes.WiderAnalysisRequired('call target accepted head changed')
-            ck=f"00000000:{site//groups['source_selections'].get('page_size',cc.PAGE):08x}"
+            ck=primary.key(0,site) if primary_source else f"00000000:{site//groups['source_selections'].get('page_size',cc.PAGE):08x}"
             source_before[ck]=descriptor
     source_updates = {}
     model_before = {}
     old_expr = []
     new_expr = []
-    dependencies = groups["source_dependency_rows"]
-    dep_changes = {}
-    dependency_delta=0
+    dependencies=None if primary_source else groups["source_dependency_rows"]
+    dep_changes={};dependency_delta=0
     model_kinds={9,10,11,12,13,15} if contextual else MODEL
     for (r, selected, out),result in zip(outputs,projected,strict=True):
         old_expr += result['baseline_expressions'] if result is not None else out["baseline_globals"]["expressions"]
         new_expr += result['candidate_expressions'] if result is not None else out["candidate_globals"]["expressions"]
         emitted=([{**row,'instruction_definition':instruction} for row,instruction in zip(out['instructions'],result['instructions'],strict=True)] if result is not None else out['instructions'])
-        for before, after in zip(selected, emitted, strict=True):
-            chunk_key = f"00000000:{before['source_offset'] // groups['source_selections'].get('page_size', cc.PAGE):08x}"
-            descriptor = groups["source_selections"]["chunks"][chunk_key]
-            source_before[chunk_key] = descriptor
-            rows = work.copy(current._chunk("source_selections", descriptor))
-            if len(rows) != 1:
-                raise scopes.WiderAnalysisRequired("mixed region source cell")
-            if result is None and 'identifier_contribution' in before:
-                from .source_identifier_records import adopt_instruction
-                rows[0][1]=adopt_instruction(work.copy(before),after)
-            else:
-                rows[0][1] = {**before,"instruction_definition": after["instruction_definition"]}
-            source_updates[chunk_key] = {
-                **descriptor,
-                **cc._put(current.store.root, rows),
-            }
+        if primary_source:
+            for before,after in zip(selected,emitted,strict=True):
+                emitted_units[before['source_offset']]={**before,'instruction_definition':after['instruction_definition']}
+        else:
+            for before, after in zip(selected, emitted, strict=True):
+                chunk_key = f"00000000:{before['source_offset'] // groups['source_selections'].get('page_size', cc.PAGE):08x}"
+                descriptor = groups["source_selections"]["chunks"][chunk_key]
+                source_before[chunk_key] = descriptor
+                rows = work.copy(current._chunk("source_selections", descriptor))
+                if len(rows) != 1:
+                    raise scopes.WiderAnalysisRequired("mixed region source cell")
+                if result is None and 'identifier_contribution' in before:
+                    from .source_identifier_records import adopt_instruction
+                    rows[0][1]=adopt_instruction(work.copy(before),after)
+                else:
+                    rows[0][1] = {**before,"instruction_definition": after["instruction_definition"]}
+                source_updates[chunk_key] = {
+                    **descriptor,
+                    **cc._put(current.store.root, rows),
+                }
         old_rows = _model(out["baseline_dependencies"], r["start"], r["end"],model_kinds)
         new_rows = _model(out["candidate_dependencies"], r["start"], r["end"],model_kinds)
+        if primary_source:
+            model_contributions.append((r['start'],r['end'],old_rows,new_rows))
+            continue
         for offset in sorted({v["consumer"] for v in old_rows + new_rows}):
             prefix = f"00000000:{offset:08x}:"
             matched = []
@@ -1737,18 +1749,24 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             'header':header,
             'chunks':symbol_group['chunks'].changed(symbol_updates,symbol_removed),
             'use_count':symbol_group['use_count']+symbol_delta,'count':symbol_group['count']+symbol_delta}
-    changes["source_selections"] = {
-        **groups["source_selections"],
-        "chunks": groups["source_selections"]["chunks"].changed(source_updates),
-    }
-    changes["source_dependency_rows"] = {
-        **dependencies,
-        'count':dependencies['count']+dependency_delta,
-        "chunks": dependencies["chunks"].changed(dep_changes),
-    }
-    changes["source_globals/expressions"] = replace_expressions(
-        current, old_expr, new_expr, work
-    )
+    if primary_source:
+        changes[primary.GROUP],expected_sites=primary.replace(current,emitted_units,old_expr,new_expr)
+        source_before.update(expected_sites)
+        source_updates={k:changes[primary.GROUP]['chunks'].get(k) for k in changes[primary.GROUP]['chunks'].changed_keys(groups[primary.GROUP]['chunks'])}
+        changes[primary.PROOFS],model_before=primary.replace_observations(current,model_contributions,model_kinds)
+    else:
+        changes["source_selections"] = {
+            **groups["source_selections"],
+            "chunks": groups["source_selections"]["chunks"].changed(source_updates),
+        }
+        changes["source_dependency_rows"] = {
+            **dependencies,
+            'count':dependencies['count']+dependency_delta,
+            "chunks": dependencies["chunks"].changed(dep_changes),
+        }
+        changes["source_globals/expressions"] = replace_expressions(
+            current, old_expr, new_expr, work
+        )
     changes.update(scopes._diagnostic_withdrawal(current, [], work))
     new_record = work.copy(record)
     new_record["region_storage"]["contribution"] = semantic_storage(native["storage"])
@@ -1783,21 +1801,26 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             changes[reader_key]=cc._group(current.store.root,['source_routine_boundaries',f"{view['start']:08x}"],next_reader)
         changes['source_routine_inputs']=cc._group(current.store.root,['source_routine_inputs'],context_updates)
     new_record['region_storage']['region']=bind_region(recipe['region'],effective)
-    new_record["control_subject"] = scopes.control_subject(
-        mini,
-        [
-            v
-            for _, v in sum(
-                [
-                    current._chunk("source_selections", d)
-                    for d in source_before.values()
-                ],
-                [],
-            )
-            if start <= v["source_offset"] < end
-        ],
-        record["calls"],
-    )
+    if primary_source:
+        control_units=[primary.unit(primary.read(current,d)) for d in source_before.values()
+                       if start<=d['start']<end]
+        new_record['control_subject']=scopes.control_subject(mini,control_units,record['calls'])
+    else:
+        new_record["control_subject"] = scopes.control_subject(
+            mini,
+            [
+                v
+                for _, v in sum(
+                    [
+                        current._chunk("source_selections", d)
+                        for d in source_before.values()
+                    ],
+                    [],
+                )
+                if start <= v["source_offset"] < end
+            ],
+            record["calls"],
+        )
     new_record["input_roles"] = new_roles
     changes[key] = cc._group(
         current.store.root, ["source_routine_boundaries", f"{start:08x}"], new_record
@@ -1813,6 +1836,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         )
 
     def guard(_base, live):
+        if primary_source and {k:live.manifest['groups'][primary.PROOFS].get(k) for k in observation_contract}!=observation_contract:
+            raise cc.DefinitionDependencyConflict(['native observation scope/absence'])
         if any({'root':token(live.manifest['groups'].get(name)),'order':live.manifest['groups'].get(name,{}).get('order')}!=expected for name,expected in owned_control.items()):
             raise cc.DefinitionDependencyConflict(['owned control contribution'])
         if call_edit and live.manifest["groups"].get(call_key) != call_record_descriptor:
@@ -1824,8 +1849,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         if canonical:
             if live.manifest['groups'][symbols.GROUP]!=groups[symbols.GROUP]:
                 raise cc.DefinitionDependencyConflict(['canonical source imports'])
-            if any(live.manifest['groups']['source_globals/expressions']['chunks'].get(k)!=v for k,v in expression_before.items()):
-                raise cc.DefinitionDependencyConflict(['canonical source expression ownership'])
+            if primary_source:primary.verify_sites(live,expression_before)
         moved = [n for n, v in fixed_current(recipe,live).items()
                  if token(live.manifest["groups"].get(n)) != v]
         if moved:
@@ -1862,8 +1886,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         ):
             raise cc.DefinitionDependencyConflict(["region types"])
         for group_name, expected in (
-            ("source_selections", source_before),
-            ("source_dependency_rows", model_before),
+            (primary.GROUP if primary_source else "source_selections", source_before),
+            (primary.PROOFS if primary_source else "source_dependency_rows", model_before),
         ):
             if any(
                 live.manifest["groups"][group_name]["chunks"].get(k) != d
@@ -1871,7 +1895,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             ):
                 raise cc.DefinitionDependencyConflict(["region output cell"])
 
-    guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,
+    guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,observation_contract,
         before_seeds,reader_seeds,producer_descriptors,source_before,model_before,expression_before,
         groups[symbols.GROUP] if canonical else None,owned_control,call_key if call_edit else None,call_record_descriptor,
         groups.get('source_routine_inputs') if contextual else None,callable_name if call_edit else None,callable_name_before if call_edit else None)
@@ -1880,7 +1904,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         {
             offset
             for (name, _), read in objects.row_reads.items()
-            if name == "source_selections"
+            if name in ("source_selections",primary.GROUP)
             for offset in read["source_offsets"]
         }
     )

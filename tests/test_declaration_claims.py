@@ -1,4 +1,5 @@
 """Portable declaration identity is distinct from frozen emission order."""
+from amiga_reversing.tools import definition_owned_program as owned_program
 import copy
 import json
 import time
@@ -104,12 +105,12 @@ def test_equal_claims_and_names_are_owner_relative(tmp_path,call_routine):
     second=copy.deepcopy(first);second['member']='same-address-overlay'
     b=RevisionStore(tmp_path/'second').import_current(symbols._seal(second),call_routine.original,expected_parent=None)
     units=[u for u in b.value('source_selections') if u['kind']=='instruction']
-    provider=symbols.SelectedSourceInputs(b,units,b.value('policy/custom_structs'),dc.cb._platform_file_dll(dc.ROOT))
+    provider=owned_program.SelectedSourceInputs(b,units,b.value('policy/custom_structs'),dc.cb._platform_file_dll(dc.ROOT))
     claim=next(r['declaration_key'] for r in first['source_globals']['symbol_program']['symbols'] if r['name']=='Cell_value')
     assert any(r.get('declaration_key')==claim for r in provider.symbols.values())
     assert a.document()['source_globals']['symbol_program']==b.document()['source_globals']['symbol_program']
     with pytest.raises(ValueError,match='owner/revision differs'):
-        symbols.region_output(a,units,{},inputs=provider)
+        owned_program.region_output(a,units,{},inputs=provider)
 
 
 @pytest.mark.parametrize('bad',['missing','wrong_claim','ambiguous','version'])

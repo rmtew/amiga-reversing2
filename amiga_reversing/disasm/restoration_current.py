@@ -566,13 +566,12 @@ def _row(current, target_id, body):
             row['source_label_comment_ambiguous'] = True
         instructions = []
     elif kind == 'data':
-        group=current.manifest['groups']['source_selections']
-        if group['kind']!='paged-list':
-            raise ValueError('data source selections require an address partition')
         if 'source_globals/symbol_program' in current.manifest['groups']:
             from amiga_reversing.tools.source_symbol_program import source_unit_at
             _,_,_,(_,selected)=source_unit_at(current,offset);units=[selected]
         else:
+            group=current.manifest['groups']['source_selections']
+            if group['kind']!='paged-list':raise ValueError('data source selections require an address partition')
             units=[unit for descriptor in group['chunks'].values()
                    if descriptor['start']<=offset<descriptor['end']
                    for _,unit in current._chunk('source_selections',descriptor)
@@ -830,6 +829,20 @@ def _source_references(current, *, outgoing_source=None):
     """Read accepted source decisions, not speculative facts or relocation anchors."""
     if 'source_globals/symbol_program' in current.manifest['groups']:
         from amiga_reversing.tools import source_symbol_program as symbols
+        from amiga_reversing.tools import definition_owned_program as primary
+        if outgoing_source is not None and primary.present(current):
+            _,_,cell=primary.at(current,outgoing_source)
+            from amiga_reversing.tools.definition_policy_records import require as require_policy
+            if not require_policy(current):
+                symbols.require_binding({'source_globals':{'symbol_program':current.manifest['groups'][symbols.GROUP]['header']},'policy':symbols.policy(current)})
+            row=primary.unit(cell)
+            units=[]
+            if row['source_offset']==outgoing_source and row['kind']=='instruction':
+                units=[{**row,'instruction_definition':symbols.selected(current,4,row['source_symbol_row'],instruction=row['instruction_definition'])}]
+            expressions=(symbols.selected(current,1,row['source_symbol_row'],expression=row)
+                for row in cell[5] if row.get('source_offset',0)==outgoing_source)
+            yield from _source_reference_records(current,units,expressions)
+            return
         if outgoing_source is not None:
             from amiga_reversing.tools import definition_components as cc
             from amiga_reversing.tools.definition_record_view import _rows
@@ -874,6 +887,12 @@ def _source_references(current, *, outgoing_source=None):
             def _iter_rows(self,name):return iter(self.value(name))
         yield from _source_references(Resolved())
         return
+    yield from _source_reference_records(current,current._iter_rows('source_selections'),
+        current._iter_rows('source_globals/expressions'))
+
+
+def _source_reference_records(current,units,expressions):
+    """Extract references from the accepted producer records, not family aliases."""
     import ctypes as C
 
     from amiga_reversing.tools import source_definition_records as sr
@@ -885,7 +904,7 @@ def _source_references(current, *, outgoing_source=None):
     reference_cells = {(owner['hunk'], owner['source_start']+ref['offset'], ref['target_hunk'], ref['target_offset']): ref
                        for owner in layouts for element in owner['elements']
                        if (ref := element.get('reference_interpretation'))}
-    for row in current._iter_rows('source_selections'):
+    for row in units:
         instruction = row.get('instruction_definition')
         if row['kind'] != 'instruction' or instruction is None:
             continue
@@ -901,7 +920,7 @@ def _source_references(current, *, outgoing_source=None):
     # No planner, whole-member decode or analyser is constructed for this query.
     predicate = None
     emitted_data_targets = set()
-    for row in current._iter_rows('source_globals/expressions'):
+    for row in expressions:
         if predicate is None:
             dll, _ = _pin_decoder(current.manifest['header']['backend_sha256'])
             predicate = dll.m68k_render_planned_expression_is_source_pointer
