@@ -15,8 +15,51 @@ from . import definition_components as cc
 from . import definition_type_scopes as scopes
 from .definition_revisions import _pin_decoder
 
-SCHEMA = "accepted-region-source-storage-v2"
+SCHEMA = "accepted-region-source-storage-v3"
 MODEL = frozenset((11, 12, 13))
+
+
+def region_definition(region):
+    """Admission producer: keep coordinates and policy keys, not policy copies."""
+    from .definition_policy_records import region_selectors
+    return {k:v for k,v in region.items() if k not in ('policy','roles')} | {
+        'policy_inputs':{'schema':'accepted-region-policy-v1',
+            'selectors':region_selectors(region['start'],region['end'],
+                [r['name'] for r in region['policy']['custom_structs']],region['calls'])}}
+
+
+def require_region_input(current,definition):
+    """Validate imported positive/negative dependencies without making a DTO."""
+    from . import definition_policy_records as policies
+    inputs=definition.get('policy_inputs',{})
+    if inputs.get('schema')!='accepted-region-policy-v1' or 'reads' not in inputs:
+        raise scopes.WiderAnalysisRequired('region policy needs current-definition admission')
+    selectors=inputs.get('selectors',{})
+    if (set(selectors)!=policies.FAMILIES or any(
+            set(inputs['reads'].get('families',{}).get(family,{}).get(k,{}))!=set(selectors[family].get(k,[]))
+            for family in policies.FAMILIES for k in ('keys','prefixes'))):
+        raise scopes.WiderAnalysisRequired('region policy lookup coverage differs')
+    try:
+        policies.check_reads(current,inputs['reads'])
+    except ValueError as error:raise scopes.WiderAnalysisRequired(str(error)) from error
+    return inputs
+
+
+def region_input(current,definition):
+    """The shared register/call writer and outside-reader input provider."""
+    from . import definition_policy_records as policies
+    inputs=require_region_input(current,definition)
+    selected=policies.selection(current,inputs['selectors'])
+    # Defaults and validation come from the same native-policy DTO as admission.
+    policy=_policy({'policy':selected},definition['start'],definition['end'],
+        selected['custom_structs'],definition['calls'])
+    return {**definition,'policy':policy,'roles':scopes.nominal_inputs(selected['entry_register_seeds'],definition['start'])}
+
+
+def bind_region(definition,groups):
+    from .definition_policy_records import bind_reads
+    inputs=definition['policy_inputs']
+    return {**definition,'policy_inputs':{**inputs,'reads':bind_reads(groups,inputs['selectors'])}}
 
 
 def _require_context_runtime(document):
@@ -746,10 +789,10 @@ def capture(document, raw, boundaries):
                     "schema": SCHEMA,
                     "binding": binding(document),
                     "namespace": [t["name"] for t in types],
-                    "region": regions[key],
+                    "region": region_definition(regions[key]),
                     "contribution": semantic_storage(storage[key]),
                     "producers": sorted(producer_keys),
-                    "readers": {k: regions[k] for k in sorted(readers)},
+                    "readers": {k: region_definition(regions[k]) for k in sorted(readers)},
                     "control_document": {
                         "policy": control_policy(document, root),
                         "source_globals": {
@@ -778,6 +821,9 @@ def capture(document, raw, boundaries):
                     and root["start"] < r.get("target_offset", -1) < root["end"]
                     and not root["start"] <= r.get("offset", -1) < root["end"]
                 ]
+                from .definition_policy_records import FAMILIES
+                root['region_storage']['control_document']['policy']={
+                    k:v for k,v in root['region_storage']['control_document']['policy'].items() if k not in FAMILIES}
                 result[key] = root
         except (ValueError, KeyError, IndexError) as error:
             for key in producer_keys:
@@ -853,26 +899,24 @@ def _call_imports(document, boundaries):
     return result
 
 
-def _register_only_contract(before, after, roles):
-    """Only explicit register kills/preservation of admitted type-only inputs.
+def _closed_call_contract(before, after):
+    """Complete declared register transfer, consumed by the ordinary solver.
 
-    Removal, results, memory effects and escape changes need wider propagation.
-    Absence of a declaration is deliberately not an empty call effect.
+    Inputs/results may change: the WHOLE certified caller contribution and all
+    joined-summary readers are replaced, not a cached value support count.
+    Missing, indirect, memory or escape effects still require broader closure.
     """
     if not before or not after:
         raise scopes.WiderAnalysisRequired("call contract absence needs wider inference")
     identity = (
-        "function_summary_id", "hunk", "callable_kind", "inputs", "results",
+        "function_summary_id", "hunk", "callable_kind",
         "context_name", "entry_offset", "table_offset", "entry_count",
     )
     def value(contract, key):
         return (contract.get(key) or None) if key == "context_name" else contract.get(key)
 
     if any(value(before, k) != value(after, k) for k in identity):
-        raise scopes.WiderAnalysisRequired("call input/result or identity changed")
-    if before.get("inputs") or before.get("results"):
-        raise scopes.WiderAnalysisRequired("call input/result propagation not admitted")
-    allowed = {r["register"] for r in roles}
+        raise scopes.WiderAnalysisRequired("call identity changed")
     for contract in (before, after):
         effects = contract["effects"]
         if (
@@ -886,12 +930,14 @@ def _register_only_contract(before, after, roles):
             for r in regs.get("locations", [])
         ):
             raise scopes.WiderAnalysisRequired("unclosed register call effect")
-    a = {dc.canonical(r["location"]): r for r in before["effects"]["registers"]["locations"]}
-    b = {dc.canonical(r["location"]): r for r in after["effects"]["registers"]["locations"]}
-    if a.keys() != b.keys() or any(
-        a[k] != b[k] and a[k]["location"].get("register") not in allowed for k in a
-    ):
-        raise scopes.WiderAnalysisRequired("call effect is not a nominal input kill")
+        for result in contract.get('results',[]):
+            index=result.get('input_index');arguments=contract.get('inputs',[])
+            if (result.get('kind')!='identity_input' or type(index) is not int or not 0<=index<len(arguments)
+                    or arguments[index].get('value_kind')!='abi_pointer'
+                    or result.get('location')!=arguments[index].get('location')
+                    or result.get('location',{}).get('kind')!='register'):
+                raise scopes.WiderAnalysisRequired('call result alias or value needs wider dependency closure')
+    if before['callable_kind']!='direct':raise scopes.WiderAnalysisRequired('indirect call requires wider closure')
 
 
 def bind_admission(store, manifest):
@@ -918,6 +964,8 @@ def bind_admission(store, manifest):
             "policy/entry_comments",
             "policy/entry_register_seeds",
             "policy/custom_structs",
+            "policy/function_summaries",
+            "policy/seeded_code_entrypoints",
         )
         or name
         in (
@@ -934,6 +982,9 @@ def bind_admission(store, manifest):
     for key in keys:
         record = dict(cc._read(store.root, groups[key]["object"]))
         record["region_storage"] = {**record["region_storage"], "fixed": fixed}
+        recipe=record['region_storage']
+        recipe['region']=bind_region(recipe['region'],groups)
+        recipe['readers']={key:bind_region(value,groups) for key,value in recipe['readers'].items()}
         if canonical:record['region_storage']['dependency_semantics']=scopes.CANONICAL_DEPENDENCIES
         changes[key] = cc._group(
             store.root, ["source_routine_boundaries", key.split("/")[-1]], record
@@ -1192,22 +1243,24 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             raise scopes.WiderAnalysisRequired("overlapping source interpretation")
     expected_types = {}
     type_rows = []
-    for ordinal, name in enumerate(recipe["namespace"]):
+    region=region_input(current,recipe['region'])
+    for name in recipe["namespace"]:
         descriptor = groups["policy/custom_structs"]["chunks"].get(name)
-        if not descriptor or descriptor["ordinal"] != ordinal:
+        if not descriptor:
             raise scopes.WiderAnalysisRequired("type namespace needs admission")
         row = scopes.named_type(current, name)
         expected_types[name] = descriptor
         type_rows.append(row)
-    if type_rows != recipe["region"]["policy"]["custom_structs"]:
+    if type_rows != region['policy']['custom_structs']:
         raise scopes.WiderAnalysisRequired("nominal type definitions moved")
-    region = recipe["region"]
     end = region["end"]
     units = selected_units(current, start, end)
     before_seeds = scopes.seed_rows(current, start, end)
-    old_policy = work.copy(region["policy"])
-    old_policy["entry_register_seeds"] = work.copy(before_seeds)
-    policy = work.copy(old_policy)
+    # The provider owns this small DTO. Reducers replace top-level fields and
+    # never mutate its borrowed immutable rows; only candidate keys diverge.
+    old_policy = region['policy']
+    old_policy['entry_register_seeds']=before_seeds
+    policy = dict(old_policy)
     authored = []
     for command, p in intents:
         if not call_edit and command.endswith(".add") and p.get("struct_name") not in recipe["namespace"]:
@@ -1231,7 +1284,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if call_edit:
         old_contract = next((r for r in old_policy["function_summaries"] if r["entry_offset"] == call_target), None)
         new_contract = next((r for r in policy["function_summaries"] if r["entry_offset"] == call_target), None)
-        _register_only_contract(old_contract, new_contract, old_roles)
+        _closed_call_contract(old_contract, new_contract)
     dll, _ = _pin_decoder(subject_binding["backend_sha256"])
     allocation_before = scopes.native_allocation_snapshot(dll)
     writer = evaluate(
@@ -1257,7 +1310,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         require_bound_recipe(retained, subject_binding)
         if (
             retained["namespace"] != recipe["namespace"]
-            or retained["region"]["policy"]["custom_structs"] != type_rows
+            or region_input(current,retained['region'])['policy']['custom_structs'] != type_rows
         ):
             raise scopes.WiderAnalysisRequired(
                 "retained contribution type identity differs"
@@ -1276,11 +1329,18 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         ],
     )
     join_allocation_after=scopes.native_allocation_snapshot(dll)
+    # State changes at certified cells propagate to their admitted readers. A
+    # newly created/removed destination needs a NEW consumer closure; retaining
+    # the old reader list would silently certify unrelated stale source.
+    cell_ids=lambda joined:{(c['source_section'],c['source_offset']) for c in joined['cells']}
+    if cell_ids(before_join)!=cell_ids(after_join):
+        raise scopes.WiderAnalysisRequired('changed storage destination set requires wider reader closure')
     outputs = [writer]
     reader_seeds = {}
     summary_changed = before_join != after_join
     if summary_changed:
-        for r in recipe["readers"].values():
+        for definition in recipe["readers"].values():
+            r=region_input(current,definition)
             span = (r["start"], r["end"])
             reader_seeds[span] = scopes.seed_rows(current, *span)
             if reader_seeds[span] != r["policy"]["entry_register_seeds"]:
@@ -1419,12 +1479,14 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     new_record["region_storage"]["contribution"] = semantic_storage(native["storage"])
     # The ordinary control certificate follows the current input roles too.
     mini = work.copy(recipe["control_document"])
-    mini["policy"]["entry_register_seeds"] = policy["entry_register_seeds"]
-    mini["policy"]["function_summaries"] = policy["function_summaries"]
-    new_record["region_storage"]["control_document"] = mini
-    new_record["region_storage"]["region"]["policy"]["function_summaries"] = policy["function_summaries"]
-    if call_edit:
-        new_record["region_storage"]["fixed"]["policy/function_summaries"] = token(changes["policy/function_summaries"])
+    # The legacy control certificate is a derived digest. Its DTO is request
+    # owned; authoritative definitions stay at their primary keyed roots.
+    mini['policy'].update({k:policy[k] for k in ('custom_structs','entry_register_seeds','function_summaries')})
+    from . import definition_policy_records as policy_records
+    selected=policy_records.selection(current,recipe['region']['policy_inputs']['selectors'])
+    mini['policy']['seeded_code_entrypoints']=selected['seeded_code_entrypoints']
+    effective=groups.changed(changes)
+    new_record['region_storage']['region']=bind_region(recipe['region'],effective)
     new_record["control_subject"] = scopes.control_subject(
         mini,
         [
@@ -1441,10 +1503,6 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         record["calls"],
     )
     new_record["input_roles"] = new_roles
-    new_record["region_storage"]["region"]["roles"] = new_roles
-    new_record["region_storage"]["region"]["policy"]["entry_register_seeds"] = policy[
-        "entry_register_seeds"
-    ]
     changes[key] = cc._group(
         current.store.root, ["source_routine_boundaries", f"{start:08x}"], new_record
     )
@@ -1487,6 +1545,12 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             scopes.seed_rows(live, *span) != rows for span, rows in reader_seeds.items()
         ):
             raise cc.DefinitionDependencyConflict(["reader entry roles"])
+        # Positive and absent keyed inputs are part of the atomic publication
+        # read set, including readers whose joined boundary is unchanged.
+        for definition in (recipe['region'],*recipe['readers'].values()):
+            try:require_region_input(live,definition)
+            except scopes.WiderAnalysisRequired as error:
+                raise cc.DefinitionDependencyConflict(['region policy dependency']) from error
         for n, d in producer_descriptors.items():
             if live.manifest["groups"].get(n) != d:
                 raise cc.DefinitionDependencyConflict(["storage contribution"])

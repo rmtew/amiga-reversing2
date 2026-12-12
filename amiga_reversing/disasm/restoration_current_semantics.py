@@ -391,12 +391,7 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             if control:
                 candidate = {**candidate,'definitions':{k:captured[k] for k in candidate['definitions']}}
             candidate = sr.capture_source_definitions(candidate, artifact, captured,raw=current.raw)
-            from amiga_reversing.tools.definition_type_scopes import refresh_control_boundaries
-            extent_work={}
-            if not canonical:
-                candidate = refresh_control_boundaries(candidate,current.raw,report=extent_work)
-            else:
-                extent_work={'scope':'proofs independently rederived by atomic publisher; discarded pre-projection refresh retired'}
+            extent_work={'scope':'one shared full/selected admission contract; proofs rederived by atomic publisher; pre-projection refresh retired'}
             profile = dict(artifact._definition_profile)
             profile['accepted_context_regions']=captured.get('accepted_context_regions',[])
             profile['control_extent_revalidation']=extent_work

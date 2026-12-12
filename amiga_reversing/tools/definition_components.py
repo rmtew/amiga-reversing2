@@ -1324,12 +1324,13 @@ class CurrentDefinitions:
         dc.validate(document, self.original)
         from . import source_symbol_program as symbols,definition_type_scopes as type_scopes
         canonical=symbols.present(document)
+        rederive_scopes=canonical or 'source_scope_epoch' in self.manifest['groups']
         retired_proofs=set()
-        if canonical:
-            symbols.validate(document,self.raw)
+        if rederive_scopes:
+            if canonical:symbols.validate(document,self.raw)
             # Re-derive from authenticated accepted native output, not old proof
             # hashes. This conservative path is explicitly whole-owner work.
-            fresh=type_scopes.capture(symbols.resolved(document),self.raw,canonical_output=True)
+            fresh=type_scopes.capture(symbols.resolved(document) if canonical else document,self.raw,canonical_output=canonical)
             document={**document,'source_type_inputs':{k:v for k,v in fresh.items() if k!='__routines__'},
                 'source_routine_boundaries':fresh.get('__routines__',{}),
                 'source_scope_epoch':{'schema':'accepted-routine-scope-epoch-v1',
@@ -1378,7 +1379,7 @@ class CurrentDefinitions:
             # Only the bounded routine writer can preserve the prior closure.
             changes['source_scope_epoch']=_group(self.store.root,['source_scope_epoch'],{
                 'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
-        if canonical:
+        if rederive_scopes:
             from .definition_policy_records import admit
             effective=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
             changes.update(admit(self.store.root,effective))
@@ -1399,6 +1400,14 @@ class CurrentDefinitions:
             from .definition_control_regions import admit_boundaries
             proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
             changes.update(admit_boundaries(self.store.root,document,self.raw,proposed))
+        if rederive_scopes and any(record.get('region_storage') for record in document['source_routine_boundaries'].values()):
+            from . import definition_region_storage as regions
+            expressions='source_globals/expressions'
+            changes[expressions]=regions.partition_expressions(self.store,document,
+                changes.get(expressions,self.manifest['groups'][expressions]))
+            proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+            bound=regions.bind_admission(self.store,{**self.manifest,'groups':proposed})['groups']
+            changes.update({name:bound[name] for name in bound.changed_keys(proposed)})
         # Conservative wider preparation shares publication, not a second
         # exact-parent writer. Full authentication remains explicit here.
         return ScopedComponentUpdate(self, changes,

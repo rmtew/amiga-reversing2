@@ -995,7 +995,7 @@ def region_output(current,units_before,native):
     expression_group=current.manifest['groups']['source_globals/expressions']
     expected={};count_delta=0
     def reserve(row):
-        key=f"field:{row.get('source_section_index',0):08x}:{row['source_offset']:08x}"
+        key=f"field:{row.get('source_section_index',0):08x}:{row.get('source_offset',0):08x}"
         descriptor=expression_group['chunks'].get(key)
         slot=f"{row['kind']}:{row.get('operand_index',0)}"
         if descriptor is None or slot not in descriptor.get('source_symbol_rows',{}):

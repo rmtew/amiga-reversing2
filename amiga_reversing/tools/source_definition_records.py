@@ -1499,7 +1499,7 @@ class OwnedOutputReplacement:
         if any(u['kind']!='instruction' for u in result.selected):
             raise ValueError('regional typed producer cannot replace control/body kinds')
         for program in result.native.get('canonical_programs',[]):
-            if any(r.get('source_section_index',0)!=0 or r['source_offset'] not in sites for r in program['globals']['expressions']):
+            if any(r.get('source_section_index',0)!=0 or r.get('source_offset',0) not in sites for r in program['globals']['expressions']):
                 raise ValueError('regional expression escapes owned source sites')
         for rows in (result.before_imports,result.after_imports):
             if any(r['state'] not in ('absent','known','unknown','conflicting') for r in rows):

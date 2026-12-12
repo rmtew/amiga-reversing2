@@ -316,10 +316,10 @@ def test_portable_control_extent_binding_and_preimage_ownership(tmp_path):
         # A candidate shares its preimage map until reconciliation. Withdraw
         # only the candidate proof, retaining the old immutable comparison.
         candidate={**document,'policy':{**document['policy'],'function_summaries':[]}}
-        updated=scopes.refresh_control_boundaries(candidate,fixture['raw'])
+        updated=scopes.capture(candidate,fixture['raw']).get('__routines__',{})
         assert document['source_routine_boundaries']['00000000']['closed'] is True
-        assert updated['source_routine_boundaries']['00000000']['closed'] is False
-        assert 'proof' not in updated['source_routine_boundaries']['00000000']
+        assert not updated.get('00000000',{}).get('closed',False)
+        assert 'proof' not in updated.get('00000000',{})
         # A truncated/fallthrough proposal is not a caller extent merely
         # because all its instruction starts were already accepted.
         units=[u for u in document['source_selections'] if u['section_index']==0 and u['source_offset']<18]

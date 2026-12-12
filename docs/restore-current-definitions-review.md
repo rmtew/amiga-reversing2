@@ -7888,3 +7888,113 @@ There was no native rebuild, unchanged-byte proof loop, integrated run, new
 authority/default, private media, target/Pandora change, pilot or merge.
 Details, introduced costs, timings and iteration overhead:
 [primary policy receipt](validation/restore-primary-policy-authority-v1.json).
+
+### Changed call effects: owned region work (after 0ffaa295)
+
+**The original active-context work gate remains red.** The new normal-entry
+`test_normal_effect_withdrawal_rejoin_uses_affected_regions` preserves four
+raw/disk 0/64 failures *after* actual upstream/downstream withdrawal, rejoin,
+clean semantic comparison, fresh reopen and exact inverse pass. Each effect
+materializes two owner documents. Raw materialized rows grow45→621, authenticated
+object bytes803KB→2.84MB and native allocator requests830→2,780 on the first
+withdrawal. `_save_impl` constructs the baseline; generic source validation
+constructs it again (`source_symbol_program._overlay`). The full source capture,
+`project_contexts`, v2 global control/label subject and scope capture remain
+whole-owner work. These are not credited as bounded or silently excluded.
+
+The decisive boundary is now executable. That fixture's declared memory/escape
+effect is unknown, and active admission owns the callee but not a complete caller
+source contribution. The native region solver refuses the unknown call effect.
+A separate native control with **explicit complete** candidate effects solves
+the real five-node caller, but still refuses publication because its expression
+reservations were never admitted. Zero coordinates omitted by native sparse
+records are now handled by the existing ownership/reservation consumers; they
+do not grant missing ownership. The control leaves HEAD unchanged. No declared
+unknown is converted to an empty effect, no runtime/global pointer is invented.
+
+One coherent supported cut is implemented in the existing declared-call/storage
+cone, not a context-specific command: `test_normal_call_result_withdrawal_rejoins_owned_storage_cone`
+uses real ordinary raw/disk operations at0/64 unrelated routines. A complete
+register kill withdraws both the caller's and outside reader's field operand;
+an authored same-register ABI `identity_input` result rejoins them; removing
+that result retracts them again. Each state matches the clean full native oracle
+and survives reopen/exact undo. This extends semantic coverage beyond the former
+kill/preserve-only guard, without changing the solver or emitter.
+
+`accepted-region-source-storage-v3` holds region coordinates, canonical owner,
+stable keyed policy selectors and authenticated positive/**absent** read sets.
+It replaces persisted copies of type, register and callable families in writer,
+reader and control recipes. `region_definition` produces that contract at
+admission; `region_input` consumes the same definitions for call edits, register
+input edits and outside readers. Guards validate the read set without rebuilding
+policy DTOs. Direct callable entries **inside** the region are negative lookup
+dependencies as well as actual call targets. Absent/null/empty definitions bind
+their exact representation; they are not a call-effect no-op.
+
+The existing solver replaces the **whole** certified region contribution,
+preserving unknown versus absent cell states; the existing join combines all
+retained producers. A changed joined summary recomputes its admitted readers.
+Source bodies, expressions, references and converged model rows publish through
+the one component publisher. A changed destination set widens: an old reader
+list cannot certify a new cell. Memory/escape effects, cross-register aliases,
+unresolved calls and unclosed queries keep the broad path. Actual disjoint
+foreground saves compose with no discarded/retried job; overlapping input saves
+conflict. A foreign-reader control revealed a stale guard-disable assertion:
+the unchanged shared input constructor also refuses a foreign owner. The test
+now requires that defense in depth, while retaining the project-binding false
+scope control and normal guarded fallback.
+
+The full producer now uses the same scope capture/admission for ordinary and
+canonical current owners. Fresh broad output is bound once to the primary
+roots, with source-site reservations, so a legacy fallback does not force the
+next ordinary edit broad again. The duplicate normal pre-projection refresh and
+its helper are removed; its preimage/withdrawal test exercises common capture.
+Legacy v1/v2 records remain readable but cannot be silently promoted to v3.
+An incoming-type safety test now checks the freshly withdrawn owner and real
+incoming relationship, rather than demanding the obsolete stale-proof message.
+These test repairs retain actual source, inverse and refusal assertions.
+
+Ownership/layout ledger: operation-owned small DTO dictionaries borrow immutable
+selected row objects; reducers replace candidate keys without copying the whole
+before policy. One contiguous FFI instruction/register/import array per affected
+region lives through its synchronous solve. C owns its graph/states, two-phase
+lookups and serialization scratch; returned native text is freed before atomic
+publication. Python retains only the portable result and consumed/write set
+until commit. No native arena or policy copy is persisted. The selected result
+sample has14 nodes/60 visits,371 state-copy calls/2,286,464 logical copied bytes
+(12,507,152 maximum-state copy capacity),943,936 node-state capacity/174,688 live
+bytes,67,904 borrowed FFI bytes,9,275 policy wire bytes and15,122 output JSON bytes.
+These are sums/request counters, **not measured process peak or cache misses**.
+No per-cell heap cache or second graph/store was added; no cache-locality win is
+claimed without hardware measurements.
+
+Same existing kill operation: retained v2 evidence copied about68KB of definition
+JSON; v3 copies56KB. Native work is unchanged at360 requests/3,803,076 requested
+bytes. New key/absence proofs cost more index work: raw0 authenticated object
+bytes448KB→459KB and lookups4,351→8,461 (retained baseline; not matched latency).
+At0/64, current raw withdraw hash bytes459KB→484KB and parsed bytes308KB→324KB;
+definition-copy bytes56,170→56,177. Source rows and native inputs remain14;
+**total metadata/strict byte-work is still red**, including index ancestry and
+global control-root validation. The unrelated-storage control also preserves
+14 nodes, source/oracle/undo equality and the same allocation failure.
+
+Measured foreground dispatch was0.126–0.199s, durable completion0.558–0.952s,
+usable current readback0.844–1.240s across the four instrumented cohorts. These
+are individual observations, not medians or a250ms qualification. The semantic
+job holds the writer lock for publication/read-set/HEAD checks, not propagation;
+one raw sample held it87ms with75µs wait. Full mutable native authentication
+still reads14,501,872 bytes under lock; disk also authenticates1,802,240 media
+bytes. No authority check was weakened. The350-allocation and3,800,000-byte
+ceilings remain unchanged and red (360 and3,802,154 in the register control).
+
+One frozen **result-rejoin** synthetic disk revision was independently assembled
+and media-exact in0.439s, receipt
+`8fdc09829dcb0aed728d199125bc51894a4d296df3176689b22104c40c6bcead`.
+Later full-admission/consumer fixes do not change that frozen state or engine.
+No repeated media proof, native rebuild, integrated matrix, private media, pilot,
+default/authority/target/Pandora change or merge. The next active-context cut is
+complete caller/source-site ownership plus region-bound context imports/subjects
+shared by full and selected producers; opaque effects still require sound wider
+closure. Allocation, total-work and latency remain separate open gates.
+Focused results and process costs:
+[effect-region receipt](validation/restore-effect-region-work-v1.json).

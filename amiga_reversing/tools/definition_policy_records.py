@@ -332,7 +332,11 @@ def bind_reads(groups,selectors):
     result={}
     for family,select in selectors.items():
         group=groups.get('policy/'+family)
-        if not present(group):raise ValueError('policy read-set requires keyed admission')
+        if not present(group):
+            descriptor=empty_definition(group)
+            result[family]={'empty_object':descriptor,'keys':{k:None for k in select['keys']},
+                'prefixes':{p:{} for p in select['prefixes']}}
+            continue
         chunks=group['chunks']
         result[family]={'keys':{key:_dependency(family,chunks.get(key)) for key in select['keys']},
             'prefixes':{prefix:{key:_dependency(family,d) for key,d in chunks.prefix_items(prefix)} for prefix in select['prefixes']}}
@@ -345,11 +349,16 @@ def check_reads(current,reads):
         raise ValueError('missing primary policy read-set')
     require(current)
     for family,expected in reads['families'].items():
-        if (not isinstance(expected,dict) or set(expected)!= {'keys','prefixes'} or
+        if (not isinstance(expected,dict) or set(expected) not in ({'keys','prefixes'},{'keys','prefixes','empty_object'}) or
                 any(not isinstance(expected[k],dict) for k in ('keys','prefixes')) or
                 any(not isinstance(key,str) for k in ('keys','prefixes') for key in expected[k])):
             raise ValueError('malformed primary policy read-set')
         group=current.manifest['groups'].get('policy/'+family)
+        if 'empty_object' in expected:
+            if (empty_definition(group)!=expected['empty_object'] or any(v is not None for v in expected['keys'].values())
+                    or any(expected['prefixes'].values())):raise ValueError('empty policy dependency changed: '+family)
+            if group is not None:current._chunk('policy/'+family,group['object'])
+            continue
         if not present(group):raise ValueError('policy read-set admission changed')
         chunks=group['chunks']
         for key,before in expected['keys'].items():
@@ -373,3 +382,43 @@ def bind_proof(record,groups):
 
 def proof_dependencies(record,dependencies):
     return {k:v for k,v in dependencies.items() if 'policy_reads' not in record or k not in {'policy/'+f for f in FAMILIES}}
+
+
+def region_selectors(start,end,type_names,call_targets):
+    """The complete declared policy read set of an admitted solver region."""
+    prefixes=list(interval_prefixes(start,end))
+    return {'custom_structs':{'keys':sorted(type_names),'prefixes':[]},
+        'entry_register_seeds':{'keys':[],'prefixes':['00000000:'+p for p in prefixes]},
+        'seeded_code_entrypoints':{'keys':[],'prefixes':['00000000:'+p for p in prefixes]},
+        'function_summaries':{'keys':[],'prefixes':sorted(
+            {f'direct:00000000:{target:08x}:' for target in call_targets} |
+            {'direct:00000000:'+p for p in prefixes})}}
+
+
+def empty_definition(group):
+    """Explicit absent/null/empty definitions, never an unknown call effect."""
+    if group is None:return None
+    if group.get('kind')=='value' and group.get('object') in (
+            {'sha256':dc.sha(b'null'),'size':4},{'sha256':dc.sha(b'[]'),'size':2}):return group['object']
+    raise ValueError('policy read-set requires keyed admission')
+
+
+def selection(current,selectors):
+    """Borrow selected accepted rows in their native priority order.
+
+    The caller binds/checks the selectors' positive and absent lookup set. No
+    policy-family value, secondary index, native state or generated text lives
+    in this projection. Aliases resolve to the one primary row object.
+    """
+    result={}
+    for family,select in selectors.items():
+        group=current.manifest['groups'].get('policy/'+family)
+        if not present(group):
+            empty_definition(group)
+            if group is not None:current._chunk('policy/'+family,group['object'])
+            result[family]=[];continue
+        keys=set(select['keys'])
+        for prefix in select['prefixes']:keys.update(k for k,_ in group['chunks'].prefix_items(prefix))
+        primaries={d.get('alias_of',key) for key in keys if (d:=group['chunks'].get(key)) is not None}
+        result[family]=[row(current,family,key) for key in sorted(primaries,key=lambda k:group['chunks'][k]['ordinal'])]
+    return result

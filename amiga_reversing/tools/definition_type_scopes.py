@@ -8,7 +8,6 @@ an explicit wider-analysis requirement.
 import copy
 import ctypes as C
 import time
-from bisect import bisect_left
 from collections.abc import Mapping
 
 from amiga_reversing.tools import definition_checkpoint as dc
@@ -81,40 +80,6 @@ def control_boundary(document,raw,units,dll,*,report=None):
         'binding':{k:document[k] for k in ('input','backend_sha256','context')},
         'input_roles':inputs,'calls':calls,'control_subject':control_subject(document,units,calls),
         'proof':proof}
-
-
-def refresh_control_boundaries(document,raw,*,report=None):
-    started=time.perf_counter()
-    if report is None:report={}
-    report.update(checked=0,reused=0,revalidation_attempts=0,native_c_calls=0,
-        python_source_copy_bytes=0,packed_instruction_definitions=0,native_nodes=0,native_visits=0,refused=0)
-    # The wider candidate may share its map with the three-way preimage.
-    # Replace this owned map, never mutate the baseline used for composition.
-    records=dict(document.get('source_routine_boundaries',{}))
-    rows=sorted((u for u in document['source_selections'] if u['section_index']==0),key=lambda u:u['source_offset'])
-    offsets=[u['source_offset'] for u in rows]
-    dll=None
-    for key,record in list(records.items()):
-        if record.get('schema')!=CONTROL_SCHEMA:continue
-        report['checked']+=1
-        units=rows[bisect_left(offsets,record['start']):bisect_left(offsets,record['end'])]
-        subject=control_subject(document,units,record['calls']) if units else None
-        if subject is not None and record.get('control_subject')==subject:
-            report['reused']+=1;continue
-        try:
-            if not units or units[0]['source_offset']!=record['start'] or units[-1]['source_offset']+units[-1]['source_size']!=record['end']:
-                raise ValueError('accepted extent removed or resized')
-            if dll is None:dll,_=_pin_decoder(document['backend_sha256'])
-            report['revalidation_attempts']+=1
-            records[key]=control_boundary(document,raw,units,dll,report=report)
-            proof=records[key]['proof'];report['native_nodes']+=proof['nodes'];report['native_visits']+=proof['visits']
-        except (ValueError,KeyError) as error:
-            withdrawn={k:v for k,v in record.items() if k not in {'proof','input_roles','dependencies'}}
-            withdrawn['calls']=[{**row,'name':''} for row in record['calls']]
-            records[key]={**withdrawn,'closed':False,'reason':str(error),'control_subject':subject}
-            report['refused']+=1
-    report['seconds']=time.perf_counter()-started
-    return {**document,'source_routine_boundaries':records} if 'source_routine_boundaries' in document else document
 
 
 def window(raw, units, types, candidate_types, inputs, dll, *, copy_units=copy.deepcopy, candidate_inputs=None):

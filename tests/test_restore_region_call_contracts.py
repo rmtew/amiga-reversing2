@@ -48,6 +48,104 @@ def replace_contract(client,start,contract,*,pending=False):
     return result if pending else client.complete(result)
 
 
+@pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
+def test_normal_call_result_withdrawal_rejoins_owned_storage_cone(tmp_path,disk,code,record_property):
+    """A real input/result change must propagate beyond its direct caller."""
+    from tests.restore_workflow.fixture import fresh_server
+    with call_case(tmp_path,disk,code) as (f,start),real_server() as origin:
+        c=MemberSession(origin,f)
+        admission_started=time.perf_counter()
+        c.call('state',migrate_current_definitions=True,**({'media_paths':f['media_paths']} if disk else {}))
+        admission_seconds=time.perf_counter()-admission_started
+        base=c.ready()['revision'];before=current(c,disk)
+        recipe=before.value(scopes.ROUTINES+f'{start:08x}')['region_storage']
+        assert 'policy' not in recipe['region'] and 'roles' not in recipe['region']
+        assert all('policy' not in r for r in recipe['readers'].values())
+        preserved=next(r for r in before.value('policy/function_summaries') if r.get('entry_offset')==start+38)
+        killed=copy.deepcopy(preserved)
+        for r in killed['effects']['registers']['locations']:
+            if r['location']['register']=='A0':r['effect']='clobbered'
+        returned=copy.deepcopy(killed)
+        returned['inputs']=[{'location':{'kind':'register','register':'A0','width':4},'value_kind':'abi_pointer'}]
+        returned['results']=[{'kind':'identity_input','location':{'kind':'register','register':'A0','width':4},'input_index':0}]
+        samples=[];actions=[];frozen_proof=None
+        for state,contract in [('withdraw',killed),('result_rejoin',returned),('result_retract',killed),('rejoin',preserved)]:
+            set_phase('effect_result_'+state);began=time.perf_counter()
+            def forbidden(*a,**k):raise AssertionError('effect result fell back to whole owner reconstruction')
+            with measured(read_sets=True,allocation_counts=True) as work,patch.object(cc.CurrentDefinitions,'document',forbidden):
+                result=replace_contract(c,start,contract);durable=time.perf_counter()-began
+                for offset in (start+26,start+44):
+                    assert ('Pair_second(a2)' in str(c.call('inspect',source_offset=offset)))==(state in ('result_rejoin','rejoin'))
+                usable=time.perf_counter()-began
+            samples.append({'state':state,'durable_seconds':durable,'usable_seconds':usable,
+                'foreground_seconds':next(r['seconds'] for r in reversed(c.requests) if r['operation']=='interpret_batch'),
+                'profile':result['job']['reconciliation'],
+                'work':{p:{k:v for k,v in values.items() if isinstance(v,(int,float,bool))} for p,values in work.items()}})
+            actions.append(result['actions'][0])
+            import os
+            if state=='result_rejoin' and disk and code==0 and os.environ.get('RESTORE_EFFECT_VERIFY')=='1':
+                began_proof=time.perf_counter();proof=c.call('verify',expected_revision=result['revision'])
+                assert proof['exact'] and proof['coverage']['complete']
+                frozen_proof={'seconds':time.perf_counter()-began_proof,'receipt':proof}
+            if disk:clean_disk(c)
+            else:clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15))
+        with fresh_server() as (fresh,_):
+            reopened=MemberSession(fresh,f)
+            assert 'Pair_second(a2)' in str(reopened.call('inspect',source_offset=start+44))
+            for action in reversed(actions):undo(reopened,action)
+            assert reopened.ready()['revision']==base
+        record_property('effect_result_cone',{'disk':disk,'unrelated_code':code,'samples':samples,
+            'admission_seconds':admission_seconds,'region_record_bytes':len(dc.canonical(recipe)),
+            'independent_frozen_proof':frozen_proof})
+        assert all(s['profile']['ordinary_work']['unrelated_region_nodes']==0 for s in samples)
+        assert all(s['profile']['ordinary_work']['affected_region_nodes']==14 for s in samples)
+
+
+def test_region_policy_absence_is_not_an_unknown_call_effect(tmp_path):
+    from tests.test_definition_type_scopes import owner
+    from amiga_reversing.tools import definition_region_storage as regions,definition_policy_records as policies
+    with owner(tmp_path) as (_,current):
+        selectors=policies.region_selectors(0,4,['Pair'],[])
+        definition={'start':0,'end':4,'source_owner':current.manifest['header']['member'],'calls':[],
+            'policy_inputs':{'schema':'accepted-region-policy-v1','selectors':selectors}}
+        admitted=regions.bind_region(definition,current.manifest['groups'])
+        assert regions.region_input(current,admitted)['policy']['function_summaries']==[]
+        broken=copy.deepcopy(admitted)
+        broken['policy_inputs']['selectors']['custom_structs']['keys']=[]
+        with pytest.raises(scopes.WiderAnalysisRequired,match='lookup coverage differs'):
+            regions.region_input(current,broken)
+        assert admitted['policy_inputs']['selectors']['function_summaries']['prefixes']
+        null_group=cc._group(current.store.root,['policy','function_summaries'],None)
+        nullable=cc.ScopedComponentUpdate(current,{'policy/function_summaries':null_group},
+            {'policy/function_summaries':current.manifest['groups'].get('policy/function_summaries')}).commit()
+        missing=regions.bind_region(definition,nullable.manifest['groups'])
+        assert missing['policy_inputs']['reads']['families']['function_summaries']['empty_object']==null_group['object']
+        assert regions.region_input(nullable,missing)['policy']['function_summaries']==[]
+
+
+def test_call_result_cannot_reuse_old_reader_closure_for_new_destination(tmp_path):
+    from amiga_reversing.tools import definition_region_storage as regions
+    with call_case(tmp_path,False) as (f,start),real_server() as origin:
+        c=MemberSession(origin,f);c.call('state',migrate_current_definitions=True)
+        base=c.ready()['revision'];contract=copy.deepcopy(next(r for r in current(c,False).value('policy/function_summaries')
+            if r.get('entry_offset')==start+38))
+        for r in contract['effects']['registers']['locations']:
+            if r['location']['register']=='A0':r['effect']='clobbered'
+        native=regions.evaluate;injected=[]
+        def changed_destination(*args,**kwargs):
+            result=native(*args,**kwargs)
+            if args[2]['start']==start:
+                cell=copy.deepcopy(result.native['storage']['cells'][0]);cell['source_offset']+=4
+                result.native['storage']['cells'].append(cell);injected.append(1)
+            return result
+        with patch.object(regions,'evaluate',changed_destination):
+            changed=replace_contract(c,start,contract)
+        assert injected and changed['job']['scope']=='whole_accepted_cfg_reconciliation'
+        assert 'destination set' in changed['job']['region_preflight_refusal']
+        clean_reopen_agreement(c,dependency_kinds=(9,10,11,12,13,15))
+        undo(c,changed['actions'][0]);assert c.ready()['revision']==base
+
+
 @pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('code,storage',[(0,0),(32,0),(0,32)])
 def test_normal_changed_call_contract_recomputes_caller_and_outside_reader(tmp_path,disk,code,storage,record_property):

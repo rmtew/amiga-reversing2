@@ -228,6 +228,75 @@ def test_normal_active_call_and_type_edit_share_one_authority(tmp_path, call_rou
             'requests':[{'operation':r['operation'],'seconds':r['seconds'],'route_timing':r['route_timing']} for r in client.requests]})
 
 
+@pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
+def test_normal_effect_withdrawal_rejoin_uses_affected_regions(tmp_path,call_routine,disk,code,record_property):
+    """Real upstream and downstream effects, not spelling or prepare-only work."""
+    from unittest.mock import patch
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.cases import undo
+    from tests.restore_workflow.fixture import fresh_server
+    from tests.test_restore_caller_session import MemberSession
+    from amiga_reversing.tools import definition_components as cc
+    with normal_active_call(tmp_path,call_routine.document()['policy'],disk,code) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        before=client.ready()['revision'];samples=[];actions=[];documents=[]
+        original=cc.CurrentDefinitions.document
+        def materialized(current,*a,**k):
+            documents.append(current.revision);return original(current,*a,**k)
+        for which,register,consumer in [('gate_contract','A0',18),('call_contract','A2',12)]:
+            killed=copy.deepcopy(f[which]);killed['results']=[r for r in killed['results'] if r['location']['register']!=register]
+            for r in killed['effects']['registers']['locations']:
+                if r['location']['register']==register:r['effect']='clobbered'
+            for state,contract in [('withdraw',killed),('rejoin',f[which])]:
+                set_phase('effect_'+which+'_'+state);started=time.perf_counter();prior=len(documents)
+                with measured(read_sets=True,allocation_counts=True) as work,patch.object(cc.CurrentDefinitions,'document',materialized):
+                    result=replace_call_effect(client,f,disk,contract)
+                    durable=time.perf_counter()-started
+                    assert ('Cell_admitted_value' in instruction_text(client,consumer))==(state=='rejoin')
+                    assert 'Cell_admitted_value' in instruction_text(client,12 if consumer==18 else 18)
+                    usable=time.perf_counter()-started
+                actions.append(result['action'])
+                samples.append({'effect':which,'state':state,'durable_seconds':durable,'usable_seconds':usable,
+                    'whole_owner_documents':len(documents)-prior,'profile':result['job']['reconciliation'],
+                    'work':{p:{k:v for k,v in values.items() if isinstance(v,(int,float,bool))}
+                        for p,values in work.items()}})
+                clean_context_agreement(f,disk)  # Independent full oracle, untimed.
+        with fresh_server() as (origin,_):
+            reopened=MemberSession(origin,f)
+            assert 'Cell_admitted_value' in instruction_text(reopened,18)
+            assert 'Cell_admitted_value' in instruction_text(reopened,12)
+            for action in reversed(actions):undo(reopened,action)
+            assert reopened.ready()['revision']==before
+        record_property('effect_region_work',{'disk':disk,'unrelated_routines':code,'samples':samples})
+        assert all(s['whole_owner_documents']==0 for s in samples),'effect transaction materialized whole owner'
+        assert all(s['profile']['ordinary_work']['whole_owner_document_materialized'] is False for s in samples)
+
+
+def test_complete_active_caller_still_requires_owned_source_admission(tmp_path,call_routine):
+    """A complete native solve alone must not authorize a context publication."""
+    from amiga_reversing.tools import definition_region_storage as regions,definition_type_scopes as scopes
+    from amiga_reversing.tools.source_symbol_program import resolved
+    with normal_active_call(tmp_path,call_routine.document()['policy'],False) as (client,f,_):
+        normal_edit(client,'target.custom_struct_field.rename',{'struct_name':'Cell','offset':4,'name':'admitted_value'})
+        current=normal_owner(f,False);base=client.ready()['revision'];document=resolved(current.document())
+        # This is an explicit candidate definition in a native control, not
+        # evidence to strengthen the saved unknown contract or mutate HEAD.
+        for contract in document['policy']['function_summaries']:
+            contract['effects'].update(memory={'state':'explicit','effects':[]},escapes={'state':'explicit','escapes':[]})
+        units=regions.selected_units(current,0,18)
+        roles=scopes.nominal_inputs(document['policy']['entry_register_seeds'],0)
+        dll,_=routines._pin_decoder(document['backend_sha256'])
+        result=regions.evaluate(document,current.raw,{'start':0,'end':18,'source_owner':document['member'],
+            'policy':document['policy']},units,document['policy'],document['policy'],roles,roles,[],[],dll,view=current)
+        assert result.native['storage']['complete'] and not result.native['storage']['cells']
+        # Native sparse DTOs omit the zero source coordinate. Its ownership is
+        # valid; missing source-site expression reservations still refuse.
+        assert any('source_offset' not in r for r in result.native['canonical_programs'][0]['globals']['expressions'])
+        with pytest.raises(scopes.WiderAnalysisRequired,match='expression ownership needs admission'):
+            result.canonical(current)
+        assert client.ready()['revision']==base
+
+
 def normal_owner(f,disk):
     if disk:
         from tests.test_restore_region_disk import selected

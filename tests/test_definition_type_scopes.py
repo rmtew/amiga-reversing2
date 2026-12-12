@@ -264,12 +264,14 @@ def test_new_incoming_type_relationship_invalidates_absence_through_normal_route
         mutate(c,'target.custom_struct.add',{'name':'Wrapper','size':4,'fields':[],'base_struct':'Pair'})
         current=open_current(f['root'],project_root=ROOT)
         assert scopes.incoming_type_dependencies(current.manifest['groups'],'Pair')==['Wrapper']
+        accepted=current.value(scopes.PREFIX+'Pair')
+        assert accepted['incoming_type_dependencies']==['Wrapper'] and accepted['closed'] is False
         def forbidden(*args,**kwargs):raise AssertionError('old no-incoming proof was reused')
         monkeypatch.setattr(regions,'evaluate',forbidden)
         changed=mutate(c,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'new_second'})
         job=c.call('state')['job']
         assert job['scope']=='whole_accepted_cfg_reconciliation'
-        assert 'incoming type context' in job['bounded_preflight_refusal']
+        assert 'type owner dependencies changed or are not closed' in job['bounded_preflight_refusal']
         assert 'Pair_new_second' in source(c)
         clean_reopen_agreement(c)
 

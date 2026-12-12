@@ -610,9 +610,16 @@ def test_disk_region_foreign_proof_is_not_scoped_permission(
         # Discriminating negative: removing the owner-binding guard permits the
         # very same native work to be incorrectly called qualified.
         with patch.object(regions, "require_bound_recipe", lambda *_: None):
-            unchecked = edit(client, command, parameters)
-        assert unchecked["job"]["scope"] == "owned_region_storage_outputs"
-        undo(client, unchecked["action"])
+            if foreign=='reader_owner':
+                # The shared AcceptedRegionInput independently checks the
+                # region owner. Disabling the earlier guard cannot remove
+                # that existing defense-in-depth boundary.
+                with pytest.raises(OperationRefusal,match='region input owner/original binding differs'):
+                    edit(client,command,parameters)
+            else:
+                unchecked = edit(client, command, parameters)
+                assert unchecked['job']['scope']=='owned_region_storage_outputs'
+                undo(client,unchecked['action'])
         assert client.ready()["revision"] == invalid_revision
         checked = edit(client, command, parameters)
         assert checked["job"]["scope"] != "owned_region_storage_outputs"
@@ -715,23 +722,26 @@ def test_disk_region_retains_only_its_control_document(tmp_path, record_property
         root = current._borrow_value(scopes.ROUTINES + f"{start:08x}")
         mini = root["region_storage"]["control_document"]
         end = root["end"]
-        assert all(
-            start <= e["addr"] < end for e in mini["policy"]["seeded_code_entrypoints"]
-        )
+        from amiga_reversing.tools import definition_policy_records as policies
+        from amiga_reversing.tools.definition_region_storage import region_input
+        definition=root['region_storage']['region'];region=region_input(current,definition)
+        assert not policies.FAMILIES & mini['policy'].keys()
+        assert 'policy' not in definition and 'roles' not in definition
+        assert all(start<=e['addr']<end for e in policies.selection(current,definition['policy_inputs']['selectors'])['seeded_code_entrypoints'])
         assert all(
             start <= e["addr"] < end for e in mini["policy"]["seeded_code_labels"]
         )
         targets = {c["target"] for c in root["calls"]}
         assert all(
             s["entry_offset"] in targets or start < s["entry_offset"] < end
-            for s in mini["policy"]["function_summaries"]
+            for s in region['policy']['function_summaries']
         )
         record_property(
             "retained_control_document",
             {
                 "unrelated_roots": 32,
-                "local_entries": len(mini["policy"]["seeded_code_entrypoints"]),
-                "relevant_call_summaries": len(mini["policy"]["function_summaries"]),
+                "local_entries":len(policies.selection(current,definition['policy_inputs']['selectors'])['seeded_code_entrypoints']),
+                "relevant_call_summaries":len(region['policy']['function_summaries']),
                 "bytes": len(dc.canonical(mini)),
             },
         )
@@ -782,6 +792,19 @@ def test_legacy_region_certificate_is_readable_but_not_silently_promoted(
             )
             assert changed["job"]["scope"] != "owned_region_storage_outputs"
             clean_disk(reopened)
+            # Fresh broad analysis admits its new contract exactly once; the
+            # next ordinary inverse must not require another full owner solve.
+            with patch.object(cc.CurrentDefinitions,'document',side_effect=AssertionError('repeat whole-owner preparation after region admission')):
+                rejoined=edit(reopened,'target.code.register_seed.add',
+                    {'hunk':0,'addr':fixture['start'],'register':'A0','struct_name':'Pair'})
+            _,observed=selected(fixture)
+            record_property('post_broad_region_admission',{'scope':rejoined['job']['scope'],
+                'region_refusal':rejoined['job'].get('region_preflight_refusal'),
+                'current_boundary':observed.value(key).get('region_storage_refusal'),
+                'current_region_schema':observed.value(key).get('region_storage',{}).get('schema'),
+                'fixed_binding_present':'fixed' in observed.value(key).get('region_storage',{})})
+            assert rejoined['job']['scope']=='owned_region_storage_outputs'
+            undo(reopened,rejoined['action'])
             undo(reopened, changed["action"])
             assert reopened.ready()["revision"] == legacy_revision
         _, latest = selected(fixture)
