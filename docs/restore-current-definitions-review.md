@@ -10548,3 +10548,122 @@ PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test
 
 Same review draft only: no default/authority/main, target/private game media,
 Pandora, pilot or merge changes.
+
+## Dependency-checked independent owner composition after 4870219b
+
+The original normal `concurrent_semantic_independent` red is reproduced and
+repaired. The comparator is the historical green receipt at `67d51b68`
+(implementation `f1915209`), with the same public `two-owners.s` source and payload
+hashes. This restores its behavior through the current single atomic publisher;
+it does not restore another writer or weaken exact-parent checks globally.
+Exact source/engine/test pins and observed counters are in
+[the focused receipt](validation/restore-semantic-independent-composition-v1.json).
+
+The **first actual mismatch** is native `definitions.labels`: typing `pairs`
+changes its required label strength from 2 to 3 at offset30; typing `tail`
+independently does the same at38. Facts, spans, requests, dispatches, other policy
+and independent definitions remain unchanged. The composition fallback **is
+entered**, then its blanket whole-definition equality rejects these owned outputs
+as upstream inputs. Empty `changed_components` was not the diagnosis.
+
+The existing closed read-only composition now reconciles that label contribution
+against canonical named owners and required requests, including the complete
+negative claim. Label partition/identity stays fixed. Only supported confidence
+changes inside the changed owner are accepted; missing, false, foreign or unknown
+claims refuse. Native source declaration/label/alias namespace claims must not
+collide. All other upstream definition and policy guards remain exact. Nontrivial
+runtime mappings, observations, imported pointer/storage/call contracts and
+unknown/destructive effects remain conservative. The normal full-source affine
+raw execution view is bound to exact source/load geometry, not its display name.
+
+A decisive safety check also found a **real pre-existing read-set hole**. Change
+one same-size instruction to read `10(a0)` instead of `2(a1)`: its base belongs to
+A but its effective word lies in adjacent B. A-only analysis leaves it numeric;
+clean A+B coalescing renders `Pair_second+2*Pair_SIZEOF`. Base-only provenance
+falsely allowed a stale composed operand. The red test proves that difference
+before requiring refusal. The same existing native dependency record now carries
+the actual displacement and checked read width alongside its base type lookup;
+composition checks both, so this consumer conflicts. Out-of-source, indexed,
+unknown, store, indirect-call and loaded-pointer cases retain refusal. No second
+resolver, optional-diagnostic effect proof, ABI field, cache or persistent map was
+added. The real native source change required one rebuild and fresh public
+admission; old engine identities are not refreshed.
+
+Focused results on native engine `ea3a586921bc1b19085c9bee894afc26e30a6254b3a5799306a54e2b1f6a4767`:
+
+- Original normal independent and same-owner conflict scenarios both pass.
+  Independent publication has **zero discards/retries**; foreground binding and
+  comment survive fresh reopen, clean source and exact non-LIFO inverse. The
+  same-owner control explicitly conflicts (discard1/retry0) and explicit refresh
+  succeeds. Original pre-native barrier is retained.
+- Post-native controls use two actual normal clients: a disjoint binding reading
+  unchanged Pair plus annotation composes; an **accepted** Pair.second definition
+  rename conflicts with pending output; another address cannot steal the pending
+  owner's canonical name. No busy rejection is called dependency detection.
+- Base, 64 unrelated routines and independently64 unrelated storage extents pass
+  the same full lifecycle/oracle/inverse assertions. Final normal scale plus
+  post-native run:6pass143.45s. Final extra fail-closed label-column guard and
+  native safety/post-native positive:30pass14.96s. Existing owner compatibility:
+  9pass45.61s. The final guard only rejects unknown new columns; scale assertions
+  were run immediately before it on the same native image, not relabelled as a
+  second final scale run. Original native extent checks:28pass6.08s.
+- One frozen base lifecycle revision verifies exact native and independent vasm
+  assembly with types/layouts/annotation retained after the selective inverses.
+  Ordinary saves do not render/rebuild as a precondition. Disk composition,
+  arbitrary semantic independence and full compatibility are not newly qualified.
+
+**This is correctness/concurrency closure for fixed-extent primitive owner
+bindings, not bounded work or 250ms acceptance.** The changed output cone remains
+three consumers and two independent required-label contributions. Composition
+still examines whole-subject proof/namespace inputs: spans across the three
+versions27→411 for code growth; namespace records64→576 for either growth axis.
+The existing whole-owner solve/preparation and publication fallback remain.
+
+Measured `composition:semantic_job` cumulative phase counters (multiple semantic
+jobs in the complete lifecycle, **not one save or live/peak memory**):
+
+| Unrelated state | Index lookups | Index hash bytes | Definition hash bytes | JSON parse bytes | Native allocation requests / requested bytes | Exclusive lock seconds |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| None | 59,430 | 1,127,106 | 827,403 | 761,234 | 1,488 /15,058,166 | 0.509 |
+| 64 routines | 304,860 | 5,865,759 | 7,627,443 | 8,090,299 | 31,288 /305,442,706 | 1.891 |
+| 64 storage extents | 125,852 | 1,827,975 | 2,604,688 | 1,625,706 | 1,944 /21,587,770 | 0.707 |
+
+Other phases, initial setup, readback, inverse, lock waits, implementation/tool
+bytes and final guard binding are retained separately in the receipt. Heavy
+observers and partially overlapping processes make these work/correctness samples,
+not controlled latency medians. Gated job duration includes intentional wait.
+No unchanged strict0/64, historical allocation, scoped-diff or250ms gate is promoted.
+
+Ownership/lifetime: existing operation-owned source delta/deepcopy and namespace
+sets are retained; native adds only scalar stack temporaries in the existing
+callback record. The root set adds effective scalar read coordinates bounded by
+operand width, not data-owner length. No retained arena or per-cell native
+allocation is introduced. General Python peak/allocator totals and hardware-cache
+misses remain unmeasured; fixed graph cardinality is not locality evidence.
+
+| Audit / retirement item | Disposition and next proof |
+| --- | --- |
+| Blanket immutable native label-strength equality in `restoration_owner_composition.compose` | Replaced only for complete fixed-partition canonical owner demands. Unknown/new producers widen/refuse. Existing shared writer and inverse remain the sole path. |
+| Base-only `M68K_ROUTINE_SOURCE_MEMORY_ROOT` read-set | Corrected in the existing native producer, with real coalescing counterexample, effective extent conflict and indexed/unknown negatives. Fresh engine admission required. |
+| Old composition unit observer using `control=False` | Retired: unit helper now captures genuine control output like normal dispatch. Its two positives first reproduced the same regression red. |
+| Whole-owner native/proof/namespace and metadata preparation | Open. A complete affected contribution/read-set boundary must replace this work before bounded composition is claimed; no cache or distinct-address shortcut added. |
+| Actual shared type/name/caller/alias/storage dependencies | Existing conservative conflict retained; accepted shared-type and namespace controls exercised. Arbitrary independent type mutations remain unqualified. |
+| Full replacement, disk semantic composition, strict metadata/diff, mutable custody, absolute allocations and cold/usable clocks | Still open separately. Last integrated receipt remains pinned to its original engine/candidate. |
+
+Process: zero integrated runs; one16.26s native translation-unit rebuild/link
+(log birth-to-final-write, not profiled CPU). The receipt preserves namespace DTO
+zero-default, false unchanged label-claim and over-conservative raw view observer
+repairs, not just green runs. A prior31-test focused candidate took156.44s before
+the real displaced-read negative justified the new-engine qualification. No
+unchanged native rebuild, broad-suite iteration, private media or per-edit byte
+oracle. Existing public fixture and frozen comparator were reused.
+
+```sh
+PYTHONPATH=. <repository-python> -m tests.restore_workflow.run --implementation current --case concurrent_semantic_independent --case concurrent_conflict --receipt RESULT.json
+PYTHONPATH=. <repository-python> -m pytest -q tests/test_restoration_owner_composition.py tests/test_restore_semantic_composition.py tests/test_restoration_owner_definitions.py
+```
+
+The focused normal runner deliberately exits nonzero for50 unexecuted required
+cases; its two exercised correctness results are green, not whole replacement.
+Same draft only; defaults, authority, main, targets, private media, Pandora, pilot
+and merge remain unchanged.

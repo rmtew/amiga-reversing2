@@ -241,11 +241,8 @@ def PathLike(path):
     return Path(path).resolve()
 
 
-def owner_jobs(session, *, conflicting):
-    """Two actual semantic jobs; busy rejection cannot pass either control."""
-    from amiga_reversing.tools import definition_checkpoint as dc
-    from tests.restore_workflow.cases import clean_reopen_agreement
-
+def prepare_owner_jobs(session):
+    """The existing normal owner definitions, shared by concurrency controls."""
     for name, second in [('Pair', 'second'), ('Other', 'other_second')]:
         mutate(session, 'target.custom_struct.add', {'name': name, 'size': 4, 'fields': [
             {'name': 'first', 'type': 'WORD', 'offset': 0, 'size': 2},
@@ -254,6 +251,15 @@ def owner_jobs(session, *, conflicting):
     for identity, start, end, name in [('pairs', a, a+8, 'record_pairs'), ('tail', b, b+4, 'tail_record')]:
         mutate(session, 'target.data_block.layout.create', {'layout_id': identity, 'hunk': 0,
             'source_start': start, 'source_end': end, 'name': name, 'default_unit': 'word'})
+    return a,b
+
+
+def owner_jobs(session, *, conflicting):
+    """Two actual semantic jobs; busy rejection cannot pass either control."""
+    from amiga_reversing.tools import definition_checkpoint as dc
+    from tests.restore_workflow.cases import clean_reopen_agreement
+
+    a,b=prepare_owner_jobs(session)
     entered, release = threading.Event(), threading.Event()
     original = dc.reconcile_artifact
     calls = []

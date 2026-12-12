@@ -6,11 +6,15 @@ permission to merge arbitrary physically separated ranges. Wider subjects keep
 exact-parent publication and conservative conflict behavior.
 """
 import copy
+import hashlib
+from pathlib import Path
 
 from amiga_reversing.disasm import restoration_owner_definitions as owners
 from amiga_reversing.tools import definition_checkpoint as dc
 
 GROUP = 'source_dependencies'
+_SOURCE=Path(__file__)
+_SOURCE_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
 
 
 def _refuse(reason):
@@ -56,8 +60,78 @@ def _witness(doc):
         if row['kind'] == 10:
             if not row['has_source_root']:
                 _refuse('unknown dependency root')
-            roots.setdefault((row['section'], row['consumer']), set()).add((row['target_section'], row['target']))
+            targets=roots.setdefault((row['section'], row['consumer']), set())
+            targets.add((row['target_section'],row['target']))
+            # Native type lookup uses the base, while field eligibility also
+            # reads the effective extent (including a negative lookup). Width
+            # is bounded by the accepted instruction, never an owner-size scan.
+            width=row['width'];start=row['target']+row['displacement']
+            if type(width) is not int or not 0<=width<=16 or start<0 or start+width>doc['input']['size']:
+                _refuse('unknown memory extent')
+            targets.update((row['target_section'],start+i) for i in range(width))
     return group, roots
+
+
+def _label_demands(doc):
+    """Required names/requests from the canonical projection, including absence.
+
+    A label's strength is an output of these producers, not an immutable CFG
+    input. Unknown producer forms still fail the enclosing closed-subject proof.
+    """
+    policy=doc['policy']
+    named={(r.get('hunk',0),r['addr']) for r in policy.get('seeded_entities',[])
+           if r.get('type')=='data' and r.get('name')}
+    named.update((r.get('hunk',0),r['addr']) for family in ('seeded_code_labels','seeded_code_entrypoints')
+                 for r in policy.get(family,[]) if r.get('name'))
+    named.update((r['section_index'],r['offset']) for r in doc['definitions']['label_requests'] if r['confidence']>=3)
+    return named
+
+
+def _label_delta(before,after,spans):
+    key=lambda r:(r['section_index'],r['offset'])
+    a,b=(_rows(d['definitions']['labels'],key) for d in (before,after))
+    if a.keys()!=b.keys():_refuse('label partition changed; complete producer replacement required')
+    claims=(_label_demands(before),_label_demands(after))
+    changed={k for k in a if a[k]!=b[k]}
+    if any(not _contains(spans,*site) for site in changed):
+        _refuse('label contribution outside changed owners')
+    if any({k:v for k,v in a[site].items() if k!='confidence'} !=
+           {k:v for k,v in b[site].items() if k!='confidence'} for site in changed):
+        _refuse('unknown label contribution requires complete producer replacement')
+    for required in claims:
+        if any(_contains(spans,*site) and site not in a for site in required):
+            _refuse('label lacks its canonical positive/negative producer claim')
+    # Validate complete owned claims even when a false output tries to look
+    # unchanged. A delta-only check would miss a new required producer whose
+    # label was incorrectly left at its old inferred strength.
+    for site in a:
+        if not _contains(spans,*site):continue
+        for rows,required in zip((a,b),claims,strict=True):
+            confidence=rows[site]['confidence']
+            if (type(confidence) is not int or confidence not in (1,2,3) or
+                    (confidence==3)!=(site in required)):
+                _refuse('label strength lacks its canonical positive/negative producer claim')
+    return a,b,changed
+
+
+def _namespace(doc):
+    """Claims from native accepted records, never a scan of rendered spelling."""
+    names={}
+    def claim(name,identity):
+        if not name:return
+        if name in names and names[name]!=identity:_refuse('source namespace collision')
+        names[name]=identity
+    for row in doc['source_globals']['labels']:
+        identity=('source',row.get('source_section_index',0),row.get('source_offset',0))
+        claim(row.get('name'),identity)
+        if row.get('has_storage_label'):claim(row.get('storage_name'),identity)
+    for row in doc['source_globals']['runtime_aliases']:
+        claim(row.get('name'),('source',row.get('source_section_index',0),row.get('source_offset',0)))
+    for row in doc['source_globals']['declarations']:
+        identity=(('source',row.get('section_index',0),row.get('offset',0)) if row.get('has_source_target') else
+                  ('declaration',row['kind'],row.get('expression')))
+        claim(row.get('name'),identity)
+    return names
 
 
 def compose(base, desired, live, directory, source):
@@ -67,6 +141,8 @@ def compose(base, desired, live, directory, source):
     types and upstream inputs, with a native closed read-only-subject witness.
     Unknown lookups count as reads. Cross-owner consumers are conflicts.
     """
+    from amiga_reversing.tools.definition_resources import read
+    read(_SOURCE,sha256=_SOURCE_SHA,category='tool-source')
     for doc in (base, desired, live):
         if any(doc.get(k) != base.get(k) for k in (
                 'schema', 'member', 'source_revision', 'backend_sha256', 'context', 'input')):
@@ -81,6 +157,18 @@ def compose(base, desired, live, directory, source):
         if any(doc['policy'].get(k) for k in ('entry_register_seeds', 'function_summaries',
                                              'absolute_storage_slots', 'rsset_use_site_bindings')):
             _refuse('entry/shared-storage contracts require wider composition')
+        if any(doc['policy'].get(k) for k in ('runtime_observation_views','runtime_data_ranges')):
+            _refuse('runtime/alias scope requires wider composition')
+        # The normal raw loader records its existing full-source affine view.
+        # Authenticate it against this owner, not its display name or a fixture
+        # offset. Other mappings/lifetimes are not certified by source spans.
+        for view in doc['policy'].get('execution_views',[]):
+            if (any(type(view.get(k)) is not int for k in ('source_start','source_end','base_addr')) or
+                (view['source_start'],view['source_end'],view['base_addr']) !=
+                    (0,doc['input']['size'],doc['context']['load_address']) or
+                view.get('runtime_view_provenance') not in (None,'configured') or
+                view.get('runtime_view_use') not in (None,'control')):
+                _refuse('runtime/alias scope requires wider composition')
         from amiga_reversing.disasm.restoration_current_semantics import (
             _check_type_scope,
         )
@@ -90,6 +178,9 @@ def compose(base, desired, live, directory, source):
         projected = owners.compose(doc, directory, source)
         if any(projected['policy'].get(k, []) != doc['policy'].get(k, []) for k in owners.FAMILIES):
             _refuse('effective owner contribution does not match independent definitions')
+        from amiga_reversing.tools.source_definition_records import require_control_output_ownership
+        require_control_output_ownership(doc)
+        _namespace(doc)
     old, new, current = (_owners(d) for d in (base, desired, live))
     if old.keys() != new.keys() or old.keys() != current.keys():
         _refuse('owner creation/removal needs wider composition')
@@ -114,10 +205,14 @@ def compose(base, desired, live, directory, source):
     for doc in (desired, live):
         if ({k: v for k, v in doc['policy'].items() if k not in owned_policy} !=
                 {k: v for k, v in base['policy'].items() if k not in owned_policy} or
-                doc['definitions'] != base['definitions'] or
+                {k:v for k,v in doc['definitions'].items() if k!='labels'} !=
+                {k:v for k,v in base['definitions'].items() if k!='labels'} or
                 {k: v for k, v in doc[owners.GROUP].items() if k != 'projected_sha256'} !=
                 {k: v for k, v in base[owners.GROUP].items() if k != 'projected_sha256'}):
             _refuse('upstream semantic input changed')
+    labels,desired_labels,label_changes=_label_delta(base,desired,edited_spans)
+    _,live_labels,concurrent_labels=_label_delta(base,live,concurrent_spans)
+    if label_changes & concurrent_labels:_refuse('overlapping label producers')
     # The numerical address-input graph must agree, independently of whether a
     # type query hit. A changed unknown/alias would invalidate this equality.
     roots = groups_roots[0][1]
@@ -132,6 +227,11 @@ def compose(base, desired, live, directory, source):
     result['policy']['data_block_layouts'] = [new[r['layout_id']] if r['layout_id'] in edited else r
                                              for r in live['policy']['data_block_layouts']]
     result = owners.compose(result, directory, source)
+    # Preserve the complete imported control contribution. Only certified
+    # data-owner label demands change; facts, roots, edges, requests and body
+    # coverage remain exact. A changed label partition or opaque support widens.
+    result['definitions']={**live['definitions'],'labels':[
+        desired_labels[k] if k in label_changes else live_labels[k] for k in sorted(labels)]}
 
     def patch(rows_a, rows_b, rows_live, key, allowed, *, additions=False):
         a, b, c = (_rows(rows, key) for rows in (rows_a, rows_b, rows_live))
@@ -177,6 +277,10 @@ def compose(base, desired, live, directory, source):
         live['source_globals']['declarations'], declaration_key,
         lambda r: r.get('has_source_target') and _contains(edited_spans, r.get('section_index', 0), r.get('offset', 0)))
     result['source_globals']['declarations'] = [declarations[declaration_key(r)] for r in live['source_globals']['declarations']]
+    names=_namespace(result)
+    # Independently prove that the composed owner projection makes exactly the
+    # same positive/absent demands used by the accepted regional result.
+    _label_delta(live,result,edited_spans)
     for name in ('runtime_aliases', 'schema'):
         if any(d['source_globals'][name] != base['source_globals'][name] for d in (desired, live)):
             _refuse('global alias or schema dependency changed')
@@ -200,4 +304,11 @@ def compose(base, desired, live, directory, source):
         k: result[k] for k in ('source_globals', 'source_selections', 'source_presentation')}))
     result['admission_policy_sha256'] = dc.sha(dc.canonical(result['policy']))
     return dc.seal(result), {'owners': len(edited), 'consumers': len(affected),
-                             'native_reruns': 0, 'source_partition': 'unchanged'}
+                             'label_contributions':len(label_changes),'concurrent_label_contributions':len(concurrent_labels),
+                             'native_reruns': 0, 'source_partition': 'unchanged',
+                             'input_subject_instructions':sum(len(d['definitions']['spans']) for d in (base,desired,live)),
+                             'input_dependency_rows':sum(len(g[0]['rows']) for g in groups_roots),
+                             'namespace_records_read':sum(len(d['source_globals'][k]) for d in (base,desired,live,result)
+                                 for k in ('labels','declarations','runtime_aliases')),
+                             'result_namespace_claims':len(names),
+                             'proof_scope':'native closed read-only subject, unchanged control/request contribution and owned label demands'}

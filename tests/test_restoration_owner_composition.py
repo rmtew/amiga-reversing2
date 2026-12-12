@@ -20,18 +20,22 @@ from tests.restore_workflow.fixture import (
 
 def reconcile(document, fixture):
     document = dc.seal({**document, 'admission_policy_sha256': dc.sha(dc.canonical(document['policy']))})
-    artifact, captured, _ = dc.reconcile_artifact(document, fixture['original'])
+    artifact, captured, _ = dc.reconcile_artifact(document, fixture['original'],control=True)
     with contextlib.closing(artifact):
         return sr.capture_source_definitions(document, artifact, captured)
 
 
 @pytest.fixture
-def subject():
+def subject(request, tmp_path):
     metadata = json.loads(dc.canonical(nominal_pair_metadata()))
     metadata['entry_register_seeds'] = []
     field = metadata['custom_structs'][0]['fields'][0]
     metadata['custom_structs'][0]['fields'].insert(0, {**field, 'name': 'first', 'offset': 0})
-    with project_fixture(source_path=SOURCE.with_name('two-owners.s'), metadata_fields=metadata) as fixture:
+    path=SOURCE.with_name('two-owners.s')
+    if getattr(request,'param',None)=='cross_boundary':
+        path=tmp_path/'cross-boundary.s'
+        path.write_text(SOURCE.with_name('two-owners.s').read_text().replace('move.w 2(a1),d0','move.w 10(a0),d0'))
+    with project_fixture(source_path=path, metadata_fields=metadata) as fixture:
         policy = json.loads((fixture['root']/'target_metadata.json').read_text())
         base, artifact, _ = dc.migrate(fixture['original'], policy, member=fixture['target'],
             source_revision='public-two-owner-control', load_address=4096, entry_address=4096,
@@ -81,6 +85,18 @@ def test_native_misses_resolve_and_inverse_retracts_only_its_owner(subject, reve
     source_equal(merged, clean)
 
 
+@pytest.mark.parametrize('subject',['cross_boundary'],indirect=True)
+def test_actual_displaced_read_can_depend_on_both_adjacent_bindings(subject):
+    fixture,source,base,a,b,clean=subject
+    # Same-size instruction and same base root, but the read reaches the next
+    # owner. Coalescing the two arrays makes a previously absent field resolve.
+    assert not any(r.get('source_offset')==12 for r in a['source_globals']['expressions'])
+    assert any(r.get('source_offset')==12 and r['expression']=='Pair_second'
+               for r in clean['source_globals']['expressions'])
+    with pytest.raises(ValueError,match='both edited owners'):
+        composition.compose(base,a,b,fixture['root'],source)
+
+
 @pytest.mark.parametrize(('change', 'match'), [
     ('missing', 'missing or stale'), ('stale', 'missing or stale'),
     ('unknown', 'unknown, destructive'), ('overlap', 'overlapping owner'),
@@ -88,6 +104,10 @@ def test_native_misses_resolve_and_inverse_retracts_only_its_owner(subject, reve
     ('negative_cross_read', 'both edited owners'), ('partition', 'ownership partition'),
     ('context', 'immutable subject binding'), ('unknown_root', 'unknown dependency root'),
     ('future_column', 'unknown definition columns'),
+    ('foreign_label','label contribution outside'),('missing_label','label partition'),
+    ('false_label_claim','canonical positive/negative'),('namespace','namespace collision'),
+    ('unknown_label_column','unknown label contribution'),
+    ('runtime_alias','runtime/alias'),('call','entry/shared-storage'),('storage','entry/shared-storage'),
 ])
 def test_unproved_or_changed_dependencies_refuse(subject, change, match):
     fixture, source, base, a, b, _ = (copy.deepcopy(v) for v in subject)
@@ -111,6 +131,22 @@ def test_unproved_or_changed_dependencies_refuse(subject, change, match):
     elif change == 'future_column':
         b['policy']['seeded_entities'][0]['future_column'] = 'preserve or refuse'
         b[owners.GROUP]['projected_sha256'] = owners.fingerprint(b['policy'])
+    elif change == 'foreign_label':
+        next(r for r in b['definitions']['labels'] if r['offset']==30)['confidence']=3
+    elif change == 'missing_label':
+        b['definitions']['labels'].pop()
+    elif change == 'false_label_claim':
+        next(r for r in a['definitions']['labels'] if r['offset']==30)['confidence']=2
+    elif change == 'unknown_label_column':
+        next(r for r in a['definitions']['labels'] if r['offset']==30)['future_support']='not certified'
+    elif change == 'namespace':
+        rows=b['source_globals']['labels'];rows[1]['name']=rows[0]['name']
+    elif change == 'runtime_alias':
+        b['policy']['execution_views']=[{'unresolved':True}]
+    elif change == 'call':
+        b['policy']['function_summaries']=[{'unresolved':True}]
+    elif change == 'storage':
+        b['policy']['absolute_storage_slots']=[{'unresolved':True}]
     elif change == 'negative_cross_read':
         # Simulate an additional native lookup dependency on the other owner;
         # its miss is not permission to assume independence.
@@ -130,6 +166,7 @@ def test_unproved_or_changed_dependencies_refuse(subject, change, match):
     'lea data(pc),a0\n jsr (a1)\n rts\ndata: dc.w 0',
     'lea data(pc),a0\n movea.l (a0),a1\n move.w (a1),d0\n rts\ndata: dc.l 0',
     'lea data(pc),a0\n tst.w (a0)\n beq.w done\n nop\ndone: rts\ndata: dc.w 0',
+    'lea data(pc),a0\n move.w (a0,d0.w),d1\n rts\ndata: dc.w 0',
 ])
 def test_actual_native_observer_does_not_certify_stores_unknowns_or_control(tmp_path, body):
     path = tmp_path/'negative.s'

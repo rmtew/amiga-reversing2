@@ -14141,9 +14141,11 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
             if(!literal || reg==7) proof.name="nonliteral address producer";
           }
           if(access==M68K_SIM_ACCESS_MEMORY_READ) {
+            int32_t source_displacement=0;
             if(operand_is_address_memory_local(&ins.operands[k],&reg,&displacement)) {
               if(reg<7 && input.memory_base_regs[reg].known) {
                 ts=input.memory_base_regs[reg].section_index;to=input.memory_base_regs[reg].offset;root=1;
+                source_displacement=displacement;
               }
             } else root=candidate_local_target_for_operand(c,k,&ts,&to);
             if(!root || ts>=decode->section_count || to>=decode->sections[ts].size)
@@ -14151,9 +14153,19 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
             else {
               M68kRoutineDependency d={.kind=M68K_ROUTINE_SOURCE_MEMORY_ROOT,.section=(uint32_t)s,
                 .consumer=c->offset,.target_section=(uint32_t)ts,.target=to,
-                .width=m68k_sim_operand_width_bytes(&ins,k),.has_source_root=1};
+                .width=m68k_sim_operand_width_bytes(&ins,k),.has_source_root=1,
+                .displacement=source_displacement};
+              /* The type lookup reads the base cell, but a displaced access
+               * also depends on the effective extent. Adjacent type arrays
+               * can coalesce, turning an out-of-bounds numeric displacement
+               * into a field reference. Preserve both inputs, including a
+               * miss, instead of treating the base as the entire read set. */
+              int64_t effective=(int64_t)to+source_displacement;
+              if(!d.width || effective<0 || (uint64_t)effective+d.width>decode->sections[ts].size)
+                proof.name="memory extent outside source";
               if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d)) return -1;
               d.kind=M68K_ROUTINE_SOURCE_TYPE;
+              d.displacement=0;
               d.resolved_type=lookup_policy_struct_id_for_static_data_target(lookup,ts,to,
                 &d.array_count,&d.array_index,&d.byte_cursor,NULL);
               d.result_name=lookup_policy_struct_name_by_id(lookup->policy,d.resolved_type);
