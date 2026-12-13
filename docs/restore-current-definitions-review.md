@@ -10879,3 +10879,103 @@ Authored positive call definitions remain solely in primary policy, with one
 use record rather than a duplicate unusable inferred definition. The binary
 shim is compatibility-only and can retire after external v3 consumers are
 accounted for; it is not another analyzer or mutation path.
+
+## Owned caller/helper/data transaction after b5f9ca35
+
+Implementation `b679ce6a`, profile clarification `16f1c373`, engine
+`a32ddc51abc581b03128adca533daac8ab2f2eee805b33be146121e05bb65d11`.
+[Receipt and exact focused commands](validation/restore-owned-caller-data-v1.json).
+This closes the **functional joint transaction**, not the original bounded-work
+or 250 ms gate. The original work test and allocation ceilings are unchanged.
+
+The normal raw binding save now uses the actual accepted caller/helper closure
+and the existing ordinary call-entry join. Affine root30 and the value/pointee
+of A0 remain distinct: the root stays known while the nominal lookup changes
+from absent to `Pair` array2; no concrete pointee is manufactured. The complete
+native generation includes both field operands, physical use/name, data body,
+label/declaration and every owned positive/negative query contribution. Removing
+the interpretation withdraws them through the same producer. An early version
+which retained old source-type query rows was corrected; the independent full
+semantic-row oracle now checks the entire contribution, not just source text.
+
+`accepted-program-definition-v1` lives in existing cold dependency components,
+bound to exact owner, original, engine, entry and code/CPU claims. Incomplete
+entry/reader closure, aliases, opaque effects, runtime/context imports, unknown
+body/label producers and unowned outside consumers refuse/widen. Effective
+memory extents count, including a base outside the changed owner. Canonical disk
+**owner** routing is proved for Main and its isolated same-address overlay; this
+is not new canonical-symbol-program or arbitrary SCC coverage.
+
+Both native producers use the common owned generation/body capture. The
+ordinary atomic component/project publisher remains the only writer. Exact
+reopen, inverse and non-LIFO composition pass. The pre-native independence gate
+accepts the original work with zero discards/retries; the post-native shared
+binding/type/name controls still distinguish actual overlap. Composed nominal
+query observations can require wider rederivation after adjacent owners
+coalesce. That result is never treated as current by changing a digest; failed
+preparation allocations/time are reported as `accepted_owner_attempt`.
+
+Focused qualification at the implementation pin: **44 pass, six red, zero
+skipped, 262.103 s**. Raw and canonical disk frozen native+vasm/media byte checks,
+clean source/control and full semantic-row agreement, fresh server reopen,
+conflict/selective inverse, data-only and loaded-pointer controls pass. The
+profile-only follow-up repeats the unchanged code64 red in 26.793 s. No integrated
+or full compatibility sweep was run. Earlier-engine byte proofs are not credited.
+
+| Actual ordinary save stage | Base | Code64 | Storage64 |
+|---|---:|---:|---:|
+| Joint-generation selected instructions | 9 | 9 | 9 |
+| Whole preparation's accepted subject | 9 | 137 | 9 |
+| Entire semantic job C requests | 462 | 7,440 | 641 |
+| Entire job C requested bytes | 4,168,647 | 57,663,262 | 6,480,338 |
+| Job index lookups | 12,246 | 70,744 | 26,256 |
+| Job object JSON bytes parsed | 123,460 | 1,191,832 | 222,648 |
+| Foreground server route, seconds | .065 | .065 | .082 |
+| Durable CLI-observed seconds | 1.359 | 3.167 | 1.902 |
+| Current instruction + reference readback seconds | 1.630 | 3.566 | 2.235 |
+
+These are heavy-observer single samples, not medians or 250 ms qualification.
+Foreground server time excludes CLI startup/transport; durable/current clocks
+include the normal CLI/poll route. Total base/storage native costs increased;
+code64 fell versus the prior whole-operation receipt. Nine selected nodes are
+**not** total operation work: the publisher still invokes whole-owner
+`type_scopes.capture`. The profile clarification deliberately leaves the original
+whole-subject counter intact rather than letting a component counter pass it.
+
+Ownership/layout and retirement: original bytes are borrowed synchronously;
+FFI instruction/fact arrays are contiguous and operation-owned. Each phase's
+ordinary solver/lookup and generation arrays are released after capture. Native
+identifier claims now come from that same source plan, removing the redundant
+per-record C rematerialization/classification round trip. Full canonical capture
+uses the same helper and the duplicate artifact builder is removed. Call-use
+outputs occupy one exact graph-lifetime array, replacing individual lookup-arena
+allocations. No native packet, cache or journal becomes saved authority. Requested
+allocation totals are not live/peak or hardware-cache measurements; those are
+not newly qualified.
+
+All six reds are product/work controls: three still materialize the owner and
+read/reconcile unrelated records; two now meet **481 requests** (previously485)
+but request **3,325,957 > 3,325,861 bytes**; the call-effect control is **374 vs350
+requests** (not the older386). The96-byte excess is four24-byte cold call records.
+No ceiling was raised. Dense source projection maps, full policy JSON and full
+publisher proof preparation also grow: component policy serialization is
+10,060/39,452/62,467 bytes and FFI inputs46,212/73,348/47,236 bytes. No normal
+whole-owner preparation/readback adapter can retire on this evidence.
+
+The next coherent boundary remains primary keyed physical-owner/policy/namespace
+claims plus region/proof publication. In particular, `prepare_update` re-enters
+`type_scopes.capture` after receiving complete owned outputs; that revisits
+unrelated proof subjects. Its actual positive/negative imports must be owned and
+updated with the same native generation, preserving unchanged proofs or marking
+unproved ones unknown without silently refreshing them. The v1 owner ledger,
+`current.document`, dense source indexes and full reference/diff readers remain
+explicit retirement items behind the original gate.
+
+Iteration costs: native changes required several incremental compile/debug
+passes (declaration, owned evidence lifetime and dense-map ABI repairs); compile
+wall time was not separately instrumented. Small disk-fixture failures happened
+before the intended assertion (directory, authenticated media paths and raw
+versus canonical context); they were repaired using existing normal routes,
+without relaxing a guard. Valid disk qualification took10.18 s before the final
+pin. Frozen exports/rebuilds stay outside ordinary save timing. No private media,
+new machine input, target, default, authority, main, Pandora, pilot or merge change.
