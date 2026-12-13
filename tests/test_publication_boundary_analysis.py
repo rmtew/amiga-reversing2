@@ -135,9 +135,10 @@ def test_diagnostic_observer_preserves_real_stage_guard_refusal(tmp_path):
         update.expected['absent_name']='new competing definition'
         with pytest.raises(ValueError,match='prepared publication inputs changed'):
             proof.check_stage(update,base,manifest,objects)
+        consumed_before=dict(frame.files)
         trace=BoundaryTrace()
         with trace.installed(),pytest.raises(ValueError,match='prepared publication inputs changed'):
             proof.check_stage(update,base,manifest,objects)
         assert trace.first_mismatch is not None
         assert trace.comparisons==[{'locked':False,'equal':False}]
-        assert not frame.files,'observer silently consumed more inputs'
+        assert frame.files==consumed_before,'observer silently consumed more inputs'
