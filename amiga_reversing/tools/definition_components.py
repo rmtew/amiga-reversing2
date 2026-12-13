@@ -825,7 +825,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             if record.get('schema')==type_scopes.CONTROL_SCHEMA:
                 units=[u for u in document['source_selections'] if u['section_index']==0
                        and record['start']<=u['source_offset']<record['end']]
-                subject=type_scopes.control_subject(document,units,record.get('calls',[])) if units else None
+                subject=type_scopes.control_subject(document,units,record.get('calls',[]),native_call_inputs=record.get('native_call_inputs')) if units else None
                 if (record.get('semantic_closed') is not False or type(record.get('closed')) is not bool or
                     key!=f'{record["start"]:08x}' or record.get('control_subject')!=subject or
                     record['closed'] and (not units or units[0]['source_offset']!=record['start'] or

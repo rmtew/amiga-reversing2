@@ -1437,7 +1437,7 @@ static const M68kAnalysisAbstractRegion *lookup_abstract_region_for_source_range
 
 static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup,
     const M68kDecodeIR *decode, uint8_t **accepted_start, size_t section_index, uint32_t target_offset,
-    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit, uint32_t *out_stop_offset);
+    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit, uint32_t *out_stop_offset,M68kAcceptedCallReadSet *out_inputs);
 static const M68kAnalysisAbstractRegion *lookup_abstract_region_for_source_range(
     const M68kRenderLookup *lookup, size_t section_index, uint32_t offset, uint32_t size);
 static const M68kAnalysisFunctionSummary *lookup_inferred_direct_function_summary(
@@ -3246,7 +3246,7 @@ static void typed_state_apply_function_summaries(M68kRenderTypedState *state,
  * effect: it only applies at the exact direct-call boundary named by the
  * policy.  Keep the lookup separate from effect-summary selection so a
  * transient inferred effect can never manufacture a configured return. */
-static const M68kAnalysisFunctionSummary *lookup_configured_direct_function_summary(
+const M68kAnalysisFunctionSummary *lookup_configured_direct_function_summary(
     const M68kRenderLookup *lookup, size_t section_index, uint32_t entry_offset) {
   uint16_t summary_index;
   const M68kAnalysisPolicy *policy;
@@ -8088,9 +8088,14 @@ static int instruction_register_identity_copy(const M68kInstructionIR *instructi
 
 #include "m68k_direct_body_worklist.inc"
 
+static int accepted_call_code_input_compare(const void *a,const void *b) {
+  const M68kAcceptedCallCodeInput *x=a,*y=b;
+  return (x->offset>y->offset)-(x->offset<y->offset);
+}
+
 static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup,
     const M68kDecodeIR *decode, uint8_t **accepted_start, size_t section_index, uint32_t target_offset,
-    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit, uint32_t *out_stop_offset) {
+    M68kAnalysisFunctionSummary *out_summary, uint8_t *out_limit_hit, uint32_t *out_stop_offset,M68kAcceptedCallReadSet *out_inputs) {
   M68kTypedLocalCalleeState *worklist = NULL, initial = {0};
   M68kLocalCalleeInputs inputs = {0};
   size_t work_count = 0U, work_capacity = 0U, peak_pending = 0U;
@@ -8106,7 +8111,9 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
   uint8_t escape_count = 0U;
   uint8_t memory_effects_unknown = 0U, escape_effects_unknown = 0U;
   uint8_t dispatch_image_may_change = 0U, used_closed_dispatch = 0U;
+  uint8_t unclaimed_static_input = 0U;
   const uint8_t requested_mask = 0xffU;
+  if(out_inputs) memset(out_inputs,0,sizeof(*out_inputs));
   if (out_limit_hit != NULL) *out_limit_hit = 0U;
   if(out_stop_offset) *out_stop_offset=UINT32_MAX;
   if (out_summary == NULL || lookup == NULL || decode == NULL || accepted_start == NULL ||
@@ -8143,6 +8150,21 @@ static int typed_flow_local_callee_effect_summary(const M68kRenderLookup *lookup
           m68k_decode_candidate_to_instruction(candidate, &instruction) != 0) goto cleanup;
       metadata = m68k_sim_metadata_for_instruction(&instruction);
       if (metadata == NULL) goto cleanup;
+      /* The reusable ABI contribution below currently claims code presence,
+       * direct callees and their negative configured lookups. A static data
+       * operand can additionally read platform/layout policy, including an
+       * absent lookup that a later definition could resolve. Retain the actual
+       * summary for the ordinary engine but do not certify that larger input
+       * domain as code-only. Control targets have their own callable claims. */
+      for (uint8_t operand = 0; operand < instruction.operand_count; ++operand) {
+        size_t target_section; uint32_t target;
+        if (operand == metadata->target_operand_index &&
+            metadata->flow_kind != M68K_SIM_FLOW_NONE &&
+            metadata->flow_kind != M68K_SIM_FLOW_SEQUENTIAL) continue;
+        if (candidate_data_target_for_operand(candidate, operand, &target_section, &target) ||
+            operand_absolute_offset_local(&instruction.operands[operand], &target))
+          unclaimed_static_input = 1U;
+      }
       has_stack_transfer = platform_instruction_stack_register_transfer(&instruction, &stack_transfer);
       for (uint8_t reg = 0U; reg < 8U; ++reg) {
         before_origins[reg] = state.data_origin[reg];
@@ -8720,6 +8742,35 @@ cleanup:
         inputs.frame_index_capacity * sizeof(*inputs.frame_index) +
         inputs.frame_scratch_capacity * sizeof(*inputs.frame_scratch));
   }
+  /* Admission consumes this exact ordinary worklist, never a second CFG
+   * scanner. Repeated abstract states share one source-coordinate claim.
+   * The temporary sort buffer dies here; the lookup owns only compact claims. */
+  if(out_inputs && lookup && lookup->definition_dependencies && inputs.count) {
+    if(inputs.count>SIZE_MAX/sizeof(M68kAcceptedCallCodeInput)) {result=0;goto claim_done;}
+    M68kAcceptedCallCodeInput *claims=calloc(inputs.count,sizeof(*claims));
+    if(!claims) {result=0;goto claim_done;}
+    for(size_t n=0;n<inputs.count;++n) {
+      uint32_t offset=inputs.states[n].offset;
+      const M68kDecodeCandidate *c=m68k_decode_ir_find_candidate_at_offset(section,offset);
+      claims[n]=(M68kAcceptedCallCodeInput){.section=(uint32_t)section_index,.offset=offset,
+        .size=c?c->byte_count:0,.accepted=(uint8_t)(c && accepted_start_at(section,accepted_start[section_index],offset)),
+        .target_cpu=c?c->target_cpu:0};
+    }
+    qsort(claims,inputs.count,sizeof(*claims),accepted_call_code_input_compare);
+    size_t count=0;
+    for(size_t n=0;n<inputs.count;++n)
+      if(!count || claims[n].offset!=claims[count-1].offset)claims[count++]=claims[n];
+    M68kAcceptedCallCodeInput *owned=arena_alloc(lookup->arena,count*sizeof(*owned));
+    if(!owned)result=0;
+    else {
+      memcpy(owned,claims,count*sizeof(*owned));out_inputs->sites=owned;out_inputs->count=count;
+      out_inputs->scratch_bytes=inputs.count*sizeof(*claims);
+      out_inputs->complete=(uint8_t)(result && !used_closed_dispatch && !unclaimed_static_input);
+      for(size_t n=0;n<count;++n)if(!owned[n].accepted || !owned[n].size)out_inputs->complete=0;
+    }
+    free(claims);
+  }
+claim_done:
   free(worklist); free(inputs.states); free(inputs.index);
   free(inputs.frames); free(inputs.frame_index); free(inputs.frame_scratch);
   return result;
@@ -11796,8 +11847,37 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *,const M68kDecodeIR 
 /* Observe the exact selected ordinary call contract; never resolve again or
  * promote an unknown component to an empty effect. This is not a closure. */
 static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t section,uint32_t consumer,
-    int known,size_t target_section,uint32_t target,const M68kAnalysisFunctionSummary *summary,int generated) {
+    const M68kRenderTypedFlowNode *node,int known,size_t target_section,uint32_t target,const M68kAnalysisFunctionSummary *summary,int generated) {
   if(!lookup->definition_dependencies) return 0;
+  /* A use owns the identity of the ACTUAL transfer input. A guarded prefix,
+   * generated contract or unresolved target is explicitly unavailable, never
+   * relabelled as the global inferred callee definition. */
+  const M68kAnalysisFunctionSummary *inferred=known?lookup_inferred_direct_function_summary(lookup,target_section,target):NULL;
+  const M68kAnalysisFunctionSummary *declared=known?lookup_configured_direct_function_summary(lookup,target_section,target):NULL;
+  uint16_t state=0;
+  if(summary && !summary->effects_invalid && !summary->result_contract_invalid && !generated) {
+    if(summary==inferred)state=1;
+    else if(summary==declared)state=2;
+    if(state==2 && lookup->routine_inputs) {
+      const M68kRoutineInputs *inputs=lookup->routine_inputs;
+      for(size_t i=0;i<inputs->accepted_call_count;++i) {
+        const M68kRoutineAcceptedCall *input=inputs->accepted_calls+i;
+        if(input->section==target_section && input->entry==target && input->function_summary_id &&
+           !strcmp(input->function_summary_id,summary->function_summary_id)) {state=1;break;}
+      }
+    }
+  }
+  /* Solver visits/final access walks may record this call repeatedly. Its
+   * accepted input is ONE source-node output, overwritten from the actual
+   * transfer and emitted once by the converged definition collector below.
+   * Only this cold output is mutable; node input/value packets stay untouched. */
+  M68kRenderTypedFlowNode *owned=(M68kRenderTypedFlowNode *)node;
+  if(!owned->captured_call) {
+    owned->captured_call=arena_alloc(lookup->arena,sizeof(*owned->captured_call));
+    if(!owned->captured_call)return -1;
+  }
+  *owned->captured_call=(M68kAcceptedCallUse){.target_section=(uint32_t)target_section,.target=target,
+    .state=state,.target_known=(uint8_t)known,.identity=state?summary->function_summary_id:NULL};
   JsonBuilder b={0};char *json=NULL;int rc=-1;
   if(json_builder_create(&b) || json_builder_appendf(&b,
       "{\"consumer\":%u,\"section\":%u,\"target_known\":%s,\"target_section\":%zu,\"target\":%u,\"summary_id\":",
@@ -12034,7 +12114,7 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   }
   if(record_typed_accesses && instruction_has_call_flow_local(&instruction) &&
       definition_record_call_effect(lookup,(uint32_t)section->section_index,node->candidate->offset,
-        local_call_target_known,target_section_index,target_offset,selected_local_effects,
+        node,local_call_target_known,target_section_index,target_offset,selected_local_effects,
         generated_platform_contract_selected)) return -1;
   typed_state_update_after_instruction(out_typed_state, lookup, out_platform_state, section->section_index,
     &instruction, node->candidate, selected_local_effects, node->candidate->offset,
@@ -12280,6 +12360,8 @@ typedef struct M68kRenderTypedFlowWorkflow {
   uint8_t loop_cells_loaned;
 } M68kRenderTypedFlowWorkflow;
 
+static void accepted_call_summary_ir(const M68kRenderLookup *,const M68kRenderInferredFunctionSummary *,M68kFunctionSummaryIR *);
+static int record_accepted_call_inputs(M68kRenderLookup *,const M68kDecodeIR *);
 static int typed_flow_record_definition_dependencies(M68kRenderLookup *,const M68kDecodeIR *,
     uint8_t **,const M68kRenderTypedFlowWorkflow *);
 
@@ -14046,9 +14128,59 @@ done:free(json);json_builder_destroy(&b);return rc;
  * address inputs, read-only memory and closed direct control are admitted.
  * Unknowns remain explicit refusals. Observe each converged input once, even
  * where source-type lookup misses: a newly bound owner may resolve that miss. */
+static int record_accepted_call_inputs(M68kRenderLookup *lookup,const M68kDecodeIR *decode) {
+  if(!lookup->definition_dependencies)return 0;
+  for(size_t i=0;i<lookup->inferred_function_summary_count;++i) {
+    const M68kRenderInferredFunctionSummary *record=lookup->inferred_function_summaries+i;
+    const M68kAnalysisFunctionSummary *summary=&record->summary;
+    if(summary->callable_kind!=M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT ||
+        lookup_configured_direct_function_summary(lookup,summary->section_index,summary->entry_offset))continue;
+    /* Authored callees already have one primary policy input. Do not emit a
+     * second, unusable inferred definition for that same positive lookup. */
+    M68kFunctionSummaryIR portable;accepted_call_summary_ir(lookup,record,&portable);
+    char *contract=NULL;JsonBuilder json={0};int rc=-1;
+    if(source_function_summary_to_json(&portable,&contract) || json_builder_create(&json))goto done;
+    const M68kAnalysisFunctionSummary *configured=lookup_configured_direct_function_summary(lookup,summary->section_index,summary->entry_offset);
+    if(json_builder_append(&json,"{\"schema\":\"native-accepted-call-input-v1\",\"configured_summary_id\":") ||
+       (configured?json_builder_append_json_string(&json,configured->function_summary_id):json_builder_append(&json,"null")) ||
+       json_builder_appendf(&json,",\"complete\":%s,\"contract\":%s,\"code\":[",
+         record->accepted_inputs.complete && !summary->effects_invalid && !summary->result_contract_invalid && !record->terminal_reason?"true":"false",contract))goto done;
+    for(size_t n=0;n<record->accepted_inputs.count;++n) {
+      const M68kAcceptedCallCodeInput *c=record->accepted_inputs.sites+n;
+      if(json_builder_appendf(&json,"%s{\"section\":%u,\"offset\":%u,\"size\":%u,\"accepted\":%s,\"target_cpu\":%u}",
+        n?",":"",c->section,c->offset,c->size,c->accepted?"true":"false",c->target_cpu))goto done;
+    }
+    if(json_builder_append(&json,"],\"calls\":["))goto done;
+    size_t calls=0;
+    for(size_t n=0;n<record->accepted_inputs.count;++n) {
+      const M68kAcceptedCallCodeInput *c=record->accepted_inputs.sites+n;
+      if(!c->accepted || c->section>=decode->section_count)continue;
+      const M68kDecodeCandidate *candidate=m68k_decode_ir_find_candidate_at_offset(decode->sections+c->section,c->offset);
+      M68kInstructionIR ins;const M68kSimFormMetadata *m=candidate?analysis_cfg_candidate_metadata(candidate,&ins):NULL;
+      if(!m || m->flow_kind!=M68K_SIM_FLOW_CALL)continue;
+      size_t section=0;uint32_t target=0;int known=typed_flow_local_call_target(lookup,candidate,&section,&target);
+      const M68kAnalysisFunctionSummary *input=known?lookup_configured_direct_function_summary(lookup,section,target):NULL;
+      if(json_builder_appendf(&json,"%s{\"site\":%u,\"target_known\":%s,\"section\":%zu,\"target\":%u,\"configured_summary_id\":",
+         calls++?",":"",c->offset,known?"true":"false",section,target) ||
+         (input?json_builder_append_json_string(&json,input->function_summary_id):json_builder_append(&json,"null")) || json_builder_append(&json,"}"))goto done;
+    }
+    if(json_builder_appendf(&json,"],\"work\":{\"owned_code_bytes\":%zu,\"scratch_peak_bytes\":%zu}}",
+        record->accepted_inputs.count*sizeof(*record->accepted_inputs.sites),record->accepted_inputs.scratch_bytes))goto done;
+    char *text=json_builder_build(&json);if(!text)goto done;
+    M68kRoutineDependency d={.kind=M68K_ROUTINE_ACCEPTED_CALL,.section=summary->section_index,
+      .consumer=summary->entry_offset,.target_section=summary->section_index,.target=summary->entry_offset,
+      .name=summary->function_summary_id,.semantic_inputs_json=text};
+    rc=lookup->definition_dependencies(lookup->definition_dependencies_user,&d);free(text);
+done:
+    free(contract);json_builder_destroy(&json);if(rc)return -1;
+  }
+  return 0;
+}
+
 static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
     const M68kDecodeIR *decode, uint8_t **accepted, const M68kRenderTypedFlowWorkflow *flow) {
   if (!lookup->definition_dependencies) return 0;
+  if(record_accepted_call_inputs(lookup,decode))return -1;
   for (size_t s=0;s<decode->section_count;++s) {
     const M68kDecodeSectionIR *section=&decode->sections[s];
     const M68kRenderTypedFlowGraph *g=flow->graphs && s<flow->section_count ? &flow->graphs[s] : NULL;
@@ -14062,6 +14194,13 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
       M68kRenderTypedState input; M68kRenderPlatformState platform;
       if(g && c->offset<g->node_by_offset_count && source_node_at(g->node_by_offset,c->offset)<g->node_count)
         node=&g->nodes[source_node_at(g->node_by_offset,c->offset)];
+      if(m && m->flow_kind==M68K_SIM_FLOW_CALL) {
+        const M68kAcceptedCallUse *use=node && node->has_in?node->captured_call:NULL;
+        M68kRoutineDependency d={.kind=M68K_ROUTINE_ACCEPTED_CALL_USE,.section=(uint32_t)s,.consumer=c->offset,
+          .width=c->byte_count,.target_section=use?use->target_section:0,.target=use?use->target:0,
+          .has_source_root=use?use->target_known:0,.resolved_type=use?use->state:0,.name=use?use->identity:NULL};
+        if(lookup->definition_dependencies(lookup->definition_dependencies_user,&d))return -1;
+      }
       if(!m || !node || !node->has_in) proof.name="missing converged instruction input";
       else {
         typed_flow_instruction_input(lookup,section,node,&input,&platform);
@@ -14794,6 +14933,52 @@ void m68k_analysis_render_lookup_reconcile_typed_table_contracts(M68kRenderLooku
   }
 }
 
+static void accepted_call_summary_ir(const M68kRenderLookup *lookup,
+    const M68kRenderInferredFunctionSummary *record,M68kFunctionSummaryIR *out) {
+  const M68kAnalysisFunctionSummary *inferred=&record->summary;
+    memset(out, 0, sizeof(*out));
+    snprintf(out->function_summary_id, sizeof(out->function_summary_id), "%s", inferred->function_summary_id);
+    out->callable_section_index = inferred->section_index;
+    out->entry_offset = inferred->entry_offset;
+    out->table_offset = inferred->table_offset;
+    out->entry_count = inferred->entry_count;
+    out->callable_kind = inferred->callable_kind;
+    out->input_count = inferred->input_count;
+    out->register_effect_state = inferred->register_effect_state;
+    out->memory_effect_state = inferred->memory_effect_state;
+    out->escape_effect_state = inferred->escape_effect_state;
+    out->memory_effect_count = inferred->memory_effect_count;
+    out->escape_count = inferred->escape_count;
+    out->effects_invalid = inferred->effects_invalid;
+    out->location_effect_count = inferred->location_effect_count;
+    out->terminal_reason = record->terminal_reason;
+    out->direct_scc_anchor_section_index =
+      record->direct_scc_anchor_section_index;
+    out->direct_scc_anchor_entry_offset =
+      record->direct_scc_anchor_entry_offset;
+    out->direct_scc_size = record->direct_scc_size;
+    out->direct_scc_ordinal = record->direct_scc_ordinal;
+    memcpy(out->inputs, inferred->inputs, sizeof(out->inputs));
+    for (uint8_t result_index = 0U; result_index < inferred->result_count; ++result_index) {
+      const M68kAnalysisFunctionSummaryResult *inferred_result = &inferred->results[result_index];
+      M68kFunctionSummaryResultIR *result = &out->results[out->result_count++];
+      result->kind = inferred_result->kind == M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_HARDWARE_BASE ?
+        M68K_FUNCTION_SUMMARY_RESULT_HARDWARE_BASE : M68K_FUNCTION_SUMMARY_RESULT_IDENTITY_INPUT;
+      result->hardware_base_id = inferred_result->hardware_base_id;
+      if (inferred_result->kind == M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_LAYOUT_BASE) {
+        result->kind = M68K_FUNCTION_SUMMARY_RESULT_BASE_REGISTER;
+        result->payload.named_base.base_name = typed_layout_base_symbol(lookup, inferred_result->layout_base_id);
+      }
+      result->location = inferred_result->location;
+      result->identity_input_index = inferred_result->input_index;
+    }
+    out->result_count = inferred->result_count;
+    out->result_contract_invalid = inferred->result_contract_invalid;
+    memcpy(out->location_effects, inferred->location_effects, sizeof(out->location_effects));
+    memcpy(out->memory_effects, inferred->memory_effects, sizeof(out->memory_effects));
+    memcpy(out->escapes, inferred->escapes, sizeof(out->escapes));
+}
+
 /* Policy config is only an analysis input.  Export its canonical summary once
  * at the callable/table owner so call-input consumers can link to a durable
  * source-analysis fact without reconstructing interface context from policy. */
@@ -14851,47 +15036,7 @@ static int append_render_lookup_function_summaries_for_section(const M68kRenderL
     M68kFunctionSummaryIR summary;
     size_t use_index;
     if (!inferred->has_section_index || inferred->section_index != section_analysis->section_index) continue;
-    memset(&summary, 0, sizeof(summary));
-    snprintf(summary.function_summary_id, sizeof(summary.function_summary_id), "%s", inferred->function_summary_id);
-    summary.callable_section_index = inferred->section_index;
-    summary.entry_offset = inferred->entry_offset;
-    summary.table_offset = inferred->table_offset;
-    summary.entry_count = inferred->entry_count;
-    summary.callable_kind = inferred->callable_kind;
-    summary.input_count = inferred->input_count;
-    summary.register_effect_state = inferred->register_effect_state;
-    summary.memory_effect_state = inferred->memory_effect_state;
-    summary.escape_effect_state = inferred->escape_effect_state;
-    summary.memory_effect_count = inferred->memory_effect_count;
-    summary.escape_count = inferred->escape_count;
-    summary.effects_invalid = inferred->effects_invalid;
-    summary.location_effect_count = inferred->location_effect_count;
-    summary.terminal_reason = lookup->inferred_function_summaries[index].terminal_reason;
-    summary.direct_scc_anchor_section_index =
-      lookup->inferred_function_summaries[index].direct_scc_anchor_section_index;
-    summary.direct_scc_anchor_entry_offset =
-      lookup->inferred_function_summaries[index].direct_scc_anchor_entry_offset;
-    summary.direct_scc_size = lookup->inferred_function_summaries[index].direct_scc_size;
-    summary.direct_scc_ordinal = lookup->inferred_function_summaries[index].direct_scc_ordinal;
-    memcpy(summary.inputs, inferred->inputs, sizeof(summary.inputs));
-    for (uint8_t result_index = 0U; result_index < inferred->result_count; ++result_index) {
-      const M68kAnalysisFunctionSummaryResult *inferred_result = &inferred->results[result_index];
-      M68kFunctionSummaryResultIR *result = &summary.results[summary.result_count++];
-      result->kind = inferred_result->kind == M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_HARDWARE_BASE ?
-        M68K_FUNCTION_SUMMARY_RESULT_HARDWARE_BASE : M68K_FUNCTION_SUMMARY_RESULT_IDENTITY_INPUT;
-      result->hardware_base_id = inferred_result->hardware_base_id;
-      if (inferred_result->kind == M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_LAYOUT_BASE) {
-        result->kind = M68K_FUNCTION_SUMMARY_RESULT_BASE_REGISTER;
-        result->payload.named_base.base_name = typed_layout_base_symbol(lookup, inferred_result->layout_base_id);
-      }
-      result->location = inferred_result->location;
-      result->identity_input_index = inferred_result->input_index;
-    }
-    summary.result_count = inferred->result_count;
-    summary.result_contract_invalid = inferred->result_contract_invalid;
-    memcpy(summary.location_effects, inferred->location_effects, sizeof(summary.location_effects));
-    memcpy(summary.memory_effects, inferred->memory_effects, sizeof(summary.memory_effects));
-    memcpy(summary.escapes, inferred->escapes, sizeof(summary.escapes));
+    accepted_call_summary_ir(lookup,lookup->inferred_function_summaries+index,&summary);
     if (m68k_ir_section_analysis_append_function_summary(section_analysis, &summary) != 0) return -1;
     for (use_index = 0U; use_index < lookup->function_summary_use_count; ++use_index) {
       const M68kFunctionSummaryUseIR *use = &lookup->function_summary_uses[use_index];

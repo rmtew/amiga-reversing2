@@ -17,7 +17,7 @@ from . import definition_type_scopes as scopes
 from .definition_revisions import _pin_decoder
 
 SCHEMA = "accepted-region-source-storage-v3"
-MODEL = frozenset((11, 12, 13))
+MODEL = frozenset((11, 12, 13, 17))
 
 
 def region_definition(region):
@@ -300,7 +300,7 @@ def project_contexts(document, raw, *, report=None):
         if any(d not in globals_['declarations'] for d in new['declarations']):
             raise scopes.WiderAnalysisRequired('context declaration namespace differs')
         if 'source_dependencies' in result:
-            kinds={9,10,11,12,13,15}
+            kinds={9,10,11,12,13,15,17}
             result['source_dependencies']['rows']=[r for r in result['source_dependencies']['rows']
                 if not (start<=r['consumer']<end and r['kind'] in kinds)]+out['candidate_dependencies']
         selected=_units(result,start,end)
@@ -505,10 +505,11 @@ def require_closed_queries(native, imports):
 
 
 
-def evaluate(subject,raw,region,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,*,view=None,effect_import=None,source_inputs=None):
+def evaluate(subject,raw,region,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,*,view=None,effect_import=None,source_inputs=None,accepted_subject=None):
     from .source_definition_records import AcceptedRegionInput
     return AcceptedRegionInput(binding(subject),region,raw,units,before_policy,after_policy,
-        before_roles,after_roles,before_imports,after_imports,view=view,effect_import=effect_import,source_inputs=source_inputs).solve(dll)
+        before_roles,after_roles,before_imports,after_imports,view=view,effect_import=effect_import,source_inputs=source_inputs,
+        accepted_subject=accepted_subject if accepted_subject is not None else subject if 'source_dependencies' in subject else view).solve(dll)
 
 def _model(rows, start, end, kinds=MODEL):
     return [r for r in rows if start <= r["consumer"] < end and r["kind"] in kinds]
@@ -873,6 +874,7 @@ def capture(document, raw, boundaries):
                     "roles": roles,
                     "calls": calls,
                     "source_owner": document["member"],
+                    "native_call_inputs":root.get('native_call_inputs',{}),
                 }
             storage = {}
             effects = {}
@@ -1513,7 +1515,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         new_roles,
         [],
         [],
-        dll,view=current if "source_globals/symbol_program" in groups else None,effect_import=recipe if contextual else None,source_inputs=source_inputs,
+        dll,view=current if "source_globals/symbol_program" in groups else None,effect_import=recipe if contextual else None,source_inputs=source_inputs,accepted_subject=current,
     )
     native=writer.native
     try:
@@ -1586,7 +1588,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             next_roles=roles(after_entry)
             reader={'start':view['start'],'end':view['end'],'source_owner':subject_binding['member'],'policy':candidate_policy}
             bundle=evaluate(current.manifest['header'],current.raw,reader,selected_units(current,view['start'],view['end']),
-                boundary.value['policy'],candidate_policy,view['inputs'],next_roles,[],[],dll,view=current,source_inputs=source_inputs)
+                boundary.value['policy'],candidate_policy,view['inputs'],next_roles,[],[],dll,view=current,source_inputs=source_inputs,accepted_subject=current)
             require_closed_queries(bundle.native,[])
             if bundle.native['storage']['cells'] or not bundle.native['storage']['complete']:
                 raise scopes.WiderAnalysisRequired('entry reader writes require broader storage/escape closure')
@@ -1617,7 +1619,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                         r["roles"],
                         _imports(before_join),
                         _imports(after_join),
-                        dll,view=current if "source_globals/symbol_program" in groups else None,
+                        dll,view=current if "source_globals/symbol_program" in groups else None,accepted_subject=current,
                     )
             )
     for _, _, out in outputs[1:]:
@@ -1650,7 +1652,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     new_expr = []
     dependencies=None if primary_source else groups["source_dependency_rows"]
     dep_changes={};dependency_delta=0
-    model_kinds={9,10,11,12,13,15} if contextual else MODEL
+    model_kinds={9,10,11,12,13,15,17} if contextual else MODEL
     for (r, selected, out),result in zip(outputs,projected,strict=True):
         old_expr += result['baseline_expressions'] if result is not None else out["baseline_globals"]["expressions"]
         new_expr += result['candidate_expressions'] if result is not None else out["candidate_globals"]["expressions"]
@@ -1804,7 +1806,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if primary_source:
         control_units=[primary.unit(primary.read(current,d)) for d in source_before.values()
                        if start<=d['start']<end]
-        new_record['control_subject']=scopes.control_subject(mini,control_units,record['calls'])
+        new_record['control_subject']=scopes.control_subject(mini,control_units,record['calls'],native_call_inputs=record.get('native_call_inputs'))
     else:
         new_record["control_subject"] = scopes.control_subject(
             mini,
@@ -1820,6 +1822,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 if start <= v["source_offset"] < end
             ],
             record["calls"],
+            native_call_inputs=record.get('native_call_inputs'),
         )
     new_record["input_roles"] = new_roles
     changes[key] = cc._group(
@@ -1836,6 +1839,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         )
 
     def guard(_base, live):
+        for output in outputs:
+            for imported in getattr(output,'call_inputs',()):
+                try:imported.require_current(live)
+                except ValueError as error:raise cc.DefinitionDependencyConflict(['accepted native callee input']) from error
         if primary_source and {k:live.manifest['groups'][primary.PROOFS].get(k) for k in observation_contract}!=observation_contract:
             raise cc.DefinitionDependencyConflict(['native observation scope/absence'])
         if any({'root':token(live.manifest['groups'].get(name)),'order':live.manifest['groups'].get(name,{}).get('order')}!=expected for name,expected in owned_control.items()):

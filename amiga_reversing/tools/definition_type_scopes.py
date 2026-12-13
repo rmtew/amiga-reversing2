@@ -24,7 +24,7 @@ CANONICAL_DEPENDENCIES = 'canonical-declared-source-labels-v1'
 LABEL_DEPENDENCIES = 'accepted-canonical-label-boundaries-v1'
 
 
-def control_subject(document,units,calls):
+def control_subject(document,units,calls,*,native_call_inputs=None):
     """Extent dependencies only, never a semantic-effect closure certificate."""
     start=units[0]['source_offset'];end=units[-1]['source_offset']+units[-1]['source_size']
     policy=document['policy'];targets={r['target'] for r in calls}
@@ -51,7 +51,7 @@ def control_subject(document,units,calls):
         for family in (document['source_globals'].get('labels',[]),document['definitions'].get('labels',[]),
                        document['definitions'].get('label_requests',[])) for r in family
         if start<=r.get('source_offset',r.get('offset',-1))<end})
-    return dc.sha(dc.canonical({'units':geometry,
+    return dc.sha(dc.canonical({'units':geometry,**({'native_call_inputs':native_call_inputs} if native_call_inputs else {}),
         'entries':[r for r in policy.get('seeded_code_entrypoints',[]) if start<=r['addr']<end],
         'roles':roles,'types':{name:types.get(name) for name in sorted(needed)},
         'labels':sorted({(r.get('hunk',0),r['addr']) for r in policy.get('seeded_code_labels',[]) if start<=r['addr']<end}),
@@ -590,6 +590,11 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
             try:
                 if scoped:policies.check_reads(live,r['policy_reads'])
                 if labels:check_label_boundaries(r,live.manifest['groups'])
+                if r.get('native_call_inputs'):
+                    from .definition_call_boundaries import AcceptedCallImport
+                    for entry,identity in r['native_call_inputs'].items():
+                        if AcceptedCallImport(live,int(entry)).identity!=identity:
+                            changed.append('native callee input')
             except ValueError:changed.append('primary policy/label input')
         if labels:
             from .source_symbol_program import code_policy_binding
@@ -809,9 +814,10 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             before_policy=regions._policy({'policy':{'custom_structs':old}},start,root['end'],old,[])
             after_policy={**before_policy,'custom_structs':new}
             evaluated=regions.evaluate(current.manifest['header'],current.raw,
-                {'start':start,'end':root['end'],'source_owner':current.manifest['header']['member'],'policy':before_policy},units,
+                {'start':start,'end':root['end'],'source_owner':current.manifest['header']['member'],'policy':before_policy,
+                 'native_call_inputs':root.get('native_call_inputs',{})},units,
                 before_policy,after_policy,baseline_roles[start],after_roles[start],[],[],dll,
-                view=current if canonical else None)
+                view=current if canonical else None,accepted_subject=current)
             native=evaluated.native;region_results.append(evaluated)
             regions.require_closed_queries(native,[])
             region_work.append({k:v for k,v in native.items() if k not in
@@ -880,16 +886,19 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     return changed
 
 
-def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None,nominal_type_ids=()):
+def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None,nominal_type_ids=(),accepted_calls=()):
     """Complete selected source cells via the existing native projector."""
     import ctypes as C,json,tempfile
     from pathlib import Path
     from . import source_definition_records as sr
-    if not hasattr(dll,'platform_file_region_source_bundle_v3'):
+    if not hasattr(dll,'platform_file_region_source_bundle_v4'):
         raise WiderAnalysisRequired('native region generation identity contract needs matching-engine re-admission')
     defs=definitions if definitions is not None else (sr.Instruction*len(units))(*(sr.instruction(u['instruction_definition']) for u in units))
     heads=call_target_definitions if call_target_definitions is not None else (sr.Instruction*len(call_targets))(*(sr.instruction(u['instruction_definition']) for u in call_targets))
     keep=[]
+    imported=(routines.AcceptedCall*len(accepted_calls))(*(routines.AcceptedCall(
+        section=0,entry=r['entry_offset'],function_summary_id=r['function_summary_id'].encode()) for r in accepted_calls))
+    keep.append(imported)
     def entry(roles,imports):
         registers=(routines.RegisterInput*len(roles))(*(routines.RegisterInput(address_register=int(r['register'][1]),struct_name=r['struct_name'].encode(),alias_of=-1) for r in roles))
         states={'absent':0,'known':1,'unknown':2,'conflicting':3}
@@ -902,17 +911,17 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
         @dc.DependencySink
         def sink(_user,pointer):
             r=pointer.contents
-            if r.kind in (9,10,11,12,13,15):
+            if r.kind in (9,10,11,12,13,15,17):
                 observed[stage].append({name:(getattr(r,name).decode() if getattr(r,name) else None)
                     if kind is C.c_char_p else int(getattr(r,name)) for name,kind in dc.Dependency._fields_})
             return 0
         return sink
     sa,sb=sink_for(0),sink_for(1);output,error=C.c_void_p(),C.c_void_p()
     nominal_ids=(C.c_uint32*len(nominal_type_ids))(*nominal_type_ids)
-    function=dll.platform_file_region_source_bundle_v3
+    function=dll.platform_file_region_source_bundle_v4
     function.argtypes=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,C.c_char_p,C.c_char_p,
         C.c_uint32,C.c_uint32,C.c_uint32,C.POINTER(routines.EntryInput),C.POINTER(routines.EntryInput),
-        dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(sr.Globals),C.POINTER(C.c_uint32),C.c_size_t,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+        dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(sr.Globals),C.POINTER(C.c_uint32),C.c_size_t,C.POINTER(routines.AcceptedCall),C.c_size_t,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
     function.restype=C.c_int
     try:
         with tempfile.TemporaryDirectory(prefix='region-bundle-') as folder:
@@ -923,7 +932,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
             allocation_before=native_allocation_snapshot(dll)
             if function(C.c_char_p(raw),len(raw),defs,len(units),str(paths[0]).encode(),str(paths[1]).encode(),
                 load,units[0]['source_offset'],units[-1]['source_offset']+units[-1]['source_size'],C.byref(a),C.byref(b),
-                sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,nominal_ids,len(nominal_ids),C.byref(output),C.byref(error)):
+                sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,nominal_ids,len(nominal_ids),imported,len(imported),C.byref(output),C.byref(error)):
                 raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
         allocation_after=native_allocation_snapshot(dll)
         raw_result=C.string_at(output.value);result=json.loads(raw_result)

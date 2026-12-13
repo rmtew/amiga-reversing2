@@ -17,6 +17,7 @@ from amiga_reversing.tools import source_definition_records as sr
 from amiga_reversing.tools.definition_record_dependencies import semantic_policy_sha256
 
 SCHEMA = "accepted-call-boundary-definitions-review-v2"
+_IMPORT_SOURCE_SHA256=dc.sha(Path(__file__).read_bytes())
 
 
 def subject(document):
@@ -415,3 +416,160 @@ class Boundaries:
         if result != row["effect_probe"]:
             raise ValueError("portable call effect differs from admitted transfer")
         return result
+
+
+class AcceptedCallImport:
+    """Operation-owned input from native cold definitions, never authored purity.
+
+    The same reader serves full admission and selected operations. Current
+    operations consume exact source-site/callable claims at the existing roots;
+    no full document, native arena or separate summary database is constructed.
+    """
+    def __init__(self, subject, entry):
+        from .definition_resources import read
+        read(Path(__file__),sha256=_IMPORT_SOURCE_SHA256,category='tool-source')
+        from .definition_region_storage import binding, selected_units
+        current=subject if hasattr(subject,'manifest') else None
+        header=current.manifest['header'] if current else subject
+        self.binding=binding(header);self.entry=entry;self.records={};self.units={};self.contracts={}
+        if self.binding['context']['platform']!='amiga-raw' or type(entry) is not int:
+            raise ValueError('accepted callee needs one canonical raw owner')
+        def ambient(name):
+            key='policy/'+name
+            return (current._borrow_value(key) if key in current.manifest['groups'] else []) if current else subject['policy'].get(name,[])
+        size=self.binding['input']['size'];context=self.binding['context']
+        if (context.get('code_start_offset',0)!=0 or any(ambient(k) for k in (
+                'runtime_observation_views','runtime_data_ranges','memory_regions','rsset_layout_regions',
+                'rsset_use_site_bindings','manual_runtime_address_refs','manual_data_references','absolute_storage_slots'))):
+            raise ValueError('callee ambient alias/storage inputs require wider admission')
+        views=ambient('execution_views')
+        if len(views)>1 or any((v['source_start'],v['source_end'],v['base_addr'])!=(0,size,context['load_address'])
+                or v.get('runtime_view_provenance') not in (None,'configured') for v in views):
+            raise ValueError('callee ambient runtime mapping changed')
+        def rows(offset):
+            if current is None:
+                return [r for r in subject.get('source_dependencies',{}).get('rows',[])
+                        if r['section']==0 and r['consumer']==offset]
+            from .source_definition_records import dependency_rows_at
+            return dependency_rows_at(current,0,offset)
+        def declared(offset):
+            if current is None:
+                return [r for r in subject['policy'].get('function_summaries',[])
+                        if r.get('callable_kind')=='direct' and (r.get('hunk') or 0)==0 and r['entry_offset']==offset]
+            from . import definition_policy_records as policies
+            group=current.manifest['groups']['policy/function_summaries']
+            if policies.present(group):
+                return policies.selected(current,'function_summaries',f'direct:00000000:{offset:08x}:')
+            # An authenticated complete-empty legacy value is a valid negative
+            # input. Nonempty legacy families need explicit keyed admission.
+            if group.get('count')!=0:raise ValueError('callee callable inputs require keyed admission')
+            if list(current._borrow_value('policy/function_summaries')):
+                raise ValueError('callee complete-empty callable claim differs')
+            return []
+        by_site=None if current else {(u['section_index'],u['source_offset']):u for u in subject['source_selections']}
+        active=set()
+        def consume(offset):
+            if offset in active:raise ValueError('recursive callee imports require SCC admission')
+            if offset in self.records:return
+            found=[r for r in rows(offset) if r['kind']==16]
+            if len(found)!=1:raise ValueError('missing or ambiguous native callee contribution')
+            wrapper=json.loads(found[0]['semantic_inputs_json']);native=wrapper.get('native',{})
+            if (set(wrapper)!={'schema','binding','native','native_sha256'} or
+                    wrapper.get('schema')!='accepted-call-definition-v1' or wrapper.get('binding')!=self.binding or
+                    wrapper.get('native_sha256')!=dc.sha(dc.canonical(native))):
+                raise ValueError('stale or wrong-owner native callee definition')
+            if (set(native)!={'schema','configured_summary_id','complete','contract','code','calls','work'} or
+                    native.get('schema')!='native-accepted-call-input-v1' or native.get('complete') is not True or
+                    native.get('configured_summary_id') is not None or declared(offset)):
+                raise ValueError('callee definition or negative callable input changed/unknown')
+            contract=native['contract']
+            if contract.get('callable_section_index')!=0 or contract.get('entry_offset')!=offset:
+                raise ValueError('callee source identity differs')
+            code=native.get('code',[]);locations=[r['offset'] for r in code]
+            if not code or locations!=sorted(set(locations)) or offset not in locations:
+                raise ValueError('callee code claims incomplete or ambiguous')
+            active.add(offset)
+            for claim in code:
+                if (set(claim)!={'section','offset','size','accepted','target_cpu'} or claim['section']!=0 or
+                        claim['accepted'] is not True or type(claim['size']) is not int or claim['size']<=0):
+                    raise ValueError('callee has unknown code presence')
+                actual=(selected_units(current,claim['offset'],claim['offset']+claim['size']) if current else
+                        [by_site.get((0,claim['offset']))])
+                if (len(actual)!=1 or actual[0] is None or actual[0]['kind']!='instruction' or
+                        actual[0]['source_size']!=claim['size'] or
+                        actual[0]['instruction_definition'].get('target_cpu',0)!=claim['target_cpu']):
+                    raise ValueError('callee accepted code changed')
+                self.units[claim['offset']]=actual[0]
+            for call in native['calls']:
+                if not call['target_known'] or call['section']!=0 or call['configured_summary_id'] is not None:
+                    raise ValueError('callee has unresolved or unsupported configured input')
+                consume(call['target'])
+            self.records[offset]=wrapper
+            self.contracts[offset]=_effect_policy(contract)
+            active.remove(offset)
+        consume(entry)
+        self.identity=dc.sha(dc.canonical({'binding':self.binding,'entry':entry,
+            'definitions':{str(k):v['native_sha256'] for k,v in sorted(self.records.items())}}))
+
+    def require_current(self, subject):
+        current=type(self)(subject,self.entry)
+        if current.identity!=self.identity:
+            raise ValueError('accepted callee dependency changed')
+        return current
+
+    def policy(self, policy):
+        declared=policy.get('function_summaries',[])
+        if any(r.get('entry_offset') in self.contracts for r in declared):
+            raise ValueError('accepted callee conflicts with a declared effect')
+        return {**policy,'function_summaries':[*declared,*self.contracts.values()]}
+
+
+def accepted_call_uses(subject, units):
+    """Read a complete selected source-site output, including a missing use.
+
+    The paired native producer must agree with this preimage after solving.
+    Thus deleting a call's cold use cannot silently turn it into a no-call
+    region, even when an authored summary would let transfer run successfully.
+    """
+    points={u['source_offset'] for u in units}
+    if hasattr(subject,'manifest'):
+        from .source_definition_records import dependency_rows_at
+        rows=[r for offset in points for r in dependency_rows_at(subject,0,offset)]
+    else:rows=subject.get('source_dependencies',{}).get('rows',[])
+    return [r for r in rows if r['kind']==17 and r['section']==0 and r['consumer'] in points]
+
+
+def accepted_region_policy(subject, units, policy, *, uses=None):
+    """Exact full/selected call uses import the same native callee definitions.
+
+    Returns transient ordinary-transfer inputs and their operation-owned guards.
+    Nothing is written to authored function_summaries or re-admitted here.
+    """
+    points={u['source_offset']:u for u in units}
+    if uses is None:uses=accepted_call_uses(subject,units)
+    imports={};seen=set()
+    for use in uses:
+        if use['consumer'] in seen or use['width']!=points[use['consumer']]['source_size']:
+            raise ValueError('ambiguous or changed accepted call use')
+        seen.add(use['consumer'])
+        if not use['has_source_root'] or use['target_section']!=0 or use['resolved_type'] not in (1,2):
+            raise ValueError('region call input is unknown or guarded')
+        if use['resolved_type']==2:
+            actual=[r for r in policy.get('function_summaries',[]) if r.get('function_summary_id')==use['name'] and r.get('entry_offset')==use['target']]
+            if len(actual)!=1:raise ValueError('declared region call input changed')
+            continue
+        entry=use['target']
+        if entry not in imports:imports[entry]=AcceptedCallImport(subject,entry)
+        if imports[entry].contracts[entry]['function_summary_id']!=use['name']:
+            raise ValueError('accepted call use differs from callee definition')
+    result=policy
+    merged={}
+    for imported in imports.values():
+        for entry,contract in imported.contracts.items():
+            if entry in merged and merged[entry]!=contract:raise ValueError('ambiguous accepted callee input')
+            merged[entry]=contract
+    if merged:
+        if any(r.get('entry_offset') in merged for r in policy.get('function_summaries',[])):
+            raise ValueError('accepted and authored call inputs overlap')
+        result={**policy,'function_summaries':[*policy.get('function_summaries',[]),*merged.values()]}
+    return result,tuple(imports.values())

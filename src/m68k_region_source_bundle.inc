@@ -53,7 +53,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before_entry,
     const M68kRoutineInputDefinition *after_entry,M68kRoutineDependencySink before_sink,void *before_user,
     M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,
-    const uint32_t *nominal_ids,size_t nominal_count,char **out) {
+    const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out) {
   if(!raw || !definitions || !count || count>512 || !before_policy || !after_policy ||
       !before_entry || !after_entry || !out || start>=end || end>size || end-start>4096 || load>UINT32_MAX-size) return -1;
   if(source_imports && source_imports->declaration_count && !source_imports->declarations) return -1;
@@ -102,7 +102,15 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     m68k_render_lookup_destroy(&lookup);
     if(m68k_render_lookup_build_region(&lookup,&object,&decode,&facts,policies[phase],accepted)) goto done;
     RegionBundleEntry provider={entries[phase],start,sinks[phase],users[phase]};
-    M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage,.effect_output=&effects[phase],.effect_import=phase?&effects[0]:NULL,.node_workspace=&node_workspace};
+    if(accepted_call_count && !accepted_calls)goto done;
+    for(size_t n=0;n<accepted_call_count;++n) {
+      const M68kRoutineAcceptedCall *input=accepted_calls+n;
+      const M68kAnalysisFunctionSummary *summary=lookup_configured_direct_function_summary(&lookup,input->section,input->entry);
+      if(!summary || !input->function_summary_id || strcmp(summary->function_summary_id,input->function_summary_id))goto done;
+      for(size_t k=0;k<n;++k)if(accepted_calls[k].section==input->section && accepted_calls[k].entry==input->entry)goto done;
+    }
+    M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage,.effect_output=&effects[phase],.effect_import=phase?&effects[0]:NULL,.node_workspace=&node_workspace,
+      .accepted_calls=accepted_calls,.accepted_call_count=accepted_call_count};
     lookup.definition_dependencies=region_bundle_record;lookup.definition_dependencies_user=&provider;
     if(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&report[phase]) ||
         report[phase].recorded_nodes!=count) goto done;

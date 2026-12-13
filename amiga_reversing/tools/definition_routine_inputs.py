@@ -57,6 +57,10 @@ class TypeImport(C.Structure):
                 ("array_count", C.c_uint16), ("array_index", C.c_uint16), ("byte_cursor", C.c_int32)]
 
 
+class AcceptedCall(C.Structure):
+    _fields_=[('section',C.c_uint32),('entry',C.c_uint32),('function_summary_id',C.c_char_p)]
+
+
 class EntryInput(C.Structure):
     _fields_ = [
         ("identity", C.c_char_p),

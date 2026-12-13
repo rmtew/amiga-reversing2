@@ -35,6 +35,14 @@ def subject(request, tmp_path):
     if getattr(request,'param',None)=='cross_boundary':
         path=tmp_path/'cross-boundary.s'
         path.write_text(SOURCE.with_name('two-owners.s').read_text().replace('move.w 2(a1),d0','move.w 10(a0),d0'))
+    elif getattr(request,'param',None) in ('unknown_write','static_input'):
+        kind=request.param
+        path=tmp_path/(kind+'.s')
+        # Both native input-domain controls retain the real four-byte helper
+        # extent. This is a semantic change to the actual admitted program.
+        replacement={'unknown_write':'move.l d0,(a0,d1.w)',
+                     'static_input':'move.l $4.w,a0'}[kind]
+        path.write_text(SOURCE.with_name('two-owners.s').read_text().replace('move.w 2(a0),d1',replacement))
     with project_fixture(source_path=path, metadata_fields=metadata) as fixture:
         policy = json.loads((fixture['root']/'target_metadata.json').read_text())
         base, artifact, _ = dc.migrate(fixture['original'], policy, member=fixture['target'],

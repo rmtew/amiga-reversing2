@@ -735,7 +735,7 @@ class AcceptedCallBoundary:
 
 class AcceptedRegionInput:
     """The same borrowed owner/boundary input for admission and normal edits."""
-    def __init__(self,binding,region,raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,view=None,effect_import=None,source_inputs=None):
+    def __init__(self,binding,region,raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,view=None,effect_import=None,source_inputs=None,accepted_subject=None):
         LOADED_SOURCE.require_current()
         if region['source_owner']!=binding['member'] or type(raw) is not bytes or len(raw)!=binding['input']['size']:
             raise ValueError('region input owner/original binding differs')
@@ -752,6 +752,7 @@ class AcceptedRegionInput:
         self.view=view
         self.effect_import=effect_import
         self.source_inputs=source_inputs
+        self.accepted_subject=accepted_subject if accepted_subject is not None else view
 
     def solve(self,dll):
         from . import definition_type_scopes as scopes,definition_checkpoint as dc
@@ -759,9 +760,34 @@ class AcceptedRegionInput:
             raise ValueError('region input executed engine differs')
         inputs=self.source_inputs
         targets=()
+        accepted_calls={};call_inputs=()
+        if self.accepted_subject is not None:
+            from .definition_call_boundaries import accepted_region_policy,accepted_call_uses
+            from .definition_type_scopes import WiderAnalysisRequired
+            try:
+                expected_calls=accepted_call_uses(self.accepted_subject,self.units)
+                self.before_policy,call_inputs=accepted_region_policy(self.accepted_subject,self.units,self.before_policy,uses=expected_calls)
+                if {str(r.entry):r.identity for r in call_inputs}!=self.region.get('native_call_inputs',{}):
+                    raise ValueError('region lacks its complete native callee input claims')
+                for imported in call_inputs:
+                    for entry,contract in imported.contracts.items():
+                        if entry in accepted_calls and accepted_calls[entry]!=contract:raise ValueError('ambiguous native callee input')
+                        accepted_calls[entry]=contract
+                if any(r.get('entry_offset') in accepted_calls for r in self.after_policy.get('function_summaries',[])):
+                    raise ValueError('accepted and authored after-call inputs overlap')
+                self.after_policy={**self.after_policy,'function_summaries':[
+                    *self.after_policy.get('function_summaries',[]),*accepted_calls.values()]}
+            except ValueError as error:raise WiderAnalysisRequired(str(error)) from error
         if self.effect_import and self.view is not None:
             from .definition_region_storage import selected_units
             targets=[selected_units(self.view,site,site+size)[0] for site,size in self.effect_import['call_target_sites']]
+        if accepted_calls:
+            targets={u['source_offset']:u for u in targets}
+            for imported in call_inputs:
+                for entry in imported.contracts:
+                    if not self.region['start']<=entry<self.region['end']:
+                        targets[entry]=imported.units[entry]
+            targets=[targets[k] for k in sorted(targets)]
         if self.view is not None:
             from .definition_owned_program import SelectedSourceInputs
             if inputs is None:
@@ -776,9 +802,15 @@ class AcceptedRegionInput:
         result=scopes.region_bundle(self.raw,self.units,self.before_policy,self.after_policy,
             self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions,source_imports=source_imports,
             call_targets=targets,call_target_definitions=target_definitions,
-            nominal_type_ids=inputs.nominal_type_ids if inputs is not None else ())
+            nominal_type_ids=inputs.nominal_type_ids if inputs is not None else (),accepted_calls=tuple(accepted_calls.values()))
+        if self.accepted_subject is not None:
+            from .definition_type_scopes import WiderAnalysisRequired
+            actual=[r for r in result['baseline_dependencies'] if r['kind']==17]
+            if sorted(map(dc.canonical,expected_calls))!=sorted(map(dc.canonical,actual)):
+                raise WiderAnalysisRequired('region call-use contribution is missing or changed')
         output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports,effect_import=self.effect_import)
         output.source_inputs=inputs
+        output.call_inputs=call_inputs
         # All borrowed FFI arrays end at this synchronous boundary. The result
         # owns only portable producer records, not redundant native input.
         return output
@@ -1146,11 +1178,22 @@ def capture_source_definitions(document, artifact, captured, *, raw=None):
     document['definitions']={**document['definitions'],**contribution['families'],
         'output_ownership':contribution['ownership']}
     if 'source_dependencies' in captured or document['policy'].get('memory_regions'):
+        dependencies=[]
+        for row in captured.get('source_dependencies',[]):
+            if row['kind']==16:
+                # Bind a newly produced native definition once. Selected saves
+                # retain this contribution; they never refresh its identity.
+                from .definition_region_storage import binding
+                native=json.loads(row['semantic_inputs_json'])
+                row={**row,'semantic_inputs_json':dc.canonical({
+                    'schema':'accepted-call-definition-v1','binding':binding(document),
+                    'native':native,'native_sha256':dc.sha(dc.canonical(native))}).decode()}
+            dependencies.append(row)
         document['source_dependencies'] = {
             'schema': 'restore-source-dependencies-v1', 'input': document['input'],
             'backend_sha256': document['backend_sha256'],
             'policy_sha256': dc.sha(dc.canonical({k: v for k, v in document['policy'].items() if k != 'entry_comments'})),
-            'rows': captured.get('source_dependencies',[])}
+            'rows': dependencies}
         if document['policy'].get('memory_regions'):
             # Disposable native diagnostics over the exact accepted source plan.
             # Not portable authority, runtime evidence or relocation admission.
@@ -1747,6 +1790,33 @@ class OwnedOutputReplacement:
             'source_sites':len(result.selected),'storage_contributions':1,
             'unmodeled_entry_state':{'memory':'unknown','stack':'unknown','platform':'unknown'},
             'before_type_imports':result.before_imports,'after_type_imports':result.after_imports}
+
+
+def dependency_rows_at(current,section,offset):
+    """One authenticated source-site contribution across checked old/new codecs.
+
+    A missing row is returned as absence, never a known empty effect. Ordered
+    legacy occurrences are all included; no global order or family is loaded.
+    """
+    from . import definition_owned_program as primary
+    key=primary.key(section,offset)
+    if primary.PROOFS in current.manifest['groups']:
+        group=current.manifest['groups'][primary.PROOFS]
+        descriptor=group['chunks'].get(key)
+        return [] if descriptor is None else primary.observations(current,descriptor)
+    group=current.manifest['groups'].get('source_dependency_rows')
+    if (group is None or group.get('path')!=['source_dependencies','rows'] or
+            not hasattr(group.get('chunks'),'prefix_items')):
+        raise ValueError('source-site dependencies require indexed admission')
+    rows=[]
+    for name,descriptor in group['chunks'].prefix_items(key+':'):
+        values=current._chunk('source_dependency_rows',descriptor)
+        if (name.rsplit(':',1)[0]!=key or descriptor.get('bucket')!=key or
+                len(values)!=descriptor['count'] or any(
+                    r.get('section',0)!=section or r['consumer']!=offset for r in values)):
+            raise ValueError('source-site dependency occurrence differs')
+        rows.extend(values)
+    return rows
 
 
 if __name__ == "__main__":
