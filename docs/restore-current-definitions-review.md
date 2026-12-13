@@ -11372,10 +11372,10 @@ created records, not a synthetic hand-picked packet:
 
 | Cohort | Loose records / bytes | Canonical envelope bytes | Framed reference-slot bytes |
 | --- | ---: | ---: | ---: |
-| raw base | 240 / 117,778 | 216,145 | 78,878 |
-| raw +64 | 254 / 126,959 | 238,962 | 87,382 |
-| disk base | 245 / 120,358 | 220,343 | 80,154 |
-| disk +64 | 259 / 129,539 | 243,144 | 88,747 |
+| raw base | 240 / 117,778 | 216,145 | 78,835 |
+| raw +64 | 254 / 126,959 | 238,916 | 87,407 |
+| disk base | 245 / 120,358 | 220,341 | 80,224 |
+| disk +64 | 259 / 129,539 | 243,130 | 88,679 |
 
 The canonical candidate preserves the logical payload in a parent-carried JSON
 reference envelope. Reject it: all selected records grow. The framed candidate
@@ -11444,3 +11444,31 @@ normal request must actually hash the addressed `.records` extent with the
 expected extent length and digest. A loose-object read or a whole-set-sized hash
 cannot supply that witness. This is still a prerequisite, not a substitute for
 the blocked crash/migration/concurrency and total-work gates above.
+
+
+Pinned focused evidence: [restore-primary-extent-contract-v1.json](validation/restore-primary-extent-contract-v1.json),
+test source `47534679`, unchanged engine `a32ddc51…`. One command:
+
+```sh
+PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_save_timeline.py -k primary_ -q --junitxml=/tmp/restore-primary-extent-final.xml
+```
+
+Result: **4 intended product-prerequisite reds / 7 control passes / 0 skips**,
+57.45 seconds. This does not make replacement acceptance green. Raw job
+object/index authentication remains 585,592→930,249 bytes, disk
+591,968→936,623; mutable native authentication under the writer lock remains
+14,638,960 bytes. File syncs remain 242/256 raw, 248/262 disk. Requested native
+allocation remains 459/481 calls and 3,936,943/4,118,032 bytes. No old allocation
+ceiling, total-work gate or timing threshold changed.
+
+Iteration cost is separate from implementation: no compile, full qualification,
+export or media rebuild. Initial four-case red took 62.58 seconds. Observer
+repairs cost another 62.32 + 6.98 + 7.42 seconds; an incomplete reference-coverage
+probe took 57.38 seconds and received no coverage credit. Complete comparison,
+first consolidated pin and final strengthened pin took 56.51, 51.85 and 57.45
+seconds. Much of that was fixture admission/setup (roughly 4 seconds base and
+15–16 seconds +64 per case, including authored fixture edits), not ordinary save.
+That repeated setup was unnecessary for pure codec work; frozen public corpus
+inputs and the combined normal case now remove that repetition. Primitive
+controls alone take about half a second. No product speedup was implemented or
+claimed in this test-first checkpoint.
