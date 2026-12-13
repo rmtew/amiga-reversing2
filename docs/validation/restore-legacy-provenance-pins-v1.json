@@ -1,0 +1,792 @@
+{
+  "schema": "restore-legacy-provenance-pins-v1",
+  "base_commit": "bc611e2113f5ef08075b63d5269ff01b67ab9893",
+  "final_implementation_commit": "6d0ff555a8f15ec02060ac8f6a09839941dcfbba",
+  "final_test_commit": "9d4f571845c2dcc1012fc0ebec0ec857910c1028",
+  "native_engine": {
+    "path": "src/build/libamiga_backend.so",
+    "sha256": "a32ddc51abc581b03128adca533daac8ab2f2eee805b33be146121e05bb65d11",
+    "rebuilt": false
+  },
+  "status": {
+    "new_exact_receipt_transport": "qualified by focused normal raw/disk and retained-consumer controls",
+    "automatic_old_store_historical_migration": "blocked: indistinguishable committed and staged histories",
+    "packed_child_adoption": "blocked; no integration attempted",
+    "overall_replacement": "not qualified; original strict work/allocation/mutable-tool-lock/250ms gates unchanged"
+  },
+  "runs": [
+    {
+      "source_commit": "bcb4aef0e7670ce15ee46869e8babd2d76e7953b",
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_root_pin_receipts.py -q --tb=short --junitxml=/tmp/root-pin-receipts-red.xml",
+      "classification": "Three genuine missing exact generation fields/version failures on the existing normal raw/disk verification and file publication routes.",
+      "tests": 3,
+      "failures": 3,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 5.982,
+      "junit_sha256": "edb9c21ba37b51aeba002e4eb5a81e6118924ff06b5985999d71ba8d5101bdff",
+      "failed_assertions": [
+        {
+          "test": "tests.test_root_pin_receipts.test_normal_byte_receipt_transports_exact_root_and_refuses_rebound_proof[False]",
+          "message": "KeyError: 'definition_root_pin'"
+        },
+        {
+          "test": "tests.test_root_pin_receipts.test_normal_byte_receipt_transports_exact_root_and_refuses_rebound_proof[True]",
+          "message": "KeyError: 'definition_root_pin'"
+        },
+        {
+          "test": "tests.test_root_pin_receipts.test_normal_file_publication_carries_exact_project_generation",
+          "message": "AssertionError: assert 'restore-froz...-directory-v1' == 'restore-froz...-directory-v2'\n  \n  - restore-frozen-source-directory-v2\n  ?                                  ^\n  + restore-frozen-source-directory-v1\n  ?                                  ^"
+        }
+      ],
+      "properties": []
+    },
+    {
+      "source_commit": "d7e86fb589f50fc79b24e2792a7ac79b260d5940",
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_legacy_root_provenance.py tests/test_root_pin_receipts.py tests/test_logical_snapshot_contract.py tests/test_root_selection_contract.py tests/test_restore_root_selection.py tests/test_restore_shared_comment_writer.py::test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer tests/test_restoration_verification.py tests/test_current_member_inputs.py tests/test_current_predicate_review.py tests/test_current_regenerate.py -q --tb=short --junitxml=/tmp/root-migration-pin-final.xml",
+      "classification": "75 passing focused checks; not the integrated replacement qualification. Includes preserved model/normal inverse and one frozen file-backed native/vasm whole synthetic-media oracle.",
+      "tests": 75,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 72.525,
+      "junit_sha256": "c4237649bad0ccdcf543249b0517b99e1bf135f9a27e3bbc8e6a5a2f88e08405",
+      "failed_assertions": [],
+      "properties": [
+        {
+          "test": "tests.test_legacy_root_provenance.test_published_then_undone_and_aborted_old_roots_are_indistinguishable[False]",
+          "name": "legacy_provenance",
+          "value": {
+            "disk": false,
+            "current_revision": "4708a4d695ab4862b3fe6fc66ce8b3c11d737f66a1e83a4943ba040ed8918be6",
+            "ambiguous_revision": "082098860e4cc7e343d96f8d691aafe99845d257fdc6ff9533e01336a12debde",
+            "equal_durable_file_count": 435,
+            "equal_durable_bytes": 167222,
+            "old_cold_historical_export": "accepts both committed and staged root",
+            "new_selector": "refuses unchecked plain HEAD",
+            "migration": "blocked pending historical provenance policy",
+            "normal_inverse_token_persisted": false
+          }
+        },
+        {
+          "test": "tests.test_legacy_root_provenance.test_published_then_undone_and_aborted_old_roots_are_indistinguishable[True]",
+          "name": "legacy_provenance",
+          "value": {
+            "disk": true,
+            "current_revision": "ae222ad2dfde59616fec7c149d3e2cbefcc9c9e02350fd65f1a93af40c84abdb",
+            "ambiguous_revision": "d0068df229eb6ae6b6fa9f3fbadec4b3d373ef7061b3aa54463769ca73e8bf21",
+            "equal_durable_file_count": 709,
+            "equal_durable_bytes": 271393,
+            "old_cold_historical_export": "accepts both committed and staged root",
+            "new_selector": "refuses unchecked plain HEAD",
+            "migration": "blocked pending historical provenance policy",
+            "normal_inverse_token_persisted": false
+          }
+        },
+        {
+          "test": "tests.test_root_pin_receipts.test_normal_byte_receipt_transports_exact_root_and_refuses_rebound_proof[False]",
+          "name": "exact_root_receipt",
+          "value": {
+            "disk": false,
+            "receipt_bytes": 2104,
+            "added_pin_bytes": 180,
+            "logical_revision": "38da55b0f83202e85b0e45ccf0e013745187904b694c889d2923a73465d8cd50",
+            "owner_root_pin": {
+              "revision": "38da55b0f83202e85b0e45ccf0e013745187904b694c889d2923a73465d8cd50",
+              "snapshot": "a0b51aa78a358de264bb3755f552d188e68b324bcfe2f045987e27638567b3c6"
+            },
+            "byte_receipt_id": "191878a53755d9ea8a7b71ac7f582cb2296f731bff9dce45d480d42943f3362f",
+            "wrong_missing_rehashed_proof": "refused",
+            "independent_bytes_exact": true
+          }
+        },
+        {
+          "test": "tests.test_root_pin_receipts.test_normal_byte_receipt_transports_exact_root_and_refuses_rebound_proof[True]",
+          "name": "exact_root_receipt",
+          "value": {
+            "disk": true,
+            "receipt_bytes": 1278,
+            "added_pin_bytes": 180,
+            "logical_revision": "8e73457a01551df34f3e3cdf13a388c5e951ef1034a852ce933b8b9dc4cf1840",
+            "owner_root_pin": {
+              "revision": "221362a4ef21d06fda6561162f9bf050c034f9aefd1a6362166acfbfc5f22d05",
+              "snapshot": "768e7dffce588ff58cbeb28793b2a7df5d7630891fffff634cbd7e148693f361"
+            },
+            "byte_receipt_id": "d80af21e0b903b71ecb62eaeaf5507300c699b613949843383a9ca1774a78fb8",
+            "wrong_missing_rehashed_proof": "refused",
+            "independent_bytes_exact": true
+          }
+        },
+        {
+          "test": "tests.test_logical_snapshot_contract.test_fixed_coordinate_path_costs_and_smallest_record",
+          "name": "logical_snapshot_whole_walk_negative",
+          "value": [
+            {
+              "unrelated": 0,
+              "edit_readback": {
+                "record_reads": 141,
+                "record_read_bytes": 35944,
+                "record_parse_bytes": 35944,
+                "logical_hash_bytes": 13786,
+                "frame_hash_bytes": 44386,
+                "records_constructed": 33,
+                "record_bytes_constructed": 8442,
+                "set_hash_bytes": 8442,
+                "written_bytes": 8763,
+                "file_syncs": 3,
+                "directory_syncs": 3,
+                "root_read_bytes": 164,
+                "head_read_bytes": 157,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 328,
+                "existing_immutable_read_bytes": 0
+              }
+            },
+            {
+              "unrelated": 8,
+              "edit_readback": {
+                "record_reads": 205,
+                "record_read_bytes": 49112,
+                "record_parse_bytes": 49112,
+                "logical_hash_bytes": 18154,
+                "frame_hash_bytes": 57554,
+                "records_constructed": 33,
+                "record_bytes_constructed": 8442,
+                "set_hash_bytes": 8442,
+                "written_bytes": 8763,
+                "file_syncs": 3,
+                "directory_syncs": 3,
+                "root_read_bytes": 164,
+                "head_read_bytes": 157,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 328,
+                "existing_immutable_read_bytes": 0
+              }
+            },
+            {
+              "unrelated": 64,
+              "edit_readback": {
+                "record_reads": 423,
+                "record_read_bytes": 80798,
+                "record_parse_bytes": 80798,
+                "logical_hash_bytes": 30100,
+                "frame_hash_bytes": 89240,
+                "records_constructed": 33,
+                "record_bytes_constructed": 8442,
+                "set_hash_bytes": 8442,
+                "written_bytes": 8763,
+                "file_syncs": 3,
+                "directory_syncs": 3,
+                "root_read_bytes": 164,
+                "head_read_bytes": 157,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 328,
+                "existing_immutable_read_bytes": 0
+              }
+            }
+          ]
+        },
+        {
+          "test": "tests.test_logical_snapshot_contract.test_fixed_coordinate_path_costs_and_smallest_record",
+          "name": "logical_snapshot_path_work",
+          "value": [
+            {
+              "unrelated": 0,
+              "admission": {
+                "record_reads": 96,
+                "record_read_bytes": 24820,
+                "record_parse_bytes": 24820,
+                "logical_hash_bytes": 12978,
+                "frame_hash_bytes": 41750,
+                "records_constructed": 66,
+                "record_bytes_constructed": 16930,
+                "set_hash_bytes": 16930,
+                "written_bytes": 17251,
+                "file_syncs": 4,
+                "directory_syncs": 4,
+                "root_read_bytes": 0,
+                "head_read_bytes": 0,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 164,
+                "existing_immutable_read_bytes": 0
+              },
+              "edit_readback": {
+                "record_reads": 165,
+                "record_read_bytes": 42707,
+                "record_parse_bytes": 42707,
+                "logical_hash_bytes": 15825,
+                "frame_hash_bytes": 51149,
+                "records_constructed": 33,
+                "record_bytes_constructed": 8442,
+                "set_hash_bytes": 8442,
+                "written_bytes": 8763,
+                "file_syncs": 3,
+                "directory_syncs": 3,
+                "root_read_bytes": 164,
+                "head_read_bytes": 157,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 328,
+                "existing_immutable_read_bytes": 0
+              }
+            },
+            {
+              "unrelated": 8,
+              "admission": {
+                "record_reads": 592,
+                "record_read_bytes": 153436,
+                "record_parse_bytes": 153436,
+                "logical_hash_bytes": 73722,
+                "frame_hash_bytes": 237966,
+                "records_constructed": 330,
+                "record_bytes_constructed": 84530,
+                "set_hash_bytes": 84530,
+                "written_bytes": 84851,
+                "file_syncs": 12,
+                "directory_syncs": 12,
+                "root_read_bytes": 0,
+                "head_read_bytes": 0,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 164,
+                "existing_immutable_read_bytes": 0
+              },
+              "edit_readback": {
+                "record_reads": 165,
+                "record_read_bytes": 42707,
+                "record_parse_bytes": 42707,
+                "logical_hash_bytes": 15825,
+                "frame_hash_bytes": 51149,
+                "records_constructed": 33,
+                "record_bytes_constructed": 8442,
+                "set_hash_bytes": 8442,
+                "written_bytes": 8763,
+                "file_syncs": 3,
+                "directory_syncs": 3,
+                "root_read_bytes": 164,
+                "head_read_bytes": 157,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 328,
+                "existing_immutable_read_bytes": 0
+              }
+            },
+            {
+              "unrelated": 64,
+              "admission": {
+                "record_reads": 4179,
+                "record_read_bytes": 1083993,
+                "record_parse_bytes": 1083993,
+                "logical_hash_bytes": 508245,
+                "frame_hash_bytes": 1641723,
+                "records_constructed": 2178,
+                "record_bytes_constructed": 557730,
+                "set_hash_bytes": 557730,
+                "written_bytes": 558051,
+                "file_syncs": 68,
+                "directory_syncs": 68,
+                "root_read_bytes": 0,
+                "head_read_bytes": 0,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 164,
+                "existing_immutable_read_bytes": 0
+              },
+              "edit_readback": {
+                "record_reads": 165,
+                "record_read_bytes": 42707,
+                "record_parse_bytes": 42707,
+                "logical_hash_bytes": 15825,
+                "frame_hash_bytes": 51149,
+                "records_constructed": 33,
+                "record_bytes_constructed": 8442,
+                "set_hash_bytes": 8442,
+                "written_bytes": 8763,
+                "file_syncs": 3,
+                "directory_syncs": 3,
+                "root_read_bytes": 164,
+                "head_read_bytes": 157,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 328,
+                "existing_immutable_read_bytes": 0
+              }
+            }
+          ]
+        },
+        {
+          "test": "tests.test_logical_snapshot_contract.test_41_byte_cold_selected_read_with_150000_byte_set",
+          "name": "logical_snapshot_small_record",
+          "value": [
+            {
+              "set_bytes": 41,
+              "logical_revision": "9c75faf7df41c4ce6529ab31f81867180db1d6e78da7fe82ba4a6722f13922f5",
+              "admission": {
+                "record_reads": 2,
+                "record_read_bytes": 82,
+                "record_parse_bytes": 82,
+                "logical_hash_bytes": 111,
+                "frame_hash_bytes": 123,
+                "records_constructed": 1,
+                "record_bytes_constructed": 41,
+                "set_hash_bytes": 41,
+                "written_bytes": 362,
+                "file_syncs": 3,
+                "directory_syncs": 3,
+                "root_read_bytes": 0,
+                "head_read_bytes": 0,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 164,
+                "existing_immutable_read_bytes": 0
+              },
+              "cold": {
+                "record_reads": 2,
+                "record_read_bytes": 82,
+                "record_parse_bytes": 82,
+                "logical_hash_bytes": 74,
+                "frame_hash_bytes": 82,
+                "records_constructed": 0,
+                "record_bytes_constructed": 0,
+                "set_hash_bytes": 0,
+                "written_bytes": 0,
+                "file_syncs": 0,
+                "directory_syncs": 0,
+                "root_read_bytes": 164,
+                "head_read_bytes": 0,
+                "head_write_bytes": 0,
+                "root_hash_bytes": 164,
+                "existing_immutable_read_bytes": 0
+              }
+            },
+            {
+              "set_bytes": 150000,
+              "logical_revision": "9c75faf7df41c4ce6529ab31f81867180db1d6e78da7fe82ba4a6722f13922f5",
+              "admission": {
+                "record_reads": 3,
+                "record_read_bytes": 150041,
+                "record_parse_bytes": 150041,
+                "logical_hash_bytes": 300021,
+                "frame_hash_bytes": 300041,
+                "records_constructed": 2,
+                "record_bytes_constructed": 150000,
+                "set_hash_bytes": 150000,
+                "written_bytes": 150321,
+                "file_syncs": 3,
+                "directory_syncs": 3,
+                "root_read_bytes": 0,
+                "head_read_bytes": 0,
+                "head_write_bytes": 157,
+                "root_hash_bytes": 164,
+                "existing_immutable_read_bytes": 0
+              },
+              "cold": {
+                "record_reads": 2,
+                "record_read_bytes": 82,
+                "record_parse_bytes": 82,
+                "logical_hash_bytes": 74,
+                "frame_hash_bytes": 82,
+                "records_constructed": 0,
+                "record_bytes_constructed": 0,
+                "set_hash_bytes": 0,
+                "written_bytes": 0,
+                "file_syncs": 0,
+                "directory_syncs": 0,
+                "root_read_bytes": 164,
+                "head_read_bytes": 0,
+                "head_write_bytes": 0,
+                "root_hash_bytes": 164,
+                "existing_immutable_read_bytes": 0
+              }
+            }
+          ]
+        },
+        {
+          "test": "tests.test_root_selection_contract.test_bounded_root_selection_as_unrelated_revisions_grow",
+          "name": "root_archive_work",
+          "value": [
+            {
+              "unrelated_revisions": 0,
+              "lookup": {
+                "roots": {
+                  "record_reads": 1,
+                  "record_read_bytes": 41,
+                  "record_parse_bytes": 41,
+                  "logical_hash_bytes": 37,
+                  "frame_hash_bytes": 41,
+                  "records_constructed": 0,
+                  "record_bytes_constructed": 0,
+                  "set_hash_bytes": 0,
+                  "written_bytes": 0,
+                  "file_syncs": 0,
+                  "directory_syncs": 0,
+                  "root_read_bytes": 164,
+                  "head_read_bytes": 0,
+                  "head_write_bytes": 0,
+                  "root_hash_bytes": 164,
+                  "existing_immutable_read_bytes": 0
+                },
+                "index": {
+                  "object_read_bytes": 7480,
+                  "object_read_calls": 16,
+                  "object_hash_bytes": 7480,
+                  "object_hash_calls": 16,
+                  "object_parse_bytes": 3740,
+                  "object_parse_calls": 8,
+                  "node_lookups": 10,
+                  "object_write_bytes": 0,
+                  "object_writes": 0,
+                  "file_syncs": 0,
+                  "directory_syncs": 0,
+                  "implementation_hash_bytes": 50178,
+                  "head_read_bytes": 339,
+                  "head_read_calls": 1,
+                  "instrumented_operations": 1
+                }
+              },
+              "publication": {
+                "roots": {
+                  "record_reads": 2,
+                  "record_read_bytes": 78,
+                  "record_parse_bytes": 78,
+                  "logical_hash_bytes": 105,
+                  "frame_hash_bytes": 117,
+                  "records_constructed": 1,
+                  "record_bytes_constructed": 39,
+                  "set_hash_bytes": 39,
+                  "written_bytes": 542,
+                  "file_syncs": 3,
+                  "directory_syncs": 3,
+                  "root_read_bytes": 0,
+                  "head_read_bytes": 0,
+                  "head_write_bytes": 339,
+                  "root_hash_bytes": 164,
+                  "existing_immutable_read_bytes": 0
+                },
+                "index": {
+                  "object_read_bytes": 12268,
+                  "object_read_calls": 26,
+                  "object_hash_bytes": 12268,
+                  "object_hash_calls": 26,
+                  "object_parse_bytes": 3256,
+                  "object_parse_calls": 6,
+                  "node_lookups": 14,
+                  "object_write_bytes": 5756,
+                  "object_writes": 14,
+                  "file_syncs": 14,
+                  "directory_syncs": 1,
+                  "implementation_hash_bytes": 50178,
+                  "head_read_bytes": 1017,
+                  "head_read_calls": 3,
+                  "instrumented_operations": 1
+                }
+              },
+              "digest_route_nibbles": 149
+            },
+            {
+              "unrelated_revisions": 8,
+              "lookup": {
+                "roots": {
+                  "record_reads": 1,
+                  "record_read_bytes": 41,
+                  "record_parse_bytes": 41,
+                  "logical_hash_bytes": 37,
+                  "frame_hash_bytes": 41,
+                  "records_constructed": 0,
+                  "record_bytes_constructed": 0,
+                  "set_hash_bytes": 0,
+                  "written_bytes": 0,
+                  "file_syncs": 0,
+                  "directory_syncs": 0,
+                  "root_read_bytes": 164,
+                  "head_read_bytes": 0,
+                  "head_write_bytes": 0,
+                  "root_hash_bytes": 164,
+                  "existing_immutable_read_bytes": 0
+                },
+                "index": {
+                  "object_read_bytes": 14964,
+                  "object_read_calls": 32,
+                  "object_hash_bytes": 14964,
+                  "object_hash_calls": 32,
+                  "object_parse_bytes": 7482,
+                  "object_parse_calls": 16,
+                  "node_lookups": 18,
+                  "object_write_bytes": 0,
+                  "object_writes": 0,
+                  "file_syncs": 0,
+                  "directory_syncs": 0,
+                  "implementation_hash_bytes": 50178,
+                  "head_read_bytes": 339,
+                  "head_read_calls": 1,
+                  "instrumented_operations": 1
+                }
+              },
+              "publication": {
+                "roots": {
+                  "record_reads": 2,
+                  "record_read_bytes": 78,
+                  "record_parse_bytes": 78,
+                  "logical_hash_bytes": 105,
+                  "frame_hash_bytes": 117,
+                  "records_constructed": 1,
+                  "record_bytes_constructed": 39,
+                  "set_hash_bytes": 39,
+                  "written_bytes": 542,
+                  "file_syncs": 3,
+                  "directory_syncs": 3,
+                  "root_read_bytes": 0,
+                  "head_read_bytes": 0,
+                  "head_write_bytes": 339,
+                  "root_hash_bytes": 164,
+                  "existing_immutable_read_bytes": 0
+                },
+                "index": {
+                  "object_read_bytes": 18256,
+                  "object_read_calls": 36,
+                  "object_hash_bytes": 18256,
+                  "object_hash_calls": 36,
+                  "object_parse_bytes": 5778,
+                  "object_parse_calls": 11,
+                  "node_lookups": 26,
+                  "object_write_bytes": 6700,
+                  "object_writes": 14,
+                  "file_syncs": 14,
+                  "directory_syncs": 1,
+                  "implementation_hash_bytes": 50178,
+                  "head_read_bytes": 1017,
+                  "head_read_calls": 3,
+                  "instrumented_operations": 1
+                }
+              },
+              "digest_route_nibbles": 149
+            },
+            {
+              "unrelated_revisions": 64,
+              "lookup": {
+                "roots": {
+                  "record_reads": 1,
+                  "record_read_bytes": 41,
+                  "record_parse_bytes": 41,
+                  "logical_hash_bytes": 37,
+                  "frame_hash_bytes": 41,
+                  "records_constructed": 0,
+                  "record_bytes_constructed": 0,
+                  "set_hash_bytes": 0,
+                  "written_bytes": 0,
+                  "file_syncs": 0,
+                  "directory_syncs": 0,
+                  "root_read_bytes": 164,
+                  "head_read_bytes": 0,
+                  "head_write_bytes": 0,
+                  "root_hash_bytes": 164,
+                  "existing_immutable_read_bytes": 0
+                },
+                "index": {
+                  "object_read_bytes": 20548,
+                  "object_read_calls": 40,
+                  "object_hash_bytes": 20548,
+                  "object_hash_calls": 40,
+                  "object_parse_bytes": 10274,
+                  "object_parse_calls": 20,
+                  "node_lookups": 22,
+                  "object_write_bytes": 0,
+                  "object_writes": 0,
+                  "file_syncs": 0,
+                  "directory_syncs": 0,
+                  "implementation_hash_bytes": 50178,
+                  "head_read_bytes": 339,
+                  "head_read_calls": 1,
+                  "instrumented_operations": 1
+                }
+              },
+              "publication": {
+                "roots": {
+                  "record_reads": 2,
+                  "record_read_bytes": 78,
+                  "record_parse_bytes": 78,
+                  "logical_hash_bytes": 105,
+                  "frame_hash_bytes": 117,
+                  "records_constructed": 1,
+                  "record_bytes_constructed": 39,
+                  "set_hash_bytes": 39,
+                  "written_bytes": 542,
+                  "file_syncs": 3,
+                  "directory_syncs": 3,
+                  "root_read_bytes": 0,
+                  "head_read_bytes": 0,
+                  "head_write_bytes": 339,
+                  "root_hash_bytes": 164,
+                  "existing_immutable_read_bytes": 0
+                },
+                "index": {
+                  "object_read_bytes": 28009,
+                  "object_read_calls": 52,
+                  "object_hash_bytes": 28009,
+                  "object_hash_calls": 52,
+                  "object_parse_bytes": 8798,
+                  "object_parse_calls": 16,
+                  "node_lookups": 34,
+                  "object_write_bytes": 10413,
+                  "object_writes": 20,
+                  "file_syncs": 20,
+                  "directory_syncs": 1,
+                  "implementation_hash_bytes": 50178,
+                  "head_read_bytes": 1017,
+                  "head_read_calls": 3,
+                  "instrumented_operations": 1
+                }
+              },
+              "digest_route_nibbles": 149
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "source_commit": "786e57c10a698a68eff92913183d116f07aaed1d",
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_current_predicate_review.py -q --tb=short --junitxml=/tmp/root-pin-predicate-red.xml",
+      "classification": "Real remaining retained consumer gap: evaluation receipt omitted its selected exact root generation.",
+      "tests": 1,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 3.506,
+      "junit_sha256": "1c877cab16044813fb3d19da7eab79545f368af13232d1eb95ce67b4bd7b7afd",
+      "failed_assertions": [
+        {
+          "test": "tests.test_current_predicate_review.test_authored_predicate_needs_explicit_bounded_review_and_can_be_withdrawn",
+          "message": "KeyError: 'definition_root_pin'"
+        }
+      ],
+      "properties": []
+    },
+    {
+      "source_commit": "6d0ff555a8f15ec02060ac8f6a09839941dcfbba",
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_current_predicate_review.py tests/test_root_pin_receipts.py tests/test_restoration_verification.py tests/test_current_atomic_reviews.py -q --tb=short --junitxml=/tmp/root-pin-predicate-final.xml",
+      "classification": "20 pass; predicate negative fixture failed BEFORE intended pin assertion because its public error envelope supplied the wrong target_id. No acceptance credited for this failure.",
+      "tests": 21,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 18.558,
+      "junit_sha256": "b34ae0437d817a4e280ece07e42cae81fc8a56c6c23cc8b21727cf6791462ec7",
+      "failed_assertions": [
+        {
+          "test": "tests.test_current_predicate_review.test_authored_predicate_needs_explicit_bounded_review_and_can_be_withdrawn",
+          "message": "AssertionError: Regex pattern did not match.\n  Expected regex: 'root pin'\n  Actual message: 'review: Receipt belongs to another target.'"
+        }
+      ],
+      "properties": [
+        {
+          "test": "tests.test_root_pin_receipts.test_normal_byte_receipt_transports_exact_root_and_refuses_rebound_proof[False]",
+          "name": "exact_root_receipt",
+          "value": {
+            "disk": false,
+            "receipt_bytes": 2104,
+            "added_pin_bytes": 180,
+            "logical_revision": "bde1a222f3e9086f4a045c2aa7c950db523672b405b090dff453b4ccec586d12",
+            "owner_root_pin": {
+              "revision": "bde1a222f3e9086f4a045c2aa7c950db523672b405b090dff453b4ccec586d12",
+              "snapshot": "ef70237c5867ab6d1c8e266dec8e73de7d6f6bd160d2d9647c8a5e302aa7d687"
+            },
+            "byte_receipt_id": "48dd662f844a8600f794a634a8dd4ff53cae9393f189f43689ee2d5d481b999c",
+            "wrong_missing_rehashed_proof": "refused",
+            "independent_bytes_exact": true
+          }
+        },
+        {
+          "test": "tests.test_root_pin_receipts.test_normal_byte_receipt_transports_exact_root_and_refuses_rebound_proof[True]",
+          "name": "exact_root_receipt",
+          "value": {
+            "disk": true,
+            "receipt_bytes": 1278,
+            "added_pin_bytes": 180,
+            "logical_revision": "d9717427ad94c4e6a46b72913ce404b14e43fc1178cc1da2772627de116f5256",
+            "owner_root_pin": {
+              "revision": "90393be461faa2a992354e9b6154a3cc13131688d9a9055afba0d852ba152453",
+              "snapshot": "2f2924e4e2ea4b7c81ad5b3ec2201610aa5b23dfa651c76a08a9077b9270b43c"
+            },
+            "byte_receipt_id": "0d22f6949895065061f297c94b9f8650acda19dffe1474dd173606eb03f637f8",
+            "wrong_missing_rehashed_proof": "refused",
+            "independent_bytes_exact": true
+          }
+        }
+      ]
+    },
+    {
+      "source_commit": "9d4f571845c2dcc1012fc0ebec0ec857910c1028",
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_current_predicate_review.py -q --tb=short --junitxml=/tmp/root-pin-predicate-fixed.xml",
+      "classification": "Target-bound negative fixture repair only; complete normal bounded predicate review/evaluate/reopen/annotation/withdraw lifecycle passes. No second broad run.",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0,
+      "junit_seconds": 12.263,
+      "junit_sha256": "d7954e92804adcbc6348d46efa15f4aa7b54ee8d6c2742feb5e4ba32ac219901",
+      "failed_assertions": [],
+      "properties": []
+    }
+  ],
+  "migration_counterexample": {
+    "normal_test": "tests/test_legacy_root_provenance.py::test_published_then_undone_and_aborted_old_roots_are_indistinguishable",
+    "histories": [
+      "A -> committed B -> exact inverse A",
+      "A -> durable staged B -> failure before HEAD replacement"
+    ],
+    "comparison": "Every relative filename and file byte in old store equal; timestamps intentionally not trusted.",
+    "old_behavior": "Cold logical export of B returns the same package in both histories.",
+    "new_behavior": "Shared committed selector and preparation refuse unchecked plain HEAD, leave all files untouched, and preserve current-root reads.",
+    "verifiable_subset": "Current HEAD and canonical owners authenticated through its root. No complete historical commitment set is inferable.",
+    "reserved_decision": "Independently trusted historical selections/approvals or a reviewed explicit re-admission policy; do not retrospectively bless self-hashed roots/receipts or silently discard logical historical export.",
+    "not_qualified": [
+      "successful old historical archive migration",
+      "interrupted successful migration/cutover",
+      "legacy writer retirement"
+    ],
+    "fixture_scope": "Authenticated public current native data encoded using authentic previous plain-HEAD/logical-filename format and retained normal writer; not an old-engine execution claim."
+  },
+  "transport": {
+    "shared_boundary": "definition_root_selection.subject_pin / require_subject_pin / receipt_selection",
+    "new_fields": [
+      "definition_root_pin",
+      "owner_root_pin"
+    ],
+    "source_directory_schema": "restore-frozen-source-directory-v2",
+    "probe_binding_schema": "restore-frozen-probe-source-v2",
+    "proof_consumers": [
+      "raw current byte verification and review",
+      "canonical disk whole/member/component verification and reuse",
+      "native and frozen machine-probe payload validation",
+      "bounded predicate evaluation and historical verification review",
+      "frozen file-backed source publication/build"
+    ],
+    "safety": "Missing/wrong/rehashed pins refuse; historical readers open exact committed pin without substituting canonical/current. Existing logical identity, namespace, source/input/tool and payload guards remain.",
+    "legacy": "Plain stores retain existing logical/v1 readers and package export; no new proof acceptance or inferred migration membership.",
+    "semantic_acceptance": "Portable predicate contract/code/model identity unchanged; unrelated annotations continue to compose."
+  },
+  "cost": {
+    "pin_serialized_increment_bytes": 180,
+    "receipt_size_property_scope": "exact_root_receipt.receipt_bytes measures returned byte-receipt envelope including response fields/receipt_id; increment is the actual fixed added field, not a measurement of physical file length.",
+    "component_reuse_introduced_reads": "Selected historical project and canonical owner roots plus their bounded archive paths; no full history/owner scans.",
+    "archive_scale": "All original 0/8/64 root, HEAD, index, implementation hash/read/write/barrier properties are preserved in the 75-check run. Bounded ancestry is not exact-flat work.",
+    "ordinary_edit_path": "No new store, writer, child locator, ordinary edit scan/replay or timing claim; no new allocation/cache-locality measurements."
+  },
+  "process_accounting": {
+    "native_compiles": 0,
+    "integrated_runs": 0,
+    "initial_provenance_focus_seconds": 10.08,
+    "initial_transport_red_seconds": 5.98,
+    "transport_focused_green_seconds": [
+      6.57,
+      9.86
+    ],
+    "pinned_focused_run_seconds": 72.53,
+    "predicate_red_seconds": 3.51,
+    "predicate_and_receipt_followup_seconds": 18.56,
+    "fixture_repair_single_lifecycle_seconds": 12.27,
+    "full_media_oracle": "One existing frozen file-backed build witness at d7e86fb5; not repeated after predicate-only changes. Final raw/disk component assembly byte controls pass at 6d0ff555, unchanged engine and source producer.",
+    "admission_readback_export_latencies": "Not separately benchmarked; no inherited median or 250ms pass.",
+    "unnecessary_repetition": "No full suite/native rebuild; only the failed predicate lifecycle rerun after its target fixture repair."
+  },
+  "unchanged_boundaries": [
+    "draft PR only",
+    "no source authority/default change",
+    "no merge/main/targets/Pandora change",
+    "no FOFT/private media/pilot"
+  ]
+}

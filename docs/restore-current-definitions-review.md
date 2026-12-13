@@ -11754,3 +11754,110 @@ Pinned commands, source, engine, focused outcomes, work rows and iteration costs
 are recorded in [restore-committed-root-selection-v1.json](validation/restore-committed-root-selection-v1.json).
 No private media, FOFT pilot, native rebuild, full integrated rerun, default change,
 main/target publication or merge was performed.
+
+## Old-store provenance and exact receipt transport after bc611e21
+
+**Gate changed:** new current byte evidence now retains and consumes the exact
+root generation; the old-store historical-provenance gate is **blocked**, not
+waived. The checked-in normal raw/disk counterexample proves why. No packed
+child-record adoption or automatic old-store conversion follows this checkpoint.
+
+### Durable evidence and retained callers
+
+| Existing evidence / consumer | Actual guarantee / disposition |
+| --- | --- |
+| Plain `RevisionStore.HEAD` → authenticated root | Establishes current selection; a project root also identifies its reachable canonical owners. Current/owner bytes, input and engine still require existing authentication. This does not identify previously committed roots. |
+| `<logical revision>.json`, immutable child objects | `_persist_manifest` makes these durable before HEAD. Both completed publication and abandoned staging can leave them. Valid seals, extents, timestamps or filenames do not prove commitment. No root-directory scan can recover the missing fact. |
+| `.head-pending-*`, writer lock | Pending data is deliberately not publication; it may survive interruption. A lock has no historical record. Neither may be imported as a historical certificate. |
+| Normal comment/semantic/note inverse tokens | Returned to the client; the current-definition writer does not durably journal them. Their before/after IDs and semantic conflict checks support inverse, not completeness or provenance of old history. A token's spelling is reproducible without publication. |
+| `restoration_current_semantics._jobs` | Bounded process-owned status/results, pruned and lost on restart. Not a durable history or migration authority. Exact historical completion remains distinct from current evidence. |
+| `restoration_verification._persist/load_receipt`, old verification/component receipts | Content-addressing proves receipt integrity. Receipt publication is not atomically coupled to old HEAD, and self-hashed `subject_revision` is not a commit certificate. Old receipts are never upgraded by inserting today's pin. Externally trusted evidence would require an explicitly reviewed admission policy. |
+| Old frozen source directory binding v1 | Binds logical project, owner revisions and package; not a committed physical generation or complete history. Existing plain-store v1 load semantics remain. New archived stores publish v2 with exact root pin. |
+| Manual Action Log / Decision Journal / migrated legacy audit | Pre-admission workflow/audit evidence, not a journal of current-definition root publication. No replay or manufactured decisions are used to fill the missing relationship. |
+| Git / arbitrary directory backup | An independently retained approved snapshot can be supplied for review; ordinary `.restore-current` data are ignored working state, not a guaranteed Git history. No implicit search/admission or completeness claim. |
+| Logical `export(revision)`, diff/planning, inverse, authored note basis | Retain logical-state semantics. On archived stores the existing selector chooses the first committed representation; old plain stores retain old historical package export, including its provenance limitation. They are not silently converted to exact-pin or current-only APIs. |
+| Full/member/component byte verification; raw/disk review and native/machine probe payload readers | New receipts carry exact root pins separately from semantic identity. Current consumers require the pin; historical component bases and bounded predicate evidence open that precise pin through the shared RevisionStore, never current/canonical substitution. Wrong/missing pins refuse even on a correctly rehashed receipt. |
+| Predicate evaluation/acceptance | Evaluation now records its exact source generation. Acceptance opens the evaluation and byte-proof generations exactly, then compares the existing portable contract/code/model dependencies. Unrelated annotations still preserve accepted semantic meaning; no whole-subject proof digest refresh. |
+| Review receipt / probe receipt references | Their immutable verification/evaluation IDs retain the pinned supporting evidence. Review selection and `is_current` remain documented logical source-scope semantics, not a new physical-history browser or commit ledger. |
+| Frozen file-backed build/regenerate | Source-directory v2 binds exact project snapshot, with existing package inventory/source checks. A forged binding with identical logical revision/package but another pin refuses. Source-package export itself keeps its existing package shape. |
+
+### Executable incompatibility, not an inferred policy
+
+`test_published_then_undone_and_aborted_old_roots_are_indistinguishable`
+encodes an authenticated public admitted owner/project in the previous plain-HEAD
+format, then uses the **normal retained writer and client** for two histories:
+
+1. Publish B from A, export B, then exactly undo to A.
+2. Start at A, make B's data/root durable, and interrupt before publishing HEAD.
+
+Both leave **identical names and bytes**: raw 435 files / 167,222 bytes; disk 709
+files / 271,393 bytes in the pinned run. Cold normal historical export returns
+the same B package in both cases. No inverse token is persisted in that store.
+The new committed selector/prepare refuses unchecked plain HEAD and changes no
+files; current HEAD remains readable. This proves a missing bit of publication
+history, not a cryptographic collision, corrupt fixture or a failing renderer.
+The fixture uses current native semantics with the authentic previous saved
+encoding/retained writer; it is not a claim to have rerun an old native binary.
+
+An automatic algorithm receiving these identical states cannot both preserve
+historically committed B and exclude staged B. Authenticating more bytes,
+replaying analysis, scanning history or adding a locator map cannot distinguish
+them. Current HEAD plus its reachable owners **can** be re-authenticated; silently
+migrating only them would remove retained historical export/inverse behavior.
+Therefore no such automatic migration was implemented.
+
+**Richard's reserved compatibility decision:** provide independently trusted
+retained historical selections/approvals, or approve a one-time explicit
+re-admission policy for selected old roots (new admission, never retrospective
+proof of commitment). Any deliberate legacy-unproven read-only compatibility
+must preserve package behavior while refusing to supply committed/exact proof
+membership. Its scope and retirement condition need review. No choice is made
+here and no second authority or permanent fallback store is introduced.
+
+Until that decision, interrupted-migration crash/restart and history-preserving
+cutover cannot honestly be qualified. Tests prove fail-closed preparation leaves
+the old store untouched; they do **not** claim a successful historical migration.
+The existing new-store crash/race, held reader, cold lookup and exact non-LIFO
+inverse controls remain green. Packed-child adoption stays blocked on migration
+and its remaining actual format/cost gates.
+
+### Coherent transport change and cost
+
+The shared `subject_pin` / `receipt_selection` boundary transports an already
+authenticated selection; it neither manufactures commitment nor modifies
+logical proof identity. Raw verification renders its existing exact RootPin.
+New byte receipts include `definition_root_pin`; disk member evidence includes
+both project and `owner_root_pin`. Component reuse opens its recorded project
+and canonical owner through those exact pins, including historical bases.
+Frozen source directories use `restore-frozen-source-directory-v2`; current
+probe source bindings use v2 as well. Plain stores keep their v1 compatibility;
+missing pins on archived-store evidence refuse, not refresh.
+
+No new persistent structure/writer, child locator, root scan or ordinary edit
+replay was added. A pin adds **180 serialized bytes per measured byte receipt**;
+outer disk receipts add project/owner pins. Component reuse now authenticates its
+selected historical project and owner roots plus their selected archive paths;
+this is extra explicit verification work, not an edit-path speed claim. The
+0/8/64 archive witness still reports 7,480/14,964/20,548 index read/hash bytes and
+10/18/22 nodes, and 14/14/20 new index objects/file barriers. Root/HEAD/implementation
+bytes remain separately visible in the receipt, including the increased loaded
+implementation size. No exact-flat total-work, allocation, cache-locality or
+250 ms claim is made. Full release/admission verification remains separate.
+
+The initial transport red is three real missing-field/version failures at
+`bcb4aef0`; `d7e86fb5` passes the 75-test focused pin in 72.53 seconds, including
+normal inverse, root/corruption controls, member-file compatibility, frozen
+file-backed exact build and the old-provenance counterexample. The caller audit
+then found the bounded-review historical read: `786e57c1` pins its actual missing
+pin failure; `6d0ff555` fixes exact evaluation/proof selection. Its follow-up has
+20 passes and one **fixture error before the intended assertion**: the rehashed
+negative used the public error envelope's target instead of the actual target.
+`9d4f5718` fixes that fixture without changing production or guards; the complete
+bounded review/evaluate/reopen/unrelated-annotation/withdraw lifecycle then passes
+in 12.27 seconds. No broad rerun follows that narrow repair.
+
+Exact commands, source/engine pins, red/green classifications, work properties
+and process accounting: [restore-legacy-provenance-pins-v1.json](validation/restore-legacy-provenance-pins-v1.json).
+Strict work/allocation, mutable-tool lock and latency gates remain open. No
+native rebuild, full integrated run, source-authority/default change, private
+media, FOFT, Pandora, target/main edit or merge.
