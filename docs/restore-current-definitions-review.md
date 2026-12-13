@@ -7252,7 +7252,7 @@ output production/retraction, not graph traversal or numeric-body grammar.
 ### Selected root transaction: normal-route blocker after 3aaa180a
 
 `tests/test_restore_selected_root_contract.py` now pins the next vertical gate,
-raw and canonical disk at0/64 unrelated routines on the same admitted owner. It
+raw and canonical disk at 0/64 unrelated routines on the same admitted owner. It
 adds an explicit root to the same already-reachable helper24, preserves an
 authored outside-reader note, compares fresh full fact/request multisets and
 structured source, restarts and undoes exactly **before** asserting scope. All
@@ -7385,7 +7385,7 @@ refuses publication.
 
 All four original normal-route reds now pass with whole-owner document hydration
 and legacy reconciliation made executable failures. Native inputs, solve and
-capture are flat at0/64, in raw and disk. **Strict metadata locality remains
+capture are flat at 0/64, in raw and disk. **Strict metadata locality remains
 RED**: actual primary materialization125→1,085 rows, semantic-job authenticated
 bytes445,352→1,310,307 raw (460,595→1,314,672 disk), parsed bytes149,002→483,278
 raw (194,459→486,269 disk). Global root-policy/type metadata and coordinate-page
@@ -7785,7 +7785,7 @@ actual-family-read controls passed3/expected-red2 in34.88s; a missing entry leav
 HEAD unchanged and refuses both the selected permission and the incomplete
 ordinary ownership. A subsequent resource-assertion check passed in9.33s.
 The selected raw worker authenticates333,130→489,607 object bytes, parses
-150,378→240,118 bytes and visits6,536→11,994 index nodes at0/64. These are real
+150,378→240,118 bytes and visits6,536→11,994 index nodes at 0/64. These are real
 remaining growth, not bounded-work credit. Its complete native worker allocation
 count is213 at both sizes;159 belongs to the region call alone. Instrumented
 raw durable/usable clocks are0.624/0.855→0.770/1.081s; disk0.709/1.004→0.647/0.913s.
@@ -7916,7 +7916,7 @@ unknown is converted to an empty effect, no runtime/global pointer is invented.
 
 One coherent supported cut is implemented in the existing declared-call/storage
 cone, not a context-specific command: `test_normal_call_result_withdrawal_rejoins_owned_storage_cone`
-uses real ordinary raw/disk operations at0/64 unrelated routines. A complete
+uses real ordinary raw/disk operations at 0/64 unrelated routines. A complete
 register kill withdraws both the caller's and outside reader's field operand;
 an authored same-register ABI `identity_input` result rejoins them; removing
 that result retracts them again. Each state matches the clean full native oracle
@@ -9877,7 +9877,7 @@ The three-body snapshot owns2,916 body bytes; the full generation requests
 allocations. These are requested/owned capacities, **not total peak or cache
 locality measurements**. Actual active saves remain481 allocations and now
 request3,325,861 bytes (**+2,012**); no allocation improvement is claimed.
-Object hash/parse/lookups/constructed work is unchanged from e96783ce at0/64:
+Object hash/parse/lookups/constructed work is unchanged from e96783ce at 0/64:
 raw911,453→956,067 /458,007→482,022 /9,308→10,134 /101,290→104,809;
 disk1,022,409→1,067,036 /520,333→544,354 /9,689→10,515 /103,669→107,187.
 Global-family reads remain field18/call88/readback3. The original strict metadata
@@ -12502,15 +12502,34 @@ allows **1,024 point routes**. These are independent caps, not multiplied byte
 permissions. A case exceeding any cap fails qualification; no new semantic
 permission, silent widening or per-item cache follows.
 
-At most32 mutation paths ×34 nodes permits **1,088 file durability barriers**;
+At most 32 mutation paths ×34 nodes permits **1,088 file durability barriers**;
 32 path scopes plus root/HEAD permits **35 directory barriers**. These deliberately
-conservative crash-order bounds are not claims of fast I/O: the unchanged250ms
-usable test must still pass separately. Under the writer lock, only one256KiB
+conservative crash-order bounds are not claims of fast I/O: the unchanged 250 ms
+usable test must still pass separately. Under the writer lock, only one 256 KiB
 final index-byte authentication allowance remains; index parse/write/node work
 must be **zero**, with only one HEAD file/directory barrier. Native-tool and
 original-byte checks are separately reported and never omitted.
 
 The same normal helper will exercise raw code, disk code, disk owners and
-retained history at0/64. Excess-work and deliberately consumed unrelated native
+retained history at 0/64. Excess-work and deliberately consumed unrelated native
 payload controls must fail their respective observer, independent of timing.
 Any baseline red and implementation result will be recorded separately.
+
+
+The contract uses the current finite schema (30 TargetMetadata fields plus
+runtime-alias and presentation keys), not a target-derived list. A 512-byte
+UTF-8 key and 16-page route topology are separate qualification bounds; immutable
+node decoding still enforces the actual fanout/ownership grammar. These limits
+do not cause semantic refusal or automatic broad fallback in production. The
+witness exercises a two-instruction reader; up to eight affected source cells is
+a budget allowance, not proof of every larger producer. Unknown producers and
+real broad changes retain their existing classification.
+
+HEAD is accounted separately: the current/archive root envelope is at most
+512 bytes, with at most eight binding decisions per phase. Its JSON decode is
+allowed under lock up to 4 KiB; ordinary index JSON parsing remains zero there.
+The initial observer retained only raw-object IDs across final checks and could
+misattribute a recycled 340-byte HEAD buffer as index JSON. It now retains the
+actual raw identity per frame and measures HEAD separately; this was an observer
+repair, not a product or cap relaxation. Whole-operation maxima are reported as
+maxima, not sums of phase maxima.

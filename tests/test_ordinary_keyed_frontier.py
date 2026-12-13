@@ -16,11 +16,12 @@ def totals(work):
     for phase,values in work.items():
         if phase.startswith('__'):continue
         for key,value in values.items():
-            if type(value) in (int,float):result[key]=result.get(key,0)+value
+            if type(value) in (int,float):
+                result[key]=max(result.get(key,0),value) if key.startswith('budget_max_') else result.get(key,0)+value
     return result
 
 
-def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payload=False):
+def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payload=False,inject_index=False):
     """Shared normal-route witness; assertions on gates stay in the test.
 
     The same witness is usable against the frozen parent without crediting
@@ -35,10 +36,13 @@ def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payloa
         with (patch.object(sr,'nominal_frontier_coverage',classify) if classifier else contextlib.nullcontext()),measured(allocation_counts=True) as admission:
             set_phase('frontier_admission');began=time.perf_counter()
             base=c.call('state',migrate_current_definitions=True,**route)['revision'];admission_seconds=time.perf_counter()-began
+        history_setup=None
         if axis=='history':
             from tests.restore_workflow.cases import mutate
+            history_start=time.perf_counter();history_requests=len(c.requests)
             for n in range(count):mutate(c,'comment.edit',{'text':f'Independent retained revision {n}.'},offset=0)
             base=c.call('state',**route)['revision']
+            history_setup={'accepted_saves':count,'requests':len(c.requests)-history_requests,'seconds':time.perf_counter()-history_start}
         row=c.call('inspect',source_offset=6,**route);families=[];guards=[]
         logical=indexes.logical_identity;factory=scopes._dependency_guard
         def identity(group):families.append('/'.join(group['path']));return logical(group)
@@ -47,7 +51,12 @@ def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payloa
         from amiga_reversing.tools import definition_region_storage as region_storage,definition_owned_program as primary
         evaluate=region_storage.evaluate
         def consume_unrelated(*args,**kw):
-            if inject_payload:primary.at(args[0] if isinstance(args[0],cc.CurrentDefinitions) else kw['accepted_subject'],12)
+            subject=args[0] if isinstance(args[0],cc.CurrentDefinitions) else kw['accepted_subject']
+            if inject_payload:primary.at(subject,12)
+            if inject_index:
+                from tests.restore_workflow.index_budget import BUDGET
+                index=subject.manifest['groups'][primary.GROUP]['chunks'].index
+                for _ in range(BUDGET.routes+1):index[primary.key(0,6)]
             return evaluate(*args,**kw)
         with patch.object(indexes,'logical_identity',identity),patch.object(scopes,'_dependency_guard',guard), \
              patch.object(cc.CurrentDefinitions,'document',no_document),patch.object(region_storage,'evaluate',consume_unrelated),measured(read_sets=True,allocation_counts=True) as work:
@@ -88,7 +97,7 @@ def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payloa
             r=Session(fresh,f);assert 'Pair_keyed' in str(r.call('inspect',source_offset=6,**route))
             assert r.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)['revision']==base
         return {'unrelated':count,'axis':axis,'disk':disk,'admission':totals(admission),'class_producers':classes,
-            'admission_seconds':admission_seconds,'operation':totals(work),'logical_families':families,
+            'admission_seconds':admission_seconds,'history_setup':history_setup,'operation':totals(work),'logical_families':families,
             'guards':[{'policy':g.primary_policy_reads,'labels':g.primary_label_reads,'strict':list(g.strict_names)} for g in guards],
             'clocks':{'foreground':foreground,'durable':durable,'usable':usable,'instrumented':True},
             'reconciliation':saved['job']['reconciliation']}

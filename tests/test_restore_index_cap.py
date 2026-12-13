@@ -20,7 +20,9 @@ def test_normal_edit_current_views_obey_index_cap_and_payload_locality(tmp_path,
         folder=tmp_path/str(count);folder.mkdir();details={}
         sample=ordinary_frontier_sample(folder,disk,axis,count,details=details)
         errors=violations(details);foreign=unrelated_payloads(details)
-        samples.append({'sample':sample,'violations':errors,'unrelated_payloads':foreign})
+        samples.append({'sample':sample,'violations':errors,'unrelated_payloads':foreign,
+            'budget_phases':{phase:{k:v for k,v in row.items() if k.startswith('budget_') or k in ('index_node_lookups','filesystem_file_syncs','filesystem_directory_syncs')}
+                for phase,row in details.items() if not phase.startswith('__')}})
         failures.extend(errors+[f'unrelated payload {s}' for s in foreign])
     record_property('bounded_index_v27',json.dumps({'contract':BUDGET.__dict__,'samples':samples},sort_keys=True))
     assert not failures,failures
@@ -32,7 +34,7 @@ def test_cap_is_not_an_automatic_pass():
     work={'__coverage__':{'bounded_index_budget':True},'sample':phase}
     assert violations(work)==[]
     for key,value in [('budget_index_hash_bytes',BUDGET.hash_bytes+1),('index_node_lookups',BUDGET.nodes+1),
-                      ('filesystem_file_syncs',BUDGET.file_barriers+1),('budget_index_written_bytes_under_lock',1)]:
+                      ('filesystem_file_syncs',BUDGET.file_barriers+1),('budget_index_written_bytes_under_lock',1),('budget_index_parse_bytes',BUDGET.parse_bytes+1),('budget_max_route_pages',BUDGET.branch_pages+1),('budget_max_route_key_bytes',BUDGET.key_bytes+1),('filesystem_directory_syncs',BUDGET.mutation_paths+4),('budget_index_hash_bytes_under_lock',BUDGET.write_bytes+1)]:
         changed={**work,'sample':{**phase,key:value}}
         assert violations(changed),key
     assert violations({'sample':phase})
@@ -42,3 +44,11 @@ def test_real_unrelated_payload_read_breaks_locality(tmp_path):
     details={}
     ordinary_frontier_sample(tmp_path,False,'code',0,details=details,inject_payload=True)
     assert any(s[1]==12 for s in unrelated_payloads(details)),'negative did not consume an unrelated native source cell'
+
+
+def test_real_excess_index_work_fails_even_without_unrelated_payload(tmp_path):
+    details={}
+    ordinary_frontier_sample(tmp_path,False,'code',0,details=details,inject_index=True)
+    failures=violations(details)
+    assert any('budget_point_routes' in f or 'index_node_lookups' in f for f in failures),failures
+    assert unrelated_payloads(details)==[],'pressure control accidentally relied on a payload violation'
