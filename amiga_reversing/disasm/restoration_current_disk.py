@@ -38,8 +38,7 @@ def _root(directory):
 def is_current(directory):
     store=RevisionStore(_root(directory))
     revision=store.resolve_head()
-    from amiga_reversing.tools.definition_primary_references import open_root
-    return revision is not None and open_root(json.loads(store.path(revision).read_bytes())).get('schema') in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
+    return revision is not None and json.loads(store.path(revision).read_bytes()).get('schema') in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
 
 
 def _paths(directory, body, project_root):
@@ -114,8 +113,6 @@ def admit(directory, body, *, project_root, fault=None):
             document=dc.seal({**document,'disk_owner_binding':{'input_revision':plan['revision'],'owner':name}})
             if member['kind']=='data' and document['definitions']['spans']:
                 raise ValueError('data-only owner acquired executable instructions')
-            from amiga_reversing.tools.definition_primary_references import bind_root
-            bind_root(stage.root)
             current=stage.import_current(document,source.path,expected_parent=None,capture_type_inputs=True)
             owners[name]=current.revision
             if fault:fault('owner_staged')
@@ -208,15 +205,13 @@ def _set_input_authority(directory, body, project_root):
             admit_tool(dll,descriptor)
             # Explicit whole-project admission, never repeated by an owner save.
             for revision in project.manifest['owners'].values():
-                from amiga_reversing.tools.definition_primary_references import open_root
-                owner=open_root(json.loads(resources.read(project.store.path(revision),category='owner-root')))
+                owner=json.loads(resources.read(project.store.path(revision),category='owner-root'))
                 if owner['header']['backend_sha256']!=descriptor['sha256']:
                     raise ValueError('project owner decoder differs from native authority')
             record.update(schema=PINNED_TOOL_SCHEMA,tool_authority=descriptor)
     else:
         record['schema']=SCHEMA
-    from amiga_reversing.tools.definition_projects import seal_project
-    candidate=seal_project(project.store.root,record)
+    candidate=dc.seal(record)
     ProjectDefinitions(project.store.root,directory,project_root,candidate)
     with project.store._lock(exclusive=True):
         if project.store._head_unlocked()!=expected:
@@ -804,21 +799,10 @@ def execute(directory,target_id,body,*,project_root):
     elif operation=='interpret':result=normal._interpret(current,scoped,selected)
     elif operation=='interpret_batch':result=normal._semantic_batch(current,scoped,selected)
     elif operation=='rollback':
-        token=str(selected.get('action_id',''))
-        prior=None
-        if token.startswith('definition-project-owner:'):
-            _,revision,receipt_owner,inner=token.split(':',3)
-            if receipt_owner!=owner:raise ValueError('wrong canonical owner inverse receipt')
-            prior=ProjectDefinitions.open(_root(directory),directory,project_root,revision=revision)
-            if prior.record['inputs']!=project.record['inputs']:raise ValueError('inverse project input differs')
-            selected={**selected,'action_id':inner}
         if str(selected.get('action_id','')).startswith('definition-project-semantic:'):
             from amiga_reversing.tools.definition_callable_imports import undo_coupled
             result=undo_coupled(current,selected['action_id'])
-        else:
-            current.store.inverse_project_prior=prior
-            try:result=normal._rollback(current,selected)
-            finally:current.store.inverse_project_prior=None
+        else:result=normal._rollback(current,selected)
     elif operation in {'review','review_batch'}:result=_review(project,current,owner,selected,target_id,batch=operation=='review_batch')
     elif operation=='query' and body.get('kind')=='review_receipt':
         from .restoration_current_reviews import read

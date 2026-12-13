@@ -199,7 +199,6 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
             parent = changed.commit_profile.get('effective_parent_revision', current.revision)
             coupled=changed.commit_profile.get('coupled_project')
             action_id=(f"definition-project-semantic:{coupled['before']}:{coupled['after']}" if coupled else f'{tag}:{parent}:{changed.revision}')
-            if not coupled:action_id=getattr(changed.store,'inverse_token',lambda value:value)(action_id)
             action = {'action_id': action_id,
                       'kind': 'current_semantic', 'atomic_entries': entry_count}
             if single and getattr(changed, 'intent_details', None):
@@ -261,7 +260,6 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
 @resource_scoped
 def _save(current, directory, source, intents, comments, pending, *, prepare_only=False):
     """Reconcile once off the writer lock, then publish on an exact read set."""
-    current.bind_operation()
     if 'source_globals/symbol_program' in current.manifest['groups']:
         from amiga_reversing.tools.source_symbol_program import save_rename
         if ('source_routine_inputs' not in current.manifest['groups'] and

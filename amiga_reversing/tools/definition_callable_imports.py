@@ -180,8 +180,7 @@ def has_dependents(current):
 def _project_view(project,owners):
     from .definition_components import _persist_manifest
     from .definition_projects import ProjectDefinitions
-    from .definition_projects import seal_project
-    value=_persist_manifest(project.store,seal_project(project.store.root,{**project.record,'owners':owners.descriptor}))
+    value=_persist_manifest(project.store,dc.seal({**project.record,'owners':owners.descriptor}))
     view=ProjectDefinitions(project.store.root,project.directory,project.project_root,value)
     view.validate_inputs=project.validate_inputs;view.callable_owner_values=project.callable_owner_values
     return view
@@ -221,8 +220,7 @@ def publish_bundle(project,prepared,*,edge_owner=None):
             fields={**live.record,'owners':owners.descriptor}
             if index is not None and len(index):fields['callable_callers']=index.descriptor
             else:fields.pop('callable_callers',None)
-            from .definition_projects import seal_project
-            root=_persist_manifest(project.store,seal_project(project.store.root,fields))
+            root=_persist_manifest(project.store,dc.seal(fields))
             candidate=ProjectDefinitions(project.store.root,project.directory,project.project_root,root)
             candidate.validate_inputs=project.validate_inputs;candidate.callable_owner_values=project.callable_owner_values
             # Reuse the existing canonical identity checks against the complete

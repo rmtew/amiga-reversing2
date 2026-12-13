@@ -70,13 +70,16 @@ def test_normal_metadata_syncs_are_staged_and_reused(tmp_path, disk):
                 sort_keys=True,
             )
         )
-        assert new.get("index_objects_created",0)+new.get('primary_index_records_created',0)>=17, 'fixture did not construct genuine new indexed metadata'
-        if new.get('primary_record_sets_created',0):
-            assert new['filesystem_file_syncs']>=new['primary_record_sets_created']+2, 'data/root/HEAD durability observation missing'
-        else:
-            assert new.get('index_file_syncs',0)>=17, 'legacy durability observation missing'
-            assert new.get('immutable_objects_created',0)>=18, 'legacy object-write instrumentation absent'
-            assert new['filesystem_file_syncs']>new['index_file_syncs'], 'root/HEAD barriers missing'
+        assert new.get("index_objects_created", 0) >= 17, (
+            "fixture did not create genuine new metadata"
+        )
+        assert new.get("index_file_syncs", 0) >= 17, "durability observation missing"
+        assert new.get("immutable_objects_created", 0) >= 18, (
+            "all-object write instrumentation absent"
+        )
+        assert new.get("filesystem_file_syncs", 0) > new.get("index_file_syncs", 0), (
+            "root/HEAD barriers missing"
+        )
         assert new.get("filesystem_directory_syncs", 0) > 0, (
             "directory barriers missing"
         )
@@ -171,7 +174,7 @@ def test_normal_reopen_detects_simulated_unsynced_child_loss(tmp_path, disk, los
             c.call("state", migrate_current_definitions=True, **route)
             edit(c, route, 6, "Before simulated crash.")
             body = request(c, route, 6, "After simulated crash.")
-            real_sync, real_replace, real_link = os.fsync, os.replace, os.link
+            real_sync, real_replace = os.fsync, os.replace
             synced = set()
             unsynced = []
             skipped = []
@@ -182,8 +185,8 @@ def test_normal_reopen_detects_simulated_unsynced_child_loss(tmp_path, disk, los
             def sync(fd):
                 info = os.fstat(fd)
                 path = Path(os.readlink("/proc/self/fd/" + str(fd)))
-                child = not stat.S_ISDIR(info.st_mode) and path.parent.name in ("objects","record-sets")
-                name_barrier = stat.S_ISDIR(info.st_mode) and path.name in ("objects","record-sets")
+                child = not stat.S_ISDIR(info.st_mode) and path.parent.name == "objects"
+                name_barrier = stat.S_ISDIR(info.st_mode) and path.name == "objects"
                 selected = child if loss_kind == "file_contents" else name_barrier
                 if selected and omit_child_sync and (loss_kind == "object_names" or not skipped):
                     skipped.append((info.st_dev, info.st_ino))
@@ -197,7 +200,7 @@ def test_normal_reopen_detects_simulated_unsynced_child_loss(tmp_path, disk, los
 
             def replace(source, destination, *args, **kwargs):
                 path = Path(destination)
-                if path.parent.name in ("objects","record-sets"):
+                if path.parent.name == "objects":
                     info = Path(source).stat()
                     children.append(path)
                     if (info.st_dev, info.st_ino) not in synced:
@@ -218,14 +221,7 @@ def test_normal_reopen_detects_simulated_unsynced_child_loss(tmp_path, disk, los
                     raise OSError("simulated post-publication power loss")
                 return result
 
-            def link(source,destination,*args,**kwargs):
-                path=Path(destination);info=Path(source).stat()
-                result=real_link(source,destination,*args,**kwargs)
-                if path.parent.name=='record-sets':
-                    children.append(path)
-                    if (info.st_dev,info.st_ino) not in synced:unsynced.append(path)
-                return result
-            with patch.object(os, "fsync", sync), patch.object(os, "replace", replace), patch.object(os,'link',link):
+            with patch.object(os, "fsync", sync), patch.object(os, "replace", replace):
                 with pytest.raises(OperationRefusal):
                     c.call("interpret", **body)
             assert head_events and children, (
@@ -260,7 +256,7 @@ def test_failed_child_name_barrier_cannot_publish_and_retry_rechecks_orphans(tmp
         base=c.call("state")["revision"];body=request(c,route,6,"After retrying orphan names.")
         real=cc._fsync_directory;attempts=[]
         def fail(path):
-            if path.name in ("objects","record-sets"):
+            if path.name=="objects":
                 attempts.append(str(path));raise OSError("intentional child-name durability failure")
             return real(path)
         with patch.object(cc,"_fsync_directory",fail):

@@ -85,8 +85,6 @@ def admit(directory, *, project_root,source_routing=None,expected_revision=None)
         document=migrate_audit(document,directory,projection)
         from .restoration_current_evidence import migrate as migrate_behaviour
         document=migrate_behaviour(document,directory.name,directory)
-        from amiga_reversing.tools.definition_primary_references import bind_root
-        bind_root(store.root)
         current = store.import_current(document, source.path, expected_parent=None, capture_type_inputs=True)
         if source_routing is not None:current=current.migrate_source_routing(expected_revision=current.revision)
         return {'admission_seconds': elapsed, 'revision': current.revision,
@@ -343,7 +341,6 @@ def _interpret(current, target_id, body):
         raise ValueError('explicit imported-comment replacement needs its owner binding; unsupported here')
     changed = _save_comment(current, locator['start_offset'], comment['text'])
     token = f'definition-comment:{current.revision}:{changed.revision}:{locator["start_offset"]}'
-    token = getattr(changed.store,'inverse_token',lambda value:value)(token)
     return {**_revision(changed), 'action': {'action_id': token, 'kind': 'current_comment'},
             'semantic_analysis_runs': 0, 'commit_profile': changed.commit_profile}
 
@@ -475,9 +472,7 @@ def _rollback(current, body):
         raise ValueError('inverse subject mismatch')
     if _comment(current, offset) != _comment(saved, offset):
         raise ValueError('conflicting_undo: this comment changed; preserve current work and refresh')
-    current.store.inverse_owner_prior=previous
-    try:changed = _save_comment(current, offset, _comment(previous, offset))
-    finally:current.store.inverse_owner_prior=None
+    changed = _save_comment(current, offset, _comment(previous, offset))
     return {**_revision(changed), 'semantic_analysis_runs': 0}
 
 

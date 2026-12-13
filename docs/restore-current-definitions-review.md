@@ -11472,3 +11472,90 @@ That repeated setup was unnecessary for pure codec work; frozen public corpus
 inputs and the combined normal case now remove that repetition. Primitive
 controls alone take about half a second. No product speedup was implemented or
 claimed in this test-first checkpoint.
+
+## Primary reference implementation attempt — rejected on selective inverse
+
+Candidate `c8797d47` carried a typed primary reference through the producer,
+compact record codec, authenticated index traversal, `ObjectAccess`,
+`OperationFrame` and the existing final publication guard. This was a real
+normal-path implementation, not marker credit. The actual 41-byte/150,000-byte
+counterexample passed the bounded final guard (41 consumed + 41 final bytes),
+with offset/length/digest/generation, mutation/replacement and missing-owned-data
+refusals. The final pinned core plus checked raw/disk migration is **23 pass**
+in 17.78 seconds; the two original extent controls also pass. Migration preserved
+the complete portable document and existing logical proof identities, without
+replay. Its representative fresh-process reopen and single inverse passed.
+
+**Do not adopt this candidate.** The unchanged normal comment lifecycle exposed
+an architectural regression: save A, save B at another site, undo A while keeping
+B, reopen in a fresh process, then undo B. Both raw and canonical disk restore
+the exact original exported package but fail to restore the original immutable
+revision. The existing test now checks package equality *before* revision
+equality, so this is a discriminating root-identity failure rather than a
+short-circuited output assertion. At `c8797d47` both cases fail at that intended
+assertion (13.34 seconds). Restoring the prior implementation makes the same
+strengthened cases **2 pass**, 21.47 seconds. The candidate remains only in commit
+history; its codec, producer, integrations and extra runtime paths are removed
+from the draft tip. No second store, locator map or experimental normal mode
+is left behind.
+
+Physical child locators participate in the candidate's root identity. Equivalent
+logical records packed in different changed sets therefore produce different
+roots. Binding the actual project parent in an inverse receipt repaired
+immediate migrated-project undo, but does **not** solve composed/non-LIFO owner
+undo. Searching history, retaining a semantic-to-physical locator authority, or
+calling exact source equality exact revision equality are rejected fixes.
+Merely removing addresses from the digest is unsafe too: the producer experiment
+proved that identical logical JSON can contain a literal hash or an owned child
+reference. Canonical identity must distinguish that typed reference topology.
+
+The smallest remaining design boundary is a placement-independent canonical
+record/root identity that binds the complete typed child universe while an
+independently authenticated physical capability binds the exact stored extent.
+It must prove canonical reuse across independently packed generations, selected
+cold reads, exact non-LIFO inverse, and corruption/omission/conflict safety at
+one authoritative root. Alternatively, changing the exact revision/inverse
+contract needs explicit review; it was not authorized here. This is a correctness
+prerequisite, not a reason for another compression/page-geometry trial.
+
+Preliminary complete-operation measurements justified trying the implementation
+but did not qualify adoption. Raw base file syncs fell 242→3, authenticated bytes
+585,592→492,204, parsed bytes 276,071→173,386; serialization rose
+357,692→369,937 and index lookups rose 38,137→43,850. Disk base file syncs fell
+248→5. Raw +64 still hashed 800,900 bytes and disk +64 804,186: **total-work growth
+remains red**. Diagnostic CLI usable times were 1.75–2.20 seconds, not an
+unprofiled 250 ms pass. Mutable native authentication remained 14,638,960 bytes
+under lock, and native requested allocation remained 459/481 requests and
+3,936,943/4,118,032 bytes. Those measurements precede the final project-inverse
+receipt change and are explicitly development observations, not final-candidate
+latency/work qualification.
+
+During implementation, real child-content/name-loss crash controls, foreground
+progress during held immutable staging, selected late corruption, real shared
+type conflict, independent binding/annotation composition, namespace collision,
+and one synthetic disk native+vasm frozen rebuild passed. They are recorded with
+their limited development pin; they do not override the final inverse red.
+There was no native rebuild, private media, machine run, default/authority change,
+full integrated qualification, target change or merge. Fixture setup was repeated
+for normal-path changes, not codec geometry; migration-role observer/codec repairs
+cost roughly 4–7 seconds each. The focused four-case normal run took 45.67 seconds;
+core/migration and the final rejection/control runs are measured separately.
+
+| Audit / retirement item | Disposition and exit proof |
+| --- | --- |
+| Primary extent → final guard | Implemented and positively tested in rejected candidate `c8797d47`; not enabled at tip. Keep its exact byte/mutation controls for the next coherent reference contract. |
+| Placement-dependent root identity | **Product defect / adoption blocker.** Existing `test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer` fails in both raw/disk after exact package equality. Must pass without history search or another authority. |
+| Old whole-path references / per-object durability writer | Still required at tip; not falsely retired. Exit requires the replacement's canonical identity, migration, complete normal workflow and original strict work/latency/allocation gates. |
+| Authenticated routing / metadata growth, allocation and 250 ms | Original reds retained unchanged. Barrier reduction and four simple save/inverse greens are insufficient. |
+
+Exact commands, source/engine pins, selected counters and failure messages:
+[restore-primary-reference-rejection-v1.json](validation/restore-primary-reference-rejection-v1.json).
+At candidate `c8797d47`, the decisive command is:
+
+```sh
+PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_shared_comment_writer.py::test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer -q
+```
+
+It produces **2 intended product reds**; on the restored draft tip the identical
+stronger test produces **2 passes**. The frozen `be01ca53` four ordinary-adoption
+reds remain the acceptance baseline; no candidate pass is credited at the tip.

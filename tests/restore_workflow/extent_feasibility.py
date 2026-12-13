@@ -217,11 +217,8 @@ def compare(directory,old_root,identities):
 def assert_primary_admission(root,storage,observed_hash_reads):
     """Markers alone must not green the normal-route primary-read witness."""
     assert storage is not None and storage.get('schema')=='restore-sealed-record-sets-v1', 'normal saved revision has no sealed changed-record authority'
-    from amiga_reversing.tools.definition_primary_references import Identity
-    if isinstance(root.get('sha256'),Identity):address=root['sha256'].address.record()
-    else:
-        assert root.get('reference_schema')=='restore-primary-extent-v1', 'normal reader still resolves digest-only loose objects'
-        address=root['address']
+    assert root.get('reference_schema')=='restore-primary-extent-v1', 'normal reader still resolves digest-only loose objects'
+    address=root['address']
     assert address['length']>0 and address['offset']>=0
     assert address['sha256'] and address['set_identity']
     assert any(Path(path).name==address['set_identity']+'.records' and size==address['length'] and digest==address['sha256']

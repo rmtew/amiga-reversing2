@@ -1,0 +1,334 @@
+{
+  "baseline_commit": "be01ca536a7aa5db2346a653f7444a6c630d3d4d",
+  "candidate_commit": "c8797d47577c77ec8f8fd16dafc849b3e2693cae",
+  "contract_result": {
+    "actual_extent_final_guard": {
+      "cases": [
+        {
+          "failure": null,
+          "name": "test_existing_file_guard_cannot_certify_a_primary_extent[canonical]",
+          "seconds": 0.03
+        },
+        {
+          "failure": null,
+          "name": "test_existing_file_guard_cannot_certify_a_primary_extent[compact]",
+          "seconds": 0.024
+        }
+      ],
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_save_timeline.py::test_existing_file_guard_cannot_certify_a_primary_extent -q",
+      "errors": 0,
+      "failed": 0,
+      "junit_sha256": "aef19b9afe601fd1ef91443254bb7b3ff67a3879c3bb2ab993bf0f4c349a849b",
+      "passed": 2,
+      "seconds": 0.349,
+      "skipped": 0,
+      "source": "c8797d47577c77ec8f8fd16dafc849b3e2693cae"
+    },
+    "core_and_checked_raw_disk_migration": {
+      "cases": [
+        {
+          "failure": null,
+          "name": "test_primary_reference_passes_shared_object_and_final_guard",
+          "seconds": 0.029
+        },
+        {
+          "failure": null,
+          "name": "test_primary_reference_wrong_address_refuses[offset]",
+          "seconds": 0.018
+        },
+        {
+          "failure": null,
+          "name": "test_primary_reference_wrong_address_refuses[length]",
+          "seconds": 0.017
+        },
+        {
+          "failure": null,
+          "name": "test_primary_reference_wrong_address_refuses[digest]",
+          "seconds": 0.021
+        },
+        {
+          "failure": null,
+          "name": "test_primary_reference_wrong_address_refuses[generation]",
+          "seconds": 0.023
+        },
+        {
+          "failure": null,
+          "name": "test_primary_reference_final_guard_rechecks_consumed_bytes[mutate]",
+          "seconds": 0.022
+        },
+        {
+          "failure": null,
+          "name": "test_primary_reference_final_guard_rechecks_consumed_bytes[replace]",
+          "seconds": 0.022
+        },
+        {
+          "failure": null,
+          "name": "test_primary_reference_final_guard_rechecks_consumed_bytes[missing]",
+          "seconds": 0.022
+        },
+        {
+          "failure": null,
+          "name": "test_primary_owned_output_is_not_a_consumed_input_shortcut[unsealed]",
+          "seconds": 0.007
+        },
+        {
+          "failure": null,
+          "name": "test_primary_owned_output_is_not_a_consumed_input_shortcut[missing]",
+          "seconds": 0.005
+        },
+        {
+          "failure": null,
+          "name": "test_primary_owned_output_is_not_a_consumed_input_shortcut[changed_generation]",
+          "seconds": 0.004
+        },
+        {
+          "failure": null,
+          "name": "test_primary_index_root_survives_cold_serialization_and_releases_producer",
+          "seconds": 0.071
+        },
+        {
+          "failure": null,
+          "name": "test_forged_logical_physical_pair_cannot_be_attested_by_a_producer",
+          "seconds": 0.021
+        },
+        {
+          "failure": null,
+          "name": "test_decoded_value_reuse_does_not_bless_a_different_logical_claim",
+          "seconds": 0.022
+        },
+        {
+          "failure": null,
+          "name": "test_producer_snapshots_mutable_input_before_both_encodings",
+          "seconds": 0.003
+        },
+        {
+          "failure": null,
+          "name": "test_equal_logical_bytes_do_not_merge_distinct_reference_universes",
+          "seconds": 0.004
+        },
+        {
+          "failure": null,
+          "name": "test_primary_producer_rejects_unowned_reference_roles[index-value0]",
+          "seconds": 0.001
+        },
+        {
+          "failure": null,
+          "name": "test_primary_producer_rejects_unowned_reference_roles[owner-metadata-value1]",
+          "seconds": 0.001
+        },
+        {
+          "failure": null,
+          "name": "test_primary_producer_rejects_unowned_reference_roles[owner-metadata-value2]",
+          "seconds": 0.001
+        },
+        {
+          "failure": null,
+          "name": "test_primary_producer_rejects_unowned_reference_roles[input-index-value3]",
+          "seconds": 0.001
+        },
+        {
+          "failure": null,
+          "name": "test_identical_concurrent_sets_do_not_replace_an_active_reader",
+          "seconds": 0.007
+        },
+        {
+          "failure": null,
+          "name": "test_normal_checked_primary_migration_preserves_content_and_frozen_reader[False]",
+          "seconds": 7.29
+        },
+        {
+          "failure": null,
+          "name": "test_normal_checked_primary_migration_preserves_content_and_frozen_reader[True]",
+          "seconds": 8.76
+        }
+      ],
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_primary_reference_publication.py tests/test_primary_reference_migration.py -q",
+      "errors": 0,
+      "failed": 0,
+      "junit_sha256": "3ea418da18630165ddf6960d8a06de442b61ffebb248d884b984d006bc5074e1",
+      "passed": 23,
+      "seconds": 17.773,
+      "skipped": 0,
+      "source": "c8797d47577c77ec8f8fd16dafc849b3e2693cae"
+    },
+    "decisive_selective_inverse": {
+      "cases": [
+        {
+          "failure": "AssertionError: selective inverse failed to restore the original immutable revision\nassert '52bf0afec157...ef824a329122a' == '70df0948278d...7bc6080bb7642'\n  \n  - 70df0948278d0d52d3175201c342fe83e63f8d29d298fc44ceb7bc6080bb7642\n  + 52bf0afec157fc1cc76a4f72f840d4aba6b56ee1024e3abd43aef824a329122a",
+          "name": "test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer[False]",
+          "seconds": 5.579
+        },
+        {
+          "failure": "AssertionError: selective inverse failed to restore the original immutable revision\nassert '0fe58dec5407...e5e33f853cc39' == '9ca8f0eca454...8c276365b9e97'\n  \n  - 9ca8f0eca454914d5d0cc9cc1ed2043a3c889376d5eb9db495b8c276365b9e97\n  + 0fe58dec54070f7919f96f8e5931c19d5b861d8a8f365c6ab6fe5e33f853cc39",
+          "name": "test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer[True]",
+          "seconds": 6.262
+        }
+      ],
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_shared_comment_writer.py::test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer -q",
+      "errors": 0,
+      "failed": 2,
+      "junit_sha256": "38db88be1b45d46a55dd99d5ffe8c55c38c0f8b6175ad1919434b83d45c427ce",
+      "passed": 0,
+      "seconds": 13.335,
+      "skipped": 0,
+      "source": "c8797d47577c77ec8f8fd16dafc849b3e2693cae"
+    }
+  },
+  "counterexample": {
+    "cause": "Primary physical child locators are included in root identity. Equivalent logical trees produced in different sealed sets can have different immutable root identities. A project-parent receipt fixes immediate migrated-project inverse but not general composed/non-LIFO owner identity.",
+    "failed_invariant": "Original immutable revision is not restored after selective inverse although exact source is restored.",
+    "normal_route": "real normal CLI against raw and canonical disk, independent fresh process",
+    "rejected_workarounds": [
+      "whole-history search or replay",
+      "new semantic-to-physical locator authority",
+      "silently calling source equality exact revision equality",
+      "new permanent read/write mode",
+      "lifting gates"
+    ],
+    "sequence": "save A at 6; save B at 12; undo A leaving B; reopen; undo B",
+    "source_result": "Exact exported package equality to original is asserted and PASSES before the failing root assertion in both cases. Simple newest-first and single-edit inverse pass earlier in the same cases."
+  },
+  "disposition": "Rejected for ordinary adoption. Candidate implementation is retained only in commit history; final draft restores prior normal authority/writer and retains the discriminating stronger source-before-revision inverse assertion. No runtime locator map or permanent alternate mode is retained.",
+  "engine_sha256": "a32ddc51abc581b03128adca533daac8ab2f2eee805b33be146121e05bb65d11",
+  "layout_and_lifetimes": {
+    "producer": "Operation-owned child-first records in contiguous bytearray plus record descriptors. Logical canonical payload encoded once; schema-owned reference slots; per-record compression only when smaller. One fsynced data inode installed without replacing an existing reader inode, then directory barrier, existing root/HEAD protocol.",
+    "reader": "Exact selected seek/read/hash; original regular file identity/size and replacement checks; same final OperationFrame/ObjectAccess guard. Missing, unknown and complete-empty remain separate.",
+    "retention": "Pending producer cleared on seal; identities retain immutable address only. Existing bounded resource pool for reference-free JSON and referenced values; index nodes remain operation-owned. No hardware cache or allocator-peak claim.",
+    "unit": "Parent-carried typed logical identity plus independently hashed physical extent in one immutable changed-record set. Root wire identity authenticates actual locators. No digest-to-locator table."
+  },
+  "next_boundary": "Before adoption, choose and prove a placement-independent canonical root/reference identity compatible with exact composed inverse and independently verifiable bounded extents, or obtain explicit review of a changed revision/inverse contract. The latter was not authorized. A generic locator map, timestamp proof, or merely restoring the last project parent cannot satisfy this counterexample.",
+  "open_gates": {
+    "allocation": "Unchanged failed historical ceilings; requested native allocation 3936943/4118032 bytes. No native rebuild.",
+    "bounded_total_work": "RED: preliminary raw hash growth 492204 to 800900; disk 495386 to 804186, not flat. Existing strict baseline is not weakened.",
+    "cold_bounded_reads": "Core cold index and real fresh-process readback pass; no full normal cold fixed-touch work qualification.",
+    "fixed_work": "Hash and parse reductions versus frozen be01 baseline, but index lookups increase 38137 to 43850 raw base; canonical serialization increases 357692 to 369937. Hence no unconditional work win claimed.",
+    "latency": "RED: instrumented diagnostic CLI usable 1.75 to 2.20 seconds, not unprofiled 250ms qualification; no new live/cold claim.",
+    "migration_retirement": "Checked representative indexed old raw/disk logical document and original proof identity preserved; no replay. Flat/unknown-role migration and complete old-writer retirement not qualified. Candidate therefore not retained on normal path.",
+    "mutable_tool_lock": "Unchanged 14638960 native bytes under lock in the diagnostics."
+  },
+  "preliminary_development_observations": {
+    "four_normal_adoption_cases": {
+      "cohorts": [
+        {
+          "diagnostic_cli_save_seconds": 1.807795774016995,
+          "diagnostic_cli_usable_seconds": 2.1967022179742344,
+          "disk": false,
+          "setup_seconds": 3.37441053398652,
+          "unrelated_code": 0,
+          "work": {
+            "canonical_serialized_bytes": 369937,
+            "filesystem_directory_syncs": 3,
+            "filesystem_file_syncs": 3,
+            "index_node_lookups": 43850,
+            "native_allocation_calls": 459,
+            "native_allocation_requested_bytes": 3936943,
+            "native_tool_auth_read_bytes_under_lock": 14638960,
+            "object_hash_bytes": 492204,
+            "object_hash_bytes_under_lock": 324037,
+            "object_json_bytes_parsed": 173386,
+            "primary_record_framed_bytes": 77255,
+            "primary_record_logical_bytes": 118870,
+            "primary_records_created": 253
+          }
+        },
+        {
+          "diagnostic_cli_save_seconds": 1.410039332055021,
+          "diagnostic_cli_usable_seconds": 1.7474416790064424,
+          "disk": true,
+          "setup_seconds": 3.682480873016175,
+          "unrelated_code": 0,
+          "work": {
+            "canonical_serialized_bytes": 382598,
+            "filesystem_directory_syncs": 5,
+            "filesystem_file_syncs": 5,
+            "index_node_lookups": 43862,
+            "native_allocation_calls": 459,
+            "native_allocation_requested_bytes": 3936943,
+            "native_tool_auth_read_bytes_under_lock": 14638960,
+            "object_hash_bytes": 495386,
+            "object_hash_bytes_under_lock": 326718,
+            "object_json_bytes_parsed": 174831,
+            "primary_record_framed_bytes": 78534,
+            "primary_record_logical_bytes": 121450,
+            "primary_records_created": 258
+          }
+        },
+        {
+          "diagnostic_cli_save_seconds": 1.6522267289692536,
+          "diagnostic_cli_usable_seconds": 1.9779575900174677,
+          "disk": false,
+          "setup_seconds": 11.856820845976472,
+          "unrelated_code": 64,
+          "work": {
+            "canonical_serialized_bytes": 397986,
+            "filesystem_directory_syncs": 3,
+            "filesystem_file_syncs": 3,
+            "index_node_lookups": 47504,
+            "native_allocation_calls": 481,
+            "native_allocation_requested_bytes": 4118032,
+            "native_tool_auth_read_bytes_under_lock": 14638960,
+            "object_hash_bytes": 800900,
+            "object_hash_bytes_under_lock": 487754,
+            "object_json_bytes_parsed": 370289,
+            "primary_record_framed_bytes": 86624,
+            "primary_record_logical_bytes": 128054,
+            "primary_records_created": 267
+          }
+        },
+        {
+          "diagnostic_cli_save_seconds": 1.5538171230000444,
+          "diagnostic_cli_usable_seconds": 1.8882796000107192,
+          "disk": true,
+          "setup_seconds": 13.059188352955971,
+          "unrelated_code": 64,
+          "work": {
+            "canonical_serialized_bytes": 410641,
+            "filesystem_directory_syncs": 5,
+            "filesystem_file_syncs": 5,
+            "index_node_lookups": 47516,
+            "native_allocation_calls": 481,
+            "native_allocation_requested_bytes": 4118032,
+            "native_tool_auth_read_bytes_under_lock": 14638960,
+            "object_hash_bytes": 804186,
+            "object_hash_bytes_under_lock": 490477,
+            "object_json_bytes_parsed": 371439,
+            "primary_record_framed_bytes": 87896,
+            "primary_record_logical_bytes": 130634,
+            "primary_records_created": 272
+          }
+        }
+      ],
+      "passed": 4,
+      "seconds": 45.67
+    },
+    "pin_limit": "Measured before final project-receipt/inverse changes; not claimed as a complete qualification of c8797d47. These observations justify a real implementation attempt, not adoption.",
+    "safety_and_independent_bytes": {
+      "failed_migration_roles": 2,
+      "passed": 29,
+      "scope": "Includes actual shared-dependency type conflict, disjoint binding+annotation composition, namespace collision; late selected-extent mutation; one native+vasm exact full synthetic disk oracle including overlay and data owner. Not a final-candidate rerun.",
+      "seconds": 66.36
+    },
+    "staging_and_corruption": {
+      "failed_observers": 2,
+      "later_observer_correction": "The two old child-name tests watched objects only. Updating their actual barrier observer to include record-sets made both controls pass in the next focused run; the omitted-file/omitted-name crash controls were preserved.",
+      "passed": 32,
+      "seconds": 60.31
+    }
+  },
+  "process_accounting": {
+    "full_integrated_qualification": "none",
+    "independent_full_media_oracle": "one public synthetic disk full native+vasm verification during implementation; not repeated after rejection",
+    "native_compile": "none; same existing engine",
+    "overhead": "Repeated normal fixture setup dominated four-case 45\u201365 second runs. Three rejected migration-role probes cost 3.78, 6.45 and 4.59 seconds, then 13.82 seconds for representative raw green/disk immediate-inverse red. This conversion is admission-only; no codec geometry search or repeated runtime preparation was performed. Final core/migration pin 17.78 seconds; exact selective-inverse counterexample 13.34 seconds.",
+    "private_or_machine_media": "none"
+  },
+  "restored_control": {
+    "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_shared_comment_writer.py::test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer -q",
+    "failed": 0,
+    "junit_sha256": "edf8f5fedb604a3420d5d91ca8f1c31a0b34359b8712e98183e8151bc342f7c3",
+    "passed": 2,
+    "production": "byte-identical to be01ca53; only the source-before-revision assertion is strengthened",
+    "seconds": 21.473
+  },
+  "schema": "restore-primary-reference-rejected-candidate-v1"
+}

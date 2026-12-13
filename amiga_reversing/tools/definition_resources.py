@@ -11,8 +11,6 @@ import copy
 import functools
 import hashlib
 import json
-import os
-import stat
 import sys
 import threading
 from collections import OrderedDict
@@ -58,8 +56,6 @@ class FrozenList(list):
 
 
 def _proof_atom(value):
-    from .definition_primary_references import Identity,PageText
-    if type(value) in (Identity,PageText):return True  # Immutable logical scalar; physical custody is checked separately.
     return (value is None or type(value) in (str,int,bool) or
             type(value) in (FrozenDict,FrozenList) and getattr(value,"_proof_frozen",False))
 
@@ -97,14 +93,6 @@ def retained_size(value):
             stack.extend(item.values())
         elif isinstance(item, (list, tuple)):
             stack.extend(item)
-        else:
-            from .definition_primary_references import Identity,PageText,Address,Pending
-            if type(item) is Identity:stack.append(item.binding)
-            elif type(item) is PageText:stack.append(item.children)
-            elif type(item) is Address:stack.extend(getattr(item,k) for k in item.__slots__)
-            elif type(item) is Pending:
-                if item.resolved is None:raise ValueError('unsealed producer cannot enter idle resource retention')
-                stack.append(item.resolved)
     return size
 
 
@@ -271,8 +259,6 @@ class OperationFrame:
         self.checking = False
         self.generation = 0
         self.published_generation = None
-        self.extents = {}
-        self.primary_owned = {}
 
     def read(self, path, *, sha256=None, size=None, force=False, category="definition"):
         path = Path(path).absolute()
@@ -313,51 +299,6 @@ class OperationFrame:
         if previous is None:self.generation+=1
         self.files[key]=(raw,sha256,category)
 
-    def read_extent(self, path, address, *, force=False, category="definition"):
-        """Authenticate the addressed bytes and bind the actual opened file.
-
-        Replacing a backing file is not a cache hit, even at equal size. Size
-        and file identity supplement the exact extent hash; neither replaces it.
-        Final publication repeats this same bounded read for every used extent.
-        """
-        from .definition_primary_references import Address
-        if type(address) is not Address:raise ValueError('invalid primary extent address')
-        path=Path(path).absolute()
-        if path.name!=address.set_identity+'.records':raise ValueError('primary locator/set identity differs')
-        key=(str(path),address)
-        previous=self.extents.get(key)
-        if previous is not None and not force:return previous[0]
-        named=path.lstat()
-        if not stat.S_ISREG(named.st_mode):raise ValueError('primary locator is not a regular owned file')
-        with path.open('rb') as source:
-            before=os.fstat(source.fileno())
-            source.seek(address.offset);raw=source.read(address.length)
-            after=os.fstat(source.fileno())
-        binding=(before.st_dev,before.st_ino)
-        final_name=path.lstat()
-        if ((named.st_dev,named.st_ino)!=binding or (final_name.st_dev,final_name.st_ino)!=binding or not stat.S_ISREG(final_name.st_mode)
-                or before.st_size!=address.set_size or after.st_size!=address.set_size
-                or (after.st_dev,after.st_ino)!=binding
-                or previous is not None and previous[1]!=binding
-                or len(raw)!=address.length or content_hash(raw,path,category=category,extent=address)!=address.sha256):
-            raise ValueError('consumed primary extent changed or identity differs')
-        if previous is None:self.generation+=1
-        self.extents[key]=(raw,binding,category)
-        return raw
-
-    def own_primary(self, identity):
-        from .definition_primary_references import Identity,Pending
-        if type(identity) is not Identity or type(identity.binding) is not Pending or identity.binding.owner is None:
-            raise ValueError('missing primary producer ownership')
-        producer=identity.binding.owner
-        entry=producer.entries[identity.binding.entry];raw,offset=entry[0],entry[1]
-        expected=(offset,len(raw),entry[3],producer.generation)
-        key=(id(producer),identity.binding.entry)
-        previous=self.primary_owned.get(key)
-        if previous is not None and previous[1]!=expected:raise ValueError('owned primary generation changed')
-        if previous is None:self.generation+=1
-        self.primary_owned[key]=(identity,expected,producer,entry[2])
-
     def bind_tool_authority(self, authority):
         from amiga_reversing.disasm.sealed_native import validate_descriptor
         validate_descriptor(authority)
@@ -379,10 +320,6 @@ class OperationFrame:
     def close(self):
         self.policy_claims.clear()
         self.tools.clear()
-        self.extents.clear();self.primary_owned.clear()
-        for name in ('primary_decoded','primary_producers','primary_roots'):
-            value=getattr(self,name,None)
-            if value is not None:value.clear()
 
     def check(self):
         if self.checking:
@@ -395,21 +332,6 @@ class OperationFrame:
                     != expected
                 ):
                     raise ValueError("consumed input changed during operation")
-            for identity,expected,producer,category in tuple(self.primary_owned.values()):
-                if identity.binding.entry>=len(producer.entries) or producer.entries[identity.binding.entry][4] is not identity:raise ValueError("missing owned primary data")
-                if producer.generation!=expected[3] or producer.entries[identity.binding.entry][2]!=category:raise ValueError("owned primary generation changed")
-                address=identity.address  # An unsealed generation cannot publish.
-                if (address.offset,address.length,address.sha256,address.generation)!=expected:
-                    raise ValueError('owned primary generation changed')
-                from .definition_primary_references import path
-                backing=path(producer.root,address).absolute();key=(str(backing),address)
-                if key not in self.extents:
-                    stat=backing.stat()
-                    if (stat.st_dev,stat.st_ino,stat.st_size)!=producer.file_binding or stat.st_size!=address.set_size:raise ValueError('owned primary set identity differs')
-                    self.extents[key]=(producer.entries[identity.binding.entry][0],(stat.st_dev,stat.st_ino),category)
-                    self.generation+=1
-            for (path,address),(_,_,category) in tuple(self.extents.items()):
-                self.read_extent(path,address,force=True,category=category)
             for tool in tuple(self.tools.values()):
                 tool.check()
         finally:
@@ -428,7 +350,7 @@ class OperationFrame:
             return value
 
 
-def content_hash(raw, path=None, *, category="definition", extent=None):
+def content_hash(raw, path=None, *, category="definition"):
     return hashlib.sha256(raw).hexdigest()
 
 
@@ -451,11 +373,6 @@ def read(path, *, sha256=None, size=None, force=False, category="definition"):
     if size is not None and len(raw) != size or sha256 is not None and actual != sha256:
         raise ValueError("consumed input bytes do not match identity")
     return raw
-
-
-def read_extent(path,address,*,force=False,category="definition"):
-    frame=current()
-    return (frame if frame is not None else OperationFrame()).read_extent(path,address,force=force,category=category)
 
 
 def produced(path, raw, *, sha256, category="definition"):
