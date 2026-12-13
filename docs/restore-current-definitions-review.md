@@ -12084,3 +12084,104 @@ No native rebuild, broad qualification, new media or full disk build, normal
 adapter revival, legacy migration/access/default change, target/main/FOFT/Pandora
 change or merge. Production remains byte-for-byte `04859475`; only tests and
 this existing audit/retirement record are extended.
+
+## Exact-parent ordinary publication — bounded preparation remains blocked
+
+Implementation [ac49a119](https://github.com/rmtew/amiga-reversing2/commit/ac49a119)
+fixes the existing S2/S1 normal-writer discriminator. It does not integrate
+packing, alter historical access or settle migration policy.
+
+The normal indexed writer now selects the **exact** physical parent before
+staging. Its operation-owned certificate binds the existing logical claims,
+staged consumed/new object sets, generated root/selection envelope and exact
+parent separately. Reconciliation is certified outside the exclusive lock.
+The lock compares the complete HEAD envelope, checks those same sealed
+participants, then uses the unchanged publisher and final backing-byte/tool
+checks. A same-logical different physical HEAD cannot be substituted. Comments
+explicitly bind their existing source owner, extent descriptor and old text;
+opaque guards and old plain HEAD inputs retain full conservative verification.
+The unconditional normal semantic reopen/rederive is replaced for this class,
+not duplicated behind a new command, cache, authority or storage mode.
+
+Ownership: the exact parent facade is borrowed only for one `OperationFrame`;
+the certificate owns small identity tuples and a frozen HEAD envelope, not a
+copy of the owner. A facade can predate that frame, so its actual root,
+original and tool must be enrolled before borrowing. The first implementation
+missed this: a same-size original change published before successor readback
+refused. The stronger observer caught it. Enrollment plus the unchanged final
+byte guard now refuses both early and final-boundary mutation before HEAD moves.
+This is a correctness prerequisite, not authentication work we may elide.
+No native layout/cache-locality or peak-memory improvement is claimed.
+
+Focused evidence (unchanged native engine `a32ddc51…65d11`):
+
+- **16 pass / 54.41 s:** original S2/S1, four ordinary raw/disk 0/64 saves,
+  all 11 changed-participant refusals. Each certified save forbids any
+  `CurrentDefinitions` reconstruction, semantic derive or family dependency
+  derivation under the exclusive lock.
+- **9 pass / 41.17 s:** save plus actual current readback at both sizes,
+  normal raw/disk disjoint and overlapping comment saves, and the native-gated
+  disjoint binding versus real shared `Pair.second` conflict. No stale result
+  accepted or independent analysis job discarded/retried.
+- **3 pass / 17.83 s:** late actual-original mutation controls, and one normal
+  canonical-disk caller/body save with fresh reopen, exact inverse and independent
+  native/vasm frozen media reconstruction. No repeated full-media build.
+- **2 pass, 2 intended red / 13.46 s:** a competing authored namespace claim
+  outside the pending reader is preserved and the stale field result refuses;
+  the raw/disk keyed-frontier requirements still fail at their intended check.
+
+The old altered-participant test compared JSON HEAD bytes to a bare logical
+revision and stopped before fresh reopen. It now compares the exact unchanged
+pre-request envelope, a stronger refusal invariant. Its original-mutation
+control also passes against the `aac4a558` commit method (3.71 s, only that method
+injected into the current module); this is not a second product writer.
+
+### Open prerequisite and fixed-touch result
+
+**Complete ordinary subject contributions** block the keyed-frontier gate.
+`source_identifier_records.CONTRACT` explicitly covers only partial base source
+records; expression, declaration, runtime-alias and packaging producers are
+unqualified. Ordinary type proof records also have neither complete
+`policy_reads` nor `label_reads`. `definition_type_scopes._dependency_guard`
+therefore correctly retains its full-family claims. A point lookup cannot
+certify that an outside declaration does not claim the new generated name.
+The real competing-name test demonstrates the required safety dependency.
+
+The smallest next coherent boundary is the existing accepted-source producer
+and proof admission: produce complete canonical owner-qualified name/consumer
+and keyed policy contributions (including genuine absence), or retain unknown
+and widen. Bind those contributions through the same root transaction and
+existing `definition_policy_records.bind_proof`/type guard. Merely setting a
+coverage flag, refreshing a proof digest, deriving an auxiliary namespace map,
+or forcing a second admission would not qualify this ordinary lane. Do not
+remove the broad guard until omitted-producer/namespace controls and the
+unchanged total-work test pass. This is independent of the pending legacy
+history decision; no migration was attempted.
+
+Measured **save plus current readback**, including preparation and actual final
+checks (single instrumented observations, not a latency qualification):
+
+| Work | raw 0 → 64 | disk 0 → 64 |
+| --- | ---: | ---: |
+| Authenticated object bytes | 356,698 → 678,466 | 422,621 → 745,996 |
+| Same bytes under lock | 144,473 → 299,077 | 155,395 → 310,676 |
+| Parsed object bytes | 174,820 → 324,881 | 190,093 → 351,737 |
+| Index lookups | 5,952 → 15,815 | 6,281 → 16,139 |
+| File syncs | 88 → 90 | 98 → 103 |
+| Foreground / durable / usable seconds | .179/.584/.729 → .146/.773/.924 | .152/.637/.790 → .156/.978/1.112 |
+
+Every row retains **14,638,960 mutable native-tool bytes under lock** and
+87,833,760 across save/readback. Native requests are 146 / 695,823 bytes in this
+observed scope at both sizes; index page allocation/capacity still grows. Those
+are not the historical absolute-allocation witnesses or measured live peak.
+Total-work, ancestry, historical allocations and 250 ms remain **red/unqualified**;
+we have not moved preparation off-lock and called it bounded.
+
+Receipt, exact reproduction command, source/engine pins, safety observations
+and process accounting:
+[restore-exact-parent-publication-v1.json](validation/restore-exact-parent-publication-v1.json).
+Iteration included observer repair and the actual omitted-original correction;
+no native compilation, integrated/full qualification or legacy migration run.
+Packing stays rejected. Defaults, input authority, targets, private media,
+FOFT/Pandora, main and merge remain untouched. Stop this cut at the explicit
+producer/admission prerequisite rather than weaken the guard or add another lane.
