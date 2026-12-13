@@ -482,6 +482,13 @@ def publication_accounting(root):
     """Untimed write-set/durability witness; does not change any barrier."""
     import os,stat
     root=Path(root);events=[];synced=set();replace=os.replace;fsync=os.fsync
+    local=threading.local()
+    from amiga_reversing.tools import definition_components as cc
+    stage=cc.ScopedComponentUpdate.stage;publish=cc._publish
+    def in_phase(name,function,*args,**kwargs):
+        previous=getattr(local,'phase','prepared_changes');local.phase=name
+        try:return function(*args,**kwargs)
+        finally:local.phase=previous
     result={'events':events}
     def sync(fd):
         info=os.fstat(fd);directory=stat.S_ISDIR(info.st_mode)
@@ -491,25 +498,28 @@ def publication_accounting(root):
         if path==root or path.parent==root or path.parent.parent==root:
             events.append({'kind':'directory_sync' if directory else 'file_sync',
                 'directory':path.name if directory else path.parent.name,
-                'seconds':time.perf_counter()-began})
+                'seconds':time.perf_counter()-began,'phase':getattr(local,'phase','prepared_changes')})
         return value
     def rename(source,destination,*a,**kw):
-        p=Path(destination);tracked=p.parent==root or p.parent==root/'objects'
+        p=Path(destination);tracked=p.parent in (root,root/'objects',root/'roots')
         if not tracked:return replace(source,destination,*a,**kw)
         info=os.stat(source);assert (info.st_dev,info.st_ino) in synced,'immutable content renamed before file sync'
         new=not p.exists();value=replace(source,destination,*a,**kw)
         kind='object' if p.parent.name=='objects' else 'head' if p.name=='HEAD' else 'manifest'
-        events.append({'kind':kind,'identity':p.stem,'new':new,'bytes':p.stat().st_size})
+        events.append({'kind':kind,'identity':p.stem,'new':new,'bytes':p.stat().st_size,'directory':p.parent.name,'phase':getattr(local,'phase','prepared_changes')})
         if kind=='head':
             # Every child name and the frozen root name precedes the one HEAD
             # replacement. File sync and directory sync are different proofs.
             last={}
             for i,event in enumerate(events[:-1]):
-                if event['kind'] in ('object','manifest'):last['objects' if event['kind']=='object' else root.name]=i
+                if event['kind'] in ('object','manifest'):last[event['directory']]=i
                 elif event['kind']=='directory_sync':last.pop(event['directory'],None)
             assert not last,'HEAD became visible before child/root name durability'
         return value
-    with patch.object(os,'replace',rename),patch.object(os,'fsync',sync):yield result
+    with patch.object(os,'replace',rename),patch.object(os,'fsync',sync), \
+         patch.object(cc.ScopedComponentUpdate,'stage',lambda *a,**k:in_phase('metadata_staging',stage,*a,**k)), \
+         patch.object(cc,'_publish',lambda *a,**k:in_phase('head_publication',publish,*a,**k)):
+        yield result
 
 
 def publication_reachable(root,revision):
@@ -519,16 +529,24 @@ def publication_reachable(root,revision):
     ordinary writer, cached reachability proof, or substitute for byte rebuild.
     """
     import base64,re
-    root=Path(root);seen=set();stack=[(root/(revision+'.json')).read_text()]
+    root=Path(root);seen=set()
+    from amiga_reversing.tools import definition_root_selection as selection
+    if selection.indexed(root):
+        head=selection.RootSelection(root).head()
+        pin=selection.RootSelection(root).resolve(revision,head=head)
+        stack=[json.dumps(head),selection.read_snapshot(root,pin).decode()]
+    else:stack=[(root/(revision+'.json')).read_text()]
     while stack:
         raw=stack.pop();value=json.loads(raw)
         if isinstance(value,dict) and set(value)=={'children'}:
             raw=base64.b64decode(value['children'],validate=True).hex()
         for identity in re.findall('[0-9a-f]{64}',raw):
-            path=root/'objects'/(identity+'.json')
-            if identity in seen or not path.exists():continue
-            seen.add(identity);stack.append(path.read_text())
-    return seen
+            for directory in ('objects','roots'):
+                path=root/directory/(identity+'.json')
+                key=(directory,identity)
+                if key in seen or not path.exists():continue
+                seen.add(key);stack.append(path.read_text())
+    return {identity for _,identity in seen}
 
 
 def serve_publication_crash(connection,stage):

@@ -251,3 +251,54 @@ def test_single_batch_feasibility_rejects_read_amplification(tmp_path,unrelated_
                 'candidate_one_data_barrier':batch_file_syncs==1,'candidate_selected_read_bytes':sum(s['read_bytes'] for s in samples)<=baseline_reads},
             'candidate_status':'rejected before normal-store integration: higher tiny-read bytes; global lookup, full publication/recovery and migration are unqualified',
             'limits':'Attribution and candidate I/O are observed diagnostics, not unprofiled end-to-end speed comparisons. Batch routing is optimistically preselected; no cache or whole-batch authentication.'})
+
+
+def test_current_pinned_publication_can_only_elide_unreachable_content(tmp_path,record_property):
+    """Discriminate deferred-write collection before another storage design.
+
+    A whole-graph walk belongs only to this untimed observer. It cannot become
+    an ordinary publication scan or infer commitment from object presence.
+    """
+    from collections import Counter
+    from amiga_reversing.tools import definition_components as cc
+    from tests.restore_workflow.persistent_session import field_batch,publication_accounting,publication_reachable
+    with fixture_case(tmp_path,False) as (fixture,_),real_server() as origin:
+        client=Session(origin,fixture)
+        base=client.call('state',migrate_current_definitions=True)['revision']
+        base=client.call('state',expected_revision=base,tool_authority='sealed_native_v1')['revision']
+        root=fixture['root']/'.restore-current';rows=[]
+        for name in ('dag_warmup','dag_changed'):
+            view=client.call('inspect',expected_revision=base,source_offset=6)
+            with publication_accounting(root) as audit:
+                saved=client.complete(client.call('interpret_batch',expected_revision=base,
+                    entries=field_batch(view,name,comment='Actual final-root write ownership.')))
+            reachable=publication_reachable(root,saved['revision'])
+            created=[e for e in audit['events'] if e['kind']=='object' and e['new']]
+            assert len(created)==len({e['identity'] for e in created})
+            elidable=[e for e in created if e['identity'] not in reachable]
+            assert not elidable,'normal writer persisted unused content'
+            roles=Counter();phase_roles=Counter()
+            for e in created:
+                value=json.loads((root/'objects'/(e['identity']+'.json')).read_bytes())
+                if isinstance(value,dict) and set(value) in ({'page'},{'children'}):role='index_branch'
+                elif isinstance(value,dict) and set(value)=={'run','next'}:role='index_run'
+                elif isinstance(value,dict) and set(value)=={'key','value'}:role='index_leaf'
+                elif isinstance(value,dict) and 'kind' in value and 'path' in value:role='group_header'
+                else:role='payload_or_other_metadata'
+                roles[role]+=1;phase_roles[(e['phase'],role)]+=1
+            actual=client.call('inspect',expected_revision=saved['revision'],source_offset=6,include_outgoing_references=True)
+            assert actual['revision']==actual['outgoing_references']['revision']==saved['revision']
+            assert 'Pair_'+name in str(actual) and 'Actual final-root write ownership.' in str(actual)
+            rows.append({'iteration':name,'new_object_files':len(created),'new_object_bytes':sum(e['bytes'] for e in created),
+                'elidable_files_in_current_format':len(elidable),'roles':dict(roles),
+                'phase_roles':[{'phase':phase,'role':role,'files':n} for (phase,role),n in sorted(phase_roles.items())],
+                'commit_profile':saved['commit_profile'],'events':audit['events']})
+            assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])['revision']==base
+        # A real unused immutable file must NOT be blessed by the graph oracle.
+        with publication_accounting(root) as poison:
+            orphan=cc._put(root,{'uncommitted_observer_negative':'not in HEAD or its archive'})
+        assert orphan['sha256'] not in publication_reachable(root,base)
+        assert any(e['kind']=='object' and e['new'] and e['identity']==orphan['sha256'] for e in poison['events'])
+        record_property('current_publication_cut',{'iterations':rows,'actual_unused_file_detected':True,
+            'candidate':'defer persistence until final reachable write set','candidate_verdict':'REJECT: zero removable content files in this format',
+            'scope':'public pinned raw0; observer and current view outside all production timing'})

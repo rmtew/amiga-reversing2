@@ -13118,3 +13118,143 @@ phase profiles, integrated suites or frozen rebuilds. Every run retains its
 literal max250ms pytest failure, not a collection-success pass. No disk/cold/
 allocation/cap requalification, migration policy, packing, defaults/authority,
 merge, target/private media or F.O.F.T. changes.
+
+## Durable-save architecture boundary after f09e3c48
+
+**Decision: no production change is justified by this pass.**
+[Evidence, discriminator, rejected options and exact command](validation/restore-durable-path-design-v34.json).
+Use v27–v33 as constraints: foreground~20ms is a pending response, not a save;
+pinned durable observation~216–223ms includes the actual commit and one job wait;
+staging~93ms is part of it. The paired v33 run did not reproduce the isolated
+492ms usable result. None of these medians proves the250ms tail requirement.
+
+### Shortest correct path in the current format
+
+```mermaid
+flowchart LR
+    N["Completed native affected outputs + before/after claims"] --> P["Prepare changed payloads and keyed indexes off lock"]
+    P --> S["One exact-parent proof; stage owner/root/archive off lock"]
+    S --> L["Writer lock: compare exact HEAD and archive generation"]
+    L --> B["Bind consumed/new objects and prepared root"]
+    B --> T["Write and fsync pending HEAD"]
+    T --> G["Final byte/tool guards and exact publication binding"]
+    G --> H["Atomic HEAD replace, then directory fsync"]
+    H --> D["Durable operation receipt"]
+    D --> V["Revision-qualified current source + outgoing references"]
+```
+
+Before H, readers retain the complete old root. After H and the directory
+barrier, success can acknowledge the complete new root. A historical exact-job
+completion is not current evidence; V still authenticates its selected current
+revision. Independent frozen semantic/source/assembled-byte verification is a
+separate consumer of an exact immutable root, not another normal-save stage.
+
+| Boundary / actual owner | Required guarantee | Cost imposed by today's representation |
+| --- | --- | --- |
+| Native result → Python operation | Complete producer-owned source/facts/uses and typed boundary imports, explicit unknown/absence; exact preimage and replacement/retraction | One FFI flatten/copy and JSON parse/DOM; v32 already removed per-row/global intermediate flatten-copy. Dense typed-state reservations/copies remain, not changed here. |
+| `definition_region_storage` / selected reducer → `ScopedComponentUpdate` | Only affected definitions/outputs; positive/negative/namespace/read-set identity; owned old/new records survive until publish/refusal | Canonical JSON bytes + hash for each new payload and routing node. The operation frame borrows produced bytes; source/cold metadata remain separate. No whole-owner document or history replay is required for the certified lane. |
+| `MetadataMap.changed`, `OwnerIndex.changed`, group headers | Authenticated ordered point/prefix/floor/absence claims and immutable sharing with old roots | Nested group/chunk/archive trees produce many independently durable node files. These layers are representation choices, not a theorem about logical edits. Batch path updates already avoid intermediate roots. |
+| `ScopedComponentUpdate.stage`, `_persist_manifest`, `RootSelection.prepare` | One owner/root composition, logical revision plus exact physical snapshot, committed root membership and historical selection | Durable content files, grouped name barriers, frozen root and new archive ancestors. Archive membership is retained behavior, not disposable cache; an orphan file cannot stand in for commitment. |
+| `_PublicationProof` | Rebase only under compatible canonical dependencies; refuse real overlap; bind exact parent, changed set, absence and byte capabilities | Current receipt already has one logical derivation/one ownership derivation, with3/1 reuses. Reopening/rederiving the same parent was removed; another request-local proof cache has no evidenced role. |
+| Locked final publication | Exact current HEAD/archive generation, actual consumed/new-byte integrity, original/tool identity, one atomic root | Object files are immutable by convention, not kernel-sealed: final same-size corruption/replacement checks are necessary. Explicit pinned native checks its executed immutable lease; mutable fallback still authenticates actual tool path bytes. No custody shortcut. |
+| `_publish` pending HEAD → replace → directory barrier | Durable child contents/names and root before visibility; complete old/new state after crash | Per-file fsync is required **by this format**; pending HEAD file + HEAD name barriers are still required. Directory barriers are already grouped. An earlier foreground reply cannot hide incomplete durability. |
+| Current readback / old reader lease | Correct selected revision; old held roots remain readable; no old result masquerading as current | Combined current view already shares one request frame for both actual results. Independent requests keep independent protection; no retained whole-output or whole-revision cache. |
+
+On a moved HEAD, only immutable reconciliation/staging may retry: the same
+canonical dependency claims decide whether the original semantic result composes.
+True changed call/type/name/storage dependencies refuse or widen. Native work
+must not be silently discarded to fake independent composition. Project/disk
+publication additionally binds selected canonical owner and the project root;
+linked aliases are not another mutable authority. No new disk performance claim
+is made by the raw discriminator below.
+
+Memory is operation-owned: native input arrays/raw borrow → native arenas and
+paired before/after output → Python accepted records/frame → staged proof/root →
+release after receipt/refusal. The exact parent and held-reader leases retain
+immutable references, not copies of all versions. Native maximum state capacity,
+logical copies, requested allocations, output arena capacity and live bytes are
+different quantities. The v31/v32 ledger remains the measured source; total
+Python/native live peak and CPU-cache effects are not measured by this design.
+
+### Decisive discriminator: can a final-write-set collector remove work?
+
+Necessary condition **before** implementing delayed collection: the current
+ordinary save must write at least one duplicate or final-root-unreachable new
+content file. Otherwise collecting the same reachable set cannot remove even
+one content barrier in the same format. Reused existing files must not count as
+new writes, and committed-root/archive children must not be mistaken for garbage.
+
+Extended the existing untimed `publication_accounting`/`publication_reachable`
+observer for current exact root snapshots and committed archive edges. This is
+**not** an ordinary-path whole-graph traversal. Actual normal raw0 default-source
+admission, explicit pinned tool, field+note save/current composed readback/exact
+inverse; one warm-up and one distinct steady save:
+
+| Observed physical writes | Warm-up | Steady edit |
+| --- | ---: | ---: |
+| New content files / bytes |110 /50,352|95 /44,968|
+| Routing branch / run / leaf files |52 /34 /14|46 /29 /12|
+| Group headers / payload-or-other records |5 /5|4 /4|
+| Unreachable or duplicate new files |0|0|
+| File / directory durability barriers |112 /4|97 /4|
+
+Every new content file is final-HEAD/archive reachable. File barriers equal new
+content files plus one frozen manifest plus one pending HEAD. A real extra
+unused immutable file was then deliberately created and **rejected by the
+observer**, with HEAD unchanged: no blessing from file presence. Source and
+outgoing-reference readback identify the saved field/note, and both exact
+inverses restore their base revision. One test **passes in4.22s**; the candidate
+necessary condition fails, so **reject delayed-write collection**, not a product
+or latency qualification. No writer implementation was added.
+
+This also corrects a tempting inference:55 authenticated-written registrations
+is **not**55 newly created files. Steady staging separately registers56 metadata
+objects, some reused. Actual new files are95, not55 or the sum of registrations.
+The steady guard binds18 consumed registrations; observed component bytes42,314
+and staged-metadata bytes26,813 are separate sets, not a zero-copy/peak estimate.
+These instrumented fields are not a new timing benchmark; retain v33 clocks.
+
+### Design comparison and concrete blocker
+
+- **Current format + reachable-write collection:** rejected above. All content
+  has a retained role. Reorder/defer the same95 file syncs cannot be claimed a
+  structural reduction; nothing licenses removing a barrier.
+- **Earlier per-publish batch:** rejected selected-read gate:27,540 payload bytes
+  required39,700 authenticated selected bytes (+44.15%), before a complete
+  location/migration contract. Do not revive it or tune its index/page size.
+- **Later packed-child/root candidate:** fewer disk file barriers193→53 came
+  with lookups13,389→15,667, locked74→2,354, larger envelopes and whole-label work.
+  Raw S2-preparation/S1-logical-selection mismatch violated participant identity.
+  Subsequent exact-parent proof work fixes a shared boundary; it does not
+  retroactively qualify packed children or authorize repeating that candidate.
+- **Fixed-depth routing:** coordinate reads11,410 versus adaptive4,660 base and
+  first updates5,592 versus2,330; no substitute for arbitrary ordered namespace,
+  prefix and floor proofs. v27 already caps adaptive ancestry separately from
+  unrelated-payload traversal. Padding/fanout tuning is not a new design.
+- **Persist only authored intent, drop accepted output/cold proof, or skip final
+  checks:** loses fast exact reopen/current evidence or reintroduces replay,
+  stale output, corruption or partial durability. Not an equivalent workflow.
+
+**Concrete blocker:**95 current-format content files include87 reachable routing
+nodes for eight new header/payload records. Fewer content barriers requires fewer
+**primary durability units** while retaining selected cold reads, ordered
+positive/negative namespace proofs, exact logical inverse, physical pin/archive
+membership and crash safety. No distinct lower-cost representation satisfying
+that combined boundary is justified here. It is not proof all possible formats
+must cost95 files, nor permission to reproduce either rejected packed design.
+No stale runtime path can safely be deleted on the basis of this pass.
+
+Smallest future exit test: beat the actual steady95-file/97-file-barrier control
+on the same small public operation **without** higher fixed selected reads,
+writes or allocation/copy costs, hidden admission/reopen scans or new authority;
+keep v27 caps/no unrelated payload and prove logical/exact roots, non-LIFO undo,
+frozen readers, real rebase/conflict, omitted/corrupt/wrong physical reference,
+child-loss-before-HEAD and one independent frozen byte oracle. This is an exit
+requirement, not a new format, implementation or migration policy decision.
+
+Open unchanged:250ms (v33 composed median231ms /max316ms), entry51/49 requests
+and470,930/466,630B, literal exact350 diagnostic at308, native capacity/copies,
+strict metadata/cold/mutable/disk and full replacement gates. No threshold,
+legacy access, authority/default, packed mode, target/private media/F.O.F.T. or
+merge change. One4.22s structural witness; zero native builds, new runtime
+profiles/timing loops, independent rebuilds or integrated sweeps.

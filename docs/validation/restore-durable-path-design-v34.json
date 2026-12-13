@@ -1,0 +1,3254 @@
+{
+  "actual_write_graph": {
+    "actual_unused_file_detected": true,
+    "candidate": "defer persistence until final reachable write set",
+    "candidate_verdict": "REJECT: zero removable content files in this format",
+    "iterations": [
+      {
+        "barrier_counts": {
+          "directory_sync": 4,
+          "file_sync": 112,
+          "head": 1,
+          "manifest": 1,
+          "object": 110
+        },
+        "commit_profile": {
+          "authenticated_component_bytes": 42293,
+          "authenticated_consumed_objects": 18,
+          "authenticated_staged_metadata_bytes": 27736,
+          "authenticated_written_objects": 55,
+          "authentication_boundary": "final operation guard",
+          "base_revision": "28e6df6238156502b90f550a9aaa674523948f7c417d744fa40fb85fbe8db658",
+          "changed_components": 5,
+          "effective_parent_revision": "28e6df6238156502b90f550a9aaa674523948f7c417d744fa40fb85fbe8db658",
+          "immutable_staging_attempts": 1,
+          "immutable_staging_seconds": 0.08282769300058135,
+          "logical_verification": {
+            "logical_proof_derivations": 1,
+            "logical_proof_reuses": 3,
+            "ownership_proof_derivations": 1,
+            "ownership_proof_reuses": 1
+          },
+          "publication_written_objects": 0,
+          "reconciled_components": 0,
+          "result_revision": "2c574bc456300467784ce0034804c9bb00777616d826f800fc43c6673fc10b4f",
+          "staged_metadata_objects": 58,
+          "superseded_immutable_stages": 0,
+          "whole_document_written_under_lock": false
+        },
+        "elidable_files_in_current_format": 0,
+        "events": [
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007723359994997736
+          },
+          {
+            "bytes": 377,
+            "directory": "objects",
+            "identity": "0037d7dd90c2269c60dfb6e03118f7195b638a52145fadd15bc4fd4d99de762a",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007193679994088598
+          },
+          {
+            "bytes": 233,
+            "directory": "objects",
+            "identity": "e7469cec5164e3fb2e9ea0a6d35648ca53398a65dee9c549eae767542e7e58dc",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005832960014231503
+          },
+          {
+            "bytes": 91,
+            "directory": "objects",
+            "identity": "9d87fef2ee73a7c85e0a5633dd89fc3115a13dbbe86adf4eb5d83fa9dad36b7c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00046412600022449624
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "4acf06c7281ee717859ceb5e5451c63251b1e704d90f4396b6b0bd5af99537ec",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00046820500028843526
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "d91338774aadeb781b506a920f0403aeb47701de344d71c59e33c47dddee8f72",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006574580002052244
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "b69ee325050ba70bbb62c7465d8ed87874e474b1fe04179324a1fa54d51d2a27",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0013605640015157405
+          },
+          {
+            "bytes": 94,
+            "directory": "objects",
+            "identity": "4384f5993b393f03d9460bdfcf661412afb67107db18fbb3228df2cd0dd64cdb",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0008259999995061662
+          },
+          {
+            "bytes": 195,
+            "directory": "objects",
+            "identity": "40da926f287e61dcc4ff62cfc3ac7e452f7b31b7a50eb17780f2fed59f659c4b",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0010091780004586326
+          },
+          {
+            "bytes": 85,
+            "directory": "objects",
+            "identity": "fac800fd212a252573677d0214a6c2d2df3863c770f17f5aa36319d202f90447",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00047087299935810734
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "24a866cba14565ee6d33dd47fc251998d0a78878be0e08bf18c5dc89db27081f",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.000706488999639987
+          },
+          {
+            "bytes": 132,
+            "directory": "objects",
+            "identity": "08daeaa7582432d0b4b601fe3d4235845b2ca7f9aeb31a8f1215c837ab63e870",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006155150003905874
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "c11b279c784c4649074f05f50b2aca0e4b71e3d60edbb72668222be07f823c80",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0004363150001154281
+          },
+          {
+            "bytes": 103,
+            "directory": "objects",
+            "identity": "4e2375c1653cfc5aa977fc67c83f992ddedc0ee4312302341c5a32379630eea5",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00044786499893234577
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "938a789500c017c2477292e23443511c6fbbee888457533622b1f0878bf59ab2",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005796599998575402
+          },
+          {
+            "bytes": 217,
+            "directory": "objects",
+            "identity": "9a676fc6b535b7315926db3cefee93791b736d34b824c6f04c2d8f635d206e43",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00046152499999152496
+          },
+          {
+            "bytes": 177,
+            "directory": "objects",
+            "identity": "6713d34830879d807e81ab786214378dc1dfddffe57556b98d8705d76a369f3a",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0004806870001630159
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "9c2ec8ab772a54bf43f2015ee19ce92b14c21b460cddddbd0800f12187a68f80",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0004869860003964277
+          },
+          {
+            "bytes": 105,
+            "directory": "objects",
+            "identity": "1462a3c0091edb9202284d28d92f43bf282d1d2709393772b57ace554edb75ec",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005263329985609744
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "44dc3d533adb97613775475aec9fb5a5fc3f5b2893ccc285e52fa9e6dc65c784",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00044548400001076516
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "9540982c962979609128f19b1527414125235f4af748da7424a834cade0812aa",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0008001559999684105
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "fadbc5eab0f13213ecf6d439771d619f2760892b7016fb12309fcd630d3c3e81",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006090719998610439
+          },
+          {
+            "bytes": 149,
+            "directory": "objects",
+            "identity": "3a1f28e06c7990705483c8c7ac4f0c61ee3c92dda8887b216e7617eaf39ff385",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0013992290005262475
+          },
+          {
+            "bytes": 85,
+            "directory": "objects",
+            "identity": "c7b724256e7f524a813a53edb33fbb9f9ca1941a431e80a8525991ca8954080b",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0004232500014040852
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "2ffb8e53c72cd0079cd5ebc9e00c8017f1710d77714c6d2ec19b05a769baf709",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005544409996218747
+          },
+          {
+            "bytes": 103,
+            "directory": "objects",
+            "identity": "ee64a548565b712f46a888733e85688934fe12404bb33bd7be191b8d2799090d",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00047645299855503254
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "7b701791b967c13f335d041d18a1e422a19fe344a89e0735b6fbd1a426cdb12d",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0004889129995717667
+          },
+          {
+            "bytes": 103,
+            "directory": "objects",
+            "identity": "02f93c1bd1172aa993c4a430f278bca86db3bbcc521b26a1b1cde0f846c67b74",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0009526890007691691
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "87a1e2cc7ea8a8b4233dd0e633ec221dcc973f165528a2ceadb894868dc8f3cf",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005386080010794103
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "eaf9af31e66ba3006331c0beb3db8cc6e0cc3ad82a33558c452c4d790672ad1b",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00046884099901944865
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "597ecd5dba3f599e146b737b3bfc8e9f0fb86c2fc51218fae4bb25646af6ca3a",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005504889995791018
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "38bee959a328d64f05ce12ef24406c55eb6fff4731a9896aaa327607bfb56fec",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005232450002949918
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "a9a3a1ec6a4f1fe13f900cb4c2ca1e384a650ae17976ab102b4f04beb7acec4a",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006595800005015917
+          },
+          {
+            "bytes": 776,
+            "directory": "objects",
+            "identity": "3c655eb6061705f4b335176bc377dfc00830376bc46d589eca42256afb84ea60",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005400160007411614
+          },
+          {
+            "bytes": 143,
+            "directory": "objects",
+            "identity": "bb4f565d03918ea611d37714d805950c508537348db3155610f5473675b30906",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005886670005565975
+          },
+          {
+            "bytes": 85,
+            "directory": "objects",
+            "identity": "02ccd91ff6ed9cec32745b62c9f5cb7fa4122c46f8169a2ec0ecb3ea9c6bed2f",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0009201070006383816
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "c6cc39a0297eaaf4edd60fdece8deb560d89cb4352dd104e500be820e5bdf13b",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0011637119987426559
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "fb5e24abc520a50141db7ef481a350e22acf16f009582db63aaee961bbfbedb8",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006848709999758285
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "11a1463156dfa911214a280dd94bba81719187d71a2639b0917920eee2c57703",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005989809997117845
+          },
+          {
+            "bytes": 116,
+            "directory": "objects",
+            "identity": "0d84395fe2920daa6206a2183a69d0d29f056c4b244523b8e97fd355350a5d73",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005982400016364409
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "c26a4ad65088d9d8eb5896b95aa2e29efb5da76421f7b0f5209a26d59527c966",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005807649995404063
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "cdbf9e6623cacc210deb1b0ad3d8b8362445ae4421dcfc82dc0dc2e4fe346020",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005233030005911132
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "a4d77fd98230090e905d06742e785e97433c508a604c3835ea941c5eb9e3c386",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.000586779999139253
+          },
+          {
+            "bytes": 72,
+            "directory": "objects",
+            "identity": "4d6cff527f71521a1e57f8dc6d498b4dd0175aee4cbc3eec70a87ad736e7d87c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006068829989089863
+          },
+          {
+            "bytes": 102,
+            "directory": "objects",
+            "identity": "7cccd27a52e062d2ae7f456e0b82c0af1d64c0b2c30c6646eb100c66401db6bd",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005213920012465678
+          },
+          {
+            "bytes": 244,
+            "directory": "objects",
+            "identity": "2f0217266ea590cc07be6e305f7a76be4e08638e8522da567365cdce7bb1522c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00047036099931574427
+          },
+          {
+            "bytes": 303,
+            "directory": "objects",
+            "identity": "6dd7e7932aa15f220bad551f10309994c1196d5d5497123b965a1fb06aeffba1",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005609959989669733
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "948cf511f82c8f6b0b1aa6e5da055e1ce554fdd8fecd871ab57e17d8142c4b3b",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0009637349994591204
+          },
+          {
+            "bytes": 105,
+            "directory": "objects",
+            "identity": "2b344b97062b5d5b40b0057074b369e631a8c8b1136ee081bf3c042c499068a4",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006027819999872008
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "2bd25660ad8e07d62bd31b8f30183806ce08979ec76fb128246367a964a534a6",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005388689987739781
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "dda4807af36890e09900e72c47d726077e3c58af9a5c65776fe7c2bea6a5d42c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0010153060011361958
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "cb7ea8a3052c6e6f98308ad4018d9d6ea7ffd1c5775f52e4fdb045857c9cfbb9",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007356239984801505
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "23da870e4ed8cd3cb512468640aa99bd4ecbf16e63016306e9bbf5733c92cf4c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005046019996370887
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "6cb362eb6eea944497a7473a5a4925db7d22d93dcdd1317de7824e4faa45e307",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0007268030003615422
+          },
+          {
+            "bytes": 296,
+            "directory": "objects",
+            "identity": "cf4b7aafdf31d98c741b15506edeb3ac7d175c19507448569694bbad3027afb4",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0007114929994713748
+          },
+          {
+            "bytes": 329,
+            "directory": "objects",
+            "identity": "2f029c6dd24a9a1862ed97948c1448e352c605952dbc308c1bf6d1cc004cd3dd",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0007333180001296569
+          },
+          {
+            "bytes": 141,
+            "directory": "objects",
+            "identity": "b0e76cd474b3d0bf9769bf97ab359162568349783711ca41520aede71489deef",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.000584530000196537
+          },
+          {
+            "bytes": 120,
+            "directory": "objects",
+            "identity": "8a3768c18ab4e88b587a1d83d2ae546af63f936308cda7399346ed3d1f674907",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006376280016411329
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "465e3edc35cbee7ea3a9d5b97ec7ec46709ecb0bc1057593cb35fb1573c47382",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005930099996476201
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "2a280a09b2a176b899f295178f93071063766be04c28b521123d9a5feb780c0c",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006348470014927443
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "5f6840e35063b92936f7a06e4c9cac31648e4e627880beb08a627e5cb53f6f47",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00047530600022582803
+          },
+          {
+            "bytes": 246,
+            "directory": "objects",
+            "identity": "acbbb2dc6597a61e462aa2638a285445beaa3b8c7798258ead5edbe28e6ba8dd",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004803440006071469
+          },
+          {
+            "bytes": 339,
+            "directory": "objects",
+            "identity": "6d0764fabd009e3203dee48592737d805738a0235a7b882d1c1de674cebdbbc9",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0007339540006796597
+          },
+          {
+            "bytes": 4887,
+            "directory": "objects",
+            "identity": "9d93fdfbdc6062e455ed0de5805c92e8f8613bca4e365ad38fc485fdbf6ffbe0",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006626659996982198
+          },
+          {
+            "bytes": 128,
+            "directory": "objects",
+            "identity": "e135a42a4bcd02cf5bc944f82ed8b33a7542155f9a71cfe99f79caff814e8e6c",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005025259997637477
+          },
+          {
+            "bytes": 110,
+            "directory": "objects",
+            "identity": "f45566cdda79d2006055ac8da4defa52530eb56a795356f036601f33d85ad530",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00041201599924534094
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "ee412413bbcf4c07bd97bf8edd0b4469d89ff327ffca4b03eefe9c829d0fa295",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004483439988689497
+          },
+          {
+            "bytes": 85,
+            "directory": "objects",
+            "identity": "ffe045f2df1bcaeb3e2b9183b21dd59c0d49724eee8b2a8ad17d2144c0151cea",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0007454280003003078
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "a819c0bbddae34400dbb125fde1a93a3a80a8e86848fdf7bf120d01516383013",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005341470005078008
+          },
+          {
+            "bytes": 134,
+            "directory": "objects",
+            "identity": "ed07750c01e8c1a882d0d75632da703585e69b4c2deac968bebf93ebb16a8915",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004398849996505305
+          },
+          {
+            "bytes": 109,
+            "directory": "objects",
+            "identity": "a95bceb54ee105769f03f776da6e4620c60eb36157238f41c1ad944c4af06cc6",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004859219989157282
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "ab357d12f7d6d54c8f7feea3e94566b50d80ac1ba5b12f5e48438a714f50b73c",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005188730010559084
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "e8abc99f1d60addf17447a9d8b5a7d813b8e29793ef7992771c2ab98467f2e99",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00042779199975484516
+          },
+          {
+            "bytes": 100,
+            "directory": "objects",
+            "identity": "ae606b7f818953b77d9421726a5af21c677f3bc50ebf257e8ea6fdcb62f0e527",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005183730008866405
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "7fceeb25098517c7ffb16a4dbd9b620c4761142f977298537f9648f1006bfc2c",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006536660002893768
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "04e0d9579f463646cde4955e03234c2a3232ce44d5e889c5072a24c0e103e011",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004672249997383915
+          },
+          {
+            "bytes": 97,
+            "directory": "objects",
+            "identity": "e91896e68ae0e5746e8af93c040eec183fbabd27c1f7b9736fcba79ed6eab678",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005062250002083601
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "be523ccf295046057505fe0156f8165964017721a18e28799de4f6b686d0d08f",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005309150001266971
+          },
+          {
+            "bytes": 128,
+            "directory": "objects",
+            "identity": "f76fe242502664190425ad3837f16ab6ca279d7311a18604cc87945ebb8b5082",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005246759992587613
+          },
+          {
+            "bytes": 101,
+            "directory": "objects",
+            "identity": "fbaf0a1f39c74e137720d8d458eea1925e3a82dfc2c979a596f4ad81a8970626",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005764870002167299
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "c7e14886a93b58c6d3252ab8f717036a694ce9e8c11814a05894bc911c1fb411",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004492860007303534
+          },
+          {
+            "bytes": 94,
+            "directory": "objects",
+            "identity": "deefed078bfddf8e63606ba46e44c64705d8e2dd44f454fa881bf1420e22a4ad",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005673160012520384
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "2b6ec6f345d7b3badbe3b21c9cd1303108df04709bb1432cad6b3e18702b3cd7",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005084909989818698
+          },
+          {
+            "bytes": 85,
+            "directory": "objects",
+            "identity": "e40580fb8f86a1117569319044b7530ab9209d9a3445cb0a106ecbda71e11b74",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005109230005473364
+          },
+          {
+            "bytes": 128,
+            "directory": "objects",
+            "identity": "d6793cb04ce8bfa8252a34a391e2fd228bfb4e6903ab16a078ffb296a29c0727",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004628040005627554
+          },
+          {
+            "bytes": 114,
+            "directory": "objects",
+            "identity": "d3eb525dd36c3bacf68f9ea34a5bb84e2cc0f3ea6dd213af12d590c20ff70108",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.000660848998450092
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "4d8fd7185e5a38ceed018194f5c351a889c4cb610bf36607d3851443a3aa769f",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00047983900003600866
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "2517d42f4cbde7e357cb5821b8fdc4f306ebecbec498585fef0ee40ae7100091",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005458470004668925
+          },
+          {
+            "bytes": 97,
+            "directory": "objects",
+            "identity": "0dd67d8353115955caeef35cb802b927c101ab36a4177870d703f95390feaac8",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00037195400000200607
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "6b40d68e80b91fde757a4858c16f921dafc196e538e5ca9f4172d9fe5a38fce1",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006476109992945567
+          },
+          {
+            "bytes": 130,
+            "directory": "objects",
+            "identity": "b06374a1fbbbb1130cb369c53af02af71ae100c36a1ed653311ec831acdc7392",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0034940010009449907
+          },
+          {
+            "bytes": 98,
+            "directory": "objects",
+            "identity": "c25ccaaad95a42c2ed8a3b7e3eaaf1a683e76de4eecd188148c6dfe232e51ffa",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006662510004389333
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "cf0a214999ccbc7ca7565f1525653b0c07afcebe99210e99dab3f78d6f783423",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004611309996107593
+          },
+          {
+            "bytes": 118,
+            "directory": "objects",
+            "identity": "3af1ecaa936c31f1613662a2e3c0192f5886b57c0b8856f9082df9349aa5fdca",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005434790000435896
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "af8f93ba70be8a0d37c9993e893439b1ea3886b6bc810ecc363a7ac0df3a9799",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006031380016793264
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "598fdc6f4b0c0f1b20947e76fe20deb192235488c77089f7371f74df0da9900f",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005329160012479406
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "79aade3ebd2b632732c81c6783b21db016ba2237f988a9247986ccb0fa97815b",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "directory_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00047512399942206684
+          },
+          {
+            "directory": "roots",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0007156310002756072
+          },
+          {
+            "bytes": 1227,
+            "directory": "roots",
+            "identity": "61b6a26da6d325e0e79fc9787ab6bd652506d1b604c02cb2f36f035ac8458fe7",
+            "kind": "manifest",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "roots",
+            "kind": "directory_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004843949991482077
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0009326979998149909
+          },
+          {
+            "bytes": 242,
+            "directory": "objects",
+            "identity": "333e397a83b3c02b6d78441c22f616ba9af1696973799cb96d8649df043b7fa8",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005871939993085107
+          },
+          {
+            "bytes": 226,
+            "directory": "objects",
+            "identity": "2e444b36de3e8b53ed184a38f170d5d42124b3c99018f4d503fe6f1ae894b46f",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006346910013235174
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "65874c6a92dc3f7b36f543b16328738144b11ef5acb4c2d06b3308a814349012",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0010150479993171757
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "391dbbf08c1dd3c0192a7f83d88c509f4196a476cac973472272eb0251acedc7",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006023059995641233
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "71b5d07cc65b6d5a03a2db8617d698bbf6d268773238a416aad10c3a258b1fef",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.000581366999540478
+          },
+          {
+            "bytes": 242,
+            "directory": "objects",
+            "identity": "5da4412ff11caeb650ff85ec23b15192e44cff16a94b32d5652cd661409ae470",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0007362420001300052
+          },
+          {
+            "bytes": 225,
+            "directory": "objects",
+            "identity": "48a859c98680b7322fec6b5f806cf7404afab056e42b14a8ae05612a716669b0",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005709059987566434
+          },
+          {
+            "bytes": 225,
+            "directory": "objects",
+            "identity": "3801ffe74d6bc5964b49c215671e915fb456b76269b63a38bd5909922b7a4a3e",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005000999990443233
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "cfe9b1b8f05f12111238ceeb5a026748344d75815954edefee17142d4e1fca59",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004418879998411285
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "53ea9a6369847624c9bb92419390ea5a4154b8e3e43679300492fae45ba47122",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005668869998771697
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "07a0d2c7acd7038217e51906813097defd039c5d874504e87b0baa12859574ca",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00046038799882808235
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "90ee2af70dd8b829a2c7c8434887ceadc0d326e79587ebcc8a00fbd743108390",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00043565899977693334
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "eb1805953bce10a045050a70db2d35108c94385f483cce22ed790ef281813c04",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004573820006044116
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "9c6ac2964353658a920249bb148487bbeed767a8eac29fcecb48d95eb4ee60a5",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "directory_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00035983899942948483
+          },
+          {
+            "directory": ".restore-current",
+            "kind": "file_sync",
+            "phase": "head_publication",
+            "seconds": 0.0006270800004131161
+          },
+          {
+            "bytes": 340,
+            "directory": ".restore-current",
+            "identity": "HEAD",
+            "kind": "head",
+            "new": false,
+            "phase": "head_publication"
+          },
+          {
+            "directory": ".restore-current",
+            "kind": "directory_sync",
+            "phase": "head_publication",
+            "seconds": 0.0005697640008293092
+          }
+        ],
+        "iteration": "dag_warmup",
+        "new_object_bytes": 50352,
+        "new_object_files": 110,
+        "phase_new_bytes": {
+          "head_publication": 0,
+          "metadata_staging": 27722,
+          "prepared_changes": 22630
+        },
+        "phase_roles": [
+          {
+            "files": 5,
+            "phase": "metadata_staging",
+            "role": "group_header"
+          },
+          {
+            "files": 26,
+            "phase": "metadata_staging",
+            "role": "index_branch"
+          },
+          {
+            "files": 8,
+            "phase": "metadata_staging",
+            "role": "index_leaf"
+          },
+          {
+            "files": 18,
+            "phase": "metadata_staging",
+            "role": "index_run"
+          },
+          {
+            "files": 26,
+            "phase": "prepared_changes",
+            "role": "index_branch"
+          },
+          {
+            "files": 6,
+            "phase": "prepared_changes",
+            "role": "index_leaf"
+          },
+          {
+            "files": 16,
+            "phase": "prepared_changes",
+            "role": "index_run"
+          },
+          {
+            "files": 5,
+            "phase": "prepared_changes",
+            "role": "payload_or_other_metadata"
+          }
+        ],
+        "roles": {
+          "group_header": 5,
+          "index_branch": 52,
+          "index_leaf": 14,
+          "index_run": 34,
+          "payload_or_other_metadata": 5
+        }
+      },
+      {
+        "barrier_counts": {
+          "directory_sync": 4,
+          "file_sync": 97,
+          "head": 1,
+          "manifest": 1,
+          "object": 95
+        },
+        "commit_profile": {
+          "authenticated_component_bytes": 42314,
+          "authenticated_consumed_objects": 18,
+          "authenticated_staged_metadata_bytes": 26813,
+          "authenticated_written_objects": 55,
+          "authentication_boundary": "final operation guard",
+          "base_revision": "28e6df6238156502b90f550a9aaa674523948f7c417d744fa40fb85fbe8db658",
+          "changed_components": 5,
+          "effective_parent_revision": "28e6df6238156502b90f550a9aaa674523948f7c417d744fa40fb85fbe8db658",
+          "immutable_staging_attempts": 1,
+          "immutable_staging_seconds": 0.07358914900032687,
+          "logical_verification": {
+            "logical_proof_derivations": 1,
+            "logical_proof_reuses": 3,
+            "ownership_proof_derivations": 1,
+            "ownership_proof_reuses": 1
+          },
+          "publication_written_objects": 0,
+          "reconciled_components": 0,
+          "result_revision": "5cdbcb86cb2616e408a0762d702965935d02d6e3079a2305d4bc9e2ff7ea43c9",
+          "staged_metadata_objects": 56,
+          "superseded_immutable_stages": 0,
+          "whole_document_written_under_lock": false
+        },
+        "elidable_files_in_current_format": 0,
+        "events": [
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0012048809985572007
+          },
+          {
+            "bytes": 378,
+            "directory": "objects",
+            "identity": "03f2b53ad624f141ea37653d02d09275b23f926fd7985944d4e85f651f811858",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007842799986974569
+          },
+          {
+            "bytes": 233,
+            "directory": "objects",
+            "identity": "34bab31369a1f39ae310dbdb5ad9dbd2c1ecc205d8e837090b380ed1b4118234",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007800389994372381
+          },
+          {
+            "bytes": 91,
+            "directory": "objects",
+            "identity": "230ab84c883c3459c82d5a962cc5e5f2477ed5f4f978e8125d1db5332fe1c11a",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006529929996759165
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "ea783fc2f40797a32654ef94915565a0f492c32738c120770b7931856d00fc08",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007929759995022323
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "48a918e746bbffe71443092f3a345d49e964411d8ccf888c1492efe3afc4beed",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007427649998135166
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "84112e2c743418019b330313377294413d8a55f8cc97b5399b4db7d729902b7f",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006581720008398406
+          },
+          {
+            "bytes": 95,
+            "directory": "objects",
+            "identity": "f2f55ce3a37574a37ae65a4c500d006da5ff668c0c984b521e2221a62666f7f0",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.000651696000204538
+          },
+          {
+            "bytes": 195,
+            "directory": "objects",
+            "identity": "813621d082091210d800b045e8cf3e994a442837eb2938d23157d5fcf5fdfa7e",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006479270014096983
+          },
+          {
+            "bytes": 85,
+            "directory": "objects",
+            "identity": "d2af2a62e32a8919e0b5ca06d878a17b078ad28f4b139adf362dfa0aba199e5d",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007253200001287041
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "35293d2309c1683ef924839bbe768432844d13348c28ad99803ed48a9f01f7bb",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007008089996816125
+          },
+          {
+            "bytes": 132,
+            "directory": "objects",
+            "identity": "5f789389b40f5160b0f1d7f3f70af360ea0804b1762d63743d1b32db43f7feb4",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007186269995145267
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "bea55a967a74c9b0c18d0fa4f699badcb3c3643f0e1d0c25ec27b168127d8d8c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007107260007614968
+          },
+          {
+            "bytes": 103,
+            "directory": "objects",
+            "identity": "814aada15eb8037f59a4ba9d4e979c18582efc3404b01bd32073eb534dda12f8",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0008368740000150865
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "823d62f240d7633101749b8f6cdc2f10aa3ae20a90e2ab8620334e52e40108e1",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0008325910002895398
+          },
+          {
+            "bytes": 219,
+            "directory": "objects",
+            "identity": "3b2a78196779f6c69eec2786f70c612ca1f6be37daad1b144fed8897b1d584a6",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007793709992256481
+          },
+          {
+            "bytes": 182,
+            "directory": "objects",
+            "identity": "8f65006f3990b926299789676e0db493811f2108e23e6665a9c7ad18cff9be26",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0012710829996649409
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "ac09aa2c2b38d568bf71ccd96bc3793dfd5ca1c2b05ab2187ceb43df98cba01c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007379920007224428
+          },
+          {
+            "bytes": 105,
+            "directory": "objects",
+            "identity": "24a3e21b3996a80a39311e74615664f56b04bb803c3efc447ffc2a186b35392b",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007267999990290264
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "f389ee82d443dc1cf3a7ce1611ed58d8d3b21dfea1ab86d3a704972f0624b946",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007216150006570388
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "663b0ba197dff904ebc8ceadca913e489b8f3989159c3554e54112543bea284c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006652200008829823
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "1aa20f02c29aaa1be295e9522ad00c0a4418288d393a08b27b46252b0f661e7d",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007558869983768091
+          },
+          {
+            "bytes": 149,
+            "directory": "objects",
+            "identity": "9cef0087bf27a06a99f4d768e7126e72430a4b95d654d8823faab0a02ed6cfdf",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007778239996696357
+          },
+          {
+            "bytes": 85,
+            "directory": "objects",
+            "identity": "e082ae7f3064d2ab4ed51ccae1d5554eab1d45b2138566726c3e605e62b98751",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006533260002470342
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "944dfeba3db1c229b47ec40e5383c71cfb6490cffefea6d96b1c8996403fd285",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005843719991389662
+          },
+          {
+            "bytes": 103,
+            "directory": "objects",
+            "identity": "9b404e90d658415ac68b1ac496583a4d48c41b81f1d3e1bf75558b3a4203d355",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006281459991441807
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "2f6c567ab2f43488d269de33268921a61f9621c33e0292754e43ea0ac10eadb3",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006798569993407
+          },
+          {
+            "bytes": 103,
+            "directory": "objects",
+            "identity": "9c84003cbebfd186f51e7879abd91e63bf4696c59ed4685bcede0c43fcff7704",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006344689991237829
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "b7281919ff379fd043eea701584b5fb5ce5de65454c7279946fef342b6425fd2",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005869209999218583
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "5f9ea78d636399d92679525455b78874e973641ffd55464a0c91c6940cde3605",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005986910000501666
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "2af8c059544273bcc1c2480c9fd7ed78c47ab90459103612ea8edf5951fec8da",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0008709510002518073
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "16828d7595dd6ff6be083c3f50cd5dcf0877acc6c681b5f67048487bddd266c0",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005603320005320711
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "5de3ae53a03b4443274720919d81bf3ddb9e744bde14186f26066f1ed9535edb",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006416810010705376
+          },
+          {
+            "bytes": 780,
+            "directory": "objects",
+            "identity": "acfaabd58d075a8ba8a08e63641de7b9aaf2afdf855f5c9b7b6fd63d04b2dce4",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007711190010013524
+          },
+          {
+            "bytes": 143,
+            "directory": "objects",
+            "identity": "34505f240475e6a54ab4ad27f299f06489486c99f0f1b2253f9637a1a6e4dcd1",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005885740010853624
+          },
+          {
+            "bytes": 85,
+            "directory": "objects",
+            "identity": "6e2f65f8e9dccc7c5ad73109c24f5427d669f23bd02df7822915292ab133571c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006848100001661805
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "e9774be23bb914caf5ffcd2d99b0767af206578d06875c41129e5adfcd4ac8ce",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006841909998911433
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "0c9c3598b5aba15d7588d2c53561e56d71647b4f2b9daf1dd330de9167376152",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007307769992621616
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "5b2ed9475efc623bfb49573abdbb1b1fa6abdd0ffcb49973450bebcc4694848f",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006288410004344769
+          },
+          {
+            "bytes": 116,
+            "directory": "objects",
+            "identity": "2b70578697910ceddd0e750268011d217114f1fe263b5e5099f76940aad055ba",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007047399994917214
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "8611d6cc23717cf5b62a647462486d23d7151da45534b757f79930e079f46bb6",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005731080000259681
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "eada0d71d7cfe0576cf215d3c29b95a177814f0829945881a5f7dff56b260afb",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0005981190006423276
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "debd48c509c0b35b57f820ee2f2c60febe34d3fb00634031d60f21a1b6de6e06",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006344459998217644
+          },
+          {
+            "bytes": 103,
+            "directory": "objects",
+            "identity": "55c0dcec298ce08b41a2ad1bfafd59af8da2d9bfe70d21678e4129fbea082da2",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.003809228999671177
+          },
+          {
+            "bytes": 246,
+            "directory": "objects",
+            "identity": "fc1dd73939da35b4cef3052a5f2a6caadf4cbc6ff200a339c151ff4be3525c57",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007942909996927483
+          },
+          {
+            "bytes": 308,
+            "directory": "objects",
+            "identity": "7417dc72e51201325b4a979495f8782e91e09eb626ee694608a610a73deee0a1",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0050005009998130845
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "7f14035befbb7466ff7f9cde150e1e811d03377f8f23da5800b2180d5e04ce9c",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006727359996148152
+          },
+          {
+            "bytes": 105,
+            "directory": "objects",
+            "identity": "e3dbf6ee6093918a0ef9a823d936e0a7dac69820590f6caccc9becbcd772d007",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0006367189998854883
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "d178299efc1455bdf877940cd067187992fe1d4501cb802bca05b051874ce925",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.00096596299954399
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "c9cc69795214644c511f5a5c6ed6e2ec4603817feab59b28d714ae6344e3568a",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0008704400006536162
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "49a8fd4092c62edab26b112c7742fca2e1bb81a7ea552801d7fa48c46386081f",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0007974320014909608
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "d4f04a9e76dce914cfe269be5f7c503139bd5620a6c176b45490b68b4415985b",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "prepared_changes",
+            "seconds": 0.0011046849995182129
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "9b4f1a1e2f81bb0c8cfa443919adc35067f71f4e0e315f13942743f23bf298db",
+            "kind": "object",
+            "new": true,
+            "phase": "prepared_changes"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005393909996200819
+          },
+          {
+            "bytes": 296,
+            "directory": "objects",
+            "identity": "eb76ed71529604fa9450f459796c83c023cfb283a1f91b9abce99d249bef4926",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005260400012048194
+          },
+          {
+            "bytes": 329,
+            "directory": "objects",
+            "identity": "4433df7ee927e5ca0deb585bc5e6395fb3c495fe575f3285c0bf6bfa853de016",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005603659992630128
+          },
+          {
+            "bytes": 339,
+            "directory": "objects",
+            "identity": "473c3d92f7fb4642c7d7655de5669825abbb18daf41d4c1a7e6112f9fdfff602",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006123010007286211
+          },
+          {
+            "bytes": 4887,
+            "directory": "objects",
+            "identity": "2479b19633a94e5402ed66ce1168b087b738160a0ce06021f889a84e5b70d28b",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004909519993816502
+          },
+          {
+            "bytes": 128,
+            "directory": "objects",
+            "identity": "38e8fd6e67b696b5f1e1058228cf11f548a452bd52370552337748fe676d170d",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004725319995486643
+          },
+          {
+            "bytes": 110,
+            "directory": "objects",
+            "identity": "590877ef694059a69fcd86c0e1147c164a44d91bd2f51718412e8d0713ea5237",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004113649993087165
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "0cca44af428e74191e090237b87b7411f953a8afdca90a4e3d2f52d9b2fab6e6",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00042725499952211976
+          },
+          {
+            "bytes": 85,
+            "directory": "objects",
+            "identity": "d6a346aa4534bad25f226b5e4de1755001020b597fd5dfe20c5cc5188b2842e9",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0009305359999416396
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "5bdc3995e7f325c14bce371a12624dbb55e401ae1da7890c00c7742f2b493553",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004248529985488858
+          },
+          {
+            "bytes": 134,
+            "directory": "objects",
+            "identity": "a473bafc6cb6fe37181f049ab81c75baa4921fd86b02ae36e5632fdfc3f1ca45",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0009547030003886903
+          },
+          {
+            "bytes": 109,
+            "directory": "objects",
+            "identity": "2b3ae42f2fc55befc43e0b970aa42c9fd01152639052e836c6e1c15810f63426",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005389950001699617
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "4bf410f21e979ff0ffdadfc6bfd7de6a5bd8fd441a668e7c8eb3fb52168bb2ca",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0011260819992457982
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "d59ffd4aaf538f09778228a53a1e734c73cb8d7915a5d248a149edb57ac979e9",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.00047390799954882823
+          },
+          {
+            "bytes": 100,
+            "directory": "objects",
+            "identity": "323b1e492dba055dd0ad4f55a93fb5a52748c6dac296c7afc1cb74604abe0e82",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005495900004461873
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "696d20d1989df73d8eca4e4584ee1923f972b3b950f3edbf5b768808a668ac8e",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004953559982823208
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "65ea8ae611c195c89c43a8d51bf8faaecfc42429e2770f89e16175c55ff33b7c",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0031613600003765896
+          },
+          {
+            "bytes": 97,
+            "directory": "objects",
+            "identity": "c504655dda4699dc6cc55daf64f7c0c6f8378d4def4bada69b727cf955d80fa8",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0019519100005709333
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "5157af77bc789e3671c9b201e16d76cb45837066f13f834a092662bfa2d244c3",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0020390099998621736
+          },
+          {
+            "bytes": 128,
+            "directory": "objects",
+            "identity": "e11f17cb0ae5976166d7a08de512da01f9c8127412811c4dfe92e5396cb5fdb7",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0009263800002372591
+          },
+          {
+            "bytes": 114,
+            "directory": "objects",
+            "identity": "a7fe95085a5f51e2cc54551c8ce70390d11154b12027bbd79c3102229f4421a4",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005252440005278913
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "0fe3e7bb1ed2533da66d91f4316d410ebcdfd38b5244c8f4b793d815cd7095e4",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004916010002489202
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "861f70d88ecc816c944661d2cd68fe88e023265817bdcfe79de655cb7e526f4d",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005235590015217895
+          },
+          {
+            "bytes": 97,
+            "directory": "objects",
+            "identity": "0be8a36901ea21cbb7980027ea145b36a3c1a2f504e49b2b801577c55c9aa4d3",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005080369992356282
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "4632882e062116c2638e6e2fe2f252dc8bb4a7f056c46443408e47cbec8d7cbe",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005321340013324516
+          },
+          {
+            "bytes": 130,
+            "directory": "objects",
+            "identity": "e509e98ee838b847fc023b9a76a476326b1a0c55530749ba651e2e3342d65156",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006701040001644287
+          },
+          {
+            "bytes": 98,
+            "directory": "objects",
+            "identity": "6ec08be4ced03b42fd0171787498b9aec9ec3007e305d039e304bde9ad08e410",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005076400011603255
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "58bbf4738510ed7dff0841225732cfe0ad992a42da3e17f346d8f2c4c1f84f31",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005983680002827896
+          },
+          {
+            "bytes": 118,
+            "directory": "objects",
+            "identity": "6890636400aeec149e64f5be712a732407ee54046a8f255de8ef533e65317a2f",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0010118289992533391
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "05b6e7972828ce80b24fbfa3f8ad9663cedb97b227598afb7f9bce20358df48c",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0007110450005711755
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "c847c992430d6f67f2535dcdf8d17ef30d0718d90d8e63bb3f5ada37477416a8",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006963349987927359
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "a274c93b5a1400792301b2f39058fbdbd0efb662dbab2f138d1e472d73841ee8",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "directory_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005216680001467466
+          },
+          {
+            "directory": "roots",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005453769990708679
+          },
+          {
+            "bytes": 1227,
+            "directory": "roots",
+            "identity": "4aaa8bf142b4145a2b266e658d054fa13bae979b676795ce1006519510d7a387",
+            "kind": "manifest",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "roots",
+            "kind": "directory_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0003776759986067191
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004971489997842582
+          },
+          {
+            "bytes": 242,
+            "directory": "objects",
+            "identity": "9623f29e9656d054b8b49c1a8a78e0e5d63085e692ae563dac8707cb1b7dc1f9",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006577410003956174
+          },
+          {
+            "bytes": 226,
+            "directory": "objects",
+            "identity": "c30b4f9aa99d896b063960b2ef1532db44e2093de8cb9a747e850f250a92b9bc",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0008588749988120981
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "9ca3c7a55631fade22213e8dec20572e642278333ab54c3779611ce63c4a773f",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006252670009416761
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "caf79744b9ca573eb576f71c8b43820897ed7ad837376a7e6ef0fdaf70c67c83",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004389139994600555
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "51a5336d59131ea2eeff1db8c8f41aabd60acdbd0a53e9d63ccc8d3cd550c471",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0004949020003550686
+          },
+          {
+            "bytes": 242,
+            "directory": "objects",
+            "identity": "a30148760a45e237205035a9037744104eee87d544c8c4bd892ed74697ece586",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.000509739000335685
+          },
+          {
+            "bytes": 226,
+            "directory": "objects",
+            "identity": "b60a8a08f95ba34e014648719333f441e1c9584202393571a98a5cf8039710ec",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006376419987645932
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "572b83ec98dc5c3811bae35e5e0331902bbd2cc324d0aa720f3d50818b4550d1",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.000597360000028857
+          },
+          {
+            "bytes": 87,
+            "directory": "objects",
+            "identity": "23ea02b72d2cb32184a78168671779b25528b8f9a7418490bf110a455ef9d5e5",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005604649995802902
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "c09a83dec82209e43ef31aa67a26ab2a53007061b00bb9aa1f93a3c795e4c479",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0007690639995416859
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "2a36f3eea43b58a657aebd7d30881ac2466d188a50ccc5dc29b191b87e4031f2",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "file_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0006048890008969465
+          },
+          {
+            "bytes": 699,
+            "directory": "objects",
+            "identity": "7acd8815a5caeed0a4329426325ec3f989dd6a0433ccbff2bf077e39a4032ec7",
+            "kind": "object",
+            "new": true,
+            "phase": "metadata_staging"
+          },
+          {
+            "directory": "objects",
+            "kind": "directory_sync",
+            "phase": "metadata_staging",
+            "seconds": 0.0005902770008106017
+          },
+          {
+            "directory": ".restore-current",
+            "kind": "file_sync",
+            "phase": "head_publication",
+            "seconds": 0.0008596810002927668
+          },
+          {
+            "bytes": 340,
+            "directory": ".restore-current",
+            "identity": "HEAD",
+            "kind": "head",
+            "new": false,
+            "phase": "head_publication"
+          },
+          {
+            "directory": ".restore-current",
+            "kind": "directory_sync",
+            "phase": "head_publication",
+            "seconds": 0.0005469840016303351
+          }
+        ],
+        "iteration": "dag_changed",
+        "new_object_bytes": 44968,
+        "new_object_files": 95,
+        "phase_new_bytes": {
+          "head_publication": 0,
+          "metadata_staging": 22389,
+          "prepared_changes": 22579
+        },
+        "phase_roles": [
+          {
+            "files": 4,
+            "phase": "metadata_staging",
+            "role": "group_header"
+          },
+          {
+            "files": 20,
+            "phase": "metadata_staging",
+            "role": "index_branch"
+          },
+          {
+            "files": 6,
+            "phase": "metadata_staging",
+            "role": "index_leaf"
+          },
+          {
+            "files": 13,
+            "phase": "metadata_staging",
+            "role": "index_run"
+          },
+          {
+            "files": 26,
+            "phase": "prepared_changes",
+            "role": "index_branch"
+          },
+          {
+            "files": 6,
+            "phase": "prepared_changes",
+            "role": "index_leaf"
+          },
+          {
+            "files": 16,
+            "phase": "prepared_changes",
+            "role": "index_run"
+          },
+          {
+            "files": 4,
+            "phase": "prepared_changes",
+            "role": "payload_or_other_metadata"
+          }
+        ],
+        "roles": {
+          "group_header": 4,
+          "index_branch": 46,
+          "index_leaf": 12,
+          "index_run": 29,
+          "payload_or_other_metadata": 4
+        }
+      }
+    ],
+    "scope": "public pinned raw0; observer and current view outside all production timing"
+  },
+  "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_persistent_session.py::test_current_pinned_publication_can_only_elide_unreachable_content -q --tb=short",
+  "concrete_blocker": "No distinct lower-cost primary layout is justified by present evidence. All current-format new content has a retained role; fewer barriers requires reducing primary file/reference granularity while preserving selected cold reads, ordered namespace/absence proofs, exact logical inverse, committed physical pins and archive history. Prior packed/fixed-depth designs failed those common boundaries or absolute work. This pass has no sound implementation cut to adopt.",
+  "critical_counter_distinction": "55 authenticated_written_objects is the prepared ObjectAccess registration count, not newly created files. Metadata staging registrations are separate and may include reused immutable objects. Steady physical new files95, warm-up110; neither equals55 or a naive sum of access-set sizes.",
+  "engine_sha256": "30c74f93c6dfa1f3c3ed10bbb4c9b671f2f33541d93b5a94e320ac640ddddc82",
+  "evidence_used_first": [
+    "restore-index-hard-cap-v27.json",
+    "restore-warm-usable-v28.json",
+    "restore-composed-current-view-v29.json",
+    "restore-native-resource-boundary-v30.json",
+    "restore-complete-physical-nominal-cells-v31.json",
+    "restore-native-output-ownership-v32.json",
+    "restore-paired-runtime-v33.json",
+    "restore-publication-required-write-set-v1.json",
+    "restore-publication-batch-feasibility-v1.json",
+    "restore-fresh-packed-rejection-v1.json",
+    "restore-keyed-routing-boundary-v1.json",
+    "restore-request-publication-proof-v1.json",
+    "restore-exact-parent-publication-v1.json"
+  ],
+  "open_gates": [
+    "250ms: v33 actual combined pinned231.3ms median /316.2max remains red, not remeasured.",
+    "Entry51/49 requests and470930/466630 bytes remain genuine reds.",
+    "Original exact350 equality remains red308 despite being under350; no padding or changed assertion.",
+    "Native dense capacity/copies, broader semantics, disk/cold/mutable and full replacement qualification remain separate.",
+    "Legacy history policy unanswered, no migration/default/access changes."
+  ],
+  "process_accounting": {
+    "exact_inverses": 2,
+    "fresh_public_raw_fixture": 1,
+    "independent_frozen_runs": 0,
+    "integrated_runs": 0,
+    "intentional_orphan_files": 1,
+    "native_builds": 0,
+    "new_runtime_profiles": 0,
+    "new_warm_timing_runs": 0,
+    "normal_saves": 2,
+    "observer_repair": "Existing untimed accounting now follows authenticated current root selection plus committed archive/snapshot nodes and recognizes roots/ directory barriers; physical writer unchanged.",
+    "scope_limits": "One raw0 structural discriminator, no disk/0-64/machine/performance qualification. Prior frozen bytes and index caps remain separately pinned."
+  },
+  "rejected_options": {
+    "drop_or_retain_only_authored_decisions": "Would lose accepted current source/proofs or require re-analysis/replay on ordinary reopen; not equivalent.",
+    "fixed_depth": "Constant coordinate reads11,410 versus adaptive4,660 base; initial update5,592 versus2,330. Arbitrary ordered names/owners/prefix/floor cannot be replaced with that coordinate example. v27hard cap already distinguishes bounded ancestry from payload traversal. No geometry trial.",
+    "packed_children": "Prior fewer disk file barriers193->53 but lookup13389->15667, locked74->2354, larger root envelopes/whole labels; raw exact physical participant mismatch. Exact-parent fix does not itself qualify that layout. No packed candidate reintroduced.",
+    "per_publish_batch": "Prior29,908 stored bytes versus27,540 payload; selected reads39,700 versus27,540 (+44.15% metadata overhead). Do not rebuild/revive candidate.",
+    "skip_final_auth_or_file_sync": "Violates retained same-size mutation or child-loss/crash guarantees; chmod/timestamps and a faster foreground reply are not substitutes.",
+    "unreachable_write_collection": "Current discriminator rejects;95/95 steady and110/110 warm objects final-root/archive reachable; no duplicate new rename."
+  },
+  "required_guarantees_vs_current_format": {
+    "already_removed_duplication": [
+      "Native per-selection/global output flatten-copy loops replaced by one output builder atv32; maximum typed-state reservation unchanged.",
+      "Batch index updates avoid intermediate path writes.",
+      "One request-owned logical derivation and ownership derivation with proof reuse; no locked semantic reopen for certified lane.",
+      "Prepared exact parent retained through final exact HEAD check; no logical-only capability substitution.",
+      "Directory name barriers grouped; no evidence another grouping is material."
+    ],
+    "format_costs": [
+      "One JSON content file per payload/header/index node; each new file fsynced before rename and names grouped durably. Per-file content barriers are required by this format, not an abstract theorem that a logical edit needs95 files.",
+      "Hierarchical primary group/chunk and committed-root indexes; adaptive ordered routing encodes positive/negative/prefix/floor proofs. Many routing files are real final-root participants, not discarded copies.",
+      "Logical/physical root binding, committed archive generation and exact HEAD cannot be skipped in undo/rebase/publication; S2 versus S1 counterexample already proved."
+    ],
+    "guarantees": [
+      "Complete owned output replacement/retraction with authenticated positive, negative, namespace and boundary claims; unknown closure widens/refuses.",
+      "One exact-parent transaction, true conflict refusal/disjoint composition, consumed/new bytes and original/tool integrity through final publication.",
+      "Durable referenced data and names before visible root; one atomic HEAD with stable logical revision and exact physical pin.",
+      "Committed historical root selection and held old readers; no staged orphan treated as committed, no history replay.",
+      "Independent frozen semantic/source/assembled-byte verification separate from routine save."
+    ]
+  },
+  "scope": "Design and test-only write-set discriminator. No production/storage/authority implementation, normal timing run, native rebuild, integrated sweep or new frozen rebuild.",
+  "smallest_future_exit_test": "Before production integration, a primary representation must beat the95-file/97-file-barrier steady public control with no increase to selected authenticated reads/writes/allocations on the same smallest operation, obey v27caps/no unrelated payload, and pass current exact parent, non-LIFO inverse/frozen pin, orphan/truncated/wrong extent/mutation and child-loss-before-HEAD controls. No proposed format or legacy decision is adopted.",
+  "source_commit": "f09e3c48631ca5b651f7240e198c52863ba3c102",
+  "test_first_hypothesis": {
+    "candidate": "defer current-format writes to exactly the final reachable changed-record set",
+    "necessary_discriminator": "At least one duplicate or final-root-unreachable newly created immutable file must exist for reachability collection alone to remove a content durability barrier. Otherwise reject before changing the writer.",
+    "negative": "A real extra immutable unused file is written into the same temporary store, is absent from HEAD/archive reachability and is detected. No object presence treated as commit evidence.",
+    "preserved": "No barrier removed; actual normal raw0 pinned field+note saves, current source/outgoing-reference readback, exact inverse. Full graph traversal belongs to untimed observer only.",
+    "result": "REJECT: no removable content file. One warm-up and one steady save, not a latency or scale run."
+  },
+  "test_result": {
+    "elapsed_seconds": 4.219,
+    "failures": 0,
+    "tests": 1,
+    "xml_sha256": "22b55d9240cdec8d5b22f7ecbfc99cef0cf7e9707063446cbfa8e0f1a17ee337"
+  }
+}
