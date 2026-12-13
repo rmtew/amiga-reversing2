@@ -12830,3 +12830,85 @@ intended reds); admission full-source7.066 s; warm34.724 s; cap29.397 s. One dir
 admission stack inspection isolated the removed-family caller. No native
 compilation, broad/integrated sweep, packing, legacy policy/default/authority,
 private media, target, F.O.F.T. pilot or merge change.
+
+## Complete physical/nominal cells and retained entries after 111cb2f9
+
+Functional prerequisite closed at **7d0bdc1d**, native
+`7a5a6dfedb1a897c59f6176aff6ffd13368ee683b41645e20e7a6d5b560eb4b5`.
+[Test-first9f50f405; implementationf494ad93; composition/capture7d0bdc1d.](https://github.com/rmtew/amiga-reversing2/compare/111cb2f9...7d0bdc1d)
+Exact reproduce commands, outcomes and resource ledger:
+[receipt](validation/restore-complete-physical-nominal-cells-v31.json).
+
+`definition_owned_program.SelectedSourceInputs` now borrows accepted physical
+instruction expressions alongside the selected instruction cells. The existing
+`source_definition_records.AcceptedRegionInput` and native
+`region_bundle_globals` consume those inputs and emit physical **and** newly
+resolved nominal expressions through the same full/selected source producer.
+Source58's `abs_0_00001060` is an exact before/after cell, not an invented empty
+preimage. Missing physical imports refuse; ambiguous physical/nominal operand
+ownership remains conservative. `definition_region_storage` publishes each
+changed instruction and its identifier contribution together using the existing
+`adopt_instruction` and atomic component publisher. No second source authority.
+
+Retired for primary owned callers: `definition_routine_inputs.save`'s
+`_pages(source_selections)` reconstruction. Retained entry/reset uses accepted
+cells and validated native output bodies; the same component publisher installs
+and strictly retracts optional cold views/ownership on exact inverse. New primary
+contexts explicitly name the portable accepted-call claim model; existing
+physical-layout proofs are neither relabelled nor refreshed. Initial entry
+creation/reset still conservatively prepares a full owner; bounded entry
+admission is **not** qualified. Nonprimary compatibility stays pending the legacy
+policy decision, with no access change.
+
+Two functional follow-ups were required. Initial disk admission used to attach
+canonical owner binding **after** capture; `restoration_current_disk.admit` now
+passes the authenticated owner/plan identity into `definition_checkpoint.migrate`
+before native capture. The clean disk oracle independently derives that same
+binding from the validated plan and compares all source/dependency payloads.
+Second, an unrelated accepted nominal seed rebuilt unchanged region records with
+a new global entry epoch. Operation-owned claims now replace only that epoch
+when complete keyed present/absent entry inputs cover the entire producer/reader
+region and still validate. Missing read or selector coverage keeps the strict
+epoch; all other contribution, namespace, type and control fields remain exact.
+The composer retains proposed proof bytes/old epoch, never stamps a certificate
+to the competing head. Diagnostic policy withdrawal similarly keeps its original
+epoch: a changed global epoch makes those diagnostics unavailable, not current.
+
+Final pinned checks: **21 pass /107.39s** (raw/disk physical withdrawal/rejoin,
+full source/reference oracle, retained entry/inverse, owner/model/omission
+negatives, independent comment/nominal composition and real same-writer/callee
+input conflicts, memory/escape wider controls). The original job publishes with
+zero discard/retry. The old nominal observer expected withdrawn observations;
+complete wide capture now retains them, so the test compares **all** provenance
+rows to the full native oracle instead of excluding that range.
+
+Original resource tests plus final byte-mutation guards and actual normal native
+handoff: **8 pass,4 intended allocation reds /60.90s**. The four previously blocked
+tests reach unchanged assertions: raw/disk region378 requests vs350; raw/disk
+entry51 vs49 (470,930 requested bytes also exceeds466,630). Completed worker
+field146 /695,783 requests/bytes; completed call386 /2,768,552. The region-only
+account is378 /2,760,010 including joins6 /8,400. Do not conflate these scopes.
+No native allocator/data-layout tuning or new live/peak/cache-locality claim.
+Retained buffers are operation-owned ctypes instruction/physical-expression
+arrays, synchronously borrowed raw bytes, existing native solver arenas and
+returned source cells; no persistent DTO/cache or retained native state added.
+
+Final independent frozen disk proof: **1 pass /5.24s**, same candidate/engine;
+native and vasm independently assemble main/overlay/palette and all media bytes,
+including opaque coverage, match originals. Earlier first-green proof was at
+f494ad93; this final pin follows the canonical capture-binding repair.
+
+Open: historical allocation limits; actual 250ms and cap/strict growth on this
+new engine; conservative retained-entry preparation; broader producer/escape
+scope; existing routing/cold/mutable/legacy/full replacement gates. No inherited
+latency or0/64 claim. Native engine changed and fresh public admission was used;
+old saved proof identities are not re-admitted silently.
+
+Iteration accounting: three incremental native builds for actual C changes
+(last9.098s), no unchanged rebuild; early producer/entry/inverse and narrow
+composition failures were investigated with focused tests. Final controls and
+resources ran in isolated concurrent processes, so their elapsed times are test
+process costs, **not** normal latency benchmarks. One failed timing wrapper ran
+no compiler. No integrated suite, allocator experiment, per-edit frozen rebuild,
+packing, legacy migration, policy/default/authority/target change or private
+media/F.O.F.T. pilot. The existing final consumed/written byte guards remain.

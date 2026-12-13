@@ -1,0 +1,511 @@
+{
+  "baseline": "111cb2f90642f763b6743e69ca0f1864f2eaf5f3",
+  "baseline_evidence": "docs/validation/restore-native-resource-boundary-v30.json at 111cb2f9: source58 physical preimage missing; retained entry accesses retired source_selections.",
+  "commands": {
+    "controls": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_physical_nominal_cells.py tests/test_restore_region_call_contracts.py::test_call_contract_foreground_composition_and_real_conflict 'tests/test_restore_region_call_contracts.py::test_call_contract_unknown_or_escape_uses_safe_broad_path[memory-False]' 'tests/test_restore_region_call_contracts.py::test_call_contract_unknown_or_escape_uses_safe_broad_path[escape-True]' -q --tb=short",
+    "frozen": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_region_call_contracts.py::test_call_contract_frozen_exact_media_once -q --tb=short",
+    "resources": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]' 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]' 'tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[False-0]' 'tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[True-0]' tests/test_scoped_publication_proof.py::test_publication_final_guard_rejects_late_same_size_object_mutation tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff -q --tb=short"
+  },
+  "engine_sha256": "7a5a6dfedb1a897c59f6176aff6ffd13368ee683b41645e20e7a6d5b560eb4b5",
+  "guarantees": [
+    "Same selected native producer imports exact accepted physical expression slots and derives nominal slots; missing preimage refuses.",
+    "Primary retained entry/reset uses accepted owned cells and strict cold-group retirement, exact logical inverse.",
+    "Disk canonical owner binding is input to native capture, not attached after capture; full oracle uses independently validated plan.",
+    "Global entry epoch replaced in request claims only where complete keyed positive and absent inputs are checked; saved proof epochs never refreshed.",
+    "Independent nominal save and comments compose with original single gated job; same-writer and accepted-callee-input edits conflict.",
+    "Full provenance oracle compares all rows after nominal rival; obsolete unavailable-range exclusion removed.",
+    "Diagnostics withdrawal does not assert fresh global policy evidence; original epoch retained.",
+    "Final consumed and written same-size mutation guards unchanged and pass.",
+    "One final frozen native+vasm oracle checks main/overlay/palette and all media bytes."
+  ],
+  "implementation": "7d0bdc1df5629bcc4a5a4f9c33835a117f7b8597",
+  "open": [
+    "Original four allocation tests now reach intended failures: two378/350 and two51/49, no ceiling changes. Entry470930 requested bytes also exceeds466630 ceiling after call assertion.",
+    "Complete worker call operation386 requests/2768552 requested bytes vs historical region378/2760010, distinct accounting scopes; field146/695783. No allocator tuning.",
+    "No new0/64 total-work, v27 cap, 250ms, cold/mutable disk or whole replacement qualification. Prior receipts remain separate pins.",
+    "Retained entry creation/reset is conservative full owner preparation; no bounded entry claim.",
+    "Unknown source producers, nominal/physical same-slot ambiguity and unknown/escaping memory remain refusal or honest wider path.",
+    "Total live/peak heap, Python/libc allocator totals and hardware-cache behavior not measured.",
+    "Legacy nonprimary entry compatibility remains pending migration policy; no access changes."
+  ],
+  "process": {
+    "earlier_frozen_first_green_seconds": 6.39,
+    "final_frozen_run_after_controls": true,
+    "final_tests_run_in_two_parallel_isolated_processes": "controls and resources; seconds are process elapsed, not matched latency samples",
+    "iteration_overhead": "Initial producer/entry/inverse repairs and narrow guard observations retained in /tmp XML/logs; no broad suite or repeated media rebuild per edit. Final disk owner capture change justified repinning the independent byte oracle. One /usr/bin/time setup failed before compiler invocation.",
+    "last_build_seconds": 9.0982,
+    "native_builds": 3,
+    "unchanged_native_rebuilds": 0
+  },
+  "qualification": {
+    "controls": {
+      "elapsed_seconds": 107.384,
+      "tests": [
+        {
+          "result": "pass",
+          "seconds": 6.893,
+          "test": "tests.test_restore_physical_nominal_cells::test_real_physical_expression_is_a_native_before_input_and_output[False]"
+        },
+        {
+          "result": "pass",
+          "seconds": 7.969,
+          "test": "tests.test_restore_physical_nominal_cells::test_real_physical_expression_is_a_native_before_input_and_output[True]"
+        },
+        {
+          "result": "pass",
+          "seconds": 2.918,
+          "test": "tests.test_restore_physical_nominal_cells::test_omitted_physical_import_cannot_publish_partial_owned_cell[False]"
+        },
+        {
+          "result": "pass",
+          "seconds": 3.072,
+          "test": "tests.test_restore_physical_nominal_cells::test_omitted_physical_import_cannot_publish_partial_owned_cell[True]"
+        },
+        {
+          "result": "pass",
+          "seconds": 5.204,
+          "test": "tests.test_restore_physical_nominal_cells::test_retained_entry_uses_primary_cells_and_exact_inverse[False]"
+        },
+        {
+          "result": "pass",
+          "seconds": 4.617,
+          "test": "tests.test_restore_physical_nominal_cells::test_retained_entry_uses_primary_cells_and_exact_inverse[True]"
+        },
+        {
+          "result": "pass",
+          "seconds": 3.556,
+          "test": "tests.test_restore_physical_nominal_cells::test_retained_primary_context_refuses_omitted_or_wrong_owner_claim[False]"
+        },
+        {
+          "result": "pass",
+          "seconds": 3.598,
+          "test": "tests.test_restore_physical_nominal_cells::test_retained_primary_context_refuses_omitted_or_wrong_owner_claim[True]"
+        },
+        {
+          "result": "pass",
+          "seconds": 2.099,
+          "test": "tests.test_restore_physical_nominal_cells::test_epoch_replacement_requires_present_and_absent_entry_coverage[False]"
+        },
+        {
+          "result": "pass",
+          "seconds": 2.626,
+          "test": "tests.test_restore_physical_nominal_cells::test_epoch_replacement_requires_present_and_absent_entry_coverage[True]"
+        },
+        {
+          "result": "pass",
+          "seconds": 0.001,
+          "test": "tests.test_restore_physical_nominal_cells::test_initial_native_capture_refuses_invalid_canonical_owner_binding"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": false,
+            "foreground_before_release": true,
+            "rival": "comment",
+            "useful_overlap_seconds": 0.30944094299957214
+          },
+          "result": "pass",
+          "seconds": 6.909,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[comment-False]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": true,
+            "foreground_before_release": true,
+            "rival": "comment",
+            "useful_overlap_seconds": 0.3280608690001827
+          },
+          "result": "pass",
+          "seconds": 8.556,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[comment-True]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": false,
+            "foreground_before_release": true,
+            "rival": "nominal",
+            "useful_overlap_seconds": 1.1007821850016626
+          },
+          "result": "pass",
+          "seconds": 7.881,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[nominal-False]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": true,
+            "foreground_before_release": true,
+            "rival": "nominal",
+            "useful_overlap_seconds": 1.158016489000147
+          },
+          "result": "pass",
+          "seconds": 9.615,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[nominal-True]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": false,
+            "foreground_before_release": true,
+            "rival": "same_writer",
+            "useful_overlap_seconds": 0.7198676110001543
+          },
+          "result": "pass",
+          "seconds": 4.474,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[same_writer-False]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": true,
+            "foreground_before_release": true,
+            "rival": "same_writer",
+            "useful_overlap_seconds": 0.6731004339999345
+          },
+          "result": "pass",
+          "seconds": 4.771,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[same_writer-True]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": false,
+            "foreground_before_release": true,
+            "rival": "callee_input",
+            "useful_overlap_seconds": 1.0172212260004017
+          },
+          "result": "pass",
+          "seconds": 4.374,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[callee_input-False]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": true,
+            "foreground_before_release": true,
+            "rival": "callee_input",
+            "useful_overlap_seconds": 0.9741743939994194
+          },
+          "result": "pass",
+          "seconds": 4.852,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[callee_input-True]"
+        },
+        {
+          "result": "pass",
+          "seconds": 5.648,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_unknown_or_escape_uses_safe_broad_path[memory-False]"
+        },
+        {
+          "result": "pass",
+          "seconds": 7.381,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_unknown_or_escape_uses_safe_broad_path[escape-True]"
+        }
+      ],
+      "xml_sha256": "24f918d93b788f1ea6da05132c12244ee3b723a3371c98325c1f08dc125724fa"
+    },
+    "frozen": {
+      "elapsed_seconds": 5.234,
+      "tests": [
+        {
+          "call_frozen_verification": {
+            "all_media_bytes_exact": true,
+            "independently_assembled_owners": [
+              "main",
+              "overlay",
+              "palette"
+            ],
+            "seconds": 0.6593816749991674
+          },
+          "result": "pass",
+          "seconds": 4.871,
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_frozen_exact_media_once"
+        }
+      ],
+      "xml_sha256": "e6be91326609d643e16c6390f5446f96fe3626f9560f9856c44427f5458c4741"
+    },
+    "resources": {
+      "elapsed_seconds": 60.897,
+      "tests": [
+        {
+          "completed_call_work": {
+            "affected_region_nodes": 14,
+            "copied_definition_bytes": 25924,
+            "native_allocation_calls": 378,
+            "native_allocation_requested_bytes": 2760010,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "unrelated_region_nodes": 0,
+            "whole_owner_document_materialized": false
+          },
+          "failure": "assert 378 == 350",
+          "result": "red",
+          "seconds": 8.546,
+          "test": "tests.test_restore_region_call_contracts::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]"
+        },
+        {
+          "completed_call_work": {
+            "affected_region_nodes": 14,
+            "copied_definition_bytes": 25527,
+            "native_allocation_calls": 378,
+            "native_allocation_requested_bytes": 2760010,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "unrelated_region_nodes": 0,
+            "whole_owner_document_materialized": false
+          },
+          "failure": "assert 378 == 350",
+          "result": "red",
+          "seconds": 10.903,
+          "test": "tests.test_restore_region_call_contracts::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]"
+        },
+        {
+          "accepted_entry_provider": {
+            "bound_instruction_ffi_bytes": 14448,
+            "native_allocation_calls": 51,
+            "native_allocation_instrumentation": true,
+            "native_allocation_requested_bytes": 470930,
+            "native_original_copy_bytes": 0,
+            "native_state_retained": false,
+            "original_ffi_copy_bytes": 0,
+            "original_hash_bytes": 30,
+            "owned_native_arenas": {
+              "decode_arena_owned_bytes": 12680,
+              "graph_arena_owned_bytes": 163416,
+              "lookup_arena_owned_bytes": 42376,
+              "object_arena_owned_bytes": 16488
+            },
+            "policy_rows": {
+              "custom_structs": 3,
+              "entry_register_seeds": 4,
+              "function_summaries": 2,
+              "seeded_code_entrypoints": 0
+            },
+            "portable_input_deepcopy_count": 1,
+            "producer_rows": 3,
+            "solve_seconds": 0.006946531000721734,
+            "subject_serialized_bytes": 6475
+          },
+          "failure": "assert 51 <= 49",
+          "result": "red",
+          "seconds": 6.117,
+          "test": "tests.test_accepted_call_boundary::test_active_admission_owns_complete_source_sites[False-0]"
+        },
+        {
+          "accepted_entry_provider": {
+            "bound_instruction_ffi_bytes": 14448,
+            "native_allocation_calls": 51,
+            "native_allocation_instrumentation": true,
+            "native_allocation_requested_bytes": 470930,
+            "native_original_copy_bytes": 0,
+            "native_state_retained": false,
+            "original_ffi_copy_bytes": 0,
+            "original_hash_bytes": 30,
+            "owned_native_arenas": {
+              "decode_arena_owned_bytes": 12680,
+              "graph_arena_owned_bytes": 163416,
+              "lookup_arena_owned_bytes": 42376,
+              "object_arena_owned_bytes": 16488
+            },
+            "policy_rows": {
+              "custom_structs": 3,
+              "entry_register_seeds": 4,
+              "function_summaries": 2,
+              "seeded_code_entrypoints": 0
+            },
+            "portable_input_deepcopy_count": 1,
+            "producer_rows": 3,
+            "solve_seconds": 0.008827440000459319,
+            "subject_serialized_bytes": 6448
+          },
+          "failure": "assert 51 <= 49",
+          "result": "red",
+          "seconds": 6.871,
+          "test": "tests.test_accepted_call_boundary::test_active_admission_owns_complete_source_sites[True-0]"
+        },
+        {
+          "result": "pass",
+          "seconds": 2.82,
+          "test": "tests.test_scoped_publication_proof::test_publication_final_guard_rejects_late_same_size_object_mutation[consumed-False]"
+        },
+        {
+          "result": "pass",
+          "seconds": 3.765,
+          "test": "tests.test_scoped_publication_proof::test_publication_final_guard_rejects_late_same_size_object_mutation[consumed-True]"
+        },
+        {
+          "result": "pass",
+          "seconds": 2.784,
+          "test": "tests.test_scoped_publication_proof::test_publication_final_guard_rejects_late_same_size_object_mutation[written-False]"
+        },
+        {
+          "result": "pass",
+          "seconds": 3.315,
+          "test": "tests.test_scoped_publication_proof::test_publication_final_guard_rejects_late_same_size_object_mutation[written-True]"
+        },
+        {
+          "resource_handoff": {
+            "disk": false,
+            "native_calls": [
+              {
+                "native_allocator": {
+                  "calls": 142,
+                  "enabled": true,
+                  "requested_bytes": 691476,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_state_capacity_bytes": 134848,
+                "node_state_live_bytes": 24256,
+                "nodes": 2,
+                "typed_state_copy_bytes": 194048,
+                "typed_state_copy_calls": 32,
+                "typed_state_copy_capacity_bytes": 1078784,
+                "visits": 4
+              }
+            ],
+            "operation": "field",
+            "preimage_mismatches": [],
+            "refusal": null,
+            "worker_allocator": {
+              "native_allocation_calls": 146,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 695783
+            }
+          },
+          "result": "pass",
+          "seconds": 2.394,
+          "test": "tests.test_restore_native_resource_boundary::test_normal_native_resource_handoff[field-False]"
+        },
+        {
+          "resource_handoff": {
+            "disk": true,
+            "native_calls": [
+              {
+                "native_allocator": {
+                  "calls": 142,
+                  "enabled": true,
+                  "requested_bytes": 691476,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_state_capacity_bytes": 134848,
+                "node_state_live_bytes": 24256,
+                "nodes": 2,
+                "typed_state_copy_bytes": 194048,
+                "typed_state_copy_calls": 32,
+                "typed_state_copy_capacity_bytes": 1078784,
+                "visits": 4
+              }
+            ],
+            "operation": "field",
+            "preimage_mismatches": [],
+            "refusal": null,
+            "worker_allocator": {
+              "native_allocation_calls": 146,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 695783
+            }
+          },
+          "result": "pass",
+          "seconds": 2.561,
+          "test": "tests.test_restore_native_resource_boundary::test_normal_native_resource_handoff[field-True]"
+        },
+        {
+          "resource_handoff": {
+            "disk": false,
+            "native_calls": [
+              {
+                "native_allocator": {
+                  "calls": 220,
+                  "enabled": true,
+                  "requested_bytes": 1893463,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_state_capacity_bytes": 741664,
+                "node_state_live_bytes": 133680,
+                "nodes": 11,
+                "typed_state_copy_bytes": 1971488,
+                "typed_state_copy_calls": 320,
+                "typed_state_copy_capacity_bytes": 10787840,
+                "visits": 54
+              },
+              {
+                "native_allocator": {
+                  "calls": 152,
+                  "enabled": true,
+                  "requested_bytes": 858147,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_state_capacity_bytes": 202272,
+                "node_state_live_bytes": 36384,
+                "nodes": 3,
+                "typed_state_copy_bytes": 296784,
+                "typed_state_copy_calls": 48,
+                "typed_state_copy_capacity_bytes": 1618176,
+                "visits": 6
+              }
+            ],
+            "operation": "call_effect",
+            "preimage_mismatches": [],
+            "refusal": null,
+            "worker_allocator": {
+              "native_allocation_calls": 386,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 2768552
+            }
+          },
+          "result": "pass",
+          "seconds": 3.854,
+          "test": "tests.test_restore_native_resource_boundary::test_normal_native_resource_handoff[call_effect-False]"
+        },
+        {
+          "resource_handoff": {
+            "disk": true,
+            "native_calls": [
+              {
+                "native_allocator": {
+                  "calls": 220,
+                  "enabled": true,
+                  "requested_bytes": 1893463,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_state_capacity_bytes": 741664,
+                "node_state_live_bytes": 133680,
+                "nodes": 11,
+                "typed_state_copy_bytes": 1971488,
+                "typed_state_copy_calls": 320,
+                "typed_state_copy_capacity_bytes": 10787840,
+                "visits": 54
+              },
+              {
+                "native_allocator": {
+                  "calls": 152,
+                  "enabled": true,
+                  "requested_bytes": 858147,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_state_capacity_bytes": 202272,
+                "node_state_live_bytes": 36384,
+                "nodes": 3,
+                "typed_state_copy_bytes": 296784,
+                "typed_state_copy_calls": 48,
+                "typed_state_copy_capacity_bytes": 1618176,
+                "visits": 6
+              }
+            ],
+            "operation": "call_effect",
+            "preimage_mismatches": [],
+            "refusal": null,
+            "worker_allocator": {
+              "native_allocation_calls": 386,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 2768552
+            }
+          },
+          "result": "pass",
+          "seconds": 5.387,
+          "test": "tests.test_restore_native_resource_boundary::test_normal_native_resource_handoff[call_effect-True]"
+        }
+      ],
+      "xml_sha256": "44eb31c29e47cbc5c2e86571ad337a624f6deede393e02f13b4363c028f49ec8"
+    }
+  },
+  "scope": "Functional source/entry prerequisite, new public raw and canonical disk stores only; no resource or latency qualification, no legacy migration.",
+  "test_first": "9f50f405"
+}
