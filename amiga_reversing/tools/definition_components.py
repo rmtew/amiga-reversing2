@@ -1801,6 +1801,7 @@ class _PublicationProof:
     """
     def __init__(self, frame):
         self.frame=frame;self.logical=self.ownership=self.staged=None
+        self.parent=self.parent_claim=self.head_binding=None
         self.profile=dict(logical_proof_derivations=0,logical_proof_reuses=0,
                           ownership_proof_derivations=0,ownership_proof_reuses=0)
 
@@ -1825,6 +1826,36 @@ class _PublicationProof:
         except TypeError:
             return None
 
+    def bind_parent(self, parent, head):
+        """Operation-owned exact participant, separate from logical result key.
+
+        No capability is inferred from logical equality. Parent/header bytes and
+        selected objects remain in the same frame's final authentication set.
+        Old plain HEAD callers keep their existing full verification path.
+        """
+        self._live_frame()
+        pin=getattr(parent,'root_binding',None)
+        if pin is None or head is None:return
+        # A prepared facade may predate this commit's resource frame. Enrol
+        # its exact root and actual original/tool inputs, not just its logical
+        # key, before borrowing it. The final publisher reauthenticates these
+        # bytes; no fresh semantic facade or family derivation is required.
+        _,binding=parent.store.read_root(pin)
+        if binding!=pin:raise ValueError('prepared exact root differs; refresh and retry')
+        raw=_authenticate(parent.manifest['header'],parent.original,tool_authority=parent.tool_authority)
+        if raw!=parent.raw:raise ValueError('prepared original differs; refresh and retry')
+        self.parent=parent
+        self.parent_claim=(pin.revision,pin.snapshot,str(parent.original),id(parent.raw))
+        self.head_binding=_resources.freeze(head)
+
+    def prepared_parent(self):
+        self._live_frame()
+        if self.parent is None:return None
+        pin=getattr(self.parent,'root_binding',None)
+        actual=None if pin is None else (pin.revision,pin.snapshot,str(self.parent.original),id(self.parent.raw))
+        if actual!=self.parent_claim:raise ValueError('prepared exact parent changed; refresh and retry')
+        return self.parent
+
     def require_changes(self, access, groups, changes):
         self._live_frame()
         try:key=(_publication_identity(groups),_publication_identity(changes),
@@ -1840,13 +1871,26 @@ class _PublicationProof:
     def reusable(self, update):
         return update.reconcile is None or getattr(update.reconcile,'publication_inputs',None) is not None
 
+    @staticmethod
+    def physical_root(manifest):
+        pin=getattr(manifest,'root_pin',None)
+        plan=getattr(manifest,'selection_plan',None)
+        return (None if pin is None else (pin.revision,pin.snapshot),
+                None if plan is None else (_publication_identity(plan.before),_publication_identity(plan.after)))
+
+    def require_logical(self, update, live):
+        self._live_frame()
+        if not self.reusable(update) or self.logical is None or self.logical[0]!=self.binding(update,live):
+            raise ValueError('prepared logical certificate changed; refresh and retry')
+        self.profile['logical_proof_reuses']+=1
+
     def bind_stage(self, update, live, manifest, objects):
         key=self.binding(update,live)
-        self.staged=(key,_publication_identity(manifest),_publication_identity(objects.consumed),_publication_identity(objects.written)) if key is not None else None
+        self.staged=(key,_publication_identity(manifest),_publication_identity(objects.consumed),_publication_identity(objects.written),self.physical_root(manifest)) if key is not None else None
 
     def check_stage(self, update, live, manifest, objects):
         if self.staged is None:return
-        actual=(self.binding(update,live),_publication_identity(manifest),_publication_identity(objects.consumed),_publication_identity(objects.written))
+        actual=(self.binding(update,live),_publication_identity(manifest),_publication_identity(objects.consumed),_publication_identity(objects.written),self.physical_root(manifest))
         if actual!=self.staged:
             raise ValueError('prepared publication inputs changed; refresh and retry')
 
@@ -1980,11 +2024,18 @@ class ScopedComponentUpdate:
         staging_seconds = 0.0
         for attempt in range(1, 9):
             started = time.perf_counter()
+            from . import definition_root_selection as selection
+            head=(selection.RootSelection(base.store.root).head() if selection.indexed(base.store.root) else None)
             observed = base.store.resolve_head()
             if observed is None:
                 raise ValueError("semantic owner disappeared")
-            live = (base if observed == base.revision else
-                    CurrentDefinitions.open(base.store, base.original, revision=observed))
+            pin=None
+            if head is not None:
+                pin=(selection.RootSelection(base.store.root).resolve(observed,head=head)
+                     if hasattr(base.store,'project') else selection.RootPin.read(head['current']))
+                if pin.revision!=observed or selection.RootSelection(base.store.root).head()!=head:continue
+            live = (base if (base.root_binding==pin if pin is not None else observed==base.revision) else
+                    CurrentDefinitions.open(base.store, base.original, revision=pin or observed))
             manifest,staged_objects=self.stage(live,proof=proof)
             component_publication=None
             prepare_component=getattr(base.store,'prepare_component_head',None)
@@ -1993,22 +2044,49 @@ class ScopedComponentUpdate:
                 if component_publication is None:
                     staging_seconds+=time.perf_counter()-started
                     continue
+            if head is not None:
+                planned=(component_publication[2].selection_plan if component_publication is not None else manifest.selection_plan)
+                if planned is None:raise ValueError('missing exact publication envelope')
+                if component_publication is None:
+                    if planned.before!=head:
+                        staging_seconds+=time.perf_counter()-started
+                        continue
+                else:
+                    # Existing project preparation checked logical owner and
+                    # callable dependencies; bind its exact owner selection too.
+                    if selection.RootSelection(base.store.root).resolve(observed,head=planned.before)!=live.root_binding:
+                        staging_seconds+=time.perf_counter()-started
+                        continue
+                if proof is not None:
+                    # Refuse any changed staged participants before certifying.
+                    # Logical validation remains outside the exclusive lock.
+                    proof.check_stage(self,live,manifest,staged_objects)
+                    if proof.staged is not None and proof.reusable(self):
+                        self._checked_changes(live,merge=False,proof=proof)
+                        proof.check_stage(self,live,manifest,staged_objects)
+                        proof.require_logical(self,live)
+                        proof.bind_parent(live,planned.before)
             staging_seconds += time.perf_counter() - started
             if self.fault:
                 self.fault('metadata_staged')
             with base.store._lock(exclusive=True):
-                if base.store._head_unlocked() != observed:
+                if (selection.RootSelection(base.store.root).head()!=(proof.head_binding if proof is not None and proof.parent is not None else planned.before) if head is not None else
+                        base.store._head_unlocked()!=observed):
                     # Retry only immutable container reconciliation/staging.
                     # The existing dependency checker decides true conflicts.
                     continue
-                if component_publication is not None:
+                if head is None and component_publication is not None:
                     if not base.store.component_head_current(component_publication):continue
-                elif manifest.selection_plan is not None:
+                elif head is None and manifest.selection_plan is not None:
                     from .definition_root_selection import RootSelection
                     if RootSelection(base.store.root).head()!=manifest.selection_plan.before:continue
-                fresh = CurrentDefinitions.open(base.store, base.original, revision=observed)
+                # Same authenticated participant; final byte/tool guards below
+                # still recheck actual consumed/new data. No semantic reopen.
+                fresh=(proof.prepared_parent() if head is not None and proof is not None else None)
+                if fresh is None:fresh=CurrentDefinitions.open(base.store,base.original,revision=pin or observed)
                 if proof is not None:proof.check_stage(self,fresh,manifest,staged_objects)
-                self._checked_changes(fresh, merge=False,proof=proof)
+                if proof is not None and proof.parent is not None:proof.require_logical(self,fresh)
+                else:self._checked_changes(fresh,merge=False,proof=proof)
                 authenticated = (fresh.authenticate_objects() if self.objects is None
                                  else self.objects.bind_publication(fresh.store.root))
                 metadata_authenticated = staged_objects.bind_publication(fresh.store.root)

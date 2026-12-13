@@ -75,6 +75,7 @@ def test_normal_staged_proof_never_blesses_changed_inputs(tmp_path,monkeypatch,m
     with fixture_case(tmp_path,False) as (f,_),real_server() as origin:
         c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,source_routing='source-routes-v2')['revision']
         row=c.call('inspect',expected_revision=base,source_offset=6);stage=cc.ScopedComponentUpdate.stage;seen=[];restore=[]
+        before_head=(f['root']/'.restore-current/HEAD').read_bytes()
         def changed(update,live,**kw):
             manifest,objects=stage(update,live,**kw)
             if seen:return manifest,objects
@@ -98,7 +99,7 @@ def test_normal_staged_proof_never_blesses_changed_inputs(tmp_path,monkeypatch,m
             with pytest.raises(OperationRefusal):
                 c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'must_refuse',comment='Must not publish.')))
             assert seen
-            assert (f['root']/'.restore-current/HEAD').read_text().strip()==base
+            assert (f['root']/'.restore-current/HEAD').read_bytes()==before_head, 'refusal changed the exact committed root envelope'
         finally:
             for path,data,mode in restore:path.write_bytes(data);path.chmod(mode)
         with fresh_server() as (fresh,_):

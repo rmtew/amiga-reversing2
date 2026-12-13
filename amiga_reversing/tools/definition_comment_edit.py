@@ -98,6 +98,8 @@ def edit(current,*,offset,text,expected_revision,operation,fault=None):
                 raise ValueError('stale comment source boundary; refresh before retry')
             if comment_at(live,offset)!=old:
                 raise ValueError('stale comment dependency_conflict: preserve the changed annotation and refresh')
+        if current.root_binding is not None:
+            reconcile.publication_inputs=('comment-source-boundary-v1',primary_source,key,descriptor,offset,old)
         if fault:
             cc._flush_object_names(current.store.root)
             fault('objects_durable')
