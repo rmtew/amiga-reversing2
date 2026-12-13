@@ -1,0 +1,467 @@
+{
+  "baseline": "5e504c1671d11053678d18908b6a5a3b36803529",
+  "cases": [
+    {
+      "failure": null,
+      "name": "test_logical_identity_excludes_pack_order_and_generation",
+      "seconds": 0.03
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[offset]",
+      "seconds": 0.007
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[length]",
+      "seconds": 0.006
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[digest]",
+      "seconds": 0.007
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[generation]",
+      "seconds": 0.007
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[pack]",
+      "seconds": 0.007
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[logical]",
+      "seconds": 0.006
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[wrong_owner]",
+      "seconds": 0.006
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[missing]",
+      "seconds": 0.006
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[truncate]",
+      "seconds": 0.006
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[mutate]",
+      "seconds": 0.006
+    },
+    {
+      "failure": null,
+      "name": "test_wrong_physical_or_logical_binding_refuses[replace_symlink]",
+      "seconds": 0.007
+    },
+    {
+      "failure": null,
+      "name": "test_forged_pair_and_mixed_envelope_are_not_blessed",
+      "seconds": 0.013
+    },
+    {
+      "failure": null,
+      "name": "test_non_lifo_inverse_no_history_or_logical_locator_search",
+      "seconds": 0.097
+    },
+    {
+      "failure": null,
+      "name": "test_one_atomic_publication_crash_and_physical_stale_guard[root_durable]",
+      "seconds": 0.021
+    },
+    {
+      "failure": null,
+      "name": "test_one_atomic_publication_crash_and_physical_stale_guard[before_head]",
+      "seconds": 0.018
+    },
+    {
+      "failure": null,
+      "name": "test_fixed_coordinate_path_costs_and_smallest_record",
+      "seconds": 0.982
+    },
+    {
+      "failure": null,
+      "name": "test_unapproved_parent_cannot_launder_wrong_child",
+      "seconds": 0.018
+    },
+    {
+      "failure": null,
+      "name": "test_41_byte_cold_selected_read_with_150000_byte_set",
+      "seconds": 0.032
+    },
+    {
+      "failure": null,
+      "name": "test_same_size_backing_replacement_refuses_active_lease",
+      "seconds": 0.012
+    },
+    {
+      "failure": null,
+      "name": "test_final_guard_rechecks_actual_read_and_new_child_sets[consumed]",
+      "seconds": 0.038
+    },
+    {
+      "failure": null,
+      "name": "test_final_guard_rechecks_actual_read_and_new_child_sets[new_child]",
+      "seconds": 0.034
+    },
+    {
+      "failure": null,
+      "name": "test_frozen_envelope_refuses_self_consistent_other_generation",
+      "seconds": 0.018
+    },
+    {
+      "failure": null,
+      "name": "test_complete_absence_unknown_removal_and_rejoin_identity",
+      "seconds": 0.088
+    },
+    {
+      "failure": null,
+      "name": "test_reader_progress_while_repack_staging_is_held",
+      "seconds": 0.017
+    },
+    {
+      "failure": "Failed: UNQUALIFIED revision-only frozen selection: exact physical snapshot pin required",
+      "name": "test_existing_revision_only_frozen_selection_contract_is_not_yet_implemented",
+      "seconds": 0.017
+    }
+  ],
+  "cold_small_record": [
+    {
+      "admission": {
+        "directory_syncs": 3,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 3,
+        "frame_hash_bytes": 123,
+        "head_read_bytes": 0,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 111,
+        "record_bytes_constructed": 41,
+        "record_parse_bytes": 82,
+        "record_read_bytes": 82,
+        "record_reads": 2,
+        "records_constructed": 1,
+        "root_hash_bytes": 164,
+        "root_read_bytes": 0,
+        "set_hash_bytes": 41,
+        "written_bytes": 362
+      },
+      "cold": {
+        "directory_syncs": 0,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 0,
+        "frame_hash_bytes": 82,
+        "head_read_bytes": 0,
+        "head_write_bytes": 0,
+        "logical_hash_bytes": 74,
+        "record_bytes_constructed": 0,
+        "record_parse_bytes": 82,
+        "record_read_bytes": 82,
+        "record_reads": 2,
+        "records_constructed": 0,
+        "root_hash_bytes": 164,
+        "root_read_bytes": 164,
+        "set_hash_bytes": 0,
+        "written_bytes": 0
+      },
+      "logical_revision": "9c75faf7df41c4ce6529ab31f81867180db1d6e78da7fe82ba4a6722f13922f5",
+      "set_bytes": 41
+    },
+    {
+      "admission": {
+        "directory_syncs": 3,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 3,
+        "frame_hash_bytes": 300041,
+        "head_read_bytes": 0,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 300021,
+        "record_bytes_constructed": 150000,
+        "record_parse_bytes": 150041,
+        "record_read_bytes": 150041,
+        "record_reads": 3,
+        "records_constructed": 2,
+        "root_hash_bytes": 164,
+        "root_read_bytes": 0,
+        "set_hash_bytes": 150000,
+        "written_bytes": 150321
+      },
+      "cold": {
+        "directory_syncs": 0,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 0,
+        "frame_hash_bytes": 82,
+        "head_read_bytes": 0,
+        "head_write_bytes": 0,
+        "logical_hash_bytes": 74,
+        "record_bytes_constructed": 0,
+        "record_parse_bytes": 82,
+        "record_read_bytes": 82,
+        "record_reads": 2,
+        "records_constructed": 0,
+        "root_hash_bytes": 164,
+        "root_read_bytes": 164,
+        "set_hash_bytes": 0,
+        "written_bytes": 0
+      },
+      "logical_revision": "9c75faf7df41c4ce6529ab31f81867180db1d6e78da7fe82ba4a6722f13922f5",
+      "set_bytes": 150000
+    }
+  ],
+  "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_logical_snapshot_contract.py -q --tb=short --junitxml=/tmp/logical-snapshot-design.xml",
+  "fixed_coordinate_work": [
+    {
+      "admission": {
+        "directory_syncs": 4,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 4,
+        "frame_hash_bytes": 41750,
+        "head_read_bytes": 0,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 12978,
+        "record_bytes_constructed": 16930,
+        "record_parse_bytes": 24820,
+        "record_read_bytes": 24820,
+        "record_reads": 96,
+        "records_constructed": 66,
+        "root_hash_bytes": 164,
+        "root_read_bytes": 0,
+        "set_hash_bytes": 16930,
+        "written_bytes": 17251
+      },
+      "edit_readback": {
+        "directory_syncs": 3,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 3,
+        "frame_hash_bytes": 51149,
+        "head_read_bytes": 157,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 15825,
+        "record_bytes_constructed": 8442,
+        "record_parse_bytes": 42707,
+        "record_read_bytes": 42707,
+        "record_reads": 165,
+        "records_constructed": 33,
+        "root_hash_bytes": 328,
+        "root_read_bytes": 164,
+        "set_hash_bytes": 8442,
+        "written_bytes": 8763
+      },
+      "unrelated": 0
+    },
+    {
+      "admission": {
+        "directory_syncs": 12,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 12,
+        "frame_hash_bytes": 237966,
+        "head_read_bytes": 0,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 73722,
+        "record_bytes_constructed": 84530,
+        "record_parse_bytes": 153436,
+        "record_read_bytes": 153436,
+        "record_reads": 592,
+        "records_constructed": 330,
+        "root_hash_bytes": 164,
+        "root_read_bytes": 0,
+        "set_hash_bytes": 84530,
+        "written_bytes": 84851
+      },
+      "edit_readback": {
+        "directory_syncs": 3,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 3,
+        "frame_hash_bytes": 51149,
+        "head_read_bytes": 157,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 15825,
+        "record_bytes_constructed": 8442,
+        "record_parse_bytes": 42707,
+        "record_read_bytes": 42707,
+        "record_reads": 165,
+        "records_constructed": 33,
+        "root_hash_bytes": 328,
+        "root_read_bytes": 164,
+        "set_hash_bytes": 8442,
+        "written_bytes": 8763
+      },
+      "unrelated": 8
+    },
+    {
+      "admission": {
+        "directory_syncs": 68,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 68,
+        "frame_hash_bytes": 1641723,
+        "head_read_bytes": 0,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 508245,
+        "record_bytes_constructed": 557730,
+        "record_parse_bytes": 1083993,
+        "record_read_bytes": 1083993,
+        "record_reads": 4179,
+        "records_constructed": 2178,
+        "root_hash_bytes": 164,
+        "root_read_bytes": 0,
+        "set_hash_bytes": 557730,
+        "written_bytes": 558051
+      },
+      "edit_readback": {
+        "directory_syncs": 3,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 3,
+        "frame_hash_bytes": 51149,
+        "head_read_bytes": 157,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 15825,
+        "record_bytes_constructed": 8442,
+        "record_parse_bytes": 42707,
+        "record_read_bytes": 42707,
+        "record_reads": 165,
+        "records_constructed": 33,
+        "root_hash_bytes": 328,
+        "root_read_bytes": 164,
+        "set_hash_bytes": 8442,
+        "written_bytes": 8763
+      },
+      "unrelated": 64
+    }
+  ],
+  "fixture": {
+    "path": "tests/restore_workflow/two-owners.s",
+    "reuse": "Existing frozen public bytes; no assembler, native solver, media admission or new fixture construction.",
+    "sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc"
+  },
+  "identity_contract": {
+    "inverse": "Only current selected path plus bounded before-values; historical root reads forbidden during final non-LIFO inverse. Original logical revision restored, physical snapshot remains distinct.",
+    "logical": "Versioned owner/kind/exact payload + complete ordered typed child identities, with real complete-empty sentinel; excludes physical placement/generation. Unknown and literal digests remain distinct.",
+    "physical": "One root-envelope SHA binds logical revision, canonical owner and exact physical reference; each consumed frame independently checks physical bytes and its expected logical identity. Single HEAD carries both identities.",
+    "provenance": "New children need exact producer or accepted-parent ownership. Self-hashed/unapproved parents/envelopes do not approve their children. Raw external snapshot pins provide read-only authentication; real receipt/admission validation is not implemented in this model.",
+    "store": "Immutable changed sets and root envelopes, one mutable atomic HEAD. No child logical-ID-to-location map or persisted lookup directory. Final consumed/new-record checks and stale physical HEAD guard remain explicit."
+  },
+  "iteration_accounting": {
+    "cheap_model_iterations": "Each under two seconds, except final process envelope overhead; one initial model work red exposed variable absence identity; compact root framing uses the same reference representation, not decimal header lookup. No product integration/geometry trials.",
+    "exports_and_independent_media_rebuild": "none; no output-affecting product changes",
+    "full_matrix": "none",
+    "native_compile": "none",
+    "old_fixture_or_media_readmission": "none",
+    "unqualified_work_visible": "Actual admission growth, root/HEAD bytes, all frame/logical/set hash traffic and final rechecks included; deliberate whole-walk control is separate and fails the same work assertion."
+  },
+  "limits": {
+    "authority": "Media/tool custody, native engine and loaded implementation authentication unchanged and not exercised by this model. No new default or input admission.",
+    "live_cold": "Fresh model reader has no retained tree or parsed cache. This is not a real server/CLI process-restart or live latency qualification.",
+    "model_layout": "Uncompressed two-slot fixed uint32-coordinate tree is a boundedness witness, not a chosen production routing codec. Smallest record/frame counts and absolute admission/write work reported.",
+    "normal_entry": "Not executed; existing normal raw/disk source, exact inverse and frozen export tests remain unchanged. No replacement acceptance credit.",
+    "performance": "No 250ms claim, native/allocator count/peak or hardware-cache evidence. Model test wall time is not edit latency. Existing strict metadata/allocation/latency gates retained.",
+    "scope": "No arbitrary-key namespace, full producer-kind coverage, migration, root-archive compatibility, portable receipts or native semantic/assembly qualification claimed."
+  },
+  "next_gate": {
+    "choices_requiring_proof": [
+      "Canonical immutable root-envelope archive within existing RevisionStore, including first-publication, corruption/orphan, exact physical trust and crash semantics",
+      "Exact snapshot pin carried by existing request/receipt contract with every retained caller preserved"
+    ],
+    "name": "Durable revision-only root selection and exact snapshot provenance",
+    "normal_callers": [
+      "amiga_reversing/tools/definition_revisions.py:RevisionStore._head_unlocked/path",
+      "amiga_reversing/tools/definition_projects.py:ProjectDefinitions.open_owner",
+      "tests/test_restore_staged_publication.py:test_normal_metadata_syncs_are_staged_and_reused (export revision-only raw/disk)"
+    ],
+    "not_allowed": [
+      "global child digest-to-locator store",
+      "session-only lookup",
+      "root-directory/history search",
+      "silently substituting current physical generation for historical evidence",
+      "weakening exact revision inverse"
+    ],
+    "red": "test_existing_revision_only_frozen_selection_contract_is_not_yet_implemented: explicit refusal instead of a silent generation lookup or cache."
+  },
+  "ownership_ledger": {
+    "not_engineering_proof": "Python per-record objects and tuple/dictionary allocations are an executable specification, not a proposed native memory layout or allocator/cache-locality win.",
+    "producer": "Operation-owned contiguous pack bytearray, one sealing bytes copy, ephemeral frame/logical encoding bytes and produced-reference list; no producer retained by a pin.",
+    "reader": "Operation-owned exact physical file bindings and consumed references. No parsed/node cache, no whole-output copy or global locator map.",
+    "roots": "Small immutable typed pin and root envelope; one HEAD. Root selection compatibility explicitly red."
+  },
+  "result": {
+    "errors": 0,
+    "failed": 1,
+    "junit_sha256": "9e4b9c66fb2cd18a0d8006401a283a23b1bf2e6ba4303dcd3312728a7a34860d",
+    "passed": 25,
+    "seconds": 1.934,
+    "skipped": 0
+  },
+  "schema": "restore-logical-snapshot-design-v1",
+  "source_commit": "b08f4dcb1b2df56cd4fa466949b7bcc69f6b5503",
+  "status": "Design/model only. Identity split passes stated small cases; revision-only durable root selection remains explicitly unqualified. No normal Restore integration adopted.",
+  "whole_tree_walk_negative": [
+    {
+      "edit_readback": {
+        "directory_syncs": 3,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 3,
+        "frame_hash_bytes": 44386,
+        "head_read_bytes": 157,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 13786,
+        "record_bytes_constructed": 8442,
+        "record_parse_bytes": 35944,
+        "record_read_bytes": 35944,
+        "record_reads": 141,
+        "records_constructed": 33,
+        "root_hash_bytes": 328,
+        "root_read_bytes": 164,
+        "set_hash_bytes": 8442,
+        "written_bytes": 8763
+      },
+      "unrelated": 0
+    },
+    {
+      "edit_readback": {
+        "directory_syncs": 3,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 3,
+        "frame_hash_bytes": 57554,
+        "head_read_bytes": 157,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 18154,
+        "record_bytes_constructed": 8442,
+        "record_parse_bytes": 49112,
+        "record_read_bytes": 49112,
+        "record_reads": 205,
+        "records_constructed": 33,
+        "root_hash_bytes": 328,
+        "root_read_bytes": 164,
+        "set_hash_bytes": 8442,
+        "written_bytes": 8763
+      },
+      "unrelated": 8
+    },
+    {
+      "edit_readback": {
+        "directory_syncs": 3,
+        "existing_immutable_read_bytes": 0,
+        "file_syncs": 3,
+        "frame_hash_bytes": 89240,
+        "head_read_bytes": 157,
+        "head_write_bytes": 157,
+        "logical_hash_bytes": 30100,
+        "record_bytes_constructed": 8442,
+        "record_parse_bytes": 80798,
+        "record_read_bytes": 80798,
+        "record_reads": 423,
+        "records_constructed": 33,
+        "root_hash_bytes": 328,
+        "root_read_bytes": 164,
+        "set_hash_bytes": 8442,
+        "written_bytes": 8763
+      },
+      "unrelated": 64
+    }
+  ]
+}

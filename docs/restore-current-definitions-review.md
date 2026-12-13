@@ -11559,3 +11559,96 @@ PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_re
 It produces **2 intended product reds**; on the restored draft tip the identical
 stronger test produces **2 passes**. The frozen `be01ca53` four ordinary-adoption
 reds remain the acceptance baseline; no candidate pass is credited at the tip.
+
+## Logical revision / physical snapshot design proof after 5e504c16
+
+**Decision: the split is structurally viable in the small model; do not install
+it in Restore yet.** [The model and executable contract](../tests/test_logical_snapshot_contract.py)
+are test-only. Production, the normal raw/disk inverse assertions, and the
+rejected `c8797d47` implementation remain unchanged. This is neither a second
+workbench nor a replacement qualification result.
+
+A logical record commits to its versioned kind, canonical owner, exact payload
+and ordered **typed logical child identities**. Complete absence uses the
+existing `EMPTY` identity; unknown remains a different value. Physical locations,
+pack order and generation do not participate. A literal digest is not an owned
+child. Each physical frame separately commits to the complete payload and child
+locations/expected logical IDs. One immutable root envelope binds the logical
+revision, owner and exact physical root reference; its hash is the snapshot ID.
+The single atomic HEAD contains **both** identities. No logical-to-location table
+is consulted during construction, reading, inverse or publication.
+
+A reader verifies the exact frame hash, owner and generation, then recomputes its
+logical identity from the decoded typed record. It is not enough to check the
+physical hash alone. Nor may a newly self-hashed envelope certify its own child
+closure: a deliberately forged parent in the tests has the *correct logical
+root* but pairs A's expected identity with B's physical extent. Selected child
+read refuses; neither reading that unapproved parent nor wrapping it in a new
+self-hashed envelope grants publication provenance. New edges require exact
+producer ownership or an accepted parent/snapshot; the final guard rechecks
+actual consumed records and newly produced children before the locked HEAD
+comparison/publication. Raw external pins permit authenticated read-only
+selection, not self-acceptance of their children. Checked admission and existing
+frozen-receipt validation must establish that trust boundary in a real port.
+
+The pinned small cases show:
+
+- Reversed pack order and different generations give the same logical revision
+  and different snapshot IDs. A→B→undo A→cold reader→undo B restores the original
+  **revision**, without history lookup/replay; the final inverse forbids access
+  to historical root envelopes while it runs. Old and repacked snapshots remain
+  independently readable, including while repack staging is deterministically held.
+- Wrong offset/length/digest/generation/set, owner/overlay, truncation, mutation,
+  same-size replacement and mixed envelope/logical identities refuse. Missing
+  extents and modified consumed/new-child bytes cannot publish. Interrupted
+  root/HEAD stages retain the old HEAD; a physically stale writer refuses even
+  when its logical revision equals the repacked current revision.
+- At 0/8/64 unrelated coordinates, cold open→one-coordinate edit→durable
+  publication→two actual reads constructs 33 records/8,442 bytes, reads
+  165 records/42,707 bytes, writes 8,763 bytes, and performs three file and three
+  directory syncs in every row. Logical hash traffic is 15,825 bytes and frame
+  hash traffic 51,149 bytes in every row. An actual whole-tree-walk negative
+  breaks the same work assertion. An untimed full semantic oracle checks all
+  unchanged coordinates too. The 41-byte selected record has identical cold
+  work in 41- and 150,000-byte sets (82 frame bytes for two independent reads).
+
+Those resource results belong to a deliberately simple fixed uint32-coordinate
+proof tree. Its two naturally fixed-width reference slots expose absolute cost;
+this is **not** a proposal to replace the compressed routing layout with full
+spines. Admission constructs 66→2,178 records and writes 17,251→558,051 bytes in
+this model. It has Python per-record allocations, temporary logical/frame bytes,
+one operation-owned pack bytearray plus a sealing bytes copy, and operation-owned
+consumed/produced sets. Pins retain references, not producer buffers. Nothing
+here measures native allocation/peak, CPU-cache misses, normal elapsed latency,
+arbitrary namespace routing, media/tool authentication or whole Restore work.
+The original strict byte/allocation/250 ms gates remain red/unqualified.
+
+**One compatibility red intentionally prevents plumbing.** Existing
+`RevisionStore._head_unlocked()/path(revision)` and canonical owner-index values
+use one digest for root lookup; normal frozen export accepts a revision string
+alone (`test_normal_metadata_syncs_are_staged_and_reused`, raw and disk). After
+repacking, one logical revision can have several physical snapshots. A bare
+logical ID cannot specify which generation a frozen receipt selected. The model
+currently refuses it, and its executable compatibility case is red. It must not
+be made green by a session cache, root-directory search, a global object locator
+map, or treating a newly resolved snapshot as the original physical evidence.
+This is a model integration limit, **not a new defect in unchanged production**.
+
+The next shared contract must settle durable root resolution before a port:
+either one canonical immutable root-envelope archive in the existing revision
+store provides the logical-only compatibility selection (with its physical trust,
+first-publication, stale/corrupt/orphan and crash semantics proved), or the
+existing request/receipt boundary carries the exact snapshot pin while preserving
+all retained callers. This checkpoint does not assume either solution works.
+Then `RevisionStore`, raw HEAD, canonical owner references, reader leases,
+receipts/cursors and the final publisher must consume the same versioned pin;
+full/selected producers must emit the same canonical typed record universe.
+Old definitions require explicit checked migration; existing semantic proof
+identities must not be silently refreshed. No normal producer/writer is replaced
+until the unchanged normal raw/disk inverse and full resource gates pass.
+
+[restore-logical-snapshot-design-v1.json](validation/restore-logical-snapshot-design-v1.json)
+pins source `b08f4dcb`, the exact command and **25 model passes / 1 explicit
+revision-only compatibility red**, no skips. The run takes about two seconds;
+there is no native build, fixture re-admission, media/byte rebuild, full matrix,
+private input, production/default/authority/target change or merge.
