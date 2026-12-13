@@ -137,7 +137,7 @@ def test_normal_saved_definition_is_shared_region_input(tmp_path,record_property
             'kind':'array','array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
         profile=saved['job']['reconciliation']
         assert profile['scope']=='accepted_caller_and_owned_data_region'
-        assert profile['selected_nodes']==9
+        assert profile['accepted_program_work']['selected_instructions']==9
         assert profile['accepted_program_work']['source_range']==[0,38]
         assert profile['ordinary_work']['whole_owner_document_materialized'] is True
         after=normal.open_current(f['root'],project_root=ROOT)
@@ -331,7 +331,7 @@ def test_normal_canonical_disk_uses_same_caller_body_transaction(tmp_path,record
                 saved=normal_edit(client,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,
                     'kind':'array','array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
                 assert saved['job']['reconciliation']['scope']=='accepted_caller_and_owned_data_region'
-                assert saved['job']['reconciliation']['selected_nodes']==9
+                assert saved['job']['reconciliation']['accepted_program_work']['selected_instructions']==9
                 project,current=selected(f)
                 doc=current.document()
                 assert doc['member']=='main'

@@ -354,8 +354,7 @@ def reconcile_artifact(document, original, *, control=False, runtime_views=False
             _definition_profile={'scope':work['scope'],'accepted_program_work':work,
                 'listing_rows_built':work['listing_rows_built'],
                 'native_profile':{'control_discovery_seconds':0,'control_read_proof_passes':0,
-                    'preview_source_bytes':work['source_text_bytes']},
-                'selected_nodes':work['selected_instructions']}
+                    'preview_source_bytes':work['source_text_bytes']}}
             def close(self):pass
         return AcceptedGeneration(),{'accepted_program_replacement':result},work['seconds']
     artifact, captured, elapsed = _construct_artifact(
