@@ -11436,3 +11436,11 @@ the pytest temporary directory allow pure codec iterations without repeating
 admission/solve/save. The measured +344,657 authentication-growth, allocation and
 250 ms reds from 5fa8015f remain open. No native rebuild, default/authority change,
 private input, target change or full qualification was performed.
+
+The prerequisite also has a deliberate false-green control:
+`test_primary_reference_admission_marker_is_not_a_read_witness`. Adding the
+proposed schema/address fields to a loose-object manifest is insufficient; the
+normal request must actually hash the addressed `.records` extent with the
+expected extent length and digest. A loose-object read or a whole-set-sized hash
+cannot supply that witness. This is still a prerequisite, not a substitute for
+the blocked crash/migration/concurrency and total-work gates above.

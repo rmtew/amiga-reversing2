@@ -130,6 +130,7 @@ def build(directory,old_root,records,codec):
     Returned incoming refs are a comparison subject, not a runtime locator DB.
     """
     directory.mkdir(parents=True);data=bytearray();refs={};visiting=set();outside={};unknown=[]
+    barriers={'data_file_syncs':0,'directory_syncs':0}
     def emit(identity):
         if identity in refs:return refs[identity]
         if identity not in records:
@@ -154,14 +155,14 @@ def build(directory,old_root,records,codec):
         return reference
     for identity in sorted(records):emit(identity)
     sealed=bytes(data);identity=sha(sealed);pending=directory/'pending'
-    with pending.open('wb') as out:out.write(sealed);out.flush();os.fsync(out.fileno())
+    with pending.open('wb') as out:out.write(sealed);out.flush();os.fsync(out.fileno());barriers['data_file_syncs']+=1
     path=directory/(identity+'.records');os.replace(pending,path)
     fd=os.open(directory,os.O_RDONLY)
-    try:os.fsync(fd)
+    try:os.fsync(fd);barriers['directory_syncs']+=1
     finally:os.close(fd)
     return identity,refs,{'stored_bytes':len(data),'changed_records':len(records),'external_children':len(outside),
         'comparison_external_auth_bytes':sum(outside.values()),'unclassified_descriptors':unknown,
-        'data_file_syncs':1,'directory_syncs':1,
+        **barriers,
         'builder_peak_payload_lower_bound':sum(map(len,records.values()))+len(data)+len(sealed)}
 
 
@@ -211,3 +212,14 @@ def compare(directory,old_root,identities):
             'samples':samples}
     return {'layouts':out,'scope':'Layout comparison only; no normal adoption, root transaction, migration or whole-work/latency credit.',
         'baseline':{'new_files':len(records),'content_file_syncs':len(records),'payload_bytes':base}}
+
+
+def assert_primary_admission(root,storage,observed_hash_reads):
+    """Markers alone must not green the normal-route primary-read witness."""
+    assert storage is not None and storage.get('schema')=='restore-sealed-record-sets-v1', 'normal saved revision has no sealed changed-record authority'
+    assert root.get('reference_schema')=='restore-primary-extent-v1', 'normal reader still resolves digest-only loose objects'
+    address=root['address']
+    assert address['length']>0 and address['offset']>=0
+    assert address['sha256'] and address['set_identity']
+    assert any(Path(path).name==address['set_identity']+'.records' and size==address['length'] and digest==address['sha256']
+               for path,size,digest in observed_hash_reads), 'normal route did not authenticate its actual primary extent; loose-object markers are not adoption'

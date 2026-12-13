@@ -456,7 +456,7 @@ def _publication_binding_sample(tmp_path,disk,code,record_property,*,extent_chec
         origin=fixture.enter_context(real_server());client=MemberSession(origin,f)
         setup=time.perf_counter();client.call('state',migrate_current_definitions=True,**({'media_paths':f['media_paths']} if disk else {}))
         prepare_owner_jobs(client,edit=normal_edit);base=client.ready()['revision'];setup=time.perf_counter()-setup
-        local=threading.local();builds=[];puts=[];created=[];events=Timeline()
+        local=threading.local();builds=[];puts=[];created=[];hash_reads=[];events=Timeline()
         changed=gi.MetadataMap.changed;stage=cc.ScopedComponentUpdate.stage;put=cc._put;replace=os.replace
         from amiga_reversing.tools import definition_project_index as index
         def group_changed(value,*a,**kw):
@@ -475,6 +475,14 @@ def _publication_binding_sample(tmp_path,disk,code,record_property,*,extent_chec
             return replace(a,b,*args,**kw)
         with contextlib.ExitStack() as observe:
             work=observe.enter_context(measured(allocation_counts=True));set_phase('publication_workflow')
+            from amiga_reversing.tools import definition_resources as resources
+            hashed=resources.content_hash
+            def observed_hash(raw,path=None,**kw):
+                identity=hashed(raw,path,**kw)
+                if path is not None and kw.get('category') in ('index','definition','owner-metadata'):
+                    hash_reads.append((str(path),len(raw),identity))
+                return identity
+            observe.enter_context(patch.object(resources,'content_hash',observed_hash))
             for obj,name,fn in [(gi.MetadataMap,'changed',group_changed),(cc.ScopedComponentUpdate,'stage',staged),
                 (cc,'_put',written),(index,'_store',written),(os,'replace',renamed)]:observe.enter_context(patch.object(obj,name,fn))
             for obj,name,label in [(cc.ScopedComponentUpdate,'commit','commit'),(cc,'_persist_manifest','manifest'),
@@ -496,13 +504,13 @@ def _publication_binding_sample(tmp_path,disk,code,record_property,*,extent_chec
             'commit_profile':saved['commit_profile'],'exact_inverse':True})
         assert builds and any(r['phase'] for r in builds),'the actual publisher was not observed'
         assert not [r for r in builds if not r['phase']], 'proof preparation persisted intermediate owner roots instead of borrowing changed records'
-        if extent_check is not None:extent_check(current,saved,work,created)
+        if extent_check is not None:extent_check(current,saved,work,created,hash_reads)
 
 
 @pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
 def test_normal_saved_root_uses_primary_extent_references(tmp_path,disk,code,record_property):
     """Storage admission must be real, not a faster side write or warm lookup."""
-    def check(current,saved,work,created):
+    def check(current,saved,work,created,hash_reads):
         from tests.restore_workflow.extent_feasibility import compare
         comparison=compare(tmp_path/'extent-layouts',current.store.root,{r['sha256'] for r in created})
         record_property('primary_extent_layouts',{'disk':disk,'unrelated_code':code,**comparison})
@@ -511,10 +519,8 @@ def test_normal_saved_root_uses_primary_extent_references(tmp_path,disk,code,rec
         record_property('primary_extent_adoption',{'disk':disk,'unrelated_code':code,
             'root_reference':dict(root),'storage':storage,'normal_source_reference_and_inverse':True,
             'scope':'Actual normal save/readback/inverse before checking the required primary encoding; later extent-specific checks remain blocked if absent.'})
-        assert storage is not None and storage.get('schema')=='restore-sealed-record-sets-v1', 'normal saved revision has no sealed changed-record authority'
-        assert root.get('reference_schema')=='restore-primary-extent-v1', 'normal reader still resolves digest-only loose objects'
-        assert root['address']['length']>0 and root['address']['offset']>=0
-        assert root['address']['sha256'] and root['address']['set_identity']
+        from tests.restore_workflow.extent_feasibility import assert_primary_admission
+        assert_primary_admission(root,storage,hash_reads)
     _publication_binding_sample(tmp_path,disk,code,record_property,extent_check=check)
 
 
@@ -614,3 +620,18 @@ def test_primary_reference_candidate_refuses_omitted_or_unknown_slots(tmp_path,c
     opaque=canonical({'key':'unclassified','value':{'sha256':identity,'size':len(child),'unknown_reference_role':True}})
     with pytest.raises(ValueError,match='unclassified primary reference coverage'):
         build(tmp_path/'unknown',old,{identity:child,sha(opaque):opaque},codec)
+
+
+def test_primary_reference_admission_marker_is_not_a_read_witness(tmp_path):
+    from tests.restore_workflow.extent_feasibility import canonical,sha,build,assert_primary_admission
+    old=tmp_path/'old';(old/'objects').mkdir(parents=True)
+    raw=canonical({'key':'present','value':9});identity=sha(raw)
+    seal,refs,_=build(tmp_path/'sets',old,{identity:raw},'compact')
+    _,digest,offset,length=refs[identity]
+    storage={'schema':'restore-sealed-record-sets-v1'}
+    root={'reference_schema':'restore-primary-extent-v1','address':{'set_identity':seal,'sha256':digest,'offset':offset,'length':length}}
+    with pytest.raises(AssertionError,match='did not authenticate its actual primary extent'):
+        assert_primary_admission(root,storage,[(str(old/'objects'/(seal+'.json')),length,digest)])
+    with pytest.raises(AssertionError,match='did not authenticate its actual primary extent'):
+        assert_primary_admission(root,storage,[(str(tmp_path/'sets'/(seal+'.records')),length+1,digest)])
+    assert_primary_admission(root,storage,[(str(tmp_path/'sets'/(seal+'.records')),length,digest)])
