@@ -867,7 +867,7 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
         'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}
 
 
-async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False):
+async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True):
     """Uninstrumented real CLI stdio sessions; one separate trace operation.
 
     New spellings/notes force real before/after analysis and new immutable
@@ -877,7 +877,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
     import statistics
     from tests.restore_workflow.run import Session
     cli=Session(origin,fixture);project=fixture['target'];samples=[];requests=[];setup=[]
-    start=time.perf_counter();initial=await asyncio.to_thread(cli.call,'state',migrate_current_definitions=True,**route)
+    start=time.perf_counter();initial=await asyncio.to_thread(cli.call,'state',**({'migrate_current_definitions':True} if admit else {}),**route)
     admission=time.perf_counter()-start;base=initial['revision']
     start=time.perf_counter();await asyncio.to_thread(cli.call,'inspect',source_offset=6,**route)
     cold_cli=time.perf_counter()-start
@@ -927,11 +927,11 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
         for mode in ((('pinned','mutable') if pinned_first else ('mutable','pinned')) if cycles else ()):
             base=await mode_base(mode,base)
             row=await call('inspect',source_offset=6,expected_revision=base,**route)
-            started=time.perf_counter();warm,_=await operation(base,row,mode+'_warm');await inverse(warm,base)
+            started=time.perf_counter();warm,_=await operation(base,row,prefix+mode+'_warm');await inverse(warm,base)
             setup[-1]['warmup_seconds']=time.perf_counter()-started
             for n in range(cycles):
                 row=await call('inspect',source_offset=6,expected_revision=base,**route)
-                saved,sample=await operation(base,row,mode+'_'+str(n).zfill(2))
+                saved,sample=await operation(base,row,prefix+mode+'_'+str(n).zfill(2))
                 sample.update(mode=mode,iteration=n,instrumented=False,undo_seconds=await inverse(saved,base))
                 samples.append(sample)
         traced=None
