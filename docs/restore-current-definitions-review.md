@@ -10979,3 +10979,67 @@ versus canonical context); they were repaired using existing normal routes,
 without relaxing a guard. Valid disk qualification took10.18 s before the final
 pin. Frozen exports/rebuilds stay outside ordinary save timing. No private media,
 new machine input, target, default, authority, main, Pandora, pilot or merge change.
+
+## Owned binding proof-root replacement after de46e4df
+
+Test-first checkpoint `01e78936`; implementation `3e07f72b`. The normal-entry
+witness fails on the old implementation at the intended whole-owner capture
+assertion, then passes at base/code64/storage64, with fresh reopen and exact
+inverse. [Pinned receipt](validation/restore-owned-binding-proof-replacement-v1.json)
+contains commands, exact engine/source identities and phase counters. Native
+engine `a32ddc51…` is unchanged; no rebuild or integrated qualification was run.
+
+The certified caller/data transaction now gives the **same** admission proof
+producer its authenticated native entry/site set. `prepare_update` replaces
+only affected physical type/routine proofs; unrelated proof objects keep their
+exact dependency guards. It neither re-solves unrelated entry roots nor
+re-binds their old proofs. Selected region binding opens the named proof keys
+instead of enumerating/opening all routine proofs. Full admission and genuinely
+wider work retain full capture. A preserved proof whose old global dependency
+changed must still refuse/widen; preservation does not certify it current.
+
+The coherent focused run is **34 passed / 3 failed / 0 skipped**, 239.12 s. The
+three failures are the **unchanged original** normal-binding work gate, after
+actual source, clean semantic/diff oracle, fresh reopen and exact inverse pass.
+The same run preserves real shared-type/name conflicts, original-result
+independent composition and selective undo, unknown/missing/corrupt import
+refusal, and raw/canonical-disk source/byte controls. Four focused shared-writer
+compatibility checks pass on the pinned implementation (7.09 s).
+
+| Whole semantic job | Base | Code64 | Storage64 |
+| --- | ---: | ---: | ---: |
+| Native allocation requests, old → new | 462 → 462 | 7,440 → 624 | 641 → 641 |
+| Native requested bytes, old → new | 4,168,647 → 4,168,647 | 57,663,262 → 5,629,918 | 6,480,338 → 6,480,338 |
+| Authenticated object bytes | 450,537 | 2,876,568 | 1,012,936 |
+| Parsed object bytes | 130,158 | 1,061,910 | 222,196 |
+| Index lookups | 12,054 | 63,238 | 26,064 |
+| Object bytes authenticated under lock | 293,827 | 1,652,824 | 660,718 |
+
+This removes substantial unrelated native proof work, **not** the metadata
+slope. Base parsed work increases by 6,698 bytes: the affected prior type proof
+is explicitly consumed to refuse an outside nominal owner. The complete job,
+not just the nine-node native output component, is measured. Actual guarded
+mutable native bytes remain 14,638,960 under lock. Single instrumented CLI
+samples take 1.08/2.53/1.53 s durable and 1.34/2.91/1.84 s through current source
+plus outgoing references. They are neither repeated medians nor a 250 ms pass.
+Allocation requests are not owned capacity, peak live memory or cache misses;
+those measurements are not newly supplied.
+
+Audit/retirement disposition:
+
+| Boundary | Current disposition / exit proof |
+| --- | --- |
+| `prepare_update` → `type_scopes.capture` for certified owned binding | Whole-owner root solve and unrelated proof rebinding retired for this caller. Full/selected use the same producer; before/after complete native program, placement/type stability and outside nominal ownership are checked. Direct selected/full proof parity and changed/missing claim negatives pass. |
+| `_save_impl` → `current.document` / `owners.apply` | **Open original red.** Still full source/policy preparation. No bounded ordinary-save claim. |
+| `policy/data_block_layouts` and `source_policy_inputs` v1 | **Primary representation prerequisite.** Layouts are a whole value and the independent-owner ledger binds five projected families by one non-composable SHA. Replace these with canonical keyed owner/projection and namespace claims at the same root before removing validation; do not bolt on a lookup cache or refresh proof hashes. |
+| Native source input and raw current references/diff | **Open.** Full fact/span/policy imports and old family reads remain; code64 outgoing reference authentication is 353,746 vs 70,904 bytes at base. Keyed proof-root replacement alone does not migrate source authority/readback. |
+| Historical allocation controls | 481 request ceiling, 96-byte excess and call-effect 374/350 red remain unchanged from the preceding receipt, not waived or newly requalified. |
+| Older propagation observer | Reproduced on unchanged `de46e4df`: `entered.wait(30)` fails before its assertions because its patched entry points do not observe the current selected route. Same failure on the candidate; no assertion weakened. The real normal-client composition/conflict controls above pass separately. |
+
+Process overhead is recorded separately in the receipt: first red 5.58 s,
+selected-root controls 33.24 s, direct parity 1.24 s, coherent run 239.12 s,
+compatibility 7.09 s and matched stale-observer diagnosis 31.85 s. A small
+old-proof comparison-elision trial consumed 77.80 s plus a 38.22 s
+compatibility/observer check; its ~1.66 KB/48-lookup saving did not address the
+main boundary and was left out. No repeated engine build, private admission,
+default/authority change or target publication occurred.
