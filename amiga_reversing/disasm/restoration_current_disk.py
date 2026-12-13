@@ -100,7 +100,8 @@ def admit(directory, body, *, project_root, fault=None):
             if imports(policy):raise ValueError('author callable imports only after authenticated canonical project admission')
             document,artifact,_=dc.migrate(source.path,policy,member=name,
                 source_revision=legacy.revision,load_address=source.load_address,
-                entry_address=member['context']['entrypoint'],capture_source_definitions=True)
+                entry_address=member['context']['entrypoint'],capture_source_definitions=True,
+                disk_owner_binding={'input_revision':plan['revision'],'owner':name})
             owned_bodies=artifact._definition_owned_bodies
             artifact.close()
             from .manual_actions import load_manual_projection
@@ -111,7 +112,6 @@ def admit(directory, body, *, project_root, fault=None):
                     document=migrate(document,projection)
                     from .restoration_legacy_audit import migrate as migrate_audit
                     document=migrate_audit(document,directory,projection)
-            document=dc.seal({**document,'disk_owner_binding':{'input_revision':plan['revision'],'owner':name}})
             if member['kind']=='data' and document['definitions']['spans']:
                 raise ValueError('data-only owner acquired executable instructions')
             current=stage.import_current(document,source.path,expected_parent=None,capture_type_inputs=True,owned_bodies=owned_bodies)

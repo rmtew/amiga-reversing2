@@ -258,7 +258,7 @@ def test_call_contract_unknown_or_escape_uses_safe_broad_path(tmp_path,disk,mode
 
 
 @pytest.mark.parametrize('disk',[False,True])
-@pytest.mark.parametrize('rival',['comment','nominal','same_writer'])
+@pytest.mark.parametrize('rival',['comment','nominal','same_writer','callee_input'])
 def test_call_contract_foreground_composition_and_real_conflict(tmp_path,disk,rival,record_property):
     with call_case(tmp_path,disk) as (fixture,start),real_server() as server:
         c=MemberSession(server,fixture);base=c.call('state',migrate_current_definitions=True,**({'media_paths':fixture['media_paths']} if disk else {}))['revision']
@@ -282,8 +282,8 @@ def test_call_contract_foreground_composition_and_real_conflict(tmp_path,disk,ri
                         context=row['commands']['context'],parameters={'text':'Independent source note during call propagation.'},
                         evidence={'reason':'Outside owned derived source, separate lexical definition.','evidence_refs':[row['locator']['row_key']]})
                 else:
-                    addr=start+50 if rival=='nominal' else start
-                    params={'hunk':0,'addr':addr,'register':'A4' if rival=='nominal' else 'A0','struct_name':'Other'}
+                    addr=start+50 if rival=='nominal' else start+38 if rival=='callee_input' else start
+                    params={'hunk':0,'addr':addr,'register':'A4' if rival=='nominal' else 'A1' if rival=='callee_input' else 'A0','struct_name':'Other'}
                     foreground=c.complete(c.call('interpret',expected_revision=row['revision'],command_id='target.code.register_seed.add',
                         context=row.get('target_context',{'kind':'target'}),parameters=params,
                         evidence={'reason':'Real distinct or overlapping nominal input owner.','evidence_refs':[row['locator']['row_key']]}))
@@ -291,7 +291,7 @@ def test_call_contract_foreground_composition_and_real_conflict(tmp_path,disk,ri
                 assert not release.is_set()
             finally:
                 overlap=time.perf_counter()-began;release.set()
-            if rival=='same_writer':
+            if rival in ('same_writer','callee_input'):
                 with pytest.raises(OperationRefusal,match='dependency_conflict') as refused:c.complete(pending)
                 assert c.ready()['revision']==foreground['revision']
                 record_property('explicit_call_conflict',refused.value.payload)
@@ -301,15 +301,15 @@ def test_call_contract_foreground_composition_and_real_conflict(tmp_path,disk,ri
                 assert accepted['job']['discarded_work']==accepted['job']['retried_work']==0 and len(calls)==1
                 assert 'Pair_second(a2)' not in str(c.call('inspect',source_offset=start+44))
                 if rival=='comment':assert 'Independent source note' in str(c.call('inspect',source_offset=start+44))
-                unavailable=([start+50,start+56],) if rival=='nominal' else ()
-                if disk:clean_disk(c,unavailable_ranges=unavailable)
+                # The rival now uses complete owned wide output, rather than
+                # withdrawing the unrelated entry's observations. Compare all
+                # rows; excluding that entry would hide a stale contribution.
+                if disk:clean_disk(c)
                 else:
-                    def available_model(saved,clean,artifact):
-                        if unavailable:assert saved['source_dependencies']['unavailable_ranges']==list(unavailable)
-                        rows=lambda d:sorted(dc.canonical(r) for r in d['source_dependencies']['rows']
-                            if not any(lo<=r['consumer']<hi for lo,hi in unavailable))
+                    def complete_model(saved,clean,artifact):
+                        rows=lambda d:sorted(dc.canonical(r) for r in d['source_dependencies']['rows'])
                         assert rows(saved)==rows(clean)
-                    clean_reopen_agreement(c,dependency_kinds=(),observe=available_model)
+                    clean_reopen_agreement(c,dependency_kinds=(),observe=complete_model)
                 undo(c,accepted['actions'][0]);assert c.ready()['revision']==foreground['revision']
         undo(c,foreground.get('action',foreground.get('actions',[None])[0]));assert c.ready()['revision']==base
         record_property('call_contract_overlap',{'disk':disk,'rival':rival,'foreground_before_release':True,'useful_overlap_seconds':overlap})

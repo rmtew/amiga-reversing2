@@ -88,3 +88,36 @@ def test_retained_primary_context_refuses_omitted_or_wrong_owner_claim(tmp_path,
             elif kind=='model':changed[routines.GROUP][0]['call_context']['subject_model']='unproved-model'
             else:changed['policy']['custom_structs'][0]['name']='ChangedDependency'
             with pytest.raises(ValueError,match='stale or incompatible call'):routines.validate_call_contexts(changed)
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_epoch_replacement_requires_present_and_absent_entry_coverage(tmp_path,disk):
+    from amiga_reversing.tools import definition_region_storage as regions
+    with call_case(tmp_path,disk) as (f,start),real_server() as origin:
+        c=MemberSession(origin,f);c.call('state',migrate_current_definitions=True,**({'media_paths':f['media_paths']} if disk else {}))
+        owner=current(c,disk);name=regions.scopes.ROUTINES+f'{start:08x}'
+        record=owner._borrow_value(name);definition=record['region_storage']['region']
+        assert regions.entry_epoch_covered(definition,owner)
+        assert 'source_scope_epoch' not in regions.owned_record_claim(owner,name)['dependencies']
+        for omitted in ('reads_only','reads_and_selector'):
+            changed=copy.deepcopy(definition);inputs=changed['policy_inputs'];family='entry_register_seeds'
+            prefix=inputs['selectors'][family]['prefixes'][0]
+            del inputs['reads']['families'][family]['prefixes'][prefix]
+            if omitted=='reads_and_selector':inputs['selectors'][family]['prefixes'].remove(prefix)
+            assert not regions.entry_epoch_covered(changed,owner)
+            malformed={**record,'region_storage':{**record['region_storage'],'region':changed}}
+            borrow=type(owner)._borrow_value
+            def value(self,key,*args,**kwargs):
+                return malformed if key==name else borrow(self,key,*args,**kwargs)
+            with patch.object(type(owner),'_borrow_value',value):
+                assert regions.owned_record_claim(owner,name)==malformed
+
+
+def test_initial_native_capture_refuses_invalid_canonical_owner_binding(tmp_path):
+    from amiga_reversing.tools import definition_checkpoint as dc
+    for binding in ({'owner':'overlay','input_revision':'0'*64},
+                    {'owner':'main','input_revision':'wrong'},
+                    {'owner':'main','input_revision':'0'*64,'unproved':True}):
+        with pytest.raises(ValueError,match='invalid canonical disk owner capture binding'):
+            dc.migrate(tmp_path/'not-read',{},member='main',source_revision=None,
+                       load_address=0x1000,disk_owner_binding=binding)

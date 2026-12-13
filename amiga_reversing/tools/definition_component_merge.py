@@ -71,6 +71,14 @@ def merge_group(base,live,name,proposed):
         order=_order([key(r) for r in avalues],[key(r) for r in bvalues],
                      [key(r) for r in cvalues],c)
         return cc._group(base.store.root,['policy','entry_comments'],[c[k] for k in order])
+    if name.startswith('source_routine_boundaries/') and old and current and old['kind']==current['kind']==proposed['kind']=='value':
+        from .definition_region_storage import owned_record_claim
+        before=base._borrow_value(name)
+        # Only a complete region-owned input proof can replace the global
+        # entry epoch. Keep the proposed bytes (and its original proof epoch),
+        # never re-stamp the certificate to the competing head.
+        if before.get('region_storage') and owned_record_claim(base,name)==owned_record_claim(live,name):
+            return proposed
     if name=='source_dependencies':
         a,b,c=(owner._chunk(name,group['object']) for owner,group in ((base,old),(base,proposed),(live,current)))
         result=dict(c)
@@ -80,6 +88,11 @@ def merge_group(base,live,name,proposed):
                 aa,bb,ccc=({tuple(r) for r in value.get(key,[])} for value in (a,b,c))
                 if not aa<=bb or not aa<=ccc:_conflict(name)
                 result[key]=[list(r) for r in sorted(bb|ccc)]
+            elif key=='policy_sha256' and b.get(key) is None and b.get('component_bound') is True:
+                # Withdrawal is not a new whole-policy proof. Preserve the
+                # producer's original epoch below: a concurrent epoch change
+                # leaves diagnostics unavailable, never silently refreshed.
+                result[key]=None
             else:
                 if c.get(key) not in (a.get(key),b.get(key)):_conflict(name)
                 if key in b:result[key]=b[key]

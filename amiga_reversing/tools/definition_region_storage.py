@@ -1330,6 +1330,8 @@ def replace_expressions(current, before, after, work):
 
 def fixed_current(recipe,current):
     fixed=recipe['fixed']
+    if all(entry_epoch_covered(r,current) for r in (recipe['region'],*recipe['readers'].values())):
+        fixed={k:v for k,v in fixed.items() if k!='source_scope_epoch'}
     from . import source_symbol_program as symbols
     if symbols.GROUP in current.manifest['groups'] and recipe.get('dependency_semantics')==scopes.CANONICAL_DEPENDENCIES:
         symbols.code_policy_binding(current)
@@ -1341,6 +1343,43 @@ def selected_units(current,start,end):
     from . import source_symbol_program as symbols,definition_record_view as rv
     if symbols.GROUP not in current.manifest['groups']:return scopes.routines._units(current,start,end)
     return scopes.routines._checked_units(sorted((u for u in rv._rows(current,'source_selections',start,end) if start<=u['source_offset']<end),key=lambda u:u['source_offset']),start,end)
+
+def entry_epoch_covered(definition,current):
+    from . import definition_policy_records as policies
+    inputs=definition.get('policy_inputs',{})
+    selectors=inputs.get('selectors',definition.get('policy_selectors',{}))
+    reads=inputs.get('reads',definition.get('policy_reads'))
+    if (reads is None or set(selectors)!=policies.FAMILIES
+        or set(reads.get('families',{}))!=policies.FAMILIES
+        or any(set(reads['families'][f].get(k,{}))!=set(selectors[f].get(k,[]))
+               for f in policies.FAMILIES for k in ('keys','prefixes'))):return False
+    minimum=policies.region_selectors(definition['start'],definition['end'],[],[])
+    if any(not set(minimum[f]['prefixes'])<=set(selectors.get(f,{}).get('prefixes',[]))
+           for f in ('entry_register_seeds','seeded_code_entrypoints')):return False
+    try:policies.checked_selection(current,reads)
+    except ValueError:return False
+    return True
+
+
+def owned_record_claim(current,name,definition=None):
+    """Authenticate the same producer contribution and its actual inputs.
+
+    Replace only the global entry-epoch dependency when positive AND absent
+    entry lookups cover the entire owned region. Saved proof bytes stay intact;
+    all other fields, contributions, labels and control dependencies stay exact.
+    """
+    record=current._borrow_value(name)
+    recipe=record.get('region_storage')
+    if definition is None:definition=recipe['region'] if recipe else record
+    if (record.get('closed') is not True
+        or (definition['start'],definition['end'])!=(record['start'],record['end'])
+        or not entry_epoch_covered(definition,current)):return record
+    result={**record,'dependencies':{k:v for k,v in record['dependencies'].items() if k!='source_scope_epoch'}}
+    recipe=record.get('region_storage')
+    if recipe and all(entry_epoch_covered(r,current) for r in (recipe['region'],*recipe['readers'].values())):
+        result['region_storage']={**recipe,'fixed':{k:v for k,v in recipe['fixed'].items() if k!='source_scope_epoch'}}
+    return result
+
 
 def save(current, directory, source, intents, *, pending, objects, comments):
     """One native region/reader transaction on the shared atomic publisher."""
@@ -1402,7 +1441,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         call_key = scopes.ROUTINES + f"{call_target:08x}"
         if call_key not in groups:
             raise scopes.WiderAnalysisRequired("call target not admitted")
-        call_record_descriptor = groups[call_key]
+        call_record_descriptor = owned_record_claim(current,call_key)
         certificate = current._borrow_value(call_key).get("region_call_import")
         if not certificate or certificate["binding"] != binding(current.manifest["header"]):
             raise scopes.WiderAnalysisRequired("complete caller/import ownership not admitted")
@@ -1840,6 +1879,9 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             current.store.root, ["policy", "entry_comments"], comment_rows
         )
 
+    producer_inputs={scopes.ROUTINES+f"{r['start']:08x}":r for r in recipe['readers'].values()}
+    producer_claims={name:owned_record_claim(current,name,producer_inputs.get(name)) for name in producer_descriptors}
+
     def guard(_base, live):
         for output in outputs:
             source_input=getattr(output,'source_inputs',None)
@@ -1856,7 +1898,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             raise cc.DefinitionDependencyConflict(['native observation scope/absence'])
         if any({'root':token(live.manifest['groups'].get(name)),'order':live.manifest['groups'].get(name,{}).get('order')}!=expected for name,expected in owned_control.items()):
             raise cc.DefinitionDependencyConflict(['owned control contribution'])
-        if call_edit and live.manifest["groups"].get(call_key) != call_record_descriptor:
+        if call_edit and (call_key not in live.manifest["groups"] or owned_record_claim(live,call_key) != call_record_descriptor):
             raise cc.DefinitionDependencyConflict(["call import ownership"])
         if call_edit and live.manifest['groups']['policy/function_summaries']['chunks'].get(callable_name)!=callable_name_before:
             raise cc.DefinitionDependencyConflict(['callable definition namespace'])
@@ -1892,7 +1934,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             except scopes.WiderAnalysisRequired as error:
                 raise cc.DefinitionDependencyConflict(['region policy dependency']) from error
         for n, d in producer_descriptors.items():
-            if live.manifest["groups"].get(n) != d:
+            if n not in live.manifest["groups"] or owned_record_claim(live,n,producer_inputs.get(n))!=producer_claims[n]:
                 raise cc.DefinitionDependencyConflict(["storage contribution"])
         if scopes.seed_rows(live, start, end) != before_seeds:
             raise cc.DefinitionDependencyConflict(["region input roles"])
@@ -1912,7 +1954,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 raise cc.DefinitionDependencyConflict(["region output cell"])
 
     guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,observation_contract,
-        before_seeds,reader_seeds,producer_descriptors,source_before,model_before,expression_before,
+        before_seeds,reader_seeds,producer_descriptors,producer_claims,source_before,model_before,expression_before,
         groups[symbols.GROUP] if canonical else None,owned_control,call_key if call_edit else None,call_record_descriptor,
         groups.get('source_routine_inputs') if contextual else None,callable_name if call_edit else None,callable_name_before if call_edit else None,
         [(o.source_inputs.namespace,o.source_inputs.site_descriptors) for o in outputs if getattr(o,'source_inputs',None) is not None and not o.source_inputs.canonical])

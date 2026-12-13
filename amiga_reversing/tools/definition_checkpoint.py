@@ -657,13 +657,17 @@ def migrate(
     load_address,
     entry_address=0,
     capture_source_definitions=False,
+    disk_owner_binding=None,
 ):
+    if disk_owner_binding is not None and (not isinstance(disk_owner_binding,dict) or set(disk_owner_binding)!={"owner","input_revision"} or disk_owner_binding["owner"]!=member or not isinstance(disk_owner_binding["input_revision"],str) or len(disk_owner_binding["input_revision"])!=64 or any(c not in "0123456789abcdef" for c in disk_owner_binding["input_revision"])):
+        raise ValueError("invalid canonical disk owner capture binding")
     raw = Path(original).read_bytes()
     document = seal(
         {
             "schema": SCHEMA,
             "member": member,
             "source_revision": source_revision,
+            **({"disk_owner_binding":dict(disk_owner_binding)} if disk_owner_binding is not None else {}),
             "backend_sha256": cb.native_backend_identity(ROOT)["sha256"],
             "input": {"size": len(raw), "sha256": sha(raw)},
             "policy": policy,

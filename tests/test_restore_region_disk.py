@@ -126,6 +126,8 @@ def clean_disk(client, *, unavailable_ranges=(), control_occurrences=False):
     # Versioned primary native sites own support multisets, not discovery order.
     # Legacy ordinal checkpoints retain their exact ordered compatibility check.
     control_occurrences = control_occurrences or current.manifest['groups']['definitions/facts'].get('row_identity') == cc.CONTROL_SITES
+    owner_binding={'input_revision':project.plan.revision,'owner':'main'}
+    assert saved['disk_owner_binding']==owner_binding
     clean, artifact, _ = dc.migrate(
         client.fixture["original"],
         saved["policy"],
@@ -134,6 +136,7 @@ def clean_disk(client, *, unavailable_ranges=(), control_occurrences=False):
         load_address=0x1000,
         entry_address=0x1000,
         capture_source_definitions=True,
+        disk_owner_binding=owner_binding,
     )
     with contextlib.closing(artifact):
         clean_bodies=artifact._definition_owned_bodies
