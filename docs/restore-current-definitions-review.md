@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [active-effect closure prerequisite](#active-effect-closure-prerequisite-after-fc6c1f23) (test-only blocker). Latest implementation: [shared active-entry/source-site ownership](#shared-active-entrysource-site-ownership-after-95707202). Active-effect work and replacement acceptance remain red.
+Latest focused checkpoint: [primary extent-reference contract](#primary-extent-reference-contract-after-5fa8015f--test-first) and [measured final-guard interface blocker](#layout-comparison-and-the-final-guard-interface-blocker). This is test-only; latest production code remains 5fa8015f. Storage adoption, strict total-work, allocation and replacement acceptance remain red.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -11304,3 +11304,135 @@ are separated above. One final focused qualification362.10s. There were zero
 native builds, zero integrated sweeps, no broad render/build per ordinary edit,
 no access/authority/default, private media, game target, Pandora, pilot, main or
 merge changes. The public disposable fixtures use the existing normal harness.
+
+## Primary extent-reference contract after 5fa8015f — test first
+
+This contract is an encoding/publication replacement, not another source
+analysis or input-authority mode. The current digest-only JSON path remains
+until the candidate passes these gates through normal Restore. Primitive pack
+write speed or an externally supplied lookup map cannot qualify adoption.
+
+1. **Identity and address:** every primary root/reference has a versioned logical
+   identity and an independently authenticated bounded address. Bounds, record
+   kind, canonical owner and revision context are checked. Same logical bytes at
+   another physical address do not permit the publisher to skip its actual
+   consumed/written extent guard. Unknown or absent ownership remains unknown.
+2. **Direct cold access:** an authenticated parent supplies its selected child's
+   address. Opening a saved revision in a fresh process must neither scan other
+   extents nor reconstruct a digest-location map, traverse prior commits, or
+   re-admit originals/tools. No global locator is a second source of truth.
+3. **Set closure:** local references within one new set and external references
+   to older sealed sets are explicit. The root binds complete set identity and
+   all required extents. Self-addressing by a not-yet-known whole-set hash cannot
+   be solved by an unauthenticated placeholder or a later mutation of a root.
+4. **Publication:** one operation owns new canonical records and their storage
+   addresses. Sealed data content and required names become durable before any
+   component root, then project root, then HEAD. No per-file content barrier is
+   merely omitted. A failed/aborted writer never makes a partial root current.
+   Existing reader snapshots remain valid through competing saves and restart.
+5. **Correctness:** all consumed extents authenticate after preparation at the
+   final guard. Wrong location, corrupted/truncated data, missing durable child,
+   stale owner/engine/root and true namespace/type/call conflicts refuse. Genuine
+   disjoint composition and selective inverse preserve each accepted change.
+6. **Migration:** old state is fully authenticated before conversion. Current
+   definitions/original bytes remain authority; no history replay or silent
+   refresh of stale semantic proof identities. Encoding-only migration has no
+   authored delta. Old physical readers become migration/frozen-only after
+   coverage, never a permanent alternate ordinary writer.
+7. **Work:** fixed touched/dependent records at raw/disk base/+64 must not scan
+   unrelated extents or add a selected-read/authentication/parse regression.
+   Content barriers must follow sealed publication layers, not record count.
+   Admission, ordinary cold access, repeated live save/current source+refs, CLI
+   startup/status, frozen export and independent full verification are measured
+   separately. Existing strict growth, allocation and250ms budgets remain.
+
+Executable first gate: `test_normal_saved_root_uses_primary_extent_references`
+reuses the normal binding transaction and existing source/reference/inverse
+witness. It must fail on 5fa8015f at absent primary extent authority. The current
+root-build regression remains separately green. Later extent corruption,
+interruption, snapshot, migration and growth checks cannot earn green credit
+while this normal adoption assertion is blocked. Existing staged-publication,
+scoped-proof mutation, root-snapshot and byte-oracle controls remain mandatory;
+new codec comparisons may reuse them but cannot replace them.
+
+Layout comparison is limited to (a) canonical record payloads with direct extent
+references, and (b) compact typed node/reference records with local/external
+addresses. Compare actual changed-record corpus and cold selected traversals,
+including locator bytes/copies and final authentication. Do not resurrect the
+rejected packet-directory lookup design. A candidate which needs a side locator,
+whole-set tiny-read hash, or higher fixed selected work is rejected before
+ordinary write adoption; record its concrete failed gate.
+
+### Layout comparison and the final-guard interface blocker
+
+The normal prerequisite is red in all four cohorts **after** real save, current
+source/reference readback and exact inverse. No storage implementation is adopted
+in this checkpoint. The two test-only layouts are exercised on those same newly
+created records, not a synthetic hand-picked packet:
+
+| Cohort | Loose records / bytes | Canonical envelope bytes | Framed reference-slot bytes |
+| --- | ---: | ---: | ---: |
+| raw base | 240 / 117,778 | 216,145 | 78,878 |
+| raw +64 | 254 / 126,959 | 238,962 | 87,382 |
+| disk base | 245 / 120,358 | 220,343 | 80,154 |
+| disk +64 | 259 / 129,539 | 243,144 | 88,747 |
+
+The canonical candidate preserves the logical payload in a parent-carried JSON
+reference envelope. Reject it: all selected records grow. The framed candidate
+uses contiguous fixed-width reference slots, local references within one sealed
+set, explicit read-only loose references to older children, and independent
+per-record compression only when smaller. It reduces aggregate bytes, **but
+141/147 raw and 142/148 disk individual selected records grow**. Both write and
+sync one data file, then sync its containing directory. This is an observed
+changed-set primitive, not proof of fewer normal publication barriers. Existing
+normal roots/HEAD still use the unchanged publisher. Neither candidate is adopted
+or retained in production; this comparison does not qualify the total-work or
+250 ms gates.
+
+The decisive shared interface counterexample is executable in
+`test_existing_file_guard_cannot_certify_a_primary_extent`: an exact 41-byte
+framed record cold-reads and authenticates independently, while the current
+`OperationFrame.read` reads/hashes the entire 150,000-byte set and refuses its
+valid extent identity. The canonical counterpart is 70 versus 349,668 bytes.
+`OperationFrame.files/check`, `ObjectAccess.add/bind_publication`,
+`OwnerIndex._read_node/page_child/_run`, and group descriptors currently preserve
+only whole-path or digest/size identity. Putting a pack below `_put` would either
+retain that full read, require a prohibited locator directory, or lose final
+consumed-byte authentication. This is a code/interface blocker, not a reason to
+weaken final authentication or increase a cache.
+
+**Next coherent implementation boundary:** one typed primary reference must
+carry logical content identity plus authenticated extent/set context through
+node children, group/chunk descriptors, operation read sets and the final guard.
+Local references inherit the sealed set context; external references carry the
+older authenticated address. The final check must validate exactly consumed and
+new extents, not a whole set or only its pre-lock digest, while the same locked
+HEAD/semantic dependency checks remain. A checked admission must preserve exact
+portable meaning and original logical proof identity or explicitly refuse it.
+Only then can the existing publisher seal a final reachable changed-record set
+before publishing the one root. Replace the digest-only normal traversal and
+whole-path object guard together for that admitted representation; keep their
+old readers solely until migration/old frozen export is qualified. No runtime
+locator table or intermediate second authority is introduced here.
+
+| Required invariant | Evidence/status in this checkpoint |
+| --- | --- |
+| Real raw/disk save, source + references, inverse | Executed before all four intended admission reds. Existing publisher unchanged. |
+| Cold selected record; child refs; held old set | Pure codec controls pass without a builder/directory lookup. Not a cold normal-project reopen pass. |
+| Same-size selected corruption, wrong offset/set, missing/truncated child | Pure codec negatives pass. No normal-publication credit. |
+| Omitted child with a new self-consistent checksum; unknown descriptor shape | Explicit refusal controls pass; unknown is never complete-empty. |
+| Selected final authentication | Safe refusal, but bounded integration red: whole-path final guard above. |
+| Normal fewer content barriers; total fixed-touch work; fresh process; memory/latency | Unqualified; prerequisite red. No shifted-work or timing claim. |
+| Loss of unsynced child, crash at data/name/root/HEAD, disjoint/conflicting clients, selective inverse, authenticated migration and frozen byte oracle | Existing controls remain required and unchanged; **not rerun or credited for a new format** because none is adopted. Must execute on actual new publisher before retirement. |
+
+The corpus comparison separates builder/external-input authentication, encoded
+bytes, exact selected reads and Python traced peak. Traced peaks are not allocator
+request counts, native peaks or hardware-cache evidence. Building requires about
+33–45 ms under tracing and cold checks about 17–98 ms on the four diagnostic rows;
+these are not end-to-end normal latency measurements. Its old-reference input
+conversion reads 16,764→49,174 raw and 17,244→49,653 disk bytes; that legacy
+conversion must not become an ordinary-save phase. Public corpus snapshots in
+the pytest temporary directory allow pure codec iterations without repeating
+admission/solve/save. The measured +344,657 authentication-growth, allocation and
+250 ms reds from 5fa8015f remain open. No native rebuild, default/authority change,
+private input, target change or full qualification was performed.

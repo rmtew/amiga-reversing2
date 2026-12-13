@@ -421,6 +421,10 @@ def test_current_root_snapshot_allows_independent_save_and_requires_next_revisio
 
 @pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
 def test_normal_binding_builds_only_the_published_owner_root(tmp_path,disk,code,record_property):
+    return _publication_binding_sample(tmp_path,disk,code,record_property)
+
+
+def _publication_binding_sample(tmp_path,disk,code,record_property,*,extent_check=None):
     """Proof derivation borrows a changed-record view; only stage writes a root.
 
     Actual normal clients/source are the subject. No timing credit from this
@@ -492,3 +496,121 @@ def test_normal_binding_builds_only_the_published_owner_root(tmp_path,disk,code,
             'commit_profile':saved['commit_profile'],'exact_inverse':True})
         assert builds and any(r['phase'] for r in builds),'the actual publisher was not observed'
         assert not [r for r in builds if not r['phase']], 'proof preparation persisted intermediate owner roots instead of borrowing changed records'
+        if extent_check is not None:extent_check(current,saved,work,created)
+
+
+@pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
+def test_normal_saved_root_uses_primary_extent_references(tmp_path,disk,code,record_property):
+    """Storage admission must be real, not a faster side write or warm lookup."""
+    def check(current,saved,work,created):
+        from tests.restore_workflow.extent_feasibility import compare
+        comparison=compare(tmp_path/'extent-layouts',current.store.root,{r['sha256'] for r in created})
+        record_property('primary_extent_layouts',{'disk':disk,'unrelated_code':code,**comparison})
+        root=current.manifest['groups'].descriptor
+        storage=current.manifest.get('record_storage')
+        record_property('primary_extent_adoption',{'disk':disk,'unrelated_code':code,
+            'root_reference':dict(root),'storage':storage,'normal_source_reference_and_inverse':True,
+            'scope':'Actual normal save/readback/inverse before checking the required primary encoding; later extent-specific checks remain blocked if absent.'})
+        assert storage is not None and storage.get('schema')=='restore-sealed-record-sets-v1', 'normal saved revision has no sealed changed-record authority'
+        assert root.get('reference_schema')=='restore-primary-extent-v1', 'normal reader still resolves digest-only loose objects'
+        assert root['address']['length']>0 and root['address']['offset']>=0
+        assert root['address']['sha256'] and root['address']['set_identity']
+    _publication_binding_sample(tmp_path,disk,code,record_property,extent_check=check)
+
+
+@pytest.mark.parametrize('codec',['canonical','compact'])
+def test_primary_reference_candidate_cold_authentication(tmp_path,codec):
+    """Discriminating codec controls, not crash/publication acceptance credit."""
+    import json
+    from tests.restore_workflow.extent_feasibility import canonical,sha,build,ColdReader
+    old=tmp_path/'old';(old/'objects').mkdir(parents=True)
+    leaf=canonical({'key':'present','value':{'answer':42}})
+    child=sha(leaf);run=canonical({'run':'1','next':child});root=sha(run)
+    records={child:leaf,root:run};folder=tmp_path/'sets'
+    seal,refs,_=build(folder,old,records,codec)
+    incoming=refs[root];child_incoming=refs[child];del refs
+    cold=ColdReader(folder,old,codec)
+    raw,children=cold.read(incoming,set_identity=seal)
+    assert raw==run and set(children)=={child}
+    assert cold.bytes==incoming[3] and cold.calls==1
+    assert cold.read(children[child],set_identity=seal)[0]==leaf
+    # A different next generation cannot alter the held root or its extents.
+    next_records={sha(canonical({'key':'new','value':7})):canonical({'key':'new','value':7})}
+    other=tmp_path/'other';other_seal,_,_=build(other,old,next_records,codec)
+    assert ColdReader(folder,old,codec).read(incoming,set_identity=seal)[0]==run
+    with pytest.raises(ValueError,match='missing primary extent'):
+        ColdReader(folder,old,codec).read(incoming,set_identity=other_seal)
+    with pytest.raises(ValueError,match='changed primary extent'):
+        ColdReader(folder,old,codec).read((0,incoming[1],incoming[2]+1,incoming[3]),set_identity=seal)
+    path=folder/(seal+'.records');original=path.read_bytes()
+    with path.open('r+b') as out:out.seek(child_incoming[2]);out.write(bytes([original[child_incoming[2]]^1]))
+    with pytest.raises(ValueError,match='changed primary extent'):
+        ColdReader(folder,old,codec).read(children[child],set_identity=seal)
+    # A good root cannot bless a truncated/missing child; no cached parent or
+    # successful read of some other frame substitutes for this actual extent.
+    path.write_bytes(original[:child_incoming[2]+child_incoming[3]-1])
+    with pytest.raises(ValueError,match='changed primary extent'):
+        ColdReader(folder,old,codec).read(children[child],set_identity=seal)
+    path.unlink()
+    with pytest.raises(ValueError,match='missing primary extent'):
+        ColdReader(folder,old,codec).read(children[child],set_identity=seal)
+
+
+@pytest.mark.parametrize('codec',['canonical','compact'])
+def test_existing_file_guard_cannot_certify_a_primary_extent(tmp_path,codec,record_property):
+    """Pin the integration obstacle; refusal is safety, not extent acceptance."""
+    from tests.restore_workflow.extent_feasibility import canonical,sha,build,ColdReader
+    from amiga_reversing.tools import definition_resources as resources
+    old=tmp_path/'old';(old/'objects').mkdir(parents=True)
+    selected=canonical({'key':'selected','value':3})
+    # Distinct public data, deliberately incompressible enough to make the
+    # whole-file fallback visible even in the per-record compressed candidate.
+    import hashlib
+    unrelated=canonical({'key':'unrelated','value':''.join(hashlib.sha256(str(n).encode()).hexdigest() for n in range(4096))})
+    seal,refs,_=build(tmp_path/'sets',old,{sha(selected):selected,sha(unrelated):unrelated},codec)
+    reference=refs[sha(selected)];reader=ColdReader(tmp_path/'sets',old,codec)
+    assert reader.read(reference,set_identity=seal)[0]==selected
+    assert reader.bytes==reference[3]
+    path=tmp_path/'sets'/(seal+'.records');hashed=[];original=resources.content_hash
+    def observed(raw,path=None,**kw):
+        hashed.append(len(raw));return original(raw,path,**kw)
+    frame=resources.OperationFrame()
+    with patch.object(resources,'content_hash',observed):
+        # The current final guard's unit is (path, whole-file identity). Passing
+        # a valid bounded frame as that identity must fail, not authenticate the
+        # wrong bytes or silently widen an ordinary selected verification.
+        with pytest.raises(ValueError,match='input bytes do not match identity'):
+            frame.read(path,sha256=reference[1],size=reference[3])
+    assert hashed==[path.stat().st_size] and hashed[0]>reference[3]
+    record_property('primary_extent_guard_blocker',{'codec':codec,'selected_extent_bytes':reference[3],
+        'current_guard_hash_bytes':sum(hashed),'whole_file_fallback_refused':True,
+        'required_change':'One primary typed reference must survive node/descriptor decoding into extent-qualified OperationFrame and ObjectAccess final checks; no directory/cache translation.',
+        'acceptance':'blocked, not a normal-route extent pass'})
+
+
+@pytest.mark.parametrize('codec',['canonical','compact'])
+def test_primary_reference_candidate_refuses_omitted_or_unknown_slots(tmp_path,codec):
+    import base64,json,zlib
+    from tests.restore_workflow.extent_feasibility import canonical,sha,build,ColdReader,HEADER
+    old=tmp_path/'old';(old/'objects').mkdir(parents=True)
+    child=canonical({'key':'child','value':1});identity=sha(child)
+    parent=canonical({'run':'12','next':identity});parent_id=sha(parent)
+    folder=tmp_path/'sets';seal,refs,_=build(folder,old,{identity:child,parent_id:parent},codec)
+    reference=refs[parent_id]
+    with (folder/(seal+'.records')).open('rb') as source:
+        source.seek(reference[2]);encoded=source.read(reference[3])
+    if codec=='canonical':
+        value=json.loads(encoded);value['references']=[];omitted=canonical(value)
+    else:
+        body=zlib.decompress(encoded[5:]) if encoded[:1]==b'Z' else encoded[1:]
+        magic,size,count=HEADER.unpack_from(body);assert count==1
+        omitted=b'R'+HEADER.pack(magic,size,0)+body[HEADER.size:HEADER.size+size]
+    # Even a self-consistent per-extent checksum cannot certify a producer
+    # which omitted the current schema's real child. This is not just a damaged
+    # checksum negative that any byte comparison would detect.
+    bad_seal=sha(omitted);(folder/(bad_seal+'.records')).write_bytes(omitted)
+    with pytest.raises(ValueError,match='incomplete primary reference slots'):
+        ColdReader(folder,old,codec).read((0,bad_seal,0,len(omitted)),set_identity=bad_seal)
+    opaque=canonical({'key':'unclassified','value':{'sha256':identity,'size':len(child),'unknown_reference_role':True}})
+    with pytest.raises(ValueError,match='unclassified primary reference coverage'):
+        build(tmp_path/'unknown',old,{identity:child,sha(opaque):opaque},codec)
