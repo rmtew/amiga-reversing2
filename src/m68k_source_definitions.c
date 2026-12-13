@@ -1052,7 +1052,8 @@ int m68k_render_source_generation_producer_v2(const M68kAcceptedSourceGeneration
   return -1;
 }
 
-int m68k_render_source_generation_json_alloc_v2(const M68kAcceptedSourceGeneration *generation,char **out) {
+static int source_generation_json_alloc(const M68kAcceptedSourceGeneration *generation,
+    const M68kRenderPlan *identifiers,char **out) {
   if(!generation||!out||!generation->owned_domains||generation->state==M68K_SOURCE_OUTPUT_UNKNOWN)return -1;
   *out=NULL;JsonBuilder b={0};int status=-1;
   M68kAcceptedSourceGlobals g=generation->globals;
@@ -1078,6 +1079,16 @@ int m68k_render_source_generation_json_alloc_v2(const M68kAcceptedSourceGenerati
   int failed=json_builder_append(&b,"],\"globals\":")||json_builder_append(&b,globals)||json_builder_append(&b,",\"instructions\":[");free(globals);if(failed)goto done;
   for(size_t i=0;i<ni;++i)if((i&&json_builder_append(&b,","))||instruction_definition_json(&b,ins+i))goto done;
   if(json_builder_append(&b,"]"))goto done;
+  if(identifiers) {
+    if(identifiers->instruction_count!=ni || identifiers->label_count!=g.label_count ||
+        json_builder_append(&b,",\"instruction_identifiers\":["))goto done;
+    for(size_t n=0;n<ni;++n)
+      if((n && json_builder_append(&b,",")) || identifier_instruction_json(&b,identifiers->instructions+n))goto done;
+    if(json_builder_append(&b,"],\"label_identifiers\":["))goto done;
+    for(size_t n=0;n<g.label_count;++n)
+      if((n && json_builder_append(&b,",")) || identifier_label_json(&b,identifiers->labels+n))goto done;
+    if(json_builder_append(&b,"]"))goto done;
+  }
   const M68kSourceBodySet *bodies=&generation->globals.source_bodies;
   if((generation->owned_domains&M68K_SOURCE_DOMAIN_BODIES) &&
       (json_builder_append(&b,",") || source_bodies_json_append(&b,bodies)))goto done;
@@ -1090,6 +1101,10 @@ int m68k_render_source_generation_json_alloc_v2(const M68kAcceptedSourceGenerati
   if(json_builder_append(&b,"}}"))goto done;
   *out=json_builder_build(&b);status=*out?0:-1;
  done:json_builder_destroy(&b);return status;
+}
+
+int m68k_render_source_generation_json_alloc_v2(const M68kAcceptedSourceGeneration *generation,char **out) {
+  return source_generation_json_alloc(generation,NULL,out);
 }
 
 /* A body class proof over the SAME typed program consumed by the emitter.
@@ -1110,4 +1125,30 @@ int m68k_render_source_numeric_body_contract_v2(const M68kAcceptedSourceProgram 
     if(e->source_section_index==0 && e->source_offset>=start && e->source_offset-start<size)return -1;
   }
   return 0;
+}
+
+/* Full and selected producers hand their actual typed plan to one capture.
+ * No source JSON or whole candidate is reconstructed in this handoff. */
+int m68k_render_source_plan_generation_json_alloc_v2(const M68kObject *object,const M68kRenderPlan *p,
+    int named_metadata,char **out) {
+  if(!object || !p || !out || p->instruction_count>SIZE_MAX/sizeof(M68kAcceptedInstructionDefinition))return -1;
+  *out=NULL;int rc=-1;
+  M68kAcceptedInstructionDefinition *instructions=calloc(p->instruction_count?p->instruction_count:1,sizeof(*instructions));
+  if(!instructions)return -1;
+  for(size_t n=0;n<p->instruction_count;++n) {
+    const M68kRenderPlannedInstruction *row=p->instructions+n;
+    if(row->source_section_index>=object->section_count)goto done;
+    const M68kSection *source=object->sections+row->source_section_index;
+    M68kDecodeSectionIR section={0};section.section_index=row->source_section_index;section.data=source->data;section.size=source->data_size;
+    if(!m68k_render_instruction_definition_extract(&section,row,instructions+n))goto done;
+  }
+  M68kAcceptedSourceGlobals globals={p->expressions,p->expression_count,p->declarations,p->declaration_count,
+    p->labels,p->label_count,p->runtime_aliases,p->runtime_alias_count};
+  globals.source_bodies=p->source_bodies;
+  M68kAcceptedSourceGeneration generation={0};
+  if(!m68k_render_source_generation_create_v2(&globals,instructions,p->instruction_count,M68K_SOURCE_DOMAIN_ALL,&generation)) {
+    rc=source_generation_json_alloc(&generation,named_metadata?p:NULL,out);
+    m68k_render_source_generation_destroy_v2(&generation);
+  }
+done:free(instructions);return rc;
 }

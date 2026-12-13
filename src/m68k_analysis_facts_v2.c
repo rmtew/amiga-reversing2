@@ -2004,10 +2004,52 @@ static int runtime_unphased_absolute_control(const M68kRuntimeAddressSpace *spac
   return 0;
 }
 
+/* Full and selected declaration output share this exact source-label
+ * producer. Declared names are not executable roots or value assumptions. */
+int m68k_facts_v2_visit_named_labels(const M68kObject *object,const M68kAnalysisPolicy *policy,
+    int (*sink)(void *,uint32_t,uint32_t,uint8_t),void *user) {
+  if(!object || !policy || !sink)return -1;
+  for(size_t n=0;n<policy->named_label_count;++n) {
+    const M68kAnalysisNamedLabel *label=policy->named_labels+n;
+    size_t section=label->has_section_index?label->section_index:0;
+    if(label->domain==M68K_ANALYSIS_LABEL_DOMAIN_RUNTIME || section>=object->section_count)continue;
+    if(sink(user,(uint32_t)section,label->offset,M68K_FACT_CONFIDENCE_REQUIRED))return -1;
+  }
+  return 0;
+}
+static int named_label_lookup_sink(void *user,uint32_t section,uint32_t offset,uint8_t confidence) {
+  return label_lookup_create_label(user,section,offset,confidence);
+}
+
+/* Rebuild the final label table from complete contributions, in the same
+ * precedence as admission: independent roots, authored names, then requests.
+ * Requests remain a multiset; this is the existing label table reducer. */
+int m68k_facts_v2_join_source_labels(const M68kObject *object,const M68kDecodeIR *decode,
+    const M68kAnalysisPolicy *policy,const M68kFactIR *facts,M68kFactIR *output) {
+  if(!object || !decode || !policy || !facts || !output || !output->arena)return -1;
+  M68kFactsV2LabelLookup lookup={0};
+  if(label_lookup_build(&lookup,decode,output->arena))return -1;
+  for(size_t n=0;n<facts->fact_count;++n) {
+    const M68kFact *f=facts->facts+n;
+    if(f->kind==M68K_FACT_CODE_START && f->reason<M68K_FACT_CODE_START_REASON_CONTROL_TARGET &&
+        label_lookup_create_label(&lookup,f->section_index,f->offset,f->confidence))return -1;
+  }
+  if(m68k_facts_v2_visit_named_labels(object,policy,named_label_lookup_sink,&lookup))return -1;
+  for(size_t n=0;n<facts->label_request_count;++n) {
+    const M68kLabelRequest *r=facts->label_requests+n;
+    if(label_lookup_create_label(&lookup,r->section_index,r->offset,r->confidence))return -1;
+  }
+  for(size_t n=0;n<lookup.point_count;++n) {
+    const M68kAnalysisLabelPoint *p=lookup.points+n;
+    if(m68k_fact_ir_append_label_request(output,p->section_index,p->offset,p->confidence))return -1;
+  }
+  return 0;
+}
+
 static int seed_facts_from_object(const M68kObject *object, const M68kAnalysisPolicy *policy,
     M68kFactIR *facts, M68kFactsV2LabelLookup *label_lookup, M68kFactsV2WorkQueue *queue,
     M68kRuntimeAddressSpace *runtime_addresses, M68kFactsV2Profile *profile) {
-  size_t section_index, fixup_index, entry_index, label_index, symbol_index;
+  size_t section_index, fixup_index, entry_index, symbol_index;
   size_t implicit_entry_section = (size_t)-1;
   if (object == NULL || policy == NULL || facts == NULL || label_lookup == NULL ||
       queue == NULL || runtime_addresses == NULL || profile == NULL)
@@ -2091,15 +2133,7 @@ static int seed_facts_from_object(const M68kObject *object, const M68kAnalysisPo
     if (label_lookup_create_label(label_lookup, target_section, target_offset,
         M68K_FACT_CONFIDENCE_REQUIRED) != 0) return -1;
   }
-  for (label_index = 0U; label_index < policy->named_label_count; ++label_index) {
-    const M68kAnalysisNamedLabel *label = &policy->named_labels[label_index];
-    size_t target_section = label->has_section_index ? label->section_index : 0U;
-    if (label->domain == M68K_ANALYSIS_LABEL_DOMAIN_RUNTIME) continue;
-    if (target_section >= object->section_count) continue;
-    if (label_lookup_create_label(label_lookup, target_section, label->offset,
-        M68K_FACT_CONFIDENCE_REQUIRED) != 0)
-      return -1;
-  }
+  if(m68k_facts_v2_visit_named_labels(object,policy,named_label_lookup_sink,label_lookup))return -1;
   for (symbol_index = 0U; symbol_index < object->symbol_count; ++symbol_index) {
     const M68kSymbol *symbol = &object->symbols[symbol_index];
     const M68kSection *section;

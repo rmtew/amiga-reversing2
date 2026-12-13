@@ -11846,6 +11846,15 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *,const M68kDecodeIR 
 
 /* Observe the exact selected ordinary call contract; never resolve again or
  * promote an unknown component to an empty effect. This is not a closure. */
+int m68k_analysis_render_lookup_accepted_calls(const M68kRenderLookup *lookup,size_t section,uint32_t entry,const char *identity) {
+  for(size_t n=0;n<lookup->accepted_call_count;++n) {
+    const M68kRoutineAcceptedCall *r=lookup->accepted_calls+n;
+    if(r->section==section && r->entry==entry && r->function_summary_id && identity &&
+        !strcmp(r->function_summary_id,identity))return 1;
+  }
+  return 0;
+}
+
 static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t section,uint32_t consumer,
     const M68kRenderTypedFlowNode *node,int known,size_t target_section,uint32_t target,const M68kAnalysisFunctionSummary *summary,int generated) {
   if(!lookup->definition_dependencies) return 0;
@@ -11858,6 +11867,7 @@ static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t secti
   if(summary && !summary->effects_invalid && !summary->result_contract_invalid && !generated) {
     if(summary==inferred)state=1;
     else if(summary==declared)state=2;
+    if(state==2 && m68k_analysis_render_lookup_accepted_calls(lookup,target_section,target,summary->function_summary_id))state=1;
     if(state==2 && lookup->routine_inputs) {
       const M68kRoutineInputs *inputs=lookup->routine_inputs;
       for(size_t i=0;i<inputs->accepted_call_count;++i) {
@@ -11872,10 +11882,7 @@ static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t secti
    * transfer and emitted once by the converged definition collector below.
    * Only this cold output is mutable; node input/value packets stay untouched. */
   M68kRenderTypedFlowNode *owned=(M68kRenderTypedFlowNode *)node;
-  if(!owned->captured_call) {
-    owned->captured_call=arena_alloc(lookup->arena,sizeof(*owned->captured_call));
-    if(!owned->captured_call)return -1;
-  }
+  if(!owned->captured_call)return -1; /* Exact call-output array belongs to this graph. */
   *owned->captured_call=(M68kAcceptedCallUse){.target_section=(uint32_t)target_section,.target=target,
     .state=state,.target_known=(uint8_t)known,.identity=state?summary->function_summary_id:NULL};
   JsonBuilder b={0};char *json=NULL;int rc=-1;
@@ -12239,12 +12246,12 @@ static size_t typed_flow_node_initialize(M68kRenderTypedFlowNode *node) {
 
 static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
     M68kRenderTypedFlowNode **out_nodes, size_t *out_node_count, M68kSourceNodeIndex **out_node_by_offset,
-    uint32_t *out_node_by_offset_count, Arena *arena, M68kRoutineNodeWorkspace *workspace) {
+    uint32_t *out_node_by_offset_count, Arena *arena, M68kRoutineNodeWorkspace *workspace,int capture_calls) {
   M68kRenderTypedFlowNode *nodes = NULL;
   M68kSourceNodeIndex *node_by_offset = NULL;
   size_t candidate_index;
   uint32_t render_extent;
-  size_t node_count = 0U;
+  size_t node_count = 0U,call_count=0;
   if (out_nodes != NULL) *out_nodes = NULL;
   if (out_node_count != NULL) *out_node_count = 0U;
   if (out_node_by_offset != NULL) *out_node_by_offset = NULL;
@@ -12258,8 +12265,10 @@ static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint
   if (render_extent == 0U) return 0;
   for (candidate_index = 0U; candidate_index < section->candidate_count; ++candidate_index) {
     const M68kDecodeCandidate *candidate = &section->candidates[candidate_index];
-    if (candidate_is_accepted_start(section, accepted_start, candidate) && candidate->offset < render_extent)
+    if (candidate_is_accepted_start(section, accepted_start, candidate) && candidate->offset < render_extent) {
       ++node_count;
+      if(capture_calls && candidate_has_call_flow_local(candidate))++call_count;
+    }
   }
   size_t capacity=node_count ? node_count : 1;
   if(capacity>SIZE_MAX/sizeof(*nodes)) return -1;
@@ -12291,12 +12300,19 @@ static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint
     if(!node_by_offset->dense) goto oom;
     for(candidate_index=0;candidate_index<node_by_offset->count;++candidate_index) node_by_offset->dense[candidate_index]=SIZE_MAX;
   }
-  node_count = 0U;
+  /* Cold outputs are an exact contiguous graph-lifetime array. Reserving
+   * before solver scratch marks avoids both per-visit allocations and the
+   * second arena lifetime of the former lookup-owned individual records. */
+  M68kAcceptedCallUse *call_outputs=call_count?arena_calloc(arena,call_count,sizeof(*call_outputs)):NULL;
+  if(call_count && !call_outputs)goto oom;
+  call_count=0;node_count = 0U;
   for (candidate_index = 0U; candidate_index < section->candidate_count; ++candidate_index) {
     const M68kDecodeCandidate *candidate = &section->candidates[candidate_index];
     if (!candidate_is_accepted_start(section, accepted_start, candidate) || candidate->offset >= render_extent)
       continue;
     nodes[node_count].candidate = candidate;
+    if(capture_calls && candidate_has_call_flow_local(candidate))nodes[node_count].captured_call=call_outputs+call_count++;
+
     if(node_by_offset->dense) node_by_offset->dense[candidate->offset]=node_count;
     else {
       if(node_count && node_by_offset->selected[node_count-1].offset>=candidate->offset) goto oom;
@@ -12362,6 +12378,56 @@ typedef struct M68kRenderTypedFlowWorkflow {
 
 static void accepted_call_summary_ir(const M68kRenderLookup *,const M68kRenderInferredFunctionSummary *,M68kFunctionSummaryIR *);
 static int record_accepted_call_inputs(M68kRenderLookup *,const M68kDecodeIR *);
+/* A portable selected input is a complete existing graph closure. The same
+ * final graph owns call-entry joins, including affine bases, value origins and
+ * aliases independently of nominal type. Never serialize native packets. */
+static int accepted_program_index_compare(const void *a,const void *b) {
+  size_t x=*(const size_t *)a,y=*(const size_t *)b;return (x>y)-(x<y);
+}
+static int record_accepted_program_input(M68kRenderLookup *lookup,const M68kDecodeIR *decode,
+    const M68kRenderTypedFlowWorkflow *flow) {
+  if(!lookup->definition_dependencies || lookup->routine_inputs || !flow->graphs || flow->section_count!=1 || !lookup->policy)return 0;
+  const M68kRenderTypedFlowGraph *g=flow->graphs;
+  uint32_t entry=lookup->policy->has_entry_offset ? lookup->policy->entry_offset : 0;
+  size_t root=source_node_at(g->node_by_offset,entry),count=0,head=0;
+  if(root>=g->node_count || !g->nodes[root].is_root)return 0;
+  uint8_t *seen=calloc(g->node_count?g->node_count:1,1);
+  size_t *queue=malloc((g->node_count?g->node_count:1)*sizeof(*queue));
+  if(!seen || !queue){free(seen);free(queue);return -1;}
+  int rc=-1,complete=1;JsonBuilder b={0};
+  seen[root]=1;queue[count++]=root;
+  while(head<count) {
+    const M68kRenderTypedFlowNode *node=g->nodes+queue[head++];
+    if(!node->has_in || !node->accepted_subject_complete)complete=0;
+    if(node->candidate->offset!=entry && node->is_root)complete=0;
+    for(size_t k=0;k<node->successor_count+1;++k) {
+      size_t next=k<node->successor_count?node->successors[k]:node->call_target;
+      if(next<g->node_count && !seen[next]){seen[next]=1;queue[count++]=next;}
+    }
+    if(candidate_has_call_flow_local(node->candidate) &&
+        (!node->captured_call || !node->captured_call->state || node->call_target>=g->node_count))complete=0;
+  }
+  for(size_t n=0;n<count;++n) {
+    size_t node=queue[n];
+    for(size_t k=g->predecessor_offsets[node];k<g->predecessor_offsets[node+1];++k)
+      if(!seen[g->predecessors[k]])complete=0;
+    if(g->call_inputs_enabled)for(size_t k=g->call_predecessor_offsets[node];k<g->call_predecessor_offsets[node+1];++k)
+      if(!seen[g->call_predecessors[k]])complete=0;
+  }
+  qsort(queue,count,sizeof(*queue),accepted_program_index_compare);
+  if(json_builder_create(&b) || json_builder_appendf(&b,
+      "{\"schema\":\"native-accepted-program-v1\",\"entry\":%u,\"complete\":%s,\"code\":[",entry,complete?"true":"false"))goto done;
+  for(size_t n=0;n<count;++n) {
+    const M68kDecodeCandidate *c=g->nodes[queue[n]].candidate;
+    if(json_builder_appendf(&b,"%s{\"section\":0,\"offset\":%u,\"size\":%u,\"target_cpu\":%u}",n?",":"",c->offset,c->byte_count,c->target_cpu))goto done;
+  }
+  if(json_builder_append(&b,"],\"input_domains\":\"ordinary-entry-and-call-joins\"}"))goto done;
+  char *text=json_builder_build(&b);if(!text)goto done;
+  M68kRoutineDependency out={.kind=M68K_ROUTINE_ACCEPTED_PROGRAM,.section=0,.consumer=entry,.semantic_inputs_json=text};
+  rc=lookup->definition_dependencies(lookup->definition_dependencies_user,&out);free(text);
+done:free(seen);free(queue);json_builder_destroy(&b);return rc;
+}
+
 static int typed_flow_record_definition_dependencies(M68kRenderLookup *,const M68kDecodeIR *,
     uint8_t **,const M68kRenderTypedFlowWorkflow *);
 
@@ -12672,7 +12738,7 @@ static int typed_flow_graph_build(M68kRenderTypedFlowGraph *graph, M68kRenderLoo
   memset(graph, 0, sizeof(*graph));
   if (typed_flow_build_nodes(section, accepted_start, &graph->nodes, &graph->node_count,
       &graph->node_by_offset, &graph->node_by_offset_count, arena,
-      lookup->routine_inputs ? lookup->routine_inputs->node_workspace : NULL) != 0) {
+      lookup->routine_inputs ? lookup->routine_inputs->node_workspace : NULL,lookup->definition_dependencies!=NULL) != 0) {
     return -1;
   }
   if (typed_flow_build_successors_for_nodes(lookup, section, accepted_start, graph->nodes, graph->node_count,
@@ -14325,10 +14391,11 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
         }
       }
       proof.resolved_type=proof.name ? 0 : 1;
+      if(node)((M68kRenderTypedFlowNode *)node)->accepted_subject_complete=(uint8_t)proof.resolved_type;
       if(lookup->definition_dependencies(lookup->definition_dependencies_user,&proof)) return -1;
     }
   }
-  return 0;
+  return record_accepted_program_input(lookup,decode,flow);
 }
 
 static int typed_flow_record_final_accesses(M68kRenderLookup *lookup, const M68kDecodeIR *decode,

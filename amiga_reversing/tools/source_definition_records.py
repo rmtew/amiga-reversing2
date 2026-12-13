@@ -1180,13 +1180,13 @@ def capture_source_definitions(document, artifact, captured, *, raw=None):
     if 'source_dependencies' in captured or document['policy'].get('memory_regions'):
         dependencies=[]
         for row in captured.get('source_dependencies',[]):
-            if row['kind']==16:
+            if row['kind'] in (16,18):
                 # Bind a newly produced native definition once. Selected saves
                 # retain this contribution; they never refresh its identity.
                 from .definition_region_storage import binding
                 native=json.loads(row['semantic_inputs_json'])
                 row={**row,'semantic_inputs_json':dc.canonical({
-                    'schema':'accepted-call-definition-v1','binding':binding(document),
+                    'schema':('accepted-call-definition-v1' if row['kind']==16 else 'accepted-program-definition-v1'),'binding':binding(document),
                     'native':native,'native_sha256':dc.sha(dc.canonical(native))}).decode()}
             dependencies.append(row)
         document['source_dependencies'] = {
@@ -1821,3 +1821,263 @@ def dependency_rows_at(current,section,offset):
 
 if __name__ == "__main__":
     main()
+
+def reconcile_owned_binding(before, candidate, raw, dll):
+    """One owned caller/data generation, using ordinary call-entry transfer.
+
+    This currently consumes the wider preparer's authenticated projection. It
+    does not claim bounded metadata preparation or sparse source-map capacity.
+    Only complete read-only closure is eligible; other cases keep wider work.
+    """
+    import json,tempfile,time
+    from pathlib import Path
+    from . import definition_checkpoint as dc,definition_call_boundaries as calls
+    from . import definition_routine_inputs as routines,source_symbol_program as symbols
+    from .definition_type_scopes import WiderAnalysisRequired,native_allocation_snapshot
+    from .definition_region_storage import binding
+    from amiga_reversing.disasm import restoration_owner_composition as composition
+    from amiga_reversing.disasm import restoration_owner_definitions as owners
+    from .definition_resources import read
+    read(LOADED_SOURCE.path,sha256=LOADED_SOURCE.sha256,category='tool-source')
+    if not hasattr(dll,'platform_file_accepted_region_program_v1'):
+        raise WiderAnalysisRequired('native owned program producer requires matching-engine re-admission')
+    if symbols.present(before):raise WiderAnalysisRequired('owned binding requires canonical source import integration')
+    if binding(before)!=binding(candidate) or dc.cb._require_loaded_native_identity(dll)['sha256']!=before['backend_sha256']:
+        raise ValueError('owned binding canonical owner or engine changed')
+    if before['context']['platform']!='amiga-raw' or before['context'].get('code_start_offset',0)!=0:
+        raise WiderAnalysisRequired('owned binding requires one canonical raw address domain')
+    if before['context'].get('entry_address') is None:
+        raise WiderAnalysisRequired('data-only owner has no admitted caller region')
+    if any(before['policy'].get(k) for k in ('entry_register_seeds','function_summaries','absolute_storage_slots',
+            'memory_regions','rsset_layout_regions','rsset_use_site_bindings','runtime_observation_views','runtime_data_ranges',
+            'manual_runtime_address_refs','manual_data_references')):
+        raise WiderAnalysisRequired('owned binding has unadmitted entry, alias or shared-storage inputs')
+    if type(raw) is not bytes or len(raw)!=before['input']['size'] or dc.sha(raw)!=before['input']['sha256']:
+        raise ValueError('owned binding original changed')
+    if before.get('source_routine_inputs') or before.get('source_record_views') or before.get('source_expression_ownership'):
+        raise WiderAnalysisRequired('owned binding has independent context producers')
+    allowed=set(owners.FAMILIES)|{'data_block_layouts','entry_comments'}
+    if any(before['policy'].get(k)!=candidate['policy'].get(k)
+            for k in before['policy'].keys()|candidate['policy'].keys() if k not in allowed):
+        raise WiderAnalysisRequired('owned binding changes an unowned policy dependency')
+    owners.validate(before);owners.validate(candidate)
+    if owners.GROUP not in before or owners.GROUP not in candidate or (
+            {k:v for k,v in before[owners.GROUP].items() if k!='projected_sha256'}!=
+            {k:v for k,v in candidate[owners.GROUP].items() if k!='projected_sha256'}):
+        raise WiderAnalysisRequired('owned binding changes independent data assertions')
+    # The same closed read-only proof used by composition covers outside
+    # consumers too. Unknown memory, escape and overlapping producer claims
+    # must widen, even if the selected instruction list looks complete.
+    try:composition._witness(before)
+    except ValueError as refusal:raise WiderAnalysisRequired(str(refusal)) from refusal
+    old={r['layout_id']:r for r in before['policy'].get('data_block_layouts',[])}
+    new={r['layout_id']:r for r in candidate['policy'].get('data_block_layouts',[])}
+    if old.keys()!=new.keys():raise WiderAnalysisRequired('owned binding changes owner geometry')
+    changed=[k for k in old if old[k]!=new[k]]
+    if not changed:raise WiderAnalysisRequired('no owned binding delta')
+    for k in changed:
+        if {a:b for a,b in old[k].items() if a!='elements'}!={a:b for a,b in new[k].items() if a!='elements'}:
+            raise WiderAnalysisRequired('owned binding changes placement or namespace')
+        for owner in (old[k],new[k]):
+            if any(e.get('reference_interpretation') or e.get('representation') or
+                    not e.get('type_binding') or e['type_binding'].get('binding_kind')!='custom_struct'
+                    for e in owner['elements']):
+                raise WiderAnalysisRequired('owned data has non-nominal value or alias interpretation')
+    entry=before['context']['entry_address']-before['context']['load_address']
+    claims=[r for r in before['source_dependencies']['rows'] if r['kind']==18 and r['section']==0 and r['consumer']==entry]
+    if len(claims)!=1:raise WiderAnalysisRequired('complete accepted program input absent')
+    wrapper=json.loads(claims[0]['semantic_inputs_json']);native=wrapper.get('native',{})
+    if (wrapper.get('schema')!='accepted-program-definition-v1' or wrapper.get('binding')!=binding(before) or
+            wrapper.get('native_sha256')!=dc.sha(dc.canonical(native))):raise ValueError('stale accepted program input')
+    if native.get('schema')!='native-accepted-program-v1' or native.get('complete') is not True or native.get('entry')!=entry:
+        raise WiderAnalysisRequired('accepted caller/reader closure is unknown')
+    by_site={u['source_offset']:u for u in before['source_selections'] if u['section_index']==0}
+    selected=[]
+    for r in native['code']:
+        u=by_site.get(r['offset'])
+        if (r['section']!=0 or u is None or u['kind']!='instruction' or u['source_size']!=r['size'] or
+                u['instruction_definition'].get('target_cpu',0)!=r['target_cpu']):raise ValueError('accepted program code input changed')
+        selected.append(u)
+    if not selected or selected!=sorted(selected,key=lambda u:u['source_offset']):raise ValueError('accepted program source order changed')
+    lo=min([u['source_offset'] for u in selected]+[old[k]['source_start'] for k in changed])
+    hi=max([u['source_offset']+u['source_size'] for u in selected]+[old[k]['source_end'] for k in changed])
+    previous=[u for u in before['source_selections'] if lo<=u['source_offset']<hi]
+    OwnedOutputReplacement._coverage([dict(u,source_offset=u['source_offset']-lo) for u in previous],hi-lo)
+    if any(u['kind']=='instruction' and u not in selected for u in previous):raise WiderAnalysisRequired('owned source range crosses another code producer')
+    if any(u['kind'] not in ('instruction','bytes','structured_data') or u.get('fragment_context_owner') or u.get('relocation') for u in previous):
+        raise WiderAnalysisRequired('owned source has unclassified body producer')
+    # A scalar binding may affect other roots through an affine data read.
+    # Keep their full native reconciliation until their boundary is admitted.
+    sites={u['source_offset'] for u in selected}
+    for r in before['source_dependencies']['rows']:
+        if r['kind']==10 and r['consumer'] not in sites and any(r['target_section']==old[k]['hunk'] and
+                (old[k]['source_start']<=r['target']<old[k]['source_end'] or
+                 r['target']+r['displacement']<old[k]['source_end'] and
+                 old[k]['source_start']<r['target']+r['displacement']+max(1,r['width'])) for k in changed):
+            raise WiderAnalysisRequired('outside reader requires region contribution admission')
+    for r in before['source_globals']['expressions']:
+        if r.get('source_offset',0) not in sites and r.get('has_target') and any(
+                r.get('target_section_index',0)==old[k]['hunk'] and
+                old[k]['source_start']<=r.get('target_offset',0)<old[k]['source_end'] for k in changed):
+            raise WiderAnalysisRequired('outside source consumer requires complete owned output')
+    uses=calls.accepted_call_uses(before,selected)
+    before_policy,imports=calls.accepted_region_policy(before,selected,before['policy'],uses=uses)
+    after_policy=candidate['policy'];contracts={}
+    for imported in imports:
+        for at,contract in imported.contracts.items():
+            if at in contracts and contract!=contracts[at]:raise ValueError('ambiguous accepted call input')
+            contracts[at]=contract
+    if any(r.get('entry_offset') in contracts for r in after_policy.get('function_summaries',[])):
+        raise WiderAnalysisRequired('authored and inferred call effects overlap')
+    after_policy={**after_policy,'function_summaries':[*after_policy.get('function_summaries',[]),*contracts.values()]}
+    defs=(Instruction*len(selected))(*(instruction(u['instruction_definition']) for u in selected))
+    imported=(routines.AcceptedCall*len(contracts))(*(routines.AcceptedCall(section=0,entry=at,function_summary_id=r['function_summary_id'].encode()) for at,r in contracts.items()))
+    arrays={k:dc._array(t,before['definitions'][k]) for k,t in [('facts',dc.Fact),('spans',dc.Span),('label_requests',dc.Label),('labels',dc.Label)]}
+    facts=dc.Facts(facts=arrays['facts'],fact_count=len(arrays['facts']),label_requests=arrays['label_requests'],label_request_count=len(arrays['label_requests']))
+    io=dc.IO(facts=C.pointer(facts),spans=arrays['spans'],span_count=len(arrays['spans']),labels=arrays['labels'],label_count=len(arrays['labels']))
+    observed=[[],[]]
+    def sink_for(phase):
+        @dc.DependencySink
+        def sink(user,ptr):
+            r=ptr.contents
+            observed[phase].append({n:(getattr(r,n).decode() if getattr(r,n) else None) if t is C.c_char_p else int(getattr(r,n)) for n,t in dc.Dependency._fields_})
+            return 0
+        return sink
+    sa,sb=sink_for(0),sink_for(1);output,error=C.c_void_p(),C.c_void_p()
+    function=dll.platform_file_accepted_region_program_v1
+    function.argtypes=[C.c_void_p,U32,U32,C.POINTER(Instruction),SIZE,C.POINTER(dc.IO),U32,U32,C.c_char_p,C.c_char_p,
+        C.POINTER(routines.AcceptedCall),SIZE,dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+    function.restype=C.c_int
+    began=time.perf_counter();alloc=native_allocation_snapshot(dll)
+    try:
+        with tempfile.TemporaryDirectory(prefix='accepted-owned-region-') as folder:
+            paths=[Path(folder)/f'{i}.json' for i in (0,1)]
+            serialized_policy_bytes=0
+            for path,policy in zip(paths,(before_policy,after_policy),strict=True):
+                payload=dc.canonical(policy);serialized_policy_bytes+=len(payload);path.write_bytes(payload);del payload
+            if function(C.c_char_p(raw),len(raw),before['context']['load_address'],defs,len(defs),C.byref(io),lo,hi,
+                    str(paths[0]).encode(),str(paths[1]).encode(),imported,len(imported),sa,None,sb,None,C.byref(output),C.byref(error)):
+                raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'owned region output unknown')
+        payload=C.string_at(output.value);serialized_output_bytes=len(payload);result=json.loads(payload);del payload
+    finally:
+        if output.value:dll.platform_file_free_text(output)
+        if error.value:dll.platform_file_free_text(error)
+    if sorted(map(dc.canonical,uses))!=sorted(map(dc.canonical,(r for r in observed[0] if r['kind']==17))):
+        raise ValueError('accepted call-use preimage changed')
+    if any(r['kind']==9 and r['resolved_type']!=1 for r in observed[1]):
+        raise WiderAnalysisRequired('owned output has a changed unknown/destructive input')
+    after_program=[json.loads(r['semantic_inputs_json']) for r in observed[1] if r['kind']==18]
+    if len(after_program)!=1 or after_program[0].get('entry')!=entry or after_program[0].get('complete') is not True:
+        raise WiderAnalysisRequired('owned output reader closure became unknown')
+    if sorted(map(dc.canonical,result['programs'][0]['labels']))!=sorted(map(dc.canonical,before['definitions']['labels'])):
+        raise WiderAnalysisRequired('owned label imports have an unsupported producer')
+    def named(generation):
+        from .source_symbol_program import Symbol,Use
+        keep=[];fields=[]
+        for name,t in [('expressions',Expression),('declarations',Declaration),('labels',Label),('runtime_aliases',RuntimeAlias)]:
+            values=(t*len(generation['globals'][name]))(*(_record(t,r) for r in generation['globals'][name]));keep.append(values);fields.extend((values,len(values)))
+        glob=Globals(*fields);instructions=(Instruction*len(generation['instructions']))(*(instruction(r,_unresolved_symbols=True) for r in generation['instructions']))
+        symbols_=(Symbol*len(generation['symbols']))(*(_record(Symbol,r) for r in generation['symbols']))
+        uses_=(Use*len(generation['uses']))(*(_record(Use,r) for r in generation['uses']))
+        resolver=dll.m68k_render_source_symbols_resolve
+        resolver.argtypes=[C.POINTER(Globals),C.POINTER(Instruction),SIZE,C.POINTER(Symbol),SIZE,C.POINTER(Use),SIZE];resolver.restype=C.c_int
+        if resolver(C.byref(glob),instructions,len(instructions),symbols_,len(symbols_),uses_,len(uses_)):raise ValueError('owned program symbol import invalid')
+        encode=dll.m68k_render_source_program_json_alloc
+        encode.argtypes=[C.POINTER(Globals),C.POINTER(Instruction),SIZE,C.POINTER(C.c_void_p)];encode.restype=C.c_int
+        out=C.c_void_p()
+        try:
+            if encode(C.byref(glob),instructions,len(instructions),C.byref(out)):raise ValueError('owned program resolution refused')
+            value=json.loads(C.string_at(out.value))
+        finally:
+            if out.value:dll.platform_file_free_text(out)
+        units=[{'schema':'restore-source-selection-review-v1','complete_source_definition':False,'kind':'instruction',
+                'section_index':r.get('source_section_index',0),'source_offset':r.get('source_offset',0),'source_size':r['source_size'],'instruction_definition':r} for r in value['instructions']]
+        units.extend(generation['body_units']);units.sort(key=lambda u:u['source_offset'])
+        # Native capture already owns these claims from the same typed plan.
+        # Do not rematerialize/decode every instruction and label through an
+        # additional C call after resolving their canonical symbol slots.
+        identities=generation.get('instruction_identifiers')
+        labels=generation.get('label_identifiers')
+        if (not isinstance(identities,list) or len(identities)!=len(value['instructions']) or
+                not isinstance(labels,list) or len(labels)!=len(value['globals']['labels'])):
+            raise WiderAnalysisRequired('complete native identifier contribution absent')
+        for u,identity in zip((u for u in units if u['kind']=='instruction'),identities,strict=True):
+            u['identifier_contribution']=identity
+        for r,identity in zip(value['globals']['labels'],labels,strict=True):r['identifier_definition']=identity
+        value['units']=units
+        return value
+    a,b=(named(p['generation']) for p in result['programs'])
+    def strip_unit(u):return {k:v for k,v in u.items() if k not in ('schema','complete_source_definition','identifier_contribution')}
+    if [strip_unit(u) for u in previous]!=[strip_unit(u) for u in a['units']]:raise ValueError('owned program source preimage differs')
+    def key(family,r):
+        if family=='expressions':return (r.get('source_section_index',0),r.get('source_offset',0),r['kind'],r.get('operand_index',0))
+        if family=='labels':return (r.get('source_section_index',0),r.get('source_offset',0))
+        return (r['kind'],r.get('section_index',0),r.get('offset',0),r.get('nominal_type_plus_one',0),r.get('nominal_field_plus_one',0))
+    def semantic(r):return {k:v for k,v in r.items() if k not in ('identifier_definition','source_symbol_row')}
+    updated={**candidate,'source_globals':dict(before['source_globals'])}
+    for family in ('expressions','declarations','labels','runtime_aliases'):
+        if family=='runtime_aliases':
+            if a['globals'][family] or b['globals'][family]:raise WiderAnalysisRequired('owned alias contribution unsupported')
+            continue
+        left={key(family,r):r for r in a['globals'][family]};right={key(family,r):r for r in b['globals'][family]}
+        rows=before['source_globals'][family];actual={key(family,r):r for r in rows}
+        if len(actual)!=len(rows) or len(left)!=len(a['globals'][family]) or len(right)!=len(b['globals'][family]):raise ValueError('ambiguous owned source producer')
+        if any(k not in actual or semantic(actual[k])!=semantic(r) for k,r in left.items()):raise ValueError('owned global source preimage differs: '+family)
+        replaced={k for k in left.keys()|right.keys() if left.get(k)!=right.get(k)}
+        if family=='expressions' and any(not lo<=r.get('source_offset',0)<hi
+                for k in replaced for r in (left.get(k),right.get(k)) if r is not None):
+            raise WiderAnalysisRequired('source output escapes its complete owned range')
+        values=[right.get(key(family,r),r) for r in rows if key(family,r) not in replaced or key(family,r) in right]
+        values.extend(right[k] for k in replaced if k not in actual and k in right)
+        if family=='expressions':values.sort(key=lambda r:(r.get('kind',0),r.get('source_section_index',0),r.get('source_offset',0),r.get('operand_index',0)))
+        updated['source_globals'][family]=values
+    updated['source_selections']=[u for u in before['source_selections'] if not lo<=u['source_offset']<hi]+b['units']
+    updated['source_selections'].sort(key=lambda u:u['source_offset'])
+    updated['definitions']={**before['definitions'],'labels':result['programs'][1]['labels']}
+    # Replace the entire source-site contribution, including positive/negative
+    # nominal lookups and field queries. A typed operand alone is not all of
+    # its producer's output. Callee definitions are authenticated imports.
+    model=set(range(1,19))-{16}
+    def wrap(r):
+        if r['kind']!=18:return r
+        native=json.loads(r['semantic_inputs_json'])
+        return {**r,'semantic_inputs_json':dc.canonical({'schema':'accepted-program-definition-v1','binding':binding(before),'native':native,'native_sha256':dc.sha(dc.canonical(native))}).decode()}
+    observed=[[wrap(r) for r in rs] for rs in observed]
+    expected=[r for r in before['source_dependencies']['rows'] if r['consumer'] in sites and r['kind'] in model]
+    compare=model
+    if before['source_dependencies'].get('observed_inputs_unavailable'):
+        # Independent composition explicitly withdraws optional converged
+        # observations. They are UNKNOWN, not an empty memory/call input. This
+        # paired solve derives them from the complete admitted entry/closure;
+        # source, nominal queries, affine roots and actual call uses still
+        # must match. Any available optional contribution remains exact.
+        compare=model-dc.OPTIONAL_MODEL_OBSERVATIONS
+        for site in sites:
+            for kind in dc.OPTIONAL_MODEL_OBSERVATIONS:
+                prior=[r for r in expected if r['consumer']==site and r['kind']==kind]
+                actual=[r for r in observed[0] if r['consumer']==site and r['kind']==kind]
+                if prior and sorted(map(dc.canonical,prior))!=sorted(map(dc.canonical,actual)):
+                    raise ValueError('owned optional preimage changed')
+    if sorted(map(dc.canonical,(r for r in expected if r['kind'] in compare)))!=sorted(map(dc.canonical,(r for r in observed[0] if r['kind'] in compare))):
+        if before['source_dependencies'].get('observed_inputs_unavailable'):
+            raise WiderAnalysisRequired('composed nominal/query inputs need wider rederivation; no stale preimage accepted')
+        raise ValueError('owned program semantic preimage differs')
+    updated['source_dependencies']={**before['source_dependencies'],'rows':[
+        r for r in before['source_dependencies']['rows'] if not(r['consumer'] in sites and r['kind'] in model)]+[r for r in observed[1] if r['kind'] in model],
+        'policy_sha256':dc.sha(dc.canonical({k:v for k,v in candidate['policy'].items() if k!='entry_comments'}))}
+    composition._namespace(updated)
+    # This is the existing named interchange digest, not a refreshed type or
+    # routine proof. The shared publisher independently derives those proofs.
+    updated['source_definition_admission_sha256']=dc.sha(dc.canonical({k:updated[k] for k in ('source_globals','source_selections','source_presentation')}))
+    updated=dc.seal({**updated,'admission_policy_sha256':dc.sha(dc.canonical(updated['policy']))})
+    counts=native_allocation_snapshot(dll)
+    return updated,{'scope':'accepted_caller_and_owned_data_region','selected_instructions':len(selected),
+        'source_range':[lo,hi],'projection_code_map_bytes':result['projection_code_map_bytes'],
+        'serialized_policy_bytes':serialized_policy_bytes,'serialized_output_bytes':serialized_output_bytes,
+        'ffi_input_bytes':C.sizeof(defs)+C.sizeof(imported)+C.sizeof(io)+C.sizeof(facts)+sum(C.sizeof(v) for v in arrays.values()),
+        'imported_fact_rows':len(arrays['facts']),'imported_span_rows':len(arrays['spans']),
+        'listing_rows_built':sum(p['source_rows_built'] for p in result['programs']),
+        'source_text_bytes':sum(p['source_text_bytes'] for p in result['programs']),
+        'native_allocation_instrumentation':bool(counts.enabled),
+        'native_allocation_calls':counts.calls-alloc.calls,'native_allocation_requested_bytes':counts.requested_bytes-alloc.requested_bytes,
+        'seconds':time.perf_counter()-began,'metadata_scope':'wider authenticated preparation retained; not bounded metadata qualification'}

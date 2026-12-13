@@ -14623,6 +14623,20 @@ int platform_file_region_source_bundle_v3(const void *raw,uint32_t size,
     load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,NULL,0,out,error);
 }
 
+int platform_file_accepted_region_program_v1(const void *raw,uint32_t size,uint32_t load,
+ const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kDefinitionIO *io,uint32_t begin,uint32_t end,
+ const char *before_metadata,const char *after_metadata,const M68kRoutineAcceptedCall *calls,size_t ncalls,
+ M68kRoutineDependencySink sink0,void *user0,M68kRoutineDependencySink sink1,void *user1,char **out,char **error) {
+  if(!out || !error)return -1;*out=NULL;*error=NULL;
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy a,b;int rc=-1;
+  m68k_analysis_policy_init_default(&a);m68k_analysis_policy_init_default(&b);
+  if(!configure_analysis_policy_for_alloc(&a,"amiga-raw",before_metadata,NULL,&diagnostics) &&
+      !configure_analysis_policy_for_alloc(&b,"amiga-raw",after_metadata,NULL,&diagnostics))
+    rc=m68k_render_accepted_region_program(raw,size,load,definitions,count,io,begin,end,&a,&b,calls,ncalls,sink0,user0,sink1,user1,out);
+  m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
+  if(rc)return listing_artifact_set_error(error,&diagnostics,"accepted region program requires wider analysis");return 0;
+}
+
 int platform_file_routine_source_definitions(const void *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *metadata,uint32_t start,uint32_t end,
     const M68kRoutineRegisterInput *baseline,size_t baseline_count,
@@ -15467,28 +15481,7 @@ int platform_file_definition_checkpoint_source_presentation_json_alloc(PlatformF
  * No named instruction JSON -> Python -> C reconstruction on normal updates. */
 int platform_file_definition_checkpoint_canonical_program_json_alloc(PlatformFileListingArtifact *artifact,char **out) {
   if(!artifact || !out)return -1;
-  *out=NULL;const M68kRenderPlan *p=&artifact->source_plan;
-  if(p->instruction_count>SIZE_MAX/sizeof(M68kAcceptedInstructionDefinition))return -1;
-  M68kAcceptedInstructionDefinition *instructions=calloc(p->instruction_count?p->instruction_count:1,sizeof(*instructions));
-  if(!instructions)return -1;
-  int status=-1;
-  for(size_t n=0;n<p->instruction_count;n++) {
-    const M68kRenderPlannedInstruction *row=p->instructions+n;
-    if(row->source_section_index>=artifact->object.section_count)goto done;
-    const M68kSection *source=artifact->object.sections+row->source_section_index;
-    M68kDecodeSectionIR section={0};section.section_index=row->source_section_index;
-    section.data=source->data;section.size=source->data_size;
-    if(!m68k_render_instruction_definition_extract(&section,row,instructions+n))goto done;
-  }
-  M68kAcceptedSourceGlobals globals={p->expressions,p->expression_count,p->declarations,p->declaration_count,
-    p->labels,p->label_count,p->runtime_aliases,p->runtime_alias_count};
-  globals.source_bodies=p->source_bodies;
-  M68kAcceptedSourceGeneration generation={0};
-  if(!m68k_render_source_generation_create_v2(&globals,instructions,p->instruction_count,M68K_SOURCE_DOMAIN_ALL,&generation)) {
-    status=m68k_render_source_generation_json_alloc_v2(&generation,out);
-    m68k_render_source_generation_destroy_v2(&generation);
-  }
-done:free(instructions);return status;
+  return m68k_render_source_plan_generation_json_alloc_v2(&artifact->object,&artifact->source_plan,0,out);
 }
 
 static void planned_body_site(const void *items,size_t n,M68kAcceptedSourceProducer *out) {

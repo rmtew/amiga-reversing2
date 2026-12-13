@@ -394,9 +394,22 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
                        for r in baseline['definitions']['facts']):
                     raise ValueError('wider control analysis required: independent root has no current owner definition')
         contextual=bool(candidate.get('source_routine_inputs'))
-        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, canonical_output=canonical and not contextual, **({'control':True, 'runtime_views':runtime_views} if control else {}))
+        region_preimage=None
+        if not canonical and not contextual and all(c=='target.data_block.element.set' for c,_ in intents):
+            # The shared producer replaces the complete caller/helper and data
+            # contribution. Unknown closures remain explicit wider work.
+            from amiga_reversing.tools.definition_type_scopes import WiderAnalysisRequired
+            try:
+                artifact,captured,_=dc.reconcile_artifact(candidate,current.original,accepted_preimage=baseline)
+                region_preimage=baseline
+            except WiderAnalysisRequired as refusal:
+                pending['accepted_owner_refusal']=str(refusal)
+                pending['accepted_owner_attempt']=getattr(refusal,'accepted_program_attempt',None)
+        if region_preimage is None:
+            artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, canonical_output=canonical and not contextual, **({'control':True, 'runtime_views':runtime_views} if control else {}))
         with contextlib.closing(artifact):
-            candidate = sr.capture_source_definitions(candidate, artifact, captured,raw=current.raw)
+            candidate = (captured['accepted_program_replacement'] if region_preimage is not None else
+                         sr.capture_source_definitions(candidate, artifact, captured,raw=current.raw))
             extent_work={'scope':'one shared full/selected admission contract; proofs rederived by atomic publisher; pre-projection refresh retired'}
             profile = dict(artifact._definition_profile)
             profile['accepted_context_regions']=captured.get('accepted_context_regions',[])

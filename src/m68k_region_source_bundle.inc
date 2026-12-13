@@ -1,4 +1,5 @@
 #include <assert.h>
+#include "m68k_analysis_facts_v2.h"
 /* Whole selected-region source output, using the ordinary operand projector.
  * It never serializes a native state packet or generates a second listing. */
 typedef struct RegionBundleEntry {
@@ -101,6 +102,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   for(size_t phase=0;phase<2;++phase) {
     m68k_render_lookup_destroy(&lookup);
     if(m68k_render_lookup_build_region(&lookup,&object,&decode,&facts,policies[phase],accepted)) goto done;
+    lookup.accepted_calls=accepted_calls;lookup.accepted_call_count=accepted_call_count;
     RegionBundleEntry provider={entries[phase],start,sinks[phase],users[phase]};
     if(accepted_call_count && !accepted_calls)goto done;
     for(size_t n=0;n<accepted_call_count;++n) {
@@ -279,4 +281,99 @@ done:
   assert(!node_workspace.borrowed);free(node_workspace.nodes);
   free(projected);free(old_accesses);free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return rc;
+}
+
+static int region_program_selection(const M68kRenderSourceSelection *selection,void *user) {
+  (void)selection;(void)user;return 0;
+}
+/* Complete accepted-region generation. Both full and regional execution use
+ * ordinary platform transfer and the call-entry join, never a nominally
+ * reconstructed helper state. The source walk owns its range before capture. */
+int m68k_render_accepted_region_program(const uint8_t *raw,uint32_t size,uint32_t load,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kDefinitionIO *io,
+    uint32_t begin,uint32_t end,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
+    const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
+    M68kRoutineDependencySink sink1,void *user1,char **out) {
+  if(!raw || !count || !definitions || !io || !io->facts || !out || begin>=end || end>size ||
+      !before || !after || (ncalls && !calls) || load>UINT32_MAX-size)return -1;
+  *out=NULL;int rc=-1;M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
+  JsonBuilder result={0};M68kRenderLookup lookup={0};
+  uint8_t *code_start=NULL,*code_byte=NULL;M68kAnalysisLabelPoint *points=NULL;
+  m68k_object_create(&object);m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
+  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
+  object.platform_file_kind=M68K_PLATFORM_FILE_EXECUTABLE;
+  section.kind=M68K_SECTION_CODE;section.size=section.data_size=size;
+  if(!m68k_object_add_section(&object,&section).ok || json_builder_create(&result))goto done;
+  object.sections[0].data=(uint8_t *)raw;
+  for(size_t n=0;n<io->facts->fact_count;++n)if(m68k_fact_ir_append(&facts,io->facts->facts+n))goto done;
+  for(size_t n=0;n<io->facts->label_request_count;++n) {
+    const M68kLabelRequest *r=io->facts->label_requests+n;
+    if(m68k_fact_ir_append_label_request(&facts,r->section_index,r->offset,r->confidence))goto done;
+  }
+  if(m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)))goto done;
+  decode.sections[0].selected_decode=1;
+  for(size_t n=0;n<count;++n) {
+    const M68kAcceptedInstructionDefinition *d=definitions+n;M68kRenderPlannedInstruction planned;
+    if(d->source_section_index || d->source_offset<begin || d->source_offset>=end ||
+        (n && definitions[n-1].source_offset+definitions[n-1].source_size>d->source_offset) ||
+        !m68k_render_instruction_definition_materialize(decode.sections,d,&planned) ||
+        m68k_decode_ir_ensure_candidate_at(&decode,0,d->source_offset,d->target_cpu,NULL,m68k_diag_sink(NULL)))goto done;
+  }
+  /* Source analysis still owns a dense code-map ABI. Never pass the solver's
+   * one-byte presence token into that ABI: it copies the complete byte map.
+   * This cost is explicit below and must not be called bounded projection. */
+  code_start=calloc(size?size:1,1);code_byte=calloc(size?size:1,1);
+  if(!code_start || !code_byte)goto done;
+  for(size_t n=0;n<count;++n) {
+    const M68kAcceptedInstructionDefinition *d=definitions+n;
+    code_start[d->source_offset]=1;memset(code_byte+d->source_offset,1,d->source_size);
+  }
+  uint8_t *presence[]={code_start},*bytes[]={code_byte};
+  if(m68k_decode_ir_freeze_selection(decode.sections,code_start) || json_builder_append(&result,"{\"programs\":["))goto done;
+  const M68kAnalysisPolicy *policies[]={before,after};
+  M68kRoutineDependencySink sinks[]={sink0,sink1};void *users[]={user0,user1};
+  for(size_t phase=0;phase<2;++phase) {
+    M68kRenderIRPreview preview;M68kSourceAnalysisIR analysis;
+    M68kPlatformAnalysisPassStats stats={0};M68kFactIR labels;char *program=NULL;
+    m68k_render_ir_preview_init(&preview);memset(&analysis,0,sizeof(analysis));m68k_fact_ir_init(&labels);
+    int failed=m68k_facts_v2_join_source_labels(&object,&decode,policies[phase],&facts,&labels);
+    free(points);points=malloc((labels.label_request_count?labels.label_request_count:1)*sizeof(*points));
+    if(!points)failed=1;
+    if(!failed)for(size_t n=0;n<labels.label_request_count;++n)points[n]=(M68kAnalysisLabelPoint){labels.label_requests[n].section_index,labels.label_requests[n].offset,labels.label_requests[n].confidence};
+    failed=failed || m68k_render_lookup_build(&lookup,&object,&decode,&facts,policies[phase],presence,points,labels.label_request_count);
+    lookup.accepted_calls=calls;lookup.accepted_call_count=ncalls;
+    lookup.definition_dependencies=sinks[phase];lookup.definition_dependencies_user=users[phase];
+    for(size_t n=0;n<ncalls && !failed;++n) {
+      const M68kAnalysisFunctionSummary *c=lookup_configured_direct_function_summary(&lookup,calls[n].section,calls[n].entry);
+      if(!c || !calls[n].function_summary_id || strcmp(c->function_summary_id,calls[n].function_summary_id))failed=1;
+    }
+    failed=failed || m68k_analysis_render_lookup_run_platform_passes(&lookup,&decode,presence,bytes,&stats) ||
+      lookup.typed_flow_incomplete_count || lookup.source_domain_error || m68k_ir_source_analysis_create(&analysis) ||
+      !preview.render_evidence || m68k_ir_source_analysis_set_policy(&analysis,policies[phase]) ||
+      m68k_analysis_render_lookup_build_source_analysis(&lookup,&decode,policies[phase],presence,bytes,&analysis,NULL);
+    analysis.platform_backend_kind=object.platform_backend_kind;
+    analysis.file_kind=object.platform_file_kind;
+    m68k_render_ir_preview_set_source_selection_sink(&preview,region_program_selection,NULL);
+    failed=failed || m68k_render_ir_preview_emit_prepared_range(&object,&decode,&lookup,policies[phase],presence,bytes,
+      begin,end,&preview,&analysis) || m68k_render_source_plan_generation_json_alloc_v2(&object,&preview.asm_source_plan,1,&program);
+    if(!failed) {
+      failed=failed || (phase && json_builder_append(&result,",")) || json_builder_append(&result,"{\"generation\":") ||
+        json_builder_append(&result,program) || json_builder_appendf(&result,",\"source_rows_built\":%zu,\"source_text_bytes\":%zu,\"labels\":[",preview.asm_source_plan.row_count,preview.asm_source_text?strlen(preview.asm_source_text):0);
+      for(size_t n=0;n<labels.label_request_count && !failed;++n) {
+        const M68kLabelRequest *r=labels.label_requests+n;
+        failed=(n && json_builder_append(&result,",")) || json_builder_appendf(&result,
+          "{\"section_index\":%zu,\"offset\":%u,\"confidence\":%u}",r->section_index,r->offset,r->confidence);
+      }
+      failed=failed || json_builder_append(&result,"]}");
+    }
+    free(program);m68k_fact_ir_destroy(&labels);m68k_render_ir_preview_destroy(&preview);
+    m68k_ir_source_analysis_destroy(&analysis);m68k_render_lookup_destroy(&lookup);
+    if(failed)goto done;
+  }
+  if(json_builder_appendf(&result,"],\"nodes\":%zu,\"source_range\":[%u,%u],\"projection_code_map_bytes\":%zu}",count,begin,end,(size_t)size*2))goto done;
+  *out=json_builder_build(&result);rc=*out?0:-1;
+done:
+  free(points);free(code_start);free(code_byte);
+  json_builder_destroy(&result);m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);
+  if(object.section_count)object.sections[0].data=NULL;m68k_object_destroy(&object);return rc;
 }

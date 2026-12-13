@@ -326,12 +326,38 @@ def open_artifact(
                                capture_source_selections=capture_source_selections, reconcile_only=False)
 
 
-def reconcile_artifact(document, original, *, control=False, runtime_views=False, canonical_output=False):
+def reconcile_artifact(document, original, *, control=False, runtime_views=False, canonical_output=False, accepted_preimage=None):
     """Recompute accepted-CFG decisions, or current-root closure; no text/listing build.
 
     This is explicitly wider semantic work, not ordinary reopen/view/export.
     The caller must reconcile its result and commit against an exact parent.
     """
+    if accepted_preimage is not None:
+        if control or runtime_views or canonical_output:
+            raise ValueError('accepted caller/body generation cannot replace wider control or canonical admission')
+        from .source_definition_records import reconcile_owned_binding
+        from .definition_type_scopes import native_allocation_snapshot,WiderAnalysisRequired
+        raw=validate(document,original)
+        dll=cb._platform_file_dll(ROOT);allocation=native_allocation_snapshot(dll);started=time.perf_counter()
+        try:result,work=reconcile_owned_binding(accepted_preimage,document,raw,dll)
+        except WiderAnalysisRequired as refusal:
+            after=native_allocation_snapshot(dll)
+            refusal.accepted_program_attempt={'seconds':time.perf_counter()-started,
+                'native_allocation_instrumentation':bool(after.enabled),
+                'native_allocation_calls':after.calls-allocation.calls if after.enabled else None,
+                'native_allocation_requested_bytes':after.requested_bytes-allocation.requested_bytes if after.enabled else None,
+                'published':False,'reason':str(refusal)}
+            raise
+        class AcceptedGeneration:
+            # The synchronous producer released every native buffer. This is
+            # the same reconciliation result lifetime, not an arena/cache.
+            _definition_profile={'scope':work['scope'],'accepted_program_work':work,
+                'listing_rows_built':work['listing_rows_built'],
+                'native_profile':{'control_discovery_seconds':0,'control_read_proof_passes':0,
+                    'preview_source_bytes':work['source_text_bytes']},
+                'selected_nodes':work['selected_instructions']}
+            def close(self):pass
+        return AcceptedGeneration(),{'accepted_program_replacement':result},work['seconds']
     artifact, captured, elapsed = _construct_artifact(
         document, original, capture=False, capture_source_selections=True, reconcile_only=True,
         reconcile_control=2 if runtime_views else control, canonical_output=canonical_output)

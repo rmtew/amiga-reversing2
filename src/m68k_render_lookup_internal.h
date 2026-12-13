@@ -23,6 +23,7 @@
 #include <string.h>
 
 typedef struct M68kRenderLookup M68kRenderLookup;
+typedef struct M68kDefinitionIO M68kDefinitionIO;
 
 typedef enum M68kRenderPointerCandidateMergeResult {
   M68K_RENDER_POINTER_CANDIDATE_MERGE_NONE = 0,
@@ -564,7 +565,8 @@ typedef struct M68kRenderTypedFlowNode {
   uint8_t word_proof_ready; /* Converged scalar inputs/outputs occupy existing platform packets. */
   M68kHardwareRelativeBase definition_relative_inputs[8]; /* Optional diagnostic snapshot; never fed into transfer. */
   uint8_t source_snapshot_root; /* Canonical snapshot/RAW-image bits; never an arbitrary code seed. */
-  M68kAcceptedCallUse *captured_call; /* Cold final output, lookup-arena owned; never merged as a value. */
+  uint8_t accepted_subject_complete;
+  M68kAcceptedCallUse *captured_call; /* Cold final output, graph-array owned; never merged as a value. */
 } M68kRenderTypedFlowNode;
 
 /* A synchronous region transaction owns this exact-sized contiguous buffer.
@@ -964,7 +966,7 @@ typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_CLOSED_SOURCE_SUBJECT, M68K_ROUTINE_SOURCE_MEMORY_ROOT,
   M68K_ROUTINE_OBSERVED_ADDRESS_INPUT, M68K_ROUTINE_STORAGE_ACCESS, M68K_ROUTINE_CALL_EFFECT,
   M68K_ROUTINE_TYPE_IMPORT, M68K_ROUTINE_STORAGE_SUMMARY_READ, M68K_ROUTINE_ACCEPTED_CALL,
-  M68K_ROUTINE_ACCEPTED_CALL_USE
+  M68K_ROUTINE_ACCEPTED_CALL_USE, M68K_ROUTINE_ACCEPTED_PROGRAM
 } M68kRoutineDependencyKind;
 typedef struct M68kRoutineDependency {
   uint8_t kind; /* MEMORY_ACCESS is a site, not a complete cell/alias read set. */
@@ -1013,6 +1015,18 @@ typedef struct M68kRoutineSolveReport {
   const char *reason;
 } M68kRoutineSolveReport;
 int m68k_render_lookup_build_region(M68kRenderLookup *,const M68kObject *,const M68kDecodeIR *,const M68kFactIR *,const M68kAnalysisPolicy *,uint8_t **);
+int m68k_facts_v2_visit_named_labels(const M68kObject *,const M68kAnalysisPolicy *,
+ int (*)(void *,uint32_t,uint32_t,uint8_t),void *);
+int m68k_facts_v2_join_source_labels(const M68kObject *,const M68kDecodeIR *,
+ const M68kAnalysisPolicy *,const M68kFactIR *,M68kFactIR *);
+int m68k_render_accepted_region_program(const uint8_t *,uint32_t,uint32_t,
+ const M68kAcceptedInstructionDefinition *,size_t,const M68kDefinitionIO *,uint32_t,uint32_t,
+ const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,const M68kRoutineAcceptedCall *,size_t,
+ M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,char **);
+int m68k_render_ir_preview_emit_prepared_range(const M68kObject *,const M68kDecodeIR *,M68kRenderLookup *,
+ const M68kAnalysisPolicy *,uint8_t **,uint8_t **,uint32_t,uint32_t,M68kRenderIRPreview *,const M68kSourceAnalysisIR *);
+int m68k_render_source_plan_generation_json_alloc_v2(const M68kObject *,const M68kRenderPlan *,int,char **);
+int m68k_analysis_render_lookup_accepted_calls(const M68kRenderLookup *,size_t,uint32_t,const char *);
 int m68k_render_region_bundle(const uint8_t *,uint32_t,const M68kAcceptedInstructionDefinition *,size_t,
  const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,uint32_t,uint32_t,uint32_t,
  const M68kRoutineInputDefinition *,const M68kRoutineInputDefinition *,
@@ -1035,6 +1049,9 @@ int m68k_analysis_render_lookup_solve_routine(M68kRenderLookup *,const M68kDecod
   uint8_t **,uint32_t,uint32_t,M68kRoutineInputs *,M68kRoutineSolveReport *);
 
 struct M68kRenderLookup {
+  const M68kRoutineAcceptedCall *accepted_calls; /* borrowed checked input; no retained solver state */
+  size_t accepted_call_count;
+
   M68kRoutineInputs *routine_inputs; /* Borrowed during a bounded solve only. */
   /* Observe converged source dependencies without supplying entry state or
    * changing the ordinary solver's root/call policy. */

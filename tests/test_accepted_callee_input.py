@@ -128,14 +128,18 @@ def test_normal_saved_definition_is_shared_region_input(tmp_path,record_property
         finally:
             path.write_bytes(original);path.chmod(mode)
         assert imported.require_current(current).identity==imported.identity
-        # The ordinary writer still owns the complete transaction: until the
-        # helper's entry + data/control outputs are regional, it must use its
-        # complete native generation, never publish the partial caller above.
+        # The actual normal transaction must publish the native caller/helper
+        # generation and physical body together, never the partial caller above.
         from tests.restore_workflow.cases import mutate,source,undo
         from tests.restore_workflow.fixture import fresh_server
         base_revision=client.ready()['revision'];before=source(client)
         saved=mutate(client,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,
             'kind':'array','array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        profile=saved['job']['reconciliation']
+        assert profile['scope']=='accepted_caller_and_owned_data_region'
+        assert profile['selected_nodes']==9
+        assert profile['accepted_program_work']['source_range']==[0,38]
+        assert profile['ordinary_work']['whole_owner_document_materialized'] is True
         after=normal.open_current(f['root'],project_root=ROOT)
         assert imported.require_current(after).identity==imported.identity
         output=after.document()
@@ -160,7 +164,8 @@ def test_normal_saved_definition_is_shared_region_input(tmp_path,record_property
         record_property('normal_saved_callee_import',{'native_callee_code':list(imported.units),'caller_nodes':7,
             'whole_document_during_selected_solve':False,'actual_call_use_retained':True,'partial_publication_refused':True,
             'helper_before':helper_input,'helper_after':changed_helper,'affine_memory_root':helper_root,
-            'complete_broad_save_reopen_inverse':True})
+            'complete_owned_save_reopen_inverse':True,'normal_reconciliation':profile,
+            'bounded_metadata_gate':'still red; wider metadata preparation and dense source maps retained'})
 
 
 @pytest.mark.parametrize('subject',['unknown_write'],indirect=True)
@@ -232,3 +237,120 @@ def test_no_import_control_identity_remains_compatible(subject):
     with patch.object(dc,'canonical',observe):
         changed=scopes.control_subject(base,units,[],native_call_inputs={'24':'actual-input-identity'})
     assert captured.pop()['native_call_inputs']=={'24':'actual-input-identity'} and changed!=identity
+
+
+def test_joint_owned_generation_has_actual_body_control_and_use_parity(subject,record_property):
+    from unittest.mock import patch
+    from amiga_reversing.tools import source_definition_records as sr
+    from amiga_reversing.tools import source_identifier_records as identifiers
+    from tests.restore_workflow.cases import assert_control_definition_equivalence
+    fixture,_,before,clean,*_=subject
+    # Supply no candidate analysis/source result: the accepted preimage and
+    # changed definitions are the inputs to the real native source producer.
+    candidate={**before,'policy':clean['policy'],'source_policy_inputs':clean['source_policy_inputs']}
+    def duplicate(*a,**kw):raise AssertionError('owned generation was rematerialized per record')
+    with patch.object(identifiers,'instruction',duplicate),patch.object(identifiers,'label',duplicate):
+        changed,work=sr.reconcile_owned_binding(before,candidate,fixture['original'].read_bytes(),dc.cb._platform_file_dll(dc.ROOT))
+    assert changed['source_selections']==clean['source_selections']
+    assert changed['source_globals']==clean['source_globals']
+    assert_control_definition_equivalence(changed['definitions'],clean['definitions'])
+    assert sorted(map(dc.canonical,changed['source_dependencies']['rows']))==sorted(map(dc.canonical,clean['source_dependencies']['rows']))
+    old_type=next(r for r in before['source_dependencies']['rows'] if r['kind']==11 and r['consumer']==24)
+    new_type=next(r for r in changed['source_dependencies']['rows'] if r['kind']==11 and r['consumer']==24)
+    old_memory=next(r for r in before['source_dependencies']['rows'] if r['kind']==10 and r['consumer']==24)
+    new_memory=next(r for r in changed['source_dependencies']['rows'] if r['kind']==10 and r['consumer']==24)
+    assert old_memory==new_memory and old_memory['has_source_root'] and old_memory['target']==30
+    assert old_type['result_name'] is None and new_type['result_name']=='Pair'
+    assert not old_type['has_source_root'] and not new_type['has_source_root']
+    assert work['selected_instructions']==9 and work['source_range']==[0,38]
+    assert not work['listing_rows_built'] and not work['source_text_bytes']
+    # Retraction uses the identical producer and withdraws the physical body,
+    # required label and both nominal uses, independently of the inverse writer.
+    restored,_=sr.reconcile_owned_binding(changed,{**changed,'policy':before['policy'],
+        'source_policy_inputs':before['source_policy_inputs']},fixture['original'].read_bytes(),dc.cb._platform_file_dll(dc.ROOT))
+    assert restored['source_selections']==before['source_selections']
+    assert restored['source_globals']==before['source_globals']
+    assert_control_definition_equivalence(restored['definitions'],before['definitions'])
+    record_property('joint_owned_generation',work)
+
+
+@pytest.mark.parametrize('mutation',['missing','wrong_owner','changed_code','omitted_call_use','omitted_negative_lookup'])
+def test_joint_owned_generation_refuses_missing_or_changed_inputs(subject,mutation):
+    from amiga_reversing.tools import source_definition_records as sr
+    fixture,_,base,after,*_=subject
+    before=copy.deepcopy(base)
+    if mutation=='changed_code':next(u for u in before['source_selections'] if u['source_offset']==28)['instruction_definition']['target_cpu']=1
+    elif mutation=='omitted_call_use':before['source_dependencies']['rows']=[r for r in before['source_dependencies']['rows'] if r['kind']!=17]
+    elif mutation=='omitted_negative_lookup':before['source_dependencies']['rows'].remove(next(r for r in before['source_dependencies']['rows'] if r['kind']==2 and not r['resolved_type']))
+    else:
+        row=next(r for r in before['source_dependencies']['rows'] if r['kind']==18)
+        if mutation=='missing':before['source_dependencies']['rows'].remove(row)
+        else:
+            wrapper=json.loads(row['semantic_inputs_json']);wrapper['binding']['member']='wrong-owner'
+            row['semantic_inputs_json']=dc.canonical(wrapper).decode()
+    with pytest.raises(ValueError):sr.reconcile_owned_binding(before,after,fixture['original'].read_bytes(),dc.cb._platform_file_dll(dc.ROOT))
+
+
+@pytest.mark.parametrize('subject',['unknown_write','static_input'],indirect=True)
+def test_joint_owned_generation_does_not_invent_readonly_closure(subject):
+    from amiga_reversing.tools import source_definition_records as sr
+    fixture,_,before,after,*_=subject
+    with pytest.raises((ValueError,scopes.WiderAnalysisRequired)):
+        sr.reconcile_owned_binding(before,after,fixture['original'].read_bytes(),dc.cb._platform_file_dll(dc.ROOT))
+
+
+def test_normal_canonical_disk_uses_same_caller_body_transaction(tmp_path,record_property):
+    import shutil,tempfile
+    from pathlib import Path
+    from tests.test_restore_semantic_composition import subsystem
+    from tests.test_restore_caller_session import MemberSession
+    from tests.test_disk_set import fixture as disk_fixture
+    from tests.restore_workflow.fixture import real_server,fresh_server,ROOT,SOURCE
+    from tests.test_accepted_call_boundary import normal_edit
+    from tests.restore_workflow.cases import undo
+    from amiga_reversing.disasm.source_package import validate_source_package
+    from tests.test_restore_region_disk import selected
+    with subsystem(tmp_path) as raw_fixture:
+        root=Path(tempfile.mkdtemp(prefix='restore_owned_callee_',dir=ROOT/'targets'));root.rmdir()
+        try:
+            (tmp_path/'disk').mkdir()
+            _,root,paths,_=disk_fixture(tmp_path/'disk',project_root=ROOT,target_name=root.name,
+                main_text=SOURCE.with_name('two-owners.s').read_text(),main_data=raw_fixture['original'].read_bytes(),
+                return_offset=28,main_metadata=json.loads((raw_fixture['root']/'target_metadata.json').read_bytes()))
+            f={**raw_fixture,'root':root,'target':root.name,'media_paths':paths}
+            with real_server() as origin:
+                client=MemberSession(origin,f);client.call('state',migrate_current_definitions=True,media_paths=paths)
+                for name,second in [('Pair','second'),('Other','other_second')]:
+                    normal_edit(client,'target.custom_struct.add',{'name':name,'size':4,'fields':[
+                        {'name':'first','type':'WORD','offset':0,'size':2},
+                        {'name':second,'type':'WORD','offset':2,'size':2}]})
+                for identity,start,end,name in [('pairs',30,38,'record_pairs'),('tail',38,42,'tail_record')]:
+                    normal_edit(client,'target.data_block.layout.create',{'layout_id':identity,'hunk':0,
+                        'source_start':start,'source_end':end,'name':name,'default_unit':'word'})
+                base=client.ready()['revision'];old=client.call('export')['package'];old_files=validate_source_package(old)
+                saved=normal_edit(client,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,
+                    'kind':'array','array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+                assert saved['job']['reconciliation']['scope']=='accepted_caller_and_owned_data_region'
+                assert saved['job']['reconciliation']['selected_nodes']==9
+                project,current=selected(f)
+                doc=current.document()
+                assert doc['member']=='main'
+                assert next(u for u in doc['source_selections'] if u['source_offset']==30)['kind']=='structured_data'
+                changed_package=client.call('export')['package'];files=validate_source_package(changed_package)
+                assert 'Pair_second(a0)' in files['main.s'].decode()
+                assert all(files[name]==old_files[name] for name in ('overlay.s','palette.s'))
+                assert 'Pair_second' in str(client.call('query',kind='references',source_offset=24,direction='outgoing')['items'])
+                overlay=client.call('inspect',member_id='overlay',source_offset=0)
+                assert 'Pair' not in str(overlay['instructions']['items'])
+                with fresh_server() as (again,_):
+                    reopened=MemberSession(again,f)
+                    assert reopened.call('export')['package']==changed_package
+                    assert 'Pair_second(a0)' in reopened.call('inspect',source_offset=24)['instructions']['items'][0]['text']
+                    proof=reopened.call('verify',expected_revision=saved['revision'])
+                    assert proof['exact'] and proof['coverage']['complete'] and proof['subject_revision']==saved['revision']
+                    assert all(r['native_exact'] and r['vasm_exact'] for r in proof['members'].values() if r['kind']=='independent_assembly')
+                    undo(reopened,saved['action'])
+                    assert reopened.ready()['revision']==base and reopened.call('export')['package']==old
+                record_property('canonical_disk_caller_body',{'canonical_owner':'main','normal_reconciliation':saved['job']['reconciliation'],
+                    'same_address_overlay_unchanged':True,'fresh_reopen_inverse':True,'frozen_media_exact':proof['exact'],'bounded_metadata':'unqualified'})
+        finally:shutil.rmtree(root,ignore_errors=True)

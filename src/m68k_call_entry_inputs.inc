@@ -62,7 +62,8 @@ static int typed_flow_exposed_entry(const M68kRenderLookup *lookup, size_t secti
     const M68kAnalysisFunctionSummary *summary = &policy->function_summaries[i];
     if (summary->has_section_index && summary->section_index == section &&
         summary->callable_kind == M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT &&
-        summary->entry_offset == offset) return 1;
+        summary->entry_offset == offset &&
+        !m68k_analysis_render_lookup_accepted_calls(lookup,section,offset,summary->function_summary_id)) return 1;
   }
   for (size_t i = 0U; i < policy->runtime_entry_point_count; ++i) {
     size_t mapped_section; uint32_t mapped_offset;

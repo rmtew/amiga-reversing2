@@ -13611,7 +13611,7 @@ static int render_preview_emit_prepared_mode(const M68kObject *object, const M68
     M68kRenderLookup *lookup, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
     uint8_t **accepted_bytes, int render_text_preview, int render_asm_source, int collect_asm_source_text,
     int emit_asm_source_text, M68kRenderIRPreview *out_preview, const M68kSourceAnalysisIR *source_analysis,
-    const M68kAcceptedSourceProgram *program) {
+    const M68kAcceptedSourceProgram *program, const uint32_t *source_range) {
   size_t unit_index = 0U;
   size_t section_index;
   clock_t phase_start;
@@ -13621,6 +13621,8 @@ static int render_preview_emit_prepared_mode(const M68kObject *object, const M68
       accepted_bytes == NULL || out_preview == NULL)
     return -1;
   if (render_asm_source && source_analysis == NULL) return -1;
+  if (source_range && (object->section_count != 1 || program ||
+      source_range[0] >= source_range[1] || source_range[1] > object->sections[0].size)) return -1;
   if (render_asm_source && out_preview->render_evidence == NULL) return -1;
   if (render_lookup_index_app_accesses(lookup)) return -1;
   lookup->render_in_place_helper_contract=NULL;
@@ -13756,7 +13758,8 @@ static int render_preview_emit_prepared_mode(const M68kObject *object, const M68
     const M68kDecodeSectionIR *section = &decode->sections[section_index];
     uint32_t offset = 0U;
     uint32_t asm_logical_pc = 0U;
-    uint32_t render_extent = render_section_extent(section);
+    uint32_t render_extent = source_range ? source_range[1] : render_section_extent(section);
+    if (source_range) offset = source_range[0];
     size_t render_candidate_index = 0U;
     uint32_t last_authored_comment_offset = UINT32_MAX;
     out_preview->structural_hash = hash_step(out_preview->structural_hash, section_index);
@@ -14068,9 +14071,9 @@ static int render_preview_emit_prepared_mode(const M68kObject *object, const M68
         }
       }
     }
-    if ((render_asm_source && m68k_render_plan_find_label(&out_preview->asm_source_plan,
+    if (!source_range && ((render_asm_source && m68k_render_plan_find_label(&out_preview->asm_source_plan,
           (uint32_t)section->section_index, render_extent) != NULL) ||
-        (!render_asm_source && lookup_has_renderable_label(lookup, section->section_index, render_extent))) {
+        (!render_asm_source && lookup_has_renderable_label(lookup, section->section_index, render_extent)))) {
       if (render_asm_source) {
         begin_asm_source_plan_row(out_preview, M68K_RENDER_PLAN_ROW_DIAGNOSTIC, (uint32_t)section_index);
         render_asm_policy_entry_comments(out_preview, policy, section->section_index, render_extent);
@@ -14131,7 +14134,8 @@ static int render_preview_emit_prepared_mode(const M68kObject *object, const M68
   out_preview->footer_seconds = elapsed_seconds_local(phase_start, phase_end);
   if(out_preview->source_selection_sink && object->section_count==1) {
     M68kSourceBodySet *b=&out_preview->asm_source_plan.source_bodies;
-    b->section_index=0;b->start=0;b->end=object->sections[0].size;b->complete=1;
+    b->section_index=0;b->start=source_range ? source_range[0] : 0;
+    b->end=source_range ? source_range[1] : object->sections[0].size;b->complete=1;
   }
   result = 0;
 cleanup:
@@ -14145,7 +14149,15 @@ int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDec
     uint8_t **accepted_bytes, int render_text_preview, int render_asm_source, int collect_asm_source_text,
     int emit_asm_source_text, M68kRenderIRPreview *preview, const M68kSourceAnalysisIR *analysis) {
   return render_preview_emit_prepared_mode(object, decode, lookup, policy, accepted_start, accepted_bytes,
-    render_text_preview, render_asm_source, collect_asm_source_text, emit_asm_source_text, preview, analysis, NULL);
+    render_text_preview, render_asm_source, collect_asm_source_text, emit_asm_source_text, preview, analysis, NULL, NULL);
+}
+
+int m68k_render_ir_preview_emit_prepared_range(const M68kObject *object,const M68kDecodeIR *decode,
+    M68kRenderLookup *lookup,const M68kAnalysisPolicy *policy,uint8_t **starts,uint8_t **bytes,
+    uint32_t begin,uint32_t end,M68kRenderIRPreview *preview,const M68kSourceAnalysisIR *analysis) {
+  const uint32_t range[2]={begin,end};
+  return render_preview_emit_prepared_mode(object,decode,lookup,policy,starts,bytes,
+    0,1,0,0,preview,analysis,NULL,range);
 }
 
 int m68k_render_ir_preview_recompute_record_region(M68kRenderLookup *lookup,
@@ -14373,7 +14385,7 @@ int m68k_render_ir_preview_emit_source_definitions(const M68kObject *object,
   section_annotations.platform_semantic_use_count = program->semantic_use_count;
   preview->lookup_seconds = elapsed_seconds_local(started, clock());
   status = render_preview_emit_prepared_mode(object, &decode, &lookup, policy, starts, bytes,
-    0, 1, 1, 1, preview, &annotations, program);
+    0, 1, 1, 1, preview, &annotations, program, NULL);
 cleanup:
   m68k_render_lookup_destroy(&lookup);
   m68k_decode_ir_destroy(&decode);
