@@ -155,7 +155,7 @@ def measured(*, read_sets=False, allocation_counts=False):
             with guard:
                 row=result.setdefault(phase,{})
                 row['budget_max_route_pages']=max(row.get('budget_max_route_pages',0),_LOCAL.point_pages)
-                row['budget_max_route_key_bytes']=max(row.get('budget_max_route_key_bytes',0),len(key.encode('utf-8')))
+                row['budget_max_route_key_bytes']=max(row.get('budget_max_route_key_bytes',0),len(key.encode('utf-8')) if isinstance(key,str) else 0)
             _LOCAL.point_pages=previous
     index_node=indexes._node
     index_iter=indexes.OwnerIndex.__iter__
