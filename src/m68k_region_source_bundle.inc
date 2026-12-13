@@ -185,7 +185,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     if(json_builder_append(&result,"{\"canonical_programs\":[")) goto done;
     const M68kRenderLookup *views[]={&old,&lookup};
     for(size_t phase=0;phase<2;++phase) {
-      M68kRenderIRPreview globals;char *json=NULL;m68k_render_ir_preview_init(&globals);int failed=0;
+      M68kRenderIRPreview globals;m68k_render_ir_preview_init(&globals);int failed=0;
       /* Accepted physical source expressions and derived nominal expressions
        * are different contributions at the SAME source-site boundary. Never
        * keep a nominal result from the old phase as an import. The portable
@@ -215,11 +215,12 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       M68kAcceptedSourceGeneration generation={0};
       failed=failed || m68k_render_source_generation_create_v2(&input,phase?projected:definitions,count,
         M68K_SOURCE_DOMAIN_INSTRUCTIONS|M68K_SOURCE_DOMAIN_EXPRESSIONS,&generation);
-      if(!failed)failed=m68k_render_source_generation_json_alloc_v2(&generation,&json);
+      failed=failed || (phase && json_builder_append(&result,","));
+      size_t output_begin=result.size;
+      if(!failed)failed=m68k_render_source_generation_json_append_v2(&result,&generation);
+      capture_bytes[phase]=result.size-output_begin;
       m68k_render_source_generation_destroy_v2(&generation);
-      failed=failed || (phase && json_builder_append(&result,",")) || json_builder_append(&result,json?json:"null");
-      if(json) capture_bytes[phase]=strlen(json);
-      free(json);m68k_render_ir_preview_destroy(&globals);if(failed) goto done;
+      m68k_render_ir_preview_destroy(&globals);if(failed) goto done;
     }
     if(json_builder_append(&result,"],\"instructions\":[")) goto done;
     for(size_t n=0;n<count;++n) if((n && json_builder_append(&result,",")) ||
@@ -229,24 +230,21 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   } else {
   if(json_builder_append(&result,"{\"instructions\":[")) goto done;
   for(size_t n=0;n<count;++n) {
-    char *row=NULL;
-    if(routine_source_projection(&decode.sections[0],&definitions[n],&old,&lookup,1,&materializations,&row)) {free(row);goto done;}
-    int failed=(n && json_builder_append(&result,",")) || json_builder_append(&result,row);free(row);if(failed) goto done;
+    if((n && json_builder_append(&result,",")) || routine_source_projection(&decode.sections[0],&definitions[n],&old,&lookup,1,&materializations,&result)) goto done;
   }
   if(json_builder_append(&result,"]")) goto done;
   const M68kRenderLookup *views[]={&old,&lookup};
   for(size_t phase=0;phase<2;++phase) {
-    M68kRenderIRPreview globals;char *json=NULL;m68k_render_ir_preview_init(&globals);
+    M68kRenderIRPreview globals;m68k_render_ir_preview_init(&globals);
     int failed=0;
     /* Named and canonical consumers need the same native nominal producer.
      * This is the selected policy's declaration set, not a copied full-owner
      * source namespace. Canonical handoff above imports accepted declarations. */
     failed=!render_asm_declare_custom_struct_layouts(&globals,policies[phase]) ||
       region_bundle_globals(views[phase],source_imports,definitions,count,&globals);
-    failed=failed || m68k_render_global_definitions_json_alloc(&globals.asm_source_plan,&json) ||
-      json_builder_append(&result,phase ? ",\"candidate_globals\":" : ",\"baseline_globals\":") ||
-      json_builder_append(&result,json ? json : "null");
-    free(json);m68k_render_ir_preview_destroy(&globals);if(failed) goto done;
+    failed=failed || json_builder_append(&result,phase ? ",\"candidate_globals\":" : ",\"baseline_globals\":") ||
+      m68k_render_global_definitions_json_append(&result,&globals.asm_source_plan);
+    m68k_render_ir_preview_destroy(&globals);if(failed) goto done;
   }
   }
   if(source_imports && nominal_ids && json_builder_appendf(&result,",\"capture_serialized_bytes\":[%zu,%zu],\"projected_definition_buffer_bytes\":%zu,\"named_output_repack_bytes\":0",

@@ -14420,10 +14420,10 @@ done:
 
 typedef struct RecordTrialOutput {JsonBuilder output,rows;size_t row_count;} RecordTrialOutput;
 static int record_trial_selection(const M68kRenderSourceSelection *selection,void *user) {
-  RecordTrialOutput *s=user;char *text=NULL;int rc=-1;
-  if(m68k_render_source_selection_json_alloc(selection,&text)) return -1;
-  if((!s->row_count || !json_builder_append(&s->rows,",")) && !json_builder_append(&s->rows,text)) {++s->row_count;rc=0;}
-  free(text);return rc;
+  RecordTrialOutput *s=user;
+  if((s->row_count && json_builder_append(&s->rows,",")) ||
+      m68k_render_source_selection_json_append(&s->rows,selection))return -1;
+  ++s->row_count;return 0;
 }
 static int record_trial_output(uint32_t stage,const M68kRenderIRPreview *preview,
     const M68kSourceAnalysisIR *analysis,const M68kTypedIncrementalReport *r,void *user) {

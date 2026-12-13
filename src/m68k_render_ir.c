@@ -7102,8 +7102,8 @@ static int attach_amiga_typed_struct_field_symbols(const M68kRenderLookup *looku
   return attached;
 }
 
-static int render_accepted_instruction_selection(const M68kDecodeSectionIR *section,
-    const M68kAcceptedInstructionDefinition *definition,M68kRenderPlannedInstruction *planned,char **out) {
+static int render_accepted_instruction_selection_append(const M68kDecodeSectionIR *section,
+    const M68kAcceptedInstructionDefinition *definition,M68kRenderPlannedInstruction *planned,JsonBuilder *out) {
   M68kRenderPolicy render_policy;M68kDiagList diagnostics;
   m68k_render_policy_init_default(&render_policy);m68k_diag_list_reset(&diagnostics);
   M68kIrRenderResult rendered=m68k_ir_render_one_at_with_policy(&planned->render_instruction,
@@ -7113,7 +7113,17 @@ static int render_accepted_instruction_selection(const M68kDecodeSectionIR *sect
   M68kRenderSourceSelection selection={0};selection.kind=M68K_SOURCE_SELECTION_INSTRUCTION;
   selection.source_offset=definition->source_offset;selection.source_size=definition->source_size;
   selection.source_section=section;selection.instruction=planned;
-  return m68k_render_source_selection_json_alloc(&selection,out);
+  return m68k_render_source_selection_json_append(out,&selection);
+}
+
+static int render_accepted_instruction_selection(const M68kDecodeSectionIR *section,
+    const M68kAcceptedInstructionDefinition *definition,M68kRenderPlannedInstruction *planned,char **out) {
+  if(!out)return -1;
+  *out=NULL;JsonBuilder b={0};int rc=-1;
+  if(!json_builder_create(&b) && !render_accepted_instruction_selection_append(section,definition,planned,&b)) {
+    *out=json_builder_build(&b);rc=*out?0:-1;
+  }
+  json_builder_destroy(&b);return rc;
 }
 
 /* One locally proved source consumer. There is no lookup construction, CFG,
@@ -7256,10 +7266,10 @@ static int routine_source_plan(const M68kDecodeSectionIR *section,
 }
 static int routine_source_projection(const M68kDecodeSectionIR *section,
     const M68kAcceptedInstructionDefinition *definition,const M68kRenderLookup *before,
-    const M68kRenderLookup *after,int layout_change,size_t *materializations,char **out) {
+    const M68kRenderLookup *after,int layout_change,size_t *materializations,JsonBuilder *out) {
   M68kRenderPlannedInstruction planned;
   if(routine_source_plan(section,definition,before,after,layout_change,materializations,&planned)) return -1;
-  return render_accepted_instruction_selection(section,definition,&planned,out);
+  return render_accepted_instruction_selection_append(section,definition,&planned,out);
 }
 #include "m68k_region_source_bundle.inc"
 
@@ -7364,15 +7374,14 @@ static int routine_source_definitions(const uint8_t *raw,uint32_t size,
   stage="owned source projection";
   for(size_t n=0;n<count;++n) {
     active_offset=definitions[n].source_offset;
-    char *row=NULL;if(routine_source_projection(&decode.sections[0],&definitions[n],&old,&lookup,layout_change,&materializations,&row)) {free(row);goto done;}
-    int failure=(n && json_builder_append(&result,",")) || json_builder_append(&result,row);free(row);if(failure) goto done;
+    if((n && json_builder_append(&result,",")) || routine_source_projection(&decode.sections[0],&definitions[n],&old,&lookup,layout_change,&materializations,&result)) goto done;
   }
   if(json_builder_append(&result,"],\"dependencies\":[") || json_builder_append_builder(&result,&values.dependencies) ||
       json_builder_append(&result,"]")) goto done;
   if(layout_change) {
     const M68kAnalysisPolicy *policies[2]={policy,candidate_policy};
     for(size_t k=0;k<2;++k) {
-      M68kRenderIRPreview declarations;char *json=NULL;
+      M68kRenderIRPreview declarations;
       m68k_render_ir_preview_init(&declarations);
       int failed=!render_asm_declare_custom_struct_layouts(&declarations,policies[k]);
       const M68kRenderLookup *field_lookup=k ? &lookup : &old;
@@ -7386,10 +7395,9 @@ static int routine_source_definitions(const uint8_t *raw,uint32_t size,
         failed=m68k_render_plan_append_expression(&declarations.asm_source_plan,&e)!=0;
       }
       failed=failed ||
-        m68k_render_global_definitions_json_alloc(&declarations.asm_source_plan,&json) ||
         json_builder_append(&result,k ? ",\"candidate_type_globals\":" : ",\"baseline_type_globals\":") ||
-        json_builder_append(&result,json ? json : "null");
-      free(json);m68k_render_ir_preview_destroy(&declarations);if(failed) goto done;
+        m68k_render_global_definitions_json_append(&result,&declarations.asm_source_plan);
+      m68k_render_ir_preview_destroy(&declarations);if(failed) goto done;
     }
   }
   if(json_builder_appendf(&result,",\"end\":%u,\"total_visits\":%zu,\"decoded_candidates\":%u,\"definition_materializations\":%zu}",end,first.visits+second.visits,decode.decoded_candidate_count,materializations)) goto done;

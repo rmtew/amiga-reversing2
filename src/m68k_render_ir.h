@@ -40,6 +40,11 @@ typedef struct M68kRenderSourceSelection {
   const M68kRenderPlannedInstruction *instruction;
 } M68kRenderSourceSelection;
 /* Admission-only semantic record; not a complete export checkpoint. */
+/* Internal consumers append to their operation-owned result. Failure may leave
+ * a partial builder; destroy the whole operation, never publish that prefix. */
+struct JsonBuilder;
+int m68k_render_source_selection_json_append(struct JsonBuilder *,const M68kRenderSourceSelection *);
+int m68k_render_global_definitions_json_append(struct JsonBuilder *,const M68kRenderPlan *);
 int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *selection, char **out_json);
 /* Borrowed named semantic tables; no row text, solver graph, or native arena.
  * Import copies into the ordinary plan. This is deliberately not an analysis
@@ -413,6 +418,7 @@ int m68k_render_source_generation_producer_v2(const M68kAcceptedSourceGeneration
  * conversion. Both admission and regional output use this payload validator. */
 typedef void (*M68kSourceBodySiteReader)(const void *,size_t,M68kAcceptedSourceProducer *);
 int m68k_render_source_bodies_validate(const M68kSourceBodySet *,const void *,size_t,M68kSourceBodySiteReader);
+int m68k_render_source_generation_json_append_v2(struct JsonBuilder *,const M68kAcceptedSourceGeneration *);
 int m68k_render_source_generation_json_alloc_v2(const M68kAcceptedSourceGeneration *,char **);
 int m68k_render_source_bodies_json_alloc(const M68kSourceBodySet *,char **);
 

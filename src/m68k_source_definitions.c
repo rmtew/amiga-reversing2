@@ -349,7 +349,7 @@ int m68k_render_source_label_identifier_json_alloc(const M68kRenderPlannedLabel 
   json_builder_destroy(&b);return status;
 }
 
-static int source_selection_json_append(JsonBuilder *json,const M68kRenderSourceSelection *selection) {
+int m68k_render_source_selection_json_append(JsonBuilder *json,const M68kRenderSourceSelection *selection) {
   if(!json)return -1;
   if (!selection || !selection->source_size || selection->kind < M68K_SOURCE_SELECTION_INSTRUCTION ||
       selection->kind > M68K_SOURCE_SELECTION_RESERVE ||
@@ -392,7 +392,7 @@ failed:return -1;
 int m68k_render_source_selection_json_alloc(const M68kRenderSourceSelection *selection,char **out_json) {
   if(!out_json)return -1;
   *out_json=NULL;JsonBuilder json={0};int status=-1;
-  if(!json_builder_create(&json) && !source_selection_json_append(&json,selection)) {
+  if(!json_builder_create(&json) && !m68k_render_source_selection_json_append(&json,selection)) {
     *out_json=json_builder_build(&json);status=*out_json?0:-1;
   }
   json_builder_destroy(&json);return status;
@@ -410,7 +410,7 @@ static int source_bodies_json_append(JsonBuilder *b,const M68kSourceBodySet *bod
       .source_size=c->source_size,.kind=c->kind,
       .structured_owner=c->owner_plus_one?bodies->owners+c->owner_plus_one-1:NULL,
       .relocation=c->relocation_plus_one?bodies->relocations+c->relocation_plus_one-1:NULL};
-    if((n&&json_builder_append(b,",")) || source_selection_json_append(b,&selection))return -1;
+    if((n&&json_builder_append(b,",")) || m68k_render_source_selection_json_append(b,&selection))return -1;
   }
   return json_builder_append(b,"]");
 }
@@ -427,13 +427,9 @@ int m68k_render_source_bodies_json_alloc(const M68kSourceBodySet *bodies,char **
 /* Current, source-visible global decisions. Solver graph IDs deliberately do
  * not cross this boundary: physical source/target coordinates and expression
  * domains do. Rows and decoded numeric payloads are not definitions. */
-static int global_definitions_json_alloc_mode(const M68kRenderPlan *plan, char **out_json, int identifiers) {
-  if (!out_json) return -1;
-  *out_json = NULL;
-  if (!plan) return -1;
-  JsonBuilder builder = {0};
-  JsonBuilder *json = &builder;
-  if (json_builder_create(json) || json_builder_append(json,
+static int global_definitions_json_append_mode(JsonBuilder *json,const M68kRenderPlan *plan,int identifiers) {
+  if (!json || !plan) return -1;
+  if (json_builder_append(json,
       "{\"schema\":\"accepted-source-globals-v1\",\"expressions\":[")) goto failed;
   for (size_t i = 0; i < plan->expression_count; ++i) {
     const M68kRenderPlannedExpression *e = &plan->expressions[i];
@@ -509,14 +505,21 @@ static int global_definitions_json_alloc_mode(const M68kRenderPlan *plan, char *
         text_field(json, "name", a->name, strlen(a->name)) || json_builder_append(json, "}")) goto failed;
   }
   if (identifiers ? json_builder_append(json, "],\"identifier_contract\":{\"schema\":\"native-source-identifiers-v1\",\"coverage\":\"partial\",\"scope\":\"base-source-records\",\"unqualified\":[\"expressions\",\"declarations\",\"runtime_aliases\",\"packaging\"]}}") : json_builder_append(json,"]}")) goto failed;
-  *out_json = json_builder_build(json);
-  json_builder_destroy(json);
-  return *out_json ? 0 : -1;
-failed:
-  json_builder_destroy(json);
-  return -1;
+  return 0;
+failed:return -1;
 }
 
+int m68k_render_global_definitions_json_append(JsonBuilder *json,const M68kRenderPlan *plan) {
+  return global_definitions_json_append_mode(json,plan,1);
+}
+static int global_definitions_json_alloc_mode(const M68kRenderPlan *plan,char **out_json,int identifiers) {
+  if(!out_json)return -1;
+  *out_json=NULL;JsonBuilder b={0};int status=-1;
+  if(!json_builder_create(&b) && !global_definitions_json_append_mode(&b,plan,identifiers)) {
+    *out_json=json_builder_build(&b);status=*out_json?0:-1;
+  }
+  json_builder_destroy(&b);return status;
+}
 int m68k_render_global_definitions_json_alloc(const M68kRenderPlan *plan,char **out_json) {
   return global_definitions_json_alloc_mode(plan,out_json,1);
 }
@@ -832,19 +835,19 @@ int m68k_render_instruction_definition_json_alloc(const M68kAcceptedInstructionD
 int m68k_render_source_program_json_alloc(const M68kAcceptedSourceGlobals *g,
     const M68kAcceptedInstructionDefinition *ins,size_t ni,char **out) {
   if(!g||!out||(ni&&!ins))return -1;
-  *out=NULL;JsonBuilder b={0};char *globals=NULL;int status=-1;
+  *out=NULL;JsonBuilder b={0};int status=-1;
   M68kRenderPlan plan={0};
   plan.expressions=(M68kRenderPlannedExpression *)g->expressions;plan.expression_count=g->expression_count;
   plan.declarations=(M68kRenderPlannedDeclaration *)g->declarations;plan.declaration_count=g->declaration_count;
   plan.labels=(M68kRenderPlannedLabel *)g->labels;plan.label_count=g->label_count;
   plan.runtime_aliases=(M68kRenderPlannedRuntimeAlias *)g->runtime_aliases;plan.runtime_alias_count=g->runtime_alias_count;
-  if(global_definitions_json_alloc_mode(&plan,&globals,0)||json_builder_create(&b)||
-      json_builder_append(&b,"{\"globals\":")||json_builder_append(&b,globals)||
+  if(json_builder_create(&b)||
+      json_builder_append(&b,"{\"globals\":")||global_definitions_json_append_mode(&b,&plan,0)||
       json_builder_append(&b,",\"instructions\":["))goto done;
   for(size_t i=0;i<ni;++i)if((i&&json_builder_append(&b,","))||instruction_definition_json(&b,ins+i))goto done;
   if(json_builder_append(&b,"]}"))goto done;
   *out=json_builder_build(&b);status=*out?0:-1;
- done:free(globals);json_builder_destroy(&b);return status;
+ done:json_builder_destroy(&b);return status;
 }
 
 static const M68kAcceptedInstructionDefinition *source_generation_instruction(
@@ -1052,10 +1055,9 @@ int m68k_render_source_generation_producer_v2(const M68kAcceptedSourceGeneration
   return -1;
 }
 
-static int source_generation_json_alloc(const M68kAcceptedSourceGeneration *generation,
-    const M68kRenderPlan *identifiers,char **out) {
-  if(!generation||!out||!generation->owned_domains||generation->state==M68K_SOURCE_OUTPUT_UNKNOWN)return -1;
-  *out=NULL;JsonBuilder b={0};int status=-1;
+static int source_generation_json_append(JsonBuilder *b,const M68kAcceptedSourceGeneration *generation,
+    const M68kRenderPlan *identifiers) {
+  if(!generation||!b||!generation->owned_domains||generation->state==M68K_SOURCE_OUTPUT_UNKNOWN)return -1;
   M68kAcceptedSourceGlobals g=generation->globals;
   const M68kRenderPlannedExpression *e=g.expressions;
   const M68kRenderPlannedDeclaration *d=g.declarations;
@@ -1064,43 +1066,54 @@ static int source_generation_json_alloc(const M68kAcceptedSourceGeneration *gene
   const M68kAcceptedSourceSymbol *symbols=generation->symbols;
   const M68kAcceptedSourceSymbolUse *uses=generation->uses;
   size_t ni=generation->instruction_count,ns=generation->symbol_count,nu=generation->use_count;
-  if(json_builder_create(&b) || json_builder_append(&b,"{\"symbols\":["))goto done;
+  if(json_builder_append(b,"{\"symbols\":["))goto done;
   for(size_t i=0;i<ns;++i){const M68kAcceptedSourceSymbol *s=symbols+i;
-    if((i&&json_builder_append(&b,","))||json_builder_appendf(&b,"{\"origin\":%u,\"section\":%u,\"offset\":%u,\"declaration_kind\":%u,\"declaration_ordinal\":%u,\"name\":",s->origin,s->section,s->offset,s->declaration_kind,s->declaration_ordinal)||json_builder_append_json_string(&b,s->name)||json_builder_append(&b,"}"))goto done;
+    if((i&&json_builder_append(b,","))||json_builder_appendf(b,"{\"origin\":%u,\"section\":%u,\"offset\":%u,\"declaration_kind\":%u,\"declaration_ordinal\":%u,\"name\":",s->origin,s->section,s->offset,s->declaration_kind,s->declaration_ordinal)||json_builder_append_json_string(b,s->name)||json_builder_append(b,"}"))goto done;
   }
-  if(json_builder_append(&b,"],\"uses\":["))goto done;
+  if(json_builder_append(b,"],\"uses\":["))goto done;
   for(size_t i=0;i<nu;++i){const M68kAcceptedSourceSymbolUse *u=uses+i;
-    if((i&&json_builder_append(&b,","))||json_builder_appendf(&b,"{\"kind\":%u,\"row\":%u,\"field\":%u,\"operand\":%u,\"symbol\":%u}",u->kind,u->row,u->field,u->operand,u->symbol))goto done;
+    if((i&&json_builder_append(b,","))||json_builder_appendf(b,"{\"kind\":%u,\"row\":%u,\"field\":%u,\"operand\":%u,\"symbol\":%u}",u->kind,u->row,u->field,u->operand,u->symbol))goto done;
   }
   M68kRenderPlan plan={0};plan.expressions=e;plan.expression_count=g.expression_count;
   plan.declarations=d;plan.declaration_count=g.declaration_count;plan.labels=l;plan.label_count=g.label_count;
-  char *globals=NULL;
-  if(global_definitions_json_alloc_mode(&plan,&globals,0))goto done;
-  int failed=json_builder_append(&b,"],\"globals\":")||json_builder_append(&b,globals)||json_builder_append(&b,",\"instructions\":[");free(globals);if(failed)goto done;
-  for(size_t i=0;i<ni;++i)if((i&&json_builder_append(&b,","))||instruction_definition_json(&b,ins+i))goto done;
-  if(json_builder_append(&b,"]"))goto done;
+  if(json_builder_append(b,"],\"globals\":")||global_definitions_json_append_mode(b,&plan,0)||json_builder_append(b,",\"instructions\":["))goto done;
+  for(size_t i=0;i<ni;++i)if((i&&json_builder_append(b,","))||instruction_definition_json(b,ins+i))goto done;
+  if(json_builder_append(b,"]"))goto done;
   if(identifiers) {
     if(identifiers->instruction_count!=ni || identifiers->label_count!=g.label_count ||
-        json_builder_append(&b,",\"instruction_identifiers\":["))goto done;
+        json_builder_append(b,",\"instruction_identifiers\":["))goto done;
     for(size_t n=0;n<ni;++n)
-      if((n && json_builder_append(&b,",")) || identifier_instruction_json(&b,identifiers->instructions+n))goto done;
-    if(json_builder_append(&b,"],\"label_identifiers\":["))goto done;
+      if((n && json_builder_append(b,",")) || identifier_instruction_json(b,identifiers->instructions+n))goto done;
+    if(json_builder_append(b,"],\"label_identifiers\":["))goto done;
     for(size_t n=0;n<g.label_count;++n)
-      if((n && json_builder_append(&b,",")) || identifier_label_json(&b,identifiers->labels+n))goto done;
-    if(json_builder_append(&b,"]"))goto done;
+      if((n && json_builder_append(b,",")) || identifier_label_json(b,identifiers->labels+n))goto done;
+    if(json_builder_append(b,"]"))goto done;
   }
   const M68kSourceBodySet *bodies=&generation->globals.source_bodies;
   if((generation->owned_domains&M68K_SOURCE_DOMAIN_BODIES) &&
-      (json_builder_append(&b,",") || source_bodies_json_append(&b,bodies)))goto done;
+      (json_builder_append(b,",") || source_bodies_json_append(b,bodies)))goto done;
   size_t owned=generation->owned_array_bytes;
   size_t arrays=6+(bodies->count!=0)+(bodies->owner_count!=0)+(bodies->relocation_count!=0);
-  if(json_builder_appendf(&b,",\"work\":{\"owned_array_requested_bytes\":%zu,\"symbols\":%zu,\"uses\":%zu,\"arrays\":%zu",owned,ns,nu,arrays))goto done;
-  if((generation->owned_domains&M68K_SOURCE_DOMAIN_BODIES) && json_builder_appendf(&b,
+  if(json_builder_appendf(b,",\"work\":{\"owned_array_requested_bytes\":%zu,\"symbols\":%zu,\"uses\":%zu,\"arrays\":%zu",owned,ns,nu,arrays))goto done;
+  if((generation->owned_domains&M68K_SOURCE_DOMAIN_BODIES) && json_builder_appendf(b,
       ",\"body_cells\":%zu,\"body_owner_rows\":%zu,\"body_relocation_rows\":%zu,\"body_array_owned_bytes\":%zu,\"body_snapshot_copy_bytes\":%zu",
       bodies->count,bodies->owner_count,bodies->relocation_count,m68k_source_bodies_owned_bytes(bodies),m68k_source_bodies_owned_bytes(bodies)))goto done;
-  if(json_builder_append(&b,"}}"))goto done;
-  *out=json_builder_build(&b);status=*out?0:-1;
- done:json_builder_destroy(&b);return status;
+  if(json_builder_append(b,"}}"))goto done;
+  return 0;
+ done:return -1;
+}
+
+int m68k_render_source_generation_json_append_v2(JsonBuilder *b,const M68kAcceptedSourceGeneration *generation) {
+  return source_generation_json_append(b,generation,NULL);
+}
+static int source_generation_json_alloc(const M68kAcceptedSourceGeneration *generation,
+    const M68kRenderPlan *identifiers,char **out) {
+  if(!out)return -1;
+  *out=NULL;JsonBuilder b={0};int status=-1;
+  if(!json_builder_create(&b) && !source_generation_json_append(&b,generation,identifiers)) {
+    *out=json_builder_build(&b);status=*out?0:-1;
+  }
+  json_builder_destroy(&b);return status;
 }
 
 int m68k_render_source_generation_json_alloc_v2(const M68kAcceptedSourceGeneration *generation,char **out) {

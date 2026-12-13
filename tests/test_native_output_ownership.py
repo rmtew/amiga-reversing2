@@ -1,13 +1,14 @@
 """One shared source serializer, borrowed inputs and operation-owned output."""
-import subprocess
+import json,subprocess
 from tests.restore_workflow.fixture import ROOT
 
 
-def test_native_append_and_owned_outputs_are_byte_identical(tmp_path):
+def test_native_append_and_owned_outputs_are_byte_identical(tmp_path,record_property):
     source=tmp_path/'source.c';binary=tmp_path/'source'
     source.write_text(r'''
 #include <assert.h>
 #include <stdlib.h>
+#include <stdio.h>
 #include <string.h>
 #include "m68k_render_ir.h"
 #include "json_builder.h"
@@ -42,6 +43,20 @@ int main(void) {
     json_builder_destroy(&b);assert(!b.arena && !b.state);
     selection.source_size=17;
   }
+  JsonBuilder batch={0};assert(!json_builder_create(&batch));
+  M68kAllocationCounts start=m68k_allocation_counts();
+  size_t output_bytes=0;
+  for(size_t n=0;n<64;++n) {
+    selection.source_offset=(uint32_t)n*17;
+    assert(!m68k_render_source_selection_json_append(&batch,&selection));
+  }
+  ArenaStats stats=arena_stats(batch.arena);output_bytes=batch.size;
+  char *joined=json_builder_build(&batch);assert(joined);
+  M68kAllocationCounts end=m68k_allocation_counts();
+  assert(end.calls-start.calls<64);
+  printf("{\"selections\":64,\"allocation_requests\":%zu,\"requested_bytes\":%zu,\"serialized_bytes\":%zu,\"output_capacity\":%zu,\"output_peak_capacity\":%zu}\n",
+      end.calls-start.calls,end.requested_bytes-start.requested_bytes,output_bytes,stats.current_capacity,stats.peak_capacity);
+  free(joined);json_builder_destroy(&batch);
   return 0;
 }
 ''')
@@ -50,3 +65,4 @@ int main(void) {
     assert result.returncode==0,result.stderr
     result=subprocess.run([str(binary)],capture_output=True,text=True)
     assert result.returncode==0,result.stderr
+    record_property("native_output_batch",json.loads(result.stdout))
