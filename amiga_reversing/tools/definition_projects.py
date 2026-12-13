@@ -27,12 +27,29 @@ INDEXED_SCHEMAS = (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA, PAGE_SCHEMA,
 _IMPLEMENTATION = dc.sha(Path(__file__).read_bytes())
 
 
+def seal_project(root,value):
+    from . import definition_primary_references as primary
+    from .definition_components import _seal
+    if primary.active(root):
+        primary.seal(root)
+        value={**value,'record_storage':{'schema':primary.SCHEMA}}
+    return _seal(value)
+
+
+def _open_record(raw):
+    from .definition_primary_references import open_root
+    return open_root(json.loads(raw))
+
+
 class ProjectDefinitions:
     def __init__(self, root, directory, project_root, manifest):
         self.store = RevisionStore(root)
         self.directory, self.project_root = Path(directory), Path(project_root)
         self._validate(manifest)
         self.record = manifest
+        if manifest.get("record_storage",{}).get("schema")=="restore-sealed-record-sets-v1":
+            from .definition_primary_references import bind_root
+            bind_root(self.store.root)
         if manifest["schema"] in INDEXED_SCHEMAS:
             inputs = _read(self.store.root, manifest["inputs"], category="input-index")
             if manifest["schema"] in (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA, PAGE_SCHEMA):
@@ -108,7 +125,11 @@ class ProjectDefinitions:
     def _validate(self, manifest):
         if dc.sha(Path(__file__).read_bytes()) != _IMPLEMENTATION:
             raise ValueError("project store implementation changed; restart owner")
+        from .definition_components import _seal
         expected = {"schema", "inputs", "owners", "revision"}
+        if isinstance(manifest,dict) and "record_storage" in manifest:
+            if manifest["record_storage"]!={"schema":"restore-sealed-record-sets-v1"}:raise ValueError("invalid project record storage")
+            expected.add("record_storage")
         if isinstance(manifest, dict):
             if "callable_callers" in manifest and manifest.get("schema") in (SCHEMA,PINNED_MEDIA_SCHEMA,PINNED_TOOL_SCHEMA):
                 expected.add("callable_callers")
@@ -120,7 +141,7 @@ class ProjectDefinitions:
             not isinstance(manifest, dict)
             or set(manifest) != expected
             or manifest["schema"] not in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
-            or manifest != dc.seal(manifest)
+            or manifest != _seal(manifest)
         ):
             raise ValueError("invalid current project revision")
         if manifest["schema"] in INDEXED_SCHEMAS:
@@ -130,6 +151,10 @@ class ProjectDefinitions:
                     or not {"sha256", "size"} <= manifest[field].keys()
                 ):
                     raise ValueError("invalid indexed project binding")
+            if manifest.get('record_storage') is not None:
+                from .definition_primary_references import Identity
+                if any(not isinstance(manifest[field]['sha256'],Identity) for field in ('inputs','owners',*(() if 'callable_callers' not in manifest else ('callable_callers',)))):
+                    raise ValueError('primary project lacks owned references')
             if manifest["schema"] == PINNED_TOOL_SCHEMA:
                 from amiga_reversing.disasm.sealed_native import validate_descriptor
                 validate_descriptor(manifest['tool_authority'])
@@ -153,7 +178,7 @@ class ProjectDefinitions:
 
     @staticmethod
     def indexed(store, inputs, owners):
-        return dc.seal(
+        return seal_project(store.root,
             {
                 "schema": SCHEMA,
                 "inputs": IndexedInputPlan.encode(store.root, inputs),
@@ -167,9 +192,7 @@ class ProjectDefinitions:
         revision = revision or store.resolve_head()
         if revision is None:
             raise ValueError("current project is not admitted")
-        manifest = json.loads(
-            resources.read(store.path(revision), category="project-root")
-        )
+        manifest = _open_record(resources.read(store.path(revision),category="project-root"))
         if manifest.get("revision") != revision:
             raise ValueError("project revision filename differs")
         return cls(root, directory, project_root, manifest)
@@ -179,9 +202,7 @@ class ProjectDefinitions:
         return self.manifest["revision"]
 
     def fresh(self, *, owners=None):
-        value = json.loads(
-            resources.read(self.store.path(self.revision), category="project-root")
-        )
+        value = _open_record(resources.read(self.store.path(self.revision),category="project-root"))
         self._validate(value)
         if value != self.record:
             raise ValueError("immutable project revision changed")
@@ -192,10 +213,9 @@ class ProjectDefinitions:
 
     def current_head(self):
         revision = self.store._head_unlocked()
-        value = json.loads(
-            resources.read(self.store.path(revision), category="project-root")
-        )
+        value = _open_record(resources.read(self.store.path(revision),category="project-root"))
         self._validate(value)
+        if value['revision']!=revision:raise ValueError('project revision filename differs')
         if value["inputs"] != self.record["inputs"] or value.get("input_authority") != self.record.get("input_authority") or value.get("tool_authority") != self.record.get("tool_authority"):
             raise ValueError("current project input ownership changed")
         return {
@@ -247,15 +267,20 @@ class ProjectOwnerStore(RevisionStore):
         self.project, self.owner = project, owner
         self.job_identity = str(self.root.resolve()) + ":" + owner
 
+    def inverse_token(self, token):
+        # The exact immutable project parent is part of a new receipt, never a
+        # mutable locator/history table. Old owner-only receipts stay readable.
+        parent=getattr(self,'published_project_parent',None)
+        return f'definition-project-owner:{parent}:{self.owner}:{token}' if parent is not None else token
+
     def _head_unlocked(self):
         return self.project.current_head()["owners"][self.owner]
 
     def _publish_component_head(self, manifest, *, fault=None):
         revision = self.project.store._head_unlocked()
-        parent = json.loads(
-            resources.read(self.project.store.path(revision), category="project-root")
-        )
+        parent = _open_record(resources.read(self.project.store.path(revision),category="project-root"))
         self.project._validate(parent)
+        if parent['revision']!=revision:raise ValueError('project revision filename differs')
         if parent["inputs"] != self.project.record["inputs"] or parent.get("input_authority") != self.project.record.get("input_authority") or parent.get("tool_authority") != self.project.record.get("tool_authority"):
             raise ValueError("current project input ownership changed")
         if parent["schema"] not in (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA):
@@ -268,13 +293,22 @@ class ProjectOwnerStore(RevisionStore):
                 "canonical project writer needs freshly authenticated original media"
             )
         validate_inputs()
-        owners = OwnerIndex(self.root, parent["owners"]).with_value(
-            self.owner, manifest["revision"]
-        )
+        self.published_project_parent=revision
         from . import definition_callable_imports as ci
         index=(OwnerIndex(self.root,parent['callable_callers']) if 'callable_callers' in parent else None)
         relevant=getattr(self,'callable_import_edit',False) or (index is not None and
             (index.get('in:'+self.owner,[]) or index.get('out:'+self.owner,[])))
+        prior=getattr(self,'inverse_project_prior',None)
+        if prior is not None and not relevant:
+            current_owners=OwnerIndex(self.root,parent['owners'])
+            previous=prior.manifest['owners']
+            metadata=lambda value:{k:v for k,v in value.items() if k not in ('owners','revision')}
+            if (metadata(parent)==metadata(prior.record) and previous.get(self.owner)==manifest['revision']
+                    and set(current_owners.changed_keys(previous))<={self.owner}):
+                _publish(self.project.store,prior.record,fault=fault)
+                self.published_project_revision=prior.revision
+                return
+        owners=OwnerIndex(self.root,parent['owners']).with_value(self.owner,manifest['revision'])
         fields={**parent,'owners':owners.descriptor}
         if relevant:
             from .definition_components import CurrentDefinitions
@@ -292,7 +326,7 @@ class ProjectOwnerStore(RevisionStore):
             index=ci.update_index(self.root,index,self.owner,before,after)
             if index is not None and len(index):fields['callable_callers']=index.descriptor
             else:fields.pop('callable_callers',None)
-        value=dc.seal(fields)
+        value=seal_project(self.root,fields)
         _publish(self.project.store, value, fault=fault)
         self.published_project_revision = value["revision"]
 
@@ -357,6 +391,11 @@ def _migrate_owner_metadata(project, values, expected_revision):
     for name in owners:
         source = project.plan._member_source(name, values)
         current = project.open_owner(name, source.path)
+        if current.manifest.get('record_storage') is None:
+            from .definition_primary_references import migrate
+            staged=migrate(current,expected_revision=current.revision,_stage=AdmissionOwnerStore(project.store.root))
+            changes[name]=staged.revision
+            continue
         from .definition_metadata_migration import migration_groups,migration_manifest
         groups=migration_groups(current)
         if groups is None:continue
@@ -369,7 +408,9 @@ def _migrate_owner_metadata(project, values, expected_revision):
         changes[name] = candidate['revision']
     input_upgrade=hasattr(project.plan,'record') and ('assembly_owners' not in project.plan.record or
         any(not OwnerIndex(project.store.root,project.plan.record[k]).writable for k in ('members','links','assembly_owners') if k in project.plan.record))
-    index_upgrade=not owners.writable
+    primary_upgrade=project.record.get('record_storage') is None
+    input_upgrade=input_upgrade or primary_upgrade
+    index_upgrade=not owners.writable or primary_upgrade
     if index_upgrade:owners=OwnerIndex.create(project.store.root,dict(owners))
     call_upgrade='callable_callers' in project.record and not OwnerIndex(project.store.root,project.record['callable_callers']).writable
     if not changes and not input_upgrade and not index_upgrade and not call_upgrade:raise ValueError('project already has indexed current definitions')
@@ -377,12 +418,12 @@ def _migrate_owner_metadata(project, values, expected_revision):
     fields={**project.record,'owners':owners.descriptor}
     if 'callable_callers' in fields:
         calls=OwnerIndex(project.store.root,fields['callable_callers'])
-        if not calls.writable:fields['callable_callers']=OwnerIndex.create(project.store.root,dict(calls)).descriptor
+        if not calls.writable or primary_upgrade:fields['callable_callers']=OwnerIndex.create(project.store.root,dict(calls)).descriptor
     if input_upgrade:
         fields['inputs']=IndexedInputPlan.encode(project.store.root,project.plan.input_definitions())
         if 'input_authority' in fields:
             fields['input_authority']={**fields['input_authority'],'input_binding_sha256':fields['inputs']['sha256']}
-    candidate = dc.seal(fields)
+    candidate = seal_project(project.store.root,fields)
     with project.store._lock(exclusive=True):
         if project.store._head_unlocked() != expected_revision:
             raise ValueError('stale project migration base')

@@ -27,8 +27,9 @@ def set_tool_authority(directory,body,project_root):
     store=RevisionStore(Path(directory)/normal.STORE_DIRECTORY)
     expected=body.get('expected_revision')
     if not expected or expected!=store.resolve_head():raise ValueError('stale native authority transition')
-    record=json.loads(resources.read(store.path(expected),category='manifest'))
-    if record!=cc.dc.seal(record) or record['schema'] not in cc.CURRENT_SCHEMAS:
+    from amiga_reversing.tools.definition_primary_references import open_root
+    record=open_root(json.loads(resources.read(store.path(expected),category='manifest')))
+    if record!=cc._seal(record) or record['schema'] not in cc.CURRENT_SCHEMAS:
         raise ValueError('migrate current definitions before pinning native execution')
     header=record['header']
     if (header['member']!=Path(directory).name or header['context']['load_address']!=source.load_address

@@ -239,13 +239,14 @@ def test_publication_final_guard_rejects_late_same_size_object_mutation(tmp_path
             result=bound(access,root)
             if not selected and getattr(access,kind):
                 identity=next(iter(getattr(access,kind)))
-                selected.append(access.root/'objects'/(identity+'.json'))
+                from amiga_reversing.tools import definition_primary_references as primary
+                selected.append((primary.path(access.root,identity.address),identity.address.offset) if isinstance(identity,primary.Identity) else (access.root/'objects'/(identity+'.json'),0))
             return result
         def mutate_then_check():
             if selected and not changed:
-                path=selected[0];raw=path.read_bytes();mode=path.stat().st_mode
-                assert raw;changed.append((path,raw,mode));path.chmod(0o600)
-                path.write_bytes(bytes([raw[0]^1])+raw[1:])
+                path,offset=selected[0];raw=path.read_bytes();mode=path.stat().st_mode
+                assert raw and offset<len(raw);changed.append((path,raw,mode));path.chmod(0o600)
+                path.write_bytes(raw[:offset]+bytes([raw[offset]^1])+raw[offset+1:])
             return check()
         monkeypatch.setattr(cc.ObjectAccess,'bind_publication',observe)
         monkeypatch.setattr(resources,'before_publish',mutate_then_check)

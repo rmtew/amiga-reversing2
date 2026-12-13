@@ -33,6 +33,17 @@ _CODEC = dc.sha(Path(__file__).read_bytes())
 _OBJECT_SCOPE = contextvars.ContextVar('definition_object_scope', default=None)
 
 
+def _reference_identity(value):
+    from .definition_primary_references import Identity,Pending
+    if not isinstance(value,Identity):return None
+    binding=value.binding
+    return (value.logical_size,binding if isinstance(binding,Pending) and binding.resolved is None else value.address)
+
+
+def _same_object_row(left,right):
+    return left==right and (left is None or _reference_identity(left.get('sha256'))==_reference_identity(right.get('sha256')))
+
+
 class _OwnedObjectSet(dict):
     """One operation's mutable set with immutable descriptor values.
 
@@ -48,9 +59,9 @@ class _OwnedObjectSet(dict):
     def _changed(self):object.__setattr__(self,"_version",self._version+1)
     def __setitem__(self,key,value):
         if (not isinstance(value,dict) or set(value)!={'sha256','size'} or value['sha256']!=key
-                or type(key) is not str or type(value['size']) is not int or value['size']<0):
+                or not isinstance(key,str) or type(value['size']) is not int or value['size']<0):
             raise ValueError('invalid owned object descriptor')
-        if key in self and self[key]==value:return
+        if key in self and _same_object_row(self[key],value):return
         row=_resources.freeze(value)
         if not getattr(row,'_proof_frozen',False):raise TypeError('owned descriptor is not closed')
         dict.__setitem__(self,key,row);self._changed()
@@ -125,8 +136,13 @@ class ObjectAccess:
             digest=row['sha256']
             if len(digest)!=64 or any(c not in '0123456789abcdef' for c in digest):
                 raise ValueError('invalid component identity')
-            raw=read(Path(root)/'objects'/(digest+'.json'),sha256=digest,size=row['size'])
-            total+=len(raw)
+            from .definition_primary_references import Identity,read as primary_read
+            if isinstance(digest,Identity):
+                primary_read(root,digest,parse=False)
+                total+=digest.logical_size
+            else:
+                raw=read(Path(root)/'objects'/(digest+'.json'),sha256=digest,size=row['size'])
+                total+=len(raw)
         return total
 
     def require_changes(self, groups, changes):
@@ -140,11 +156,11 @@ class ObjectAccess:
             old_order=order_object(groups[name]) if name in groups else None
             if order is not None and order!=old_order:
                 registered=self.written.get(order['sha256']) or self.consumed.get(order['sha256'])
-                if registered!={'sha256':order['sha256'],'size':order['size']}:
+                if not _same_object_row(registered,{'sha256':order['sha256'],'size':order['size']}):
                     raise ValueError('new source order lacks prepared write authentication')
             for row in changed_reference_rows(group, groups.get(name,{})):
                 registered = self.written.get(row['sha256']) or self.consumed.get(row['sha256'])
-                if registered != {'sha256':row['sha256'], 'size':row['size']}:
+                if not _same_object_row(registered,{'sha256':row['sha256'],'size':row['size']}):
                     raise ValueError('new immutable object lacks prepared write authentication')
 
 
@@ -187,6 +203,9 @@ def object_access(root):
 
 
 def _seal(value):
+    if value.get('record_storage',{}).get('schema')=='restore-sealed-record-sets-v1':
+        from .definition_primary_references import seal_root
+        return seal_root(value)
     from .definition_group_index import record
     sealed = dc.seal(record(value))
     if value.get("schema") in CURRENT_SCHEMAS and "groups" in value:
@@ -289,6 +308,12 @@ def _durable_directory(directory):
 
 
 def _put(root, value, *, category="definition"):
+    from . import definition_primary_references as primary
+    if primary.active(root):
+        descriptor=primary.put(root,value,category=category)
+        access=_OBJECT_SCOPE.get()
+        if access is not None:access.add(root,descriptor,written=True)
+        return descriptor
     raw = dc.canonical(value)
     digest = dc.sha(raw)
     directory = root / "objects"
@@ -326,6 +351,13 @@ def _put(root, value, *, category="definition"):
 
 def _read(root, descriptor, *, parse=True, category="definition"):
     digest = descriptor["sha256"]
+    from .definition_primary_references import Identity,read as primary_read
+    if isinstance(digest,Identity):
+        if descriptor["size"]!=digest.logical_size:raise ValueError("primary descriptor size differs")
+        access=_OBJECT_SCOPE.get()
+        if access is not None and category=="definition":access.add(root,descriptor)
+        value=primary_read(root,digest,force=not parse,category=category,parse=parse)
+        return _resources.freeze(value) if parse else digest.logical_size
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("invalid component identity")
     access = _OBJECT_SCOPE.get()
@@ -596,8 +628,10 @@ def _persist_manifest(store, manifest):
     # All immutable child contents already passed file fsync before rename.
     # Their names must be durable before a manifest can name those children.
     _flush_object_names(store.root)
+    from . import definition_primary_references as primary
+    primary.seal(store.root)
     manifest = _seal(manifest)
-    raw = dc.canonical(record(manifest))
+    raw = dc.canonical(primary.root_record(manifest) if manifest.get('record_storage',{}).get('schema')==primary.SCHEMA else record(manifest))
     path = store.path(manifest["revision"])
     if path.exists():
         if path.read_bytes() != raw:
@@ -666,7 +700,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
     """One-time migration from a validated materialized checkpoint, no replay."""
     prior=None
     if expected_parent is not None:
-        parent=json.loads(store.path(expected_parent).read_bytes())
+        from .definition_primary_references import open_root
+        parent=open_root(json.loads(store.path(expected_parent).read_bytes()))
         if parent.get('revision')!=expected_parent:
             raise ValueError('migration parent disagrees with requested revision')
         if parent.get('schema')==dc.SCHEMA:
@@ -843,6 +878,8 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             from .definition_control_regions import admit_boundaries
             groups.update(admit_boundaries(store.root,document,raw,groups))
         manifest = {"schema": SCHEMA, "header": header, "groups": groups}
+        from . import definition_primary_references as primary
+        if primary.active(store.root):manifest['record_storage']={'schema':primary.SCHEMA}
         if prior is not None and prior.manifest.get('tool_authority') is not None:
             authority=prior.manifest['tool_authority']
             if header['backend_sha256']!=authority['sha256']:
@@ -908,6 +945,15 @@ class CurrentDefinitions:
             raise ValueError('owner native authority requires its versioned schema')
         self.raw = _authenticate(manifest["header"], original,tool_authority=self.tool_authority)
         self._loaded = {}
+        if manifest.get('record_storage',{}).get('schema')=='restore-sealed-record-sets-v1':
+            from .definition_primary_references import bind_root
+            bind_root(store.root)
+
+    def bind_operation(self):
+        """Carry this already-authenticated root's storage contract across jobs."""
+        if self.manifest.get('record_storage',{}).get('schema')=='restore-sealed-record-sets-v1':
+            from .definition_primary_references import bind_root
+            bind_root(self.store.root)
 
     @property
     def tool_authority(self):
@@ -919,7 +965,8 @@ class CurrentDefinitions:
         from .definition_resources import read
         # Root bytes belong to the same request authentication lifetime as
         # their selected children. An immutable facade is not path currency.
-        manifest = json.loads(read(store.path(revision),category="component-root"))
+        from .definition_primary_references import open_root
+        manifest = open_root(json.loads(read(store.path(revision),category="component-root")))
         if manifest.get("revision") != revision:
             raise ValueError("manifest disagrees with requested revision")
         return cls(store, manifest, original)
@@ -928,6 +975,9 @@ class CurrentDefinitions:
         """Explicit one-time current-state encoding migration; no discovery."""
         from .definition_resources import operation
         with operation():
+            if self.manifest.get('record_storage') is None:
+                from .definition_primary_references import migrate
+                return migrate(self,expected_revision=expected_revision,fault=fault)
             if expected_revision != self.revision:
                 raise ValueError("stale metadata migration base")
             from .definition_metadata_migration import migration_groups,migration_manifest
@@ -1184,9 +1234,10 @@ class CurrentDefinitions:
     def _fresh_export_subject(self, original):
         # A pinned export may target an older revision, never silently HEAD.
         # Authenticate its immutable manifest and every component, not history.
-        manifest = json.loads(self.store.path(self.revision).read_bytes())
+        from .definition_primary_references import open_root
+        manifest = open_root(json.loads(self.store.path(self.revision).read_bytes()))
         from .definition_group_index import record
-        if manifest != record(self.manifest) or manifest != dc.seal(manifest):
+        if manifest != record(self.manifest) or manifest != _seal(manifest):
             raise ValueError("component manifest changed during export")
         return _authenticate(manifest["header"], original,tool_authority=self.tool_authority)
 
@@ -1468,6 +1519,7 @@ class CurrentDefinitions:
     @contextlib.contextmanager
     def _native_scope(self):
         """Carry this immutable revision's explicit tool custody to consumers."""
+        self.bind_operation()
         if self.tool_authority is None:
             yield
             return
@@ -1676,6 +1728,9 @@ class _ProofOwnerReference:
 def _publication_identity(value):
     """Exact request inputs; indexed values bind roots without enumerating them."""
     from .definition_group_index import MetadataMap
+    from .definition_primary_references import Identity,PageText
+    if type(value) is Identity:return ('primary-reference',str(value),_reference_identity(value))
+    if type(value) is PageText:return ('primary-page',str(value),tuple(_publication_identity(child) for child in value.children))
     if type(value) is _OwnedObjectSet:
         return ("owned-object-set",_ProofOwnerReference(value),value._version)
     if type(value) in (_resources.FrozenDict,_resources.FrozenList) and getattr(value,"_proof_frozen",False):
@@ -1749,6 +1804,8 @@ class _PublicationProof:
 
     def check_stage(self, update, live, manifest, objects):
         if self.staged is None:return
+        if manifest.get('record_storage') is not None and _seal(manifest)['revision']!=manifest['revision']:
+            raise ValueError('prepared primary root references changed; refresh and retry')
         actual=(self.binding(update,live),_publication_identity(manifest),_publication_identity(objects.consumed),_publication_identity(objects.written))
         if actual!=self.staged:
             raise ValueError('prepared publication inputs changed; refresh and retry')
@@ -1763,6 +1820,7 @@ class ScopedComponentUpdate:
         from .definition_physical_policy import reconcile_changes
         changes=reconcile_changes(base,changes,frozenset(removed))
         self.base, self.changes, self.expected = base, changes, expected
+        self.restore_prior = _restore_prior or getattr(base.store,'inverse_owner_prior',None)
         self.objects = objects
         self.inventory_ignored = inventory_ignored
         self.reconcile = reconcile
@@ -1864,11 +1922,22 @@ class ScopedComponentUpdate:
         if not isinstance(live.manifest['groups'],MetadataMap):
             raise ValueError('legacy owner metadata requires explicit migration')
         with object_access(self.base.store.root) as staged:
-            groups=live.manifest['groups'].changed(changes,self.removed)
-            manifest={**copy.deepcopy(root_metadata(live.manifest)),'groups':groups}
-            if 'routine_attribution_index' in live.manifest:
-                manifest['routine_attribution_index']=live.manifest['routine_attribution_index']
-            if 'record_projection_inputs' in self.removed:manifest.pop('record_projection_affinity',None)
+            prior=self.restore_prior
+            exact=False
+            if prior is not None and root_metadata(live.manifest)==root_metadata(prior.manifest):
+                # The inverse supplies the authenticated old root. Compare the
+                # actual changed paths, including absence, before borrowing it;
+                # do not serialize a new graph merely to rediscover that root.
+                names=set(live.manifest['groups'].changed_keys(prior.manifest['groups']))|changes.keys()|self.removed
+                exact=all((None if name in self.removed else changes.get(name,live.manifest['groups'].get(name)))==prior.manifest['groups'].get(name) for name in names)
+            if exact:
+                manifest=prior.manifest
+            else:
+                groups=live.manifest['groups'].changed(changes,self.removed)
+                manifest={**copy.deepcopy(root_metadata(live.manifest)),'groups':groups}
+                if 'routine_attribution_index' in live.manifest:
+                    manifest['routine_attribution_index']=live.manifest['routine_attribution_index']
+                if 'record_projection_inputs' in self.removed:manifest.pop('record_projection_affinity',None)
             manifest=_persist_manifest(self.base.store,manifest)
         if proof is not None:proof.bind_stage(self,live,manifest,staged)
         return manifest,staged

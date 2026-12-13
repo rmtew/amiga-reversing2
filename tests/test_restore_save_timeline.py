@@ -512,8 +512,10 @@ def test_normal_saved_root_uses_primary_extent_references(tmp_path,disk,code,rec
     """Storage admission must be real, not a faster side write or warm lookup."""
     def check(current,saved,work,created,hash_reads):
         from tests.restore_workflow.extent_feasibility import compare
-        comparison=compare(tmp_path/'extent-layouts',current.store.root,{r['sha256'] for r in created})
-        record_property('primary_extent_layouts',{'disk':disk,'unrelated_code':code,**comparison})
+        from amiga_reversing.tools.definition_primary_references import Identity
+        if not isinstance(current.manifest['groups'].descriptor['sha256'],Identity):
+            comparison=compare(tmp_path/'extent-layouts',current.store.root,{r['sha256'] for r in created})
+            record_property('primary_extent_layouts',{'disk':disk,'unrelated_code':code,**comparison})
         root=current.manifest['groups'].descriptor
         storage=current.manifest.get('record_storage')
         record_property('primary_extent_adoption',{'disk':disk,'unrelated_code':code,
@@ -588,8 +590,15 @@ def test_existing_file_guard_cannot_certify_a_primary_extent(tmp_path,codec,reco
         with pytest.raises(ValueError,match='input bytes do not match identity'):
             frame.read(path,sha256=reference[1],size=reference[3])
     assert hashed==[path.stat().st_size] and hashed[0]>reference[3]
+    from amiga_reversing.tools.definition_primary_references import Address
+    address=Address(seal,path.stat().st_size,reference[2],reference[3],reference[1],0)
+    hashed.clear();bounded=resources.OperationFrame()
+    with patch.object(resources,'content_hash',observed):
+        bounded.read_extent(path,address)
+        bounded.check()
+    assert hashed==[reference[3],reference[3]],'the real final guard widened to unrelated bytes'
     record_property('primary_extent_guard_blocker',{'codec':codec,'selected_extent_bytes':reference[3],
-        'current_guard_hash_bytes':sum(hashed),'whole_file_fallback_refused':True,
+        'current_guard_hash_bytes':path.stat().st_size,'bounded_final_guard_hash_bytes':sum(hashed),'whole_file_fallback_refused':True,
         'required_change':'One primary typed reference must survive node/descriptor decoding into extent-qualified OperationFrame and ObjectAccess final checks; no directory/cache translation.',
         'acceptance':'blocked, not a normal-route extent pass'})
 

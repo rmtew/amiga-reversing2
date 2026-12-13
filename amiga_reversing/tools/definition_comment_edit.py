@@ -47,7 +47,11 @@ def set_comment(rows, offset, text):
     else:rows.append({'addr':offset,'hunk':0,'comment':text})
     return rows
 
+from .definition_resources import scoped as resource_scoped
+
+@resource_scoped
 def edit(current,*,offset,text,expected_revision,operation,fault=None):
+    current.bind_operation()
     require_current()
     if expected_revision!=current.revision:raise ValueError('stale component writer base')
     if type(offset)is not int or not 0<=offset<len(current.raw):

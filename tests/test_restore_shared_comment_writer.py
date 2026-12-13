@@ -49,7 +49,8 @@ def test_normal_comment_lifecycle_selective_inverse_and_reopen_share_writer(tmp_
             assert 'Independent second.' in str(reopened.call('inspect',source_offset=12,**route))
             head=reopened.call('state',**route)['revision']
             final=reopened.call('rollback',expected_revision=head,action_id=b['action']['action_id'],**route)
-            assert final['revision']==base and reopened.call('export',binary_assets=True)['package']==original
+            assert reopened.call('export',binary_assets=True)['package']==original, 'selective inverse changed source instead of only physical identity'
+            assert final['revision']==base, 'selective inverse failed to restore the original immutable revision'
         with pytest.raises(OperationRefusal):c.call('interpret',**{**request(c,route,6,'stale'),'expected_revision':first['revision']})
 
 
