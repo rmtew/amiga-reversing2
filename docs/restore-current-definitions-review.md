@@ -12473,3 +12473,44 @@ records exact bounds, actual route call counts, prior calibration pin, safety
 controls and reproduction. Zero new normal profiles, admissions, native builds,
 independent full rebuilds or integrated runs; no runtime path was added/retired,
 and no default, authority, legacy, target, FOFT/private-media or merge change.
+
+## v27 hard index cap — contract first, Richard's explicit decision
+
+Authorized decision: Dec 14 NZDT, `Sentinel_ff9ea4fc33a881919d032b50b34ec167`:
+**Use a hard cap for index work.** Zero unrelated payload/analysis/history replay
+is distinct from bounded authenticated index/committed-root work. The original
+v26 exact-total observations/assertions are preserved as diagnostics; they are
+not relabelled passes. No latency/allocation or safety threshold is changed.
+
+Before implementation: `tests/restore_workflow/index_budget.py` defines four
+measured requests/safety phases: interpretation, semantic preparation/publication,
+current source and current outgoing references. Admission and extra retained
+history are separately charged setup. The narrow qualification operation is
+one nominal scalar field plus one note in a closed owner, up to eight affected
+source cells and 24 policy/name/proof/project/archive mutation paths.
+
+The design budget is 32 schema slots × (4 KiB selected-record allowance + 4 KiB
+amortized shared-route allowance) = **256 KiB parsed per phase**. This is a
+working-set target, not a worst-case theorem or current-sample rounding. Initial
+plus final authentication gives **512 KiB hash per phase, 2 MiB total**;
+parse total **1 MiB**; one changed-set write budget **256 KiB**, conservatively
+charging *all* new immutable output, not only objects labelled index. Supported
+routes have UTF-8 keys ≤512 bytes, ≤16 real branch pages, fixed fanout 16 and
+compressed runs; a point path allows ≤34 nodes. Two root states ×32 slots ×4
+phases yields **8,704 node visits**; four validation/consumption passes per slot
+allows **1,024 point routes**. These are independent caps, not multiplied byte
+permissions. A case exceeding any cap fails qualification; no new semantic
+permission, silent widening or per-item cache follows.
+
+At most32 mutation paths ×34 nodes permits **1,088 file durability barriers**;
+32 path scopes plus root/HEAD permits **35 directory barriers**. These deliberately
+conservative crash-order bounds are not claims of fast I/O: the unchanged250ms
+usable test must still pass separately. Under the writer lock, only one256KiB
+final index-byte authentication allowance remains; index parse/write/node work
+must be **zero**, with only one HEAD file/directory barrier. Native-tool and
+original-byte checks are separately reported and never omitted.
+
+The same normal helper will exercise raw code, disk code, disk owners and
+retained history at0/64. Excess-work and deliberately consumed unrelated native
+payload controls must fail their respective observer, independent of timing.
+Any baseline red and implementation result will be recorded separately.

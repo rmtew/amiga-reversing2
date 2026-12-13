@@ -20,7 +20,7 @@ def totals(work):
     return result
 
 
-def ordinary_frontier_sample(folder,disk,axis,count,*,details=None):
+def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payload=False):
     """Shared normal-route witness; assertions on gates stay in the test.
 
     The same witness is usable against the frozen parent without crediting
@@ -30,18 +30,27 @@ def ordinary_frontier_sample(folder,disk,axis,count,*,details=None):
     classes=[];classifier=getattr(sr,'nominal_frontier_coverage',None)
     def classify(*args,**kwargs):
         record,work=classifier(*args,**kwargs);classes.append({'state':record['state'],'work':work});return record,work
-    with fixture_case(folder,disk,**{'extra_'+axis:count}) as (f,route),real_server() as origin:
+    with fixture_case(folder,disk,**({'extra_'+axis:count} if axis!='history' else {})) as (f,route),real_server() as origin:
         c=Session(origin,f)
         with (patch.object(sr,'nominal_frontier_coverage',classify) if classifier else contextlib.nullcontext()),measured(allocation_counts=True) as admission:
             set_phase('frontier_admission');began=time.perf_counter()
             base=c.call('state',migrate_current_definitions=True,**route)['revision'];admission_seconds=time.perf_counter()-began
+        if axis=='history':
+            from tests.restore_workflow.cases import mutate
+            for n in range(count):mutate(c,'comment.edit',{'text':f'Independent retained revision {n}.'},offset=0)
+            base=c.call('state',**route)['revision']
         row=c.call('inspect',source_offset=6,**route);families=[];guards=[]
         logical=indexes.logical_identity;factory=scopes._dependency_guard
         def identity(group):families.append('/'.join(group['path']));return logical(group)
         def guard(*args,**kw):value=factory(*args,**kw);guards.append(value);return value
         def no_document(*args,**kw):raise AssertionError('ordinary save/readback hydrated the owner')
+        from amiga_reversing.tools import definition_region_storage as region_storage,definition_owned_program as primary
+        evaluate=region_storage.evaluate
+        def consume_unrelated(*args,**kw):
+            if inject_payload:primary.at(args[0] if isinstance(args[0],cc.CurrentDefinitions) else kw['accepted_subject'],12)
+            return evaluate(*args,**kw)
         with patch.object(indexes,'logical_identity',identity),patch.object(scopes,'_dependency_guard',guard), \
-             patch.object(cc.CurrentDefinitions,'document',no_document),measured(read_sets=True,allocation_counts=True) as work:
+             patch.object(cc.CurrentDefinitions,'document',no_document),patch.object(region_storage,'evaluate',consume_unrelated),measured(read_sets=True,allocation_counts=True) as work:
             set_phase('frontier_save');began=time.perf_counter()
             pending=c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'keyed',comment='One atomic frontier note.'),**route)
             foreground=time.perf_counter()-began
@@ -68,6 +77,8 @@ def ordinary_frontier_sample(folder,disk,axis,count,*,details=None):
                         import base64
                         from amiga_reversing.tools.definition_key_encoding import EMPTY
                         raw=base64.b64decode(value['children']);shape['present_children']=sum(raw[n:n+32]!=bytes.fromhex(EMPTY) for n in range(0,512,32))
+                    if record['category']=='definition' and isinstance(value,list) and len(value)==7 and all(type(v) is int for v in value[:4]):
+                        shape['owned_source_site']=[value[0],value[1],value[2]]
                     shapes[path]=shape
             details['__wire_shapes__']=shapes
         assert 'Pair_keyed' in str(seen) and 'One atomic frontier note.' in str(seen)

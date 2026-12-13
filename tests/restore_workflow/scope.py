@@ -62,12 +62,17 @@ def measured(*, read_sets=False, allocation_counts=False):
     result['__coverage__']['authenticated_object_read_sets']=read_sets
     result['__coverage__']['logical_read_frontier']=read_sets
     result['__coverage__']['worker_native_allocation_counts']=allocation_counts
+    result['__coverage__']['bounded_index_budget']=bool(allocation_counts)
+    metadata_raw=weakref.WeakKeyDictionary()
     result['__coverage__']['stdlib_json_calls']=allocation_counts
     import json
     json_loads,json_dumps=json.loads,json.dumps
     def measured_json_loads(raw,*args,**kwargs):
         add('stdlib_json_parse_calls',1)
         add('stdlib_json_parse_bytes',len(raw.encode('utf-8')) if isinstance(raw,str) else len(raw))
+        frame=resources.current()
+        source=metadata_raw.get(frame,{}).get(id(raw)) if frame is not None else None
+        if source is not None and source[0] is raw:add('budget_head_parse_bytes' if source[1]=='HEAD' else 'budget_index_parse_bytes',len(raw))
         return json_loads(raw,*args,**kwargs)
     def measured_json_dumps(*args,**kwargs):
         text=json_dumps(*args,**kwargs)
@@ -140,6 +145,18 @@ def measured(*, read_sets=False, allocation_counts=False):
     # Observe actual new index objects and successful durability operations,
     # rather than assuming every put creates content. The normal writer runs.
     from amiga_reversing.tools import definition_project_index as indexes
+    point_lookup=indexes.OwnerIndex.__getitem__
+    def measured_point(index,key):
+        previous=getattr(_LOCAL,'point_pages',None);_LOCAL.point_pages=0
+        add('budget_point_routes',1)
+        try:return point_lookup(index,key)
+        finally:
+            phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+            with guard:
+                row=result.setdefault(phase,{})
+                row['budget_max_route_pages']=max(row.get('budget_max_route_pages',0),_LOCAL.point_pages)
+                row['budget_max_route_key_bytes']=max(row.get('budget_max_route_key_bytes',0),len(key.encode('utf-8')))
+            _LOCAL.point_pages=previous
     index_node=indexes._node
     index_iter=indexes.OwnerIndex.__iter__
     def measured_index_node(*args,**kwargs):
@@ -160,6 +177,7 @@ def measured(*, read_sets=False, allocation_counts=False):
         cache_key=(indexes.FORMAT,args[0],args[1])
         decoded=cache_key not in cache
         value=index_node(*args,**kwargs)
+        if value[0]=='page' and getattr(_LOCAL,'point_pages',None) is not None:_LOCAL.point_pages+=1
         if decoded and value[0]=='page':
             import sys
             add('index_page_payload_allocations',1)
@@ -195,6 +213,11 @@ def measured(*, read_sets=False, allocation_counts=False):
         observed=getattr(_LOCAL,'index_put',False) and object_path
         existed=path.exists() if object_path else None
         value=replace(source,destination,*args,**kwargs)
+        if path.name=='HEAD' and path.parent.name=='.restore-current':add('budget_head_written_bytes',path.stat().st_size)
+        if (object_path or path.parent.name=='roots') and not existed:
+            # Charge all immutable output, including headers and payload, rather
+            # than hide a metadata wrapper under a different category.
+            add('budget_index_written_bytes',path.stat().st_size)
         if object_path and not existed:
             add('immutable_objects_created',1)
             add('immutable_object_written_bytes',path.stat().st_size)
@@ -215,6 +238,10 @@ def measured(*, read_sets=False, allocation_counts=False):
         return value
     hash_content=resources.content_hash
     def measured_content(raw,path=None,*,category="definition"):
+        if path is not None and ((Path(path).parent.name=='objects' and category!='definition') or Path(path).parent.name=='roots'):
+            add('budget_index_hash_bytes',len(raw))
+            frame=resources.current()
+            if frame is not None:metadata_raw.setdefault(frame,{})[id(raw)]=(raw,'index')
         if category=='tool-source':
             implementation_source(path,'publication_bound',len(raw))
             add('implementation_auth_read_bytes',len(raw))
@@ -263,6 +290,7 @@ def measured(*, read_sets=False, allocation_counts=False):
     produced=getattr(resources.OperationFrame,'produced',None)
     def measured_produced(frame,path,raw,*,sha256,category="definition"):
         value=produced(frame,path,raw,sha256=sha256,category=category)
+        if Path(path).parent.name=='objects' and category!='definition':metadata_raw.setdefault(frame,{})[id(raw)]=(raw,'index')
         if Path(path).parent.name=='objects':
             add('constructed_object_bytes',len(raw));add('constructed_object_bindings',1)
             if read_sets:
@@ -443,6 +471,8 @@ def measured(*, read_sets=False, allocation_counts=False):
     def measured_bytes(path):
         value=read_bytes(path)
         if path.name=='HEAD' and path.parent.name=='.restore-current':
+            frame=resources.current()
+            if frame is not None:metadata_raw.setdefault(frame,{})[id(value)]=(value,'HEAD')
             add('root_selection_head_read_bytes',len(value));add('root_selection_head_read_calls',1)
         if path.parent.name=='roots' and path.suffix=='.json':
             add('root_snapshot_read_bytes',len(value));add('root_snapshot_read_calls',1)
@@ -569,7 +599,7 @@ def measured(*, read_sets=False, allocation_counts=False):
         patches.enter_context(patch.object(sealed_native,'captured_executable',measured_capture))
         patches.enter_context(patch.object(disk_set.DiskSet,'_validate_input_definitions',classmethod(measured_input_definitions)))
         patches.enter_context(patch.object(policy_records,'row',measured_policy_row))
-        for observer in (patch.object(indexes,'_node',measured_index_node),patch.object(indexes.OwnerIndex,'__iter__',measured_index_iter),patch.object(cc,'_put',measured_component_put),patch.object(resources.ResourcePool,'_trim_locked',measured_trim),patch.object(SealedNative,'__init__',measured_sealed_init),patch.object(SealedNative,'check',measured_native_seal_check),patch.object(os,'pread',measured_pread),patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+        for observer in (patch.object(indexes.OwnerIndex,'__getitem__',measured_point),patch.object(indexes,'_node',measured_index_node),patch.object(indexes.OwnerIndex,'__iter__',measured_index_iter),patch.object(cc,'_put',measured_component_put),patch.object(resources.ResourcePool,'_trim_locked',measured_trim),patch.object(SealedNative,'__init__',measured_sealed_init),patch.object(SealedNative,'check',measured_native_seal_check),patch.object(os,'pread',measured_pread),patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(
