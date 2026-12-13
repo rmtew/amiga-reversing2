@@ -11861,3 +11861,115 @@ and process accounting: [restore-legacy-provenance-pins-v1.json](validation/rest
 Strict work/allocation, mutable-tool lock and latency gates remain open. No
 native rebuild, full integrated run, source-authority/default change, private
 media, FOFT, Pandora, target/main edit or merge.
+
+## Fresh packed-child feasibility after 04859475 — rejected
+
+**Decision:** do not adopt candidate `f91b03e7`. `3d04c727` removes the entire
+candidate, restoring the implementation/tests byte-for-byte to `04859475`.
+Committed-root selection, exact receipt pins, old-format access and pending
+history policy are unchanged. No default change or old-store migration was exercised.
+
+This was independent fresh-store work. A test-only admission seam required an
+absent HEAD and bound the existing producer before normal raw/disk admission;
+it refused existing stores. No external command, normal opt-in, second writer,
+locator authority or migration hook was introduced. The candidate used the
+same primary extent producer/decoder/OperationFrame/ObjectAccess/final guard
+proved previously, with one logical seal excluding physical reference slots.
+The existing snapshot root authenticated physical slots; the existing plain
+HEAD archive remained root-selection metadata, not another child locator.
+The same component/project publisher moved HEAD.
+
+The explicit test repack traversed a fresh authenticated record tree once,
+rewrote the same typed references in another sealed set and published through
+that publisher. This was setup for two physical representations, **not** hidden
+ordinary-edit work or a proposed permanent repack/migration command. Ordinary
+edit measurements excluded admission and explicit repack, and included durable
+completion plus real current source and outgoing-reference readback through the
+existing long-lived normal CLI/MCP session.
+
+### Observed gates, not case-count readiness
+
+| Check | Exact evidence / disposition |
+| --- | --- |
+| Shared bounded extent read/final guard; wrong extent/digest/generation, mutation/replacement/missing/unsealed producer, owned-data and concurrent set lifetime | 21 existing core controls pass at pinned candidate; no guard relaxed. |
+| Fresh raw AND disk normal add/edit, non-LIFO undo, cold reopen/export | Both pass. Same logical revision is recovered without the old exact-prior/history shortcut. Combined with core controls: 23 passes in 9.93s. |
+| Disk R@S1 and R@S2, then R2; cold logical R export, held exact pins, native/vasm member proofs for S1/S2, rejection of S1 proof as S2, separate S2 positive, inverse | Passes through actual normal client/committed selector. The input index's actual sealed set differs, not just a JSON tag/whitespace. Logical lookup remains first committed S1 after later R2. |
+| Raw two-packing lifecycle | **Product red:** S1/S2 and their byte proofs construct, then ordinary R2 comment save refuses `prepared publication inputs changed`. Cold R2/inverse portion is not credited. |
+| Abort before HEAD; loss of newly written packed child after pending HEAD is durable | Four raw/disk controls pass: no new root becomes committed, old package survives fresh reopen, staged revision export refuses. This does not qualify legacy migration. |
+| Same fixed ordinary semantic save+note, source and outgoing references | Disk passes semantic effects/readback/inverse but **fails fixed-work acceptance**. Raw mixed save refuses before completion; no raw cost/latency pass. |
+| Total growth / allocation / 250ms / full replacement | Not qualified. Existing thresholds are unchanged. The disk +64 screen grows unrelated code and owners together; it is not an independent code-vs-media scale qualification. No complete allocation/copy/peak or hardware-cache improvement claim. |
+| Genuine semantic concurrent conflict/disjoint composition under the packed format | Unexecuted after rejection; core concurrent-set safety is not substituted for it. |
+| Legacy admission/history/retirement | Untouched and still blocked pending Richard's answer. No old root was inferred committed from a valid file. |
+
+### Cost evidence and rejection reason
+
+These are **two observed complete warm operations per row**, heavy observer active,
+with setup/admission/explicit repack separate. Plain and packed controls ran the
+same normal entry/fixture/observer under the candidate implementation; they are
+not timings of a separate unchanged-parent process. Full phase scalar counters,
+source/engine and commands are in the receipt. No inherited median is used.
+
+| Disk cohort, summed two operations | Plain control | Packed candidate |
+| --- | ---: | ---: |
+| Base object authentication bytes | 1,027,145 | 835,159 |
+| Base JSON parsed bytes | 452,777 | 401,029 |
+| Base index lookups | 13,389 | **15,667** |
+| Base index lookups under exclusive lock | 74 | **2,354** |
+| Base canonical serialized bytes under lock | 6,214 | **24,390** |
+| Base physical root bytes hashed | 30,800 | **71,284** |
+| Base file durability barriers | 193 | 53 |
+| +64 object authentication bytes | 2,327,524 | 1,879,536 |
+| +64 index lookups | 36,039 | **42,227** |
+| +64 index lookups under lock | 90 | **6,292** |
+| +64 canonical serialized bytes under lock | 6,218 | **61,872** |
+| +64 file durability barriers | 209 | 72 |
+
+HEAD archive read calls are **74 in both formats at both sizes**; archive work
+is included, not omitted or claimed free. Physical root envelopes and shared
+publication/proof work got more expensive. The packed path also records whole
+label logical serialization under lock (1,140 base / 22,036 at +64 across the
+two operations), versus zero for the plain control. This is evidence that the
+adapter does not preserve the existing keyed-proof lifecycle, not grounds to
+raise the gate or add a cache. The exact internal first-mismatch derivation is
+not claimed diagnosed here.
+
+Observed packed usable times were 0.654/0.677s base and 1.171/1.208s at +64;
+plain controls were 0.680/0.646s and 1.079/0.927s. Foreground acknowledgement,
+observed completed-save and real usable-view clocks are separate in the receipt.
+The completed-save clock includes exact-job polling/transport, not a claimed
+commit-only interval. Admission cost and cold latency are not qualified. Fewer
+barriers and lower compressed object hash bytes do **not** establish an overall
+win. Mutable native authentication remained 14,638,960 bytes under lock in each
+sample; nothing was bypassed or moved to an unseen phase.
+
+The first screen had an invalid `fsync_calls` observer key: two disk rows reached
+that fixture assertion, with no green credited. The pinned candidate corrects
+it to the actual file/directory counters and adds the real lookup-regression
+assertion; both disk sizes fail there. The raw repack helper initially omitted
+the existing `opened` descriptor decoder; that fixture error is separately
+recorded, fixed before the pinned result and never counted as product evidence.
+
+The raw mixed-save refusal also occurred on the candidate's plain arm. A focused
+normal-client check after reverting **passes on restored 04859475 code**, so this
+is an introduced shared-adapter regression, not labelled a pre-existing raw
+product failure. The post-repack raw refusal remains independently explicit.
+
+The candidate's S1/S2 mismatch check uses the shared exact-pin validator with
+actual separately produced receipts. It does not submit that mismatch through
+a second full normal review/probe invocation. Complete repacked wire-consumer
+qualification remains unexecuted after rejection; prior `04859475` consumer
+negative controls are preserved, not substituted for this missing test.
+
+The next credible design boundary, if revisited, must preserve typed logical
+and physical proof identity through producer sealing and publication without
+re-enumerating cold label metadata or expanding the locked read set. The old
+string-capability/envelope adapter is not a qualified replacement. Do not revive
+it with an exact-prior shortcut, weakened guard or another geometry/cache trial.
+
+Pinned candidate: 5 passes / 3 real reds in 54.72s for the combined packing,
+crash and disk-work command; separate core/inverse command 23 passes / 9.93s.
+After removal, **46 model/root-selection/normal-inverse checks pass in 16.46s**.
+No full integrated rerun or native rebuild. The preserved pre-existing full-media
+oracle remains at its prior pin; this rejected experiment performs S1/S2 member
+assembly proofs but claims no new whole-media qualification. Evidence and
+reproduction: [restore-fresh-packed-rejection-v1.json](validation/restore-fresh-packed-rejection-v1.json).
