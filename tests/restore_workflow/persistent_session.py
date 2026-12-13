@@ -865,3 +865,113 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
     clocks=('foreground_seconds','durable_seconds','observed_durable_seconds','source_usable_seconds','reference_usable_seconds','worker_preparation_seconds','selected_solver_seconds','projection_and_guard_seconds','publication_seconds','completion_lag_seconds','source_readback_seconds','reference_readback_seconds')
     return {'startup_seconds':startup,'first_authenticated_access_seconds':first_access,'oracle_seconds':oracle_seconds,'samples':samples,
         'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}
+
+
+async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False):
+    """Uninstrumented real CLI stdio sessions; one separate trace operation.
+
+    New spellings/notes force real before/after analysis and new immutable
+    outputs. Admission, authority transition, warm-up and inverse are untimed
+    setup/control costs, explicitly returned. No source export in the loop.
+    """
+    import statistics
+    from tests.restore_workflow.run import Session
+    cli=Session(origin,fixture);project=fixture['target'];samples=[];requests=[];setup=[]
+    start=time.perf_counter();initial=await asyncio.to_thread(cli.call,'state',migrate_current_definitions=True,**route)
+    admission=time.perf_counter()-start;base=initial['revision']
+    start=time.perf_counter();await asyncio.to_thread(cli.call,'inspect',source_offset=6,**route)
+    cold_cli=time.perf_counter()-start
+    async with connected(origin,normal_cli=True) as (session,startup):
+        async def call(op,**kw):
+            return await request(session,requests,'restoration_'+op,{'project':project,**kw})
+        start=time.perf_counter();await call('state',expected_revision=base,**route);first_access=time.perf_counter()-start
+        async def operation(base,row,name):
+            begin=len(requests);start=time.perf_counter();cpu=time.process_time()
+            pending=await call('interpret_batch',expected_revision=base,entries=field_batch(row,name,comment='Warm actual note '+name+'.'),**route)
+            foreground=time.perf_counter()-start
+            assert pending['pending'] and not pending['saved'] and pending['current_evidence'] is False
+            owner={'member_id':route['member_id']} if route else {}
+            ack=await call('state',state_scope='job',job_id=pending['job']['job_id'],wait_seconds=10,**owner)
+            observed=time.perf_counter()-start;job=ack['job'];saved=job['result']
+            assert job['status']=='completed' and job['discarded_work']==job['retried_work']==0
+            assert ack['current_evidence'] is False and 'revision' not in ack and saved['current_evidence'] is False
+            assert saved['semantic_analysis_runs']==1,'timed semantic output was reused'
+            ordinary=job['reconciliation']['ordinary_work']
+            assert ordinary['decoded_instruction_visits']==2 and ordinary['dependency_nodes_visited']==4
+            source=await call('inspect',expected_revision=saved['revision'],source_offset=6,**route)
+            source_at=time.perf_counter()-start
+            refs=await call('query',kind='references',expected_revision=saved['revision'],source_offset=6,direction='outgoing',**route)
+            usable=time.perf_counter()-start;cpu=time.process_time()-cpu
+            assert source['revision']==refs['revision']==saved['revision']
+            assert 'Pair_'+name in str(source) and 'Warm actual note '+name+'.' in str(source)
+            assert any(r['symbol']=='Pair_'+name and r['source_offset']==6 for r in refs['items'])
+            row={'foreground_seconds':foreground,'durable_observed_seconds':observed,'source_usable_seconds':source_at,
+                'usable_seconds':usable,'source_read_seconds':source_at-observed,'reference_read_seconds':usable-source_at,
+                'parent_process_cpu_seconds':cpu,'request_count':len(requests)-begin,'requests':requests[begin:],
+                'semantic_runs':saved['semantic_analysis_runs'],'ordinary_work':ordinary,'commit_profile':saved['commit_profile']}
+            return saved,row
+        async def inverse(saved,base):
+            started=time.perf_counter()
+            actual=await call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)
+            assert actual['revision']==base
+            return time.perf_counter()-started
+        async def mode_base(mode,current):
+            selector=({'input_authority':'sealed_media_tool_v1' if mode=='pinned' else 'mutable'} if route else
+                      {'tool_authority':'sealed_native_v1' if mode=='pinned' else 'mutable'})
+            started=time.perf_counter()
+            actual=await asyncio.to_thread(cli.call,'state',expected_revision=current,**selector,
+                **({'media_paths':route['media_paths']} if route else {}))
+            setup.append({'mode':mode,'explicit_selector':selector,'seconds':time.perf_counter()-started,'revision':actual['revision']})
+            assert (actual.get('tool_authority',{}).get('kind')=='sealed_native_v1')==(mode=='pinned')
+            return actual['revision']
+        for mode in ((('pinned','mutable') if pinned_first else ('mutable','pinned')) if cycles else ()):
+            base=await mode_base(mode,base)
+            row=await call('inspect',source_offset=6,expected_revision=base,**route)
+            started=time.perf_counter();warm,_=await operation(base,row,mode+'_warm');await inverse(warm,base)
+            setup[-1]['warmup_seconds']=time.perf_counter()-started
+            for n in range(cycles):
+                row=await call('inspect',source_offset=6,expected_revision=base,**route)
+                saved,sample=await operation(base,row,mode+'_'+str(n).zfill(2))
+                sample.update(mode=mode,iteration=n,instrumented=False,undo_seconds=await inverse(saved,base))
+                samples.append(sample)
+        traced=None
+        if trace:
+            from tests.test_restore_save_timeline import Timeline
+            from amiga_reversing.disasm import restoration_current_semantics as sem,c_backend
+            from amiga_reversing.tools import definition_components as cc,definition_type_scopes as scopes,definition_resources as resources
+            from tests.restore_workflow.scope import measured,set_phase
+            import cProfile,pstats,os,stat
+            base=await mode_base('mutable',base);row=await call('inspect',source_offset=6,expected_revision=base,**route)
+            timeline=Timeline();profile=cProfile.Profile();save=sem._save;sync=os.fsync
+            def worker(*a,**kw):
+                profile.enable()
+                try:
+                    with timeline.span('semantic_worker'):return save(*a,**kw)
+                finally:profile.disable()
+            def barrier(fd):
+                with timeline.span('directory_barrier' if stat.S_ISDIR(os.fstat(fd).st_mode) else 'file_barrier'):return sync(fd)
+            targets=[(cc.ScopedComponentUpdate,'commit','publication'),(cc.ScopedComponentUpdate,'stage','stage'),
+                (scopes,'window','selected_native'),(scopes,'region_bundle','native_bundle'),
+                (resources,'before_publish','final_guard'),(resources.OperationFrame,'check','file_auth'),
+                (resources.ToolBinding,'check','tool_binding'),(c_backend,'_validate_loaded_native_identity','native_tool_auth'),
+                (cc,'_persist_manifest','root_staging'),(cc,'_put','record_construct'),(cc.ComponentView,'query','current_view')]
+            with contextlib.ExitStack() as stack:
+                stack.enter_context(patch.object(sem,'_save',worker));stack.enter_context(patch.object(os,'fsync',barrier))
+                for obj,name,label in targets:stack.enter_context(timeline.wrap(obj,name,label))
+                # CPU/IO trace is deliberately separate from expensive read-set
+                # instrumentation; v27 work qualification has its own witness.
+                work={}
+                saved,observation=await operation(base,row,'trace_only')
+            stats=[]
+            for (path,line,name),(ccalls,calls,self_time,total,_) in pstats.Stats(profile).stats.items():
+                stats.append({'function':Path(path).name+':'+str(line)+':'+name,'calls':calls,'profile_self_seconds':self_time,'profile_inclusive_seconds':total})
+            traced={'mode':'mutable','instrumented':True,'observation':observation,'events':timeline.finish(),
+                'worker_profile':sorted(stats,key=lambda r:r['profile_self_seconds'],reverse=True)[:35],'work':work}
+            await inverse(saved,base)
+        final=await call('state',expected_revision=base,**route)
+        assert final['revision']==base
+    metrics=('foreground_seconds','durable_observed_seconds','usable_seconds','source_read_seconds','reference_read_seconds','parent_process_cpu_seconds','undo_seconds')
+    return {'admission_seconds':admission,'cold_cli_inspect_seconds':cold_cli,'session_startup_seconds':startup,
+        'first_session_access_seconds':first_access,'authority_and_warmup':setup,'samples':samples,'trace':traced,
+        'summary':{mode:{metric:{'count':len(v),'median':statistics.median(v) if v else None,'min':min(v) if v else None,'max':max(v) if v else None}
+            for metric in metrics for v in [[s[metric] for s in samples if s['mode']==mode]]} for mode in ('mutable','pinned')}}
