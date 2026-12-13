@@ -213,7 +213,7 @@ def publish_bundle(project,prepared,*,edge_owner=None):
                 original=live.plan._member_source(owner,live.callable_owner_values).path
                 parent=live.open_owner(owner,original)
                 manifest,access=update.stage(parent)
-                child=CurrentDefinitions.open(parent.store,original,revision=manifest['revision'])
+                child=CurrentDefinitions.from_prepared(parent.store,original,manifest)
                 index=update_index(project.store.root,index,owner,policy(parent),policy(child))
                 owners=owners.with_value(owner,manifest['revision'])
                 parents[owner]=parent;stages[owner]=manifest;accesses[owner]=access

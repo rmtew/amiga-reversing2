@@ -96,6 +96,9 @@ class RevisionStore:
         if not head.exists():
             return None
         value = head.read_text().strip()
+        if value.startswith('{'):
+            from .definition_root_selection import current
+            return current(self.root).revision
         if not _REVISION.fullmatch(value):
             raise ValueError("invalid definition HEAD")
         return value
@@ -112,10 +115,20 @@ class RevisionStore:
         """
         return self._head_unlocked()
 
+    def current_root(self):
+        from .definition_root_selection import indexed,current
+        return current(self.root) if indexed(self.root) else self.resolve_head()
+
+    @staticmethod
+    def check_revision(revision):
+        if not isinstance(revision,str) or not _REVISION.fullmatch(revision):raise ValueError('invalid definition revision ID')
+
     def path(self, revision):
-        if not isinstance(revision, str) or not _REVISION.fullmatch(revision):
-            raise ValueError("invalid definition revision ID")
-        return self.root / (revision + ".json")
+        from . import definition_root_selection as selection
+        if selection.indexed(self.root):
+            return selection.snapshot_path(self.root,selection.RootSelection(self.root).resolve(revision))
+        self.check_revision(revision)
+        return self.root/(revision+'.json')
 
     # Flat revisions remain migration/read inputs. Ordinary writes use the
     # component publisher; there is no second flat exact-parent writer.
@@ -123,6 +136,16 @@ class RevisionStore:
         from amiga_reversing.tools.definition_components import import_current
 
         return import_current(self, document, original, expected_parent=expected_parent, capture_type_inputs=capture_type_inputs)
+
+    def read_root(self,revision):
+        """Resolve committed selection once; a staging filename is not authority."""
+        from . import definition_root_selection as selection
+        if selection.indexed(self.root):
+            pin,raw=selection.read_committed(self.root,revision)
+            return raw,pin
+        from .definition_resources import read
+        if isinstance(revision,selection.RootPin):raise ValueError('legacy store has no physical pin archive')
+        return read(self.path(revision),category='component-root'),None
 
     def open_current(self, original, *, revision):
         from amiga_reversing.tools.definition_components import CurrentDefinitions
@@ -135,6 +158,12 @@ class RevisionStore:
         It does not promise that mutable original/backend/HEAD paths remain
         current. A fresh writer/export always authenticates those paths again.
         """
+        from . import definition_root_selection as selection
+        if selection.indexed(self.root):
+            # This retained helper is the old FLAT checkpoint reader. It must
+            # not expose uncommitted files from a component store by filename.
+            self.read_root(revision)
+            raise ValueError('flat open_view is legacy-only; indexed components require open_current')
         path = self.path(revision)
         view = ImmutableDefinitionView.open(path, original)
         if view.revision != revision:

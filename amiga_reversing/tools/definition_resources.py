@@ -318,6 +318,8 @@ class OperationFrame:
         return self.tools[key].identity
 
     def close(self):
+        owned=getattr(self,'generated_roots',None)
+        if owned is not None:owned.clear()
         self.policy_claims.clear()
         self.tools.clear()
 

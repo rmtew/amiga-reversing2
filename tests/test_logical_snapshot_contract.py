@@ -290,18 +290,19 @@ def test_reader_progress_while_repack_staging_is_held(tmp_path):
     assert reader.head()==after
 
 
-def test_existing_revision_only_frozen_selection_contract_is_not_yet_implemented(tmp_path):
+def test_existing_revision_only_frozen_selection_contract(tmp_path):
     """Unqualified model integration gate; preserve normal revision-only export.
 
     tests/test_restore_staged_publication.py exercises this with actual normal
     raw/disk export(revision=first['revision']). No session locator cache can
     stand in for its durable cold selection contract.
     """
-    store=Store(tmp_path);old=small(store,1);before=store.publish(old,OWNER,None)
-    repacked=small(store,2,('b','a'));store.publish(repacked,OWNER,before)
-    cold=Store(tmp_path)
-    try:selected=cold.open(before.revision,OWNER)
-    except ValueError as error:
-        pytest.fail('UNQUALIFIED revision-only frozen selection: '+str(error))
+    from tests.restore_workflow.root_selection_contract import Archive
+    store=Archive(tmp_path);old=small(store,1);before=store.publish(old,OWNER,None)
+    repacked=small(store,2,('b','a'));new=store.publish(repacked,OWNER,before)
+    cold=Archive(tmp_path)
+    selected=cold.open(before.revision,OWNER)
+    assert selected.physical==old.physical and selected.pack==old.pack
+    assert cold.open(new,OWNER)==repacked and cold.open(before,OWNER)==old
     assert selected.logical==before.revision
     assert cold.read(cold.read(selected,OWNER).children[0],OWNER).payload==A

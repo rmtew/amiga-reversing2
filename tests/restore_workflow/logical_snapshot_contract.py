@@ -203,26 +203,39 @@ class Store:
             fcntl.flock(lock,fcntl.LOCK_EX)
             try:yield
             finally:fcntl.flock(lock,fcntl.LOCK_UN)
-    def publish(self,ref,owner,expected,*,fault=None):
-        # New edges need exact producer/accepted-parent provenance, not a hash
-        # string pair blessed by a self-signed envelope.
+    def _stage_root(self,ref,owner):
         if not ref.proven(owner):raise ValueError('unproved publication root')
         self.read(ref,owner)
         raw=envelope(ref,owner);pin=Pin(ref.logical,sha(raw))._published();self.work['root_hash_bytes']+=len(raw)
         self.immutable(self.root/'roots'/(pin.snapshot+'.json'),raw)
+        return pin
+    def _prepare_selection(self,pin):return pin.wire()
+    def _check_selection(self,value):pass
+    def _final_guard(self):
+        final={**self.consumed,**{(r,o):(r,o) for r,o in self.pending}}
+        for produced,scope in final.values():self.read(produced,scope,record=False)
+    def _install_head(self,value):
+        # One actual HEAD writer, shared by the original identity controls and
+        # the root-archive contract. No mapping is published on its own.
+        fd,temp=tempfile.mkstemp(dir=self.root)
+        try:
+            with os.fdopen(fd,'wb') as out:
+                head=canonical(value);out.write(head);out.flush();os.fsync(out.fileno());self.work['file_syncs']+=1
+                self.work['head_write_bytes']+=len(head);self.work['written_bytes']+=len(head)
+            os.replace(temp,self.root/'HEAD');self.sync_dir(self.root)
+        finally:Path(temp).unlink(missing_ok=True)
+    def publish(self,ref,owner,expected,*,fault=None):
+        pin=self._stage_root(ref,owner)
         if fault:fault('root_durable')
+        selection=self._prepare_selection(pin)
+        if fault:fault('selection_staged')
         with self.lock():
             if self.head()!=expected:raise ValueError('stale physical HEAD')
-            final={**self.consumed,**{(r,o):(r,o) for r,o in self.pending}}
-            for produced,scope in final.values():self.read(produced,scope,record=False)
+            self._check_selection(selection)
+            self._final_guard()
             if fault:fault('before_head')
-            fd,temp=tempfile.mkstemp(dir=self.root)
-            try:
-                with os.fdopen(fd,'wb') as out:
-                    head=canonical(pin.wire());out.write(head);out.flush();os.fsync(out.fileno());self.work['file_syncs']+=1
-                    self.work['head_write_bytes']+=len(head);self.work['written_bytes']+=len(head)
-                os.replace(temp,self.root/'HEAD');self.sync_dir(self.root)
-            finally:Path(temp).unlink(missing_ok=True)
+            self._install_head(selection)
+            if fault:fault('head_published')
         self.pending.clear();self.consumed.clear()
         return pin
     def open(self,pin,owner):

@@ -220,6 +220,8 @@ def measured(*, read_sets=False, allocation_counts=False):
             add('implementation_auth_read_bytes',len(raw))
             add('implementation_auth_hash_bytes',len(raw))
             add('implementation_auth_hash_calls',1)
+        if path is not None and Path(path).parent.name=='roots' and Path(path).suffix=='.json':
+            add('root_snapshot_hash_bytes',len(raw));add('root_snapshot_hash_calls',1)
         if category=='comment-code':add('comment_code_auth_bytes',len(raw))
         if category=='original-input':add('original_input_auth_bytes',len(raw))
         if category=='component-root':add('component_root_auth_bytes',len(raw))
@@ -440,6 +442,10 @@ def measured(*, read_sets=False, allocation_counts=False):
         finally:_LOCAL.images=before
     def measured_bytes(path):
         value=read_bytes(path)
+        if path.name=='HEAD' and path.parent.name=='.restore-current':
+            add('root_selection_head_read_bytes',len(value));add('root_selection_head_read_calls',1)
+        if path.parent.name=='roots' and path.suffix=='.json':
+            add('root_snapshot_read_bytes',len(value));add('root_snapshot_read_calls',1)
         if getattr(_LOCAL,'implementation_source',None)==str(path.resolve()):
             implementation_source(path,'loaded_code',len(value))
             add('implementation_auth_read_bytes',len(value))

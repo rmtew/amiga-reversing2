@@ -38,7 +38,7 @@ def _root(directory):
 def is_current(directory):
     store=RevisionStore(_root(directory))
     revision=store.resolve_head()
-    return revision is not None and json.loads(store.path(revision).read_bytes()).get('schema') in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
+    return revision is not None and json.loads(store.read_root(store.current_root())[0]).get('schema') in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
 
 
 def _paths(directory, body, project_root):

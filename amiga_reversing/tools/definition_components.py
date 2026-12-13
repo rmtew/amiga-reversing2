@@ -582,6 +582,55 @@ def _group_identity(path, value, *, policy_records=True):
     return _group_layout(path, value, identify,policy_records=policy_records)
 
 
+def _prepare_root_selection(store,manifest):
+    from . import definition_root_selection as selection
+    plan=None
+    if not (store.root/'HEAD').exists() or selection.indexed(store.root):
+        pins=[manifest.root_pin]
+        # Canonical child roots become committed WITH their project root.
+        # Compare existing authoritative owner indexes, never all staged roots.
+        if 'owners' in manifest:
+            from .definition_project_index import OwnerIndex
+            new=OwnerIndex(store.root,manifest['owners'])
+            previous=store.resolve_head()
+            if previous is None:names=new.keys()
+            else:
+                _,raw_parent=selection.read_committed(store.root,selection.current(store.root))
+                parent=json.loads(raw_parent)
+                names=new.changed_keys(OwnerIndex(store.root,parent['owners']))
+            for name in names:
+                if name not in new:continue
+                revision=new[name]
+                frame=_resources.current()
+                owned=[value for root,value in getattr(frame,'generated_roots',{}).values()
+                       if root==store.root and value['revision']==revision and value.get('header',{}).get('member')==name]
+                if owned:
+                    if len({value.root_pin for value in owned})!=1:raise ValueError('ambiguous canonical root generation')
+                    child_pin=owned[-1].root_pin
+                else:child_pin=selection.RootSelection(store.root).resolve(revision)
+                raw_child=selection.read_snapshot(store.root,child_pin)
+                child=json.loads(raw_child)
+                if child.get('revision')!=revision or child!=dc.seal(child):raise ValueError('invalid canonical root publication')
+                pin=selection.RootPin(revision,dc.sha(raw_child))
+                if pin!=child_pin:raise ValueError('canonical root binding differs')
+                pins.append(pin)
+        plan=selection.RootSelection(store.root).prepare(manifest.root_pin,pins)
+        _flush_object_names(store.root)
+    return plan
+
+class GeneratedRoot(dict):
+    """One stager's root/pin; not a committed selector or body repacker."""
+    __slots__=('root_pin','producer_frame','selection_plan')
+    def __init__(self,value,pin,frame):
+        import weakref
+        super().__init__(value)
+        object.__setattr__(self,'root_pin',pin)
+        object.__setattr__(self,'selection_plan',None)
+        object.__setattr__(self,'producer_frame',None if frame is None else weakref.ref(frame))
+    def __setattr__(self,*args):raise TypeError('immutable root binding')
+    def __deepcopy__(self,memo):return copy.deepcopy(dict(self),memo)
+
+
 def _persist_manifest(store, manifest):
     """Persist immutable current state without publishing any HEAD.
 
@@ -598,12 +647,16 @@ def _persist_manifest(store, manifest):
     _flush_object_names(store.root)
     manifest = _seal(manifest)
     raw = dc.canonical(record(manifest))
-    path = store.path(manifest["revision"])
+    from . import definition_root_selection as selection
+    pin=selection.RootPin(manifest['revision'],dc.sha(raw))
+    archived=not (store.root/'HEAD').exists() or selection.indexed(store.root)
+    path=selection.snapshot_path(store.root,pin) if archived else store.path(manifest['revision'])
+    path.parent.mkdir(mode=0o700,exist_ok=True)
     if path.exists():
         if path.read_bytes() != raw:
             raise ValueError("immutable manifest was changed")
     else:
-        fd, temp = tempfile.mkstemp(prefix=".manifest-pending-", dir=store.root)
+        fd, temp = tempfile.mkstemp(prefix=".manifest-pending-", dir=path.parent)
         try:
             with os.fdopen(fd, "wb") as stream:
                 stream.write(raw)
@@ -611,33 +664,52 @@ def _persist_manifest(store, manifest):
                 os.fsync(stream.fileno())
             os.chmod(temp, 0o400)
             os.replace(temp, path)
-            _fsync_directory(store.root)
+            _fsync_directory(path.parent)
         finally:
             Path(temp).unlink(missing_ok=True)
     from amiga_reversing.tools import definition_resources as resources
     if resources.current() is not None:
         resources.read(path,sha256=dc.sha(raw),size=len(raw),force=True,category='manifest')
-    return manifest
+    frame=resources.current()
+    generated=GeneratedRoot(manifest,pin,frame)
+    if frame is not None:
+        if not hasattr(frame,'generated_roots'):frame.generated_roots={}
+        frame.generated_roots[id(generated)]=(store.root,generated)
+    if not hasattr(store,'_publish_component_head'):
+        object.__setattr__(generated,'selection_plan',_prepare_root_selection(store,generated))
+    return generated
 
 
-def _publish(store, manifest, *, fault=None):
+@_resources.scoped
+def _publish(store, manifest, *, fault=None, component_publication=None):
     """One publisher: durable child/root state before atomic HEAD replacement."""
-    manifest = _persist_manifest(store, manifest)
+    frame=_resources.current()
+    owned=getattr(frame,'generated_roots',{})
+    if (not isinstance(manifest,GeneratedRoot) or owned.get(id(manifest))!=(store.root,manifest)):
+        manifest=_persist_manifest(store,manifest)
+    elif manifest!=_seal(manifest):raise ValueError('prepared root manifest changed')
     if fault:
         fault("manifest_durable")
     if hasattr(store, "_publish_component_head"):
-        store._publish_component_head(manifest, fault=fault)
+        if component_publication is None:store._publish_component_head(manifest,fault=fault)
+        else:store._publish_component_head(manifest,fault=fault,prepared=component_publication)
         return manifest
+    from . import definition_root_selection as selection
+    plan=manifest.selection_plan
+    if plan is not None:
+        if plan.after['current']!=manifest.root_pin.record():raise ValueError('prepared root selection differs')
+        if fault:fault('root_selection_staged')
     fd, temp = tempfile.mkstemp(prefix=".head-pending-", dir=store.root)
     try:
         with os.fdopen(fd, "w") as stream:
-            stream.write(manifest["revision"] + "\n")
+            stream.write((dc.canonical(plan.after).decode() if plan is not None else manifest["revision"]) + "\n")
             stream.flush()
             os.fsync(stream.fileno())
         if fault:
             fault("head_pending_durable")
         from amiga_reversing.tools.definition_resources import before_publish
         before_publish()
+        if plan is not None:selection.RootSelection(store.root).require_current(plan)
         os.replace(temp, store.root / "HEAD")
         _fsync_directory(store.root)
         if fault:
@@ -897,6 +969,7 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
 class CurrentDefinitions:
     def __init__(self, store, manifest, original):
         from .definition_group_index import opened
+        binding=getattr(manifest,'root_pin',None)
         manifest = opened(store.root, manifest)
         if manifest.get("schema") not in (*CURRENT_SCHEMAS, LEGACY_SCHEMA) or manifest != _seal(manifest):
             raise ValueError("incompatible or modified component manifest")
@@ -908,6 +981,8 @@ class CurrentDefinitions:
             raise ValueError('owner native authority requires its versioned schema')
         self.raw = _authenticate(manifest["header"], original,tool_authority=self.tool_authority)
         self._loaded = {}
+        self.root_binding=binding
+        self._prepared_root=False
 
     @property
     def tool_authority(self):
@@ -919,10 +994,25 @@ class CurrentDefinitions:
         from .definition_resources import read
         # Root bytes belong to the same request authentication lifetime as
         # their selected children. An immutable facade is not path currency.
-        manifest = json.loads(read(store.path(revision),category="component-root"))
-        if manifest.get("revision") != revision:
+        from . import definition_root_selection as selection
+        expected=revision.revision if isinstance(revision,selection.RootPin) else revision
+        raw,binding=store.read_root(revision)
+        manifest=GeneratedRoot(json.loads(raw),binding,None) if binding is not None else json.loads(raw)
+        if manifest.get("revision") != expected:
             raise ValueError("manifest disagrees with requested revision")
         return cls(store, manifest, original)
+
+    @classmethod
+    def from_prepared(cls,store,original,manifest):
+        frame=_resources.current()
+        if (not isinstance(manifest,GeneratedRoot) or manifest.producer_frame is None
+                or manifest.producer_frame() is not frame or frame is None
+                or getattr(frame,'generated_roots',{}).get(id(manifest))!=(store.root,manifest)):
+            raise ValueError('prepared root requires its live producer ownership')
+        value=cls(store,manifest,original)
+        value._prepared_root=True
+        value._prepared_frame=manifest.producer_frame
+        return value
 
     def migrate_metadata(self, *, expected_revision, fault=None):
         """Explicit one-time current-state encoding migration; no discovery."""
@@ -1184,7 +1274,14 @@ class CurrentDefinitions:
     def _fresh_export_subject(self, original):
         # A pinned export may target an older revision, never silently HEAD.
         # Authenticate its immutable manifest and every component, not history.
-        manifest = json.loads(self.store.path(self.revision).read_bytes())
+        from . import definition_root_selection as selection
+        if self.root_binding is not None and selection.indexed(self.store.root):
+            if self._prepared_root:
+                if self._prepared_frame() is not _resources.current():raise ValueError('prepared root producer expired')
+                raw=selection.read_snapshot(self.store.root,self.root_binding)
+            else:_,raw=selection.read_committed(self.store.root,self.root_binding)
+            manifest=json.loads(raw)
+        else:manifest=json.loads(self.store.path(self.revision).read_bytes())
         from .definition_group_index import record
         if manifest != record(self.manifest) or manifest != dc.seal(manifest):
             raise ValueError("component manifest changed during export")
@@ -1873,6 +1970,7 @@ class ScopedComponentUpdate:
         if proof is not None:proof.bind_stage(self,live,manifest,staged)
         return manifest,staged
 
+    @_resources.scoped
     def commit(self):
         base = self.base
         if base.manifest["schema"] not in CURRENT_SCHEMAS:
@@ -1888,6 +1986,13 @@ class ScopedComponentUpdate:
             live = (base if observed == base.revision else
                     CurrentDefinitions.open(base.store, base.original, revision=observed))
             manifest,staged_objects=self.stage(live,proof=proof)
+            component_publication=None
+            prepare_component=getattr(base.store,'prepare_component_head',None)
+            if prepare_component is not None:
+                component_publication=prepare_component(manifest,live)
+                if component_publication is None:
+                    staging_seconds+=time.perf_counter()-started
+                    continue
             staging_seconds += time.perf_counter() - started
             if self.fault:
                 self.fault('metadata_staged')
@@ -1896,6 +2001,11 @@ class ScopedComponentUpdate:
                     # Retry only immutable container reconciliation/staging.
                     # The existing dependency checker decides true conflicts.
                     continue
+                if component_publication is not None:
+                    if not base.store.component_head_current(component_publication):continue
+                elif manifest.selection_plan is not None:
+                    from .definition_root_selection import RootSelection
+                    if RootSelection(base.store.root).head()!=manifest.selection_plan.before:continue
                 fresh = CurrentDefinitions.open(base.store, base.original, revision=observed)
                 if proof is not None:proof.check_stage(self,fresh,manifest,staged_objects)
                 self._checked_changes(fresh, merge=False,proof=proof)
@@ -1907,7 +2017,9 @@ class ScopedComponentUpdate:
                 # Reuses the one publisher: immutable root bytes are compared
                 # again; original/tool checks and final HEAD guard stay intact.
                 base.store.publication_parent=fresh
-                try:manifest = _publish(base.store, manifest, fault=self.fault)
+                try:
+                    if component_publication is None:manifest=_publish(base.store,manifest,fault=self.fault)
+                    else:manifest=_publish(base.store,manifest,fault=self.fault,component_publication=component_publication)
                 finally:del base.store.publication_parent
             break
         else:

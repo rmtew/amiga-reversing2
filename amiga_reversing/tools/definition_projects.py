@@ -33,6 +33,8 @@ class ProjectDefinitions:
         self.directory, self.project_root = Path(directory), Path(project_root)
         self._validate(manifest)
         self.record = manifest
+        self.root_binding=getattr(manifest,'root_pin',None)
+        self._prepared_frame=getattr(manifest,'producer_frame',None)
         if manifest["schema"] in INDEXED_SCHEMAS:
             inputs = _read(self.store.root, manifest["inputs"], category="input-index")
             if manifest["schema"] in (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA, PAGE_SCHEMA):
@@ -164,36 +166,50 @@ class ProjectDefinitions:
     @classmethod
     def open(cls, root, directory, project_root, *, revision=None):
         store = RevisionStore(root)
-        revision = revision or store.resolve_head()
+        revision = revision or store.current_root()
         if revision is None:
             raise ValueError("current project is not admitted")
-        manifest = json.loads(
-            resources.read(store.path(revision), category="project-root")
-        )
-        if manifest.get("revision") != revision:
+        from . import definition_root_selection as selection
+        expected=revision.revision if isinstance(revision,selection.RootPin) else revision
+        raw,binding=store.read_root(revision)
+        manifest=json.loads(raw)
+        if manifest.get("revision") != expected:
             raise ValueError("project revision filename differs")
-        return cls(root, directory, project_root, manifest)
+        value=cls(root,directory,project_root,manifest)
+        value.root_binding=binding if selection.indexed(store.root) else None
+        return value
 
     @property
     def revision(self):
         return self.manifest["revision"]
 
+    def _root_bytes(self,revision,*,exact=None):
+        from . import definition_root_selection as selection
+        if selection.indexed(self.store.root):
+            frame=resources.current()
+            if (exact is not None and exact==self.root_binding and self._prepared_frame is not None
+                    and self._prepared_frame() is frame and frame is not None
+                    and getattr(frame,'generated_roots',{}).get(id(self.record))==(self.store.root,self.record)):
+                return selection.read_snapshot(self.store.root,exact)
+            return selection.read_committed(self.store.root,exact or revision)[1]
+        return self.store.read_root(revision)[0]
+
     def fresh(self, *, owners=None):
         value = json.loads(
-            resources.read(self.store.path(self.revision), category="project-root")
+            self._root_bytes(self.revision,exact=self.root_binding)
         )
         self._validate(value)
         if value != self.record:
             raise ValueError("immutable project revision changed")
         if owners is None:
-            for revision in self.manifest['owners'].values():self.store.path(revision)
+            for revision in self.manifest['owners'].values():self.store.check_revision(revision)
         else:
-            for name in owners:self.store.path(self.manifest['owners'][name])
+            for name in owners:self.store.check_revision(self.manifest['owners'][name])
 
     def current_head(self):
         revision = self.store._head_unlocked()
         value = json.loads(
-            resources.read(self.store.path(revision), category="project-root")
+            self._root_bytes(self.store.current_root())
         )
         self._validate(value)
         if value["inputs"] != self.record["inputs"] or value.get("input_authority") != self.record.get("input_authority") or value.get("tool_authority") != self.record.get("tool_authority"):
@@ -214,7 +230,17 @@ class ProjectDefinitions:
     def open_owner(self, owner, original, *, check_imports=True):
         store = self.owner_store(owner)
         store.original=original
-        current = store.open_current(original, revision=self.manifest["owners"][owner])
+        revision=self.manifest['owners'][owner]
+        frame=resources.current()
+        if self._prepared_frame is not None and self._prepared_frame() is frame and frame is not None:
+            from .definition_components import CurrentDefinitions
+            owned=[value for root,value in getattr(frame,'generated_roots',{}).values()
+                   if root==store.root and value['revision']==revision and value.get('header',{}).get('member')==owner]
+            if owned:
+                if len({value.root_pin for value in owned})!=1:raise ValueError('ambiguous prepared canonical owner generation')
+                current=CurrentDefinitions.from_prepared(store,original,owned[-1])
+            else:current=store.open_current(original,revision=revision)
+        else:current=store.open_current(original,revision=revision)
         self.require_owner_binding(owner,current)
         from .definition_callable_imports import require_current
         if check_imports:require_current(current)
@@ -250,10 +276,14 @@ class ProjectOwnerStore(RevisionStore):
     def _head_unlocked(self):
         return self.project.current_head()["owners"][self.owner]
 
-    def _publish_component_head(self, manifest, *, fault=None):
+    def prepare_component_head(self,manifest,owner_parent):
+        from .definition_components import object_access
+        with object_access(self.root):return self._prepare_component_head(manifest,owner_parent)
+
+    def _prepare_component_head(self,manifest,owner_parent):
         revision = self.project.store._head_unlocked()
         parent = json.loads(
-            resources.read(self.project.store.path(revision), category="project-root")
+            self.project._root_bytes(self.project.store.current_root())
         )
         self.project._validate(parent)
         if parent["inputs"] != self.project.record["inputs"] or parent.get("input_authority") != self.project.record.get("input_authority") or parent.get("tool_authority") != self.project.record.get("tool_authority"):
@@ -267,7 +297,8 @@ class ProjectOwnerStore(RevisionStore):
             raise ValueError(
                 "canonical project writer needs freshly authenticated original media"
             )
-        validate_inputs()
+        if OwnerIndex(self.root,parent['owners'])[self.owner]!=owner_parent.revision:
+            return None
         owners = OwnerIndex(self.root, parent["owners"]).with_value(
             self.owner, manifest["revision"]
         )
@@ -278,9 +309,9 @@ class ProjectOwnerStore(RevisionStore):
         fields={**parent,'owners':owners.descriptor}
         if relevant:
             from .definition_components import CurrentDefinitions
-            old=getattr(self,'publication_parent',None)
+            old=owner_parent
             if old is None:raise ValueError('canonical callable publication needs its authenticated parent')
-            new=CurrentDefinitions.open(self,self.original,revision=manifest['revision'])
+            new=CurrentDefinitions.from_prepared(self,self.original,manifest)
             before,after=ci.policy(old),ci.policy(new)
             if index is not None and index.get('in:'+self.owner,[]) and (ci.local_contracts(before)!=ci.local_contracts(after) or
                     old.manifest['groups'].get('definitions/spans')!=new.manifest['groups'].get('definitions/spans')):
@@ -292,9 +323,29 @@ class ProjectOwnerStore(RevisionStore):
             index=ci.update_index(self.root,index,self.owner,before,after)
             if index is not None and len(index):fields['callable_callers']=index.descriptor
             else:fields.pop('callable_callers',None)
-        value=dc.seal(fields)
-        _publish(self.project.store, value, fault=fault)
-        self.published_project_revision = value["revision"]
+        from .definition_components import _persist_manifest
+        value=_persist_manifest(self.project.store,dc.seal(fields))
+        return revision,manifest['revision'],value
+
+    def component_head_current(self,prepared):
+        before,_,value=prepared
+        if self.project.store._head_unlocked()!=before:return False
+        if value.selection_plan is not None:
+            from .definition_root_selection import RootSelection
+            return RootSelection(self.root).head()==value.selection_plan.before
+        return True
+
+    def _publish_component_head(self,manifest,*,fault=None,prepared=None):
+        if prepared is None:
+            parent=getattr(self,'publication_parent',None)
+            if parent is None:raise ValueError('canonical publication requires its owned parent')
+            prepared=self.prepare_component_head(manifest,parent)
+        if prepared is None:raise ValueError('stale canonical publication parent')
+        if prepared[1]!=manifest['revision'] or not self.component_head_current(prepared):raise ValueError('stale canonical publication')
+        self.project.validate_inputs()
+        value=prepared[2]
+        _publish(self.project.store,value,fault=fault)
+        self.published_project_revision=value['revision']
 
 
 class AdmissionOwnerStore(RevisionStore):
@@ -303,7 +354,7 @@ class AdmissionOwnerStore(RevisionStore):
     def _head_unlocked(self):
         return None
 
-    def _publish_component_head(self, manifest, *, fault=None):
+    def _publish_component_head(self, manifest, *, fault=None,prepared=None):
         # _publish has already persisted its immutable manifest and objects.
         if fault:
             fault("owner_staged")

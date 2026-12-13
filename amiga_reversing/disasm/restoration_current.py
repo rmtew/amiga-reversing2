@@ -96,7 +96,7 @@ def open_current(directory, *, project_root, revision=None):
     from amiga_reversing.tools.definition_revisions import RevisionStore
     source = _source(Path(directory), project_root)
     store = RevisionStore(Path(directory)/STORE_DIRECTORY)
-    pinned = revision if revision is not None else store.resolve_head()
+    pinned = revision if revision is not None else store.current_root()
     if pinned is None:
         raise ValueError('current definitions not admitted')
     current = store.open_current(source.path, revision=pinned)
