@@ -85,3 +85,6 @@ def test_normal_native_resource_handoff(tmp_path,disk,operation,record_property)
             assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)['revision']==base
         else:assert client.ready()['revision']==base,'failed transaction lost the original HEAD'
         assert saved is not None,refusal
+        if operation=='call_effect':
+            assert allocation['native_allocation_calls'] <= 350, allocation
+            assert allocation['native_allocation_requested_bytes'] <= 2768552, allocation

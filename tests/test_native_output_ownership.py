@@ -1,0 +1,52 @@
+"""One shared source serializer, borrowed inputs and operation-owned output."""
+import subprocess
+from tests.restore_workflow.fixture import ROOT
+
+
+def test_native_append_and_owned_outputs_are_byte_identical(tmp_path):
+    source=tmp_path/'source.c';binary=tmp_path/'source'
+    source.write_text(r'''
+#include <assert.h>
+#include <stdlib.h>
+#include <string.h>
+#include "m68k_render_ir.h"
+#include "json_builder.h"
+#include "util_allocation_scope.h"
+int main(void) {
+  M68kRenderPlan plan={0};
+  M68kRenderSourceSelection selection={0};
+  selection.kind=M68K_SOURCE_SELECTION_BYTES;selection.source_size=17;
+  for(size_t n=0;n<8;++n) {
+    JsonBuilder b={0};char *standalone=NULL,*actual=NULL;
+    assert(!json_builder_create(&b));
+    assert(!m68k_render_source_selection_json_alloc(&selection,&standalone));
+    M68kAllocationCounts before=m68k_allocation_counts();
+    size_t begin=b.size;
+    assert(!m68k_render_source_selection_json_append(&b,&selection));
+    assert(b.size-begin==strlen(standalone));
+    actual=json_builder_build(&b);assert(actual && !strcmp(actual,standalone));
+    M68kAllocationCounts after=m68k_allocation_counts();
+    /* A cold operation allocates its output chunks and final FFI string,
+     * not another nested builder arena and flattened source copy. */
+    assert(after.enabled && after.calls-before.calls<=2);
+    free(standalone);free(actual);json_builder_destroy(&b);
+    assert(!json_builder_create(&b));
+    assert(!m68k_render_global_definitions_json_alloc(&plan,&standalone));
+    assert(!m68k_render_global_definitions_json_append(&b,&plan));
+    actual=json_builder_build(&b);assert(actual && !strcmp(actual,standalone));
+    free(standalone);free(actual);json_builder_destroy(&b);
+    /* Partial output is never returned as a successful source generation. */
+    assert(!json_builder_create(&b));assert(!json_builder_append(&b,"["));
+    selection.source_size=0;
+    assert(m68k_render_source_selection_json_append(&b,&selection));
+    json_builder_destroy(&b);assert(!b.arena && !b.state);
+    selection.source_size=17;
+  }
+  return 0;
+}
+''')
+    result=subprocess.run(['cc','-std=c11','-O2','-I',str(ROOT/'src'),str(source),'-L',str(ROOT/'src/build'),'-lamiga_backend',
+                           '-Wl,-rpath,'+str(ROOT/'src/build'),'-o',str(binary)],capture_output=True,text=True)
+    assert result.returncode==0,result.stderr
+    result=subprocess.run([str(binary)],capture_output=True,text=True)
+    assert result.returncode==0,result.stderr

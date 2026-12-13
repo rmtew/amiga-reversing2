@@ -12912,3 +12912,39 @@ process costs, **not** normal latency benchmarks. One failed timing wrapper ran
 no compiler. No integrated suite, allocator experiment, per-edit frozen rebuild,
 packing, legacy migration, policy/default/authority/target change or private
 media/F.O.F.T. pilot. The existing final consumed/written byte guards remain.
+
+## Native output ownership candidate after b81695af (test-first)
+
+Proposed cut: one operation-owned `JsonBuilder` across native source capture,
+not one result builder/flattened string per selection/global contribution.
+`source_selection_json_append` already has the desired semantics internally;
+full capture, retained entry and selected region currently wrap it in allocator
+APIs and copy its flattened result. Promote that same implementation to the
+shared append contract; keep standalone allocator APIs as wrappers for actual
+external ownership. Global-definition serialization follows the same lifetime.
+Do not change transfer/joins, retained typed-state capacity, source authority,
+input validation or saved representation. Partial append failure destroys the
+whole operation result; it cannot publish a partial generation. Borrowed native
+source records remain live through synchronous append only. Result chunks own
+serialized bytes; one final caller-owned flatten remains unavoidable at FFI.
+
+v31 measured worker call386 requests/2,768,552B (region378/2,760,010B), field146/
+695,783B; entry51/470,930B. Nodes reserve77,528B each, producer852,808B and
+reader232,584B; this candidate does not fix sparse-live/dense-reservation debt.
+Before/after solves are required to check the exact physical+nominal preimage
+and derive retraction; no semantic output reuse is proposed. Request bytes are
+not live heap. Arena capacity and logical typed copies remain separate;
+total live/peak and hardware cache misses are not presently measured. The
+avoidable output boundary is source-confirmed; runtime improvement is a test,
+not assumed from fewer allocations or contiguous chunks.
+
+Acceptance before native edits: shared append/allocator exact-byte equivalence
+and failed/partial append cleanup; actual raw/disk call worker <=350 requests
+with no higher requested bytes, full source/reference/physical preimage parity;
+unchanged historical350 equality and49 ceiling reported literally. Keep field
+control, unknown/escape, exact inverse/reopen, real independent composition and
+conflict/refusal. Compare existing uninstrumented warm raw0/disk-code64 workflow
+before/after (same admitted public source, setup separate, real current source
+and references, not native stopwatch); no250ms credit for allocator counts.
+One independent frozen native+vasm byte proof on final candidate. Retire internal
+per-row/global flatten-copy loops, not standalone readers or migration behavior.
