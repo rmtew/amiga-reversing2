@@ -427,3 +427,36 @@ def test_owned_proof_replacement_matches_full_capture_and_refuses_changed_claims
     values[scopes.PREFIX+'Pair']={**values[scopes.PREFIX+'Pair'],'roots':[{'start':100,'end':104}]}
     with pytest.raises(scopes.WiderAnalysisRequired,match='outside nominal owner'):
         scopes.capture_owned_binding(current,before,changed,raw)
+
+
+def test_normal_binding_uses_keyed_physical_policy_authority(tmp_path,record_property):
+    from tests.test_restore_semantic_composition import subsystem
+    from tests.restore_workflow.fixture import real_server,ROOT,fresh_server
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.concurrency import prepare_owner_jobs
+    from tests.restore_workflow.cases import mutate,undo,source
+    from amiga_reversing.disasm import restoration_current as normal
+    with subsystem(tmp_path) as f,real_server() as origin:
+        client=Session(origin,f);client.call('state',migrate_current_definitions=True);prepare_owner_jobs(client)
+        current=normal.open_current(f['root'],project_root=ROOT)
+        group=current.manifest['groups']['source_policy_inputs']
+        assert group.get('owner_policy_schema')=='accepted-physical-policy-v2', 'normal owner authority still uses a whole projected-family fingerprint'
+        from amiga_reversing.tools import definition_physical_policy as physical
+        before=current.document();base=client.ready()['revision'];text=source(client)
+        selected=physical.owner(current,'pairs')
+        assert selected==next(r for r in before['policy']['data_block_layouts'] if r['layout_id']=='pairs')
+        claim=physical.claim(current,[(0,30,38)],['record_pairs','absent_name'],owner_ids=['pairs'])
+        assert claim['owners']['l:7061697273']
+        assert claim['namespace']['absent_name'] is None
+        assert physical.check(current,claim)
+        saved=mutate(client,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+            'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        changed=normal.open_current(f['root'],project_root=ROOT)
+        with pytest.raises(ValueError,match='physical policy dependency'):
+            physical.check(changed,claim)
+        assert 'Pair_second(a0)' in client.call('inspect',source_offset=24)['instructions']['items'][0]['text']
+        with fresh_server() as (other,_):
+            reopened=Session(other,f)
+            assert 'Pair_second' in str(reopened.call('query',kind='references',source_offset=24,direction='outgoing')['items'])
+            undo(reopened,saved['action']);assert reopened.ready()['revision']==base and source(reopened)==text
+        record_property('keyed_physical_authority',{'schema':group['owner_policy_schema'],'claim':claim})
