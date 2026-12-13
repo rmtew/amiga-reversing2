@@ -250,6 +250,7 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                                     {'command_id':'target.function_summary.add','context':context,'parameters':contract,'evidence':evidence},
                                     {'command_id':'comment.edit','context':row['commands']['context'],'parameters':{'text':note},'evidence':evidence}]
                                 field_name='observed_'+transport+('_warm' if iteration<0 else '_'+str(iteration))
+                                if boundary=='publication':field_name+='_'+mode # Equal-width, genuinely new semantic output in each arm.
                                 if operation=='field':
                                     entries=[{'command_id':'target.custom_struct_field.rename','context':context,
                                         'parameters':{'struct_name':'Cell','offset':4,'name':field_name},'evidence':evidence}]
@@ -277,6 +278,7 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                             events=t.finish();publications=[e for e in events if e['name']=='publication']
                             assert (clock_only or publications) and 'worker_end' in clocks
                             rows.append({'transport':transport,'mode':mode,'iteration':iteration,'partition':partition,
+                                **({'semantic_references':[[r['source_offset'],r.get('operand_index'),r['symbol']] for r in refs['items'] if r.get('symbol','').startswith('Cell_')]} if boundary=='publication' else {}),
                                 'foreground_seconds':ack-begin,'durable_observed_seconds':observed-begin,'usable_seconds':usable-begin,
                                 'publication_durable_offset':None if clock_only else publications[-1]['end']-begin,'cpu_server_process_seconds':cpu,
                                 'barriers':dict(barriers),'new_objects':created[0],'events':events,'requests':list(requests),'work':copy.deepcopy(work),
@@ -286,6 +288,15 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                             assert inverse['revision']==base
                 return {'session_startup_seconds':startup,'first_authenticated_access_seconds':first_access}
         startup=asyncio.run(run())
+        if boundary=='publication':
+            def distinct(samples):
+                values=[cc.dc.canonical(r['semantic_references']) for r in samples if r['iteration']>=0]
+                assert all(r['semantic_references'] for r in samples),'no actual dependent semantic output measured'
+                assert len(values)==len(set(values)),'matched saves reused the same semantic output across modes'
+            distinct(rows)
+            duplicate=copy.deepcopy([r for r in rows if r['iteration']>=0])
+            duplicate[1]['semantic_references']=duplicate[0]['semantic_references']
+            with pytest.raises(AssertionError,match='reused the same semantic output'):distinct(duplicate)
         cold_started=time.perf_counter()
         with fresh_server() as (origin,_):
             cold_startup=time.perf_counter()-cold_started
