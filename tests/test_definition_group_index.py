@@ -723,3 +723,41 @@ def test_selected_prefix_query_preserves_full_absence_and_overlapping_meaning(tm
     values={str(n):n for n in range(40)};index=OwnerIndex.create(tmp_path,values)
     expected={k:v for k,v in values.items() if prefixes is None or any(index.route(k).startswith(p) for p in prefixes)}
     assert dict(index._iter_items(prefixes=prefixes))==expected
+
+
+@pytest.mark.parametrize('domain',[None,'source-groups','source-families-v2'])
+def test_proposed_primary_records_preserve_durable_meaning_without_owner_root(tmp_path,domain):
+    from amiga_reversing.tools.definition_group_index import MetadataMap,record
+    from amiga_reversing.tools.definition_resources import operation
+    from amiga_reversing.tools.definition_type_scopes import dependencies
+    from unittest.mock import patch
+    with operation():
+        groups=MetadataMap.create(tmp_path,{
+            'policy/seeded_entities':cc._group(tmp_path,['policy','seeded_entities'],[]),
+            'source_globals/labels':cc._group(tmp_path,['source_globals','labels'],[]),
+            'source_presentation':cc._group(tmp_path,['source_presentation'],{'style':'preserve'})},groups=True,domain=domain)
+        changes={'policy/seeded_entities':cc._group(tmp_path,['policy','seeded_entities'],[
+            {'type':'data','hunk':0,'addr':4,'end':8,'name':'chosen'}]),
+            'policy/unclassified':cc._group(tmp_path,['policy','unclassified'],{'unknown':True})}
+        def no_root(*a,**kw):raise AssertionError('proposal wrote an owner root')
+        with patch.object(MetadataMap,'changed',no_root):
+            view=groups.proposed(changes)
+            assert view.get('absent') is None
+            assert set(view.selected_names(lambda n:n.startswith('policy/')))=={'policy/seeded_entities','policy/unclassified'}
+            assert all(view[n] for n in changes)
+            before=dependencies(view)
+            next_view=view.proposed({'source_presentation':cc._group(tmp_path,['source_presentation'],{'style':'new'})},removed=['source_globals/labels'])
+            assert next_view.changed_keys(view)==['source_globals/labels','source_presentation']
+            assert 'source_globals/labels' not in next_view and 'source_globals/labels' in view
+            with pytest.raises(ValueError,match='no authoritative root'):record({'groups':view})
+            from amiga_reversing.tools.definition_group_index import prepared
+            with pytest.raises(ValueError,match='atomic changed-record publication'):
+                prepared(tmp_path,{'schema':cc.SCHEMA,'groups':view})
+        durable=groups.changed(changes)
+        assert dict(view)==dict(durable) and before==dependencies(durable)
+        assert {n:view.dependency_identity(n) for n in changes}=={n:durable.dependency_identity(n) for n in changes}
+        # Construction owns a snapshot: later caller mutation cannot silently
+        # change the meaning used by its proofs; final publication still checks
+        # the separately supplied actual write set against its stage binding.
+        changes['policy/unclassified']['path'].append('wrong')
+        assert view['policy/unclassified']['path']==['policy','unclassified']

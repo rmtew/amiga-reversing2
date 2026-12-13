@@ -39,6 +39,10 @@ class MetadataMap(Mapping):
         value = self.index[key]
         if not self.groups:
             return value
+        return self._group_value(key,value)
+
+    def _group_value(self,key,value):
+        """Decode one primary header, equally for saved and proposed records."""
         from .definition_components import _read
 
         if self.index.domain in ('source-groups','source-families-v2'):
@@ -180,6 +184,73 @@ class MetadataMap(Mapping):
             index = index.changed(changed, removed)
         return MetadataMap(self.root, index.descriptor, groups=self.groups)
 
+    def proposed(self,values,removed=()):
+        """Borrow changed primary records without constructing an owner root."""
+        if not self.groups:raise ValueError('proposal requires primary owner groups')
+        return ProposedGroups(self,values,removed)
+
+
+class ProposedGroups(Mapping):
+    """Operation-owned changed records over one authenticated immutable parent.
+
+    This has no durable root/descriptor and cannot be serialized as authority.
+    Only changed headers normalize through the existing codec. Successive
+    proof phases share their closed normalized records, not whole revisions or
+    lookup results. The publisher alone installs the final changed-key union.
+    """
+    __slots__=('base','values','removed','records','root','groups')
+
+    def __init__(self,base,values,removed=(),*,prior=None):
+        from .definition_resources import freeze
+        self.base=base;self.root=base.root;self.groups=True
+        self.values={k:freeze(v) for k,v in values.items()};self.removed=frozenset(removed)
+        if self.removed & self.values.keys():raise ValueError('conflicting proposed replacement/retraction')
+        self.records={k:v for k,v in prior.records.items() if k in self.values and self.values[k]==prior.values[k]} if prior is not None else {}
+
+    def __getitem__(self,key):
+        if key in self.removed:raise KeyError(key)
+        if key not in self.values:return self.base[key]
+        if key not in self.records:
+            domain=self.base.index.domain
+            reference=store_group(self.root,self.values[key],inline=domain in ('source-groups','source-families-v2'),version=2 if domain=='source-families-v2' else 1)
+            self.records[key]=(reference,self.base._group_value(key,reference))
+        return self.records[key][1]
+
+    def __contains__(self,key):return key not in self.removed and (key in self.values or key in self.base)
+    def __iter__(self):return iter(sorted((set(self.base)|self.values.keys())-self.removed))
+    def __len__(self):return sum(1 for _ in self)
+
+    def selected_names(self,predicate):
+        names=set(self.base.selected_names(predicate))
+        names.update(k for k in self.values if predicate(k))
+        return sorted(names-self.removed)
+
+    def dependency_identity(self,key,*,verify=False):
+        if key in self.removed:raise KeyError(key)
+        if key not in self.values:return self.base.dependency_identity(key,verify=verify)
+        from .definition_type_scopes import _control_dependency
+        if self.base.index.domain!='source-families-v2' or not _control_dependency(key):return None
+        self[key]
+        from .definition_components import _read
+        reference=self.records[key][0]
+        record=_read(self.root,reference['source_group'],category='owner-metadata')
+        identity=record.get('logical_metadata_sha256')
+        if verify and identity is not None and logical_identity(self[key])!=identity:
+            raise ValueError('logical proposed metadata identity differs')
+        return identity
+
+    def proposed(self,values,removed=()):
+        additions=dict(self.values);additions.update(values)
+        deleted=self.removed|set(removed)
+        return ProposedGroups(self.base,additions,deleted,prior=self)
+
+    def changed_keys(self,other):
+        if other is self.base:keys=self.values.keys()|self.removed
+        elif isinstance(other,ProposedGroups) and other.base is self.base:
+            keys=self.values.keys()|self.removed|other.values.keys()|other.removed
+        else:keys=self.keys()|other.keys() # Explicit compatibility, never a bounded claim.
+        return sorted(k for k in keys if (k in self)!=(k in other) or self.get(k)!=other.get(k))
+
 
 def logical_identity(group):
     """Versioned control-site identity binds the primary authenticated root.
@@ -251,6 +322,7 @@ def store_group(root, value, *, inline=False,version=1):
 def record(manifest):
     require_current()
     groups = manifest.get("groups")
+    if isinstance(groups,ProposedGroups):raise ValueError('unpublished group proposal has no authoritative root')
     if not isinstance(groups, MetadataMap):
         return manifest
     return {**manifest, "groups": {"schema": FORMAT, "index": groups.descriptor}}
@@ -281,6 +353,8 @@ def prepared(root, manifest):
     from .definition_components import SCHEMA,CURRENT_SCHEMAS
 
     groups = manifest["groups"]
+    if isinstance(groups,ProposedGroups):
+        raise ValueError('unpublished group proposal must pass through atomic changed-record publication')
     initial = not isinstance(groups, MetadataMap)
     if initial:
         groups = MetadataMap.create(root, groups, groups=True)

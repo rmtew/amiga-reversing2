@@ -888,7 +888,7 @@ def _prepare_binding(inputs,updated,objects,comments):
     changes[depname]={**old,'chunks':old['chunks'].changed(delta)}
     # Re-derive just the owned proof roots through the shared proof producer.
     types,routines,owned,proof_work=scopes.capture_owned_binding(base,before,updated,base.raw)
-    effective=groups.changed(changes)
+    effective=groups.proposed(changes)
     dependency=scopes.dependencies(effective)
     for name,r in types.items():
         r=policies.bind_proof(r,effective)
@@ -898,7 +898,7 @@ def _prepare_binding(inputs,updated,objects,comments):
     for name,r in routines.items():
         r=policies.bind_proof(r,effective)
         changes[scopes.ROUTINES+name]=cc._group(base.store.root,['source_routine_boundaries',name],{**r,'dependencies':policies.proof_dependencies(r,dependency)})
-    effective=groups.changed(changes)
+    effective=effective.proposed(changes)
     # Bind the native/namespace delta to the same primary relation; no full
     # policy fingerprint, producer replay or post-save index repair.
     old_authority=require(base)
@@ -911,7 +911,7 @@ def _prepare_binding(inputs,updated,objects,comments):
         changes.update({n:g for n,g in source_authority.items() if n!=GROUP})
     authority['source_authority']={n:identity(effective[n]) for n in (primary.GROUP,primary.PROOFS)}
     changes[GROUP]=authority
-    effective=groups.changed(changes)
+    effective=effective.proposed(changes)
     original=base._chunk('source_dependencies',groups['source_dependencies']['object'])
     header={**original,'policy_sha256':None,'physical_policy_binding':{'schema':SCHEMA,
         'fields':old_authority['policy_fields'],'roots':semantic_binding(effective,old_authority['policy_fields'])}}

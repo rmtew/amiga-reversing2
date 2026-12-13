@@ -1601,10 +1601,10 @@ class CurrentDefinitions:
         if rederive_scopes:
             from . import definition_policy_records as policies
             from .definition_policy_records import admit
-            effective=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+            effective=self.manifest['groups'].proposed(changes,removed=set(remove_groups)|retired_proofs)
             changes.update(admit(self.store.root,effective))
             # Bind newly solved proofs to the exact staged primary definitions.
-            proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+            proposed=self.manifest['groups'].proposed(changes,removed=set(remove_groups)|retired_proofs)
             dependency=type_scopes.dependencies(proposed)
             for name,record in fresh_types.items():
                 key=type_scopes.PREFIX+name
@@ -1617,7 +1617,7 @@ class CurrentDefinitions:
                 changes[type_scopes.ROUTINES+key]=_group(self.store.root,['source_routine_boundaries',key],{**record,'dependencies':policies.proof_dependencies(record,dependency)})
         if canonical:
             from .definition_control_regions import admit_boundaries
-            proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+            proposed=self.manifest['groups'].proposed(changes,removed=set(remove_groups)|retired_proofs)
             changes.update(admit_boundaries(self.store.root,document,self.raw,proposed))
         if rederive_scopes and (canonical or any(record.get('region_storage') for record in document['source_routine_boundaries'].values())):
             from . import definition_region_storage as regions
@@ -1625,7 +1625,7 @@ class CurrentDefinitions:
             if not use_owned:
                 changes[expressions]=regions.partition_expressions(self.store,document,
                     changes.get(expressions,self.manifest['groups'][expressions]))
-            proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+            proposed=self.manifest['groups'].proposed(changes,removed=set(remove_groups)|retired_proofs)
             bound=regions.bind_admission(self.store,{**self.manifest,'groups':proposed},
                 **({'proof_keys':{type_scopes.ROUTINES+k for k in fresh_routines}} if accepted_preimage is not None else {}))['groups']
             changes.update({name:bound[name] for name in bound.changed_keys(proposed)})
@@ -1635,7 +1635,7 @@ class CurrentDefinitions:
             changes[owned_program.PROOFS]=owned_program.dependency_layout(document,lambda v:_put(self.store.root,v))
             retired_proofs.update(set(self.manifest['groups']) & owned_program.LEGACY)
         from . import definition_physical_policy as physical
-        effective=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+        effective=self.manifest['groups'].proposed(changes,removed=set(remove_groups)|retired_proofs)
         # Admission and validation must see the same primary indexed records
         # that publication will install, including freshly produced labels.
         changes={name:effective[name] for name in changes}

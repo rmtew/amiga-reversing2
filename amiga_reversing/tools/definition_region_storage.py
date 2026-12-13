@@ -1111,7 +1111,7 @@ def _closed_call_contract(before, after, *, retained_effects=None):
 
 def bind_admission(store, manifest, *, proof_keys=None):
     """Bind derived recipes to existing immutable component identities once."""
-    from .definition_group_index import prepared
+    from .definition_group_index import prepared,ProposedGroups
 
     groups = manifest["groups"]
     changes = {}
@@ -1123,7 +1123,7 @@ def bind_admission(store, manifest, *, proof_keys=None):
                  if 'entry_definition' in view else view for view in views]
         if bound != views:
             changes['source_routine_inputs'] = cc._group(store.root,['source_routine_inputs'],bound)
-            groups = groups.changed(changes) if hasattr(groups,'changed') else {**groups,**changes}
+            groups = groups.proposed(changes) if isinstance(groups,ProposedGroups) else groups.changed(changes) if hasattr(groups,'changed') else {**groups,**changes}
             manifest = {**manifest,'groups':groups}
     candidates=(sorted(proof_keys) if proof_keys is not None else
                 (k for k in groups if k.startswith(scopes.ROUTINES)))
@@ -1133,7 +1133,7 @@ def bind_admission(store, manifest, *, proof_keys=None):
         if cc._read(store.root,groups[k]['object']).get('region_storage'):keys.append(k)
     if not keys:
         return manifest
-    manifest = prepared(store.root, manifest)
+    if not isinstance(groups,ProposedGroups):manifest = prepared(store.root, manifest)
     groups = manifest["groups"]
     fixed = {
         name: token(group)
@@ -1169,7 +1169,7 @@ def bind_admission(store, manifest, *, proof_keys=None):
         changes[key] = cc._group(
             store.root, ["source_routine_boundaries", key.split("/")[-1]], record
         )
-    return {**manifest, "groups": groups.changed(changes)}
+    return {**manifest, "groups": groups.proposed(changes) if isinstance(groups,ProposedGroups) else groups.changed(changes)}
 
 
 def partition_expressions(store, document, group):
@@ -1785,7 +1785,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     # Borrow the affected delta over the authenticated parent. Only the atomic
     # publisher builds a durable root; persisting here creates unreachable
     # intermediate roots and pulls their routing pages into the final read set.
-    effective=ChainMap(changes,groups)
+    effective=groups.proposed(changes)
     # Consume the actual staged primary order, not a replacement-in-place DTO:
     # a renamed author ID may receive a new ordinal at the same callable target.
     selected_after=policy_records.selection(current,recipe['region']['policy_inputs']['selectors'],groups=effective)
@@ -1802,6 +1802,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 next_reader=policy_records.bind_proof(next_reader,effective)
             changes[reader_key]=cc._group(current.store.root,['source_routine_boundaries',f"{view['start']:08x}"],next_reader)
         changes['source_routine_inputs']=cc._group(current.store.root,['source_routine_inputs'],context_updates)
+        effective=effective.proposed(changes)
     new_record['region_storage']['region']=bind_region(recipe['region'],effective)
     if primary_source:
         control_units=[primary.unit(primary.read(current,d)) for d in source_before.values()

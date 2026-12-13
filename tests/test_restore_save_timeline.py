@@ -137,7 +137,7 @@ def parent_selection_control():
     return bound
 
 
-@pytest.mark.parametrize('boundary',['proof','durability','selection','policy'])
+@pytest.mark.parametrize('boundary',['proof','durability','selection','policy','publication'])
 @pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('code',[0,64])
 def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,record_property,boundary):
@@ -167,6 +167,14 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
         from amiga_reversing.tools import definition_policy_records as policy_records,definition_type_scopes as type_scopes
         target,key= (cc,'_publication_identity') if boundary=='proof' else ((cc,'object_access') if boundary=='durability' else ((OwnerIndex,'_iter_items') if boundary=='selection' else (policy_records,'checked_selection')))
         implementations={'expanded':parent_identity_control() if boundary=='proof' else (parent_object_access_control() if boundary=='durability' else (parent_selection_control() if boundary=='selection' else policy_records._derive_selection)),'borrowed':getattr(target,key)}
+        if boundary=='publication':
+            from amiga_reversing.tools.definition_group_index import MetadataMap
+            target,key=MetadataMap,'proposed'
+            # Exact previous preparation boundary: construct the durable owner
+            # map for each proposed read. No alternate writer or weaker guard.
+            def previous(owner,values,removed=()):return owner.changed(values,removed)
+            implementations={'expanded':previous,'borrowed':MetadataMap.proposed}
+            assert operation=='field','publication comparison must exercise the qualified shared field producer'
         original_package=client.call('export',binary_assets=True)['package'];rows=[]
         async def run():
             async with connected(client.origin,normal_cli=True) as (session,startup):
@@ -252,6 +260,9 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
                                 saved=job['result']
                                 a=await call('inspect',expected_revision=saved['revision'],source_offset=12)
                                 b=await call('inspect',expected_revision=saved['revision'],source_offset=18)
+                                if boundary=='publication':
+                                    refs=await call('query',kind='references',source_offset=18,direction='outgoing',expected_revision=saved['revision'])
+                                    assert 'Cell_'+field_name in str(refs['items'])
                                 usable=time.perf_counter();cpu=time.process_time()-cpu
                                 if operation=='effect':
                                     assert note in str(a)
@@ -292,7 +303,7 @@ def test_matched_pinned_live_and_cli_timeline(tmp_path,call_routine,disk,code,re
             'cold_second_current_cli_seconds':cold_second_seconds,'boundary':boundary,'disk':disk,'unrelated_routines':code,'authority_admission_seconds':authority_seconds,
             **startup,'observer_active':observe_work,'implementation_sha256':{str(p):__import__('hashlib').sha256(p.read_bytes()).hexdigest() for p in [__import__('pathlib').Path(cc.__file__),__import__('pathlib').Path(resources.__file__)]},'mode_order':modes,'first_use_rows':[r for r in rows if r['iteration']<0],
             'rows':[r for r in rows if r['iteration']>=0],'exact_reopen_inverse_and_package':True,
-            'control':('Exact parent proof identity reducer' if boundary=='proof' else ('Exact fb8ea175 object-access ownership scope' if boundary=='durability' else ('Exact 5877242d selected-prefix walk' if boundary=='selection' else 'Prior checked selection and expand-before-filter dependency sequence'))) +' inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.'})
+            'control':('Previous durable proposal-root construction' if boundary=='publication' else 'Exact parent proof identity reducer' if boundary=='proof' else ('Exact fb8ea175 object-access ownership scope' if boundary=='durability' else ('Exact 5877242d selected-prefix walk' if boundary=='selection' else 'Prior checked selection and expand-before-filter dependency sequence'))) +' inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.'})
 
 
 @pytest.mark.parametrize('disk',[False,True])

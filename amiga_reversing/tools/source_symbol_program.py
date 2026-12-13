@@ -411,7 +411,7 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
         document.setdefault('source_globals',{})['expressions']=expressions
     if not present(document):raise ValueError('canonical source program missing')
     from .definition_policy_records import project_document
-    project_document(base,document,groups=base.manifest['groups'].changed(changes,removed))
+    project_document(base,document,groups=base.manifest['groups'].proposed(changes,removed))
     validate(document,base.raw)
 
 
