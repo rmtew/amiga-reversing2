@@ -10793,3 +10793,89 @@ Pandora, pilot or merge changes. No before/after improvement is claimed.
 ```sh
 PYTHONPATH=. <repository-python> -m pytest -q tests/test_restore_semantic_composition.py -k affected_program --junitxml=RESULT.xml
 ```
+
+## Native accepted callee inputs after 8cc692aa
+
+Implementation prerequisite, **not a completed bounded binding writer**. See
+`docs/validation/restore-native-accepted-callee-input-v1.json` for the exact source
+and engine pin, commands, introduced work and unchanged failing gates.
+
+The existing native callee proof now records the actual accepted code inputs
+from its own worklist. The existing function-summary exporter and this cold
+contribution share one serializer. Admission binds that newly produced record
+to the original, canonical owner, context and engine in the existing dependency
+components; it does not create an authored purity declaration. The ordinary
+source-node collector emits one call-use contribution from the actual selected
+transfer input. Solver visits overwrite that node's cold output; they are not
+independent producer supports and are not deduplicated after emission.
+
+`AcceptedCallImport` serves materialized admission and selected current roots.
+It checks the callee's accepted code geometry/CPU, exact owner/input/engine,
+negative configured-call lookup, nested callee claims and canonical runtime
+mapping. The same ordinary transfer consumes the transient effect definition.
+Unknown register/memory/escape partitions remain unknown. Unclaimed static-data
+policy inputs, configured nested contracts, recursive/SCC imports, ambiguous
+runtime mapping and unsupported generated/stack results refuse or widen; they
+do not acquire a complete-empty effect. A removed call-use row is compared to
+actual paired native output, including when a declared transfer could still
+execute. Consumed cold-object corruption is caught by the existing exact object
+publication guard, including when its parsed value was already borrowed.
+
+The normal saved two-owner fixture proves that the selected caller consumes its
+admitted helper effect using seven caller nodes and two callee code claims,
+without `CurrentDefinitions.document()`. It produces the same real field
+operand as full analysis. The ordinary complete writer also saves the new data
+body and physical use, reopens from a fresh server, and undoes exactly. This
+selected caller result explicitly **cannot publish** while the helper/data/
+control contribution is incomplete. No new edit command, store, writer, replay,
+source-text rewrite or full-candidate filtering is introduced.
+
+Ownership/layout: the native proof's temporary contiguous code-claim array is
+sorted and freed in that proof; exact claims live in the lookup arena. The
+helper's two claims request 32 bytes, with 32 bytes of temporary claim storage
+reported by native code. One node pointer (8 bytes on this host) addresses a cold
+call output (24 bytes by this ABI layout) allocated only for a captured call,
+not per solver visit. No state packet is persisted. FFI input arrays and import
+maps die at the synchronous selected solve. Measured allocator requests include
+these changes; the pointer/record layout calculation is not a peak or hardware
+cache measurement. Native/Python retained peaks and hardware cache effects are
+not newly qualified here.
+
+Two incomplete changes were removed before retention: automatic certification
+of new caller/helper regions and its extra preparation (the base ordinary save
+rose to 517 native requests / 5,380,405 requested bytes). Certification has no
+use until entry/body/control replacement is complete. The old serializer body
+is replaced by the common formatter, and per-transfer call-use callback output
+is replaced by one owned source-node contribution. **No whole-owner normal
+writer is retired yet**: its complete output is still required for this binding.
+
+Remaining shared boundary: at helper24, the ordinary native facts separately
+record an affine memory root30 and a type lookup that misses before the binding
+and resolves to `Pair`, array count2 afterward. The affine root is not a typed
+value's established concrete pointee. `typed_flow_provided_entry` currently
+requires a nominal type for independent register inputs; the Python region
+entry handoff carries only nominal roles. The same contract must import the
+actual affine/value/alias/absent domains without manufacturing a type or target.
+Then the selected native generation must produce complete physical body,
+label/control and use contributions for this caller/helper/data-owner closure,
+which `OwnedOutputReplacement.region` currently forbids. Keyed layout/owner
+planning and current reference/diff reads must also replace the remaining
+whole-family adapters. These are dependencies of the original unchanged
+base/code64/storage64 red, not permission for another narrow save lane.
+
+Retirement exit remains that original normal work gate plus independent source,
+selective inverse, actual shared-conflict/disjoint composition, restart and
+frozen byte parity. The full producer remains necessary for genuine broad
+closure and migration/export. Allocation, strict total metadata, mutable-tool
+publication and 250 ms gates are neither waived nor inferred from this native
+input result. No full integrated sweep or private media was used.
+
+ABI/migration guard: inferred-call provenance is a separate v4 region-call
+argument. The established entry structure is unchanged; the v3 binary shim
+enters the same producer with no inferred imports. New consumers refuse an
+older tool before FFI entry. No-import control proof preimages remain byte-for-
+byte compatible; only an actual nonempty callee claim adds a new dependency.
+Authored positive call definitions remain solely in primary policy, with one
+use record rather than a duplicate unusable inferred definition. The binary
+shim is compatibility-only and can retire after external v3 consumers are
+accounted for; it is not another analyzer or mutation path.
