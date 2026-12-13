@@ -12185,3 +12185,118 @@ no native compilation, integrated/full qualification or legacy migration run.
 Packing stays rejected. Defaults, input authority, targets, private media,
 FOFT/Pandora, main and merge remain untouched. Stop this cut at the explicit
 producer/admission prerequisite rather than weaken the guard or add another lane.
+
+## Ordinary shared keyed frontier after 66cc0788
+
+Implementation: `cce1fa3e`. The two unchanged normal raw/canonical-disk
+`test_ordinary_subject_requires_complete_keyed_namespace_frontier` reds now pass.
+This qualifies the **readonly nominal source class**, not complete arbitrary
+identifier coverage, physical/alias closure, or full-work replacement readiness.
+`source_identifier_records.CONTRACT` remains partial. No legacy-history policy,
+packing, default or authority decision is made here.
+
+### One producer and authority, with explicit unknown
+
+`definition_physical_policy.admit` now accepts the actual native owned-body
+replacement from ordinary full admission before the artifact closes. Its
+existing primary `source_policy_inputs` relation can describe namespace-only
+coverage (`accepted-source-frontier-policy-v3`); independent storage is explicitly
+**unknown**, not an inferred empty independent model. Existing v2 independent
+owner/extent assertions retain their meaning. A first authored data layout
+creates real independent assertions through the existing reducer/full producer.
+An initial implementation attempted to read an old storage DTO at that transition;
+the real caller/body test caught it and now passes. It was not a byte-oracle pass
+until the transition was repaired.
+
+| Contribution / consumer | Authoritative input and invalidation |
+| --- | --- |
+| Policy/entry | Existing stable custom-type, register-seed and callable keys; selected interval/prefix claims include absence. Finite native policy schema keys are queried directly. Unknown policy columns or unclosed roots widen. |
+| Source names | Existing native source labels and producer-qualified namespace rows, including generated nominal declarations and noninstruction nominal expressions. Positive/absent name claims authenticate each support; a different-address claim to the same destination name conflicts. Independent support is not collapsed to one owner. |
+| Consumer closure | Existing nominal root/member and incoming-type rows, actual selected source cells, callee imports and exact owned proofs. Full producer certifies the primitive nominal grammar using the existing typed emitter and numeric-body contract. Unknown expressions, runtime aliases, unsupported bodies and unproved ownership do not gain complete coverage. |
+| Extent/shared storage | Existing v2 extent joins and dependency contributions remain authoritative. Namespace-only state cannot certify independent storage; unknown memory/alias/context closure uses the existing wider off-lock producer. This cut does not claim bounded physical-binding or general shared-state propagation. |
+| Replacement/rebase | The same native `AcceptedRegionResult` supplies old/new source and effect/storage state. Its actual globals, storage and retained opaque state are sealed publication participants. Derived namespace/support changes are recomposed from live owned cells in the one transaction; explicit independent assertions are not treated as derived. |
+| Readback/inverse | Existing owned source cells and selected outgoing references read the same committed root. Keyed inverse checks the actual current proof/dependencies; disjoint fields and unrelated labels survive selective undo. Final original/tool/new/consumed-byte guards and exact HEAD binding are unchanged. |
+
+Complete coverage is bound to the actual source generation, withdrawn on
+unsupported output, and never refreshed by a reader. The existing explicit
+source-routing encoder compares decoded records before rebinding physical
+relations; it does not bless stale semantic proofs or select historical roots.
+This fixes a real staging blocker in the mutation controls. Old saved partial
+proofs retain their conservative path; there is no silent old-store upgrade.
+
+Ownership: one transient typed `Program`/keep-array marshal occurs in full
+admission/wide generation for the class check and dies there. Only compact class
+coverage, source identity and existing keyed contribution records persist.
+Selected operations retain one native result/guard tuple for the request. Actual
+live/peak capacity, Python allocation count and hardware cache behavior were not
+measured. Native solve requests in this observed operation remain **146 /
+695,753 bytes**, not the historical absolute-allocation witnesses.
+
+### Test results and costs remain separate
+
+The final focused receipt preserves the original red, the rejected forced
+canonical-admission proposal, actual coarse-rebase and first-layout failures,
+observer repairs, unchanged exact-parent controls, genuine shared-dependency
+conflict, disjoint field/selective inverse clean oracles, and source-producer
+omission/mutation controls. Normal raw/disk independent naming composes with zero
+analysis discards/retries; a real same-name claim still refuses. One final
+canonical disk caller/body save passed fresh reopen, exact inverse, unchanged
+overlay/data source and independent native/vasm frozen media reconstruction.
+No native rebuild or integrated/full qualification ran.
+
+Matched **save + current source inspect + outgoing-reference query**, including
+real authentication (single instrumented observations, **not latency passes**):
+
+| Work | parent raw code 0 → 64 | candidate raw code 0 → 64 | parent disk code 0 → 64 | candidate disk code 0 → 64 |
+| --- | ---: | ---: | ---: | ---: |
+| Authenticated object bytes | 415,220 → 1,022,330 | 444,458 → 481,064 | 511,501 → 1,116,971 | 547,525 → 572,340 |
+| Parsed object bytes | 201,810 → 492,164 | 222,682 → 234,837 | 227,736 → 531,706 | 257,941 → 272,179 |
+| Index lookups | 6,282 → 17,537 | 7,186 → 7,369 | 6,704 → 17,961 | 7,630 → 7,797 |
+| Actual file syncs | 88 → 90 | 112 → 114 | 102 → 104 | 129 → 125 |
+
+The former full-family dependency enumeration and legacy source-family write
+adapter are removed for this admitted class. This is **not an overall fixed-cost
+win**: raw base auth rises ~7%, admission adds a full typed marshal and primary
+namespace/source records, and disk unrelated-owner auth growth worsens:
+**509,881 → 541,926** before versus **540,565 → 599,964** after. Admission at raw
+code64 rose from ~6.0 to ~10.1 s in these instrumented observations. Actual write
+bytes/barriers, admission and parsed capacity are retained in the receipt, not
+shifted into an unobserved setup phase. The original exact total/lock/hash/parse/
+lookup assertions therefore stay red. No padding, ceiling change or excluded
+counter was used. Random disposable target identities affect individual index
+shapes; no exact cross-run wire-byte or stopwatch comparison is claimed.
+
+Mutable-tool authentication remains **117,111,680 bytes** across save plus both
+current reads, including **14,638,960 bytes under lock**. Candidate usable clocks
+were ~0.88–0.95 s in that matched measurement, with instrumentation and some
+concurrent focused controls; neither 250 ms nor cold CLI is qualified.
+
+### Audit/retirement disposition
+
+| Path / finding | Disposition and closing proof |
+| --- | --- |
+| `definition_type_scopes._save` old raw source-family serializer and full-family dependency enumeration | Replaced for the closed primitive nominal class by existing owned source cells and static keyed positive/negative policy/name claims. Original raw/disk frontier, reopen/inverse and clean disjoint oracle pass. Old partial/unsupported classes still require genuine wider analysis. |
+| `definition_component_merge.merge` derived namespace relation | Replace contributions against live source once, rather than coarse-conflicting an independently edited relation root. Real shared type/seed/name conflicts remain; no second writer. |
+| Full typed class marshal / more primary records and publication barriers | **Open measured cost.** Required provenance is now explicit but fixed/admission work regresses. Do not claim hand-made efficiency or adopt as complete replacement based on code-slope reduction alone. |
+| Authenticated routing/record ancestry, disk unrelated-owner slope | **Original strict control still red.** Next dependency is a common bounded publication/read-set layout with unchanged corruption/absence/conflict/byte checks, not another keyed-family exception or cache. Packing/migration remain blocked on the pending policy decision. |
+| Historical allocations, mutable tool custody, 250 ms/current/cold | **Separate red/unqualified gates.** No change to thresholds, authority or earlier integrated score. |
+
+Reproduce commands, exact source/engine pins, representative red and final
+focused assertions, matched full work and stage/process accounting:
+[restore-ordinary-keyed-frontier-v1.json](validation/restore-ordinary-keyed-frontier-v1.json).
+
+Pinned `cce1fa3e` focused run: **20 passed, 3 strict total-work failures / 133.03 s**.
+All three fail after actual semantic/source/reference/reopen/inverse checks, at
+unchanged positive measured hash/lock/parse/lookup equality. The unchanged original
+exact-parent suite passes. This is not an xfail or acceptance-score change.
+The matched residual is attributable: raw code hash growth is **36,595 index
+bytes + 11 definition bytes**; disk unrelated-owner growth is **59,399 index
+bytes + 0 definition bytes**. Index payload capacity rises 112,128→125,952
+bytes on raw code and 137,216→156,672 on disk owners. These are observed index
+page allocations, not total process memory. Replacing whole-family consumption
+has exposed authenticated routed ancestry; it has not made that ancestry flat.
+Focused mutation controls took 40.20 s; final producer seals 12.67 s;
+namespace plus independent frozen byte control 24.32 s. One temporary comparison
+script lacked its spawn main guard and was repaired; a disk status observer lacked
+member_id and was repaired separately. No native compilation/setup rebuild,
+media download, private admission or full qualification was repeated.
