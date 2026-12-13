@@ -458,7 +458,9 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             removed.add(owners.GROUP)
         preparing_at=time.perf_counter()
         prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL,
-            compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed,objects=publication_objects,owned_bodies=owned_bodies)
+            compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed,objects=publication_objects,owned_bodies=owned_bodies,accepted_preimage=region_preimage)
+        if prepared.owned_proof_work is not None:
+            profile['owned_proof_replacement']={**prepared.owned_proof_work,'prepare_seconds':time.perf_counter()-preparing_at}
         if canonical:
             profile['canonical_proof_rederivation']={'scope':'whole accepted owner; native boundary re-evaluation, not digest refresh',
                 'prepare_seconds':time.perf_counter()-preparing_at,

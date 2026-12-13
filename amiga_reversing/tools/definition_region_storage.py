@@ -1109,7 +1109,7 @@ def _closed_call_contract(before, after, *, retained_effects=None):
     if before['callable_kind']!='direct':raise scopes.WiderAnalysisRequired('indirect call requires wider closure')
 
 
-def bind_admission(store, manifest):
+def bind_admission(store, manifest, *, proof_keys=None):
     """Bind derived recipes to existing immutable component identities once."""
     from .definition_group_index import prepared
 
@@ -1117,7 +1117,7 @@ def bind_admission(store, manifest):
     changes = {}
     # Full admission produces logical entry definitions. Bind their selected
     # positive/negative policy inputs at the SAME authoritative component root.
-    if 'source_routine_inputs' in groups:
+    if proof_keys is None and 'source_routine_inputs' in groups:
         views = cc._read(store.root, groups['source_routine_inputs']['object'])
         bound = [{**view, 'entry_definition':bind_region(view['entry_definition'],groups)}
                  if 'entry_definition' in view else view for view in views]
@@ -1125,12 +1125,12 @@ def bind_admission(store, manifest):
             changes['source_routine_inputs'] = cc._group(store.root,['source_routine_inputs'],bound)
             groups = groups.changed(changes) if hasattr(groups,'changed') else {**groups,**changes}
             manifest = {**manifest,'groups':groups}
-    keys = [
-        k
-        for k, v in groups.items()
-        if k.startswith(scopes.ROUTINES)
-        and cc._read(store.root, v["object"]).get("region_storage")
-    ]
+    candidates=(sorted(proof_keys) if proof_keys is not None else
+                (k for k in groups if k.startswith(scopes.ROUTINES)))
+    keys=[]
+    for k in candidates:
+        if not k.startswith(scopes.ROUTINES):raise ValueError('owned proof is not a routine boundary')
+        if cc._read(store.root,groups[k]['object']).get('region_storage'):keys.append(k)
     if not keys:
         return manifest
     manifest = prepared(store.root, manifest)

@@ -392,3 +392,38 @@ def test_normal_owned_binding_recaptures_only_owned_proof_roots(tmp_path,code,st
             assert reopened.ready()['revision']==revision and source(reopened)==before
         record_property('owned_proof_roots',{'code':code,'storage':storage,'captured_starts':calls,
             'preserved_unrelated_routine_proofs':len(unrelated)})
+
+
+def test_owned_proof_replacement_matches_full_capture_and_refuses_changed_claims(subject):
+    from types import SimpleNamespace
+    from amiga_reversing.tools import source_definition_records as sr
+    fixture,_,before,clean,*_=subject
+    raw=fixture['original'].read_bytes()
+    changed,_=sr.reconcile_owned_binding(before,{**before,'policy':clean['policy'],
+        'source_policy_inputs':clean['source_policy_inputs']},raw,dc.cb._platform_file_dll(dc.ROOT))
+    prior=scopes.capture(before,raw)
+    values={scopes.PREFIX+k:v for k,v in prior.items() if k!='__routines__'}
+    current=SimpleNamespace(manifest={'header':{k:before[k] for k in ('input','backend_sha256','context')},
+        'groups':values},value=lambda key:values[key])
+    types,routines,owned,work=scopes.capture_owned_binding(current,before,changed,raw)
+    full=scopes.capture(changed,raw)
+    assert types=={'Pair':full['Pair']}
+    assert routines==full['__routines__'] and owned==set(routines)
+    assert work['entry_roots']==[0] and work['type_keys']==['Pair'] and work['physical_owner_keys']==['pairs']
+    # No guessed root/namespace change can acquire selected proof permission.
+    for mutation in ('extent','type','missing_program','corrupt_program'):
+        bad=copy.deepcopy(changed)
+        if mutation=='extent':bad['policy']['data_block_layouts'][0]['source_end']+=1
+        elif mutation=='type':bad['policy']['custom_structs'][0]['fields'][0]['name']='another_name'
+        else:
+            row=next(r for r in bad['source_dependencies']['rows'] if r['kind']==18)
+            if mutation=='missing_program':bad['source_dependencies']['rows'].remove(row)
+            else:
+                wrapper=json.loads(row['semantic_inputs_json']);wrapper['native_sha256']='0'*64
+                row['semantic_inputs_json']=dc.canonical(wrapper).decode()
+        with pytest.raises(ValueError):scopes.capture_owned_binding(current,before,bad,raw)
+    # A previously admitted nominal root outside the owned physical closure
+    # is a real wider dependency, even when the type definition is unchanged.
+    values[scopes.PREFIX+'Pair']={**values[scopes.PREFIX+'Pair'],'roots':[{'start':100,'end':104}]}
+    with pytest.raises(scopes.WiderAnalysisRequired,match='outside nominal owner'):
+        scopes.capture_owned_binding(current,before,changed,raw)

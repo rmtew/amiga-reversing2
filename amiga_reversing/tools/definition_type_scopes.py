@@ -121,7 +121,7 @@ def nominal_inputs(seeds,start):
     return routines._baseline_inputs_rows(rows,start) if rows else []
 
 
-def capture(document,raw,*,canonical_output=False):
+def capture(document,raw,*,canonical_output=False,entry_starts=None,source_sites=None):
     """Admission only: prove closed readers and negative type/input lookups."""
     types=document['policy'].get('custom_structs',[])
     references={row['name']:custom_type_references(row) for row in types}
@@ -135,7 +135,8 @@ def capture(document,raw,*,canonical_output=False):
     provenance=document.get('source_dependencies',{})
     if provenance.get('schema')!='restore-source-dependencies-v1' or provenance.get('observed_inputs_unavailable'):
         return records
-    by_offset={u['source_offset']:u for u in document['source_selections'] if u['section_index']==0}
+    by_offset={u['source_offset']:u for u in document['source_selections'] if u['section_index']==0
+               and (source_sites is None or u['source_offset'] in source_sites)}
     seeds=document['policy'].get('entry_register_seeds',[])
     starts={s['entry_offset'] for s in seeds if s.get('entry_offset') is not None}
     starts.update(r['addr'] for r in document['policy'].get('seeded_code_entrypoints',[]) if r.get('hunk',0) in (0,None))
@@ -150,6 +151,10 @@ def capture(document,raw,*,canonical_output=False):
     if context.get('entry_address') is not None:control_entries.add(context['entry_address']-context['load_address'])
     dll,_=_pin_decoder(document['backend_sha256']);accepted=_AcceptedRows(document)
     binding={k:document[k] for k in ('input','backend_sha256','context')};boundaries={}
+    all_starts=starts
+    if entry_starts is not None:
+        if not set(entry_starts)<=starts:raise ValueError('selected proof root is not an accepted entry')
+        starts=set(entry_starts)
     for start in sorted(starts):
         units=[];offset=start
         while offset in by_offset and len(units)<512:
@@ -166,7 +171,7 @@ def capture(document,raw,*,canonical_output=False):
             # The native scalar source editor excludes calls and branches.
             # A separate control-only proof may still admit their extent.
             if start not in control_entries:continue
-            cap=min((root for root in starts if root>start),default=offset)
+            cap=min((root for root in all_starts if root>start),default=offset)
             selected=[u for u in units if u['source_offset']<cap]
             try:boundaries[f'{start:08x}']=control_boundary(document,raw,selected,dll)
             except (ValueError,KeyError,IndexError):pass
@@ -199,6 +204,79 @@ def capture(document,raw,*,canonical_output=False):
             record['dependency_semantics']=CANONICAL_DEPENDENCIES
     records['__routines__']=boundaries
     return records
+
+
+def capture_owned_binding(current,before,document,raw):
+    """Replace proofs owned by the already-checked native caller/data closure.
+
+    This is the same proof producer as admission, with selected entry roots.
+    Unaffected records retain their exact old dependency identities: no proof
+    is made current by refreshing its hashes. The normal full read-set still
+    guards publication; selected input construction is a separate work gate.
+    """
+    import json
+    from .definition_region_storage import binding
+    from amiga_reversing.disasm import restoration_owner_definitions as owners
+    if binding(before)!=binding(document):raise ValueError('owned proof subject changed')
+    groups=current.manifest['groups']
+    if any(current.manifest['header'].get(k)!=before.get(k) for k in ('input','backend_sha256','context')):
+        raise ValueError('owned proof canonical owner changed')
+    old={r['layout_id']:r for r in before['policy'].get('data_block_layouts',[])}
+    new={r['layout_id']:r for r in document['policy'].get('data_block_layouts',[])}
+    changed={k for k in old.keys()|new.keys() if old.get(k)!=new.get(k)}
+    if not changed or old.keys()!=new.keys():raise WiderAnalysisRequired('owned proof placement changed')
+    allowed=set(owners.FAMILIES)|{'data_block_layouts','entry_comments'}
+    if any(before['policy'].get(k)!=document['policy'].get(k)
+           for k in before['policy'].keys()|document['policy'].keys() if k not in allowed):
+        raise WiderAnalysisRequired('owned proof has changed entry/type inputs')
+    names=set()
+    for k in changed:
+        if {f:v for f,v in old[k].items() if f!='elements'}!={f:v for f,v in new[k].items() if f!='elements'}:
+            raise WiderAnalysisRequired('owned proof namespace/extent changed')
+        for owner in (old[k],new[k]):
+            for e in owner['elements']:
+                b=e.get('type_binding') or {}
+                if b.get('binding_kind')!='custom_struct' or e.get('reference_interpretation') or e.get('representation'):
+                    raise WiderAnalysisRequired('owned proof has unclosed physical inputs')
+                names.add(b['bound_type_id'])
+    entry=document['context']['entry_address']-document['context']['load_address']
+    def program(doc):
+        rows=[r for r in doc['source_dependencies']['rows'] if r['kind']==18 and r['section']==0 and r['consumer']==entry]
+        if len(rows)!=1:raise WiderAnalysisRequired('owned proof complete program input absent')
+        wrapper=json.loads(rows[0]['semantic_inputs_json']);native=wrapper.get('native',{})
+        if (wrapper.get('schema')!='accepted-program-definition-v1' or wrapper.get('binding')!=binding(doc)
+                or wrapper.get('native_sha256')!=dc.sha(dc.canonical(native))):
+            raise ValueError('owned proof program identity changed')
+        if native.get('complete') is not True or native.get('entry')!=entry:
+            raise WiderAnalysisRequired('owned proof program closure unknown')
+        return native['code']
+    code=program(before)
+    if code!=program(document):raise WiderAnalysisRequired('owned proof control closure changed')
+    sites={r['offset'] for r in code}
+    by_site={u['source_offset']:u for u in document['source_selections'] if u['section_index']==0}
+    for r in code:
+        u=by_site.get(r['offset'])
+        if (r['section']!=0 or u is None or u['kind']!='instruction' or u['source_size']!=r['size']
+                or u['instruction_definition'].get('target_cpu',0)!=r['target_cpu']):
+            raise ValueError('owned proof source input changed')
+    starts={entry}
+    starts.update(r['addr'] for r in document['policy'].get('seeded_code_entrypoints',[]) if r.get('hunk') in (0,None) and r['addr'] in sites)
+    for name in names:
+        key=PREFIX+name
+        if key in groups:
+            previous=current.value(key)
+            if any(root['start'] not in sites for root in previous.get('roots',[])):
+                raise WiderAnalysisRequired('physical type proof has an outside nominal owner')
+    # Keep the complete semantic rows for eligibility/escape checks. Only the
+    # native proof roots are selected, not arbitrary slices of observed state.
+    fresh=capture(document,raw,entry_starts=starts,source_sites=sites)
+    routines_=fresh.pop('__routines__',{})
+    fresh={name:record for name,record in fresh.items() if name in names}
+    owned_routines={key for key in before.get('source_routine_boundaries',{}) if int(key,16) in sites}
+    owned_routines.update(routines_)
+    return fresh,routines_,owned_routines,{'entry_roots':sorted(starts),'type_keys':sorted(names),
+        'physical_owner_keys':sorted(changed),'native_source_sites':len(sites),
+        'scope':'selected native proof roots; wider input/metadata preparation remains measured'}
 
 
 def incoming_type_dependencies(groups,name,*,current=None):

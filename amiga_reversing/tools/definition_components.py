@@ -1443,7 +1443,7 @@ class CurrentDefinitions:
         with self._native_scope():
             return ComponentView(self)
 
-    def prepare_update(self, document, *, ignore_groups=(), remove_groups=(), compose_groups=(), objects=None, owned_bodies=None):
+    def prepare_update(self, document, *, ignore_groups=(), remove_groups=(), compose_groups=(), objects=None, owned_bodies=None, accepted_preimage=None):
         """Prepare changed immutable objects off the writer lock.
 
         The full read set is conservative. Only explicitly lexical/disposable
@@ -1482,17 +1482,31 @@ class CurrentDefinitions:
         canonical=symbols.present(document)
         rederive_scopes=canonical or 'source_scope_epoch' in self.manifest['groups']
         retired_proofs=set()
+        fresh_types=fresh_routines=None
+        proof_work=None
         if rederive_scopes:
             if canonical:symbols.validate(document,self.raw)
-            # Re-derive from authenticated accepted native output, not old proof
-            # hashes. This conservative path is explicitly whole-owner work.
-            fresh=type_scopes.capture(symbols.resolved(document) if canonical else document,self.raw,canonical_output=canonical)
-            document={**document,'source_type_inputs':{k:v for k,v in fresh.items() if k!='__routines__'},
-                'source_routine_boundaries':fresh.get('__routines__',{}),
+            if accepted_preimage is not None:
+                if canonical:raise ValueError('owned raw proof replacement cannot certify a symbol program')
+                fresh_types,fresh_routines,owned_routines,proof_work=type_scopes.capture_owned_binding(
+                    self,accepted_preimage,document,self.raw)
+                # The selected producer owns complete replacements for these
+                # roots. Preserve every unrelated proof byte-for-byte, even
+                # when its old dependency guard will now conservatively fail.
+                types={**document.get('source_type_inputs',{}),**fresh_types}
+                routines={k:v for k,v in document.get('source_routine_boundaries',{}).items() if k not in owned_routines}
+                routines.update(fresh_routines)
+                retired_proofs={type_scopes.ROUTINES+k for k in owned_routines-fresh_routines.keys()}
+            else:
+                fresh=type_scopes.capture(symbols.resolved(document) if canonical else document,self.raw,canonical_output=canonical)
+                fresh_types={k:v for k,v in fresh.items() if k!='__routines__'}
+                fresh_routines=fresh.get('__routines__',{})
+                types,routines=fresh_types,fresh_routines
+                expected_proofs={type_scopes.PREFIX+name for name in types} | {type_scopes.ROUTINES+key for key in routines}
+                retired_proofs={name for name in self.manifest['groups'] if name.startswith((type_scopes.PREFIX,type_scopes.ROUTINES)) and name not in expected_proofs}
+            document={**document,'source_type_inputs':types,'source_routine_boundaries':routines,
                 'source_scope_epoch':{'schema':'accepted-routine-scope-epoch-v1',
                     'admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))}}
-            expected_proofs={type_scopes.PREFIX+name for name in document['source_type_inputs']} | {type_scopes.ROUTINES+key for key in document['source_routine_boundaries']}
-            retired_proofs={name for name in self.manifest['groups'] if name.startswith((type_scopes.PREFIX,type_scopes.ROUTINES)) and name not in expected_proofs}
         if ('source_globals/identifier_contract' in self.manifest['groups'] and
                 document.get('source_globals',{}).get('identifier_contract') is None):
             if not canonical:raise ValueError('identifier contract cannot be dropped')
@@ -1521,6 +1535,12 @@ class CurrentDefinitions:
             if use_owned and name in owned_program.LEGACY|{owned_program.GROUP,owned_program.PROOFS}:continue
             if name in ignore_groups or name in remove_groups or name in retired_proofs:
                 continue
+            if accepted_preimage is not None and (
+                    name.startswith(type_scopes.PREFIX) and name.removeprefix(type_scopes.PREFIX) not in fresh_types or
+                    name.startswith(type_scopes.ROUTINES) and name.removeprefix(type_scopes.ROUTINES) not in fresh_routines):
+                # Complete unchanged proof objects are already the durable
+                # authority. Neither reopen nor rebind unrelated proof rows.
+                continue
             value = document
             for part in group['path']:
                 value = value[part]
@@ -1547,13 +1567,13 @@ class CurrentDefinitions:
             # Bind newly solved proofs to the exact staged primary definitions.
             proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
             dependency=type_scopes.dependencies(proposed)
-            for name,record in document['source_type_inputs'].items():
+            for name,record in fresh_types.items():
                 key=type_scopes.PREFIX+name
                 record=policies.bind_proof(record,proposed)
                 record={**record,'dependencies':policies.proof_dependencies(record,dependency),
                         'incoming_type_dependencies':type_scopes.incoming_type_dependencies(proposed,name)}
                 changes[key]=_group(self.store.root,['source_type_inputs',name],record)
-            for key,record in document['source_routine_boundaries'].items():
+            for key,record in fresh_routines.items():
                 record=policies.bind_proof(record,proposed)
                 changes[type_scopes.ROUTINES+key]=_group(self.store.root,['source_routine_boundaries',key],{**record,'dependencies':policies.proof_dependencies(record,dependency)})
         if canonical:
@@ -1567,7 +1587,8 @@ class CurrentDefinitions:
                 changes[expressions]=regions.partition_expressions(self.store,document,
                     changes.get(expressions,self.manifest['groups'][expressions]))
             proposed=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
-            bound=regions.bind_admission(self.store,{**self.manifest,'groups':proposed})['groups']
+            bound=regions.bind_admission(self.store,{**self.manifest,'groups':proposed},
+                **({'proof_keys':{type_scopes.ROUTINES+k for k in fresh_routines}} if accepted_preimage is not None else {}))['groups']
             changes.update({name:bound[name] for name in bound.changed_keys(proposed)})
         if use_owned:
             if owned_bodies is None:raise ValueError('canonical publication needs the actual owned native body output')
@@ -1576,10 +1597,12 @@ class CurrentDefinitions:
             retired_proofs.update(set(self.manifest['groups']) & owned_program.LEGACY)
         # Conservative wider preparation shares publication, not a second
         # exact-parent writer. Full authentication remains explicit here.
-        return ScopedComponentUpdate(self, changes,
+        prepared = ScopedComponentUpdate(self, changes,
             {name:group for name,group in self.manifest['groups'].items() if name not in set(ignore_groups)|compose_groups},
             inventory_ignored=frozenset(ignore_groups)|compose_groups,removed=frozenset(remove_groups)|retired_proofs,
             compose=bool(compose_groups),objects=objects)
+        prepared.owned_proof_work=proof_work
+        return prepared
 
 
 def root_metadata(manifest):
