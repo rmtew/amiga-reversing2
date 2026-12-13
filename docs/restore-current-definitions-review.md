@@ -11169,3 +11169,138 @@ coherent focused qualification, one targeted selective-inverse rerun and the
 small current-input red/green follow-ups above. No unchanged native rebuild,
 private/game admission, integrated matrix, default/authority, target, Pandora,
 pilot, main or merge change.
+
+## Operation-owned publication records after 8998de07
+
+Red contract `eee34fb7`; canonical fixture correction `a0730d9a`; shared
+implementation `6702cabd`; genuine-output timing control `c13ed543`.
+[Exact pins, commands, phase work and clocks](validation/restore-owned-publication-records-v1.json).
+No native source/build or authority/default change. Engine remains `a32ddc51…`.
+
+**Changed gate:** ordinary raw and canonical-disk binding preparation no longer
+constructs three throwaway durable owner roots (7, 8 and 9 groups) before the
+final 10-group root. All four 0/64 normal root-build assertions pass. Three
+existing-codec parity cases cover additions, removals, complete absence,
+unknown names and unchanged logical dependency identities. A proposal cannot
+be serialized/persisted as an authoritative root. The three original raw
+end-to-end scoped-work cases remain unchanged and green.
+
+### Decision, ownership and retirement
+
+The shared boundary is `MetadataMap.proposed` / `ProposedGroups`: an
+operation-owned affected-key delta and removal set over the authenticated
+immutable parent. Portable changed group headers normalize through the SAME
+existing codec; subsequent proof phases share those normalized records. Base
+chunks/definitions are borrowed, not copied or globally enumerated. Selected
+name enumeration preserves the primary fallback bucket and exact absent keys.
+This is compiler/publication input state, not a lookup cache or saved authority.
+It has no durable root descriptor and cannot escape through `record`/`prepared`.
+
+Full/wider preparation, physical binding, canonical-source validation and shared
+region proof preparation use this one contract. `ScopedComponentUpdate.stage`
+continues to write the final changed-key union through the existing index and
+publisher. All file-content/name barriers, final input/tool/object checks and
+locked HEAD comparison stay in place. Current readback still opens the actual
+published revision; exact historical completion is not relabelled current.
+There is no second writer, object database, segment format or new command.
+
+| State/buffer | Owner/lifetime / unavoidable work |
+| --- | --- |
+| Saved primary definitions and original/tool identity | Existing immutable roots and admission/custody. No semantic proof identity refreshed; no new admission or wire format is needed for this change. |
+| Proposed affected headers, normalization table, removed names | One operation. Small key/record dictionaries with shared immutable chunk roots; no whole-parent clone or durable intermediate owner tree. Only requested changed headers normalize. |
+| Native transfer/capture arrays, source cells and cold imports | Existing native producer/lifetimes, unchanged. C allocation limits remain actual gates; this change makes no native-layout/cache-locality claim. |
+| Final changed-key union, index nodes and manifest | Existing off-lock stage and atomic publisher. Every newly created file still syncs before its parent root/name and HEAD. Frozen readers retain their own root. |
+| Current source/reference views | Same saved revision and authenticated reader, after durable completion; no warmed full-output copy or hidden post-save propagation. |
+
+Retired runtime work: three physical-binding owner-root constructions; five
+wider-prepare root constructions; the root built solely for canonical validation.
+Shared region binding uses proposed records instead of forcing a durable root
+or an untyped map into proof preparation. Admission/migration and actual final
+publication still build real roots where required. Old saved formats retain
+existing authenticated readers; codec parity proves no new physical migration
+or compatibility writer is introduced.
+
+### Measured result and limits
+
+The diagnostic trace runs one real ordinary mutable binding, then actual current
+source/outgoing references, and exact inverse. It records root builds and real
+object creations, not just dispatch. Initial disk setup refused the wrong target
+context before its intended assertion; only that fixture adapter was repaired
+using the existing canonical `normal_edit` route, then disk reds were rerun.
+The guard itself was preserved.
+
+| Ordinary semantic job | Raw0 old→new | Raw64 old→new | Disk0 old→new | Disk64 old→new |
+| --- | ---: | ---: | ---: | ---: |
+| Intermediate owner-root builds | 3→0 | 3→0 | 3→0 | 3→0 |
+| Put attempts | 416→264 | 430→278 | 421→269 | 435→283 |
+| New object files | 257→240 | 271→254 | 262→245 | 276→259 |
+| File syncs | 259→242 | 273→256 | 265→248 | 279→262 |
+| Authenticated object/index bytes | 595,669→585,592 | 940,326→930,249 | 602,045→591,968 | 946,700→936,623 |
+| Index lookups | 38,610→38,137 | 42,154→41,681 | 38,622→38,149 | 42,166→41,693 |
+
+This removes fixed redundant work, not the dominant remaining cost. Raw total
+byte growth stays **344,657 bytes**, exactly the old 0→64 slope. Definition
+payloads stay about143.7KB; routing/proof ancestry still grows. The index-page
+observer records247/433 payload allocations and134,615/235,985 aggregate owned
+capacity bytes for raw0/64 (not live/peak memory). Native job requests stay
+459/481 and requested bytes3,936,943/4,118,032. No new Python allocator-count,
+server/native peak or hardware-cache profile is supplied. These are explicit
+measurement gaps, not locality claims.
+
+The mutable native guard still authenticates **14,638,960 bytes under lock**.
+That is a fixed custody obligation here, distinct from unrelated-code growth;
+it was not moved, cached away or weakened. The measured saving is not a reason
+to declare the strict work gate or ordinary workflow fast.
+
+The existing matched warm timeline now includes actual outgoing references.
+Four explicit pinned-raw/sealed-disk cohorts alternate old root construction
+and the proposed-record path, with three samples per mode per CLI/session.
+Setup, first authenticated access, worker completion, readback and cold restart
+are separate. **Observer repair:** the first comparison reused the same field
+spelling across modes, so its second arm reused semantic output objects and
+reversing order reversed the apparent winner. Its88.20s run earns no performance
+credit. `c13ed543` uses distinct equal-width names and checks the actual dependent
+references are distinct; deliberately duplicated semantic outputs fail that
+same assertion.
+
+| Genuine median usable seconds, source + refs | Raw0 | Disk0 | Raw64 | Disk64 |
+| --- | ---: | ---: | ---: | ---: |
+| Live session old→new | .328→.255 | .277→.276 | .245→.250 | .306→.286 |
+| Fresh CLI operations old→new | .638→.638 | .748→.710 | .748→.738 | .692→.685 |
+| Candidate live min–max | .254–.295 | .276–.306 | .230–.291 | .282–.295 |
+
+No candidate cohort passes all-sample250ms usable latency. Three samples and
+mixed changes do not prove a general end-to-end speed win. Session dispatch,
+historical status wait and current views remain separately clocked in the
+receipt. Cold startup/current access remains separate and is not replaced by a
+warm-session score. The explicit pinned cohorts do not waive mutable/default
+checking.
+
+One pinned focused qualification at `c13ed543` is **41 pass / 2 unchanged
+allocation reds / 0 skipped**,362.10s. It covers the unchanged three raw scope
+cases, raw/disk root parity, actual dependency conflicts versus disjoint
+composition, both selective undo orders, old/frozen roots, same-size consumed
+object/refusal controls, lost unsynced child contents/names, failed barriers,
+crash/restart and one independently rebuilt frozen synthetic disk (native+vasm,
+complete original coverage). The two active-cell allocation cases stop at
+**481 requests / 3,325,957 bytes** versus the unchanged3,325,861-byte limit (+96).
+Their later assertions are not credited. The separate350-request gate is not
+newly requalified. No integrated matrix or full compatibility sweep was run.
+
+### Remaining primary-reference blocker and exit test
+
+| Finding / exact boundary | Disposition / smallest credible next proof |
+| --- | --- |
+| `definition_components._put/_read` and `definition_project_index` child pages | **Open dominant fragmentation.** Digest-only child references resolve to one canonical JSON file per digest. After removing intermediate roots,240–259 new files still appear. Directory sync cannot make unsynced independent file contents durable; existing child-loss controls stay. |
+| Packed changed-record publication | **Not installed.** A safe next candidate needs one versioned PRIMARY reference/extent contract: direct location plus per-extent authentication from the existing root, one operation-owned changed-record buffer, durable bytes before root/HEAD, unchanged old-root reads and checked migration. A side locator cache/index or whole-pack authentication for a tiny read would repeat the rejected design. Prototype actual selected read/write cost first, including corrupted location/content, interruption, frozen reader and omitted-extent negatives; reject a candidate that raises overall fixed-touch work. |
+| Routing/proof/readback growth | **Original strict gate remains red.** Root-build retirement removes473 lookups/10,077 authenticated bytes per raw job, not the unrelated-state slope. A packing cut alone does not certify namespace/proof locality; both must stay observable. |
+| Allocations and250ms | **Red.** +96 bytes remains unchanged; live usable tails and cold CLI remain outside250ms. No threshold or score change. |
+| Broad/unsupported dependencies and old retirement | Keep existing off-lock wider solver/publisher, explicit migration/verification, and conservative unknown/alias/call behavior. Full replacement, old-path cutover and private pilot remain blocked, not inferred from41 cases. |
+
+Process accounting: first raw trace9.14s; initial matrix38.70s (two disk setup
+failures); corrected disk reds28.44s; unit/disk check9.54s; structural parity
+matrix54.80s. The invalid matched comparison88.20s and its corrected89.80s run
+are separated above. One final focused qualification362.10s. There were zero
+native builds, zero integrated sweeps, no broad render/build per ordinary edit,
+no access/authority/default, private media, game target, Pandora, pilot, main or
+merge changes. The public disposable fixtures use the existing normal harness.
