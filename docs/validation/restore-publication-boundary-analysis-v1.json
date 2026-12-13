@@ -1,0 +1,1590 @@
+{
+  "schema": "restore-publication-boundary-analysis-v1",
+  "base": "c57e4e70189d5f9a9ace673253548479cd179c26",
+  "production_identity": "Byte-for-byte 04859475; no production modules changed",
+  "analysis_tests": "7cc71531d255f5f0810801ea5395940541f4db7e",
+  "observer_fixture_correction": "22fccd17a877fdd9ab270e1b5654b920784b1b4c",
+  "rejected_subject": "f91b03e793446bbddcb5c727a72ddf5a92b7dfcf",
+  "native_engine": {
+    "path": "src/build/libamiga_backend.so",
+    "sha256": "a32ddc51abc581b03128adca533daac8ab2f2eee805b33be146121e05bb65d11",
+    "rebuilt": false
+  },
+  "first_raw_mismatch": {
+    "actual_path": "_PublicationProof staged[0] (binding)[5] (live.manifest) -> groups.descriptor.sha256 -> physical binding Address",
+    "cause": "Stage uses current R@S2; commit fresh reads observed logical R; RevisionStore logical selection correctly returns first committed R@S1. Different physical child capabilities are compared and refusal occurs.",
+    "scope": "Deterministic post-repack historical case, not a claimed diagnosis of every previous plain-arm refusal.",
+    "source_paths": [
+      "definition_components.ScopedComponentUpdate.commit",
+      "definition_revisions.RevisionStore.resolve_head",
+      "definition_components.CurrentDefinitions.open",
+      "definition_root_selection.RootSelection.resolve"
+    ],
+    "correctness": "Rejected adapter refuses mismatch; no wrong-byte execution claimed. Restored JSON counterexample exposes missing exact-parent invariant without changing child codecs."
+  },
+  "first_disk_reuse_mismatch": {
+    "actual_path": "_PublicationProof.logical[0][6] (changes) -> policy/custom_structs -> chunks.descriptor.sha256 -> binding",
+    "left": "operation-owned Pending",
+    "right": "sealed Address",
+    "cause": "Rejected _reference_identity changes its answer on seal; logical proof key embeds physical output placement. check_stage was captured after sealing and passes, but logical result was bound before sealing; _checked_changes therefore rederives under lock.",
+    "consumer": "_derive_changes -> definition_type_scopes.check -> dependencies -> definition_group_index.logical_identity",
+    "not_a_fix": "Ignoring physical claims would be unsound; separate logical certificate, stable allocation ownership and exact sealed capabilities."
+  },
+  "diagnostics": {
+    "rejected_light_raw_and_disk": {
+      "sha256": "a210fa7758d85340b7fe178a30750fba2ebf243958533f924e57b3fa5f3e991b",
+      "data": [
+        {
+          "disk": false,
+          "first_mismatch": null,
+          "outcome": {
+            "error": null,
+            "revision_moved": true,
+            "saved": true
+          },
+          "packed": false,
+          "phases": {
+            "locked:byte_binding": {
+              "calls": 2,
+              "hash_bytes:definition": 786
+            },
+            "locked:final_auth": {
+              "calls": 1,
+              "hash_bytes:comment-code": 6184,
+              "hash_bytes:component-root": 1090,
+              "hash_bytes:definition": 17940,
+              "hash_bytes:index": 115475,
+              "hash_bytes:manifest": 1090,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:owner-metadata": 10531,
+              "hash_bytes:tool-source": 92191
+            },
+            "locked:logical_check": {
+              "calls": 1
+            },
+            "locked:open_current": {
+              "calls": 1,
+              "hash_bytes:original-input": 20,
+              "serialized_bytes": 1012
+            },
+            "locked:participant_binding": {
+              "calls": 2
+            },
+            "locked:publish": {
+              "calls": 1,
+              "directory_syncs": 1,
+              "file_syncs": 1,
+              "serialized_bytes": 1351
+            },
+            "locked:worker": {
+              "hash_bytes:component-root": 1090,
+              "hash_bytes:index": 484,
+              "index_lookups": 10,
+              "json_parsed_bytes": 484
+            },
+            "unlocked:archive_prepare": {
+              "calls": 1,
+              "directory_syncs": 1,
+              "file_syncs": 14,
+              "hash_bytes:index": 3256,
+              "index_lookups": 14,
+              "json_parsed_bytes": 3256,
+              "serialized_bytes": 5757
+            },
+            "unlocked:derive": {
+              "calls": 1,
+              "index_lookups": 1141
+            },
+            "unlocked:logical_check": {
+              "calls": 1
+            },
+            "unlocked:logical_family": {
+              "calls": 150,
+              "hash_bytes:index": 15764,
+              "index_lookups": 525,
+              "json_parsed_bytes": 15764,
+              "serialized_bytes": 30895
+            },
+            "unlocked:open_current": {
+              "calls": 2,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:tool-source": 31467,
+              "serialized_bytes": 2024
+            },
+            "unlocked:ownership_check": {
+              "calls": 1,
+              "index_lookups": 268,
+              "json_parsed_bytes": 2421
+            },
+            "unlocked:participant_binding": {
+              "calls": 3
+            },
+            "unlocked:persist_root": {
+              "calls": 1,
+              "directory_syncs": 2,
+              "file_syncs": 1,
+              "hash_bytes:manifest": 1090,
+              "hash_bytes:tool-source": 31467,
+              "index_lookups": 60,
+              "json_parsed_bytes": 11525,
+              "serialized_bytes": 2102
+            },
+            "unlocked:request": {
+              "hash_bytes:component-root": 2180,
+              "hash_bytes:definition": 2236,
+              "hash_bytes:index": 44848,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:owner-metadata": 1994,
+              "hash_bytes:tool-source": 152915,
+              "index_lookups": 181,
+              "json_parsed_bytes": 22424
+            },
+            "unlocked:stage": {
+              "calls": 1,
+              "file_syncs": 54,
+              "index_lookups": 165,
+              "json_parsed_bytes": 1886,
+              "serialized_bytes": 24455
+            },
+            "unlocked:worker": {
+              "calls": 1,
+              "file_syncs": 18,
+              "hash_bytes:comment-code": 6184,
+              "hash_bytes:definition": 15481,
+              "hash_bytes:index": 63780,
+              "hash_bytes:owner-metadata": 8910,
+              "hash_bytes:tool-source": 60724,
+              "index_lookups": 3429,
+              "json_parsed_bytes": 91185,
+              "serialized_bytes": 16133
+            }
+          },
+          "scope": "Nonoverlapping innermost spans, actual original calls; no extra proof derivation. Wall/CPU timing not measured.",
+          "stage_comparisons": [
+            {
+              "equal": true,
+              "locked": true
+            }
+          ],
+          "unsupported_identity_values": []
+        },
+        {
+          "disk": true,
+          "first_mismatch": null,
+          "outcome": {
+            "error": null,
+            "revision_moved": true,
+            "saved": true
+          },
+          "packed": true,
+          "phases": {
+            "locked:byte_binding": {
+              "calls": 2,
+              "hash_bytes:definition": 23816
+            },
+            "locked:derive": {
+              "calls": 1,
+              "index_lookups": 1034
+            },
+            "locked:final_auth": {
+              "calls": 1,
+              "hash_bytes:comment-code": 6184,
+              "hash_bytes:component-root": 3567,
+              "hash_bytes:definition": 30584,
+              "hash_bytes:index": 80303,
+              "hash_bytes:input-index": 465,
+              "hash_bytes:manifest": 3563,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:owner-metadata": 11066,
+              "hash_bytes:tool-source": 115399
+            },
+            "locked:logical_check": {
+              "calls": 1
+            },
+            "locked:logical_family": {
+              "calls": 30,
+              "first_callers": [
+                {
+                  "file": "definition_group_index.py",
+                  "function": "logical_identity",
+                  "line": 278
+                },
+                {
+                  "file": "definition_type_scopes.py",
+                  "function": "identity",
+                  "line": 460
+                },
+                {
+                  "file": "definition_type_scopes.py",
+                  "function": "dependencies",
+                  "line": 461
+                },
+                {
+                  "file": "definition_type_scopes.py",
+                  "function": "check",
+                  "line": 667
+                },
+                {
+                  "file": "definition_components.py",
+                  "function": "_derive_changes",
+                  "line": 1994
+                },
+                {
+                  "file": "definition_components.py",
+                  "function": "_checked_changes",
+                  "line": 1962
+                },
+                {
+                  "file": "definition_components.py",
+                  "function": "commit",
+                  "line": 2064
+                },
+                {
+                  "file": "definition_resources.py",
+                  "function": "call",
+                  "line": 495
+                },
+                {
+                  "file": "definition_type_scopes.py",
+                  "function": "_save",
+                  "line": 965
+                },
+                {
+                  "file": "definition_type_scopes.py",
+                  "function": "save",
+                  "line": 781
+                },
+                {
+                  "file": "restoration_current_semantics.py",
+                  "function": "_save_impl",
+                  "line": 308
+                },
+                {
+                  "file": "restoration_current_semantics.py",
+                  "function": "_save",
+                  "line": 277
+                }
+              ],
+              "index_lookups": 105,
+              "serialized_bytes": 6177
+            },
+            "locked:open_current": {
+              "calls": 1,
+              "hash_bytes:original-input": 20,
+              "serialized_bytes": 1167
+            },
+            "locked:participant_binding": {
+              "calls": 3
+            },
+            "locked:publish": {
+              "calls": 1,
+              "directory_syncs": 1,
+              "file_syncs": 1,
+              "hash_bytes:input-index": 465,
+              "serialized_bytes": 1843
+            },
+            "locked:worker": {
+              "hash_bytes:component-root": 2402,
+              "hash_bytes:index": 1718,
+              "index_lookups": 39,
+              "json_parsed_bytes": 1718,
+              "serialized_bytes": 3008
+            },
+            "unlocked:archive_prepare": {
+              "calls": 1,
+              "directory_syncs": 1,
+              "file_syncs": 21,
+              "hash_bytes:index": 3733,
+              "index_lookups": 77,
+              "json_parsed_bytes": 4700,
+              "serialized_bytes": 11926
+            },
+            "unlocked:derive": {
+              "calls": 1,
+              "index_lookups": 1138
+            },
+            "unlocked:logical_check": {
+              "calls": 1
+            },
+            "unlocked:logical_family": {
+              "calls": 150,
+              "hash_bytes:index": 9357,
+              "index_lookups": 525,
+              "json_parsed_bytes": 15764,
+              "serialized_bytes": 30885
+            },
+            "unlocked:open_current": {
+              "calls": 2,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:tool-source": 6934,
+              "serialized_bytes": 2334
+            },
+            "unlocked:ownership_check": {
+              "calls": 1,
+              "index_lookups": 268
+            },
+            "unlocked:participant_binding": {
+              "calls": 3
+            },
+            "unlocked:persist_root": {
+              "calls": 2,
+              "directory_syncs": 3,
+              "file_syncs": 3,
+              "hash_bytes:manifest": 3563,
+              "hash_bytes:tool-source": 6934,
+              "index_lookups": 60,
+              "serialized_bytes": 5067
+            },
+            "unlocked:project_prepare": {
+              "calls": 1,
+              "directory_syncs": 1,
+              "file_syncs": 1,
+              "index_lookups": 26,
+              "serialized_bytes": 3288
+            },
+            "unlocked:request": {
+              "hash_bytes:component-root": 7134,
+              "hash_bytes:definition": 1170,
+              "hash_bytes:index": 49456,
+              "hash_bytes:input-index": 3790,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:owner-metadata": 2330,
+              "hash_bytes:tool-source": 223864,
+              "index_lookups": 285,
+              "json_parsed_bytes": 33779,
+              "serialized_bytes": 2178
+            },
+            "unlocked:stage": {
+              "calls": 1,
+              "index_lookups": 165,
+              "serialized_bytes": 24455
+            },
+            "unlocked:worker": {
+              "calls": 1,
+              "hash_bytes:comment-code": 6184,
+              "hash_bytes:component-root": 1165,
+              "hash_bytes:definition": 6768,
+              "hash_bytes:index": 56240,
+              "hash_bytes:owner-metadata": 11066,
+              "hash_bytes:tool-source": 108465,
+              "index_lookups": 3438,
+              "json_parsed_bytes": 87168,
+              "serialized_bytes": 16807
+            }
+          },
+          "scope": "Nonoverlapping innermost spans, actual original calls; no extra proof derivation. Wall/CPU timing not measured.",
+          "stage_comparisons": [
+            {
+              "equal": true,
+              "locked": true
+            }
+          ],
+          "unsupported_identity_values": []
+        }
+      ]
+    },
+    "rejected_raw_original_observer_cli": {
+      "sha256": "b8975b709578d4e6a1f8cc556fd05faa8cab2ccec182435d0024b3ea2f2f3880",
+      "data": {
+        "disk": false,
+        "first_mismatch": null,
+        "outcome": {
+          "error": null,
+          "revision_moved": true,
+          "saved": true
+        },
+        "packed": false,
+        "phases": {
+          "locked:byte_binding": {
+            "calls": 2,
+            "hash_bytes:definition": 786
+          },
+          "locked:final_auth": {
+            "calls": 1,
+            "hash_bytes:comment-code": 6184,
+            "hash_bytes:component-root": 1090,
+            "hash_bytes:definition": 17940,
+            "hash_bytes:index": 115476,
+            "hash_bytes:manifest": 1090,
+            "hash_bytes:original-input": 20,
+            "hash_bytes:owner-metadata": 10531,
+            "hash_bytes:tool-source": 92191
+          },
+          "locked:logical_check": {
+            "calls": 1
+          },
+          "locked:open_current": {
+            "calls": 1,
+            "hash_bytes:original-input": 20,
+            "serialized_bytes": 1012
+          },
+          "locked:participant_binding": {
+            "calls": 2
+          },
+          "locked:publish": {
+            "calls": 1,
+            "directory_syncs": 1,
+            "file_syncs": 1,
+            "serialized_bytes": 1351
+          },
+          "locked:worker": {
+            "hash_bytes:component-root": 1090,
+            "hash_bytes:index": 484,
+            "index_lookups": 10,
+            "json_parsed_bytes": 484
+          },
+          "unlocked:archive_prepare": {
+            "calls": 1,
+            "directory_syncs": 1,
+            "file_syncs": 14,
+            "hash_bytes:index": 3256,
+            "index_lookups": 14,
+            "json_parsed_bytes": 3256,
+            "serialized_bytes": 5758
+          },
+          "unlocked:derive": {
+            "calls": 1,
+            "index_lookups": 1141
+          },
+          "unlocked:logical_check": {
+            "calls": 1
+          },
+          "unlocked:logical_family": {
+            "calls": 150,
+            "hash_bytes:index": 15764,
+            "index_lookups": 525,
+            "json_parsed_bytes": 15764,
+            "serialized_bytes": 30895
+          },
+          "unlocked:open_current": {
+            "calls": 2,
+            "hash_bytes:original-input": 20,
+            "hash_bytes:tool-source": 31467,
+            "serialized_bytes": 2024
+          },
+          "unlocked:ownership_check": {
+            "calls": 1,
+            "index_lookups": 268,
+            "json_parsed_bytes": 2421
+          },
+          "unlocked:participant_binding": {
+            "calls": 3
+          },
+          "unlocked:persist_root": {
+            "calls": 1,
+            "directory_syncs": 2,
+            "file_syncs": 1,
+            "hash_bytes:manifest": 1090,
+            "hash_bytes:tool-source": 31467,
+            "index_lookups": 60,
+            "json_parsed_bytes": 11525,
+            "serialized_bytes": 2102
+          },
+          "unlocked:request": {
+            "hash_bytes:component-root": 2180,
+            "hash_bytes:definition": 2236,
+            "hash_bytes:index": 44848,
+            "hash_bytes:original-input": 20,
+            "hash_bytes:owner-metadata": 1994,
+            "hash_bytes:tool-source": 152915,
+            "index_lookups": 181,
+            "json_parsed_bytes": 22424
+          },
+          "unlocked:stage": {
+            "calls": 1,
+            "file_syncs": 54,
+            "index_lookups": 165,
+            "json_parsed_bytes": 1886,
+            "serialized_bytes": 24455
+          },
+          "unlocked:worker": {
+            "calls": 1,
+            "file_syncs": 18,
+            "hash_bytes:comment-code": 6184,
+            "hash_bytes:definition": 15481,
+            "hash_bytes:index": 63780,
+            "hash_bytes:owner-metadata": 8910,
+            "hash_bytes:tool-source": 60724,
+            "index_lookups": 3429,
+            "json_parsed_bytes": 91185,
+            "serialized_bytes": 16133
+          }
+        },
+        "scope": "Nonoverlapping innermost spans, actual original calls; no extra proof derivation. Wall/CPU timing not measured.",
+        "stage_comparisons": [
+          {
+            "equal": true,
+            "locked": true
+          }
+        ],
+        "unsupported_identity_values": []
+      }
+    },
+    "rejected_raw_repack": {
+      "sha256": "a55aa16f92730628fecdd4605666536f6c9d0420b3561bcfc71309cf46a7b724",
+      "data": {
+        "first_mismatch": {
+          "left": {
+            "repr": "Address(set_identity='c7799eeb536a72f14a5361f35c8290712030cd0c61b08a515ae6c2df748285aa', set_size=101057, offset=97601, length=275, sha256='f78a4a96e3a3ac8e38d22aadf1cd71f0c4be904e22e4c5c29db780599c42",
+            "type": "Address"
+          },
+          "path": [
+            0,
+            5,
+            "dict",
+            "('str', 'groups')",
+            4,
+            "dict",
+            "('str', 'sha256')",
+            2,
+            1
+          ],
+          "right": {
+            "repr": "Address(set_identity='f9ec30de28f5cb93e13c2ebebe15da45de7218014f859fa43f12f0998033c826', set_size=104522, offset=97519, length=277, sha256='088b60c107f1be4d19ec25b43e1f78fed4dd1c8d47d0136acb5c1df4b560",
+            "type": "Address"
+          }
+        },
+        "outcome": {
+          "completed": false,
+          "error": "interpret: prepared publication inputs changed; refresh and retry"
+        },
+        "phases": {
+          "locked:open_current": {
+            "calls": 1,
+            "serialized_bytes": 1072
+          },
+          "locked:participant_binding": {
+            "calls": 1
+          },
+          "locked:request": {
+            "hash_bytes:component-root": 2307,
+            "hash_bytes:index": 709,
+            "index_lookups": 12,
+            "json_parsed_bytes": 709,
+            "serialized_bytes": 2144
+          },
+          "unlocked:archive_prepare": {
+            "calls": 1,
+            "directory_syncs": 1,
+            "file_syncs": 14,
+            "hash_bytes:index": 929,
+            "index_lookups": 14,
+            "json_parsed_bytes": 929,
+            "serialized_bytes": 5615
+          },
+          "unlocked:derive": {
+            "calls": 1,
+            "index_lookups": 53
+          },
+          "unlocked:logical_check": {
+            "calls": 1
+          },
+          "unlocked:open_current": {
+            "calls": 5,
+            "hash_bytes:original-input": 80,
+            "hash_bytes:tool-source": 243233,
+            "serialized_bytes": 5360
+          },
+          "unlocked:ownership_check": {
+            "calls": 1,
+            "index_lookups": 36
+          },
+          "unlocked:participant_binding": {
+            "calls": 3
+          },
+          "unlocked:persist_root": {
+            "calls": 1,
+            "directory_syncs": 2,
+            "file_syncs": 2,
+            "hash_bytes:manifest": 2301,
+            "index_lookups": 24,
+            "serialized_bytes": 3373
+          },
+          "unlocked:request": {
+            "file_syncs": 1,
+            "hash_bytes:comment-code": 6184,
+            "hash_bytes:component-root": 18456,
+            "hash_bytes:definition": 88949,
+            "hash_bytes:index": 231012,
+            "hash_bytes:original-input": 40,
+            "hash_bytes:owner-metadata": 28351,
+            "hash_bytes:tool-source": 599629,
+            "index_lookups": 10321,
+            "json_parsed_bytes": 192059,
+            "serialized_bytes": 36811
+          },
+          "unlocked:stage": {
+            "calls": 1,
+            "index_lookups": 25,
+            "serialized_bytes": 8016
+          }
+        },
+        "scope": "Nonoverlapping innermost spans, actual original calls; no extra proof derivation. Wall/CPU timing not measured.",
+        "stage_comparisons": [
+          {
+            "equal": false,
+            "locked": true
+          }
+        ],
+        "unsupported_identity_values": []
+      }
+    },
+    "rejected_disk_logical_reuse": {
+      "sha256": "55d8e2055bb10dfae6fb5126f2f1cb498d0f7bd55bc0049a080139853d1fc2f7",
+      "data": {
+        "access_changes": [],
+        "disk": true,
+        "first_mismatch": null,
+        "logical_key_mismatches": [
+          {
+            "first_difference": {
+              "left": {
+                "repr": "operation-owned Pending (process address omitted)",
+                "type": "Pending"
+              },
+              "path": [
+                6,
+                "dict",
+                "('str', 'policy/custom_structs')",
+                "dict",
+                "('str', 'chunks')",
+                4,
+                "dict",
+                "('str', 'sha256')",
+                2,
+                1
+              ],
+              "right": {
+                "repr": "Address(set_identity='20dbae9a782d2b92a4420330434429854e91e266051229fc8594a8c27c689a60', set_size=23462, offset=1375, length=276, sha256='7c9622be4b97d998a212ffdaf3989ddc37b0d9759ddfa8a641aadbc5565ed1",
+                "type": "Address"
+              }
+            },
+            "locked": true
+          }
+        ],
+        "outcome": {
+          "error": null,
+          "revision_moved": true,
+          "saved": true
+        },
+        "packed": true,
+        "phases": {
+          "locked:byte_binding": {
+            "calls": 2,
+            "hash_bytes:definition": 23816
+          },
+          "locked:derive": {
+            "calls": 1,
+            "index_lookups": 1034
+          },
+          "locked:final_auth": {
+            "calls": 1,
+            "hash_bytes:comment-code": 6184,
+            "hash_bytes:component-root": 3567,
+            "hash_bytes:definition": 30584,
+            "hash_bytes:index": 81065,
+            "hash_bytes:input-index": 465,
+            "hash_bytes:manifest": 3563,
+            "hash_bytes:original-input": 20,
+            "hash_bytes:owner-metadata": 11066,
+            "hash_bytes:tool-source": 115399
+          },
+          "locked:logical_family": {
+            "calls": 30,
+            "first_callers": [
+              {
+                "file": "definition_group_index.py",
+                "function": "logical_identity",
+                "line": 278
+              },
+              {
+                "file": "definition_type_scopes.py",
+                "function": "identity",
+                "line": 460
+              },
+              {
+                "file": "definition_type_scopes.py",
+                "function": "dependencies",
+                "line": 461
+              },
+              {
+                "file": "definition_type_scopes.py",
+                "function": "check",
+                "line": 667
+              },
+              {
+                "file": "definition_components.py",
+                "function": "_derive_changes",
+                "line": 1994
+              },
+              {
+                "file": "<unchanged-logical-check-with-observer>",
+                "function": "_checked_changes",
+                "line": 6
+              },
+              {
+                "file": "definition_components.py",
+                "function": "commit",
+                "line": 2064
+              },
+              {
+                "file": "definition_resources.py",
+                "function": "call",
+                "line": 495
+              },
+              {
+                "file": "definition_type_scopes.py",
+                "function": "_save",
+                "line": 965
+              },
+              {
+                "file": "definition_type_scopes.py",
+                "function": "save",
+                "line": 781
+              },
+              {
+                "file": "restoration_current_semantics.py",
+                "function": "_save_impl",
+                "line": 308
+              },
+              {
+                "file": "restoration_current_semantics.py",
+                "function": "_save",
+                "line": 277
+              }
+            ],
+            "index_lookups": 105,
+            "serialized_bytes": 6177
+          },
+          "locked:open_current": {
+            "calls": 1,
+            "hash_bytes:original-input": 20,
+            "serialized_bytes": 1167
+          },
+          "locked:participant_binding": {
+            "calls": 3
+          },
+          "locked:publish": {
+            "calls": 1,
+            "directory_syncs": 1,
+            "file_syncs": 1,
+            "hash_bytes:input-index": 465,
+            "serialized_bytes": 1843
+          },
+          "locked:worker": {
+            "hash_bytes:component-root": 2402,
+            "hash_bytes:index": 711,
+            "index_lookups": 35,
+            "json_parsed_bytes": 711,
+            "serialized_bytes": 3008
+          },
+          "unlocked:archive_prepare": {
+            "calls": 1,
+            "directory_syncs": 1,
+            "file_syncs": 26,
+            "hash_bytes:index": 4187,
+            "index_lookups": 77,
+            "json_parsed_bytes": 5153,
+            "serialized_bytes": 13244
+          },
+          "unlocked:derive": {
+            "calls": 1,
+            "index_lookups": 1138
+          },
+          "unlocked:logical_family": {
+            "calls": 150,
+            "hash_bytes:index": 9357,
+            "index_lookups": 525,
+            "json_parsed_bytes": 15764,
+            "serialized_bytes": 30885
+          },
+          "unlocked:open_current": {
+            "calls": 2,
+            "hash_bytes:original-input": 20,
+            "hash_bytes:tool-source": 6934,
+            "serialized_bytes": 2334
+          },
+          "unlocked:ownership_check": {
+            "calls": 1,
+            "index_lookups": 268
+          },
+          "unlocked:participant_binding": {
+            "calls": 3
+          },
+          "unlocked:persist_root": {
+            "calls": 2,
+            "directory_syncs": 3,
+            "file_syncs": 3,
+            "hash_bytes:manifest": 3563,
+            "hash_bytes:tool-source": 6934,
+            "index_lookups": 60,
+            "serialized_bytes": 5067
+          },
+          "unlocked:project_prepare": {
+            "calls": 1,
+            "directory_syncs": 1,
+            "file_syncs": 1,
+            "index_lookups": 26,
+            "serialized_bytes": 3288
+          },
+          "unlocked:request": {
+            "hash_bytes:component-root": 7134,
+            "hash_bytes:definition": 1170,
+            "hash_bytes:index": 46492,
+            "hash_bytes:input-index": 3792,
+            "hash_bytes:original-input": 20,
+            "hash_bytes:owner-metadata": 2330,
+            "hash_bytes:tool-source": 223864,
+            "index_lookups": 281,
+            "json_parsed_bytes": 32300,
+            "serialized_bytes": 2178
+          },
+          "unlocked:stage": {
+            "calls": 1,
+            "index_lookups": 165,
+            "serialized_bytes": 24455
+          },
+          "unlocked:worker": {
+            "calls": 1,
+            "hash_bytes:comment-code": 6184,
+            "hash_bytes:component-root": 1165,
+            "hash_bytes:definition": 6768,
+            "hash_bytes:index": 56237,
+            "hash_bytes:owner-metadata": 11066,
+            "hash_bytes:tool-source": 108465,
+            "index_lookups": 3438,
+            "json_parsed_bytes": 92544,
+            "serialized_bytes": 16807
+          }
+        },
+        "scope": "Nonoverlapping innermost spans, actual original calls; no extra proof derivation. Wall/CPU timing not measured.",
+        "stage_comparisons": [
+          {
+            "equal": true,
+            "locked": true
+          }
+        ],
+        "unsupported_identity_values": []
+      }
+    },
+    "restored_raw_disk": {
+      "sha256": "a376c724496bcbd38f250b1f929563d1717a7e9b7dfc4c8788c59567290e7432",
+      "data": [
+        {
+          "access_changes": [],
+          "disk": false,
+          "first_mismatch": null,
+          "logical_key_mismatches": [],
+          "outcome": {
+            "error": null,
+            "revision_moved": true,
+            "saved": true
+          },
+          "packed": false,
+          "phases": {
+            "locked:byte_binding": {
+              "calls": 2,
+              "hash_bytes:definition": 786
+            },
+            "locked:final_auth": {
+              "calls": 1,
+              "hash_bytes:comment-code": 6077,
+              "hash_bytes:component-root": 1090,
+              "hash_bytes:definition": 17940,
+              "hash_bytes:index": 115475,
+              "hash_bytes:manifest": 1090,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:owner-metadata": 10531,
+              "hash_bytes:tool-source": 85729
+            },
+            "locked:open_current": {
+              "calls": 1,
+              "hash_bytes:original-input": 20,
+              "serialized_bytes": 1012
+            },
+            "locked:participant_binding": {
+              "calls": 2
+            },
+            "locked:publish": {
+              "calls": 1,
+              "directory_syncs": 1,
+              "file_syncs": 1,
+              "serialized_bytes": 1351
+            },
+            "locked:worker": {
+              "hash_bytes:component-root": 1090,
+              "hash_bytes:index": 484,
+              "index_lookups": 10,
+              "json_parsed_bytes": 484
+            },
+            "unlocked:archive_prepare": {
+              "calls": 1,
+              "directory_syncs": 1,
+              "file_syncs": 14,
+              "hash_bytes:index": 3256,
+              "index_lookups": 14,
+              "json_parsed_bytes": 3256,
+              "serialized_bytes": 5757
+            },
+            "unlocked:derive": {
+              "calls": 1,
+              "index_lookups": 1141
+            },
+            "unlocked:logical_family": {
+              "calls": 150,
+              "hash_bytes:index": 15764,
+              "index_lookups": 525,
+              "json_parsed_bytes": 15764,
+              "serialized_bytes": 30895
+            },
+            "unlocked:open_current": {
+              "calls": 2,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:tool-source": 30549,
+              "serialized_bytes": 2024
+            },
+            "unlocked:ownership_check": {
+              "calls": 1,
+              "index_lookups": 268,
+              "json_parsed_bytes": 2421
+            },
+            "unlocked:participant_binding": {
+              "calls": 3
+            },
+            "unlocked:persist_root": {
+              "calls": 1,
+              "directory_syncs": 2,
+              "file_syncs": 1,
+              "hash_bytes:manifest": 1090,
+              "hash_bytes:tool-source": 30549,
+              "index_lookups": 60,
+              "json_parsed_bytes": 11525,
+              "serialized_bytes": 2102
+            },
+            "unlocked:request": {
+              "hash_bytes:component-root": 2180,
+              "hash_bytes:definition": 2236,
+              "hash_bytes:index": 44848,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:owner-metadata": 1994,
+              "hash_bytes:tool-source": 140909,
+              "index_lookups": 181,
+              "json_parsed_bytes": 22424
+            },
+            "unlocked:stage": {
+              "calls": 1,
+              "file_syncs": 54,
+              "index_lookups": 165,
+              "json_parsed_bytes": 1886,
+              "serialized_bytes": 24455
+            },
+            "unlocked:worker": {
+              "calls": 1,
+              "file_syncs": 18,
+              "hash_bytes:comment-code": 6077,
+              "hash_bytes:definition": 15481,
+              "hash_bytes:index": 63780,
+              "hash_bytes:owner-metadata": 8910,
+              "hash_bytes:tool-source": 55180,
+              "index_lookups": 3429,
+              "json_parsed_bytes": 91185,
+              "serialized_bytes": 16133
+            }
+          },
+          "scope": "Nonoverlapping innermost spans, actual original calls; no extra proof derivation. Wall/CPU timing not measured.",
+          "stage_comparisons": [
+            {
+              "equal": true,
+              "locked": true
+            }
+          ],
+          "unsupported_identity_values": []
+        },
+        {
+          "access_changes": [],
+          "disk": true,
+          "first_mismatch": null,
+          "logical_key_mismatches": [],
+          "outcome": {
+            "error": null,
+            "revision_moved": true,
+            "saved": true
+          },
+          "packed": false,
+          "phases": {
+            "locked:byte_binding": {
+              "calls": 2,
+              "hash_bytes:definition": 786
+            },
+            "locked:final_auth": {
+              "calls": 1,
+              "hash_bytes:comment-code": 6077,
+              "hash_bytes:component-root": 1540,
+              "hash_bytes:definition": 17913,
+              "hash_bytes:index": 127412,
+              "hash_bytes:input-index": 537,
+              "hash_bytes:manifest": 1540,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:owner-metadata": 10529,
+              "hash_bytes:tool-source": 85729
+            },
+            "locked:open_current": {
+              "calls": 1,
+              "hash_bytes:original-input": 20,
+              "serialized_bytes": 1107
+            },
+            "locked:participant_binding": {
+              "calls": 2
+            },
+            "locked:publish": {
+              "calls": 1,
+              "directory_syncs": 1,
+              "file_syncs": 1,
+              "hash_bytes:input-index": 537,
+              "serialized_bytes": 1723
+            },
+            "locked:worker": {
+              "hash_bytes:component-root": 1185,
+              "hash_bytes:index": 1635,
+              "index_lookups": 37,
+              "json_parsed_bytes": 1635,
+              "serialized_bytes": 277
+            },
+            "unlocked:archive_prepare": {
+              "calls": 1,
+              "directory_syncs": 1,
+              "file_syncs": 22,
+              "hash_bytes:index": 2637,
+              "index_lookups": 76,
+              "json_parsed_bytes": 4914,
+              "serialized_bytes": 10593
+            },
+            "unlocked:derive": {
+              "calls": 1,
+              "index_lookups": 1138
+            },
+            "unlocked:logical_family": {
+              "calls": 150,
+              "hash_bytes:index": 15764,
+              "index_lookups": 525,
+              "json_parsed_bytes": 15764,
+              "serialized_bytes": 30885
+            },
+            "unlocked:open_current": {
+              "calls": 2,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:tool-source": 30549,
+              "serialized_bytes": 2214
+            },
+            "unlocked:ownership_check": {
+              "calls": 1,
+              "index_lookups": 268,
+              "json_parsed_bytes": 2421
+            },
+            "unlocked:participant_binding": {
+              "calls": 3
+            },
+            "unlocked:persist_root": {
+              "calls": 2,
+              "directory_syncs": 4,
+              "file_syncs": 2,
+              "hash_bytes:manifest": 1540,
+              "hash_bytes:tool-source": 30549,
+              "index_lookups": 60,
+              "json_parsed_bytes": 11525,
+              "serialized_bytes": 2924
+            },
+            "unlocked:project_prepare": {
+              "calls": 1,
+              "file_syncs": 5,
+              "index_lookups": 26,
+              "serialized_bytes": 2831
+            },
+            "unlocked:request": {
+              "hash_bytes:component-root": 3080,
+              "hash_bytes:definition": 2236,
+              "hash_bytes:index": 67392,
+              "hash_bytes:input-index": 4290,
+              "hash_bytes:original-input": 20,
+              "hash_bytes:owner-metadata": 1994,
+              "hash_bytes:tool-source": 140909,
+              "index_lookups": 283,
+              "json_parsed_bytes": 33696,
+              "serialized_bytes": 277
+            },
+            "unlocked:stage": {
+              "calls": 1,
+              "file_syncs": 54,
+              "index_lookups": 165,
+              "json_parsed_bytes": 1886,
+              "serialized_bytes": 24455
+            },
+            "unlocked:worker": {
+              "calls": 1,
+              "file_syncs": 18,
+              "hash_bytes:comment-code": 6077,
+              "hash_bytes:component-root": 355,
+              "hash_bytes:definition": 15454,
+              "hash_bytes:index": 69179,
+              "hash_bytes:owner-metadata": 8908,
+              "hash_bytes:tool-source": 55180,
+              "index_lookups": 3438,
+              "json_parsed_bytes": 84052,
+              "serialized_bytes": 16410
+            }
+          },
+          "scope": "Nonoverlapping innermost spans, actual original calls; no extra proof derivation. Wall/CPU timing not measured.",
+          "stage_comparisons": [
+            {
+              "equal": true,
+              "locked": true
+            }
+          ],
+          "unsupported_identity_values": []
+        }
+      ]
+    },
+    "restored_raw_code64": {
+      "sha256": "997412d8dbb8baca7f08ee3f74e4ec6993dd74fe3b9f8fc829c0f463972ca0a2",
+      "data": {
+        "access_changes": [],
+        "disk": false,
+        "first_mismatch": null,
+        "logical_key_mismatches": [],
+        "outcome": {
+          "error": null,
+          "revision_moved": true,
+          "saved": true
+        },
+        "packed": false,
+        "phases": {
+          "locked:byte_binding": {
+            "calls": 2,
+            "hash_bytes:definition": 786
+          },
+          "locked:final_auth": {
+            "calls": 1,
+            "hash_bytes:comment-code": 6077,
+            "hash_bytes:component-root": 1091,
+            "hash_bytes:definition": 17943,
+            "hash_bytes:index": 270059,
+            "hash_bytes:manifest": 1091,
+            "hash_bytes:original-input": 276,
+            "hash_bytes:owner-metadata": 10547,
+            "hash_bytes:tool-source": 85729
+          },
+          "locked:open_current": {
+            "calls": 1,
+            "hash_bytes:original-input": 276,
+            "serialized_bytes": 1013
+          },
+          "locked:participant_binding": {
+            "calls": 2
+          },
+          "locked:publish": {
+            "calls": 1,
+            "directory_syncs": 1,
+            "file_syncs": 1,
+            "serialized_bytes": 1352
+          },
+          "locked:worker": {
+            "hash_bytes:component-root": 1091,
+            "hash_bytes:index": 484,
+            "index_lookups": 10,
+            "json_parsed_bytes": 484
+          },
+          "unlocked:archive_prepare": {
+            "calls": 1,
+            "directory_syncs": 1,
+            "file_syncs": 14,
+            "hash_bytes:index": 3256,
+            "index_lookups": 14,
+            "json_parsed_bytes": 3256,
+            "serialized_bytes": 5757
+          },
+          "unlocked:derive": {
+            "calls": 1,
+            "index_lookups": 1324
+          },
+          "unlocked:logical_family": {
+            "calls": 150,
+            "hash_bytes:index": 120156,
+            "index_lookups": 9425,
+            "json_parsed_bytes": 120156,
+            "serialized_bytes": 124580
+          },
+          "unlocked:open_current": {
+            "calls": 2,
+            "hash_bytes:original-input": 276,
+            "hash_bytes:tool-source": 30549,
+            "serialized_bytes": 2026
+          },
+          "unlocked:ownership_check": {
+            "calls": 1,
+            "index_lookups": 276,
+            "json_parsed_bytes": 2421
+          },
+          "unlocked:participant_binding": {
+            "calls": 3
+          },
+          "unlocked:persist_root": {
+            "calls": 1,
+            "directory_syncs": 2,
+            "file_syncs": 1,
+            "hash_bytes:manifest": 1091,
+            "hash_bytes:tool-source": 30549,
+            "index_lookups": 60,
+            "json_parsed_bytes": 11525,
+            "serialized_bytes": 2104
+          },
+          "unlocked:request": {
+            "hash_bytes:component-root": 2182,
+            "hash_bytes:definition": 2236,
+            "hash_bytes:index": 51822,
+            "hash_bytes:original-input": 276,
+            "hash_bytes:owner-metadata": 2000,
+            "hash_bytes:tool-source": 140909,
+            "index_lookups": 189,
+            "json_parsed_bytes": 25911
+          },
+          "unlocked:stage": {
+            "calls": 1,
+            "file_syncs": 54,
+            "index_lookups": 165,
+            "json_parsed_bytes": 1886,
+            "serialized_bytes": 24460
+          },
+          "unlocked:worker": {
+            "calls": 1,
+            "file_syncs": 20,
+            "hash_bytes:comment-code": 6077,
+            "hash_bytes:definition": 15484,
+            "hash_bytes:index": 112576,
+            "hash_bytes:owner-metadata": 8923,
+            "hash_bytes:tool-source": 55180,
+            "index_lookups": 4185,
+            "json_parsed_bytes": 141389,
+            "serialized_bytes": 17529
+          }
+        },
+        "scope": "Nonoverlapping innermost spans, actual original calls; no extra proof derivation. Wall/CPU timing not measured.",
+        "stage_comparisons": [
+          {
+            "equal": true,
+            "locked": true
+          }
+        ],
+        "unsupported_identity_values": []
+      }
+    },
+    "rejected_original_mcp": {
+      "sha256": "4342bbe5fb560d72c31f011767a4bd306b006b646655c82449b735107b493054",
+      "data": {
+        "access_changes": [],
+        "first_mismatch": null,
+        "logical_key_mismatches": [],
+        "outcome": {
+          "completed": true
+        },
+        "phases": {
+          "locked:byte_binding": {
+            "calls": 8,
+            "hash_bytes:definition": 3128
+          },
+          "locked:final_auth": {
+            "calls": 4,
+            "hash_bytes:comment-code": 12368,
+            "hash_bytes:component-root": 4360,
+            "hash_bytes:definition": 39254,
+            "hash_bytes:index": 392215,
+            "hash_bytes:manifest": 4360,
+            "hash_bytes:original-input": 80,
+            "hash_bytes:owner-metadata": 44402,
+            "hash_bytes:tool-source": 368764
+          },
+          "locked:open_current": {
+            "calls": 4,
+            "hash_bytes:original-input": 40,
+            "serialized_bytes": 4048
+          },
+          "locked:participant_binding": {
+            "calls": 8
+          },
+          "locked:publish": {
+            "calls": 4,
+            "directory_syncs": 4,
+            "file_syncs": 4,
+            "serialized_bytes": 5404
+          },
+          "locked:request": {
+            "index_lookups": 29
+          },
+          "locked:worker": {
+            "hash_bytes:component-root": 2180,
+            "hash_bytes:index": 1195,
+            "index_lookups": 24,
+            "json_parsed_bytes": 1195
+          },
+          "unlocked:archive_prepare": {
+            "calls": 4,
+            "directory_syncs": 2,
+            "file_syncs": 28,
+            "hash_bytes:index": 7849,
+            "index_lookups": 93,
+            "json_parsed_bytes": 7849,
+            "serialized_bytes": 11986
+          },
+          "unlocked:derive": {
+            "calls": 4,
+            "index_lookups": 3188
+          },
+          "unlocked:logical_family": {
+            "calls": 300,
+            "hash_bytes:index": 31528,
+            "index_lookups": 1050,
+            "json_parsed_bytes": 31528,
+            "serialized_bytes": 61790
+          },
+          "unlocked:open_current": {
+            "calls": 20,
+            "hash_bytes:original-input": 240,
+            "hash_bytes:tool-source": 377604,
+            "serialized_bytes": 20240
+          },
+          "unlocked:ownership_check": {
+            "calls": 4,
+            "index_lookups": 1070,
+            "json_parsed_bytes": 4842
+          },
+          "unlocked:participant_binding": {
+            "calls": 12
+          },
+          "unlocked:persist_root": {
+            "calls": 4,
+            "directory_syncs": 6,
+            "file_syncs": 2,
+            "hash_bytes:manifest": 4360,
+            "hash_bytes:tool-source": 62934,
+            "index_lookups": 240,
+            "json_parsed_bytes": 23050,
+            "serialized_bytes": 8408
+          },
+          "unlocked:request": {
+            "hash_bytes:component-root": 26160,
+            "hash_bytes:definition": 34374,
+            "hash_bytes:index": 604173,
+            "hash_bytes:original-input": 200,
+            "hash_bytes:owner-metadata": 44290,
+            "hash_bytes:tool-source": 1650598,
+            "index_lookups": 6888,
+            "json_parsed_bytes": 390283
+          },
+          "unlocked:stage": {
+            "calls": 4,
+            "file_syncs": 96,
+            "index_lookups": 494,
+            "json_parsed_bytes": 3748,
+            "serialized_bytes": 74952
+          },
+          "unlocked:worker": {
+            "calls": 2,
+            "file_syncs": 35,
+            "hash_bytes:comment-code": 12368,
+            "hash_bytes:definition": 30962,
+            "hash_bytes:index": 127560,
+            "hash_bytes:owner-metadata": 17820,
+            "hash_bytes:tool-source": 121448,
+            "index_lookups": 6858,
+            "json_parsed_bytes": 159493,
+            "serialized_bytes": 32134
+          }
+        },
+        "scope": "Nonoverlapping innermost spans, actual original calls; no extra proof derivation. Wall/CPU timing not measured.",
+        "stage_comparisons": [
+          {
+            "equal": true,
+            "locked": true
+          },
+          {
+            "equal": true,
+            "locked": true
+          },
+          {
+            "equal": true,
+            "locked": true
+          },
+          {
+            "equal": true,
+            "locked": true
+          }
+        ],
+        "unsupported_identity_values": []
+      }
+    }
+  },
+  "interpretation": {
+    "partition": "Innermost nonoverlapping phase spans; all original calls execute, no additional binding evaluation to discover a difference. No wall/CPU benchmark claim.",
+    "disk_locked_expansion": "One traced candidate operation: 1034 derive lookups + 105 family identity lookups + 35 other locked lookups. Original receipt totals 1176/1178 vary by rooted key path. A 30-family iteration serializes 6177 bytes in lock.",
+    "restored_preparation_is_already_broad": "Restored raw fixed edit, 0/64 unrelated routines: 150 family identities each; 525/9425 lookups and 30895/124580 serialized bytes outside lock. Restored disk base: 150 / 525 / 30885. This missing keyed frontier is not a packing problem.",
+    "frontier": "This case falls back in dependencies when admitted label_reads/keyed identity is missing. Complete positive/negative/namespace claims from authoritative accepted inputs are prerequisite for a full bounded save. Do not generalize this to already-certified lanes.",
+    "unreproduced": "Earlier candidate plain-arm MCP refusal does not reproduce in lightweight CLI, original-observer CLI or original MCP case under diagnostics. Historical red remains unclosed; no invented cause or fix."
+  },
+  "structural_tests": [
+    {
+      "source": "7cc71531d255f5f0810801ea5395940541f4db7e",
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_publication_boundary_analysis.py -q --tb=short --junitxml=/tmp/publication-boundary-pinned.xml",
+      "tests": 8,
+      "failures": 2,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 11.195,
+      "junit_sha256": "4202faa53cdf6f8fdf40affdb8b88f0480284d48b6145e837f9ff32ec1770100",
+      "outcomes": [
+        {
+          "test": "tests.test_publication_boundary_analysis.test_read_only_exact_parent_guard_has_no_new_metadata_traversal[0]",
+          "seconds": 1.333
+        },
+        {
+          "test": "tests.test_publication_boundary_analysis.test_read_only_exact_parent_guard_has_no_new_metadata_traversal[64]",
+          "seconds": 2.655
+        },
+        {
+          "test": "tests.test_publication_boundary_analysis.test_read_only_boundary_preserves_final_mutation_and_exact_head_refusal[root_bytes]",
+          "seconds": 1.119
+        },
+        {
+          "test": "tests.test_publication_boundary_analysis.test_read_only_boundary_preserves_final_mutation_and_exact_head_refusal[metadata_bytes]",
+          "seconds": 1.159
+        },
+        {
+          "test": "tests.test_publication_boundary_analysis.test_read_only_boundary_preserves_final_mutation_and_exact_head_refusal[original_bytes]",
+          "seconds": 1.144
+        },
+        {
+          "test": "tests.test_publication_boundary_analysis.test_read_only_boundary_preserves_final_mutation_and_exact_head_refusal[same_logical_new_snapshot]",
+          "seconds": 1.111
+        },
+        {
+          "test": "tests.test_publication_boundary_analysis.test_normal_writer_must_keep_exact_staged_parent_after_same_logical_repack",
+          "seconds": 1.568,
+          "failure": "AssertionError: locked fresh read substituted first committed physical parent for prepared current snapshot\nassert False\n +  where False = all(<generator object test_normal_writer_must_keep_exact_staged_parent_after_same_logical_repack.<locals>.<genexpr> at 0x7f108ca9f5a0>)"
+        },
+        {
+          "test": "tests.test_publication_boundary_analysis.test_diagnostic_observer_preserves_real_stage_guard_refusal",
+          "seconds": 0.007,
+          "failure": "AssertionError: observer silently consumed more inputs\nassert not {'/workspace/amiga-flat-checkpoint/amiga_reversing/tools/definition_resources.py': (b'\"\"\"Disposable, bounded resources...        pass\\n    return result\\n', 'a849dc86fca0591b7211c69e52fc4cd776e4626d0b0a19eea66b2b343b5e0698', 'tool-source')}\n +  where {'/workspace/amiga-flat-checkpoint/amiga_reversing/tools/definition_resources.py': (b'\"\"\"Disposable, bounded resources...        pass\\n    return result\\n', 'a849dc86fca0591b7211c69e52fc4cd776e4626d0b0a19eea66b2b343b5e0698', 'tool-source')} = <amiga_reversing.tools.definition_resources.OperationFrame object at 0x7f108cafd860>.files"
+        }
+      ],
+      "properties": [
+        {
+          "test": "tests.test_publication_boundary_analysis.test_read_only_exact_parent_guard_has_no_new_metadata_traversal[0]",
+          "name": "read_only_parent_boundary",
+          "value": {
+            "extra_types": 0,
+            "new_index_lookups_under_lock": 0,
+            "new_metadata_parse_bytes_under_lock": 0,
+            "new_metadata_serialized_bytes_under_lock": 0,
+            "new_snapshot_constructions_under_lock": 0,
+            "consumed_files_reauthenticated": 32,
+            "metadata_hash_bytes": 12659,
+            "metadata_hash_calls": 26,
+            "read_only": true,
+            "limits": "Original/tool/root/index bytes still reauthenticated; not a full semantic transaction or total-byte bound."
+          }
+        },
+        {
+          "test": "tests.test_publication_boundary_analysis.test_read_only_exact_parent_guard_has_no_new_metadata_traversal[64]",
+          "name": "read_only_parent_boundary",
+          "value": {
+            "extra_types": 64,
+            "new_index_lookups_under_lock": 0,
+            "new_metadata_parse_bytes_under_lock": 0,
+            "new_metadata_serialized_bytes_under_lock": 0,
+            "new_snapshot_constructions_under_lock": 0,
+            "consumed_files_reauthenticated": 32,
+            "metadata_hash_bytes": 12659,
+            "metadata_hash_calls": 26,
+            "read_only": true,
+            "limits": "Original/tool/root/index bytes still reauthenticated; not a full semantic transaction or total-byte bound."
+          }
+        }
+      ]
+    },
+    {
+      "source": "22fccd17a877fdd9ab270e1b5654b920784b1b4c",
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_publication_boundary_analysis.py::test_diagnostic_observer_preserves_real_stage_guard_refusal -q --tb=short --junitxml=/tmp/publication-boundary-observer-fixed.xml",
+      "tests": 1,
+      "failures": 0,
+      "errors": 0,
+      "skips": 0,
+      "seconds": 1.138,
+      "junit_sha256": "a328606df79acbfa17241a7f6df77672f9462494d472e9964b8fa2f6f667482b",
+      "outcomes": [
+        {
+          "test": "tests.test_publication_boundary_analysis.test_diagnostic_observer_preserves_real_stage_guard_refusal",
+          "seconds": 0.017
+        }
+      ],
+      "properties": []
+    }
+  ],
+  "test_classification": {
+    "intended_red": "Normal writer stages physical S2 but freshly opens logical R -> S1; no packed children needed.",
+    "positive_unit": "At 0/64 unrelated types the existing exact HEAD + final byte guard checks the held authenticated parent with zero new index traversal, parse, serialization or construction. Both cases reauthenticate 32 files, 26 metadata hashes / 12659 metadata bytes.",
+    "mutations": "Same-size consumed root/metadata/original corruption and same-logical new physical HEAD all refuse. The unit is read-only, not another transaction or writer.",
+    "fixture_error": "Observer test initially asserted no input files, but the original guard already authenticates definition_resources.py. Corrected to require the exact pre-observer file set, not to suppress authentication.",
+    "scope_limit": "No full semantic save bound, no cold CLI/250ms, no allocation/cache locality, no cross-client or cutover qualification."
+  },
+  "design": {
+    "authority": "Existing portable definitions/authenticated originals/tool identity only; existing store and publisher.",
+    "operation_owned_fields": [
+      "exact parent and HEAD/archive envelope",
+      "canonical owner/view and imported source boundaries",
+      "logical semantic input, output and positive/negative/namespace claims",
+      "stable producer/allocation slot ownership",
+      "sealed immutable physical consumed/new capability set",
+      "one staged root/project publication envelope"
+    ],
+    "outside_lock": "Authenticate/select, derive affected outputs, stage records and ancestors, seal/flush data and names, certify logical result independently of placement, then freeze exact physical read/write bindings.",
+    "inside_lock": "Check exact prepared HEAD/archive, retain prepared participant, final authenticate actual consumed/new bytes and mutable inputs/tools, use existing root/HEAD durability. No fresh logical lookup, metadata routing/serialization or family derivation.",
+    "head_move": "Release lock; reconcile certified compatible dependency changes and restage metadata on newly authenticated parent. Keep exact conflicting/unknown/opaque/alias cases conservative. No silent whole-native discard/retry.",
+    "layout": "Operation-owned compact claim/slot arrays and immutable pages; no mutable Pending in logical identity, no global cache/locator/second authority. Layout direction only; not implemented or measured as cache-local."
+  },
+  "reproduction": {
+    "diagnostic_checkout": "git worktree add --detach /tmp/restore-publication-trace f91b03e7; link unchanged local src/build and vasm executable; copy tests/restore_workflow/publication_boundary_trace.py from 7cc71531 into that checkout. No production file edits.",
+    "scripts": {
+      "raw_and_disk": "import json,tempfile\nfrom pathlib import Path\nfrom tests.restore_workflow.publication_boundary_trace import run_case\nresult=[]\nfor disk,packed in ((False,False),(True,True)):\n    with tempfile.TemporaryDirectory(prefix='publication-boundary-') as folder:\n        result.append(run_case(Path(folder),disk=disk,packed=packed))\nprint(json.dumps(result,sort_keys=True))\n",
+      "original_observer_cli": "import json,tempfile\nfrom pathlib import Path\nfrom tests.restore_workflow.publication_boundary_trace import run_case\nwith tempfile.TemporaryDirectory(prefix='publication-original-observer-') as folder:\n    result=run_case(Path(folder),disk=False,packed=False,original_observer=True)\nprint(json.dumps(result,sort_keys=True))\n",
+      "raw_repack": "import contextlib,json,tempfile\nfrom pathlib import Path\nfrom unittest.mock import patch\nfrom tests.restore_workflow.publication_boundary_trace import BoundaryTrace\nfrom tests import test_fresh_packed_workflow as case\ntrace=BoundaryTrace();outcome={}\nwith tempfile.TemporaryDirectory(prefix='raw-repack-boundary-') as folder,contextlib.ExitStack() as stack:\n    real=case.repack\n    def repack(subject):\n        result=real(subject)\n        stack.enter_context(trace.installed())\n        return result\n    with patch.object(case,'repack',repack):\n        try:case.test_fresh_two_packings_cold_logical_export_and_exact_evidence(Path(folder),False);outcome={'completed':True}\n        except Exception as error:outcome={'completed':False,'error':str(error)}\nprint(json.dumps({'outcome':outcome,**trace.result()},sort_keys=True))\n",
+      "disk_reuse": "import json,tempfile\nfrom pathlib import Path\nfrom tests.restore_workflow.publication_boundary_trace import run_case\nwith tempfile.TemporaryDirectory(prefix='disk-reuse-boundary-') as folder:\n    r=run_case(Path(folder),disk=True,packed=True)\nprint(json.dumps(r,sort_keys=True))\n",
+      "restored_raw_disk": "import json,tempfile\nfrom pathlib import Path\nfrom tests.restore_workflow.publication_boundary_trace import run_case\nout=[]\nfor disk in (False,True):\n    with tempfile.TemporaryDirectory(prefix='restored-publication-boundary-') as folder:\n        out.append(run_case(Path(folder),disk=disk))\nprint(json.dumps(out,sort_keys=True))\n",
+      "restored_code64": "import json,tempfile\nfrom pathlib import Path\nfrom tests.restore_workflow.publication_boundary_trace import run_case\nfrom tests.restore_workflow import publication_boundary_trace as trace\nfrom tests.restore_workflow.persistent_session import fixture_case as original\nfrom contextlib import contextmanager\n@contextmanager\ndef grow(folder,disk):\n    with original(folder,disk,extra_code=64) as value:yield value\ntrace.fixture_case=None\n# Same existing fixture provider, only unrelated code grows; no new semantics.\nimport tests.restore_workflow.persistent_session as fixture\nfixture.fixture_case=grow\nwith tempfile.TemporaryDirectory(prefix='restored-closure-growth-') as folder:\n    result=run_case(Path(folder),disk=False)\nprint(json.dumps(result,sort_keys=True))\n",
+      "original_mcp": "import asyncio,json,tempfile\nfrom pathlib import Path\nfrom tests.restore_workflow.fixture import real_server\nfrom tests.restore_workflow.persistent_session import fixture_case\nfrom tests.restore_workflow.run import Session\nfrom tests.restore_workflow.publication_boundary_trace import BoundaryTrace\nfrom tests.test_fresh_packed_workflow import live_work\ntrace=BoundaryTrace()\nwith tempfile.TemporaryDirectory(prefix='original-mcp-boundary-') as folder,fixture_case(Path(folder),False) as (f,route),real_server() as origin:\n    Session(origin,f).call('state',migrate_current_definitions=True)\n    with trace.installed():\n        try:\n            asyncio.run(live_work(origin,f,route));outcome={'completed':True}\n        except BaseException as error:outcome={'completed':False,'type':type(error).__name__,'error':str(error)}\nprint(json.dumps({'outcome':outcome,**trace.result()},sort_keys=True))\n"
+    },
+    "command": "Run the script with PYTHONPATH=. and the repository Python in the indicated source checkout. Diagnostics produce JSON only; no benchmark matrix."
+  },
+  "process_accounting": {
+    "native_compiles": 0,
+    "full_integrated_runs": 0,
+    "codec_integrations": 0,
+    "performance_matrices": 0,
+    "diagnostics": "One deterministic post-repack raw case; one initial disk trace then one logical-reuse refinement; restored raw/disk and one unrelated-code growth control. Three bounded plain-arm reproduction variants did not expose its historical refusal; stopped rather than relabelling it.",
+    "fixture_admission": "Public disposable fixtures reconstructed; old historical temporary fixtures were not retained. Admission/setup elapsed not separately timed.",
+    "assembly": "One historical post-repack reconstruction includes its required S1/S2 small raw proofs; no new full media build or repeated disk qualification.",
+    "test_seconds": {
+      "initial_structural": 10.36,
+      "hash_observer_only": 4.002,
+      "pinned_structural": 11.2,
+      "observer_fixture_only": 1.14
+    },
+    "time_note": "Hash observer command elapsed corrected from actual junit below; no use as latency qualification."
+  },
+  "unchanged": [
+    "adapter rejection",
+    "old access and pending Richard migration policy",
+    "source/tool custody/defaults",
+    "budgets and original guards",
+    "main/targets/private media/FOFT/Pandora",
+    "no merge"
+  ]
+}

@@ -11973,3 +11973,114 @@ No full integrated rerun or native rebuild. The preserved pre-existing full-medi
 oracle remains at its prior pin; this rejected experiment performs S1/S2 member
 assembly proofs but claims no new whole-media qualification. Evidence and
 reproduction: [restore-fresh-packed-rejection-v1.json](validation/restore-fresh-packed-rejection-v1.json).
+
+## Publication boundary analysis after c57e4e70 — no integration
+
+**Disposition:** rejection stands; no production, codec, old-access or authority
+code changes. Two different participant failures are now identified. Analysis
+used an isolated detached `f91b03e7` checkout with the unchanged native image and
+public disposable fixtures, not an operative adapter on this branch. Tracing
+adds an observer to the original comparison exactly once; the original equality,
+refusal, byte guard and publisher execute unchanged. No benchmark matrix or
+storage integration was rerun.
+
+| Finding / exact code boundary | Evidence | Disposition / exit proof |
+| --- | --- | --- |
+| Exact current parent is replaced by a logical selection: `ScopedComponentUpdate.commit`, `CurrentDefinitions.open(...revision=observed)` | First raw post-repack mismatch is **binding[5] = live.manifest**, then `groups.descriptor.sha256`'s physical Address. Prepared parent has S2's set; the locked read selects S1. `observed` is only logical R and `RevisionStore` correctly resolves bare R to first committed S1. | Fix the publication participant contract, not logical export semantics. A final check must retain/validate the prepared exact parent pin and complete HEAD/archive generation. New normal-route discriminator remains deliberately RED, without packed children. |
+| Output placement is inside logical result identity: rejected `_reference_identity` / `_publication_identity`, then `_checked_changes` | First disk reuse-key difference is `changes['policy/custom_structs'].chunks.descriptor.sha256`, **Pending → Address**. The native/semantic result is unchanged; sealing changed a physical capability field in the logical proof key. | Adapter remains removed. Future contract must distinguish logical result claims, operation-owned allocation claims and final sealed capabilities; never ignore physical ownership or bless equal logical strings as interchangeable extents. |
+| A reuse miss performs broad work inside the lock: `_derive_changes` → scalar guard `check` → `definition_type_scopes.dependencies` → `definition_group_index.logical_identity` | Actual caller chain captured, not inferred from sync counts. One base disk trace adds 1,034 direct derive lookups and 105 family-identity lookups under lock; 30 family identities serialize 6,177 bytes. Remaining locked routing is 35 in that trace (target/root-path variation versus the earlier receipt's 1,176/1,178 total samples). | Bind/finalize the logical certificate after complete preparation using placement-independent semantic claims, and check sealed physical ownership separately. Final equality must not rederive families. No change is implemented here. |
+| Restored writer already expands families during preparation | Same normal raw operation, 0/64 unrelated routines: **150 family-identity calls in each**, lookups **525→9,425**, serialized bytes **30,895→124,580**, all off-lock. Restored base disk has 150 calls / 525 lookups / 30,885 bytes; no locked derive. | This is an independent full-save locality prerequisite. In `dependencies`, absent `label_reads`/admitted family identity takes the existing whole-family fallback. A complete keyed positive/negative/namespace frontier must be certified for this subject before promising bounded preparation. Packing or a reuse key alone cannot solve it. Preserve broad/refusal behavior until that frontier exists. |
+| Original candidate plain-arm MCP refusal | Lightweight CLI trace, original work-observer CLI trace and actual existing MCP case do not reproduce it under instrumentation. | Keep the historical red unclosed; no invented first mismatch or claim it was fixed. The deterministic post-repack raw mismatch above is separately proved. |
+
+The raw error is not evidence of wrong-byte execution: the physical mismatch
+was refused by the rejected candidate. On the restored JSON format, both root
+images have identical logical child references, so its current comparison can
+accept the comment while substituting the parent image. This is a missing
+multi-representation invariant, not a claim of a current ordinary-source incident.
+Logical historical export must continue choosing its documented committed
+representation; exact publication/proof consumers must not use that selector as
+an exact parent pin.
+
+### Single operation-owned boundary to qualify next
+
+Keep the decoder, solver, producer and one atomic publisher. The operation owns
+one prepared transaction, not another persistent store, global cache, facade or
+record translation:
+
+1. Select/authenticate the exact parent(s) and HEAD/archive envelope; capture
+   canonical owner/view, original/tool custody and source-region imports. Logical
+   IDs and physical snapshot pins are separate fields. Positive, negative,
+   namespace, alias and unknown-domain claims must come from the same accepted
+   inputs used to compute the result. Incomplete closure remains broad/refused.
+2. Derive the affected result and complete owned replacements outside the lock.
+   Its **logical certificate** binds semantic input/expected-absence claims and
+   logical output identities, not transient addresses. It must not depend on a
+   mutable string subclass changing what equality means during sealing.
+3. Construct changed records/ancestors and make their data/names durable off-lock.
+   **Allocation ownership** is stable operation/producer slot identity plus
+   expected logical contents and generation. Sealing resolves each slot exactly
+   once to a checked physical capability. The resulting immutable **physical
+   certificate** binds exact consumed/new extents, root images and publication
+   envelope. It cannot be inferred from logical equality or a bare locator.
+4. Finalize the read/write sets and certificate in that same resource lifetime.
+   A late semantic read or changed write/absence set invalidates preparation;
+   it is not allowed to make a hidden locked family traversal. If an actual
+   callback has not certified all captured inputs, retain its conservative
+   behavior rather than labelling it pure.
+5. Under the existing lock, compare the exact prepared HEAD/archive generation
+   and reuse that already authenticated parent participant. Run existing final
+   consumed/new-byte and mutable input/tool checks and HEAD replacement/barriers.
+   Do not reconstruct a fresh facade from bare R or reroute/rebuild metadata.
+   Mutable authentication remains real work, not a pre-lock digest shortcut.
+6. If HEAD moved, leave the lock and reconcile only certified compatible changes
+   using the same keyed claims and existing staging. Reuse native output only
+   when actual dependencies are unchanged; rebind the physical certificate to
+   the newly authenticated parent. Real overlap, missing namespace evidence,
+   opaque/alias escape or changed imports must refuse/widen. Never lose accepted
+   disjoint work or silently rerun a whole native job to claim composition.
+
+Ownership/layout expectation: compact operation-owned claim/slot arrays and
+immutable roots, retained only through final publication/readback; source cells
+and cold imports stay separately owned. Stable slot IDs avoid one mutable
+Pending participant per logical equality decision. Existing immutable pages can
+be shared by leases; no complete revision copies or retained whole outputs.
+This is a contract/layout direction, **not** an allocation or CPU-cache result;
+no new representation, array implementation or data-format conversion is chosen.
+
+### Structural discriminator on the restored store
+
+`tests/test_publication_boundary_analysis.py` uses two authenticated JSON root
+serializations of the same logical definitions, through the existing stager and
+single publisher. It changes no child codec, old store or export policy:
+
+- The actual normal writer stages current S2 and opens first committed S1 inside
+  the lock. The exact-parent assertion fails at the intended boundary.
+- The read-only positive uses the already authenticated exact parent, existing
+  `RootSelection.require_current` and unchanged `resources.before_publish`.
+  At **0/64 unrelated types**, it forbids new index traversal, facade construction,
+  metadata parsing/serialization and semantic derivation inside the lock.
+  Both cases pass: **32 consumed files reauthenticated, 26 metadata hash calls /
+  12,659 metadata bytes**, zero new traversal/parse/serialization/construction.
+- Same-size consumed root/metadata/original mutation and a new physical HEAD with
+  the **same logical revision** all refuse. No guard is waived. This test does
+  not publish a semantic result or prove cross-client composition.
+
+This proves a bounded **parent-validation unit**, not a full save/no-growth,
+latency, allocation or migration pass. The real full-save preparation still
+performs the broad family work above. The proposed transaction cannot be
+qualified end to end until those actual semantic claims are closed; this is
+separate from Richard's still-pending historical migration decision.
+
+Pinned analysis source `7cc71531`: 6 passing discriminator controls, 1 intended
+normal exact-parent red, plus 1 observer-fixture failure. The latter expected an
+empty read set even though the original guard already authenticates its own
+implementation. `22fccd17` compares the observer's set to that actual pre-observer
+baseline instead; the focused observer test passes and retains the original
+refusal. No budget/guard changes. The original exact-parent red remains.
+
+Phase counters, first-difference paths/callers, commands, source identities and
+unavailable measurements are in [restore-publication-boundary-analysis-v1.json](validation/restore-publication-boundary-analysis-v1.json).
+No native rebuild, broad qualification, new media or full disk build, normal
+adapter revival, legacy migration/access/default change, target/main/FOFT/Pandora
+change or merge. Production remains byte-for-byte `04859475`; only tests and
+this existing audit/retirement record are extended.
