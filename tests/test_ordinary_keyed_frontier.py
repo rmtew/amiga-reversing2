@@ -21,7 +21,7 @@ def totals(work):
     return result
 
 
-def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payload=False,inject_index=False):
+def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payload=False,inject_index=False,composite=False):
     """Shared normal-route witness; assertions on gates stay in the test.
 
     The same witness is usable against the frozen parent without crediting
@@ -65,8 +65,10 @@ def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payloa
             foreground=time.perf_counter()-began
             saved=c.complete(pending,**({'member_id':route['member_id']} if disk else {}));durable=time.perf_counter()-began
             set_phase('frontier_readback')
-            seen=c.call('inspect',expected_revision=saved['revision'],source_offset=6,**route)
-            refs=c.call('query',kind='references',expected_revision=saved['revision'],source_offset=6,direction='outgoing',**route)
+            seen=c.call('inspect',expected_revision=saved['revision'],source_offset=6,
+                **({'include_outgoing_references':True} if composite else {}),**route)
+            refs=(seen['outgoing_references'] if composite else
+                c.call('query',kind='references',expected_revision=saved['revision'],source_offset=6,direction='outgoing',**route))
             usable=time.perf_counter()-began
         if details is not None:
             details.update(work)

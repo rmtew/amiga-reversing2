@@ -780,6 +780,8 @@ def execute(directory,target_id,body,*,project_root):
             current=current,frozen_source=provider)
         result.update(frozen_revision=project.revision,is_current=project.store.resolve_head()==project.revision)
     elif operation=='inspect':
+        if body.get('include_outgoing_references') and body.get('expected_revision')!=project.revision:
+            raise ValueError('stale_revision: composite inspect requires exact project revision')
         result=normal._inspect(current,scoped,selected)
         result['comment']=normal._comment(current,selected['source_offset'])
         result['target_context']=target_context
@@ -847,5 +849,11 @@ def execute(directory,target_id,body,*,project_root):
     if operation in {'interpret','interpret_batch','rollback'} and not result.get('pending'):
         project=ProjectDefinitions.open(_root(directory),directory,project_root,
             revision=getattr(current.store,'published_project_revision',None))
-    return {**result,**_envelope(project,inventory=operation=='state' and 'job_id' not in body),'member_id':member,'canonical_owner':owner,
+    result = {**result,**_envelope(project,inventory=operation=='state' and 'job_id' not in body),'member_id':member,'canonical_owner':owner,
             'owner_source_offset':selected.get('source_offset'),'owner_revision':project.manifest['owners'][owner]}
+    if operation=='inspect' and body.get('include_outgoing_references'):
+        result['outgoing_references'] = {**result['outgoing_references'],**_envelope(project),
+            'member_id':member,'canonical_owner':owner,'owner_source_offset':selected.get('source_offset'),
+            'owner_revision':current.revision}
+        normal._check_current_inspect(current)
+    return result

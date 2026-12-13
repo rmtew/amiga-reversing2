@@ -645,17 +645,42 @@ def _row_actions(row):
 
 
 def _inspect(current, target_id, body):
+    if type(body.get('include_outgoing_references',False)) is not bool:
+        raise ValueError('include_outgoing_references must be boolean')
     row, locator, instructions = _row(current, target_id, body)
     context = {'kind': 'row', 'locator': locator}
     commands = _commands(_row_actions(row), context)
     from .restoration_current_notes import query
     observed=[n for n in query(current)['items'] if n['addr']==row['start_offset'] or
               n['target_kind']=='range' and n['addr']<=row['start_offset']<n.get('end',n['addr'])]
-    return {**_revision(current), 'locator': locator,
+    result = {**_revision(current), 'locator': locator,
             'instructions': {'items': instructions},
             'commands': {'context': {'kind': 'row', 'locator': locator}, 'commands': commands},
             'source_definition_row': row,'review_notes':observed,
             'unknowns': ['Only accepted source definitions are loaded; native full diagnostics remain optional.']}
+    if body.get('include_outgoing_references'):
+        result['outgoing_references'] = _references(current, {
+            'kind':'references','section_index':body.get('section_index',0),
+            'source_offset':body['source_offset'],'direction':'outgoing','limit':25})
+    return result
+
+
+def _check_current_inspect(current):
+    """Both views are built before one final consumed-input and HEAD check.
+
+    No protection is retained across requests. The existing operation frame
+    authenticates its exact consumed files/tool at the shared read boundary.
+    """
+    from amiga_reversing.tools.definition_resources import before_publish
+    with current.store._lock(exclusive=False):
+        project = getattr(current.store,'project',None)
+        if project is not None:
+            if project.store._head_unlocked()!=project.revision:
+                raise ValueError('stale_revision: project moved during current inspect')
+            project.validate_inputs()
+        elif current.store._head_unlocked()!=current.revision:
+            raise ValueError('stale_revision: owner moved during current inspect')
+        before_publish()
 
 
 def catalog(directory, target_id, parameters, *, project_root):
@@ -1262,7 +1287,10 @@ def execute(directory, target_id, body, *, project_root):
         return {**_revision(current), 'ready': True, 'job': job(current, body.get('job_id')),
                 'admission': receipt, 'semantic_analysis_runs': 0}
     if operation == 'inspect':
-        return _inspect(current, target_id, body)
+        if body.get('include_outgoing_references'):_require(current,body.get('expected_revision'))
+        result = _inspect(current, target_id, body)
+        if body.get('include_outgoing_references'):_check_current_inspect(current)
+        return result
     if operation == 'history':
         from .restoration_legacy_audit import history
         return {**history(current,body), **_revision(current)}

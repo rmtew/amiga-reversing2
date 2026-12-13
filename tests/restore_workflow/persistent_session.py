@@ -867,7 +867,7 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
         'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}
 
 
-async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True):
+async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential"):
     """Uninstrumented real CLI stdio sessions; one separate trace operation.
 
     New spellings/notes force real before/after analysis and new immutable
@@ -876,6 +876,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
     """
     import statistics
     from tests.restore_workflow.run import Session
+    if readback not in ('sequential','composite'):raise ValueError('unknown readback mode')
     cli=Session(origin,fixture);project=fixture['target'];samples=[];requests=[];setup=[]
     start=time.perf_counter();initial=await asyncio.to_thread(cli.call,'state',**({'migrate_current_definitions':True} if admit else {}),**route)
     admission=time.perf_counter()-start;base=initial['revision']
@@ -898,9 +899,11 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             assert saved['semantic_analysis_runs']==1,'timed semantic output was reused'
             ordinary=job['reconciliation']['ordinary_work']
             assert ordinary['decoded_instruction_visits']==2 and ordinary['dependency_nodes_visited']==4
-            source=await call('inspect',expected_revision=saved['revision'],source_offset=6,**route)
+            source=await call('inspect',expected_revision=saved['revision'],source_offset=6,
+                **({'include_outgoing_references':True} if readback=='composite' else {}),**route)
             source_at=time.perf_counter()-start
-            refs=await call('query',kind='references',expected_revision=saved['revision'],source_offset=6,direction='outgoing',**route)
+            refs=(source['outgoing_references'] if readback=='composite' else
+                await call('query',kind='references',expected_revision=saved['revision'],source_offset=6,section_index=0,direction='outgoing',**route))
             usable=time.perf_counter()-start;cpu=time.process_time()-cpu
             assert source['revision']==refs['revision']==saved['revision']
             assert 'Pair_'+name in str(source) and 'Warm actual note '+name+'.' in str(source)
@@ -971,7 +974,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
         final=await call('state',expected_revision=base,**route)
         assert final['revision']==base
     metrics=('foreground_seconds','durable_observed_seconds','usable_seconds','source_read_seconds','reference_read_seconds','parent_process_cpu_seconds','undo_seconds')
-    return {'admission_seconds':admission,'cold_cli_inspect_seconds':cold_cli,'session_startup_seconds':startup,
+    return {'readback_mode':readback,'admission_seconds':admission,'cold_cli_inspect_seconds':cold_cli,'session_startup_seconds':startup,
         'first_session_access_seconds':first_access,'authority_and_warmup':setup,'samples':samples,'trace':traced,
         'summary':{mode:{metric:{'count':len(v),'median':statistics.median(v) if v else None,'min':min(v) if v else None,'max':max(v) if v else None}
             for metric in metrics for v in [[s[metric] for s in samples if s['mode']==mode]]} for mode in ('mutable','pinned')}}
