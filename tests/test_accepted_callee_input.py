@@ -354,3 +354,41 @@ def test_normal_canonical_disk_uses_same_caller_body_transaction(tmp_path,record
                 record_property('canonical_disk_caller_body',{'canonical_owner':'main','normal_reconciliation':saved['job']['reconciliation'],
                     'same_address_overlay_unchanged':True,'fresh_reopen_inverse':True,'frozen_media_exact':proof['exact'],'bounded_metadata':'unqualified'})
         finally:shutil.rmtree(root,ignore_errors=True)
+
+
+@pytest.mark.parametrize('code,storage',[(0,0),(64,0),(0,64)],ids=['base','code64','storage64'])
+def test_normal_owned_binding_recaptures_only_owned_proof_roots(tmp_path,code,storage,record_property):
+    from unittest.mock import patch
+    from tests.test_restore_semantic_composition import subsystem
+    from tests.restore_workflow.fixture import real_server,ROOT,fresh_server
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.concurrency import prepare_owner_jobs
+    from tests.restore_workflow.cases import mutate,undo,source
+    from amiga_reversing.disasm import restoration_current as normal
+    with subsystem(tmp_path,code,storage) as f,real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True);prepare_owner_jobs(c)
+        current=normal.open_current(f['root'],project_root=ROOT)
+        before=source(c);revision=current.revision
+        unrelated={k:v for k,v in current.manifest['groups'].items()
+            if k.startswith(scopes.ROUTINES) and int(k.rsplit('/',1)[1],16)>=46}
+        capture=scopes.capture;calls=[]
+        def selected(document,raw,**kw):
+            assert kw.get('entry_starts')=={0}, 'normal owned publication requested whole-owner proof reconstruction'
+            calls.append(sorted(kw['entry_starts']))
+            return capture(document,raw,**kw)
+        with patch.object(scopes,'capture',selected):
+            saved=mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,
+                'kind':'array','array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        assert calls==[[0]]
+        after=normal.open_current(f['root'],project_root=ROOT)
+        assert all(after.manifest['groups'][k]==v for k,v in unrelated.items())
+        assert 'Pair_second(a0)' in c.call('inspect',source_offset=24)['instructions']['items'][0]['text']
+        # Proof preservation is exact, not re-binding unrelated proof hashes.
+        # A separate process reopens the same durable owner and exact inverse.
+        with fresh_server() as (other,_):
+            reopened=Session(other,f)
+            assert 'Pair_second' in str(reopened.call('query',kind='references',source_offset=24,direction='outgoing')['items'])
+            undo(reopened,saved['action'])
+            assert reopened.ready()['revision']==revision and source(reopened)==before
+        record_property('owned_proof_roots',{'code':code,'storage':storage,'captured_starts':calls,
+            'preserved_unrelated_routine_proofs':len(unrelated)})
