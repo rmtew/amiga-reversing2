@@ -818,13 +818,21 @@ def semantic_binding(groups,fields):
     return {name:identity(groups[name]) if name in groups else None for name in ('policy/'+f for f in fields) if name!='policy/entry_comments'}
 
 
+def dependency_binding_current(current,header):
+    """Current meaning of the complete saved policy read-set, never refresh it."""
+    stamp=header.get('physical_policy_binding')
+    if stamp is None:return None
+    authority=require(current)
+    return (stamp.get('schema')==SCHEMA and stamp.get('fields')==authority['policy_fields'] and
+            stamp.get('roots')==semantic_binding(current.manifest['groups'],authority['policy_fields']))
+
+
 def project_dependency_header(current,document):
     """Cold legacy meaning, only when the recorded keyed binding is current."""
     header=document.get('source_dependencies',{})
     stamp=header.get('physical_policy_binding')
     if stamp is None:return
-    actual=semantic_binding(current.manifest['groups'],stamp['fields'])
-    if stamp.get('schema')!=SCHEMA or stamp.get('roots')!=actual:
+    if not dependency_binding_current(current,header):
         document['source_dependencies']={**header,'policy_sha256':None,'observed_inputs_unavailable':True}
         return
     document['source_dependencies']={k:v for k,v in header.items() if k!='physical_policy_binding'}

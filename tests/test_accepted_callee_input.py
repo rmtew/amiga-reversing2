@@ -488,9 +488,14 @@ def test_normal_binding_uses_keyed_physical_policy_authority(tmp_path,record_pro
         with pytest.raises(ValueError,match='physical policy dependency'):
             physical.check(changed,claim)
         assert 'Pair_second(a0)' in client.call('inspect',source_offset=24)['instructions']['items'][0]['text']
+        observed=client.call('query',kind='instruction_inputs',source_offset=24,expected_revision=saved['revision'])
+        assert observed['available'], 'owned source input reader ignored the current keyed dependency binding'
+        a0=next(r for r in observed['items'] if r['register']=='A0')
+        assert a0['struct_name']=='Pair' and a0['source_target'] is None
         with fresh_server() as (other,_):
             reopened=Session(other,f)
             assert 'Pair_second' in str(reopened.call('query',kind='references',source_offset=24,direction='outgoing')['items'])
+            assert reopened.call('query',kind='instruction_inputs',source_offset=24)['items']==observed['items']
             undo(reopened,saved['action']);assert reopened.ready()['revision']==base and source(reopened)==text
         record_property('keyed_physical_authority',{'schema':group['owner_policy_schema'],'claim':claim})
 

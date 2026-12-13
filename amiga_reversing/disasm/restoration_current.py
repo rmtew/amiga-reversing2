@@ -1039,14 +1039,18 @@ def _observed_inputs(current, body):
     _instruction(current, offset)
     if 'source_dependencies' not in current.manifest['groups']:
         return {**_revision(current), 'available':False, 'items':[], 'reason':'No recorded converged input.'}
+    from amiga_reversing.tools import definition_owned_program as primary
     local_rows=current.manifest['groups'].get('source_dependency_rows')
     group=(current._chunk('source_dependencies',current.manifest['groups']['source_dependencies']['object'])
-           if local_rows else current.value('source_dependencies'))
+           if local_rows or primary.present(current) else current.value('source_dependencies'))
     if group.get('observed_inputs_unavailable'):
         return {**_revision(current), 'available':False, 'items':[], 'reason':group['observed_inputs_unavailable']}
     if any(start<=offset<end for start,end in group.get('unavailable_ranges',[])):
         return {**_revision(current),'available':False,'items':[], 'reason':'Scoped source update withdrew this optional converged observation.'}
-    if group.get('component_bound'):
+    if group.get('physical_policy_binding') is not None:
+        from amiga_reversing.tools.definition_physical_policy import dependency_binding_current
+        policy_matches=dependency_binding_current(current,group)
+    elif group.get('component_bound'):
         policy_matches=group.get('scope_epoch_identity')==dc.sha(dc.canonical(current.manifest['groups'].get('source_scope_epoch')))
     else:
         policy = {g['path'][1]: current.value(name) for name,g in current.manifest['groups'].items()
@@ -1059,8 +1063,10 @@ def _observed_inputs(current, body):
             any(name in current.manifest['groups'] for name in (
                 'source_record_views','source_routine_inputs','source_expression_ownership'))):
         return {**_revision(current), 'available':False, 'items':[], 'reason':'Recorded input does not cover current semantic definitions.'}
-    all_rows=([r for d in local_rows['chunks'].values() if d['start']<=offset<d['end']
-               for r in current._chunk('source_dependency_rows',d)] if local_rows else group['rows'])
+    from amiga_reversing.tools.source_definition_records import dependency_rows_at
+    all_rows=(dependency_rows_at(current,0,offset) if primary.present(current) or local_rows and local_rows.get('schema')==primary.SCHEMA else
+        [r for d in local_rows['chunks'].values() if d['start']<=offset<d['end']
+         for r in current._chunk('source_dependency_rows',d)] if local_rows else group['rows'])
     rows = [r for r in all_rows if r['kind']==11 and r['section']==0 and r['consumer']==offset]
     items = {}
     for row in rows:
