@@ -11043,3 +11043,129 @@ old-proof comparison-elision trial consumed 77.80 s plus a 38.22 s
 compatibility/observer check; its ~1.66 KB/48-lookup saving did not address the
 main boundary and was left out. No repeated engine build, private admission,
 default/authority change or target publication occurred.
+
+## Keyed physical-policy authority after 2f53ec05
+
+Test-first `a4155cdd`; primary implementation `e3c9909d`; composed-inverse
+caller repair `b74f91c4`; current-input reader `6d8ea595`; completeness/withdrawal
+guard `3fb7f233`. [Pinned commands, outcomes and actual phase counters](validation/restore-keyed-physical-policy-authority-v1.json).
+Engine `a32ddc51…` is unchanged. No engine build or integrated sweep was run.
+
+**Gate changed:** all three **unchanged** normal raw binding work cases
+(base/code64/storage64) pass: no `current.document`, whole symbol resolution,
+whole-family borrow/iteration, or unrelated source payload reads across save,
+current source/outgoing references and scoped diff. The same nine actual native
+instructions produce caller/helper, physical body and source-use replacement.
+Clean full semantic/diff comparisons, fresh reopen and exact inverse pass.
+This is not a flat total-metadata, allocation, disk-scale or latency result.
+
+`source_policy_inputs` v2 now owns keyed independent assertions and native
+namespace/consumer contributions at the existing authenticated component root.
+Layouts and projected physical rows use stable owner/extent keys. Complete
+extent/name lookups include absence; foreign owner/input/engine/context binding,
+changed type/call inputs and real outside readers cannot be silently ignored.
+Missing, unknown or escaping native observations remain explicit barriers.
+The normal typed input goes to the existing accepted-program producer and one
+atomic publisher. A saved whole-family fingerprint is no longer its permission.
+The old v1 fingerprint exists only in cold interchange/wider compatibility.
+
+Eligible raw source uses the existing `accepted_source_program` cells and
+separately addressed `accepted_source_dependencies`. Old source-selection,
+expression and diagnostic families are removed from these roots, not retained
+as writable aliases. Native identifiers remain partial where their producer
+is partial; no complete rename permission is invented. Physical declarations
+keep native coordinate/type identity and emission order across renaming.
+Current source, outgoing references, diff and explicitly requested converged
+inputs consume these same records. Converged inputs require the complete saved
+policy binding; an omitted type dependency does not become current. A nominal
+`Pair` observation still does not invent a concrete pointee.
+
+The coherent pin at `e3c9909d` is **41 pass / 1 product regression / 0 skipped**,
+284.66 s. Counts include 24 native/guard prerequisites, three selected-proof
+stage witnesses, three raw lifecycle/authority/migration witnesses, one disk
+correctness/frozen proof, three original ordinary-work cases, four concurrency
+cases and four focused compatibility tests. Stage witnesses are not substitutes
+for the three end-to-end assertions. The sole failure was non-LIFO composed
+inverse: its existing caller omitted the required native body capture. The
+unchanged code64 concurrency/selective-inverse case passes at `b74f91c4`
+(110.83 s), including both undo orders and independent clean comparisons. This
+is a separately pinned follow-up, not a second all-42 run.
+
+A focused red exposed the existing `instruction_inputs` reader ignoring the
+new binding (9.02 s). Its shared-binding/read-site repair plus migration pass
+at `6d8ea595` (two tests, 22.65 s); complete-binding omission and post-undo actual
+input withdrawal pass at `3fb7f233` (one test, 10.71 s). The frozen disk proof
+remains pinned to `e3c9909d` and the unchanged engine; no later byte-emitter
+change or new machine/cache claim is made. Disk proof covers one canonical
+owner, same-address overlay/unrelated owner preservation, fresh reopen/inverse
+and independent native/vasm complete-media equality, not disk64 scaling.
+
+### Ownership/layout ledger for this slice
+
+| Actual representation/buffer | Owner/lifetime and copies |
+| --- | --- |
+| Primary physical row `[ordinal, definition]`; extent/type/name aliases | Existing immutable component/index. Aliases reference the same payload. No second policy map/cache. Ordering is cold emission metadata; identity is owner/coordinate/type. |
+| v2 independent/namespace/consumer contributions | Same atomic owner root. Distinct native namespace producer records retain separate contributions; selected positive/negative queries borrow only consumed rows. Old logical proofs are not refreshed when the codec changes. |
+| `AcceptedPhysicalBinding` selected dictionaries and native input arrays | One operation/resource frame. Python descriptors are borrowed; selected candidate dictionaries and ctypes handoff arrays are operation-owned. No per-cell native heap representation was added. |
+| Native before/after generations and artifacts | Existing solver, transfer and capture ownership. Complete site outputs are copied across the existing FFI; artifact closes after capture. No native arena is saved or retained as authority. |
+| Publisher consumed/written sets and immutable ancestors | Existing `ScopedComponentUpdate` and final guarded HEAD. Final object/original/tool authentication and durability stay intact. Frozen readers keep their revision. |
+
+Measured allocation requests below are C allocator instrumentation, not total
+owned capacity, Python allocation count, live/peak memory or cache locality.
+Those measurements are not newly supplied. Full admission/migration owns its
+whole-state audit; normal reopen does not replay. The migration witness uses
+the actual state entry, preserves existing logical proof values verbatim and
+forbids `dc.migrate`/`reconcile_artifact` during migration. Old fixture generation
+is a one-time full importer, not credited as migration work.
+
+| Whole ordinary raw semantic job at e3c9909d | Base | Code64 | Storage64 |
+| --- | ---: | ---: | ---: |
+| Native requests | 459 | 481 | 471 |
+| Native requested bytes | 3,936,943 | 4,118,032 | 4,035,952 |
+| Authenticated object/index bytes | 595,669 | 940,326 | 858,259 |
+| Definition payload portion | 143,670 | 143,708 | 143,708 |
+| Index portion | 451,999 | 796,618 | 714,551 |
+| All instrumented JSON parse bytes | 327,579 | 556,045 | 508,863 |
+| Index lookups | 38,610 | 42,154 | 52,149 |
+| Authenticated object/index bytes under lock | 363,229 | 540,148 | 501,025 |
+| File syncs, whole job | 259 | 273 | 281 |
+| Exclusive lock held, seconds | .092 | .397 | .194 |
+| Client save-completion observation, seconds | 1.630 | 2.655 | 2.244 |
+| Through actual current source + outgoing references, seconds | 1.917 | 3.216 | 2.622 |
+
+These are single instrumented CLI observations, including readiness polling,
+not repeated unprofiled medians or pure commit clocks. Server interpretation
+routes measured .064/.240/.122 s; these exclude CLI startup and are not a
+foreground client-budget pass. The mutable native guard still reads
+**14,638,960 bytes under lock**. Authentication has not been moved or waived.
+
+**Cost tradeoff remains material.** Against the preceding same-engine receipt,
+authentication changes 450,537/2,876,568/1,012,936 to
+595,669/940,326/858,259 bytes. All-JSON parse bytes change
+181,417/1,212,744/400,256 to 327,579/556,045/508,863. Base cost increases;
+storage parsing and base/storage lookup counts also regress. File syncs rise
+from 157/161/159 to 259/273/281. Removing unrelated payloads is real, but the
+routed/proof/publication representation is **not** an overall performance
+qualification. No ceiling or existing strict control is raised.
+
+### Audit/retirement update
+
+| Code boundary / finding | Disposition and remaining exit proof |
+| --- | --- |
+| `_save_impl` full-document accepted-binding attempt | Removed for the certified ordinary binding class. `AcceptedPhysicalBinding` supplies keyed input and the shared native/publisher contract. Unsupported closure uses the single measured wider producer. |
+| v1 owner/policy authority and old raw source-family writes | Replaced for admitted eligible roots. Old encoding is read-only migration/cold interchange; full wider production can explicitly replace unsupported coverage. Retain readers until migration/full-replacement gates permit deletion. |
+| Current source/reference/diff/input adapters | Selected owned-cell readers are exercised. Diff no longer reads absent legacy expressions or counts physical aliases as duplicate declarations. The input reader checks the same complete binding, including withdrawal/reopen. Incoming/unanchored and unsupported producer reads remain wider. |
+| Compatible rebase and non-LIFO inverse | Existing wider composer is retained, with common actual native body capture at each publisher caller. Original result is not discarded/re-solved. This is explicit wider work, not bounded composition or a second writer. |
+| Publication/index work and extra barriers | **Open.** `definition_physical_policy._prepare_binding` constructs multiple effective indexed roots while deriving proofs and namespace dependencies; final publication/authentication still traverses ancestry. No unrelated payload scan remains in the certified class, but repeated routed/staged metadata and durability cost remain. A shared transaction/proof staging boundary must remove this without a shadow store, dropped barriers or excluding counters. |
+| Other semantic/context/alias/external-owner coverage | **Open/conservative.** Raw owned-cell type operations without complete regional output use wider native replacement; unproved consumers, memory/escape, canonical-symbol/package producers and arbitrary cross-owner propagation are not certified by this fixture. |
+| Absolute allocation, strict total work, 250 ms, mutable tool custody | **Still open.** Historical allocation controls are not re-scored from another fixture. No inherited cold/live median, machine cache, disk64 scale or full replacement claim. |
+
+Iteration overhead: focused 8–14 s runs diagnosed real diff/ordering, storage
+admission shadowing and normalized-source-group issues. Separate diagnostic
+repeats/observer repair did not earn acceptance credit. One migration setup
+first hit its stale-import guard before the intended assertion; the old full
+fixture was repaired, then migration was proved without replay. There was one
+coherent focused qualification, one targeted selective-inverse rerun and the
+small current-input red/green follow-ups above. No unchanged native rebuild,
+private/game admission, integrated matrix, default/authority, target, Pandora,
+pilot, main or merge change.
