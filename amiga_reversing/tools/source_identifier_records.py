@@ -99,7 +99,8 @@ def _producer_chunks(base,name,group):
 
 def validate_changes(base,changes,removed,*,restore_prior=None):
     LOADED_SOURCE.require_current()
-    relevant={'source_selections','source_globals/labels','source_globals/identifier_contract'}
+    from . import definition_owned_program as primary
+    relevant={'source_selections','source_globals/labels','source_globals/identifier_contract',primary.GROUP}
     if not (relevant & (changes.keys()|set(removed))):return
     name='source_globals/identifier_contract'
     prior=base.manifest['groups'].get(name)
@@ -125,11 +126,26 @@ def validate_changes(base,changes,removed,*,restore_prior=None):
     if contract is None:
         if prior is not None:raise ValueError('identifier contract cannot be dropped')
         return  # Old producer records keep explicit legacy/unqualified status.
-    if {'source_selections','source_globals/labels'} & set(removed):
+    if 'source_globals/labels' in removed or 'source_selections' in removed and primary.GROUP not in changes:
         raise ValueError('identifier producer family cannot be omitted')
     if base._chunk(name,contract['object'])!=CONTRACT:raise ValueError('incompatible identifier coverage contract')
     dll=_dll(base.manifest['header'])
+    if primary.GROUP in changes:
+        group=changes[primary.GROUP];primary.require_header(group,primary.GROUP)
+        previous=base.manifest['groups'].get(primary.GROUP)
+        keys=group['chunks'].changed_keys(previous['chunks']) if previous is not None else group['chunks']
+        units=[]
+        for key in keys:
+            d=group['chunks'].get(key)
+            if d is None:continue
+            value=primary.read(base,d);unit=primary.unit(value)
+            _unit(dll,base.raw,unit)
+            if previous is None:units.append(unit)
+        if previous is None:
+            from .source_definition_records import OwnedOutputReplacement
+            OwnedOutputReplacement._coverage(units,len(base.raw))
     for name in ('source_selections','source_globals/labels'):
+        if name=='source_selections' and (name in removed or primary.GROUP in changes):continue
         group=changes.get(name)
         if group is None:
             if prior is not None:continue

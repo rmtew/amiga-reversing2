@@ -1808,6 +1808,9 @@ def dependency_rows_at(current,section,offset):
     if (group is None or group.get('path')!=['source_dependencies','rows'] or
             not hasattr(group.get('chunks'),'prefix_items')):
         raise ValueError('source-site dependencies require indexed admission')
+    if group.get('schema')==primary.SCHEMA:
+        descriptor=group['chunks'].get(key)
+        return [] if descriptor is None else primary.observations(current,descriptor,name='source_dependency_rows',group=group)
     rows=[]
     for name,descriptor in group['chunks'].prefix_items(key+':'):
         values=current._chunk('source_dependency_rows',descriptor)
@@ -1822,7 +1825,7 @@ def dependency_rows_at(current,section,offset):
 if __name__ == "__main__":
     main()
 
-def reconcile_owned_binding(before, candidate, raw, dll):
+def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None):
     """One owned caller/data generation, using ordinary call-entry transfer.
 
     This currently consumes the wider preparer's authenticated projection. It
@@ -1860,7 +1863,9 @@ def reconcile_owned_binding(before, candidate, raw, dll):
     if any(before['policy'].get(k)!=candidate['policy'].get(k)
             for k in before['policy'].keys()|candidate['policy'].keys() if k not in allowed):
         raise WiderAnalysisRequired('owned binding changes an unowned policy dependency')
-    owners.validate(before);owners.validate(candidate)
+    if accepted_inputs is None:
+        owners.validate(before);owners.validate(candidate)
+    else:accepted_inputs.require(before,candidate)
     if owners.GROUP not in before or owners.GROUP not in candidate or (
             {k:v for k,v in before[owners.GROUP].items() if k!='projected_sha256'}!=
             {k:v for k,v in candidate[owners.GROUP].items() if k!='projected_sha256'}):
@@ -1868,7 +1873,9 @@ def reconcile_owned_binding(before, candidate, raw, dll):
     # The same closed read-only proof used by composition covers outside
     # consumers too. Unknown memory, escape and overlapping producer claims
     # must widen, even if the selected instruction list looks complete.
-    try:composition._witness(before)
+    try:
+        if accepted_inputs is None:composition._witness(before)
+        else:composition._witness_rows(before,before['source_dependencies'])
     except ValueError as refusal:raise WiderAnalysisRequired(str(refusal)) from refusal
     old={r['layout_id']:r for r in before['policy'].get('data_block_layouts',[])}
     new={r['layout_id']:r for r in candidate['policy'].get('data_block_layouts',[])}
@@ -2005,6 +2012,7 @@ def reconcile_owned_binding(before, candidate, raw, dll):
             u['identifier_contribution']=identity
         for r,identity in zip(value['globals']['labels'],labels,strict=True):r['identifier_definition']=identity
         value['units']=units
+        if accepted_inputs is not None:value=accepted_inputs.resolve_output(value)
         return value
     a,b=(named(p['generation']) for p in result['programs'])
     def strip_unit(u):return {k:v for k,v in u.items() if k not in ('schema','complete_source_definition','identifier_contribution')}
@@ -2066,6 +2074,7 @@ def reconcile_owned_binding(before, candidate, raw, dll):
         r for r in before['source_dependencies']['rows'] if not(r['consumer'] in sites and r['kind'] in model)]+[r for r in observed[1] if r['kind'] in model],
         'policy_sha256':dc.sha(dc.canonical({k:v for k,v in candidate['policy'].items() if k!='entry_comments'}))}
     composition._namespace(updated)
+    if accepted_inputs is not None:accepted_inputs.require_namespace(updated)
     # This is the existing named interchange digest, not a refreshed type or
     # routine proof. The shared publisher independently derives those proofs.
     updated['source_definition_admission_sha256']=dc.sha(dc.canonical({k:updated[k] for k in ('source_globals','source_selections','source_presentation')}))

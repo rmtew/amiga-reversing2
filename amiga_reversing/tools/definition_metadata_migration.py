@@ -44,6 +44,23 @@ def migration_groups(current):
             value={**value,'chunks':MetadataMap.create(current.store.root,dict(chunks),domain=chunks.index.domain)}
             changes[name]=value;rebuild=True
         rows[name]=value
+    from . import definition_physical_policy as physical,definition_components as cc
+    old=previous.get(physical.GROUP)
+    if old is not None and old.get('owner_policy_schema')!=physical.SCHEMA:
+        # Explicit cold admission derives a primary encoding from the saved
+        # definitions, not replay or a new semantic solve. Existing logical
+        # type/routine proofs remain verbatim and must still pass on use.
+        document=current.document()
+        for family in physical.FAMILIES:
+            name='policy/'+family
+            value=document['policy'].get(family)
+            if not isinstance(value,list) or not physical.eligible(family,value):
+                raise ValueError('physical policy cannot be admitted without complete primary identities')
+            rows[name]=cc._group(current.store.root,['policy',family],value)
+            changes[name]=rows[name]
+        admitted=physical.admit(current.store.root,document,rows)
+        for name in admitted.removed:rows.pop(name,None);changes.pop(name,None)
+        rows.update(admitted);changes.update(admitted);rebuild=True
     from . import definition_owned_program as owned_program
     marker='source_globals/symbol_program'
     if marker in rows and owned_program.GROUP not in rows:

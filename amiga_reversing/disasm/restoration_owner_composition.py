@@ -50,6 +50,11 @@ def _witness(doc):
             group.get('policy_sha256') != dc.sha(dc.canonical({
                 k: v for k, v in doc['policy'].items() if k != 'entry_comments'}))):
         _refuse('missing or stale native dependency witness')
+    return _witness_rows(doc,group)
+
+
+def _witness_rows(doc,group):
+    """Native read-only/affine closure, after the caller authenticates inputs."""
     proofs = [r for r in group['rows'] if r['kind'] == 9]
     expected = {(r['section_index'], r['offset'], r['size']) for r in doc['definitions']['spans']}
     observed = {(r['section'], r['consumer'], r['width']) for r in proofs}
@@ -129,7 +134,7 @@ def _namespace(doc):
         claim(row.get('name'),('source',row.get('source_section_index',0),row.get('source_offset',0)))
     for row in doc['source_globals']['declarations']:
         identity=(('source',row.get('section_index',0),row.get('offset',0)) if row.get('has_source_target') else
-                  ('declaration',row['kind'],row.get('expression')))
+                  ('declaration',dc.sha(dc.canonical({k:v for k,v in row.items() if k not in ('source_symbol_row','identifier_definition')}))))
         claim(row.get('name'),identity)
     return names
 

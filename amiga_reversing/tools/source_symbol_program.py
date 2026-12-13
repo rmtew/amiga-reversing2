@@ -363,7 +363,18 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
         if effective(primary.PROOFS) is not None:primary.require_header(effective(primary.PROOFS),primary.PROOFS)
         if effective(primary.PROOFS) is None or any(effective(n) is not None for n in primary.LEGACY):
             raise ValueError('competing or incomplete accepted source authority')
-        if effective(marker) is None:raise ValueError('accepted source program lacks canonical namespace')
+        if effective(marker) is None:
+            LOADED_SOURCE.require_current()
+            from . import definition_physical_policy as physical
+            authority=effective(physical.GROUP)
+            if authority is None or authority.get('owner_policy_schema')!=physical.SCHEMA or authority.get('namespace_complete') is not True:
+                raise ValueError('accepted source program lacks canonical namespace')
+            from collections import ChainMap
+            import types
+            proposed=types.SimpleNamespace(manifest={'header':base.manifest['header'],
+                'groups':ChainMap(changes,base.manifest['groups'])})
+            physical.require(proposed)
+
     elif effective(primary.PROOFS) is not None:raise ValueError('orphan accepted source dependencies')
     if marker not in base.manifest['groups'] and marker not in changes:return
     LOADED_SOURCE.require_current()

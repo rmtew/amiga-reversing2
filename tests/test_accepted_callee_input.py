@@ -112,9 +112,11 @@ def test_normal_saved_definition_is_shared_region_input(tmp_path,record_property
                     [],[],[],[],dc.cb._platform_file_dll(ROOT),accepted_subject=current)
         # A consumed immutable object is still authenticated, rather than
         # trusted just because this operation previously read its identity.
-        group=current.manifest['groups']['source_dependency_rows']
-        descriptor=next(d for k,d in group['chunks'].prefix_items('00000000:00000018:')
-            if any(r['kind']==16 for r in current._chunk('source_dependency_rows',d)))
+        from amiga_reversing.tools import definition_owned_program as primary
+        depname=primary.PROOFS if primary.present(current) else 'source_dependency_rows'
+        group=current.manifest['groups'][depname]
+        descriptor=next(d for k,d in group['chunks'].prefix_items('00000000:00000018')
+            if any(r['kind']==16 for r in primary.observations(current,d,name=depname,group=group)))
         path=current.store.root/'objects'/(descriptor['sha256']+'.json');original=path.read_bytes()
         damaged=original.replace(b'accepted-call-definition-v1',b'Accepted-call-definition-v1')
         assert damaged!=original and len(damaged)==len(original)
@@ -139,7 +141,7 @@ def test_normal_saved_definition_is_shared_region_input(tmp_path,record_property
         assert profile['scope']=='accepted_caller_and_owned_data_region'
         assert profile['accepted_program_work']['selected_instructions']==9
         assert profile['accepted_program_work']['source_range']==[0,38]
-        assert profile['ordinary_work']['whole_owner_document_materialized'] is True
+        assert profile['ordinary_work']['whole_owner_document_materialized'] is False
         after=normal.open_current(f['root'],project_root=ROOT)
         assert imported.require_current(after).identity==imported.identity
         output=after.document()
@@ -447,10 +449,41 @@ def test_normal_binding_uses_keyed_physical_policy_authority(tmp_path,record_pro
         assert selected==next(r for r in before['policy']['data_block_layouts'] if r['layout_id']=='pairs')
         claim=physical.claim(current,[(0,30,38)],['record_pairs','absent_name'],owner_ids=['pairs'])
         assert claim['owners']['l:7061697273']
-        assert claim['namespace']['absent_name'] is None
+        assert claim['namespace']['absent_name']=={}
         assert physical.check(current,claim)
-        saved=mutate(client,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
-            'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        incomplete=copy.deepcopy(claim);incomplete['owners'].clear()
+        with pytest.raises(ValueError,match='dependency changed'):
+            physical.check(current,incomplete)
+        foreign=copy.deepcopy(claim);foreign['binding']['member']='same-address-other-owner'
+        with pytest.raises(ValueError,match='owner changed'):
+            physical.check(current,foreign)
+        from unittest.mock import patch
+        from amiga_reversing.tools import definition_components as cc
+        from amiga_reversing.disasm.binary_source import resolve_target_binary_source
+        parameters={'layout_id':'pairs','offset':0,'width':8,'kind':'array','array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'}
+        def forbidden(*a,**kw):raise AssertionError('selected physical input reconstructed the owner')
+        with patch.object(cc.CurrentDefinitions,'document',forbidden):
+            inputs=physical.AcceptedPhysicalBinding(current,parameters,f['root'],resolve_target_binary_source(f['root'],ROOT))
+        assert len(inputs.sites)==9 and [t['name'] for t in inputs.types]==['Pair']
+        descriptor=claim['owners']['l:7061697273']
+        path=current.store.root/'objects'/(descriptor['sha256']+'.json')
+        original=path.read_bytes();damaged=original.replace(b'record_pairs',b'Record_pairs')
+        assert len(original)==len(damaged) and original!=damaged
+        mode=path.stat().st_mode
+        try:
+            path.chmod(0o600);path.write_bytes(damaged)
+            with cc.object_access(current.store.root) as access:
+                physical.check(current,claim)
+                with pytest.raises(ValueError):access.bind_publication(current.store.root)
+        finally:path.write_bytes(original);path.chmod(mode)
+        native_save=physical.save
+        def certified(*args,**kwargs):
+            try:return native_save(*args,**kwargs)
+            except scopes.WiderAnalysisRequired as error:raise AssertionError('certified binding widened: '+str(error)) from error
+        with patch.object(physical,'save',certified):
+            saved=mutate(client,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+                'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        assert saved['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
         changed=normal.open_current(f['root'],project_root=ROOT)
         with pytest.raises(ValueError,match='physical policy dependency'):
             physical.check(changed,claim)
@@ -460,3 +493,51 @@ def test_normal_binding_uses_keyed_physical_policy_authority(tmp_path,record_pro
             assert 'Pair_second' in str(reopened.call('query',kind='references',source_offset=24,direction='outgoing')['items'])
             undo(reopened,saved['action']);assert reopened.ready()['revision']==base and source(reopened)==text
         record_property('keyed_physical_authority',{'schema':group['owner_policy_schema'],'claim':claim})
+
+
+def test_physical_authority_missing_observation_is_unknown(tmp_path):
+    from amiga_reversing.tools import definition_physical_policy as physical,definition_components as cc
+    rows=physical.dependency_entries(tmp_path,[],sites=[(0,0),(0,24)])
+    assert set(rows)=={'u:00000000:00000000:absent','u:00000000:00000018:absent'}
+    assert [cc._read(tmp_path,d)[2] for d in rows.values()]==['absent','absent']
+
+
+def test_normal_physical_authority_migrates_saved_policy_without_refreshing_proofs(tmp_path,record_property):
+    from unittest.mock import patch
+    from tests.test_restore_semantic_composition import subsystem
+    from tests.restore_workflow.fixture import real_server,ROOT,fresh_server
+    from tests.restore_workflow.run import Session
+    from tests.restore_workflow.concurrency import prepare_owner_jobs
+    from tests.restore_workflow.cases import mutate,undo,source
+    from amiga_reversing.disasm import restoration_current as normal
+    from amiga_reversing.tools import definition_physical_policy as physical,definition_components as cc
+    with subsystem(tmp_path) as f,real_server() as origin:
+        client=Session(origin,f);client.call('state',migrate_current_definitions=True);prepare_owner_jobs(client)
+        current=normal.open_current(f['root'],project_root=ROOT);document=current.document()
+        # Generate the previous portable encoding through the existing full
+        # importer. Only its newly replaced codec/admission is disabled here;
+        # normal reopen, authentication and migration are not mocked.
+        with patch.object(physical,'eligible',return_value=False),patch.object(physical,'admit',return_value=physical.AuthorityAdmission()):
+            old=cc.import_current(current.store,document,current.original,expected_parent=current.revision,capture_type_inputs=True)
+        assert old.manifest['groups'][physical.GROUP]['kind']=='value'
+        assert 'projected_sha256' in old.value(physical.GROUP)
+        proofs={n:old.value(n) for n in old.manifest['groups'] if n.startswith((scopes.PREFIX,scopes.ROUTINES))}
+        text=source(client)
+        def no_solve(*a,**kw):raise AssertionError('metadata migration replayed native analysis')
+        with patch.object(dc,'reconcile_artifact',no_solve),patch.object(dc,'migrate',no_solve):
+            result=client.call('state',migrate_current_definitions=True,expected_revision=old.revision)
+        admitted=normal.open_current(f['root'],project_root=ROOT)
+        assert admitted.revision==result['revision'] and physical.require(admitted)
+        assert all(admitted.value(n)==value for n,value in proofs.items())
+        for name in ('policy','definitions','source_globals','source_selections'):
+            assert admitted.document()[name]==document[name]
+        assert source(client)==text
+        with fresh_server() as (again,_):
+            reopened=Session(again,f)
+            changed=mutate(reopened,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+                'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+            assert changed['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
+            assert 'Pair_second(a0)' in reopened.call('inspect',source_offset=24)['instructions']['items'][0]['text']
+            undo(reopened,changed['action']);assert source(reopened)==text
+        record_property('physical_policy_migration',{'prior':old.revision,'admitted':admitted.revision,
+            'preserved_logical_proofs':len(proofs),'analysis_replay':False,'normal_reopen_binding_inverse':True})

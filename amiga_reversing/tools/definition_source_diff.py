@@ -22,6 +22,22 @@ def _changed_keys(before, after):
 
 
 def _changed_rows(before, after, name):
+    from . import definition_owned_program as primary
+    if name in ('source_globals/expressions','source_selections') and (primary.present(before) or primary.present(after)):
+        if not (primary.present(before) and primary.present(after)):
+            # Explicit encoding transition is a cold compatibility comparison.
+            return [owner.value(name) for owner in (before,after)]
+        groups=[owner.manifest['groups'][primary.GROUP] for owner in (before,after)]
+        keys=_changed_keys(*(g['chunks'] for g in groups));result=[]
+        for owner,group in zip((before,after),groups):
+            rows=[]
+            for key in keys:
+                descriptor=group['chunks'].get(key)
+                if descriptor is None:continue
+                cell=primary.read(owner,descriptor)
+                rows.extend(cell[5]) if name=='source_globals/expressions' else rows.append(primary.unit(cell))
+            result.append(rows)
+        return result
     groups = [owner.manifest['groups'].get(name) for owner in (before, after)]
     if groups[0] == groups[1]:
         return [], []
@@ -39,6 +55,8 @@ def _changed_rows(before, after, name):
             for key in chunk_keys:
                 descriptor = chunks.get(key)
                 if descriptor is None:
+                    continue
+                if descriptor.get('alias_of'):
                     continue
                 values = owner._chunk(name, descriptor)
                 rows.extend([row for _, row in values] if group['kind'] == 'paged-list' else values)

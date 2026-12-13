@@ -326,7 +326,7 @@ def open_artifact(
                                capture_source_selections=capture_source_selections, reconcile_only=False)
 
 
-def reconcile_artifact(document, original, *, control=False, runtime_views=False, canonical_output=False, accepted_preimage=None):
+def reconcile_artifact(document, original, *, control=False, runtime_views=False, canonical_output=False, accepted_preimage=None, accepted_inputs=None):
     """Recompute accepted-CFG decisions, or current-root closure; no text/listing build.
 
     This is explicitly wider semantic work, not ordinary reopen/view/export.
@@ -337,9 +337,13 @@ def reconcile_artifact(document, original, *, control=False, runtime_views=False
             raise ValueError('accepted caller/body generation cannot replace wider control or canonical admission')
         from .source_definition_records import reconcile_owned_binding
         from .definition_type_scopes import native_allocation_snapshot,WiderAnalysisRequired
-        raw=validate(document,original)
+        if accepted_inputs is not None:
+            from .definition_physical_policy import AcceptedPhysicalBinding
+            if type(accepted_inputs) is not AcceptedPhysicalBinding:
+                raise ValueError('unknown accepted physical input contract')
+        raw=validate(document,original) if accepted_inputs is None else accepted_inputs.raw
         dll=cb._platform_file_dll(ROOT);allocation=native_allocation_snapshot(dll);started=time.perf_counter()
-        try:result,work=reconcile_owned_binding(accepted_preimage,document,raw,dll)
+        try:result,work=reconcile_owned_binding(accepted_preimage,document,raw,dll,accepted_inputs=accepted_inputs)
         except WiderAnalysisRequired as refusal:
             after=native_allocation_snapshot(dll)
             refusal.accepted_program_attempt={'seconds':time.perf_counter()-started,

@@ -190,7 +190,7 @@ def logical_identity(group):
     """
     from .definition_checkpoint import sha,canonical
     from .definition_components import CONTROL_SITES
-    if group.get('row_identity')==CONTROL_SITES or group.get('policy_records')=='accepted-policy-records-v1':
+    if group.get('row_identity')==CONTROL_SITES or group.get('policy_records')=='accepted-policy-records-v1' or group.get('physical_policy')=='accepted-physical-rows-v1':
         chunks=group['chunks']
         if not isinstance(chunks,MetadataMap):raise ValueError('control-site identity requires primary indexed admission')
         return sha(canonical({**group,'chunks':{'schema':CHUNKS,'index':chunks.descriptor}}))
@@ -208,7 +208,7 @@ def store_group(root, value, *, inline=False,version=1):
     from .definition_type_scopes import _control_dependency
     control_identity=inline and version==2 and _control_dependency('/'.join(group['path']))
     from .definition_components import CONTROL_SITES
-    primary_identity=group.get('row_identity')==CONTROL_SITES or group.get('policy_records')=='accepted-policy-records-v1'
+    primary_identity=group.get('row_identity')==CONTROL_SITES or group.get('policy_records')=='accepted-policy-records-v1' or group.get('physical_policy')=='accepted-physical-rows-v1'
     if control_identity and not primary_identity:
         # Legacy logical descriptors and admitted primary control roots have
         # distinct versioned identities; neither expands the other implicitly.

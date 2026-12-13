@@ -209,8 +209,10 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                 if owner_id is None:
                     ids = {row['layout_id'] for row in parameters.get('renames', [])}
                     owner_id = next(iter(ids)) if len(ids) == 1 else None
-                action['data_block_layout'] = next((row for row in changed.value('policy/data_block_layouts')
-                                                     if row['layout_id'] == owner_id), None)
+                from amiga_reversing.tools import definition_physical_policy as physical
+                group=changed.manifest['groups'].get('policy/data_block_layouts')
+                action['data_block_layout'] = (physical.owner(changed,owner_id) if physical.present(group) and owner_id is not None else
+                    next((row for row in changed.value('policy/data_block_layouts') if row['layout_id']==owner_id),None))
             result = {'revision': changed.revision, 'subject_revision': changed.revision,
                       'current_evidence':False,'evidence_scope':'published_revision',
                       'authority': 'current_definitions_review_v1',
@@ -288,6 +290,11 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         if not prepare_only and callable_inputs.has_dependents(current):
             return callable_inputs.save_coupled(current,directory,source,intents,comments,pending)
         intents=callable_inputs.resolve_intents(current,intents)
+        from amiga_reversing.tools import definition_physical_policy as physical
+        from amiga_reversing.tools.definition_type_scopes import WiderAnalysisRequired
+        if not prepare_only and len(intents)==1 and intents[0][0]=='target.data_block.element.set':
+            try:return physical.save(current,directory,source,intents,comments,pending)
+            except WiderAnalysisRequired as refusal:pending['keyed_physical_refusal']=str(refusal)
         from amiga_reversing.tools import definition_type_scopes
         if not prepare_only and len(intents)==1 and intents[0][0] in {'target.code.seed','target.seed.remove'}:
             from amiga_reversing.tools import definition_control_regions
@@ -394,22 +401,12 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
                        for r in baseline['definitions']['facts']):
                     raise ValueError('wider control analysis required: independent root has no current owner definition')
         contextual=bool(candidate.get('source_routine_inputs'))
-        region_preimage=None
-        if not canonical and not contextual and all(c=='target.data_block.element.set' for c,_ in intents):
-            # The shared producer replaces the complete caller/helper and data
-            # contribution. Unknown closures remain explicit wider work.
-            from amiga_reversing.tools.definition_type_scopes import WiderAnalysisRequired
-            try:
-                artifact,captured,_=dc.reconcile_artifact(candidate,current.original,accepted_preimage=baseline)
-                region_preimage=baseline
-            except WiderAnalysisRequired as refusal:
-                pending['accepted_owner_refusal']=str(refusal)
-                pending['accepted_owner_attempt']=getattr(refusal,'accepted_program_attempt',None)
-        if region_preimage is None:
-            artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, canonical_output=canonical and not contextual, **({'control':True, 'runtime_views':runtime_views} if control else {}))
+        # Certified bindings already returned through keyed accepted inputs.
+        # Unsupported closures use the one wider producer, not a second
+        # whole-document attempt at the same selected transaction.
+        artifact, captured, _ = dc.reconcile_artifact(candidate, current.original, canonical_output=canonical and not contextual, **({'control':True, 'runtime_views':runtime_views} if control else {}))
         with contextlib.closing(artifact):
-            candidate = (captured['accepted_program_replacement'] if region_preimage is not None else
-                         sr.capture_source_definitions(candidate, artifact, captured,raw=current.raw))
+            candidate = sr.capture_source_definitions(candidate, artifact, captured,raw=current.raw)
             extent_work={'scope':'one shared full/selected admission contract; proofs rederived by atomic publisher; pre-projection refresh retired'}
             profile = dict(artifact._definition_profile)
             profile['accepted_context_regions']=captured.get('accepted_context_regions',[])
@@ -453,12 +450,13 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             candidate=symbols.install_program(candidate,captured['canonical_program'],schema=current.manifest["groups"][symbols.GROUP]["header"]["schema"])
             profile['owned_output']={**output.report,'control_input_fields':control_fields,'runtime_views_changed':runtime_views}
             profile['canonical_projection']='native owned accepted-program handoff; no named DTO reconstruction'
+        if not contextual and not canonical:owned_bodies=captured.get('owned_body_output')
         removed = ({'record_projection_inputs','source_expression_ownership'}-candidate.keys()) & current.manifest['groups'].keys()
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
             removed.add(owners.GROUP)
         preparing_at=time.perf_counter()
         prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL,
-            compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed,objects=publication_objects,owned_bodies=owned_bodies,accepted_preimage=region_preimage)
+            compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed,objects=publication_objects,owned_bodies=owned_bodies)
         if prepared.owned_proof_work is not None:
             profile['owned_proof_replacement']={**prepared.owned_proof_work,'prepare_seconds':time.perf_counter()-preparing_at}
         if canonical:

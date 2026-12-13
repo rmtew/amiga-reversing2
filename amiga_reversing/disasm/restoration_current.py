@@ -827,6 +827,18 @@ def _verification_identity(current):
 
 def _source_references(current, *, outgoing_source=None):
     """Read accepted source decisions, not speculative facts or relocation anchors."""
+    from amiga_reversing.tools import definition_owned_program as primary,definition_physical_policy as physical
+    if (outgoing_source is not None and primary.present(current) and
+            'source_globals/symbol_program' not in current.manifest['groups'] and
+            current.manifest['groups'].get(physical.GROUP,{}).get('owner_policy_schema')==physical.SCHEMA):
+        refs_group=current.manifest['groups'].get('policy/manual_runtime_address_refs')
+        if refs_group is None or refs_group['kind']=='value' and current._chunk('policy/manual_runtime_address_refs',refs_group['object']) in (None,[]):
+            physical.require(current)
+            _,_,value=primary.at(current,outgoing_source)
+            unit=primary.unit(value)
+            layouts=physical.intersect(current,'data_block_layouts',0,outgoing_source,outgoing_source+1)
+            yield from _source_reference_records(current,[unit],value[5],layout_rows=layouts,runtime_rows=[])
+            return
     if 'source_globals/symbol_program' in current.manifest['groups']:
         from amiga_reversing.tools import source_symbol_program as symbols
         from amiga_reversing.tools import definition_owned_program as primary
@@ -891,14 +903,14 @@ def _source_references(current, *, outgoing_source=None):
         current._iter_rows('source_globals/expressions'))
 
 
-def _source_reference_records(current,units,expressions):
+def _source_reference_records(current,units,expressions,*,layout_rows=None,runtime_rows=None):
     """Extract references from the accepted producer records, not family aliases."""
     import ctypes as C
 
     from amiga_reversing.tools import source_definition_records as sr
     from amiga_reversing.tools.definition_revisions import _pin_decoder
 
-    layouts = current.value('policy/data_block_layouts') if 'policy/data_block_layouts' in current.manifest['groups'] else []
+    layouts = (current.value('policy/data_block_layouts') if 'policy/data_block_layouts' in current.manifest['groups'] else []) if layout_rows is None else layout_rows
     owner_refs = {ref['data_block_ref_id']: ref for owner in layouts
                   for element in owner['elements'] if (ref := element.get('reference_interpretation'))}
     reference_cells = {(owner['hunk'], owner['source_start']+ref['offset'], ref['target_hunk'], ref['target_offset']): ref
@@ -948,7 +960,7 @@ def _source_reference_records(current,units,expressions):
 
     if 'policy/manual_runtime_address_refs' in current.manifest['groups']:
         from amiga_reversing.disasm.effective_metadata import _data_block_interpreted_ref_symbol
-        for ref in current.value('policy/manual_runtime_address_refs'):
+        for ref in (current.value('policy/manual_runtime_address_refs') if runtime_rows is None else runtime_rows):
             if ref.get('owner_kind') != 'data_block_interpreted_ref' or ref.get('xref_generation_mode') == 'none':
                 continue
             if (ref.get('hunk') or 0, ref['addr'], ref['target_hunk'], ref['target_offset']) in emitted_data_targets:

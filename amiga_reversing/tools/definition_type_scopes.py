@@ -530,6 +530,8 @@ def canonical_layout_declarations(current,rows,types):
 def _replace_layouts(current,before,after,work):
     from amiga_reversing.tools import definition_components as cc
     name='source_globals/declarations';group=current.manifest['groups'][name]
+    from . import definition_physical_policy as physical
+    if physical.present(group):return physical.replace(current,'source_declarations',before,after)
     if group['kind']!='ordered-list':raise WiderAnalysisRequired('declaration cells need admission')
     old={row['name']:row for row in before};new={row['name']:row for row in after}
     if len(old)!=len(before) or len(new)!=len(after):raise WiderAnalysisRequired('ambiguous declaration symbol')
@@ -790,6 +792,9 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     from . import definition_policy_records as records
     if not all(records.present(groups.get('policy/'+family)) for family in ('custom_structs','entry_register_seeds')):
         raise WiderAnalysisRequired('selected policy inputs require explicit keyed admission')
+    from . import definition_owned_program as primary
+    if primary.present(current) and 'source_globals/symbol_program' not in groups:
+        raise WiderAnalysisRequired('owned raw source needs complete native type output replacement')
     from .definition_callable_imports import imports,policy as callable_policy
     if imports(callable_policy(current,kind='import')) or any(
             c=='target.function_summary.add' and p.get('callable_kind')=='import' for c,p in intents):

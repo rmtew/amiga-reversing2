@@ -470,6 +470,10 @@ def control_site_value(group, chunks):
 
 
 def _group_layout(path, value, put, *, control_sites=False, policy_records=True):
+    if len(path)==2 and path[0]=='policy' and isinstance(value,(list,tuple)):
+        from . import definition_physical_policy as physical
+        if path[1] in physical.FAMILIES and physical.eligible(path[1],value):
+            return physical.layout(path,list(value),put)
     if policy_records and len(path)==2 and path[0]=='policy':
         from .definition_policy_records import FAMILIES,layout
         if path[1] in FAMILIES and isinstance(value,(list,tuple)):return layout(path,list(value),put)
@@ -517,7 +521,7 @@ def _group_layout(path, value, put, *, control_sites=False, policy_records=True)
         and value
         and all(_partition_key(r, path) is not None for r in value)
     ):
-        page_size = 2 if path == ["source_selections"] else 1 if path == ["source_globals", "labels"] else PAGE
+        page_size = 2 if path == ["source_selections"] else 1 if path in (["source_globals", "labels"],["definitions","labels"],["definitions","label_requests"]) else PAGE
         pages = defaultdict(list)
         for ordinal, row in enumerate(value):
             section, offset = _partition_key(row, path)
@@ -558,7 +562,7 @@ def _group_layout(path, value, put, *, control_sites=False, policy_records=True)
 
 def _group(root, path, value, *, control_sites=False):
     group=_group_layout(path, value, lambda rows: _put(root, rows),control_sites=control_sites)
-    if group.get('row_identity')==CONTROL_SITES or group.get('policy_records')=='accepted-policy-records-v1':
+    if group.get('row_identity')==CONTROL_SITES or group.get('policy_records')=='accepted-policy-records-v1' or group.get('physical_policy')=='accepted-physical-rows-v1':
         from .definition_group_index import MetadataMap
         group['chunks']=MetadataMap.create(root,group['chunks'])
     return group
@@ -880,6 +884,12 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             groups=MetadataMap.create(store.root,groups,groups=True,domain=FAMILY_DOMAIN)
             manifest={**manifest,'source_routing':PROFILE,'source_dependency_metadata':CONTROL_IDENTITIES,'groups':groups}
             manifest[FIELD]=prepare(store.root,groups,domain=INTERVAL_DOMAIN)
+        from . import definition_physical_policy as physical
+        authority=physical.admit(store.root,document,manifest['groups'])
+        if authority:
+            prior_groups=manifest['groups']
+            manifest={**manifest,'groups':prior_groups.changed(authority,authority.removed) if hasattr(prior_groups,'changed') else
+                {k:v for k,v in prior_groups.items() if k not in authority.removed}|authority}
         manifest = _publish(store, manifest)
     return CurrentDefinitions(store, manifest, original)
 
@@ -995,7 +1005,23 @@ class CurrentDefinitions:
         Do not expose the returned mutable containers or pass them to a writer.
         No semantic result or cross-request analysis cache is retained here.
         """
+        if group is None and name not in self.manifest['groups']:
+            from . import definition_owned_program as primary
+            if primary.present(self) and name in primary.LEGACY:
+                if name=='source_dependency_rows':
+                    return [r for d in self.manifest['groups'][primary.PROOFS]['chunks'].values() for r in primary.observations(self,d)]
+                units,expressions=primary.interchange(self)
+                return units if name=='source_selections' else expressions
         group = self.manifest["groups"][name] if group is None else group
+        if group.get('physical_policy'):
+            from .definition_physical_policy import full
+            return full(self,name,group)
+        if name=='source_dependency_rows' and group.get('schema')=='accepted-source-sites-v1':
+            from .definition_owned_program import observations
+            return [r for d in group['chunks'].values() for r in observations(self,d,name=name,group=group)]
+        if group.get('owner_policy_schema'):
+            from .definition_physical_policy import interchange
+            return interchange(self)
         if group.get('policy_records'):
             from .definition_policy_records import full
             return full(self,name,group)
@@ -1028,7 +1054,8 @@ class CurrentDefinitions:
 
     def value(self, name):
         borrowed = self._borrow_value(name)
-        if self.manifest["groups"][name]["kind"] in ("value","symbol-program"):
+        if name not in self.manifest['groups']:return copy.deepcopy(borrowed)
+        if self.manifest["groups"][name]["kind"] in ("value","symbol-program") or self.manifest['groups'][name].get('owner_policy_schema'):
             return copy.deepcopy(borrowed)
         return [copy.deepcopy(row) for row in borrowed]
 
@@ -1040,8 +1067,11 @@ class CurrentDefinitions:
         value() still returns independent mutable copies. No derived index or
         persisted authority is added.
         """
+        if name not in self.manifest['groups']:
+            for row in self._borrow_value(name):yield MappingProxyType(row)
+            return
         group = self.manifest["groups"][name]
-        if group.get('policy_records'):
+        if group.get('policy_records') or group.get('physical_policy'):
             for row in self._borrow_value(name):yield MappingProxyType(row)
             return
         if group["kind"] == "value":
@@ -1120,12 +1150,17 @@ class CurrentDefinitions:
         from . import definition_owned_program as owned_program
         for name, group in self.manifest["groups"].items():
             if name in (owned_program.GROUP,owned_program.PROOFS):continue
+            if group.get('owner_policy_schema'):continue
             target = document
             for part in group["path"][:-1]:
                 target = target.setdefault(part, {})
             target[group["path"][-1]] = (copy.deepcopy(self._chunk(name,group['object']))
                 if name=='source_dependencies' and 'source_dependency_rows' in self.manifest['groups'] else self.value(name))
         owned_program.project_interchange(self,document)
+        from . import definition_physical_policy as physical
+        if self.manifest['groups'].get(physical.GROUP,{}).get('owner_policy_schema'):
+            document[physical.GROUP]=physical.interchange(self,policy=document['policy'])
+            physical.project_dependency_header(self,document)
         from .definition_policy_records import project_document
         project_document(self,document)
         document["admission_policy_sha256"] = dc.sha(dc.canonical(document["policy"]))
@@ -1182,7 +1217,10 @@ class CurrentDefinitions:
                 order=order_object(group)
                 if order is not None:_read(self.store.root,order,parse=False)
                 continue
-            if group.get('policy_records'):
+            if group.get('physical_policy'):
+                from .definition_physical_policy import full
+                value=copy.deepcopy(full(self,'/'.join(group['path']),group,fresh=True))
+            elif group.get('policy_records'):
                 from .definition_policy_records import full
                 value=copy.deepcopy(full(self,'/'.join(group['path']),group,fresh=True))
             elif group['kind']=='symbol-program':
@@ -1516,7 +1554,8 @@ class CurrentDefinitions:
         if any(document.get(key) != value for key, value in self.manifest['header'].items()):
             raise ValueError('semantic update changed immutable subject binding')
         from . import definition_owned_program as owned_program
-        use_owned=canonical or owned_program.present(self)
+        from . import definition_physical_policy as physical
+        use_owned=canonical or owned_program.present(self) and physical.source_cells_eligible(document)
         changes = {}
         if owners.GROUP in document and owners.GROUP not in self.manifest['groups']:
             changes[owners.GROUP] = _group(self.store.root, [owners.GROUP], document[owners.GROUP])
@@ -1532,7 +1571,7 @@ class CurrentDefinitions:
                 if name not in existing and name not in ignore_groups and name not in remove_groups:
                     changes[name] = _group(self.store.root, [family, field], value,control_sites=canonical)
         for name, group in self.manifest['groups'].items():
-            if use_owned and name in owned_program.LEGACY|{owned_program.GROUP,owned_program.PROOFS}:continue
+            if name in {owned_program.GROUP,owned_program.PROOFS} or use_owned and name in owned_program.LEGACY:continue
             if name in ignore_groups or name in remove_groups or name in retired_proofs:
                 continue
             if accepted_preimage is not None and (
@@ -1595,6 +1634,15 @@ class CurrentDefinitions:
             changes[owned_program.GROUP]=owned_program.layout(document,lambda v:_put(self.store.root,v),owned=owned_bodies)
             changes[owned_program.PROOFS]=owned_program.dependency_layout(document,lambda v:_put(self.store.root,v))
             retired_proofs.update(set(self.manifest['groups']) & owned_program.LEGACY)
+        from . import definition_physical_policy as physical
+        effective=self.manifest['groups'].changed(changes,removed=set(remove_groups)|retired_proofs)
+        # Admission and validation must see the same primary indexed records
+        # that publication will install, including freshly produced labels.
+        changes={name:effective[name] for name in changes}
+        admission=physical.admit(self.store.root,document,effective,owned_bodies=owned_bodies)
+        changes.update(admission)
+        retired_proofs.update(admission.removed)
+        for name in admission.removed:changes.pop(name,None)
         # Conservative wider preparation shares publication, not a second
         # exact-parent writer. Full authentication remains explicit here.
         prepared = ScopedComponentUpdate(self, changes,
@@ -1712,6 +1760,8 @@ class ScopedComponentUpdate:
     complete authentication; full export/verification never uses this scope.
     """
     def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None, compose=False, _restore_prior=None, _source_proof=None):
+        from .definition_physical_policy import reconcile_changes
+        changes=reconcile_changes(base,changes,frozenset(removed))
         self.base, self.changes, self.expected = base, changes, expected
         self.objects = objects
         self.inventory_ignored = inventory_ignored
@@ -1907,6 +1957,7 @@ class ComponentView(ImmutableDefinitionView):
             return self._query(offset, expected_revision=expected_revision, rendered=rendered)
 
     def _query(self, offset, *, expected_revision, rendered=False):
+        from .definition_group_index import MetadataMap
         started = time.perf_counter()
         self._fresh(expected_revision)
         canonical='source_globals/symbol_program' in self.current.manifest['groups']

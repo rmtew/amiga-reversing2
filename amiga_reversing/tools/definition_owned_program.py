@@ -192,7 +192,7 @@ def interchange(current,group=None):
     return selections,expressions
 
 
-def dependency_layout(document,put):
+def dependency_layout(document,put,*,path=None):
     """Cold sparse native observations, with authenticated complete absence.
 
     Completeness covers the stored observation contribution, not an empty
@@ -209,15 +209,18 @@ def dependency_layout(document,put):
     chunks={k:{**put([int(k[:8],16),int(k[9:],16),True,value]),'start':int(k[9:],16),'end':int(k[9:],16)+1}
             for k,value in rows.items()}
     complete=provenance.get('schema')=='restore-source-dependencies-v1' and not provenance.get('observed_inputs_unavailable',False)
-    return {'path':[PROOFS],'kind':'paged-list','schema':SCHEMA,'complete':complete,
+    return {'path':path or [PROOFS],'kind':'paged-list','schema':SCHEMA,'complete':complete,
             'scope':[0,document['input']['size']],'page_size':1,'count':len(chunks),'chunks':chunks}
 
 
-def observations(current,descriptor,*,fresh=False):
+def observations(current,descriptor,*,fresh=False,name=PROOFS,group=None):
     require_current()
-    group=current.manifest['groups'][PROOFS];require_header(group,PROOFS)
+    group=current.manifest['groups'][name] if group is None else group
+    if name==PROOFS:require_header(group,PROOFS)
+    elif (name!='source_dependency_rows' or group.get('path')!=['source_dependencies','rows'] or group.get('schema')!=SCHEMA or group.get('kind')!='paged-list' or type(group.get('complete')) is not bool):
+        raise ValueError('unknown accepted dependency site encoding')
     if group.get('scope')!=[0,current.manifest['header']['input']['size']]:raise ValueError('wrong native observation scope')
-    value=cc._read(current.store.root,descriptor) if fresh else current._chunk(PROOFS,descriptor)
+    value=cc._read(current.store.root,descriptor) if fresh else current._chunk(name,descriptor)
     if (not isinstance(value,(tuple,list)) or len(value)!=4 or value[2] is not True or
             value[1]!=descriptor['start'] or descriptor['end']!=value[1]+1 or
             any(key(r.get('section',0),r['consumer'])!=key(value[0],value[1]) for r in value[3])):
