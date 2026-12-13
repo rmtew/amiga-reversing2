@@ -81,7 +81,7 @@ def verify(target_id: str, subject_revision: str, *, artifact=None) -> dict:
 
 def verify_rendered(target_id, subject_revision, rendering, original, *,
                     verification_target_id=None, verification_project_root=None,
-                    current_definition_identity=None):
+                    current_definition_identity=None, current_definition_root_pin=None):
     """Run the same independent gates on one already pinned source rendering.
 
     Source acquisition and owner locking belong to the caller. A private frozen
@@ -137,6 +137,8 @@ def verify_rendered(target_id, subject_revision, rendering, original, *,
             "kind": "verification",
             **({'current_definition_identity': current_definition_identity}
                if current_definition_identity is not None else {}),
+            **({'definition_root_pin': current_definition_root_pin}
+               if current_definition_root_pin is not None else {}),
             "framework_exact": framework_exact,
             "target_id": target_id,
             "subject_revision": subject_revision,
@@ -334,7 +336,7 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
 
 
 def _verified_receipt(
-    target_id: str, subject_revision: str, verification: dict
+    target_id: str, subject_revision: str, verification: dict, *, current=None
 ) -> dict:
     saved = load_receipt(target_id, verification.get("receipt_id", ""))
     if (
@@ -344,6 +346,9 @@ def _verified_receipt(
         raise ValueError("Verification subject is stale or belongs to another target.")
     if saved.get("kind") != "verification" or saved.get("exact") is not True:
         raise ValueError("An exact rebuilt payload is required.")
+    if current is not None:
+        from amiga_reversing.tools.definition_root_selection import require_subject_pin
+        require_subject_pin(current,saved.get('definition_root_pin'))
     payload = Path(saved["rebuilt_path"]).resolve()
     if not payload.is_relative_to(_directory(target_id).resolve()):
         raise ValueError("Rebuilt payload is outside the receipt directory.")

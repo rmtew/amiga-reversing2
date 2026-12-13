@@ -21,7 +21,10 @@ BINDING='restore-source-publication.json'
 
 
 def binding(project,package):
-    return dc.seal({'schema':'restore-frozen-source-directory-v1',
+    from amiga_reversing.tools.definition_root_selection import subject_pin
+    pin=subject_pin(project)
+    return dc.seal({'schema':'restore-frozen-source-directory-v2' if pin is not None else 'restore-frozen-source-directory-v1',
+        **({'definition_root_pin':pin} if pin is not None else {}),
         'subject_revision':project.revision, 'current_owner_revisions':dict(project.manifest['owners']),
         'input_revision':project.plan.revision,'source_package_sha256':package['sha256']})
 

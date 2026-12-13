@@ -780,7 +780,7 @@ def _verify(current, target_id, *, project_root, directory, options, rendering=N
     if set(options)-allowed:raise ValueError('unsupported current-definition verification options')
     if rendering is None:
         exported=export(directory,target_id,{**{k:v for k,v in options.items() if k not in {'operation','expected_revision'}},
-                                            'revision':current.revision},project_root=project_root)
+                                            'revision':current.root_binding or current.revision},project_root=project_root)
         from amiga_reversing.disasm.source_rendering import SourceRenderingResult
         rendering=SourceRenderingResult(status='ok',source_text=exported['source_text'],
             listing_profile=exported['listing_profile'],workflow_profile={},metadata_hash=exported['metadata_hash'],
@@ -812,11 +812,17 @@ def _verify(current, target_id, *, project_root, directory, options, rendering=N
         binary_source = resolve_target_binary_source(owner, root)
         result = verification.verify_rendered(target_id, current.revision, rendering, current.raw,
                                               verification_project_root=root,
-                                              current_definition_identity=_verification_identity(current))
+                                              current_definition_identity=_verification_identity(current),
+                                              current_definition_root_pin=_verification_root_pin(current))
         current._fresh_export_subject(current.original)
         current.authenticate_objects()
         verification.LOADED_SOURCE.require_current()
         return {**_revision(current), **result, 'frozen_revision': current.revision}
+
+
+def _verification_root_pin(current):
+    from amiga_reversing.tools.definition_root_selection import subject_pin
+    return subject_pin(current)
 
 
 def _verification_identity(current):
@@ -1206,7 +1212,7 @@ def _review(current,target_id,body,*,batch=False):
     with current.store._lock(exclusive=False):
         if current.store._head_unlocked()!=current.revision:raise ValueError('stale_revision: review subject moved')
         try:
-            saved=verification._verified_receipt(target_id,current.revision,{'receipt_id':body.get('verification_id')})
+            saved=verification._verified_receipt(target_id,current.revision,{'receipt_id':body.get('verification_id')},current=current)
         except ValueError as exc:
             if 'Verification subject is stale' in str(exc):
                 raise ValueError('stale_verification: proof does not match current source subject') from exc
@@ -1215,7 +1221,7 @@ def _review(current,target_id,body,*,batch=False):
                 or saved.get('original_sha256')!=current.manifest['header']['input']['sha256']):
             raise ValueError('stale_verification: proof does not match current source subject')
         reviews.selections(current,ids,bounds=(0,len(current.raw)))
-        current.store.open_current(current.original,revision=current.revision)
+        current.store.open_current(current.original,revision=current.root_binding or current.revision)
         return {**_revision(current),**reviews.publish(target_id,current.revision,_review_identity(current),ids,reason,saved,batch=batch)}
 
 

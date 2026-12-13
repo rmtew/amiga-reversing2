@@ -185,7 +185,7 @@ def probe(current,target_id,subject,question,definition,scenario_path,verificati
         raise ValueError('an explicit bounded probe question is required')
     if set(definition)!={'execution_kind','target_id','contract_id'} or definition['target_id']!=target_id:
         raise ValueError('native scenario requires exact target and contract identity')
-    saved=receipts._verified_receipt(target_id,subject,verification)
+    saved=receipts._verified_receipt(target_id,subject,verification,current=current)
     from .restoration_current import _verification_identity
     if saved.get('current_definition_identity')!=_verification_identity(current):
         raise ValueError('probe verification does not match the exact current owner')

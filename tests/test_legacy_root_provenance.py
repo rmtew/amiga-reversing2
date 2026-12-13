@@ -13,7 +13,7 @@ from unittest.mock import patch
 import pytest
 
 from amiga_reversing.tools import definition_components as cc
-from amiga_reversing.tools.definition_root_selection import RootSelection
+from amiga_reversing.tools.definition_root_selection import RootSelection,RootPin
 from tests.restore_workflow.cases import OperationRefusal
 from tests.restore_workflow.fixture import ROOT, real_server, fresh_server
 from tests.restore_workflow.persistent_session import fixture_case
@@ -83,6 +83,16 @@ def test_published_then_undone_and_aborted_old_roots_are_indistinguishable(tmp_p
         # The new committed selector refuses to invent archive membership from
         # that self-consistent collection. No migration or proof refresh occurs.
         before=files(root)
+        assert not any(published['action']['action_id'].encode() in raw for raw in before.values())
+        # Current HEAD itself remains useful evidence. Refusing automatic
+        # archive conversion must preserve its existing held reader and exports.
+        from amiga_reversing.tools.definition_revisions import RevisionStore
+        old_store=RevisionStore(root)
+        held_raw,_=old_store.read_root(a)
+        current_pin=RootPin(a,hashlib.sha256(held_raw).hexdigest())
+        with pytest.raises(ValueError,match='checked admission'):
+            RootSelection(root).prepare(current_pin,[current_pin])
+        assert old_store.read_root(a)==(held_raw,None)
         with pytest.raises(ValueError,match='checked admission'):
             RootSelection(root).resolve(b)
         assert files(root)==before

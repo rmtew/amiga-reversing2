@@ -308,6 +308,11 @@ def export(directory,target_id,parameters,*,project_root):
             'semantic_analysis_runs':0,'scope':'whole_disk_set_source_package','non_verification':True}
 
 
+def _root_pin(subject):
+    from amiga_reversing.tools.definition_root_selection import subject_pin
+    return subject_pin(subject)
+
+
 def _verify(project,values,paths,target_id,*,output=None,source_directory=None):
     """One frozen renderer/independent gate; build retains its private outputs."""
     from amiga_reversing.disasm import restoration_verification as verification
@@ -328,7 +333,7 @@ def _verify(project,values,paths,target_id,*,output=None,source_directory=None):
         # both ways and independently re-decodes every physical placement.
         proof=rebuild(output)
     return verification._persist(target_id,{'target_id':target_id,
-        'subject_revision':project.revision,'current_owner_revisions':dict(project.manifest['owners']),
+        'subject_revision':project.revision,'definition_root_pin':_root_pin(project),'current_owner_revisions':dict(project.manifest['owners']),
         'source_package_sha256':package['sha256'],**({'source_publication':publication} if publication is not None else {}),'input_authority':project.record.get('input_authority',{'kind':'mutable'}),'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),**proof,'kind':'current_definition_disk_build','exact':True,
         'analysis_scope':'canonical_owner_local','cross_owner_semantic_completeness':'not_verified'},project_root=project.project_root)
 
@@ -387,10 +392,12 @@ def _verify_member(project,values,body,target_id,normal,*,assembly=None):
         'kind':'verification','target_id':member_target,
         'subject_revision':current.revision,'status':'exact','exact':True,'framework_exact':True,
         'current_definition_identity':normal._verification_identity(current),
+        'definition_root_pin':_root_pin(current),
         'output_sha256':builds[owner]['sha256'],'rebuilt_path':str(rebuilt_path),
         'source_package_sha256':package['sha256'],
         'verification_scope':'whole_component','runtime':'not tested'})
-    result={'target_id':target_id,'subject_revision':project.revision,'canonical_owner':owner,
+    result={'target_id':target_id,'subject_revision':project.revision,
+        'definition_root_pin':_root_pin(project),'owner_root_pin':_root_pin(current),'canonical_owner':owner,
         'owner_revision':current.revision,'kind':'current_definition_disk_member_build',
         'analysis_scope':'canonical_owner_local','cross_owner_semantic_completeness':'not_verified',
         'source_package_sha256':package['sha256'],'verification_scope':'member','input_mode':body.get('input_mode','media'),
@@ -424,6 +431,12 @@ def _component_evidence(project,assembly,target_id,owner,revision,receipt_id):
             or evidence.get('input_authority')!=project.record.get('input_authority',{'kind':'mutable'})
             or evidence.get('tool_authority')!=project.record.get('tool_authority',{'kind':'mutable'})):
         raise ValueError('stale component evidence: owner, definitions, input, context or assembly tools differ')
+    from amiga_reversing.tools.definition_root_selection import receipt_selection
+    frozen=ProjectDefinitions.open(project.store.root,project.directory,project.project_root,
+        revision=receipt_selection(project.store,evidence['subject_revision'],evidence.get('definition_root_pin')))
+    if frozen.manifest['owners'].get(owner)!=revision:raise ValueError('component root pin has wrong canonical owner')
+    raw,_=project.store.read_root(receipt_selection(project.store,revision,evidence.get('owner_root_pin')))
+    if json.loads(raw).get('header',{}).get('member')!=owner:raise ValueError('component owner root pin has wrong owner')
     expected={owner,*[name for name,_,_ in assembly.aliases[owner]]}
     if set(evidence.get('members',{}))!=expected:
         raise ValueError('incomplete component alias coverage')
@@ -524,7 +537,9 @@ def _verify_components(project,values,body,target_id,normal):
                     or base.get('tool_authority')!=project.record.get('tool_authority',{'kind':'mutable'})
                     or base.get('verification_implementation_sha256')!=LOADED_SOURCE.require_current()):
                 raise ValueError('stale component-set evidence: composition, input, authority or tools differ; bootstrap older proof formats explicitly')
-            previous=ProjectDefinitions.open(project.store.root,project.directory,project.project_root,revision=base['subject_revision'])
+            from amiga_reversing.tools.definition_root_selection import receipt_selection
+            previous=ProjectDefinitions.open(project.store.root,project.directory,project.project_root,
+                revision=receipt_selection(project.store,base['subject_revision'],base.get('definition_root_pin')))
             if previous.record['inputs']!=project.record['inputs']:
                 raise ValueError('component composition changed; full verification or new admission required')
             # This is the proof's coverage domain, not an unauthenticated count
@@ -566,7 +581,7 @@ def _verify_components(project,values,body,target_id,normal):
             raise ValueError('source producer changed during component composition')
         project.validate_inputs();project.fresh(owners=affected)
         result={'schema':'restore-component-set-v2','kind':'current_definition_component_set',
-            'target_id':target_id,'subject_revision':project.revision,'input_identity':project.record['inputs'],
+            'target_id':target_id,'subject_revision':project.revision,'definition_root_pin':_root_pin(project),'input_identity':project.record['inputs'],
             'input_revision':assembly.input_revision,'assembly_tools':assembly.tools,
             'verification_implementation_sha256':LOADED_SOURCE.require_current(),
             'input_authority':project.record.get('input_authority',{'kind':'mutable'}),
@@ -608,7 +623,8 @@ def _review(project,current,owner,body,target_id,*,batch=False):
         proof=verification.load_receipt(target_id,body.get('verification_id'),project_root=project.project_root)
         if (proof.get('kind')!='current_definition_disk_build' or proof.get('exact') is not True
                 or proof.get('subject_revision')!=project.revision
-                or proof.get('current_owner_revisions')!=project.manifest['owners']):
+                or proof.get('current_owner_revisions')!=project.manifest['owners']
+                or proof.get('definition_root_pin')!=_root_pin(project)):
             raise ValueError('stale_verification: receipt does not match complete current project')
         reviews.selections(current,ids,bounds=identity['source_bounds'])
         project.validate_inputs();project.fresh()

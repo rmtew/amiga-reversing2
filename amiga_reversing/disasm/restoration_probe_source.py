@@ -28,9 +28,16 @@ class FrozenProbeSource:
                 'artifact_sha256':current.manifest['header']['input']['sha256']}
             self._runtime_member_revision=current.revision
 
+    @staticmethod
+    def _pin(subject):
+        from amiga_reversing.tools.definition_root_selection import subject_pin
+        return subject_pin(subject)
+
     def binding(self):
-        return {'schema':'restore-frozen-probe-source-v1','adapter_sha256':LOADED_SOURCE.require_current(),'target_id':self.target,
+        pin=self._pin(self.project if self.project is not None else self.current)
+        return {'schema':'restore-frozen-probe-source-v2' if pin is not None else 'restore-frozen-probe-source-v1','adapter_sha256':LOADED_SOURCE.require_current(),'target_id':self.target,
             'subject_revision':self.subject,'owner_revision':self.current.revision,
+            **({'definition_root_pin':pin,'owner_root_pin':self._pin(self.current)} if pin is not None else {}),
             'canonical_owner':self.owner,'owner_identity':{k:self.current.manifest['header'][k]
                 for k in ('member','input','context','backend_sha256')},
             'source_selections_sha256':dc.sha(dc.canonical(self.current.manifest['groups']['source_selections'])),
@@ -94,15 +101,18 @@ class FrozenProbeSource:
         from . import restoration_verification as receipts
         from .restoration_current import _verification_identity
         if self.owner is None:
-            saved=receipts._verified_receipt(self.target,self.subject,verification)
+            saved=receipts._verified_receipt(self.target,self.subject,verification,current=self.current)
         else:
             root=receipts.load_receipt(self.target,verification.get('receipt_id'))
             if (root.get('kind')!='current_definition_disk_member_build' or root.get('exact') is not True or
                 root.get('subject_revision')!=self.subject or root.get('owner_revision')!=self.current.revision or
                 root.get('canonical_owner')!=self.owner):
                 raise ValueError('wrong or stale canonical member verification receipt')
+            from amiga_reversing.tools.definition_root_selection import require_subject_pin
+            require_subject_pin(self.project,root.get('definition_root_pin'))
+            if root.get('owner_root_pin')!=self._pin(self.current):raise ValueError('different exact owner root pin')
             saved=receipts._verified_receipt(self.target+'__member__'+self.owner,self.current.revision,
-                {'receipt_id':root.get('member_verification_id')})
+                {'receipt_id':root.get('member_verification_id')},current=self.current)
         if (saved.get('current_definition_identity')!=_verification_identity(self.current) or
             saved.get('output_sha256')!=self.current.manifest['header']['input']['sha256']):
             raise ValueError('verified payload differs from frozen owner/input')

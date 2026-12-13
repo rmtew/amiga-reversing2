@@ -138,3 +138,38 @@ def read_committed(root,selection):
     selector=RootSelection(root)
     pin=selector.resolve(selection)
     return pin,read_snapshot(root,pin)
+
+
+def subject_pin(subject):
+    """Transport an already authenticated selection; never infer old membership.
+
+    This is not semantic proof identity: unrelated authored changes need not
+    invalidate accepted predicates. Byte receipts/publications bind a physical
+    generation separately from those portable logical dependencies.
+    """
+    pin=getattr(subject,'root_binding',None)
+    if pin is None:return None
+    if not isinstance(pin,RootPin) or pin.revision!=subject.revision:
+        raise ValueError('subject root pin disagrees with logical revision')
+    return pin.record()
+
+
+def require_subject_pin(subject,value):
+    expected=subject_pin(subject)
+    if value!=expected:raise ValueError('missing or different exact definition root pin')
+    return expected
+
+
+def receipt_selection(store,revision,record):
+    """Decode a receipt's exact selector; the ordinary reader proves membership.
+
+    Legacy receipts remain logical-only on legacy stores. Missing physical pins
+    are never upgraded by choosing today's canonical or current generation.
+    """
+    if indexed(store.root):
+        if record is None:raise ValueError('receipt is missing exact definition root pin')
+        pin=RootPin.read(record)
+        if pin.revision!=revision:raise ValueError('receipt root pin has wrong logical revision')
+        return pin
+    if record is not None:raise ValueError('legacy store cannot authenticate receipt root pin')
+    return revision

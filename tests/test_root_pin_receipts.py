@@ -1,9 +1,7 @@
 """Current byte evidence carries exact root generations, not only logical IDs."""
-import contextlib
-import json
-from pathlib import Path
-
 import pytest
+from unittest.mock import patch
+from tests.test_restore_shared_comment_writer import edit
 
 from amiga_reversing.disasm import restoration_current as normal,restoration_verification as receipts
 from amiga_reversing.tools.definition_root_selection import RootPin
@@ -28,7 +26,11 @@ def test_normal_byte_receipt_transports_exact_root_and_refuses_rebound_proof(tmp
             frozen=FrozenProbeSource(current,f['target'],base,owner='main',project=project)
         else:
             current=normal.open_current(f['root'],project_root=ROOT)
-            proof=c.call('verify',expected_revision=base)
+            selections=[];real_export=normal.export
+            def export(*args,**kwargs):
+                selections.append(args[2]['revision']);return real_export(*args,**kwargs)
+            with patch.object(normal,'export',export):proof=c.call('verify',expected_revision=base)
+            assert selections==[current.root_binding], 'verifier reselected a logical root instead of its exact generation'
             byte_proof=proof;member_target=f['target']
             frozen=FrozenProbeSource(current,f['target'],base)
         assert byte_proof['definition_root_pin']==current.root_binding.record()
@@ -51,7 +53,17 @@ def test_normal_byte_receipt_transports_exact_root_and_refuses_rebound_proof(tmp
                 bad={**proof,field:RootPin('d'*64,'c'*64).record()};bad.pop('receipt_id',None)
                 bad=receipts._persist(f['target'],bad,project_root=ROOT)
                 with pytest.raises(ValueError,match='root pin'):frozen.verified_payload(bad)
-        record_property('exact_root_receipt',{'disk':disk,'logical_revision':base,
+        saved_edit=edit(c,route,6,'Live work while old byte reader remains pinned.')
+        assert saved_edit['revision']!=base
+        frozen.fresh()
+        assert frozen.verified_payload(proof)['output_sha256']==byte_proof['output_sha256']
+        undone=c.call('rollback',expected_revision=saved_edit['revision'],action_id=saved_edit['action']['action_id'],**route)
+        assert undone['revision']==base
+        assert frozen.verified_payload(proof)['receipt_id']==byte_proof['receipt_id']
+        import json
+        receipt_bytes=len(json.dumps(byte_proof,sort_keys=True,separators=(',',':')).encode())
+        old_bytes=len(json.dumps({k:v for k,v in byte_proof.items() if k!='definition_root_pin'},sort_keys=True,separators=(',',':')).encode())
+        record_property('exact_root_receipt',{'disk':disk,'receipt_bytes':receipt_bytes,'added_pin_bytes':receipt_bytes-old_bytes,'logical_revision':base,
             'owner_root_pin':current.root_binding.record(),'byte_receipt_id':byte_proof['receipt_id'],
             'wrong_missing_rehashed_proof':'refused','independent_bytes_exact':byte_proof['exact']})
 
@@ -81,3 +93,34 @@ def test_normal_file_publication_carries_exact_project_generation(tmp_path):
             with pytest.raises(ValueError,match='stale or wrong-owner'):publication.load(output,project,package)
         path.write_bytes(before)
         assert publication.load(output,project,package)[1]==record
+
+
+def test_component_reuse_does_not_refresh_missing_or_wrong_root_pins(tmp_path):
+    from unittest.mock import patch
+    from tests.test_current_component_composition import two_owner_project,certificate_ids,remove_field
+    from amiga_reversing.disasm import restoration_current_disk as disk_route
+    from amiga_reversing.tools.definition_project_index import OwnerIndex
+    from tests.restore_workflow.cases import OperationRefusal
+    with two_owner_project(tmp_path) as f,real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])['revision']
+        baseline=c.call('verify',scope='components',expected_revision=base)
+        assert baseline['definition_root_pin']['revision']==base
+        old=receipts.load_receipt(f['target'],certificate_ids(f,baseline)['main'],project_root=ROOT)
+        changed=remove_field(c,'main');head=changed['revision']
+        with patch.object(disk_route,'_verify_member',side_effect=AssertionError('bad evidence triggered assembly')):
+            for value in (None,RootPin(base,'f'*64).record()):
+                forged={k:v for k,v in baseline.items() if k not in ('receipt_id','definition_root_pin')}
+                if value is not None:forged['definition_root_pin']=value
+                bad=receipts._persist(f['target'],forged,project_root=ROOT)
+                with pytest.raises(OperationRefusal,match='root pin|never committed'):
+                    c.call('verify',scope='components',expected_revision=head,base_verification_id=bad['receipt_id'])
+            for field in ('definition_root_pin','owner_root_pin'):
+                forged={k:v for k,v in old.items() if k not in ('receipt_id',field)}
+                bad=receipts._persist(f['target'],forged,project_root=ROOT)
+                index=OwnerIndex(f['root']/'.restore-current',baseline['component_receipts']).with_value('main',bad['receipt_id'])
+                bad_base=receipts._persist(f['target'],{k:v for k,v in {**baseline,'component_receipts':index.descriptor}.items() if k!='receipt_id'},project_root=ROOT)
+                with pytest.raises(OperationRefusal,match='root pin'):
+                    c.call('verify',scope='components',expected_revision=head,base_verification_id=bad_base['receipt_id'])
+        actual=c.call('verify',scope='components',expected_revision=head,base_verification_id=baseline['receipt_id'])
+        assert actual['affected_canonical_owners']==['main'] and actual['reused_owner_count']==2
+        assert actual['definition_root_pin']['revision']==head
