@@ -12667,3 +12667,86 @@ refined comparison36.18 s, graph4.01 s, final controls14.484 s. These include
 fixture/setup and test controls; detailed admission clocks are in the receipt.
 Zero native rebuilds, integrated runs, independent media builds, default /
 authority / legacy changes, private media, targets, F.O.F.T. pilot or merge.
+
+### One request-owned current source/outgoing view after 170f8330
+
+Gate changed: **normal client composition is qualified**, not the full 250 ms
+workflow. Test-first `d90ac692` reaches missing `outgoing_references` through real
+CLI stdio at the baseline (3.93 s). Implementation `37e72b44` extends existing
+`inspect` with `include_outgoing_references: true`; no new operation, endpoint,
+writer, store or wire protocol. [Receipt and reproducible commands](validation/restore-composed-current-view-v29.json).
+
+The selected source row/commands and first 25 anchored outgoing references use
+one selected owner and one OperationFrame. Both existing readers still compute
+their real outputs; the nested reference page exactly matches independent
+`query(kind=references, direction=outgoing, section_index=0, limit=25)`, including
+scope, filters, pagination and canonical disk envelope. This does not cover all
+routine or incoming/unanchored references. Standalone readers remain supported.
+Normal one-shot JSON and the typed live MCP `restoration_inspect` use the same
+service implementation. The repeated client session actually requests this
+composition; no artificial benchmark-only combined endpoint.
+
+After both results are constructed, one shared-lock final check verifies current
+HEAD, disk input proof, consumed bytes and loaded tool. The existing frame marks
+that exact checked generation, preventing an identical outer recheck. Nothing
+is retained as current protection across requests. The shared final lock may
+briefly delay a writer; it is not a lock-free claim. Exclusive-writer counters
+remain separate; shared-lock wait/hold/bytes were not separately instrumented.
+
+Two actual connected normal clients prove useful progress before this final
+check: while the first read is gated after reference construction, the second
+browses and durably saves an independent note; the first then refuses moved
+HEAD. Fresh revision succeeds; a real stale write refuses and inverse is exact.
+Raw/disk same-size consumed-object and mutable original/media mutations refuse.
+A test-only deleted-check counterfactual admits corrupt captured data, proving
+the mutation control is discriminating. Mutation of a copied actual native
+image refuses, with restored positive. Overlay/linked views retain exact owner
+and offset scope. Independent full-source comparisons and a fresh server process
+readback pass raw/disk (2 /11.12 s); byte generation/publisher is unchanged.
+
+Matched uninstrumented five-cycle medians / maxima, milliseconds; same fixture,
+one admission, distinct outputs, exact inverse, counterbalanced read-form order:
+
+| Cohort | Mutable sequential → combined usable median | Combined max | Pinned sequential → combined usable median | Combined max |
+| --- | ---: | ---: | ---: | ---: |
+| raw0 | 315.9 → 282.6 | 286.4 | 224.5 → 218.3 | 229.8 |
+| raw-code64 | 301.5 → 269.9 | 274.4 | 231.1 → 201.5 | 204.6 |
+| disk0 | 333.2 → 293.5 | 305.2 | 260.5 → 227.3 | 244.0 |
+| disk-code64 | 354.2 → 320.5 | 364.8 | 251.0 → 228.9 | 274.0 |
+| disk-owner64 | 352.5 → 300.7 | 309.2 | 259.7 → 221.3 | 238.7 |
+
+Raw pinned is native-tool-only custody; its original path remains mutable.
+Disk pinned seals media and tool. Neither becomes default. Median post-ACK
+current reads improve 27–37 ms mutable /5–12 ms pinned. Durable ACK is separate:
+combined medians230–275 ms mutable /186–209 ms pinned. Save implementation did
+not change; ACK differences are run/order variance, not credited to readback.
+All five tests remain red because mutable samples exceed250 ms; pinned
+disk-code64 also has a274 ms tail. Cold CLI/admission/startup are separately
+reported and unchanged. Parent CPU excludes the stdio child.
+
+One separate instrumented work comparison proves snapshots/checks2→1 and native
+calls4→2, bytes58,555,840→29,277,920 for current readback. Raw index auth
+117,788→79,760 /lookups482→425; disk166,004→103,936 /676→528. Timing uses no heavy
+observer. The original v27 cap and zero-unrelated-payload checks pass all six
+raw-code/disk-code/disk-owner base/64 samples (3 cases /41.38 s), with zero whole
+build/discovery/history/replay. Full operation mutable-tool bytes87,833,760;
+exclusive-writer bytes remain14,638,960. Root ancestry still grows within the
+numeric cap; exact-total-equality is still diagnostic, not relabelled green.
+History-axis cap and crash/frozen-byte evidence stay separately pinned; no new
+fault-injection/media oracle or historical absolute allocation claim.
+
+Disposition: retain this single request-owned composition; stop this lever. It
+removes one duplicated normal read/authentication lifetime, not durable commit
+cost. Allocation ceilings, real tails/250 ms, cold/large-semantic, broader
+reference/producer and migration/retirement gates remain open. No standalone
+reader retired, no source producer/publication or legacy-access change.
+
+Process accounting includes intended red3.93 s; two MCP/comment-result fixture
+repairs10.59+10.19 s; initial controls20.66 s; all five matched timing reds84.53 s;
+10 controls plus a native fixture precondition refusal25.45 s; repaired copied
+tool3.09 s; cap41.38 s; scope/deleted-guard5.74 s; wrong-oracle-helper refusal4.05 s;
+correct full-source/restart11.12 s. Native fixture repair starts a new configured
+DLL/idle-resource lifetime rather than reusing one admitted under another path.
+Oracle repair uses the actual non-context fixture, not fabricated context input.
+No native builds, integrated reruns, full byte builds, packing, legacy policy,
+private media, targets, F.O.F.T. pilot, default/authority change or merge.
