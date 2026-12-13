@@ -191,25 +191,16 @@ def measured(*, read_sets=False, allocation_counts=False):
         finally:_LOCAL.index_put=before
     def measured_replace(source,destination,*args,**kwargs):
         path=Path(destination)
-        object_path=path.parent.name in ('objects','record-sets')
+        object_path=path.parent.name=='objects'
         observed=getattr(_LOCAL,'index_put',False) and object_path
         existed=path.exists() if object_path else None
         value=replace(source,destination,*args,**kwargs)
         if object_path and not existed:
             add('immutable_objects_created',1)
             add('immutable_object_written_bytes',path.stat().st_size)
-            if path.parent.name=='record-sets':add('primary_record_sets_created',1)
         if observed and not existed:
             add('index_objects_created',1)
             add('index_written_bytes',path.stat().st_size)
-        return value
-    link=os.link
-    def measured_link(source,destination,*args,**kwargs):
-        value=link(source,destination,*args,**kwargs)
-        path=Path(destination)
-        if path.parent.name=='record-sets':
-            add('immutable_objects_created',1);add('primary_record_sets_created',1)
-            add('immutable_object_written_bytes',path.stat().st_size)
         return value
     def measured_fsync(fd):
         observed=getattr(_LOCAL,'index_put',False) or getattr(_LOCAL,'index_durability',False)
@@ -223,7 +214,7 @@ def measured(*, read_sets=False, allocation_counts=False):
             add('index_fsync_seconds',time.perf_counter()-began)
         return value
     hash_content=resources.content_hash
-    def measured_content(raw,path=None,*,category="definition",extent=None):
+    def measured_content(raw,path=None,*,category="definition"):
         if category=='tool-source':
             implementation_source(path,'publication_bound',len(raw))
             add('implementation_auth_read_bytes',len(raw))
@@ -235,16 +226,14 @@ def measured(*, read_sets=False, allocation_counts=False):
         if category=='original-input':add('original_input_auth_bytes',len(raw))
         if category=='component-root':add('component_root_auth_bytes',len(raw))
         if category=='native-admission':add('native_alias_admission_auth_bytes',len(raw))
-        if path is not None and Path(path).parent.name in ('objects','record-sets'):
+        if path is not None and Path(path).parent.name=='objects':
             add('object_hash_bytes',len(raw))
             if read_sets:stage_counter('object_auth_by_stage',category,len(raw))
             add('definition_object_hash_bytes' if category=='definition' else 'index_metadata_hash_bytes',len(raw))
             phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
             with guard:
                 hashes=result.setdefault(phase,{}).setdefault('object_hashes',{})
-                identity=Path(path).stem
-                if extent is not None:identity+=':'+str(extent.offset)+':'+str(extent.length)+(':'+category if category=='primary-logical' else '')
-                hashes[identity]=hashes.get(identity,0)+len(raw)
+                identity=Path(path).stem;hashes[identity]=hashes.get(identity,0)+len(raw)
                 if getattr(_LOCAL,'exclusive',False):
                     locked=result[phase].setdefault('object_hashes_under_lock',{})
                     locked[identity]=locked.get(identity,0)+len(raw)
@@ -253,21 +242,10 @@ def measured(*, read_sets=False, allocation_counts=False):
                     stage='recheck' if frame is not None and frame.checking else 'initial'
                     readset=result[phase].setdefault('object_read_set',{})
                     key=str(Path(path).absolute())
-                    if extent is not None:key+=':'+str(extent.offset)+':'+str(extent.length)+(':'+category if category=='primary-logical' else '')
                     record=readset.setdefault(key,{'sha256':identity,'size':len(raw),
                         'category':category,'initial_calls':0,'recheck_calls':0,
                         'parse_calls':0,'parse_bytes':0})
                     record[stage+'_calls']+=1
-                    if extent is not None and frame is not None:
-                        # A sealed producer lends its exact record bytes to the
-                        # final guard; that is construction, not an initial read.
-                        for identity,_,producer,_ in frame.primary_owned.values():
-                            try:owned=identity.address==extent
-                            except ValueError:owned=False
-                            if owned:
-                                record['constructed_calls']=1
-                                record['logical_size']=identity.logical_size
-                                break
                     family=getattr(_LOCAL,'definition_family',None)
                     if family:
                         logical=record.setdefault('logical_families',[])
@@ -281,7 +259,7 @@ def measured(*, read_sets=False, allocation_counts=False):
                         record['callers']=callers
                     if stage=='initial' and frame is not None:
                         raw_objects.setdefault(frame,{})[id(raw)]=(phase,key)
-        return hash_content(raw,path,category=category,**({"extent":extent} if extent is not None else {}))
+        return hash_content(raw,path,category=category)
     produced=getattr(resources.OperationFrame,'produced',None)
     def measured_produced(frame,path,raw,*,sha256,category="definition"):
         value=produced(frame,path,raw,sha256=sha256,category=category)
@@ -301,31 +279,12 @@ def measured(*, read_sets=False, allocation_counts=False):
         add('object_json_bytes_parsed',len(raw))
         if read_sets:
             frame=resources.current()
-            target=getattr(_LOCAL,'primary_parse_target',None) or (raw_objects.get(frame,{}).get(id(raw)) if frame is not None else None)
+            target=raw_objects.get(frame,{}).get(id(raw)) if frame is not None else None
             if target:
                 with guard:
                     record=result[target[0]]['object_read_set'][target[1]]
                     record['parse_calls']+=1;record['parse_bytes']+=len(raw)
         return parse_object(raw)
-    from amiga_reversing.tools import definition_primary_references as primary
-    primary_read=primary.read
-    def measured_primary_read(root,identity,*args,**kwargs):
-        previous=getattr(_LOCAL,'primary_parse_target',None)
-        try:
-            address=identity.address
-        except ValueError:
-            return primary_read(root,identity,*args,**kwargs)  # Borrowed unsealed output, no decode.
-        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
-        key=str(primary.path(root,address).absolute())+':'+str(address.offset)+':'+str(address.length)
-        _LOCAL.primary_parse_target=(phase,key)
-        try:
-            value=primary_read(root,identity,*args,**kwargs)
-            if read_sets:
-                with guard:
-                    row=result.get(phase,{}).get('object_read_set',{}).get(key)
-                    if row is not None:row['logical_size']=identity.logical_size
-            return value
-        finally:_LOCAL.primary_parse_target=previous
     from amiga_reversing.tools import definition_policy_records as policy_records
     policy_row=policy_records.row
     def measured_policy_row(*args,**kwargs):
@@ -415,16 +374,6 @@ def measured(*, read_sets=False, allocation_counts=False):
         if isinstance(value,dict) and value.get('schema')==cc.SCHEMA:
             add('owner_manifest_serialized_bytes',len(data))
         return data
-    from amiga_reversing.tools import definition_primary_references as primary
-    primary_put=primary.Producer.put
-    def measured_primary_put(producer,value,**kwargs):
-        before=len(producer.entries);identity=primary_put(producer,value,**kwargs)
-        if len(producer.entries)!=before:
-            add('primary_records_created',1)
-            add('primary_record_logical_bytes',identity.logical_size)
-            add('primary_record_framed_bytes',len(producer.entries[identity.binding.entry][0]))
-            if kwargs.get('category','definition')=='index':add('primary_index_records_created',1)
-        return identity
     component_put=cc._put
     def measured_component_put(*args,**kwargs):
         previous=getattr(_LOCAL,'owner_metadata_put',False)
@@ -615,13 +564,12 @@ def measured(*, read_sets=False, allocation_counts=False):
         if produced is not None:
             patches.enter_context(patch.object(resources.OperationFrame,'produced',measured_produced))
         if read_sets:
-            patches.enter_context(patch.object(primary,'read',measured_primary_read))
             patches.enter_context(patch.object(cc.CurrentDefinitions,'_chunk',measured_chunk))
             patches.enter_context(patch.object(MetadataMap,'__getitem__',measured_metadata_get))
         patches.enter_context(patch.object(sealed_native,'captured_executable',measured_capture))
         patches.enter_context(patch.object(disk_set.DiskSet,'_validate_input_definitions',classmethod(measured_input_definitions)))
         patches.enter_context(patch.object(policy_records,'row',measured_policy_row))
-        for observer in (patch.object(primary.Producer,'put',measured_primary_put),patch.object(indexes,'_node',measured_index_node),patch.object(indexes.OwnerIndex,'__iter__',measured_index_iter),patch.object(cc,'_put',measured_component_put),patch.object(resources.ResourcePool,'_trim_locked',measured_trim),patch.object(SealedNative,'__init__',measured_sealed_init),patch.object(SealedNative,'check',measured_native_seal_check),patch.object(os,'pread',measured_pread),patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'link',measured_link),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
+        for observer in (patch.object(indexes,'_node',measured_index_node),patch.object(indexes.OwnerIndex,'__iter__',measured_index_iter),patch.object(cc,'_put',measured_component_put),patch.object(resources.ResourcePool,'_trim_locked',measured_trim),patch.object(SealedNative,'__init__',measured_sealed_init),patch.object(SealedNative,'check',measured_native_seal_check),patch.object(os,'pread',measured_pread),patch.object(SealedImage,'check',measured_seal_check),patch.object(SealedImage,'read_bytes',measured_seal_read),patch.object(indexes,'durable_objects',measured_index_durability),patch.object(indexes,'_put',measured_index_put),patch.object(os,'replace',measured_replace),patch.object(os,'fsync',measured_fsync),patch.object(disk_set.DiskSet,'_authenticated_media',measured_media_reader),patch.object(resources.ToolBinding,'check',measured_binding),patch.object(c_backend,'_load_dll',measured_load),patch.object(source_records,'_create_source_artifact',measured_dto),patch.object(resources,'content_hash',measured_content),patch.object(resources,'parse_object',measured_parse),patch.object(cc.CurrentDefinitions,'__init__',measured_construct),patch.object(cc.ComponentView,'__init__',measured_view),patch.object(c_backend,'_validate_loaded_native_identity',measured_native),patch.object(restoration_current_disk,'_render_owner',measured_render),patch.object(ProjectDefinitions,'_validate',measured_validate),patch.object(ProjectDefinitions,'fresh',measured_fresh),patch.object(RevisionStore,'path',measured_path),patch.object(dc,'canonical',measured_canonical),patch.object(cc.CurrentDefinitions,'document',measured_document),patch.object(cc,'_read',measured_read),patch.object(
             dc,'sha',measured_sha),patch.object(ProjectDefinitions,'open_owner',measured_owner),patch.object(
             disk_set.DiskSet,'recover',measured_recover),patch.object(Path,'read_bytes',measured_bytes),patch.object(
             disk_codecs,'digest',measured_digest),patch.object(disk_set,'digest',measured_digest),patch.object(
@@ -656,7 +604,7 @@ def authenticated_read_set_failures(work):
             failures.append('actual hash/parse counters absent');continue
         if any(r['size']==0 or r['initial_calls']>1 or (r['initial_calls']==0 and not r.get('constructed_calls')) or r['recheck_calls']!=1 for r in records):
             failures.append('captured object not authenticated once plus final guard')
-        if any(r['parse_calls']>1 or r['parse_bytes']!=r.get('logical_size',r['size'])*r['parse_calls'] for r in records):
+        if any(r['parse_calls']>1 or r['parse_bytes']!=r['size']*r['parse_calls'] for r in records):
             failures.append('captured object parsed repeatedly or incompletely')
         hashed=sum(r['size']*(r['initial_calls']+r['recheck_calls']) for r in records)
         parsed=sum(r['parse_bytes'] for r in records)

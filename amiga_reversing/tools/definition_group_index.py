@@ -38,20 +38,12 @@ class MetadataMap(Mapping):
     def __getitem__(self, key):
         value = self.index[key]
         if not self.groups:
-            from .definition_primary_references import Identity
-            if isinstance(self.index.descriptor['sha256'],Identity) and isinstance(value,dict) and 'sha256' in value and not isinstance(value['sha256'],Identity):
-                raise ValueError('primary chunk lacks owned reference')
             return value
         return self._group_value(key,value)
 
     def _group_value(self,key,value):
         """Decode one primary header, equally for saved and proposed records."""
         from .definition_components import _read
-        from .definition_primary_references import Identity
-        primary=isinstance(self.index.descriptor['sha256'],Identity)
-        if primary:
-            ref=value.get('source_group',value)
-            if 'sha256' in ref and not isinstance(ref['sha256'],Identity):raise ValueError('primary group lacks owned reference')
 
         if self.index.domain in ('source-groups','source-families-v2'):
             if self.index.domain=='source-families-v2':
@@ -70,7 +62,6 @@ class MetadataMap(Mapping):
             if (path!=expected_path if expected_path is not None else '/'.join(path)!=key):
                 raise ValueError('source group record owner/path differs')
         else:group = dict(_read(self.root, value, category="owner-metadata"))
-        if primary and group.get('kind')=='value' and not isinstance(group['object']['sha256'],Identity):raise ValueError('primary value lacks owned reference')
         if group.get("kind") != "value":
             binding = group["chunks"]
             if (
@@ -79,7 +70,6 @@ class MetadataMap(Mapping):
                 or binding["schema"] != CHUNKS
             ):
                 raise ValueError("invalid current chunk index binding")
-            if primary and not isinstance(binding['index']['sha256'],Identity):raise ValueError('primary chunks lack owned index')
             group["chunks"] = MetadataMap(self.root, binding["index"])
         return group
 

@@ -260,7 +260,6 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
 @resource_scoped
 def _save(current, directory, source, intents, comments, pending, *, prepare_only=False):
     """Reconcile once off the writer lock, then publish on an exact read set."""
-    current.bind_operation()
     if 'source_globals/symbol_program' in current.manifest['groups']:
         from amiga_reversing.tools.source_symbol_program import save_rename
         if ('source_routine_inputs' not in current.manifest['groups'] and
