@@ -12599,3 +12599,71 @@ native rebuilds, new independent media builds, runtime/default/authority/legacy
 changes, merges, target or private-media work. Next independent gates are the
 actual usable/cold latency and absolute allocation/remaining producer limits,
 not another index geometry trial merely to erase diagnostic growth.
+
+### Warm save-to-both-current-views checkpoint after e8c7f805
+
+Gate changed: **actual warm latency is now executable and measured**, rather
+than inferred from the v27 work cap. Product source and native engine are
+unchanged after rejecting the proposed runtime change. Test-first commits
+`64052257` / `f1ef3ff8`; final rejected-prototype checkpoint `cc7ff503`.
+[Receipt, samples, phase attribution and reproduce commands](validation/restore-warm-usable-v28.json).
+This is a focused supplement, not a new integrated acceptance score.
+
+One real CLI stdio session and one fixture admission per size; five distinct
+field+note saves per existing authority mode, each with one native analysis,
+exact completion, current source **and** selected outgoing references. Every
+save has exact inverse. No full render/build in the loop. Admission, authority
+transition, warmup, cold CLI and session startup are separate. Budget remains
+250 ms maximum foreground and usable, not median. Uninstrumented results:
+
+| Fixture | Mutable usable median / max ms | Explicit pinned usable median / max ms |
+| --- | ---: | ---: |
+| raw0 | 301.4 / 310.8 | 206.5 / 219.1 |
+| raw-code64 | 325.7 / 328.4 | 239.5 / 275.1 |
+| disk0 | 361.6 / 377.2 | 268.7 / 286.9 |
+| disk-code64 | 362.8 / 422.1 | 265.9 / 274.5 |
+| disk-owner64 | 362.7 / 418.5 | 299.9 / 378.7 |
+
+Only raw0 pinned passes every sample; no general 250 ms qualification. Mutable
+median durable acknowledgement is 229–284 ms; pinned 186–269 ms. This is an
+observed acknowledgement, not an instrumented exact commit instant. Foreground
+medians are 14–39 ms. Historical completion is explicitly not current evidence.
+The two independently requested current views remain real safety lifetimes.
+Parent CPU clocks exclude the CLI child and are not whole-system CPU.
+
+One separate disk-code64 mutable trace retains nested wall/self and thread CPU
+spans. Publication 219 ms inclusive, stage 122 ms inclusive, 127 file barriers
+81 ms inclusive, six directory barriers 2.6 ms; eight native-tool checks total
+124 ms across request lifetimes. These overlap and must not be summed.
+The worker profile also observes 10,440 recursive publication-identity calls.
+Profiled worker wall 486 ms is **not** a speed sample. An initial heavy read-set
+observer dominated its own trace; replaced once by lightweight spans/profile,
+not interpreted as product CPU. No auth check was removed.
+
+Disposition: **reject result-sealing runtime candidate**. One operation-owned
+semantic result borrowed by both existing proof derivations cut the combined
+reachable producer/proof graph from 180,030 bytes /2,315 objects to 53,458 /539.
+This measures reachable Python graph including borrowed values, not allocation
+events, owned native capacity, measured peak or processor-cache locality.
+The refined matched pair improved raw0 mutable 318→292 ms and pinned221→213 ms,
+but disk-code64 mutable384→387 ms and pinned285→304 ms. Full-native sealing also
+had mixed results. Keeping it would be a counter-only win with a disk regression.
+Production was restored; only a labelled test-only rejected prototype remains,
+with no service import or alternative application mode. Five final publication,
+mutation, clean-source/reopen and inverse controls pass in14.484 s.
+
+The next boundary is not another proof wrapper: required mutable custody and
+per-object durable publication remain material. No further speculative storage
+or authority change is selected while legacy policy is unanswered. No runtime
+adapter was retired at this checkpoint. v27 cap/no-unrelated-payload and prior
+conflict/crash/frozen-byte evidence stay separately pinned on identical product
+source/engine; no fresh byte receipt or cap rerun is claimed. Historical absolute
+allocation, strict diagnostic, cold CLI, broader semantic/disk and migration /
+retirement gates remain open. No current or prior-engine median is inherited.
+
+Focused process costs: baseline8.48+52.45 s, light trace11.118 s, intended
+red3.78 s, first controls4.75 s, first comparison34.74 s, refined controls10.23 s,
+refined comparison36.18 s, graph4.01 s, final controls14.484 s. These include
+fixture/setup and test controls; detailed admission clocks are in the receipt.
+Zero native rebuilds, integrated runs, independent media builds, default /
+authority / legacy changes, private media, targets, F.O.F.T. pilot or merge.
