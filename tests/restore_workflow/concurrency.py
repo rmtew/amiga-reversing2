@@ -241,15 +241,16 @@ def PathLike(path):
     return Path(path).resolve()
 
 
-def prepare_owner_jobs(session):
+def prepare_owner_jobs(session, *, edit=None):
     """The existing normal owner definitions, shared by concurrency controls."""
+    edit=edit or mutate
     for name, second in [('Pair', 'second'), ('Other', 'other_second')]:
-        mutate(session, 'target.custom_struct.add', {'name': name, 'size': 4, 'fields': [
+        edit(session, 'target.custom_struct.add', {'name': name, 'size': 4, 'fields': [
             {'name': 'first', 'type': 'WORD', 'offset': 0, 'size': 2},
             {'name': second, 'type': 'WORD', 'offset': 2, 'size': 2}]})
     a, b = session.fixture['offsets']['records'], session.fixture['offsets']['candidate']
     for identity, start, end, name in [('pairs', a, a+8, 'record_pairs'), ('tail', b, b+4, 'tail_record')]:
-        mutate(session, 'target.data_block.layout.create', {'layout_id': identity, 'hunk': 0,
+        edit(session, 'target.data_block.layout.create', {'layout_id': identity, 'hunk': 0,
             'source_start': start, 'source_end': end, 'name': name, 'default_unit': 'word'})
     return a,b
 

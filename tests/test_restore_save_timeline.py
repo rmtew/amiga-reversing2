@@ -429,7 +429,7 @@ def test_normal_binding_builds_only_the_published_owner_root(tmp_path,disk,code,
             f={**raw,'root':root,'target':root.name,'media_paths':paths}
         origin=fixture.enter_context(real_server());client=MemberSession(origin,f)
         setup=time.perf_counter();client.call('state',migrate_current_definitions=True,**({'media_paths':f['media_paths']} if disk else {}))
-        prepare_owner_jobs(client);base=client.ready()['revision'];setup=time.perf_counter()-setup
+        prepare_owner_jobs(client,edit=normal_edit);base=client.ready()['revision'];setup=time.perf_counter()-setup
         local=threading.local();builds=[];puts=[];created=[];events=Timeline()
         changed=gi.MetadataMap.changed;stage=cc.ScopedComponentUpdate.stage;put=cc._put;replace=os.replace
         from amiga_reversing.tools import definition_project_index as index
@@ -454,7 +454,7 @@ def test_normal_binding_builds_only_the_published_owner_root(tmp_path,disk,code,
             for obj,name,label in [(cc.ScopedComponentUpdate,'commit','commit'),(cc,'_persist_manifest','manifest'),
                                   (cc.CurrentDefinitions,'__init__','owner_open')]:observe.enter_context(events.wrap(obj,name,label))
             start=time.perf_counter()
-            saved=mutate(client,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+            saved=normal_edit(client,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
                 'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
             completed=time.perf_counter()
             assert 'Pair_second(a0)' in client.call('inspect',source_offset=24,expected_revision=saved['revision'])['instructions']['items'][0]['text']
