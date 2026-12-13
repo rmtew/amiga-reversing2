@@ -13043,3 +13043,78 @@ Open49-entry/maximum-state layout, exact350 diagnostics, runtime regressions and
 cold/metadata/allocation/full replacement gates remain. No further leaf/count
 optimization in this pass. No compatibility/migration policy, packing, defaults,
 authority, targets/private media/F.O.F.T. or merge changes.
+
+## Isolated paired runtime check after 8e401f8d
+
+[Exact samples, engine/runner pins, commands and v32 raw observations](validation/restore-paired-runtime-v33.json).
+**No production fix or revert:** the v32 pinned-raw2× staging/durable regression
+was not reproduced in this isolated comparison. That is not a claim that the
+original observation was false, explained by host variance, or harmless.
+
+Native candidate30c74f93… was retained. Baseline7a5a6dfe… was absent from public
+build archives and live sealed images, so one38.45s recovery build used exact
+b81695af C sources/flags at the original compile directory. Its SHA256 matches
+the v31 pin **exactly**. Candidate source/bytes were restored; both built images
+are preserved under `/tmp/restore-v33-engines/{baseline,candidate}/src/build`.
+No further native build. Recorded missing-image recovery, not silently treating
+a new build as an old identity.
+
+Used the same existing normal raw0 warm test and `usable_session_case`, fresh
+public fixtures/native processes, five real field+note saves+exact inverses per
+authority, one unmeasured warm-up per mode. All five input raw hashes match.
+Operation spellings and timer boundaries are unchanged. Engine hashes verified
+before and after each isolated run. Serial order **A1 baseline,B1 candidate**
+with mutable→pinned authority; then **B2 candidate,A2 baseline** with pinned→mutable.
+No other qualification/build ran concurrently. Admission, source authentication,
+authority transitions, startup and first access remain separate setup clocks.
+
+Pinned sequential results, ms (each row five samples):
+
+| Run | Foreground median | Durable-observed median | Immutable staging median | Parent-process CPU median | Usable median / max |
+| --- | --- | --- | --- | --- | --- |
+| A1 baseline, mutable first |20.9|218.9|95.1|160.3|246.1 /369.6|
+| B1 candidate, mutable first |19.9|222.6|94.3|177.1|248.9 /306.7|
+| B2 candidate, pinned first |18.2|219.4|94.5|170.0|242.6 /296.3|
+| A2 baseline, pinned first |20.7|217.4|92.1|174.8|244.9 /291.1|
+
+Each operation still has exactly four timed requests: dispatch, **one** exact job
+wait, actual current source and actual current outgoing references.55 newly
+written/18 consumed objects remain, with complete commit profiles in receipt.
+Baseline and candidate durable/staging distributions overlap; candidate minus
+baseline durable medians are+3.6ms and+2.0ms in the paired blocks, not the earlier
++253ms. Neither matched block reproduces all post samples slower than all pre
+samples. The original v32 five pre/post samples, staging records and XML hashes
+are preserved in this receipt without deletion or reclassification as passes.
+
+The old observation was staging/durability, not primarily readback. This run
+also keeps those clocks separate. Dedicated instrumented file/fsync/thread-CPU
+attribution was conditional on reproducing the shift; it was **not** launched
+when the shift failed to reproduce. Parent process CPU above is the existing
+whole workflow counter, not isolated staging CPU. No architectural cause was
+established and no optimization/revert was justified. Two order blocks/ten
+samples per engine do not prove a tail bound or identify the original cause.
+Fresh equivalent fixture roots and engine-dependent immutable hashes also mean
+routing/filesystem state is not identical. No causal latency-win claim.
+
+Separately exercised the **actual existing combined current view** on candidate,
+fresh raw0, pinned→mutable order. Normal `inspect(include_outgoing_references)`
+returns both real views with matching acknowledged revision; standalone readers
+unchanged. Three timed requests (dispatch, one completion wait, one inspect).
+Pinned usable median231.3ms,min226.2,max316.2; mutable292.7ms,min287.2,max312.1.
+Pinned durable-observed216.2ms median; staging93.4ms. **250ms remains red** for both
+maxima; the median is not acceptance. No historical completion substituted for
+current evidence. Same source/reference content and exact inverse checks pass.
+
+Test-only runner selectors now record explicit authority order/readback and
+actual native/fixture identities; defaults remain the existing test defaults.
+The optional existing phase observer can select pinned authority if a future
+reproduction warrants it; unused here. Product code, timers, command route,
+source/tool guards, publisher and all acceptance ceilings unchanged. The original
+350 equality stays red at308 despite being under350; entry51/49 and470,930/
+466,630B are still real resource reds. No rerun or padding to hide either.
+
+Five isolated runs47.45s total; one missing-image recovery38.45s; zero additional
+phase profiles, integrated suites or frozen rebuilds. Every run retains its
+literal max250ms pytest failure, not a collection-success pass. No disk/cold/
+allocation/cap requalification, migration policy, packing, defaults/authority,
+merge, target/private media or F.O.F.T. changes.

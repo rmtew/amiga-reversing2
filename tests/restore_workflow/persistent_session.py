@@ -867,7 +867,7 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
         'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}
 
 
-async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential"):
+async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable"):
     """Uninstrumented real CLI stdio sessions; one separate trace operation.
 
     New spellings/notes force real before/after analysis and new immutable
@@ -877,6 +877,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
     import statistics
     from tests.restore_workflow.run import Session
     if readback not in ('sequential','composite'):raise ValueError('unknown readback mode')
+    if trace_authority not in ('mutable','pinned'):raise ValueError('unknown trace authority')
     cli=Session(origin,fixture);project=fixture['target'];samples=[];requests=[];setup=[]
     start=time.perf_counter();initial=await asyncio.to_thread(cli.call,'state',**({'migrate_current_definitions':True} if admit else {}),**route)
     admission=time.perf_counter()-start;base=initial['revision']
@@ -944,7 +945,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             from amiga_reversing.tools import definition_components as cc,definition_type_scopes as scopes,definition_resources as resources
             from tests.restore_workflow.scope import measured,set_phase
             import cProfile,pstats,os,stat
-            base=await mode_base('mutable',base);row=await call('inspect',source_offset=6,expected_revision=base,**route)
+            base=await mode_base(trace_authority,base);row=await call('inspect',source_offset=6,expected_revision=base,**route)
             timeline=Timeline();profile=cProfile.Profile();save=sem._save;sync=os.fsync
             def worker(*a,**kw):
                 profile.enable()
@@ -968,7 +969,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             stats=[]
             for (path,line,name),(ccalls,calls,self_time,total,_) in pstats.Stats(profile).stats.items():
                 stats.append({'function':Path(path).name+':'+str(line)+':'+name,'calls':calls,'profile_self_seconds':self_time,'profile_inclusive_seconds':total})
-            traced={'mode':'mutable','instrumented':True,'observation':observation,'events':timeline.finish(),
+            traced={'mode':trace_authority,'instrumented':True,'observation':observation,'events':timeline.finish(),
                 'worker_profile':sorted(stats,key=lambda r:r['profile_self_seconds'],reverse=True)[:35],'work':work}
             await inverse(saved,base)
         final=await call('state',expected_revision=base,**route)

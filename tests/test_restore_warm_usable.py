@@ -1,5 +1,5 @@
 """Actual repeated warm user session; observers only on the separate trace."""
-import asyncio,json
+import asyncio,json,os
 import pytest
 from tests.restore_workflow.fixture import real_server
 from tests.restore_workflow.persistent_session import fixture_case,usable_session_case
@@ -7,8 +7,16 @@ from tests.restore_workflow.persistent_session import fixture_case,usable_sessio
 @pytest.mark.parametrize('disk,code,owners',[(False,0,0),(False,64,0),(True,0,0),(True,64,0),(True,0,64)],
     ids=['raw0','raw-code64','disk0','disk-code64','disk-owner64'])
 def test_repeated_normal_save_to_both_current_views(tmp_path,disk,code,owners,record_property):
+    order=os.environ.get('RESTORE_RUNTIME_AUTHORITY_ORDER','default')
+    if order not in ('default','mutable-first','pinned-first'):raise ValueError('invalid diagnostic authority order')
+    readback=os.environ.get('RESTORE_RUNTIME_READBACK','sequential')
+    from amiga_reversing.disasm import c_backend
+    from tests.restore_workflow.fixture import ROOT
+    record_property('runtime_engine',c_backend.native_backend_identity(ROOT))
     with fixture_case(tmp_path,disk,extra_code=code,extra_owners=owners) as (f,route),real_server() as origin:
-        result=asyncio.run(usable_session_case(origin,f,route,pinned_first=bool(code)))
+        record_property('runtime_fixture',{'raw_sha256':__import__('hashlib').sha256(f['raw']).hexdigest()} if not disk else {'canonical_disk':True})
+        result=asyncio.run(usable_session_case(origin,f,route,pinned_first=bool(code) if order=='default' else order=='pinned-first',readback=readback))
+    record_property('runtime_order',order)
     record_property('warm_usable',json.dumps({'disk':disk,'code':code,'owners':owners,**result},sort_keys=True))
     failures=[(mode,metric,value['median'],value['max']) for mode,summary in result['summary'].items()
         for metric,value in summary.items() if metric in ('foreground_seconds','usable_seconds') and value['max']>.25]
