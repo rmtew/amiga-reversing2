@@ -18,7 +18,17 @@ static int region_bundle_record(void *user,const M68kRoutineDependency *d) {
   return v->sink ? v->sink(v->user,&copy) : 0;
 }
 /* One expression producer for named admission and canonical handoff. */
-static int region_bundle_globals(const M68kRenderLookup *view,M68kRenderIRPreview *globals) {
+static int region_bundle_globals(const M68kRenderLookup *view,const M68kAcceptedSourceGlobals *imports,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,M68kRenderIRPreview *globals) {
+  if(imports) for(size_t i=0;i<imports->expression_count;++i) {
+    const M68kRenderPlannedExpression *e=imports->expressions+i;
+    size_t n=0;for(;n<count;++n)if(definitions[n].source_offset==e->source_offset)break;
+    if(n==count || e->source_section_index || !e->has_target ||
+        e->kind!=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND)return -1;
+    for(size_t j=0;j<view->typed_access_count;++j)
+      if(view->typed_accesses[j].offset==e->source_offset && view->typed_accesses[j].operand_index==e->operand_index)return -1;
+    if(m68k_render_plan_append_expression(&globals->asm_source_plan,e))return -1;
+  }
   for(size_t n=0;n<view->typed_access_count;++n) {
     const M68kRenderTypedAccess *a=view->typed_accesses+n;M68kRenderPlannedExpression e={0};
     e.kind=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND;e.outcome=M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC;
@@ -57,7 +67,9 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out) {
   if(!raw || !definitions || !count || count>512 || !before_policy || !after_policy ||
       !before_entry || !after_entry || !out || start>=end || end>size || end-start>4096 || load>UINT32_MAX-size) return -1;
-  if(source_imports && source_imports->declaration_count && !source_imports->declarations) return -1;
+  if(source_imports && ((source_imports->expression_count && !source_imports->expressions) ||
+      (source_imports->declaration_count && !source_imports->declarations) ||
+      (source_imports->label_count && !source_imports->labels) || source_imports->runtime_alias_count)) return -1;
   *out=NULL;int rc=-1;M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
   M68kRenderLookup lookup={0},old={0};M68kRenderTypedAccess *old_accesses=NULL;
   M68kRegionStorage storage={0};M68kRegionEffects effects[2]={{0}};M68kRoutineSolveReport report[2]={{0}};
@@ -126,7 +138,10 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       old.policy=before_policy;old.typed_accesses=old_accesses;old.typed_access_count=lookup.typed_access_count;
     }
   }
-  if(source_imports) {
+  /* The same imported source records feed both storage forms. A non-NULL
+   * nominal map additionally requests canonical identifier generations; NULL
+   * preserves resolved accepted cells without inventing a symbol authority. */
+  if(source_imports && nominal_ids) {
     /* Portable type identity belongs to accepted definitions, not the ordinal
      * in a selected policy array. Both phases use this same explicit mapping. */
     if(nominal_count>M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT || nominal_count!=before_policy->custom_struct_count || nominal_count!=after_policy->custom_struct_count ||
@@ -176,16 +191,6 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
        * keep a nominal result from the old phase as an import. The portable
        * caller resolves and authenticates physical identities; native capture
        * checks their namespace and exact selected instruction coordinates. */
-      for(size_t i=0;i<source_imports->expression_count && !failed;++i) {
-        const M68kRenderPlannedExpression *e=source_imports->expressions+i;
-        size_t n=0;for(;n<count;++n) if(definitions[n].source_offset==e->source_offset) break;
-        if(n==count || e->source_section_index || !e->has_target ||
-            e->kind!=M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND) {failed=1;break;}
-        for(size_t j=0;j<views[phase]->typed_access_count;++j)
-          if(views[phase]->typed_accesses[j].offset==e->source_offset &&
-              views[phase]->typed_accesses[j].operand_index==e->operand_index) failed=1;
-        if(!failed) failed=m68k_render_plan_append_expression(&globals.asm_source_plan,e);
-      }
       /* Before definitions are the authenticated imported contribution. An
        * unchanged after contribution is the same input, not a second emitter. */
       int new_declarations=phase && !same_nominal_definitions;
@@ -197,7 +202,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
           else d->nominal_type_plus_one=nominal_ids[d->nominal_type_plus_one-1];
         }
       }
-      failed=failed || region_bundle_globals(views[phase],&globals);
+      failed=failed || region_bundle_globals(views[phase],source_imports,definitions,count,&globals);
       M68kAcceptedSourceGlobals input=*source_imports;
       if(new_declarations) {
         input.declarations=globals.asm_source_plan.declarations;
@@ -237,14 +242,14 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
      * This is the selected policy's declaration set, not a copied full-owner
      * source namespace. Canonical handoff above imports accepted declarations. */
     failed=!render_asm_declare_custom_struct_layouts(&globals,policies[phase]) ||
-      region_bundle_globals(views[phase],&globals);
+      region_bundle_globals(views[phase],source_imports,definitions,count,&globals);
     failed=failed || m68k_render_global_definitions_json_alloc(&globals.asm_source_plan,&json) ||
       json_builder_append(&result,phase ? ",\"candidate_globals\":" : ",\"baseline_globals\":") ||
       json_builder_append(&result,json ? json : "null");
     free(json);m68k_render_ir_preview_destroy(&globals);if(failed) goto done;
   }
   }
-  if(source_imports && json_builder_appendf(&result,",\"capture_serialized_bytes\":[%zu,%zu],\"projected_definition_buffer_bytes\":%zu,\"named_output_repack_bytes\":0",
+  if(source_imports && nominal_ids && json_builder_appendf(&result,",\"capture_serialized_bytes\":[%zu,%zu],\"projected_definition_buffer_bytes\":%zu,\"named_output_repack_bytes\":0",
       capture_bytes[0],capture_bytes[1],count*sizeof(*projected))) goto done;
   if(json_builder_append(&result,",\"effect_contract\":{\"schema\":\"paired-region-effects-v1\",\"before\":")) goto done;
   for(size_t phase=0;phase<2;++phase) {

@@ -1112,7 +1112,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
             return 0
         return sink
     sa,sb=sink_for(0),sink_for(1);output,error=C.c_void_p(),C.c_void_p()
-    nominal_ids=(C.c_uint32*len(nominal_type_ids))(*nominal_type_ids)
+    nominal_ids=None if nominal_type_ids is None else (C.c_uint32*len(nominal_type_ids))(*nominal_type_ids)
     function=dll.platform_file_region_source_bundle_v4
     function.argtypes=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,C.c_char_p,C.c_char_p,
         C.c_uint32,C.c_uint32,C.c_uint32,C.POINTER(routines.EntryInput),C.POINTER(routines.EntryInput),
@@ -1127,7 +1127,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
             allocation_before=native_allocation_snapshot(dll)
             if function(C.c_char_p(raw),len(raw),defs,len(units),str(paths[0]).encode(),str(paths[1]).encode(),
                 load,units[0]['source_offset'],units[-1]['source_offset']+units[-1]['source_size'],C.byref(a),C.byref(b),
-                sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,nominal_ids,len(nominal_ids),imported,len(imported),C.byref(output),C.byref(error)):
+                sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,nominal_ids,0 if nominal_ids is None else len(nominal_ids),imported,len(imported),C.byref(output),C.byref(error)):
                 raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
         allocation_after=native_allocation_snapshot(dll)
         raw_result=C.string_at(output.value);result=json.loads(raw_result)

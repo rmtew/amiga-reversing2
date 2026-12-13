@@ -788,7 +788,12 @@ class AcceptedRegionInput:
                     if not self.region['start']<=entry<self.region['end']:
                         targets[entry]=imported.units[entry]
             targets=[targets[k] for k in sorted(targets)]
-        if self.view is not None:
+        if inputs is None and self.view is None and self.accepted_subject is not None:
+            from .definition_owned_program import SelectedSourceInputs,present
+            if isinstance(self.accepted_subject,dict) or present(self.accepted_subject):
+                selected={u['source_offset']:u for u in (*self.units,*targets)}
+                inputs=SelectedSourceInputs(self.accepted_subject,list(selected.values()),self.region['policy']['custom_structs'],dll)
+        if self.view is not None or inputs is not None:
             from .definition_owned_program import SelectedSourceInputs
             if inputs is None:
                 selected={u['source_offset']:u for u in (*self.units,*targets)}

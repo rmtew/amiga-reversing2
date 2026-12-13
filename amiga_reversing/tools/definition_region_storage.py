@@ -1659,7 +1659,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         emitted=([{**row,'instruction_definition':instruction} for row,instruction in zip(out['instructions'],result['instructions'],strict=True)] if result is not None else out['instructions'])
         if primary_source:
             for before,after in zip(selected,emitted,strict=True):
-                emitted_units[before['source_offset']]={**before,'instruction_definition':after['instruction_definition']}
+                from .source_identifier_records import adopt_instruction
+                emitted_units[before['source_offset']]=adopt_instruction(dict(before),after) if result is None else {**before,'instruction_definition':after['instruction_definition']}
         else:
             for before, after in zip(selected, emitted, strict=True):
                 chunk_key = f"00000000:{before['source_offset'] // groups['source_selections'].get('page_size', cc.PAGE):08x}"
@@ -1841,6 +1842,13 @@ def save(current, directory, source, intents, *, pending, objects, comments):
 
     def guard(_base, live):
         for output in outputs:
+            source_input=getattr(output,'source_inputs',None)
+            if source_input is not None and not source_input.canonical:
+                from .definition_physical_policy import check_namespace
+                try:check_namespace(live,source_input.namespace)
+                except ValueError as error:raise cc.DefinitionDependencyConflict(['physical source namespace']) from error
+                if any(live.manifest['groups'][primary.GROUP]['chunks'].get(k)!=d for k,d in source_input.site_descriptors.items()):
+                    raise cc.DefinitionDependencyConflict(['accepted source import'])
             for imported in getattr(output,'call_inputs',()):
                 try:imported.require_current(live)
                 except ValueError as error:raise cc.DefinitionDependencyConflict(['accepted native callee input']) from error
@@ -1906,7 +1914,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,observation_contract,
         before_seeds,reader_seeds,producer_descriptors,source_before,model_before,expression_before,
         groups[symbols.GROUP] if canonical else None,owned_control,call_key if call_edit else None,call_record_descriptor,
-        groups.get('source_routine_inputs') if contextual else None,callable_name if call_edit else None,callable_name_before if call_edit else None)
+        groups.get('source_routine_inputs') if contextual else None,callable_name if call_edit else None,callable_name_before if call_edit else None,
+        [(o.source_inputs.namespace,o.source_inputs.site_descriptors) for o in outputs if getattr(o,'source_inputs',None) is not None and not o.source_inputs.canonical])
     allocation_after = scopes.native_allocation_snapshot(dll)
     source_reads = sorted(
         {

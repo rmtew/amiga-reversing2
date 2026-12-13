@@ -319,7 +319,7 @@ def _call_subject(
     header, policy, definitions, globals_, units, *, version=2, consumer=None
 ):
     """The legacy content read set; never history or a solver packet."""
-    if version not in (1, 2):
+    if version not in (1, 2, 4):
         raise ValueError("unsupported legacy call fingerprint version")
     if not units:
         raise ValueError("call context requires accepted producer instructions")
@@ -327,8 +327,9 @@ def _call_subject(
         dc.canonical(
             {
                 "binding": {
-                    k: header[k] for k in ("input", "backend_sha256", "context")
+                    k: header[k] for k in (("member", "input", "backend_sha256", "context", *(("disk_owner_binding",) if "disk_owner_binding" in header else ())) if version==4 else ("input", "backend_sha256", "context"))
                 },
+                **({"subject_model":"portable-accepted-call-claims-v1"} if version==4 else {}),
                 "policy": {k: policy.get(k, []) for k in _CALL_POLICY},
                 "definitions": definitions,
                 "globals": {
@@ -338,7 +339,7 @@ def _call_subject(
                         units[-1]["source_offset"] + units[-1]["source_size"],
                         consumer,
                     )
-                    if k == "labels" and version == 2
+                    if k == "labels" and version in (2,4)
                     else globals_.get(k, [])
                     for k in _CALL_GLOBALS
                 },
@@ -507,11 +508,13 @@ def _derive_call(
 ):
     if current.manifest["header"]["context"]["platform"] != "amiga-raw":
         raise ValueError("call source-input view requires one raw Amiga member")
+    from .definition_owned_program import present
+    portable=present(current)
     if prepare_call is None:
         units = _call_units(current, request)
         subject = None
     else:
-        units, subject = prepare_call(request, version=3)
+        units, subject = prepare_call(request, version=4 if portable else 3)
     # Store the checked coordinates, not a caller-owned mutable request dict.
     request = {"start": units[0]["source_offset"], "site": units[-1]["source_offset"]}
     producer_end = units[-1]["source_offset"] + units[-1]["source_size"]
@@ -526,9 +529,9 @@ def _derive_call(
     else:
         roots = _baseline_inputs(current, request["start"])
     began = time.perf_counter()
-    # Admission and the migration-only source-view writer borrow the same
-    # accepted semantic input. The v4 subject below remains its original
-    # physical proof; this provider does not upgrade or refresh that proof.
+    # New primary entries bind portable, owner-qualified accepted values.
+    # Existing non-primary v4 proofs keep their original physical subject;
+    # neither this provider nor readback silently refreshes an old proof.
     native = sr.AcceptedCallBoundary.current(
         current, units, (start, end), roots=roots, entry_context=entry
     ).solve(current.raw, dll)
@@ -545,10 +548,11 @@ def _derive_call(
         requested.append(row)
     if subject is None:
         subject = _current_call_subject(
-            current, units, consumer=(start, end), version=3
+            current, units, consumer=(start, end), version=4 if portable else 3
         )
     context = {
         "schema": "nominal-direct-call-source-context-v4",
+        **({"subject_model":"portable-accepted-call-claims-v1"} if portable else {}),
         **({"entry_cells": copy.deepcopy(entry_context)} if entry_context else {}),
         "request": request,
         "producer_end": producer_end,
@@ -612,6 +616,9 @@ def validate_call_contexts(document):
                 key=lambda u: u["source_offset"],
             )
             version = _call_subject_version(context["schema"])
+            if "subject_model" in context:
+                if context["subject_model"]!="portable-accepted-call-claims-v1":raise ValueError("unknown accepted call subject model")
+                version=4
             subject = (
                 _document_component_call_subject(
                     document, units, (view["start"], view["end"])
@@ -910,7 +917,7 @@ def save(
         old_context = previous["call_context"]
         _, subject = prepare_call(
             old_context["request"],
-            version=_call_subject_version(old_context["schema"]),
+            version=4 if old_context.get("subject_model")=="portable-accepted-call-claims-v1" else _call_subject_version(old_context["schema"]),
         )
         if old_context["subject_sha256"] != subject:
             raise ValueError("changed call dependencies require fresh admission")
@@ -1010,6 +1017,30 @@ def save(
             }
         )
         views.sort(key=lambda v: v["start"])
+    from . import definition_owned_program as primary
+    if primary.present(current):
+        # Entry admission changes a complete accepted context, not a legacy
+        # source page. Use the existing wider preparer and atomic publisher;
+        # this one-time entry operation makes no bounded-work claim.
+        expression_owners._validate_views()
+        document=current.document()
+        changes={u['source_offset']:u for u in replacements}
+        document['source_selections']=[changes.get(u['source_offset'],u) if u['section_index']==0 else u
+            for u in document['source_selections']]
+        document['source_globals']['expressions']=expression_owners.materialize()
+        for name,value in {eo.GROUP:expression_owners.state(),**expression_owners.view_groups}.items():
+            if value:document[name]=value
+            else:document.pop(name,None)
+        document['source_definition_admission_sha256']=dc.sha(dc.canonical({k:document[k]
+            for k in ('source_globals','source_selections','source_presentation')}))
+        bodies=primary.owned_body_proof(document)
+        removed={name for name in (*eo.VIEW_GROUPS,eo.GROUP) if name in current.manifest['groups'] and name not in document}
+        prepared=current.prepare_update(dc.seal(document),owned_bodies=bodies,remove_groups=removed)
+        prepared.fault=fault
+        saved=prepared.commit()
+        saved.commit_profile.update(scope='accepted-routine-entry',native_nodes=native['nodes'],native_visits=native['visits'],
+            whole_member_analysis_runs=0,source_plans=0,**call_profile,**preparation_profile)
+        return saved
     pages = copy.deepcopy(rv._pages(current, "source_selections", start, end))
     group = current.manifest["groups"]["source_selections"]
     rows = (

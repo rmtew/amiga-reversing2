@@ -343,6 +343,10 @@ class SelectedSourceInputs:
         from . import definition_components as cc,definition_type_scopes as scopes
         from . import source_definition_records as sr
         require_current()
+        self.canonical=hasattr(current,'manifest') and symbols.GROUP in current.manifest['groups']
+        if not self.canonical:
+            self._resolved(current,units,dll)
+            return
         self.current=current;self.group=current.manifest['groups'][symbols.GROUP];symbols.require_header(self.group)
         self.units=sorted(units,key=lambda r:r['source_offset'])
         self.positions={u['source_symbol_row']:n for n,u in enumerate(self.units)}
@@ -423,6 +427,54 @@ class SelectedSourceInputs:
             'native_slot_resolver_calls':1,'row_json_roundtrips':0,'slice_copy_bytes':0,
             'ffi_owned_bytes':sum(C.sizeof(v) for v in self.keep)}
 
+    def _resolved(self,current,units,dll):
+        """The same FFI contract from complete named cells, without a symbol DTO.
+
+        Physical expressions are accepted input; nominal expressions are the
+        solver's output. Names/absence and cells remain exact publication claims.
+        """
+        from . import source_definition_records as sr,definition_physical_policy as policy
+        from .definition_type_scopes import WiderAnalysisRequired
+        self.current=current;self.units=sorted(units,key=lambda u:u['source_offset'])
+        self.by_offset={u['source_offset']:u for u in self.units}
+        self.positions={u['source_offset']:n for n,u in enumerate(self.units)}
+        if len(self.by_offset)!=len(self.units):raise ValueError('ambiguous accepted source identity')
+        self.site_descriptors={};self.physical=[]
+        document=current if isinstance(current,dict) else None
+        admitted={};by_site=defaultdict(list)
+        if document is not None:
+            offsets=set(self.by_offset)
+            for row in document['source_selections']:
+                if row['section_index']==0 and row['source_offset'] in offsets:
+                    if row['source_offset'] in admitted:raise ValueError('ambiguous native admission source')
+                    admitted[row['source_offset']]=row
+            for row in document['source_globals']['expressions']:
+                if row.get('source_section_index',0)==0 and row.get('source_offset',0) in offsets:
+                    by_site[row.get('source_offset',0)].append(row)
+        for u in self.units:
+            if document is None:
+                k,d,value=at(current,u['source_offset'])
+                if unit(value)!=u:raise ValueError('accepted region cell preimage differs')
+                self.site_descriptors[k]=d;expressions=value[5]
+            else:
+                if admitted.get(u['source_offset'])!=u:raise ValueError('native admission source preimage differs')
+                expressions=by_site[u['source_offset']]
+            for e in expressions:
+                if e.get('kind')!=1:raise WiderAnalysisRequired('non-instruction source expression needs wider ownership')
+                if e.get('has_target'):
+                    if e.get('source_section_index',0)!=0 or e.get('source_offset')!=u['source_offset']:
+                        raise ValueError('physical expression owner differs')
+                    self.physical.append(e)
+        names={e.get('target_symbol') for e in self.physical if e.get('target_symbol')}
+        self.namespace=None if document is not None else policy.namespace_claim(current,names)
+        if self.namespace is not None:policy.check_namespace(current,self.namespace)
+        self.ins=(sr.Instruction*len(self.units))(*(sr.instruction(u['instruction_definition']) for u in self.units))
+        self.g,self.keep=sr.borrow_source_globals({'expressions':self.physical,'labels':[],'declarations':[]})
+        self.nominal_type_ids=None;self.labels=[]
+        self.work={'instructions':len(self.units),'expression_sites':len(self.units),'physical_expressions':len(self.physical),
+            'row_json_roundtrips':0,'slice_copy_bytes':0,'native_slot_resolver_calls':0,
+            'ffi_owned_bytes':sum(C.sizeof(v) for v in self.keep)+C.sizeof(self.ins)}
+
     def _read_uses(self,keys):
         from . import source_symbol_program as symbols
         for kind,row in sorted(keys-self.uses.keys()):
@@ -467,7 +519,7 @@ class SelectedSourceInputs:
         if self.ins is None:raise ValueError('selected transfer buffer lifetime ended')
         for u in units:
             if self.by_offset.get(u['source_offset'])!=u:raise ValueError('selected source preimage differs')
-        return self._slice(self.ins,(self.positions[u['source_symbol_row']] for u in units))
+        return self._slice(self.ins,(self.positions[u['source_symbol_row'] if self.canonical else u['source_offset']] for u in units))
 
     def globals(self,units):
         require_current()
@@ -476,6 +528,9 @@ class SelectedSourceInputs:
         offsets={u['source_offset'] for u in units}
         positions=[n for n,r in enumerate(self.physical) if r['source_offset'] in offsets]
         es=self._slice(self.keep[0],positions)
+        if not self.canonical:
+            g=sr.Globals();g.expressions=es;g.expression_count=len(es)
+            return g,(es,g)
         ids={u['symbol'] for r in units for u in self.use_rows(4,r['source_symbol_row'])}
         ids.update(u['symbol'] for n in positions for u in self.use_rows(1,self.physical[n]['source_symbol_row']))
         targets={self.symbols[i]['offset'] for i in ids if self.symbols[i]['origin']==1}

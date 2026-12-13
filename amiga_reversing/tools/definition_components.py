@@ -1593,7 +1593,29 @@ class CurrentDefinitions:
         does not admit concurrent movement of any semantic/source dependency.
         """
         allowed_removals={'record_projection_inputs', 'source_policy_inputs'}
-        if 'source_expression_ownership' in remove_groups:
+        source_inverse=False
+        if 'source_routine_inputs' in remove_groups:
+            from . import definition_owned_program as primary,definition_expression_ownership as ownership
+            if not primary.present(self) or 'source_globals/symbol_program' in self.manifest['groups']:
+                raise ValueError('entry inverse needs its accepted named source authority')
+            before=self.document();model=ownership.Transaction(self)
+            ownership.validate_document(document)
+            if any(document.get(k) for k in (*ownership.VIEW_GROUPS,ownership.GROUP)):
+                raise ValueError('entry inverse retains source ownership')
+            if (document['source_globals']['expressions']!=model.baseline or
+                    any(document[k]!=before[k] for k in ('policy','definitions','source_presentation')) or
+                    any(document['source_globals'][k]!=v for k,v in before['source_globals'].items() if k!='expressions')):
+                raise ValueError('entry inverse changed non-owned dependencies')
+            units={u['source_offset']:u for u in document['source_selections'] if u['section_index']==0}
+            for view in model.view_groups['source_routine_inputs']:
+                if [units[k] for k in sorted(units) if view['start']<=k<view['end']]!=view['base_units']:
+                    raise ValueError('entry inverse does not restore accepted source')
+            restored={u['source_offset']:u for view in model.view_groups['source_routine_inputs'] for u in view['base_units']}
+            expected=[restored.get(u['source_offset'],u) if u['section_index']==0 else u for u in before['source_selections']]
+            if document['source_selections']!=expected:raise ValueError('entry inverse changed unowned source')
+            allowed_removals.update(ownership.VIEW_GROUPS);allowed_removals.add(ownership.GROUP)
+            source_inverse=True
+        if 'source_expression_ownership' in remove_groups and not source_inverse:
             from . import definition_region_storage as regions,definition_routine_inputs as routines
             before=self.document()
             from .definition_expression_ownership import validate_document
@@ -1671,6 +1693,11 @@ class CurrentDefinitions:
                 if use_owned and name in owned_program.LEGACY:continue
                 if name not in existing and name not in ignore_groups and name not in remove_groups:
                     changes[name] = _group(self.store.root, [family, field], value,control_sites=canonical)
+        from . import definition_expression_ownership as expression_ownership
+        for name in (*expression_ownership.VIEW_GROUPS,expression_ownership.GROUP):
+            if name in document and name not in existing:
+                expression_ownership.validate_document(document)
+                changes[name]=_group(self.store.root,[name],document[name])
         for name, group in self.manifest['groups'].items():
             if name in {owned_program.GROUP,owned_program.PROOFS} or use_owned and name in owned_program.LEGACY:continue
             # A namespace-only relation has no independent-storage DTO. The
