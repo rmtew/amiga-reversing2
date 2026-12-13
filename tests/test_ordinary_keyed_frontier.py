@@ -5,7 +5,7 @@ import time
 from unittest.mock import patch
 import pytest
 from amiga_reversing.tools import definition_components as cc,definition_type_scopes as scopes,definition_group_index as indexes
-from tests.restore_workflow.fixture import real_server,fresh_server,ROOT
+from tests.restore_workflow.fixture import real_server,fresh_server,ROOT,watch_ordinary_work
 from tests.restore_workflow.persistent_session import fixture_case,field_batch
 from tests.restore_workflow.run import Session
 from tests.restore_workflow.scope import measured,set_phase
@@ -59,7 +59,7 @@ def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payloa
                 for _ in range(BUDGET.routes+1):index[primary.key(0,6)]
             return evaluate(*args,**kw)
         with patch.object(indexes,'logical_identity',identity),patch.object(scopes,'_dependency_guard',guard), \
-             patch.object(cc.CurrentDefinitions,'document',no_document),patch.object(region_storage,'evaluate',consume_unrelated),measured(read_sets=True,allocation_counts=True) as work:
+             patch.object(cc.CurrentDefinitions,'document',no_document),patch.object(region_storage,'evaluate',consume_unrelated),watch_ordinary_work() as ordinary,measured(read_sets=True,allocation_counts=True) as work:
             set_phase('frontier_save');began=time.perf_counter()
             pending=c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'keyed',comment='One atomic frontier note.'),**route)
             foreground=time.perf_counter()-began
@@ -97,7 +97,7 @@ def ordinary_frontier_sample(folder,disk,axis,count,*,details=None,inject_payloa
             r=Session(fresh,f);assert 'Pair_keyed' in str(r.call('inspect',source_offset=6,**route))
             assert r.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)['revision']==base
         return {'unrelated':count,'axis':axis,'disk':disk,'admission':totals(admission),'class_producers':classes,
-            'admission_seconds':admission_seconds,'history_setup':history_setup,'operation':totals(work),'logical_families':families,
+            'admission_seconds':admission_seconds,'history_setup':history_setup,'ordinary_entry_counts':ordinary,'operation':totals(work),'logical_families':families,
             'guards':[{'policy':g.primary_policy_reads,'labels':g.primary_label_reads,'strict':list(g.strict_names)} for g in guards],
             'clocks':{'foreground':foreground,'durable':durable,'usable':usable,'instrumented':True},
             'reconciliation':saved['job']['reconciliation']}

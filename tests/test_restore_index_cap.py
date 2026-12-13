@@ -24,6 +24,10 @@ def test_normal_edit_current_views_obey_index_cap_and_payload_locality(tmp_path,
             'budget_phases':{phase:{k:v for k,v in row.items() if k.startswith('budget_') or k in ('index_node_lookups','filesystem_file_syncs','filesystem_directory_syncs')}
                 for phase,row in details.items() if not phase.startswith('__')}})
         failures.extend(errors+[f'unrelated payload {s}' for s in foreign])
+        if any(sample['ordinary_entry_counts'].values()):failures.append('full build/discovery/history entry: '+str(sample['ordinary_entry_counts']))
+        ordinary=sample['reconciliation']['ordinary_work']
+        assert ordinary['decoded_instruction_visits']==2 and ordinary['dependency_nodes_visited']==4
+        assert ordinary['whole_owner_document_materialized'] is False
     record_property('bounded_index_v27',json.dumps({'contract':BUDGET.__dict__,'samples':samples},sort_keys=True))
     assert not failures,failures
 
