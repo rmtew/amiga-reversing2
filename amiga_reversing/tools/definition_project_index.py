@@ -19,6 +19,7 @@ import base64
 from collections.abc import Mapping
 
 from amiga_reversing.tools import definition_resources as resources
+from .definition_primary_references import Identity,Page,PageText,EmptyIdentity
 from amiga_reversing.tools.definition_components import _put as _store
 from amiga_reversing.tools.definition_components import durable_objects
 from amiga_reversing.tools.definition_key_encoding import (
@@ -51,11 +52,11 @@ def page_children(page):
     """Yield only present child identities from a contiguous digest vector."""
     for digit in range(16):
         if not page.startswith(EMPTY_DIGEST,digit*32):
-            yield digit,page[digit*32:(digit+1)*32].hex()
+            yield digit,page_child(page,digit)
 
 
 def page_child(page,digit):
-    return page[digit*32:(digit+1)*32].hex()
+    return page.children[digit] if isinstance(page,Page) else page[digit*32:(digit+1)*32].hex()
 
 
 _ID = re.compile(r"[0-9a-f]{64}\Z")
@@ -67,13 +68,15 @@ def _put(root, value):
     # immutable read compatibility, never reconstructed to warm a new cache.
     if isinstance(value,dict) and set(value)=={'page'}:
         page=value['page']
-        if type(page) is not bytes or len(page)!=512:
+        if not isinstance(page,bytes) or len(page)!=512:
             raise ValueError('invalid owned index page')
-        value={'children':base64.b64encode(page).decode('ascii')}
+        text=base64.b64encode(page).decode('ascii')
+        value={'children':PageText(text,page.children) if isinstance(page,Page) else text}
     return _store(root, value, category="index")
 
 
 def _reference(root, identity):
+    if isinstance(identity,Identity):return {'sha256':identity,'size':identity.logical_size}
     raw = resources.read(
         root / "objects" / (identity + ".json"), sha256=identity, category="index"
     )
@@ -81,6 +84,9 @@ def _reference(root, identity):
 
 
 def _node(root, identity, *, size=None):
+    if isinstance(identity,EmptyIdentity):
+        if identity!=EMPTY or size is not None and size!=14:raise ValueError('invalid complete-empty child')
+        return ('empty',)
     if not isinstance(identity, str) or _ID.fullmatch(identity) is None:
         raise ValueError("invalid definition index identity")
     frame = resources.current()
@@ -90,19 +96,22 @@ def _node(root, identity, *, size=None):
     # A node is an immutable, authenticated member of this request's read set.
     # Reuse the existing decoded snapshot before rebuilding its path/read call.
     # Bind the backing root too: equal digests at another path require admission.
-    cache_key = (FORMAT, root, identity)
+    cache_key = (FORMAT, root, identity,identity.binding if isinstance(identity,Identity) else None)
     if cache is not None and cache_key in cache:
         length, result = cache[cache_key]
         if size is not None and length != size:
             raise ValueError("consumed input bytes do not match identity")
         return result
-    raw = resources.read(
-        root / "objects" / (identity + ".json"),
-        sha256=identity,
-        size=size,
-        category="index",
-    )
-    value = resources.parse_object(raw)
+    if isinstance(identity,Identity):
+        from .definition_components import _read
+        value=_read(root,{'sha256':identity,'size':identity.logical_size},category='index')
+        from .definition_primary_references import require_node_references
+        require_node_references(value)
+        length=identity.logical_size
+        if size is not None and length!=size:raise ValueError('primary index size differs')
+    else:
+        raw = resources.read(root / "objects" / (identity + ".json"),sha256=identity,size=size,category="index")
+        value = resources.parse_object(raw);length=len(raw)
     compact_page=False
     if isinstance(value,dict) and set(value)=={'children'}:
         try:
@@ -110,16 +119,16 @@ def _node(root, identity, *, size=None):
         except (ValueError,TypeError) as error:raise ValueError('invalid compact index children') from error
         if len(children)!=512 or base64.b64encode(children).decode('ascii')!=value['children']:
             raise ValueError('invalid compact index child width')
-        value={'page':children};compact_page=True
+        value={'page':Page(value['children'].children) if isinstance(value['children'],PageText) else children};compact_page=True
     if isinstance(value, dict) and set(value) == {"empty"} and value["empty"] is True:
         result = ("empty",)
     elif (
         isinstance(value, dict)
         and set(value) == {"page"}
-        and ((type(value["page"]) is bytes and len(value["page"])==512) or
+        and ((isinstance(value["page"],bytes) and len(value["page"])==512) or
              (isinstance(value["page"],str) and _PAGE.fullmatch(value["page"])))
     ):
-        page=value["page"] if type(value["page"]) is bytes else bytes.fromhex(value["page"])
+        page=value["page"] if isinstance(value["page"],bytes) else bytes.fromhex(value["page"])
         if page==EMPTY_PAGE_BYTES:raise ValueError("invalid empty index page")
         result = ("page", page, compact_page)
     elif (
@@ -142,7 +151,7 @@ def _node(root, identity, *, size=None):
     else:
         raise ValueError("invalid definition key-page/run node")
     if cache is not None:
-        cache[cache_key] = (len(raw), result)
+        cache[cache_key] = (length, result)
     return result
 
 
@@ -166,7 +175,7 @@ def _suffix(root, prefix, depth, child, *, minimum=DIRECTORY_DEPTH):
     for digit in reversed(prefix[:directory]):
         at = digit * 32
         child = _put(
-            root, {"page": EMPTY_PAGE_BYTES[:at] + bytes.fromhex(child["sha256"]) + EMPTY_PAGE_BYTES[at + 32 :]}
+            root, {"page": Page([child["sha256"] if n==digit else EMPTY for n in range(16)])}
         )
     return child
 
@@ -354,11 +363,12 @@ class OwnerIndex(Mapping):
                     next_prefix=prefix+bytes((digit,))
                     if not selected(next_prefix):continue
                     if row[1].startswith(EMPTY_DIGEST,digit*32):
-                        empty = True
+                        child=page_child(row[1],digit)
+                        if not empty or not isinstance(child,EmptyIdentity):empty=child
                     else:
                         stack.append((page_child(row[1],digit), next_prefix, "page"))
         if empty:
-            _node(self.root, EMPTY)
+            _node(self.root, empty)
 
     def changed_keys(self, other):
         """Compare immutable tries, opening only differing subtrees.
@@ -497,7 +507,7 @@ class OwnerIndex(Mapping):
                         }
                         results[token] = _branch(
                             root,
-                            b"".join(bytes.fromhex(children.get(n, EMPTY)) for n in range(16)),
+                            Page([children.get(n,EMPTY) for n in range(16)]),
                             depth,minimum=mode.minimum(rows[lo][0][:depth]),
                         )
                 else:
@@ -653,10 +663,7 @@ class _EditNode:
         child=self.children.get(digit)
         return child.identity if child is not None else page_child(self.row[1],digit)
     def page_bytes(self):
-        # One page-sized scratch copy, not 16 temporary hex strings / digests.
-        page=bytearray(self.row[1])
-        for digit,child in self.children.items():page[digit*32:(digit+1)*32]=bytes.fromhex(child.identity)
-        return bytes(page)
+        return Page([self.children[n].identity if n in self.children else page_child(self.row[1],n) for n in range(16)])
     def page_empty(self,digit):
         child=self.children.get(digit)
         return child.is_empty() if child is not None else self.row[1].startswith(EMPTY_DIGEST,digit*32)
@@ -667,7 +674,7 @@ class _EditNode:
     @classmethod
     def leaf(cls,key,value):return cls(row=('leaf',key,value))
     @classmethod
-    def page(cls,children):return cls(row=('page',EMPTY_PAGE_BYTES),children=children)
+    def page(cls,children):return cls(row=('page',Page([EMPTY]*16)),children=children)
 
 
 def _edit_run(prefix,child):

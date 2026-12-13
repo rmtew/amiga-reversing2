@@ -27,12 +27,29 @@ INDEXED_SCHEMAS = (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA, PAGE_SCHEMA,
 _IMPLEMENTATION = dc.sha(Path(__file__).read_bytes())
 
 
+def seal_project(root,value):
+    from . import definition_primary_references as primary
+    from .definition_components import _seal
+    if primary.active(root):
+        primary.seal(root)
+        value={**value,'record_storage':{'schema':primary.SCHEMA}}
+    return _seal(value)
+
+
+def _open_record(raw):
+    from .definition_components import _open_root
+    return _open_root(raw)
+
+
 class ProjectDefinitions:
     def __init__(self, root, directory, project_root, manifest):
         self.store = RevisionStore(root)
         self.directory, self.project_root = Path(directory), Path(project_root)
         self._validate(manifest)
         self.record = manifest
+        if manifest.get('record_storage',{}).get('schema')=='restore-sealed-record-sets-v1':
+            from .definition_primary_references import bind_root
+            bind_root(self.store.root)
         self.root_binding=getattr(manifest,'root_pin',None)
         self._prepared_frame=getattr(manifest,'producer_frame',None)
         if manifest["schema"] in INDEXED_SCHEMAS:
@@ -110,7 +127,11 @@ class ProjectDefinitions:
     def _validate(self, manifest):
         if dc.sha(Path(__file__).read_bytes()) != _IMPLEMENTATION:
             raise ValueError("project store implementation changed; restart owner")
+        from .definition_components import _seal
         expected = {"schema", "inputs", "owners", "revision"}
+        if "record_storage" in manifest:
+            if manifest["record_storage"]!={"schema":"restore-sealed-record-sets-v1"}:raise ValueError("invalid project record storage")
+            expected.add("record_storage")
         if isinstance(manifest, dict):
             if "callable_callers" in manifest and manifest.get("schema") in (SCHEMA,PINNED_MEDIA_SCHEMA,PINNED_TOOL_SCHEMA):
                 expected.add("callable_callers")
@@ -122,7 +143,7 @@ class ProjectDefinitions:
             not isinstance(manifest, dict)
             or set(manifest) != expected
             or manifest["schema"] not in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
-            or manifest != dc.seal(manifest)
+            or manifest != _seal(manifest)
         ):
             raise ValueError("invalid current project revision")
         if manifest["schema"] in INDEXED_SCHEMAS:
@@ -155,7 +176,7 @@ class ProjectDefinitions:
 
     @staticmethod
     def indexed(store, inputs, owners):
-        return dc.seal(
+        return seal_project(store.root,
             {
                 "schema": SCHEMA,
                 "inputs": IndexedInputPlan.encode(store.root, inputs),
@@ -172,7 +193,7 @@ class ProjectDefinitions:
         from . import definition_root_selection as selection
         expected=revision.revision if isinstance(revision,selection.RootPin) else revision
         raw,binding=store.read_root(revision)
-        manifest=json.loads(raw)
+        manifest=_open_record(raw)
         if manifest.get("revision") != expected:
             raise ValueError("project revision filename differs")
         value=cls(root,directory,project_root,manifest)
@@ -195,7 +216,7 @@ class ProjectDefinitions:
         return self.store.read_root(revision)[0]
 
     def fresh(self, *, owners=None):
-        value = json.loads(
+        value = _open_record(
             self._root_bytes(self.revision,exact=self.root_binding)
         )
         self._validate(value)
@@ -208,7 +229,7 @@ class ProjectDefinitions:
 
     def current_head(self):
         revision = self.store._head_unlocked()
-        value = json.loads(
+        value = _open_record(
             self._root_bytes(self.store.current_root())
         )
         self._validate(value)
@@ -282,7 +303,7 @@ class ProjectOwnerStore(RevisionStore):
 
     def _prepare_component_head(self,manifest,owner_parent):
         revision = self.project.store._head_unlocked()
-        parent = json.loads(
+        parent = _open_record(
             self.project._root_bytes(self.project.store.current_root())
         )
         self.project._validate(parent)
@@ -324,7 +345,7 @@ class ProjectOwnerStore(RevisionStore):
             if index is not None and len(index):fields['callable_callers']=index.descriptor
             else:fields.pop('callable_callers',None)
         from .definition_components import _persist_manifest
-        value=_persist_manifest(self.project.store,dc.seal(fields))
+        value=_persist_manifest(self.project.store,seal_project(self.root,fields))
         return revision,manifest['revision'],value
 
     def component_head_current(self,prepared):
@@ -433,7 +454,7 @@ def _migrate_owner_metadata(project, values, expected_revision):
         fields['inputs']=IndexedInputPlan.encode(project.store.root,project.plan.input_definitions())
         if 'input_authority' in fields:
             fields['input_authority']={**fields['input_authority'],'input_binding_sha256':fields['inputs']['sha256']}
-    candidate = dc.seal(fields)
+    candidate = seal_project(project.store.root,fields)
     with project.store._lock(exclusive=True):
         if project.store._head_unlocked() != expected_revision:
             raise ValueError('stale project migration base')

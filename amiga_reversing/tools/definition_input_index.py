@@ -21,6 +21,8 @@ def _put(root, value):
 def _read(root, row):
     if set(row) == {"sha256"}:
         digest = row["sha256"]
+        from .definition_primary_references import Identity
+        if isinstance(digest,Identity):return _load(root,{"sha256":digest,"size":digest.logical_size},category="input-index")
         if (
             not isinstance(digest, str)
             or len(digest) != 64

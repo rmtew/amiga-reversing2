@@ -38,7 +38,8 @@ def _root(directory):
 def is_current(directory):
     store=RevisionStore(_root(directory))
     revision=store.resolve_head()
-    return revision is not None and json.loads(store.read_root(store.current_root())[0]).get('schema') in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
+    from amiga_reversing.tools.definition_components import _open_root
+    return revision is not None and _open_root(store.read_root(store.current_root())[0]).get('schema') in (*INDEXED_SCHEMAS, LEGACY_SCHEMA)
 
 
 def _paths(directory, body, project_root):
@@ -436,7 +437,8 @@ def _component_evidence(project,assembly,target_id,owner,revision,receipt_id):
         revision=receipt_selection(project.store,evidence['subject_revision'],evidence.get('definition_root_pin')))
     if frozen.manifest['owners'].get(owner)!=revision:raise ValueError('component root pin has wrong canonical owner')
     raw,_=project.store.read_root(receipt_selection(project.store,revision,evidence.get('owner_root_pin')))
-    if json.loads(raw).get('header',{}).get('member')!=owner:raise ValueError('component owner root pin has wrong owner')
+    from amiga_reversing.tools.definition_components import _open_root
+    if _open_root(raw).get('header',{}).get('member')!=owner:raise ValueError('component owner root pin has wrong owner')
     expected={owner,*[name for name,_,_ in assembly.aliases[owner]]}
     if set(evidence.get('members',{}))!=expected:
         raise ValueError('incomplete component alias coverage')

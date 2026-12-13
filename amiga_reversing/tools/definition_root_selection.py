@@ -77,6 +77,10 @@ class RootSelection:
         if registry.get('S:'+pin.snapshot)!=pin.record():raise ValueError('canonical root has no committed physical pin')
         return pin
     def prepare(self,current,roots):
+        from .definition_primary_references import root_archive
+        with root_archive(self.root):return self._prepare(current,roots)
+
+    def _prepare(self,current,roots):
         """Stage one approved publication bundle; no authority changes here.
 
         The producer authenticates root bytes/logical meanings. Pass precisely
