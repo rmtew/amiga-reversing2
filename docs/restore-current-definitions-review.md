@@ -12300,3 +12300,97 @@ namespace plus independent frozen byte control 24.32 s. One temporary comparison
 script lacked its spawn main guard and was repaired; a disk status observer lacked
 member_id and was repaired separately. No native compilation/setup rebuild,
 media download, private admission or full qualification was repeated.
+
+## Authenticated routing boundary after 2ed221cb — no runtime adoption
+
+Test checkpoint `336f9709`; product source and native engine unchanged. The two
+keyed-frontier greens and original exact-parent publication controls retain their
+prior qualification. The original three strict total-work assertions remain
+**red**. No migration, packing, default, authority or target change.
+
+The six ordinary raw/disk 0/64 samples use the same normal helper: actual atomic
+field+note, current source and outgoing references, fresh-process reopen and exact
+inverse. New test-only read-set attribution reconciles **every actually hashed
+object byte**, by request phase and node kind. It runs after instrumentation and
+before disposable fixture removal; offline shape decoding is not substituted for
+measured authentication. The frozen public observations contain counters only,
+not another persisted lookup authority. Normal attribution: **3 pass / 63.88 s**;
+these are observer assertions, not newly green resource requirements.
+
+| Actual auth bytes | raw code 0 → 64 | disk code 0 → 64 | disk owners 0 → 64 |
+| --- | ---: | ---: | ---: |
+| Foreground `interpret_batch` | 52,144 → 59,124 | 76,184 → 81,770 | 78,978 → 86,128 |
+| Native prepare/publication job | 262,664 → 282,472 | 279,919 → 299,048 | 282,515 → 313,072 |
+| Current source inspect | 58,736 → 65,716 | 82,610 → 90,988 | 84,006 → 96,908 |
+| Current outgoing query | 70,912 → 73,750 | 94,922 → 99,158 | 96,318 → 109,220 |
+| Total | 444,456 → 481,062 | 533,635 → 570,964 | 541,817 → 605,328 |
+| Job new immutable bytes | 49,772 → 51,190 | 54,923 → 56,114 | 55,007 → 64,212 |
+| Job actual file barriers | 112 → 114 | 124 → 125 | 125 → 142 |
+
+The raw total delta is **36,606 bytes** (correcting the intermediate commentary's
+37,616). Branch-page authentication accounts for **36,348 / 37,746 / 60,114**
+bytes of the three total deltas; disk-code run bytes shrink slightly. Data-leaf
+and owner-header counts stay fixed in each phase. No growing duplicate semantic
+projection accounts for these slopes. This does not prove the fixed hierarchy
+or all persisted projections optimal.
+
+`definition_project_index._node` already authenticates/decodes an immutable node
+once per `OperationFrame`. The many `dependencies`/membership lookup calls walk
+those decoded paths, not repeat file hashing for every call. For example, raw
+base semantic work touches 133 distinct page paths: 82 old pages initially read,
+51 constructed, and 133 backing pages finally rechecked. A request-local lookup
+cache cannot remove this byte slope. Current inspect and query independently
+promise current evidence; their initial/final authentication lifetimes are not
+silently interchangeable. Mutable/tool/consumed-byte guards remain intact.
+
+### One localized candidate, rejected before codec integration
+
+Candidate: use the terminal's already stored complete key as its suffix ownership
+proof, rather than a separately persisted run pointing to that terminal. This
+would be one primary routing contract, with no side locator. It would still need
+versioned prefix ownership, insertion/split, floor, delta and compatibility proof.
+
+The frozen-trace falsifier grants a stronger saving than this candidate can
+achieve: **all** run-node reads/writes disappear, including nonterminal runs.
+Even that optimistic remaining auth grows:
+
+- raw code **406,702 → 443,205**;
+- disk code **489,661 → 527,568**;
+- disk owners **498,049 → 558,171**.
+
+The branch topology remains, so this cannot pass the unchanged total-work gate.
+Do not implement another runtime codec, claim eliminated fsyncs from a model, or
+spend another fixture rebuild integrating this rejected candidate. No production
+file or store format was changed. The cheap models/falsifiers pass **5 / 1.67 s**;
+they are not normal-workflow or latency adoption evidence.
+
+### Exact equality versus bounded authenticated ancestry
+
+A separate executable counterexample uses the actual current `OwnerIndex`:
+selected `owner/selected` is unchanged, `owner/selectef` stays absent, and one new
+`owner/selectee` introduces a necessary branch. Cold authenticated work rises
+**4,640 → 6,064 bytes**; exact inverse restores the original root and its old
+reader remains correct. Adaptive topology cannot promise identical point-proof
+work under this insertion. This is not a proof that every possible representation
+must grow.
+
+The **existing** fixed uint32 coordinate domain demonstrates one feasible constant
+case: **11,410 → 11,410 bytes**, versus literal **4,660 → 6,224**. It costs 2.45×
+the cold base read and first-update bytes **5,592 versus 2,330** (actual immutable
+reuse is separately counted). It cannot replace arbitrary ordered owner/name/
+family prefix and floor queries. This is a cost/contract counterexample, not a
+proposal to pad paths, tune radix size, hash away ordering or change a default.
+
+| Audit / retirement item | Disposition and next proof |
+| --- | --- |
+| Repeated identical index authentication within one request | Not the observed cause: existing `_node`/frame reuse is active. Keep; do not add another cache. Different current requests and final byte checks retain their contracts. |
+| Suffix-run/terminal duplication | Candidate rejected by optimistic frozen falsifier on all three axes. No runtime path to retire or keep alongside the writer. |
+| Adaptive branch ancestry | Original exact equality remains red. Work is capped by admitted key length and digest-vector width, which differs from equality at 0/64. No acceptance assertion changed. |
+| Combined lower fixed cost and flat growth | **Unresolved architecture boundary.** A useful primary replacement must remove hierarchy/participants while preserving ordered positive/negative/range proofs, or a reviewed contract must distinguish capped ancestry from unrelated-payload traversal. Neither is authorized/adopted here. Fixed-depth expansion fails the fixed-cost requirement; no demonstrated localized candidate meets both. |
+| Allocation/250 ms, mutable-tool custody, legacy policy | Unchanged independent red/pending gates. No new native or hardware-cache claim; no migration or old-reader retirement. |
+
+Exact source/engine and frozen observation hashes, per-phase attribution,
+reproduction commands and model limits:
+[restore-keyed-routing-boundary-v1.json](validation/restore-keyed-routing-boundary-v1.json).
+No native compilation, independent full rebuild or integrated sweep was repeated;
+output code is unchanged, so the prior frozen byte proof stays separately pinned.
