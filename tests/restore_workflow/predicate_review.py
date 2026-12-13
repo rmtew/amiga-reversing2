@@ -19,6 +19,7 @@ def authored_predicate_review(parent):
         evaluated=not_reviewed.value.payload
         assert evaluated['evaluation_outcome']['status']=='pass'
         proof=c.call('verify',expected_revision=head)
+        assert evaluated['definition_root_pin']==proof['definition_root_pin'], 'evaluation lost its exact admitted generation'
         request=dict(review_scope='bounded_predicate',action_id='predicate:'+cpu_contract()['contract_id'],
                      decision='accept',reason='Observed this explicit modeled context only; not an ABI or all-input claim.',
                      verification_id=proof['receipt_id'],evaluation_id=evaluated['receipt_id'])
@@ -35,6 +36,12 @@ def authored_predicate_review(parent):
             other=rv._persist(fixture['target'],{k:v for k,v in {**evaluated,**changed,'target_id':fixture['target']}.items() if k!='receipt_id'})
             with pytest.raises(OperationRefusal,match='positive matching'):
                 c.call('review',expected_revision=head,**{**request,'evaluation_id':other['receipt_id']})
+            assert c.ready()['revision']==head
+        for field,receipt in (('evaluation_id',evaluated),('verification_id',proof)):
+            without_pin={k:v for k,v in receipt.items() if k not in ('receipt_id','definition_root_pin')}
+            other=rv._persist(fixture['target'],without_pin)
+            with pytest.raises(OperationRefusal,match='root pin'):
+                c.call('review',expected_revision=head,**{**request,field:other['receipt_id']})
             assert c.ready()['revision']==head
         accepted=c.call('review',expected_revision=head,**request)
         saved=accepted['revision'];assert saved!=head
