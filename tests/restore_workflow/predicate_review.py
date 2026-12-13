@@ -39,6 +39,7 @@ def authored_predicate_review(parent):
             assert c.ready()['revision']==head
         for field,receipt in (('evaluation_id',evaluated),('verification_id',proof)):
             without_pin={k:v for k,v in receipt.items() if k not in ('receipt_id','definition_root_pin')}
+            without_pin['target_id']=fixture['target']
             other=rv._persist(fixture['target'],without_pin)
             with pytest.raises(OperationRefusal,match='root pin'):
                 c.call('review',expected_revision=head,**{**request,field:other['receipt_id']})
