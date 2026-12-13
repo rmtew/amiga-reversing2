@@ -12533,3 +12533,69 @@ misattribute a recycled 340-byte HEAD buffer as index JSON. It now retains the
 actual raw identity per frame and measures HEAD separately; this was an observer
 repair, not a product or cap relaxation. Whole-operation maxima are reported as
 maxima, not sums of phase maxima.
+
+### v27 measured result — bounded index pass, not an invented runtime fix
+
+Contract `555516e2` preceded measurement and any contemplated implementation.
+The **unchanged** compressed primary index/selected producer/atomic publisher
+already meets this scoped hard cap. Therefore no runtime structure is changed
+merely to claim implementation progress. Product tree `d4cfa41b…` is identical
+to `9dd8d05b`; native engine remains `a32ddc51…65d11`. The opportunity to optimize
+ordinary latency is not claimed solved by changing the acceptance contract.
+
+All four 0/64 axes pass the cap and unrelated-owned-payload check. Full baseline:
+**6 pass / 78.69 s** (four axis cases plus verdict and real payload controls).
+The stronger actual excess-index control performs real extra point traversal
+without consuming an unrelated payload; it triggers node/route budget failure.
+A separate actual source read at offset 12 triggers locality failure. Final raw
+and canonical-disk-owner checks also count **zero** whole-member builds,
+checkpoint discoveries, decision-history reads and replay, with exactly two
+native instructions/four dependency visits. **5 focused pass / 36.90 s**; this is
+not a repeated integrated run. The existing equality-test AST is unchanged.
+
+| Work, 0 → 64 | Raw code | Disk code | Disk owners | Accepted history |
+| --- | ---: | ---: | ---: | ---: |
+| Index/root hash bytes | 408,647 → 445,255 | 509,815 → 549,828 | 511,579 → 561,682 | 408,648 → 444,078 |
+| Index/root parse bytes | 209,648 → 224,470 | 246,051 → 266,996 | 247,312 → 268,564 | 203,870 → 215,228 |
+| All immutable bytes written (conservative index charge) | 50,862 → 52,284 | 58,310 → 58,889 | 57,552 → 63,191 | 50,863 → 53,971 |
+| Node visits | 7,186 → 7,369 | 7,615 → 7,825 | 7,625 → 7,692 | 7,186 → 7,243 |
+| Point routes | 675 → 675 | 743 → 743 | 743 → 743 | 675 → 676 |
+| File / directory barriers | 112/4 → 114/4 | 128/6 → 129/6 | 128/6 → 135/6 | 112/4 → 115/4 |
+| Index/root auth under lock | 137,358 → 147,970 | 152,571 → 163,430 | 152,124 → 167,681 | 137,359 → 148,467 |
+
+Index parse/write/node work under lock is **zero**, with one HEAD file and one
+HEAD directory barrier. HEAD decoding is separately bounded and measured;
+680 raw /1,360 disk bytes under lock in these samples, within 4 KiB. Final observed
+point-route maxima are 8→9 branch pages and 102-byte keys on raw, 8 pages on disk
+owners, below the independent 16-page/512-byte limits. These are wire-work
+allowances, **not actual heap capacity or peak measurements**. No CPU-cache,
+allocator or layout efficiency gain is asserted from passing them.
+
+The raw history cohort creates 64 genuinely accepted comment revisions before
+the measured field operation, not synthetic staged archive entries. Separately
+observed setup: **23.79 s / 193 normal requests**. This preparation is not hidden
+background completion; the measured field plus both current views is still
+~0.79 s. One setup repeat was needed to expose that cost separately. No further
+history preparation is repeated at this checkpoint. Other individual instrumented
+usable observations are roughly 0.8–0.9 s; **250 ms remains red/unqualified**.
+Native work in this narrow fixture is 146 allocation calls / 695,753 requested
+bytes, not a substitute for the historical 350/386 or 49/51 absolute controls.
+Mutable native-tool bytes remain 117,111,680 across the operation, 14,638,960 under
+lock. Authentication/currency checks are unchanged.
+
+The new [v27 focused supplement](contracts/restore-index-work-v27.json) explicitly
+inherits the other requirements. The full integrated runner/score remains
+separately pinned; no release/cutover/migration status is recomputed. Prior exact
+undo/conflict/crash/mutation and independent frozen-byte evidence remains pinned
+with identical product source/engine; no new byte receipt is claimed for these
+new disposable revisions. Legacy-history policy is still unanswered.
+
+Process accounting and exact repro:
+[restore-index-hard-cap-v27.json](validation/restore-index-hard-cap-v27.json).
+Observer-before run 46.77 s is classified as an ID-reuse attribution error, not a
+product red; pressure/history 38.34 s, report refinement 22.46 s and explicit entry
+controls 36.90 s are separate focused runs. Zero full/integrated qualifications,
+native rebuilds, new independent media builds, runtime/default/authority/legacy
+changes, merges, target or private-media work. Next independent gates are the
+actual usable/cold latency and absolute allocation/remaining producer limits,
+not another index geometry trial merely to erase diagnostic growth.
