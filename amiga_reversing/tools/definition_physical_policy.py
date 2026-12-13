@@ -12,6 +12,10 @@ from amiga_reversing.disasm.behaviour_validation import LoadedSource
 
 LOADED_SOURCE=LoadedSource(__file__)
 SCHEMA='accepted-physical-policy-v2'
+FRONTIER_SCHEMA='accepted-source-frontier-policy-v3'
+
+def authority_present(group):
+    return group is not None and group.get('owner_policy_schema') in (SCHEMA,FRONTIER_SCHEMA)
 ROWS='accepted-physical-rows-v1'
 FAMILIES=frozenset(('data_block_layouts','seeded_entities'))
 GROUP='source_policy_inputs'
@@ -210,12 +214,22 @@ class AuthorityAdmission(dict):
         super().__init__(*args,**kwargs);self.removed=frozenset(removed)
 
 
-def admit(root,document,groups,*,owned_bodies=None):
+def admit(root,document,groups,*,owned_bodies=None,admit_source_frontier=False):
     """Full producer/migration only. Never infer new permissions from old hashes."""
     _auth()
     from amiga_reversing.disasm import restoration_owner_definitions as owners,restoration_owner_composition as composition
     from . import definition_components as cc
-    if GROUP not in document:return AuthorityAdmission()
+    namespace_only=GROUP not in document
+    if namespace_only:
+        if not admit_source_frontier:return AuthorityAdmission()
+        # The full native source producer owns names even before a data-layout
+        # model exists. This does not reconstruct hidden independent assertions
+        # or certify any storage extent. Existing saved roots are not upgraded.
+        if document['policy'].get('data_block_layouts') or 'symbol_program' in document['source_globals']:
+            return AuthorityAdmission()
+        document={**document,GROUP:{'schema':owners.SCHEMA,'input':document['input'],
+            'backend_sha256':document['backend_sha256'],'independent':{f:[] for f in owners.FAMILIES},
+            'projected_sha256':owners.fingerprint(document['policy'])}}
     owners.validate(document)
     from . import definition_owned_program as primary
     removed=set()
@@ -290,7 +304,11 @@ def admit(root,document,groups,*,owned_bodies=None):
     chunks.update(dependency_entries(root,observed,sites=[(u['section_index'],u['source_offset']) for u in document['source_selections'] if u['kind']=='instruction']))
     depname='accepted_source_dependencies' if 'accepted_source_dependencies' in effective and 'accepted_source_dependencies' not in removed else 'source_dependency_rows'
     deps=_indexed(root,effective,[depname]);changed.update(deps);effective=ChainMap(changed,groups)
-    changed[GROUP]={'path':[GROUP],'kind':'paged-list','owner_policy_schema':SCHEMA,
+    from .source_definition_records import nominal_frontier_coverage
+    nominal,frontier_work=nominal_frontier_coverage(document)
+    if primary.GROUP in effective:nominal={**nominal,'source_identity':identity(effective[primary.GROUP])}
+    else:nominal={**nominal,'state':'unknown','reason':'source cells are not completely owned'}
+    changed[GROUP]={'path':[GROUP],'kind':'paged-list','owner_policy_schema':FRONTIER_SCHEMA if namespace_only else SCHEMA,
         'binding':_binding(document),
         'count':sum(counts.values()),'independent_counts':counts,
         'contextual_inputs':any(document.get(n) for n in ('source_record_views','source_routine_inputs','source_expression_ownership')),
@@ -299,8 +317,11 @@ def admit(root,document,groups,*,owned_bodies=None):
         'projection':{f:identity(effective['policy/'+f]) for f in (*owners.FAMILIES,'data_block_layouts')},
         'namespace_sources':{name:identity(effective[name]) for name in NAME_SOURCES},
         'source_authority':{n:identity(effective[n]) for n in (primary.GROUP,primary.PROOFS) if n in effective and n not in removed},
+        'namespace_only':namespace_only,'nominal_coverage':nominal,
         'namespace_complete':'symbol_program' not in document['source_globals'],'dependency_source':{depname:identity(effective[depname])},'chunks':MetadataMap.create(root,chunks)}
-    return AuthorityAdmission(changed,removed=removed)
+    result=AuthorityAdmission(changed,removed=removed)
+    result.frontier_work=frontier_work
+    return result
 
 
 def _binding(header):
@@ -309,7 +330,7 @@ def _binding(header):
 
 def require(current):
     _auth();g=current.manifest['groups'].get(GROUP)
-    if g is None or g.get('owner_policy_schema')!=SCHEMA:raise ValueError('physical policy needs versioned admission')
+    if not authority_present(g):raise ValueError('physical policy needs versioned admission')
     if g['binding']!=_binding(current.manifest['header']):
         raise ValueError('physical policy canonical owner/input changed')
     for family,expected in g['projection'].items():
@@ -318,15 +339,44 @@ def require(current):
         if name not in current.manifest['groups'] or identity(current.manifest['groups'][name])!=expected:raise ValueError('stale physical source generation')
     for name,expected in g.get('dependency_source',{}).items():
         if identity(current.manifest['groups'][name])!=expected:raise ValueError('stale physical consumer source')
+    coverage=g.get('nominal_coverage',{})
+    if coverage.get('state')=='complete' and coverage.get('source_identity')!=identity(current.manifest['groups']['accepted_source_program']):
+        raise ValueError('stale source consumer class binding')
     for name,expected in g['namespace_sources'].items():
         if identity(current.manifest['groups'][name])!=expected:raise ValueError('stale physical namespace source')
     return g
+
+
+def rebind_encoding(current,groups):
+    """Existing explicit routing admission only: same records, new capability.
+
+    Portable semantic proofs are not changed. Compare decoded child mappings
+    before binding the physical relation to the newly authenticated indexes.
+    Nothing here is used by ordinary saves or legacy history selection.
+    """
+    old=current.manifest['groups'].get(GROUP)
+    if not authority_present(old):return groups
+    require(current)
+    result=dict(old)
+    for field in ('projection','namespace_sources','source_authority','dependency_source'):
+        bound={}
+        for key in old.get(field,{}):
+            name='policy/'+key if field=='projection' else key
+            before=current.manifest['groups'][name];after=groups[name]
+            logical=lambda g:{**g,**({'chunks':dict(g['chunks'])} if 'chunks' in g else {})}
+            if logical(before)!=logical(after):raise ValueError('routing admission changed source authority records: '+name)
+            bound[key]=identity(after)
+        result[field]=bound
+    if result.get('nominal_coverage',{}).get('state')=='complete':
+        result['nominal_coverage']={**result['nominal_coverage'],'source_identity':identity(groups['accepted_source_program'])}
+    return groups.changed({GROUP:result})
 
 
 def interchange(current,*,policy=None):
     """Cold v1 DTO projection. The fingerprint is not saved normal authority."""
     from amiga_reversing.disasm import restoration_owner_definitions as owners
     g=require(current);independent={}
+    if g.get('namespace_only'):raise ValueError('independent storage assertions are unknown')
     for family,count in g['independent_counts'].items():
         values=[]
         entries=[(d['ordinal'],k,d) for k,d in g['chunks'].prefix_items('i:'+family+':')]
@@ -344,6 +394,8 @@ def interchange(current,*,policy=None):
 
 def claim(current,spans,names,*,owner_ids=()):
     g=require(current);owners_={};entities={};lookups=[]
+    if g.get('namespace_only') and (spans or owner_ids):
+        raise ValueError('independent storage coverage is unknown; wider producer required')
     for section,start,end in spans:
         if not 0<=start<end<=current.manifest['header']['input']['size']:raise ValueError('physical claim outside canonical owner')
         owner_keys=intersect_keys(current.manifest['groups']['policy/data_block_layouts']['chunks'],section,start,end)
@@ -361,6 +413,32 @@ def claim(current,spans,names,*,owner_ids=()):
             for prefix in [f's:{section:08x}:'+p,*[f's:{section:08x}:'+p[:n]+'|' for n in range(len(p))]]:
                 independent.update(g['chunks'].prefix_items(prefix))
     return {'schema':SCHEMA,'binding':g['binding'],'owners':owners_,'entities':entities,'extents':lookups,'namespace':namespace,'independent':independent}
+
+
+def namespace_claim(current,names):
+    """Positive/absent names on the existing primary contribution index.
+
+    No independent-storage or alias closure follows from a name claim. Several
+    producers may support one meaning; removal must retain other contributors.
+    """
+    g=require(current)
+    if g.get('namespace_complete') is not True:raise ValueError('unknown source namespace coverage')
+    return {'schema':'accepted-source-namespace-read-v1','binding':g['binding'],'namespace':{
+        name:dict(g['chunks'].prefix_items('n:'+_hex(name)+'|')) for name in sorted(set(names))}}
+
+
+def check_namespace(current,proof):
+    actual=namespace_claim(current,proof['namespace'])
+    if actual!=proof:raise ValueError('source namespace dependency changed')
+    meanings={}
+    for name,contributions in proof['namespace'].items():
+        meanings[name]=set()
+        for d in contributions.values():
+            value=current._chunk(GROUP,d)
+            if len(value)!=2 or value[0]!=name:raise ValueError('source namespace contribution differs')
+            meanings[name].add(dc.canonical(value[1]))
+        if len(meanings[name])>1:raise ValueError('source namespace collision')
+    return True
 
 
 def check(current,proof):
@@ -452,7 +530,57 @@ def consumers(current,spans):
     return sites,dependencies
 
 
-def reconcile_changes(base,changes,removed):
+def source_result_identity(results):
+    from .definition_components import _publication_identity
+    return tuple((_publication_identity(r.binding),_publication_identity(r.region),
+        _publication_identity(r.selected),_publication_identity(r.native['instructions']),
+        _publication_identity(r.effects.parts),r.retained_opaque,_publication_identity(r.native['storage']),
+        _publication_identity({phase:r.native[phase] for phase in ('baseline_globals','candidate_globals') if phase in r.native}),
+        _publication_identity([{k:v for k,v in p.items() if k!='work'} for p in r.native.get('canonical_programs',[])])) for r in results)
+
+
+def readonly_source_replacement(base,changes,results):
+    """Class preservation by the SAME native region generation, not a scan.
+
+    This is source-class coverage, not purity or a pointee inference. Unknown
+    domains retain their existing transfer meaning; unclosed/opaque writers
+    cannot acquire this readonly output contribution.
+    """
+    from . import definition_owned_program as primary,source_definition_records as sr
+    if not results or primary.GROUP not in changes:return False
+    target=changes[primary.GROUP];before=base.manifest['groups'][primary.GROUP]
+    covered=set()
+    for result in results:
+        if type(result) is not sr.AcceptedRegionResult or result.retained_opaque:return False
+        if result.binding!={k:base.manifest['header'][k] for k in result.binding}:return False
+        if result.native['storage'].get('complete') is not True or result.native['storage']['cells']:return False
+        if any(p['direct_writes'] for p in result.effects.parts.values()):return False
+        programs=result.native.get('canonical_programs')
+        if programs is not None:
+            if not isinstance(programs,list) or len(programs)!=2:return False
+            if any(symbol['origin'] not in (1,2) for program in programs for symbol in program['symbols']):return False
+        else:
+            # The named transport is the same native nominal producer. Its
+            # explicit globals (including empty arrays) close the slots that
+            # the legacy instruction-only annotation deliberately calls unknown.
+            # Do not invent a canonical program or promote missing output.
+            for phase in ('baseline_globals','candidate_globals'):
+                g=result.native.get(phase)
+                if not isinstance(g,dict) or not {'expressions','declarations','runtime_aliases'}<=g.keys():return False
+                if g['runtime_aliases'] or any(r['kind']!=1 for r in g['expressions']):return False
+                if any(r['kind']!=3 or not r.get('nominal_type_plus_one') for r in g['declarations']):return False
+        for old,new in zip(result.selected,result.native['instructions'],strict=True):
+            key=primary.key(0,old['source_offset']);covered.add(key)
+            a=primary.unit(primary.read(base,before['chunks'][key]));b=primary.read(base,target['chunks'][key])
+            unit=primary.unit(b)
+            if (a['instruction_definition']!=old['instruction_definition'] or
+                    a['source_size']!=old['source_size'] or unit['kind']!='instruction' or
+                    unit['instruction_definition']!=new['instruction_definition'] or
+                    any(r['kind']!=1 for r in b[5])):return False
+    return set(before['chunks'].changed_keys(target['chunks']))<=covered
+
+
+def reconcile_changes(base,changes,removed,*,source_results=()):
     """Keep native producer relations in the same existing atomic transaction.
 
     Full admission supplies the whole checked authority. Selected writers give
@@ -460,8 +588,16 @@ def reconcile_changes(base,changes,removed):
     before adding new ones. A projected policy edit needs its real projector.
     """
     old=base.manifest['groups'].get(GROUP)
-    if old is None or old.get('owner_policy_schema')!=SCHEMA:return changes
-    if GROUP in changes:return changes
+    if not authority_present(old):return changes
+    if GROUP in changes:
+        proposed=changes[GROUP]
+        hot='accepted_source_program'
+        if (hot in changes and proposed.get('nominal_coverage',{}).get('state')=='complete' and
+                proposed['nominal_coverage'].get('source_identity')!=identity(changes[hot])):
+            proposed={**proposed,'nominal_coverage':{**proposed['nominal_coverage'],'state':'unknown',
+                'reason':'selected source producer did not certify the whole consumer class'}}
+            return {**changes,GROUP:proposed}
+        return changes
     if any(n.startswith('policy/') and n not in base.manifest['groups'] for n in changes):
         raise ValueError('new policy family needs complete owner input admission')
     if GROUP in removed:return changes
@@ -505,8 +641,14 @@ def reconcile_changes(base,changes,removed):
         prefix=k.split('|',1)[0]+'|';meanings={dc.canonical(cc._read(base.store.root,d)[1]) for _,d in chunks.prefix_items(prefix)}
         if len(meanings)>1:raise ValueError('source namespace collision')
     authority={**old,'namespace_sources':{n:identity(effective[n]) for n in NAME_SOURCES},'chunks':chunks}
+    if (hot_changed or context_changed or 'source_globals/runtime_aliases' in affected) and old.get('nominal_coverage',{}).get('state')=='complete':
+        if context_changed or not readonly_source_replacement(base,changes,source_results):
+            authority['nominal_coverage']={**old['nominal_coverage'],'state':'unknown',
+                'reason':'source consumer class needs a complete native producer'}
     if context_changed:authority['contextual_inputs']=True
     if depname in changes:authority['dependency_source']={depname:identity(effective[depname])}
+    if hot_changed:
+        authority['nominal_coverage']={**authority.get('nominal_coverage',{}),'source_identity':identity(effective['accepted_source_program'])}
     if hot_changed or depname in changes:
         authority['source_authority']={n:identity(effective[n]) for n in old.get('source_authority',{})}
     return {**changes,**updates,GROUP:authority}

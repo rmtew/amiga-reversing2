@@ -734,7 +734,7 @@ def _record_input_affinity(manifest):
     )
 
 
-def import_current(store, document, original, *, expected_parent, capture_type_inputs=False):
+def import_current(store, document, original, *, expected_parent, capture_type_inputs=False, owned_bodies=None):
     """One-time migration from a validated materialized checkpoint, no replay."""
     prior=None
     if expected_parent is not None:
@@ -876,6 +876,11 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
                      all(prior.manifest['header'].get(k)==document.get(k) for k in ('input','backend_sha256','context')))
         from . import definition_policy_records as policies
         groups.update(policies.admit(store.root,groups))
+        from . import definition_physical_policy as physical
+        authority=physical.admit(store.root,document,groups,owned_bodies=owned_bodies,
+            admit_source_frontier=expected_parent is None)
+        groups.update(authority)
+        for retired in authority.removed:groups.pop(retired,None)
         if routing:
             from .definition_group_index import MetadataMap
             routed=MetadataMap.create(store.root,groups,groups=True,domain=FAMILY_DOMAIN)
@@ -956,12 +961,6 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             groups=MetadataMap.create(store.root,groups,groups=True,domain=FAMILY_DOMAIN)
             manifest={**manifest,'source_routing':PROFILE,'source_dependency_metadata':CONTROL_IDENTITIES,'groups':groups}
             manifest[FIELD]=prepare(store.root,groups,domain=INTERVAL_DOMAIN)
-        from . import definition_physical_policy as physical
-        authority=physical.admit(store.root,document,manifest['groups'])
-        if authority:
-            prior_groups=manifest['groups']
-            manifest={**manifest,'groups':prior_groups.changed(authority,authority.removed) if hasattr(prior_groups,'changed') else
-                {k:v for k,v in prior_groups.items() if k not in authority.removed}|authority}
         manifest = _publish(store, manifest)
     return CurrentDefinitions(store, manifest, original)
 
@@ -1055,6 +1054,8 @@ class CurrentDefinitions:
             if 'chunks' in value:value['chunks']=dict(value['chunks'])
             groups[name]=value
         groups=MetadataMap.create(self.store.root,groups,groups=True,domain=FAMILY_DOMAIN)
+        from .definition_physical_policy import rebind_encoding
+        groups=rebind_encoding(self,groups)
         from .definition_type_scopes import dependencies
         if dependencies(groups)!=dependencies(self.manifest['groups']):
             raise ValueError('source routing admission changed semantic dependency definitions')
@@ -1249,7 +1250,8 @@ class CurrentDefinitions:
         owned_program.project_interchange(self,document)
         from . import definition_physical_policy as physical
         if self.manifest['groups'].get(physical.GROUP,{}).get('owner_policy_schema'):
-            document[physical.GROUP]=physical.interchange(self,policy=document['policy'])
+            if not self.manifest['groups'][physical.GROUP].get('namespace_only'):
+                document[physical.GROUP]=physical.interchange(self,policy=document['policy'])
             physical.project_dependency_header(self,document)
         from .definition_policy_records import project_document
         project_document(self,document)
@@ -1669,6 +1671,10 @@ class CurrentDefinitions:
                     changes[name] = _group(self.store.root, [family, field], value,control_sites=canonical)
         for name, group in self.manifest['groups'].items():
             if name in {owned_program.GROUP,owned_program.PROOFS} or use_owned and name in owned_program.LEGACY:continue
+            # A namespace-only relation has no independent-storage DTO. The
+            # full producer below owns its replacement, including a first
+            # explicitly authored data layout; never fabricate old assertions.
+            if name=='source_policy_inputs' and group.get('namespace_only'):continue
             if name in ignore_groups or name in remove_groups or name in retired_proofs:
                 continue
             if accepted_preimage is not None and (
@@ -1695,6 +1701,21 @@ class CurrentDefinitions:
             # Only the bounded routine writer can preserve the prior closure.
             changes['source_scope_epoch']=_group(self.store.root,['source_scope_epoch'],{
                 'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
+        if use_owned:
+            if owned_bodies is None:raise ValueError('canonical publication needs the actual owned native body output')
+            changes[owned_program.GROUP]=owned_program.layout(document,lambda v:_put(self.store.root,v),owned=owned_bodies)
+            changes[owned_program.PROOFS]=owned_program.dependency_layout(document,lambda v:_put(self.store.root,v))
+            retired_proofs.update(set(self.manifest['groups']) & owned_program.LEGACY)
+        from . import definition_physical_policy as physical
+        effective=self.manifest['groups'].proposed(changes,removed=set(remove_groups)|retired_proofs)
+        # Admission and validation must see the same primary indexed records
+        # that publication will install, including freshly produced labels.
+        changes={name:effective[name] for name in changes}
+        admission=physical.admit(self.store.root,document,effective,owned_bodies=owned_bodies,
+            admit_source_frontier=physical.authority_present(self.manifest['groups'].get(physical.GROUP)))
+        changes.update(admission)
+        retired_proofs.update(admission.removed)
+        for name in admission.removed:changes.pop(name,None)
         if rederive_scopes:
             from . import definition_policy_records as policies
             from .definition_policy_records import admit
@@ -1726,20 +1747,6 @@ class CurrentDefinitions:
             bound=regions.bind_admission(self.store,{**self.manifest,'groups':proposed},
                 **({'proof_keys':{type_scopes.ROUTINES+k for k in fresh_routines}} if accepted_preimage is not None else {}))['groups']
             changes.update({name:bound[name] for name in bound.changed_keys(proposed)})
-        if use_owned:
-            if owned_bodies is None:raise ValueError('canonical publication needs the actual owned native body output')
-            changes[owned_program.GROUP]=owned_program.layout(document,lambda v:_put(self.store.root,v),owned=owned_bodies)
-            changes[owned_program.PROOFS]=owned_program.dependency_layout(document,lambda v:_put(self.store.root,v))
-            retired_proofs.update(set(self.manifest['groups']) & owned_program.LEGACY)
-        from . import definition_physical_policy as physical
-        effective=self.manifest['groups'].proposed(changes,removed=set(remove_groups)|retired_proofs)
-        # Admission and validation must see the same primary indexed records
-        # that publication will install, including freshly produced labels.
-        changes={name:effective[name] for name in changes}
-        admission=physical.admit(self.store.root,document,effective,owned_bodies=owned_bodies)
-        changes.update(admission)
-        retired_proofs.update(admission.removed)
-        for name in admission.removed:changes.pop(name,None)
         # Conservative wider preparation shares publication, not a second
         # exact-parent writer. Full authentication remains explicit here.
         prepared = ScopedComponentUpdate(self, changes,
@@ -1815,13 +1822,15 @@ class _PublicationProof:
         guard=update.reconcile
         inputs=getattr(guard,'publication_inputs',None) if guard is not None else None
         access=update.objects
+        from .definition_physical_policy import source_result_identity
         try:
             return (str(update.base.store.root),getattr(update.base.store,'owner',None),
                     str(update.base.original),str(live.original),
                     _publication_identity(update.base.manifest),_publication_identity(live.manifest),
                     _publication_identity(update.changes),_publication_identity(update.expected),
                     _publication_identity(update.removed),_publication_identity(update.inventory_ignored),
-                    update.compose,guard,_publication_identity(inputs),
+                    update.compose,getattr(update,'derived_source_authority',False),
+                    source_result_identity(getattr(update,'source_results',())),guard,_publication_identity(inputs),
                     None if access is None else (str(access.root),getattr(access,'publication_frame',None),_publication_identity(access.consumed),_publication_identity(access.written)))
         except TypeError:
             return None
@@ -1900,9 +1909,12 @@ class ScopedComponentUpdate:
     A request may supply its consumed/written object set. Other callers retain
     complete authentication; full export/verification never uses this scope.
     """
-    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None, compose=False, _restore_prior=None, _source_proof=None):
-        from .definition_physical_policy import reconcile_changes
-        changes=reconcile_changes(base,changes,frozenset(removed))
+    def __init__(self, base, changes, expected, *, objects=None, inventory_ignored=None, reconcile=None, removed=(), fault=None, compose=False, _restore_prior=None, _source_proof=None, _source_results=()):
+        from .definition_physical_policy import reconcile_changes,GROUP as authority_group
+        explicit_authority=authority_group in changes
+        self.source_results=tuple(_source_results)
+        changes=reconcile_changes(base,changes,frozenset(removed),source_results=self.source_results)
+        self.derived_source_authority=not explicit_authority and authority_group in changes
         self.base, self.changes, self.expected = base, changes, expected
         self.objects = objects
         self.inventory_ignored = inventory_ignored
@@ -1985,7 +1997,7 @@ class ScopedComponentUpdate:
             self.reconcile(base, live)
         if self.compose and merge:
             from amiga_reversing.tools.definition_component_merge import merge as compose
-            changes = compose(base, live, changes)
+            changes = compose(base, live, changes,derived_source_authority=self.derived_source_authority,source_results=self.source_results)
             if self.objects is not None:
                 if proof is None:self.objects.require_changes(live.manifest['groups'], changes)
                 else:proof.require_changes(self.objects,live.manifest['groups'],changes)

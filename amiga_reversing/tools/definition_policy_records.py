@@ -501,7 +501,8 @@ def bind_proof(record,groups):
 def proof_dependencies(record,dependencies):
     excluded={'policy/'+f for f in FAMILIES} if 'policy_reads' in record else set()
     if 'label_reads' in record:excluded.update(('source_globals/labels','policy/seeded_code_labels'))
-    return {k:v for k,v in dependencies.items() if k not in excluded}
+    from .definition_type_scopes import frontier_owns_output
+    return {k:v for k,v in dependencies.items() if k not in excluded and not frontier_owns_output(record,k)}
 
 
 def region_selectors(start,end,type_names,call_targets):
@@ -512,7 +513,8 @@ def region_selectors(start,end,type_names,call_targets):
         'seeded_code_entrypoints':{'keys':[],'prefixes':['00000000:'+p for p in prefixes]},
         'function_summaries':{'keys':[],'prefixes':sorted(
             {f'direct:00000000:{target:08x}:' for target in call_targets} |
-            {'direct:00000000:'+p for p in prefixes})}}
+            {'direct:00000000:'+p for p in prefixes} |
+            {'import:00000000:'+p for p in prefixes})}}
 
 
 def empty_definition(group):

@@ -76,6 +76,7 @@ def admit(directory, *, project_root,source_routing=None,expected_revision=None)
             source_revision=hashlib.sha256(text.encode()).hexdigest(),
             load_address=source.load_address, entry_address=source.entrypoint,
             capture_source_definitions=True)
+        owned_bodies=artifact._definition_owned_bodies
         artifact.close()
         from .manual_actions import load_manual_projection
         from .restoration_current_notes import migrate
@@ -85,7 +86,7 @@ def admit(directory, *, project_root,source_routing=None,expected_revision=None)
         document=migrate_audit(document,directory,projection)
         from .restoration_current_evidence import migrate as migrate_behaviour
         document=migrate_behaviour(document,directory.name,directory)
-        current = store.import_current(document, source.path, expected_parent=None, capture_type_inputs=True)
+        current = store.import_current(document, source.path, expected_parent=None, capture_type_inputs=True,owned_bodies=owned_bodies)
         if source_routing is not None:current=current.migrate_source_routing(expected_revision=current.revision)
         return {'admission_seconds': elapsed, 'revision': current.revision,
                 **({'source_routing':source_routing} if source_routing is not None else {}),
@@ -836,7 +837,7 @@ def _source_references(current, *, outgoing_source=None):
     from amiga_reversing.tools import definition_owned_program as primary,definition_physical_policy as physical
     if (outgoing_source is not None and primary.present(current) and
             'source_globals/symbol_program' not in current.manifest['groups'] and
-            current.manifest['groups'].get(physical.GROUP,{}).get('owner_policy_schema')==physical.SCHEMA):
+            physical.authority_present(current.manifest['groups'].get(physical.GROUP))):
         refs_group=current.manifest['groups'].get('policy/manual_runtime_address_refs')
         if refs_group is None or refs_group['kind']=='value' and current._chunk('policy/manual_runtime_address_refs',refs_group['object']) in (None,[]):
             physical.require(current)

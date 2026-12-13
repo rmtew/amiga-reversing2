@@ -80,8 +80,12 @@ def test_normal_staged_proof_never_blesses_changed_inputs(tmp_path,monkeypatch,m
             manifest,objects=stage(update,live,**kw)
             if seen:return manifest,objects
             seen.append(True)
-            if mutation=='write_set':update.changes.pop('source_globals/expressions')
-            elif mutation=='new_reference':update.changes['policy/custom_structs']['chunks']['Pair']['sha256']='0'*64
+            if mutation=='write_set':
+                from amiga_reversing.tools.definition_owned_program import GROUP
+                update.changes.pop(GROUP if GROUP in update.changes else 'source_globals/expressions')
+            elif mutation=='new_reference':
+                group=update.changes['policy/custom_structs'];bad={**group['chunks']['Pair'],'sha256':'0'*64}
+                update.changes['policy/custom_structs']={**group,'chunks':group['chunks'].changed({'Pair':bad})}
             elif mutation=='dependencies':update.expected.clear()
             elif mutation=='absence':update.inventory_ignored=set(update.inventory_ignored)|{'new_unproved_group'}
             elif mutation=='guard_inputs':update.reconcile.publication_inputs+=('unproved coverage',)
@@ -96,9 +100,10 @@ def test_normal_staged_proof_never_blesses_changed_inputs(tmp_path,monkeypatch,m
             return manifest,objects
         monkeypatch.setattr(cc.ScopedComponentUpdate,'stage',changed)
         try:
-            with pytest.raises(OperationRefusal):
+            with pytest.raises(OperationRefusal) as refusal:
                 c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'must_refuse',comment='Must not publish.')))
             assert seen
+            assert any(text in str(refusal.value) for text in ('prepared publication inputs changed','consumed input changed','input bytes do not match')),str(refusal.value)
             assert (f['root']/'.restore-current/HEAD').read_bytes()==before_head, 'refusal changed the exact committed root envelope'
         finally:
             for path,data,mode in restore:path.write_bytes(data);path.chmod(mode)

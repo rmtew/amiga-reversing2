@@ -101,6 +101,7 @@ def admit(directory, body, *, project_root, fault=None):
             document,artifact,_=dc.migrate(source.path,policy,member=name,
                 source_revision=legacy.revision,load_address=source.load_address,
                 entry_address=member['context']['entrypoint'],capture_source_definitions=True)
+            owned_bodies=artifact._definition_owned_bodies
             artifact.close()
             from .manual_actions import load_manual_projection
             from .restoration_current_notes import migrate
@@ -113,7 +114,7 @@ def admit(directory, body, *, project_root, fault=None):
             document=dc.seal({**document,'disk_owner_binding':{'input_revision':plan['revision'],'owner':name}})
             if member['kind']=='data' and document['definitions']['spans']:
                 raise ValueError('data-only owner acquired executable instructions')
-            current=stage.import_current(document,source.path,expected_parent=None,capture_type_inputs=True)
+            current=stage.import_current(document,source.path,expected_parent=None,capture_type_inputs=True,owned_bodies=owned_bodies)
             owners[name]=current.revision
             if fault:fault('owner_staged')
         manifest=ProjectDefinitions.indexed(store,plan,owners)

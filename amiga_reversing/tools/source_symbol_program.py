@@ -187,7 +187,7 @@ def resolved(document):
     return _seal(result)
 
 
-def require_source_bodies(document,owned=None):
+def require_source_bodies(document,owned=None,*,numeric_bodies_proved=False):
     from .source_definition_records import OwnedOutputReplacement
     if owned is not None and type(owned) is not OwnedOutputReplacement:
         raise ValueError('unknown output ownership contract')
@@ -195,7 +195,7 @@ def require_source_bodies(document,owned=None):
     # body producers may introduce names outside the fields interned below.
     for unit in document['source_selections']:
         if unit['kind']=='instruction':continue
-        if unit['kind']=='bytes' and owned is not None and owned.permits_numeric_body(document,unit):continue
+        if unit['kind']=='bytes' and (numeric_bodies_proved or owned is not None and owned.permits_numeric_body(document,unit)):continue
         if unit['kind']!='structured_data':
             raise ValueError('canonical source body producer unsupported; retain broad representation')
         owner=unit.get('selected_owner',{})
@@ -367,7 +367,7 @@ def validate_changes(base, changes, removed, *, restore_prior=None, proof=None, 
             LOADED_SOURCE.require_current()
             from . import definition_physical_policy as physical
             authority=effective(physical.GROUP)
-            if authority is None or authority.get('owner_policy_schema')!=physical.SCHEMA or authority.get('namespace_complete') is not True:
+            if not physical.authority_present(authority) or authority.get('namespace_complete') is not True:
                 raise ValueError('accepted source program lacks canonical namespace')
             from collections import ChainMap
             import types

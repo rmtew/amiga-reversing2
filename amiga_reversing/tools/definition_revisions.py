@@ -132,10 +132,10 @@ class RevisionStore:
 
     # Flat revisions remain migration/read inputs. Ordinary writes use the
     # component publisher; there is no second flat exact-parent writer.
-    def import_current(self, document, original, *, expected_parent, capture_type_inputs=False):
+    def import_current(self, document, original, *, expected_parent, capture_type_inputs=False, owned_bodies=None):
         from amiga_reversing.tools.definition_components import import_current
 
-        return import_current(self, document, original, expected_parent=expected_parent, capture_type_inputs=capture_type_inputs)
+        return import_current(self, document, original, expected_parent=expected_parent, capture_type_inputs=capture_type_inputs,owned_bodies=owned_bodies)
 
     def read_root(self,revision):
         """Resolve committed selection once; a staging filename is not authority."""

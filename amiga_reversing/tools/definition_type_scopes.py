@@ -13,7 +13,7 @@ from collections.abc import Mapping
 from amiga_reversing.tools import definition_checkpoint as dc
 from amiga_reversing.tools import definition_routine_inputs as routines
 from amiga_reversing.tools.definition_revisions import _pin_decoder
-from amiga_reversing.disasm.target_metadata import custom_type_references
+from amiga_reversing.disasm.target_metadata import custom_type_references,TargetMetadata
 
 SCHEMA = 'accepted-scalar-type-inputs-v1'
 PREFIX = 'source_type_inputs/'
@@ -22,6 +22,12 @@ ROUTINE_SCHEMA = 'accepted-scalar-routine-v1'
 CONTROL_SCHEMA = 'accepted-control-routine-v1'
 CANONICAL_DEPENDENCIES = 'canonical-declared-source-labels-v1'
 LABEL_DEPENDENCIES = 'accepted-canonical-label-boundaries-v1'
+FRONTIER = {'schema':'accepted-region-input-frontier-v1','state':'complete',
+            'owner':'self','namespace':'source-global','semantics':'nominal-readonly'}
+NATIVE_FRONTIER='native-owned-source-labels-v1'
+KNOWN_POLICY_FIELDS=frozenset(TargetMetadata.__dataclass_fields__)
+FRONTIER_INPUT_KEYS=tuple(sorted({'policy/'+name for name in KNOWN_POLICY_FIELDS}|
+    {'source_globals/runtime_aliases','source_presentation'}))
 
 
 def control_subject(document,units,calls,*,native_call_inputs=None):
@@ -180,6 +186,10 @@ def capture(document,raw,*,canonical_output=False,entry_starts=None,source_sites
                   and r.get('target_offset')==start and not start<=r.get('offset',-1)<end]
         boundary={'schema':ROUTINE_SCHEMA,'start':start,'end':end,'binding':binding,
                   'input_roles':inputs,'known_inbound':len(incoming),'closed':True}
+        if not document['source_globals'].get('runtime_aliases'):
+            from .definition_policy_records import region_selectors
+            boundary['policy_selectors']=region_selectors(start,end,
+                {r['struct_name'] for r in inputs if r.get('struct_name')},[])
         boundaries[f'{start:08x}']=boundary
         for name in {r['struct_name'] for r in inputs} & records.keys():
             records[name]['roots'].append({'start':start,'end':end,'inputs':inputs})
@@ -199,6 +209,21 @@ def capture(document,raw,*,canonical_output=False,entry_starts=None,source_sites
         elif physical or incoming or own_references:record['reason']='physical/referenced type owner needs wider reconciliation'
     from . import definition_region_storage
     boundaries=definition_region_storage.capture(document,raw,boundaries)
+    from .definition_policy_records import region_selectors
+    for record in records.values():
+        if not record.get('closed') or document['source_globals'].get('runtime_aliases'):continue
+        merged=region_selectors(0,0,[],[])
+        for root in record['roots']:
+            selected=boundaries[f"{root['start']:08x}"].get('policy_selectors')
+            if selected is None:break
+            for family,selectors in selected.items():
+                for kind,values in selectors.items():merged[family][kind]=sorted(set(merged[family][kind])|set(values))
+        else:
+            record['policy_selectors']=merged
+            record['frontier_candidate']=NATIVE_FRONTIER
+    for root in boundaries.values():
+        if root.get('schema')==ROUTINE_SCHEMA and root.get('closed') and 'policy_selectors' in root:
+            root['frontier_candidate']=NATIVE_FRONTIER
     if canonical_output:
         for record in [*records.values(),*boundaries.values()]:
             record['dependency_semantics']=CANONICAL_DEPENDENCIES
@@ -354,7 +379,14 @@ def _label_boundaries(groups,ranges):
     from .definition_group_index import MetadataMap
     from . import source_symbol_program as symbols
     group=groups['source_globals/labels'];program=groups.get(symbols.GROUP,{})
-    symbols.require_header(program)
+    physical_frontier=not bool(program)
+    if program:symbols.require_header(program)
+    else:
+        from . import definition_physical_policy as physical
+        authority=groups.get(physical.GROUP,{})
+        if (not physical.authority_present(authority) or authority.get('namespace_complete') is not True or
+                authority.get('nominal_coverage',{}).get('state')!='complete'):
+            raise WiderAnalysisRequired('complete native source namespace requires admission')
     if (group.get('path')!=['source_globals','labels'] or group.get('kind')!='paged-list'
             or group.get('page_size')!=1):
         raise WiderAnalysisRequired('canonical label boundaries need point-owned admission')
@@ -372,7 +404,8 @@ def _label_boundaries(groups,ranges):
         found={k:v for k,v in chunks.items() if any(k.startswith('00000000:'+p) for p in prefixes)}
     for key,descriptor in found.items():
         if (not key.startswith('00000000:') or len(key)!=17 or
-                not any(a<=int(key[9:],16)<b for a,b in ranges) or descriptor.get('scope') is not None):
+                not any(a<=int(key[9:],16)<b for a,b in ranges) or (descriptor.get('scope') is not None and not (physical_frontier and
+                    descriptor['scope'][0]==key))):
             raise WiderAnalysisRequired('canonical label boundary escapes explicit source ownership')
     return found
 
@@ -385,19 +418,31 @@ def bind_label_boundaries(record,groups):
     that same accepted proof. Old proofs keep exact legacy dependencies until
     explicit checked admission; ordinary saves never invent this field.
     """
-    if record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES:return record
+    if record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES:
+        if record.get('frontier_candidate')!=NATIVE_FRONTIER:return record
+        from . import definition_physical_policy as physical,definition_owned_program as primary
+        authority=groups.get(physical.GROUP,{})
+        if (authority.get('nominal_coverage',{}).get('state')!='complete' or
+                not {primary.GROUP,primary.PROOFS}<=authority.get('source_authority',{}).keys()):return record
+        record={**record,'dependency_semantics':NATIVE_FRONTIER}
     try:
         ranges=_label_ranges(record);routes=_label_boundaries(groups,ranges)
     except WiderAnalysisRequired:return record
-    return {**record,'label_reads':{'schema':LABEL_DEPENDENCIES,'owner':'self',
+    result={**record,'label_reads':{'schema':LABEL_DEPENDENCIES,'owner':'self',
         'namespace':'source-global','ranges':ranges,'routes':routes}}
+    if record.get('frontier_candidate')==NATIVE_FRONTIER and 'policy_reads' in result:
+        authority=groups.get('source_policy_inputs',{})
+        program=groups.get('source_globals/symbol_program',{}).get('header',{}).get('policy_binding',{})
+        fields=set(authority.get('policy_fields',[]))|set(program.get('fields',{}))|set(program.get('records',{}))
+        if not fields-KNOWN_POLICY_FIELDS:result['input_frontier']=dict(FRONTIER)
+    return result
 
 
 def check_label_boundaries(record,groups):
     reads=record.get('label_reads')
     if (not isinstance(reads,dict) or set(reads)!={'schema','owner','namespace','ranges','routes'} or
             reads.get('schema')!=LABEL_DEPENDENCIES or reads.get('owner')!='self' or
-            reads.get('namespace')!='source-global' or record.get('dependency_semantics')!=CANONICAL_DEPENDENCIES or
+            reads.get('namespace')!='source-global' or record.get('dependency_semantics') not in (CANONICAL_DEPENDENCIES,NATIVE_FRONTIER) or
             reads['ranges']!=_label_ranges(record) or not isinstance(reads['routes'],dict)):
         raise ValueError('canonical label dependency admission differs')
     if _label_boundaries(groups,reads['ranges'])!=reads['routes']:
@@ -410,7 +455,7 @@ def check_label_boundaries(record,groups):
         if (len(rows)!=1 or len(rows[0])!=2 or not isinstance(rows[0][1],dict) or
                 rows[0][1].get('source_section_index',0)!=0 or
                 rows[0][1].get('source_offset')!=int(key[9:],16) or
-                type(rows[0][1].get('source_symbol_row')) is not int):
+                (record.get('dependency_semantics')==CANONICAL_DEPENDENCIES and type(rows[0][1].get('source_symbol_row')) is not int)):
             raise ValueError('canonical label contribution owner differs')
     return True
 
@@ -443,6 +488,23 @@ def migrate_label_proofs(current):
     return changes
 
 
+def complete_frontier(record):
+    """Only the shared producer's closed readonly nominal contract.
+
+    Missing coverage is unknown. Old proofs are not upgraded by readers or
+    metadata admission, and an empty policy selection is still explicit.
+    """
+    return (record is not None and record.get('input_frontier')==FRONTIER and
+            record.get('closed') is True and 'policy_reads' in record and 'label_reads' in record)
+
+
+def frontier_owns_output(record,name):
+    # The complete type/entry contribution and keyed consumer membership bind
+    # the semantic inputs. Discovery facts/requests and the global entry epoch
+    # are producer outputs, not additional inputs to a readonly name change.
+    return complete_frontier(record) and (name.startswith('definitions/') or name=='source_scope_epoch')
+
+
 def dependencies(groups,*,record=None):
     """Exact existing logical proof identities, from the selected primary families."""
     from .definition_policy_records import FAMILIES
@@ -451,9 +513,21 @@ def dependencies(groups,*,record=None):
     excluded=set('policy/'+f for f in FAMILIES) if record is not None and 'policy_reads' in record else set()
     if record is not None and 'label_reads' in record:
         excluded.update(('source_globals/labels','policy/seeded_code_labels'))
-    include=lambda name:_control_dependency(name) and name not in excluded
-    names=(groups.selected_names(include) if hasattr(groups,'selected_names') else
-           sorted(name for name in groups if include(name)))
+    include=lambda name:_control_dependency(name) and name not in excluded and not frontier_owns_output(record,name)
+    if complete_frontier(record):
+        # The native metadata grammar is finite. Query its actual keys,
+        # including absence, rather than enumerate every source/routine key in
+        # the owner. Unknown future fields do not get this permission.
+        from . import definition_physical_policy as physical
+        authority=groups.get(physical.GROUP,{})
+        program=groups.get('source_globals/symbol_program',{}).get('header',{}).get('policy_binding',{})
+        fields=set(authority.get('policy_fields',[]))|set(program.get('fields',{}))|set(program.get('records',{}))
+        if authority.get('unqualified_policy_fields') or fields-KNOWN_POLICY_FIELDS:
+            raise WiderAnalysisRequired('unknown policy producer requires wider frontier')
+        names=[name for name in FRONTIER_INPUT_KEYS if include(name) and name in groups]
+    else:
+        names=(groups.selected_names(include) if hasattr(groups,'selected_names') else
+               sorted(name for name in groups if include(name)))
     def identity(name):
         admitted=groups.dependency_identity(name) if hasattr(groups,'dependency_identity') else None
         from .definition_group_index import logical_identity
@@ -477,7 +551,7 @@ def current_dependencies(record,current):
     from .source_definition_records import require_accepted_owner
     require_accepted_owner(current)
     from .source_symbol_program import code_policy_binding
-    code_policy_binding(current)
+    if not complete_frontier(record):code_policy_binding(current)
     # Declared code names do not seed entry/reachability. Canonical labels bind
     # the required physical boundaries without duplicating their spelling.
     without_names=lambda rows:{k:v for k,v in (rows or {}).items() if k!='policy/seeded_code_labels'}
@@ -644,7 +718,11 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     from . import definition_policy_records as policies
     scoped=all('policy_reads' in r for r in roots)
     labels=all('label_reads' in r for r in roots)
-    strict=dependencies(base.manifest['groups'],record=roots[0] if scoped or labels else None)
+    frontier=all(complete_frontier(r) for r in roots)
+    dependency_record=roots[0] if scoped or labels else None
+    if dependency_record is not None and not frontier:
+        dependency_record={k:v for k,v in dependency_record.items() if k!='input_frontier'}
+    strict=dependencies(base.manifest['groups'],record=dependency_record)
     type_group=base.manifest['groups']['policy/custom_structs']
     expected_types={name:type_group['chunks'][name] for name in type_names}
     contexts={name:incoming_type_dependencies(base.manifest['groups'],name,current=base) for name in field_names}
@@ -664,7 +742,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
         source_group=live.manifest['groups'][primary.GROUP] if primary.present(live) else live.manifest['groups']['source_selections']
         if any(source_group['chunks'].get(key)!=desc for key,desc in comment_cells.items()):
             changed.append('comment source boundary')
-        actual=dependencies(live.manifest['groups'],record=roots[0] if scoped or labels else None)
+        actual=dependencies(live.manifest['groups'],record=dependency_record)
         if actual!=strict:changed.append('routine control/input epoch')
         for r in roots:
             try:
@@ -676,7 +754,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
                         if AcceptedCallImport(live,int(entry)).identity!=identity:
                             changed.append('native callee input')
             except ValueError:changed.append('primary policy/label input')
-        if labels:
+        if labels and not frontier:
             from .source_symbol_program import code_policy_binding
             code_policy_binding(live)
         actual=live.manifest['groups']['policy/custom_structs'].get('chunks',{})
@@ -694,7 +772,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     # the publisher may reuse this result only for the same immutable parent.
     check.publication_inputs=('scalar-dependency-guard-v1',strict,expected_types,contexts,
         expected_seeds,expected_units,memberships,proofs,comment_cells,entry_import,scoped,
-        [r.get('label_reads') for r in roots])
+        [r.get('label_reads') for r in roots],dependency_record)
     check.strict_names=tuple(strict)
     check.primary_policy_reads=scoped
     check.primary_label_reads=labels
@@ -735,9 +813,8 @@ def restore_scalar_types(current,prior,saved,directory,source):
     retain the existing wider inverse/refusal path.
     """
     from . import definition_components as cc
-    if hasattr(current.store,'project'):
-        raise WiderAnalysisRequired('project scalar inverse needs its coordinated qualification')
-    allowed={'policy/custom_structs','source_globals/declarations','source_globals/expressions','source_selections'}
+    from . import definition_owned_program as primary,definition_physical_policy as physical
+    allowed={'policy/custom_structs','source_globals/declarations','source_globals/expressions','source_selections',primary.GROUP,physical.GROUP}
     before,after=prior.manifest['groups'],saved.manifest['groups']
     changed=set(before.changed_keys(after))-{'policy/entry_comments','review_notes'}
     if 'policy/custom_structs' not in changed or changed-allowed:
@@ -747,12 +824,13 @@ def restore_scalar_types(current,prior,saved,directory,source):
         names=set(a.changed_keys(b)) if hasattr(a,'changed_keys') else {n for n in a.keys()|b.keys() if a.get(n)!=b.get(n)}
         if not names or any(n not in a or n not in b or a[n]['ordinal']!=b[n]['ordinal'] for n in names):
             raise WiderAnalysisRequired('scalar inverse changes nominal identity')
-        if dependencies(before)!=dependencies(after):
+        keyed=all(complete_frontier(saved._borrow_value(PREFIX+name)) for name in names)
+        if not keyed and dependencies(before)!=dependencies(after):
             raise WiderAnalysisRequired('scalar inverse changes control/input epoch')
         roots={};type_names=set(names);intents=[];restored={}
         for name in sorted(names):
             record=saved._borrow_value(PREFIX+name)
-            if not record.get('eligible',record.get('closed')) or record.get('dependencies')!=dependencies(after):
+            if not record.get('eligible',record.get('closed')) or not current_dependencies(record,saved):
                 raise WiderAnalysisRequired('scalar inverse lacks an accepted type owner')
             starts=type_entries(saved,name)
             if not starts:raise WiderAnalysisRequired('scalar inverse has no closed current consumers')
@@ -793,8 +871,6 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     if not all(records.present(groups.get('policy/'+family)) for family in ('custom_structs','entry_register_seeds')):
         raise WiderAnalysisRequired('selected policy inputs require explicit keyed admission')
     from . import definition_owned_program as primary
-    if primary.present(current) and 'source_globals/symbol_program' not in groups:
-        raise WiderAnalysisRequired('owned raw source needs complete native type output replacement')
     from .definition_callable_imports import imports,policy as callable_policy
     if imports(callable_policy(current,kind='import')) or any(
             c=='target.function_summary.add' and p.get('callable_kind')=='import' for c,p in intents):
@@ -822,6 +898,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 raise WiderAnalysisRequired('type owner dependencies changed or are not closed')
             if record.get('incoming_type_dependencies')!=incoming_type_dependencies(groups,name,current=current):
                 raise WiderAnalysisRequired('incoming type context changed')
+            if primary.present(current) and 'source_globals/symbol_program' not in groups and not complete_frontier(record):
+                raise WiderAnalysisRequired('owned source consumer coverage is unknown')
             starts=({r['start'] for r in record['roots']} if record.get('source_name_only') else type_entries(current,name))
             if not starts:raise WiderAnalysisRequired('type has no closed current consumers')
             for start in starts:roots[start]=boundary(current,start)
@@ -882,7 +960,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     canonical='source_globals/symbol_program' in groups
     if canonical:
         from .source_symbol_program import selected_field_preflight
-        selected_field_preflight(current,intents,old,new)
+        selected_field_preflight(current,intents,old,new,frontier=all(complete_frontier(r) for r in roots.values()))
     if any(custom_type_references(row) for row in old+new):
         raise WiderAnalysisRequired('referenced type inputs need wider reconciliation')
     _check_type_scope({'custom_structs':old} if fields else {'custom_structs':[]},{'custom_structs':new})
@@ -931,38 +1009,72 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     else:
         changes['policy/entry_register_seeds']=records.replace(current,'entry_register_seeds',policy['entry_register_seeds'],
             [row for start,root in roots.items() for row in seed_rows(current,start,root['end'])])
-    changes['source_globals/expressions']=_replace_expressions(current,old_expr,new_expr,work)
-    selected=groups['source_selections'];cell_changes={}
+    owned_source=primary.present(current)
+    if owned_source:
+        changes[primary.GROUP],_=primary.replace(current,updates,old_expr,new_expr)
+    else:changes['source_globals/expressions']=_replace_expressions(current,old_expr,new_expr,work)
+    selected=groups[primary.GROUP] if owned_source else groups['source_selections'];cell_changes={}
     cells={key:desc for root in roots.values() for key,desc in _source_cells(current,root['start'],root['end'])}
     source_descriptor_bytes=len(dc.canonical(cells))
-    for key,desc in cells.items():
-        rows=current._chunk('source_selections',desc)
-        if any(row['source_offset'] not in updates for _,row in rows):raise WiderAnalysisRequired('mixed source owner cell')
-        rows=work.copy(rows)
-        for row in rows:row[1]=updates[row[1]['source_offset']]
-        cell_changes[key]={**desc,**cc._put(current.store.root,rows)}
-    chunks=selected['chunks']
-    changes['source_selections']={**selected,'chunks':chunks.changed(cell_changes) if hasattr(chunks,'changed') else {**chunks,**cell_changes}}
+    if not owned_source:
+        for key,desc in cells.items():
+            rows=current._chunk('source_selections',desc)
+            if any(row['source_offset'] not in updates for _,row in rows):raise WiderAnalysisRequired('mixed source owner cell')
+            rows=work.copy(rows)
+            for row in rows:row[1]=updates[row[1]['source_offset']]
+            cell_changes[key]={**desc,**cc._put(current.store.root,rows)}
+        chunks=selected['chunks']
+        changes['source_selections']={**selected,'chunks':chunks.changed(cell_changes) if hasattr(chunks,'changed') else {**chunks,**cell_changes}}
     if nominal:changes.update(_diagnostic_withdrawal(current,list(roots.values()),work))
     if comments:
         rows=work.copy(current._borrow_value('policy/entry_comments'))
         for offset,text in comments:
             # Reconsume the exact authoring boundary inside this transaction.
             cells=[d for _,d in _source_cells(current,offset,offset+1) if d['start']<=offset<d['end']]
-            if len(cells)!=1 or not any(r['source_offset']==offset for _,r in current._chunk('source_selections',cells[0])):
+            if len(cells)!=1 or not (primary.at(current,offset)[2][1]==offset if owned_source else any(r['source_offset']==offset for _,r in current._chunk('source_selections',cells[0]))):
                 raise ValueError('comment source boundary changed')
             from .definition_comment_edit import set_comment
             set_comment(rows,offset,text)
         changes['policy/entry_comments']=cc._group(current.store.root,['policy','entry_comments'],rows)
+    if fields and any(records.meaning(a)!=records.meaning(b) for a,b in zip(old,new,strict=True)):
+        proposed=groups.proposed(changes)
+        proof_keys=[PREFIX+name for name in type_names]
+        proof_keys.extend(ROUTINES+f'{start:08x}' for start in roots)
+        for key in proof_keys:
+            record=current._borrow_value(key)
+            if not complete_frontier(record):continue
+            # No custom reference/control/entry transition is admitted above;
+            # the same native region producer proved both states closed. This
+            # is new analyzed evidence, not refreshing an old failed digest.
+            updated=records.bind_proof(record,proposed)
+            updated={**updated,'dependencies':dependencies(proposed,record=updated)}
+            changes[key]=cc._group(current.store.root,groups[key]['path'],updated)
     profile={'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','selected_source_descriptor_bytes':source_descriptor_bytes,
         'ordinary_work':{'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
         'dependency_nodes_visited':visits,'definition_materializations':materializations,'source_selections_replanned':len(updates),'distinct_semantic_owners_reopened':1},
         'accepted_region_work':region_work,'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}
     pending.update(reconciliation=profile,scope=profile['scope'])
-    strict={name:groups[name] for name in dependencies(groups)}
+    strict={name:groups[name] for name in guard.strict_names}
+    if all(complete_frontier(r) for r in roots.values()):
+        from . import definition_physical_policy as physical
+        from amiga_reversing.disasm.restoration_owner_composition import _namespace
+        names=set()
+        for declarations in (old_declarations,new_declarations):
+            names.update(_namespace({'source_globals':{'labels':[],
+                'declarations':declarations or [],'runtime_aliases':[]}}))
+        namespace=physical.namespace_claim(current,names)
+        physical.check_namespace(current,namespace)
+        previous_guard=guard
+        def checked_namespace(base,live):
+            previous_guard(base,live)
+            try:physical.check_namespace(live,namespace)
+            except ValueError as error:raise cc.DefinitionDependencyConflict(['nominal namespace']) from error
+        checked_namespace.publication_inputs=('nominal-frontier-v1',previous_guard.publication_inputs,namespace)
+        guard=checked_namespace
+
     # Header/control policy identities remain strict. Source cells and entry
     # roles are admitted by the exact dependency guard and merge above.
-    changed=cc.ScopedComponentUpdate(current,changes,strict,objects=objects,inventory_ignored={'policy/entry_comments','review_notes'},reconcile=guard).commit()
+    changed=cc.ScopedComponentUpdate(current,changes,strict,objects=objects,inventory_ignored={'policy/entry_comments','review_notes'},reconcile=guard,_source_results=region_results).commit()
     profile['seconds']=time.perf_counter()-began
     pending.update(outcome='accepted',result_revision=changed.revision,reconciled_components=changed.commit_profile['reconciled_components'],seconds=profile['seconds'])
     changed.intent_details=authored

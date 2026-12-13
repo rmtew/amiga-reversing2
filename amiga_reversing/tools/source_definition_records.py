@@ -1665,6 +1665,40 @@ def source_body_semantics(rows):
     return [{k:v for k,v in row.items() if k!='identifier_contribution'} for row in rows if row['kind']!='instruction']
 
 
+def nominal_frontier_coverage(document):
+    """Full producer class proof using the emitter's existing typed contract.
+
+    No text scanner and no ordinary-save traversal. Unknown authored symbol
+    consumers remain unknown. The transient program/keep arrays die here; only
+    this compact, owner-bound class contribution reaches the primary authority.
+    """
+    from . import definition_checkpoint as dc,source_symbol_program as symbols
+    record={'schema':'accepted-native-nominal-coverage-v1','owner':'self',
+            'binding':{k:document[k] for k in ('member','input','context','backend_sha256')},'state':'unknown'}
+    work={'programs_marshaled':0,'numeric_body_checks':0,'instructions_marshaled':0,'bodies_checked':0}
+    allowed={'target_type','custom_structs','entry_register_seeds','seeded_code_labels',
+        'seeded_code_entrypoints','entry_comments','execution_views','function_summaries',
+        'seeded_entities','data_block_layouts'}
+    try:
+        if any(value for key,value in document['policy'].items() if key not in allowed):
+            raise ValueError('unqualified authored source/policy consumer')
+        if any(r['kind']!=1 for r in document['source_globals']['expressions']):
+            raise ValueError('unqualified non-nominal expression consumer')
+        if document['source_globals'].get('runtime_aliases'):
+            raise ValueError('unqualified runtime alias consumer')
+        dll=dc.cb._platform_file_dll(dc.ROOT)
+        program,keep=prepare_program(dll,document)
+        work['programs_marshaled']=1
+        work['instructions_marshaled']=sum(u['kind']=='instruction' for u in document['source_selections'])
+        work['bodies_checked']=len(document['source_selections'])-work['instructions_marshaled']
+        work['numeric_body_checks']=sum(u['kind']=='bytes' for u in document['source_selections'])
+        symbols.require_numeric_bodies(dll,program,document)
+        symbols.require_source_bodies(document,numeric_bodies_proved=True)
+        record['state']='complete'
+    except ValueError as error:record['reason']=str(error)
+    return record,work
+
+
 def body_output_binding(document):
     from . import definition_checkpoint as dc
     return {**{k:document[k] for k in ('member','input','context','backend_sha256')},

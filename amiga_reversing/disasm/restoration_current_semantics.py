@@ -453,7 +453,11 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         if not contextual and not canonical:owned_bodies=captured.get('owned_body_output')
         removed = ({'record_projection_inputs','source_expression_ownership'}-candidate.keys()) & current.manifest['groups'].keys()
         if owners.GROUP not in candidate and owners.GROUP in current.manifest['groups']:
-            removed.add(owners.GROUP)
+            from amiga_reversing.tools import definition_physical_policy as physical
+            # Cold independent assertions may be absent while the same primary
+            # source/name authority remains. The full producer below owns its
+            # replacement; do not simultaneously retract that replacement.
+            if not physical.authority_present(current.manifest['groups'][owners.GROUP]):removed.add(owners.GROUP)
         preparing_at=time.perf_counter()
         prepared = current.prepare_update(candidate, ignore_groups={'review_notes'} if comments else LEXICAL,
             compose_groups={'policy/entry_comments'} if comments else (), remove_groups=removed,objects=publication_objects,owned_bodies=owned_bodies)

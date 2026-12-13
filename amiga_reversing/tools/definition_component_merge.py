@@ -146,4 +146,13 @@ def merge_group(base,live,name,proposed):
     return result
 
 
-def merge(base,live,changes):return {name:merge_group(base,live,name,value) for name,value in changes.items()}
+def merge(base,live,changes,*,derived_source_authority=False,source_results=()):
+    from . import definition_physical_policy as physical
+    # This is a producer-owned relation, not another independently authored
+    # family. Compose its source cells first; derive their namespace/support
+    # delta once against the authenticated live parent. Explicit independent
+    # owner/projection edits never acquire this permission.
+    derived=derived_source_authority and physical.GROUP in changes
+    primary={name:merge_group(base,live,name,value) for name,value in changes.items()
+             if not (derived and name==physical.GROUP)}
+    return physical.reconcile_changes(live,primary,(),source_results=source_results) if derived else primary

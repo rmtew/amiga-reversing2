@@ -46,7 +46,7 @@ def migration_groups(current):
         rows[name]=value
     from . import definition_physical_policy as physical,definition_components as cc
     old=previous.get(physical.GROUP)
-    if old is not None and old.get('owner_policy_schema')!=physical.SCHEMA:
+    if old is not None and not physical.authority_present(old):
         # Explicit cold admission derives a primary encoding from the saved
         # definitions, not replay or a new semantic solve. Existing logical
         # type/routine proofs remain verbatim and must still pass on use.
