@@ -12750,3 +12750,83 @@ DLL/idle-resource lifetime rather than reusing one admitted under another path.
 Oracle repair uses the actual non-context fixture, not fabricated context input.
 No native builds, integrated reruns, full byte builds, packing, legacy policy,
 private media, targets, F.O.F.T. pilot, default/authority change or merge.
+
+### Native resource boundary audit after 53f4fc5b
+
+**Resource redesign stopped at concrete semantic prerequisites; no native
+optimization or quota change.** Exact baseline resource controls were not
+reaching their allocations. [Receipt, normal traces and reproduction](validation/restore-native-resource-boundary-v30.json).
+Test-first `41182cde`; prerequisite/trace implementation `5b1b0296`; unchanged
+engine `a32ddc51`. Neither the old350-call nor49-call gate is reclassified green.
+
+At53f4fc5b, both normal raw/disk350-call cases stop at admission's missing
+`source_globals/expressions`; both49-call cases stop in fixture import at
+`policy/seeded_entities` (4 controls /4.434 s, two failures/two setup errors).
+These are precondition failures, not reproduced386/350 or51/49 observations.
+The historical test files and numeric assertions are untouched.
+
+| Finding / exact boundary | Disposition and closing proof |
+| --- | --- |
+| `definition_components.import_current`: full admission installs owned cells/removes expression family, then calls `partition_expressions` on the removed family | Fixed: skip that obsolete adapter only when primary owned cells exist. Raw/disk normal admission retains one source authority; exact full native source fields match. Non-primary compatibility branch stays because it still has callers. |
+| `definition_physical_policy.admit`: sparse validated source documents omit optional physical families | Fixed conservatively: remain readable but decline new physical-frontier certification. Do not invent empty families or bless unknown absence. Existing saved roots/proofs are not refreshed. Three admission/absence/independent-source controls pass7.066 s. No legacy history selection/access or migration-policy change. |
+| `definition_owned_program.replace` vs `definition_region_storage.prepare` / `AcceptedRegionInput.solve` | **Open semantic prerequisite:** source58 owns physical `abs_0_00001060`, target96, requires-declaration; native before output is empty. Ordinary owned cells without `source_globals/symbol_program` take `source_imports=None`; nominal family output is incomplete for a complete source cell. Preserve refusal. Close with the same physical+nominal import/output contract, exact withdrawal/rejoin/full-source/reopen/inverse; do not merge guessed expressions or weaken preimage checking. |
+| Retained `definition_routine_inputs.save` → `definition_record_view._pages(source_selections)` | **Open caller/compatibility prerequisite:** after admission repair the49-call case stops here because normal primary source has retired that family. Migrate caller to accepted owned records with full boundary proof; do not restore a duplicate normal family or call it a stale assertion without proving caller replacement. Then rerun unchanged49 gate. |
+| Native node/state reservation and snapshots | **Open:** current measured record77,528 bytes/node, including two33,712-byte states. Direct live-value interface remains prerequisite; prior dense snapshot rejection stands. No per-cell heap, second layout or buffer/cutoff tuning. |
+| Six-array canonical source generation | **Not exercised by these ordinary saves:** capture lists empty, `source_import_ffi_bytes=0`. Coallocating it now would optimize a different subset, not this gate. No trial/rebuild. |
+
+After prerequisite repairs, actual normal field+note saves succeed and exactly
+undo on raw/disk: **146 successful explicit C requests /695,783 requested bytes**,
+two nodes/four visits. One paired bundle accounts for142 /691,476. Current
+call-effect raw/disk transactions run11-node writer and3-node outside-reader
+bundles, then safely refuse the physical preimage mismatch. Worker total
+**374 /2,736,934**; this partial work already exceeds350, but is not completed-save
+qualification or a resource improvement over a successful old transaction.
+Both failed HEADs remain unchanged. The native producer/emitter/assembler and
+publisher are unchanged. No new byte oracle, conflict/crash fault injection or
+total lifetime/leak result is claimed from these partial transactions.
+
+The ownership ledger in the receipt follows actual buffers: authenticated raw
+bytes borrowed synchronously (zero original copy); Python-owned contiguous FFI
+instruction/entry arrays (4,816-byte instruction records); native before/after
+parsed policies and imports; object/decode/fact/lookup arenas; one node workspace
+reused across epochs;808-byte old typed-access snapshot retained before lookup
+destruction; native result string → Python bytes → DOM, with C output/error
+freed in `finally`. Native bundle `done` releases workspace/arenas/effects. This
+is source-level cleanup accounting, not a new measured allocator-free ledger.
+
+Field nodes reserve155,056 workspace bytes. Typed-state capacity134,848 vs24,256
+live fields;32 logical copies move194,048 vs1,078,784 capacity-equivalent bytes.
+The11-node producer reserves852,808; states741,664 vs133,680 live;320 copies move
+1,971,488 vs10,787,840 capacity-equivalent. Reader reserves232,584; states202,272
+vs36,384 live;48 copies296,784 vs1,618,176. Copies already skip inactive tails.
+Graph peak-capacity reports182,848 /968,808 /270,184 respectively include only
+node/workflow graph ownership, **not total native peak**. Other arena reservations
+and FFI/JSON overlap. Successful allocator requests include realloc new size,
+not net/live bytes; Python/ctypes/libc-internal allocations are outside the C
+counter. No total live/peak, isolated RSS, hardware-cache miss or allocation-free
+claim is inferred from contiguous data. Native solve CPU is small; that alone
+does not waive the independent memory gate.
+
+Decision: no reuse of retained before facts while complete physical output is
+unproved; no canonical-generation allocation trial on an unexercised path; no
+repeat of the rejected compact snapshot experiment. The smallest next gate is
+complete ordinary owned-cell physical+nominal native input/output parity, and
+migration of the real call-context reader to those same accepted records. It
+must pass before a resource redesign can claim a normal active-call win.
+
+Actual uninstrumented warm raw0/disk-code64 sequential/composed sessions were
+checked separately after the kept admission fixes (two expected timing reds /
+34.724 s). Composed mutable usable medians279.7 /317.9 ms, maxima285.3 /335.9;
+pinned217.8 /253.8, maxima233.1 /257.7. Durable ACK remains separate. No speedup or
+regression is attributed to admission-only changes; no v29 median inherited.
+Original cap/zero-unrelated-payload raw-code/disk-code0/64 controls pass
+(2 /29.397 s); disk-owner/history remain separately pinned. Allocation ceilings,
+250 ms, exact-equality diagnostics and full replacement acceptance stay open.
+
+Process costs: baseline4.434 s; prerequisite plus historical checks18.631 s
+(3 pass/four later blocked); two observer attribute mistakes8.894+9.754 s,
+explicitly no product evidence; final actual trace13.314 s (field2 pass/call2
+intended reds); admission full-source7.066 s; warm34.724 s; cap29.397 s. One direct
+admission stack inspection isolated the removed-family caller. No native
+compilation, broad/integrated sweep, packing, legacy policy/default/authority,
+private media, target, F.O.F.T. pilot or merge change.
