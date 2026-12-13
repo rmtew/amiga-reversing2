@@ -12394,3 +12394,82 @@ reproduction commands and model limits:
 [restore-keyed-routing-boundary-v1.json](validation/restore-keyed-routing-boundary-v1.json).
 No native compilation, independent full rebuild or integrated sweep was repeated;
 output code is unchanged, so the prior frozen byte proof stays separately pinned.
+
+## Primary participant consolidation after b0051302 — stop this localization
+
+No production/test implementation change. This pass uses the **existing frozen
+actual graph**, not another normal profile, radix/codec experiment or media
+admission. A distinct candidate was considered: one primary owner/region
+contribution replacing separately routed source/policy/reference family headers
+and chunk roots, with independently owned imports and ordered namespace claims
+still authoritative. Copying their values into a region packet would not prove
+currentness or create ownership; no packet/cache/store was built.
+
+Conditional floors for the existing payload encoding, in authenticated bytes:
+
+| Case | Actual 0 → 64 | Optimistic: every metadata participant/proof free | Retain selected record/header/input bytes, all routes free |
+| --- | ---: | ---: | ---: |
+| Raw code | 444,456 → 481,062 | 46,709 → 46,720 | 123,495 → 123,650 |
+| Disk code | 533,635 → 570,964 | 46,655 → 46,666 | 143,544 → 143,705 |
+| Disk owners | 541,817 → 605,328 | 46,655 → 46,655 | 143,544 → 143,552 |
+
+These quantify the large opportunity, **not a feasible implementation or forecast**.
+The last column deliberately omits the replacement route, namespace and archive
+costs. The frozen trace has total new bytes/barriers but not a complete final
+new-object DAG with byte attribution; therefore it cannot justify a numerical
+bundle write saving. Real writes remain 49,772→51,190 / 54,923→56,114 /
+55,007→64,212 bytes. Promising one barrier or free cold-record reconstruction
+would invent evidence. No savings are shifted to admission or readback.
+
+The decisive retained participant is committed-root selection. In the frozen
+**disk-owner** comparison every growing lookup call chain is in
+`RootSelection.resolve/read_committed` or
+`RootSelection.prepare/_prepare_root_selection`, including its batch planner.
+The selected owner-local source/policy call chains do not grow on that axis.
+Code growth instead affects source predecessor/prefix, label and proof routes.
+Consolidating owner-local families alone cannot remove both kinds of growth.
+The archive records first committed logical representation and exact physical
+membership, including owner roots committed with the project. They are not
+duplicate disposable projections, and file/pin presence alone is insufficient.
+
+The already pinned isolated archive calibration at `70a76476` has identical
+`OwnerIndex` and unchanged resolve/prepare implementations: cold root auth
+7,480→20,548 bytes; publication auth 12,268→28,009; new index bytes 5,756→10,413
+at 0/64 unrelated revisions. These are **prior model observations**, not a
+numerical decomposition or addend of current normal totals. Current three cheap
+retained invariant controls pass in **0.45 s**: staged root/archive is not commit
+evidence; a competing B then inverse-to-A must not lose B's archive generation;
+non-LIFO logical/exact frozen selection survives restart. Omitting this participant
+or guarding only the current logical root would violate demonstrated behavior.
+
+**Decision: stop this localized consolidation branch.** No candidate with a
+supported read-and-write cost meets lower fixed work and flat independent growth
+under all retained participants. A primary replacement would have to include
+committed history/current namespace and prove its full write/admission cost;
+an owner packet is insufficient. No new model implementation is justified by
+these bounds. This does not prove all future architectures impossible.
+
+The best currently justified model is affected payload/native work plus selected
+namespace/input proofs, the union of primary routed paths, committed-root
+selection/new-root archive paths, and final byte/tool validation. Its path cost
+is capped by admitted key length/fanout, not identical under arbitrary sibling
+or history insertion. **Exact flat total-work tests remain red and unchanged.**
+The user/reviewer decision is whether to retain that requirement and authorize
+a larger primary publication design including archive semantics, or separately
+review capped ancestry versus unrelated-payload traversal with absolute budgets.
+Neither is approved here; the legacy-history decision remains separate/pending.
+
+Independent cost check: the prior normal cohort authenticates 117,111,680 mutable
+native-tool bytes over save and two current reads (14,638,960 under lock).
+The existing mmap counterexample defeats device/inode/size/time checks. Explicit
+immutable admitted custody already exists and is narrowly qualified; using it is
+an explicit authority choice, not a new safe mutable-path optimization. No other
+independently evidenced shared reduction is identified within this scope. Do not
+repeat tool-watch/metadata shortcuts, silently pin projects or ship a small lookup
+cache instead. Allocation, 250 ms, mutation and independent-byte gates stay open.
+
+[restore-primary-participant-floor-v1.json](validation/restore-primary-participant-floor-v1.json)
+records exact bounds, actual route call counts, prior calibration pin, safety
+controls and reproduction. Zero new normal profiles, admissions, native builds,
+independent full rebuilds or integrated runs; no runtime path was added/retired,
+and no default, authority, legacy, target, FOFT/private-media or merge change.
