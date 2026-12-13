@@ -20,7 +20,7 @@ def totals(work):
     return result
 
 
-def ordinary_frontier_sample(folder,disk,axis,count):
+def ordinary_frontier_sample(folder,disk,axis,count,*,details=None):
     """Shared normal-route witness; assertions on gates stay in the test.
 
     The same witness is usable against the frozen parent without crediting
@@ -50,6 +50,26 @@ def ordinary_frontier_sample(folder,disk,axis,count):
             seen=c.call('inspect',expected_revision=saved['revision'],source_offset=6,**route)
             refs=c.call('query',kind='references',expected_revision=saved['revision'],source_offset=6,direction='outgoing',**route)
             usable=time.perf_counter()-began
+        if details is not None:
+            details.update(work)
+            # Offline shape attribution after measured requests, before fixture
+            # removal. Never omit these bytes from the ordinary work counters.
+            shapes={}
+            for phase in work.values():
+                if not isinstance(phase,dict):continue
+                for path,record in phase.get('object_read_set',{}).items():
+                    if path in shapes:continue
+                    from pathlib import Path
+                    value=json.loads(Path(path).read_bytes())
+                    shape={'size':record['size'],'keys':sorted(value) if isinstance(value,dict) else [],'category':record['category']}
+                    if isinstance(value,dict) and set(value)=={'key','value'}:shape['route_key']=value['key']
+                    if isinstance(value,dict) and set(value)=={'run','next'}:shape['run_nibbles']=len(value['run'])
+                    if isinstance(value,dict) and set(value)=={'children'}:
+                        import base64
+                        from amiga_reversing.tools.definition_key_encoding import EMPTY
+                        raw=base64.b64decode(value['children']);shape['present_children']=sum(raw[n:n+32]!=bytes.fromhex(EMPTY) for n in range(0,512,32))
+                    shapes[path]=shape
+            details['__wire_shapes__']=shapes
         assert 'Pair_keyed' in str(seen) and 'One atomic frontier note.' in str(seen)
         assert 'Pair_keyed' in str(refs)
         assert saved['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
