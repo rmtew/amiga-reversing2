@@ -947,7 +947,9 @@ def import_current(store, document, original, *, expected_parent, capture_type_i
             from . import definition_region_storage
             from . import source_symbol_program as symbols
             if document.get('source_globals',{}).get('symbol_program',{}).get('schema') == symbols.SCHEMA or any(record.get('region_storage') for record in boundaries.values()):
-                if not canonical:groups['source_globals/expressions']=definition_region_storage.partition_expressions(store,document,groups['source_globals/expressions'])
+                from . import definition_owned_program as primary
+                if not canonical and primary.GROUP not in groups:
+                    groups['source_globals/expressions']=definition_region_storage.partition_expressions(store,document,groups['source_globals/expressions'])
                 manifest={**manifest,'groups':groups}
                 manifest=definition_region_storage.bind_admission(store,manifest)
                 groups=manifest["groups"]

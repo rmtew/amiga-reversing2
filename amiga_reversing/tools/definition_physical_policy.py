@@ -222,6 +222,11 @@ def admit(root,document,groups,*,owned_bodies=None,admit_source_frontier=False):
     namespace_only=GROUP not in document
     if namespace_only:
         if not admit_source_frontier:return AuthorityAdmission()
+        # Sparse validated source documents remain readable, but an omitted
+        # policy family is not a producer-certified complete-empty frontier.
+        # Only full normal admission supplies all physical projections.
+        if any('policy/'+f not in groups for f in (*owners.FAMILIES,'data_block_layouts')):
+            return AuthorityAdmission()
         # The full native source producer owns names even before a data-layout
         # model exists. This does not reconstruct hidden independent assertions
         # or certify any storage extent. Existing saved roots are not upgraded.
