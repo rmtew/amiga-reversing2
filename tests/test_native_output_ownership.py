@@ -51,11 +51,25 @@ int main(void) {
     assert(!m68k_render_source_selection_json_append(&batch,&selection));
   }
   ArenaStats stats=arena_stats(batch.arena);output_bytes=batch.size;
+  size_t arena_owned=arena_owned_requested_bytes(batch.arena);
   char *joined=json_builder_build(&batch);assert(joined);
   M68kAllocationCounts end=m68k_allocation_counts();
   assert(end.calls-start.calls<64);
-  printf("{\"selections\":64,\"allocation_requests\":%zu,\"requested_bytes\":%zu,\"serialized_bytes\":%zu,\"output_capacity\":%zu,\"output_peak_capacity\":%zu}\n",
-      end.calls-start.calls,end.requested_bytes-start.requested_bytes,output_bytes,stats.current_capacity,stats.peak_capacity);
+  JsonBuilder reference={0};assert(!json_builder_create(&reference));
+  M68kAllocationCounts reference_start=m68k_allocation_counts();
+  for(size_t n=0;n<64;++n) {
+    char *row=NULL;selection.source_offset=(uint32_t)n*17;
+    assert(!m68k_render_source_selection_json_alloc(&selection,&row));
+    assert(!json_builder_append(&reference,row));free(row);
+  }
+  char *expected=json_builder_build(&reference);assert(expected && !strcmp(expected,joined));
+  M68kAllocationCounts reference_end=m68k_allocation_counts();
+  assert(end.calls-start.calls < reference_end.calls-reference_start.calls);
+  assert(end.requested_bytes-start.requested_bytes < reference_end.requested_bytes-reference_start.requested_bytes);
+  printf("{\"selections\":64,\"allocation_requests\":%zu,\"requested_bytes\":%zu,\"serialized_bytes\":%zu,\"output_capacity\":%zu,\"output_peak_capacity\":%zu,\"output_arena_owned_bytes\":%zu,\"output_with_flatten_owned_bytes\":%zu,\"final_flatten_copy_bytes\":%zu,\"reference_requests\":%zu,\"reference_requested_bytes\":%zu}\n",
+      end.calls-start.calls,end.requested_bytes-start.requested_bytes,output_bytes,stats.current_capacity,stats.peak_capacity,
+      arena_owned,arena_owned+output_bytes+1,output_bytes,reference_end.calls-reference_start.calls,reference_end.requested_bytes-reference_start.requested_bytes);
+  free(expected);json_builder_destroy(&reference);
   free(joined);json_builder_destroy(&batch);
   return 0;
 }

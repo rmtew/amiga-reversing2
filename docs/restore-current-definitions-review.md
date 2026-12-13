@@ -12948,3 +12948,98 @@ before/after (same admitted public source, setup separate, real current source
 and references, not native stopwatch); no250ms credit for allocator counts.
 One independent frozen native+vasm byte proof on final candidate. Retire internal
 per-row/global flatten-copy loops, not standalone readers or migration behavior.
+
+### Native output ownership result: dfb0dd5f
+
+Kept the single shared output-builder boundary; **not** a solver-capacity or
+250ms qualification. [v32 receipt and exact commands](validation/restore-native-output-ownership-v32.json).
+Native engine `30c74f93c6dfa1f3c3ed10bbb4c9b671f2f33541d93b5a94e320ac640ddddc82`.
+One native build for actual header/producer changes (~31.56s edit-to-build-log
+interval); no unchanged rebuild and no integrated run. New public fixtures were
+admitted against this engine, never old proof relabelling.
+
+Full and selected source serializers now append the same typed selections,
+globals and owned generations into the caller's `JsonBuilder`. Retained routine
+source projection uses that same append function. Removed the internal per-row
+arena → flattened string → outer-builder copy/free loops and nested global
+flatten/copy. The standalone allocator APIs still wrap the **one** serializer
+for actual external string ownership. Source records are borrowed synchronously;
+output chunks copy all bytes before the generation is destroyed. Partial append
+failure destroys the operation, never returns/publishes its prefix. No second
+producer, source representation, writer, saved cache or input authority.
+
+Measured normal worker requests/bytes, raw and disk: call **386 /2,768,552 →316 /
+2,681,157**; field control **146 /695,783 →130 /676,758**. The source preimage is
+exact and no refusal is counted as a completed save. Native region-only call
+account **378 /2,760,010 →308 /2,672,615**, including unchanged joins. Base plus
+independent raw-code32 and disk-storage32 cases all reach308; unrelated analysis
+stays zero. The original tests' `==350` assertions remain untouched and literally
+red below350; the new completed-worker `<=350` gate was pinned red at386 before
+implementation and now passes316. No count padding or quota change.
+
+Entry solve remains **51 /470,930**, against49 /466,630: unchanged genuine red.
+It does not pass through per-selection output materialization. Do not shave its
+two requests just to close a number. The dominant capacity/copy debt also stays:
+producer workspace852,808B, typed capacity741,664B vs133,680B live,320 logical
+copies1,971,488B (10,787,840B capacity-equivalent); reader232,584B workspace,
+202,272B capacity vs36,384B live,48 copies296,784B (1,618,176B equivalent).
+Graph peak-capacity968,808 /270,184 is unchanged, not total native heap peak.
+The existing rejected snapshot-only redesign still needs a shared direct-live
+value representation across transfer/join/snapshot; no new competing layout.
+
+A64-selection boundary control compares exact output to the retained standalone
+APIs:18,238 serialized bytes, **11 /38,879** requests/bytes vs **267 /325,981** for
+per-selection allocation/copy. Both request scopes start after creating the
+outer builder. Output arena capacity24,576B, actual arena-owned24,840B; arena plus
+final flattened string43,079B coexist at that measured stage. Final flatten
+copies18,238B; eliminated per-row flatten and re-copy would move another36,476B
+for this case. Formatting writes, other arenas, stack and libc/Python are not
+included. Full process live/peak and hardware cache misses remain unmeasured;
+chunk grouping is not proof of a CPU-cache win.
+
+Functional subset: **28 pass,1 fixture failure /124.89s**. All21 v31 physical/
+nominal, entry, omission, source/reference oracle, independent semantic/comment
+composition, real same-writer/callee conflict and wider memory/escape controls
+pass. Full/selected generation producer identities, complete-empty vs unknown,
+foreign/overlap refusal and raw broad body output pass. Disk broad-body fixture
+stops **before** its intended check at `admitted_owner` → direct
+`migrate_source_routing` → `canonical publication requires its owned parent`.
+Those Python paths are byte-identical to b81695af and the failing stack has no
+serializer; classify unexecuted, do not remove assertions or change migration
+policy here. This blocks that additional disk-body witness, not the separately
+passing normal disk lifecycle/wider escape and frozen proof.
+
+Unchanged base350 tests plus final object-mutation/frozen checks: **5 pass,2 exact
+count reds /38.37s**. The4 consumed/written same-size mutation guards pass. One
+final native+vasm frozen oracle independently assembles main/overlay/palette and
+verifies complete media bytes. Growth controls: **2 exact count reds /31.59s**,
+after full source/reference/reopen/inverse parity and zero unrelated nodes.
+No per-edit frozen builds; final candidate only.
+
+Uninstrumented warm field+note session, five actual solves+inverse cycles per
+mode, both actual current source and outgoing references (sequential interface
+unchanged):
+
+| Cohort | Usable median before→after (ms) | After min–max (ms) | Durable-observed median before→after (ms) |
+| --- | --- | --- | --- |
+| raw0 mutable |322.2→340.6|321.5–391.2|250.0→258.7|
+| raw0 pinned |233.2→491.8|468.8–543.6|209.1→462.3|
+| disk-code64 mutable |342.2→380.6|354.6–398.6|251.4→287.0|
+| disk-code64 sealed |272.1→289.1|282.1–300.1|237.0→251.6|
+
+These are **negative runtime results**, not an inferred speedup. Before warm24.12s,
+after26.49s; setup/admission, cold CLI and process startup are separate in receipt.
+Before's small resource witness overlapped initial setup; after warm was isolated.
+No alternating-engine causal proof. Raw pinned CPU and immutable staging rose
+(first staged sample91.4→202.0ms) despite identical consumed18/written55 objects
+and fewer staged metadata objects64→58; cause remains unestablished, not blamed
+on host variance or used to waive the regression. No250ms claim; call-effect
+latency is not inferred from this field control. Keep this cut for the actual
+resource/ownership simplification, not as completion of the latency assignment.
+
+Retirement/checklist: internal per-cell/global serializer wrappers removed from
+qualified normal consumers; standalone ownership wrappers retained deliberately.
+Open49-entry/maximum-state layout, exact350 diagnostics, runtime regressions and
+cold/metadata/allocation/full replacement gates remain. No further leaf/count
+optimization in this pass. No compatibility/migration policy, packing, defaults,
+authority, targets/private media/F.O.F.T. or merge changes.
