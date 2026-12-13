@@ -477,7 +477,9 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             from amiga_reversing.disasm.restoration_owner_composition import compose
             live = current.store.open_current(current.original, revision=current.store.resolve_head())
             merged, composition = compose(baseline, candidate, live.document(), directory, source)
-            changed = live.prepare_update(merged, ignore_groups=LEXICAL,objects=publication_objects).commit()
+            from amiga_reversing.tools import definition_owned_program as primary
+            bodies=primary.owned_body_proof(merged) if primary.present(live) else None
+            changed = live.prepare_update(merged, ignore_groups=LEXICAL,objects=publication_objects,owned_bodies=bodies).commit()
             changed.commit_profile.update(effective_parent_revision=live.revision,
                                           dependency_composition=composition)
             keys = live.manifest['groups'].keys() | current.manifest['groups'].keys()
@@ -516,7 +518,13 @@ def undo(current, before, after, *, restore_comments=False, directory=None, sour
             pass
         from amiga_reversing.disasm.restoration_owner_composition import compose
         document, profile = compose(saved.document(), prior.document(), current.document(), directory, source)
-        changed = current.prepare_update(document, ignore_groups=LEXICAL).commit()
+        from amiga_reversing.tools import definition_owned_program as primary
+        # The composer has proved the inverse against accepted source outputs.
+        # The common native capture owns its complete body payload, just as in
+        # forward composition; neither an empty body nor old family inheritance
+        # can satisfy the primary publisher.
+        bodies=primary.owned_body_proof(document) if primary.present(current) else None
+        changed = current.prepare_update(document, ignore_groups=LEXICAL,owned_bodies=bodies).commit()
         changed.commit_profile['dependency_composition'] = profile
         return changed
     # Exact inverse restores current accepted definitions directly. Only the
@@ -532,4 +540,6 @@ def undo(current, before, after, *, restore_comments=False, directory=None, sour
     if not restore_comments:
         document['policy']['entry_comments'] = current.document()['policy'].get('entry_comments', [])
     removed = {owners.GROUP} if owners.GROUP not in document and owners.GROUP in current.manifest['groups'] else set()
-    return current.prepare_update(_reseal(document), ignore_groups=ignored, remove_groups=removed).commit()
+    from amiga_reversing.tools import definition_owned_program as primary
+    bodies=primary.owned_body_proof(document) if primary.present(current) else None
+    return current.prepare_update(_reseal(document), ignore_groups=ignored, remove_groups=removed,owned_bodies=bodies).commit()
