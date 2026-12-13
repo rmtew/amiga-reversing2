@@ -43,17 +43,20 @@ def review(current,target,body):
                 evaluated.get('result',{}).get('predicate_matches') is not True or
                 evaluated.get('identities',{}).get('profile')!=evidence.evaluation_profile(current,evaluated.get('result',{}).get('model',{}))):
                 raise ValueError('bounded review requires a positive matching persisted evaluation')
-            prior=current.store.open_current(current.original,revision=evaluated['subject_revision'])
+            from amiga_reversing.tools.definition_root_selection import receipt_selection
+            prior=current.store.open_current(current.original,revision=receipt_selection(
+                current.store,evaluated['subject_revision'],evaluated.get('definition_root_pin')))
             old=evidence.contract(prior,selected['contract']['contract_id'])
             if evidence.review_binding(prior,old)!=binding:
                 raise ValueError('stale evaluation model/source binding')
             proof=receipts.load_receipt(target,body.get('verification_id'))
-            proof=receipts._verified_receipt(target,proof['subject_revision'],proof)
+            verified=current.store.open_current(current.original,revision=receipt_selection(
+                current.store,proof['subject_revision'],proof.get('definition_root_pin')))
+            proof=receipts._verified_receipt(target,proof['subject_revision'],proof,current=verified)
             from .restoration_current import _verification_identity
             if (proof.get('current_definition_identity')!=_verification_identity(current) or
                 proof.get('original_sha256')!=current.manifest['header']['input']['sha256']):
                 raise ValueError('wrong owner/input exact verification for bounded review')
-            verified=current.store.open_current(current.original,revision=proof['subject_revision'])
             if evidence.review_binding(verified,evidence.contract(verified,selected['contract']['contract_id']))!=binding:
                 raise ValueError('verification does not cover the selected predicate/source context')
             row.update(evaluation_id=evaluated['receipt_id'],verification_id=proof['receipt_id'],

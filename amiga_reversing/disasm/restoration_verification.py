@@ -328,7 +328,9 @@ def run_behaviour(target_id: str, subject_revision: str, request: dict, *, artif
         if not authorised:
             status='missing_prerequisite'
             admission=dict(status=status,reason='Deviation requires explicit canonical DJ-reviewed authority')
+    from amiga_reversing.tools.definition_root_selection import subject_pin
     return _persist(target_id,dict(kind='behaviour_verification',target_id=target_id,
+        **({'definition_root_pin':subject_pin(current)} if current is not None else {}),
         subject_revision=subject_revision,status=status,evaluation_outcome=outcome,
         admission=admission,identities=identities,contract=contract,result=result,
         claim='Bounded contract evaluation only; byte exactness, purpose and relocation remain separate',
