@@ -395,3 +395,78 @@ def test_current_root_snapshot_allows_independent_save_and_requires_next_revisio
         latest=client.call('inspect',expected_revision=saved['revision'],source_offset=12)
         assert 'Concurrent root remains' in latest['instructions']['items'][0]['text']
         assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base
+
+
+@pytest.mark.parametrize('disk,code',[(False,0),(True,0),(False,64),(True,64)])
+def test_normal_binding_builds_only_the_published_owner_root(tmp_path,disk,code,record_property):
+    """Proof derivation borrows a changed-record view; only stage writes a root.
+
+    Actual normal clients/source are the subject. No timing credit from this
+    diagnostic observer. The existing strict whole-operation gates still apply.
+    """
+    import json,os,shutil,tempfile
+    from pathlib import Path
+    from amiga_reversing.tools import definition_components as cc,definition_group_index as gi
+    from tests.test_restore_semantic_composition import subsystem
+    from tests.test_restore_caller_session import MemberSession
+    from tests.restore_workflow.fixture import ROOT,SOURCE,real_server
+    from tests.restore_workflow.concurrency import prepare_owner_jobs
+    from tests.restore_workflow.cases import mutate,undo
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.test_restore_region_disk import selected
+    from amiga_reversing.disasm.restoration_current import open_current
+    with contextlib.ExitStack() as fixture:
+        raw=fixture.enter_context(subsystem(tmp_path,code));f=raw
+        if disk:
+            from tests.test_disk_set import fixture as make_disk
+            folder=tmp_path/'disk';folder.mkdir()
+            root=Path(tempfile.mkdtemp(prefix='restore_publish_',dir=ROOT/'targets'));root.rmdir()
+            text=SOURCE.with_name('two-owners.s').read_text()+(' moveq #0,d7\n rts\n'*code)
+            _,root,paths,_=make_disk(folder,project_root=ROOT,target_name=root.name,
+                main_text=text,main_data=raw['raw'],return_offset=28,
+                main_metadata=json.loads((raw['root']/'target_metadata.json').read_bytes()))
+            fixture.callback(shutil.rmtree,root,ignore_errors=True)
+            f={**raw,'root':root,'target':root.name,'media_paths':paths}
+        origin=fixture.enter_context(real_server());client=MemberSession(origin,f)
+        setup=time.perf_counter();client.call('state',migrate_current_definitions=True,**({'media_paths':f['media_paths']} if disk else {}))
+        prepare_owner_jobs(client);base=client.ready()['revision'];setup=time.perf_counter()-setup
+        local=threading.local();builds=[];puts=[];created=[];events=Timeline()
+        changed=gi.MetadataMap.changed;stage=cc.ScopedComponentUpdate.stage;put=cc._put;replace=os.replace
+        from amiga_reversing.tools import definition_project_index as index
+        def group_changed(value,*a,**kw):
+            if value.groups:builds.append({'phase':getattr(local,'stage',False),'keys':sorted(a[0]),'count':len(a[0])})
+            return changed(value,*a,**kw)
+        def staged(*a,**kw):
+            previous=getattr(local,'stage',False);local.stage=True
+            try:
+                with events.span('stage'):return stage(*a,**kw)
+            finally:local.stage=previous
+        def written(*a,**kw):
+            result=put(*a,**kw);puts.append({'category':kw.get('category','definition'),'sha256':result['sha256'],'size':result['size'],'stage':getattr(local,'stage',False)})
+            return result
+        def renamed(a,b,*args,**kw):
+            if Path(b).parent.name=='objects':created.append({'sha256':Path(b).stem,'stage':getattr(local,'stage',False)})
+            return replace(a,b,*args,**kw)
+        with contextlib.ExitStack() as observe:
+            work=observe.enter_context(measured(allocation_counts=True));set_phase('publication_workflow')
+            for obj,name,fn in [(gi.MetadataMap,'changed',group_changed),(cc.ScopedComponentUpdate,'stage',staged),
+                (cc,'_put',written),(index,'_store',written),(os,'replace',renamed)]:observe.enter_context(patch.object(obj,name,fn))
+            for obj,name,label in [(cc.ScopedComponentUpdate,'commit','commit'),(cc,'_persist_manifest','manifest'),
+                                  (cc.CurrentDefinitions,'__init__','owner_open')]:observe.enter_context(events.wrap(obj,name,label))
+            start=time.perf_counter()
+            saved=mutate(client,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+                'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+            completed=time.perf_counter()
+            assert 'Pair_second(a0)' in client.call('inspect',source_offset=24,expected_revision=saved['revision'])['instructions']['items'][0]['text']
+            assert 'Pair_second' in str(client.call('query',kind='references',source_offset=24,direction='outgoing',expected_revision=saved['revision'])['items'])
+            usable=time.perf_counter()
+        current=selected(f)[1] if disk else open_current(f['root'],project_root=ROOT)
+        assert current.revision==saved.get('owner_revision',saved['revision'])
+        undo(client,saved['action']);assert client.ready()['revision']==base
+        record_property('publication_owner_roots',{'disk':disk,'unrelated_code':code,'setup_seconds':setup,
+            'diagnostic_save_seconds':completed-start,'diagnostic_usable_seconds':usable-start,
+            'root_builds':builds,'put_attempts':puts,'created':created,'events':events.finish(),'work':work,
+            'requests':[{k:r.get(k) for k in ('operation','seconds','route_timing')} for r in client.requests],
+            'commit_profile':saved['commit_profile'],'exact_inverse':True})
+        assert builds and any(r['phase'] for r in builds),'the actual publisher was not observed'
+        assert not [r for r in builds if not r['phase']], 'proof preparation persisted intermediate owner roots instead of borrowing changed records'
