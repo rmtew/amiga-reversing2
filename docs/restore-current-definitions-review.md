@@ -11652,3 +11652,105 @@ pins source `b08f4dcb`, the exact command and **25 model passes / 1 explicit
 revision-only compatibility red**, no skips. The run takes about two seconds;
 there is no native build, fixture re-admission, media/byte rebuild, full matrix,
 private input, production/default/authority/target change or merge.
+
+## Committed root selection after 41207854
+
+The revision-only selection red is closed for **newly admitted review stores**.
+The existing immutable `OwnerIndex` now indexes only root pins: `L:<revision>`
+selects the first committed representation, and `S:<snapshot>` proves an exact
+committed representation. Both entries and the current pin become reachable in
+**one HEAD replacement**. Detached snapshots and staged index roots are not
+commit evidence. This is root-level metadata at `RevisionStore`, not a child
+object locator, separately mutable map, cache, history scan or second store.
+
+A bare logical revision selects its documented first committed representation.
+An exact `RootPin(revision,snapshot)` selects precisely that snapshot; neither
+lookup substitutes current. Cold lookup authenticates selected index nodes and
+snapshot bytes. The complete archive root participates in publication's expected
+HEAD binding, so an A→B→A current-pin race cannot discard B's committed entry.
+The first-representation mapping is immutable under the shared producer.
+
+A write-once alias file alone was rejected: its filename/logical ID would not
+authenticate which of two valid committed physical representations it names.
+Updating that alias or recording a post-HEAD marker also introduces a separate
+publication/recovery boundary. The chosen existing-index root is authenticated
+by HEAD, and reaches neither root data nor mapping entries before commit.
+
+### Retained consumer inventory and disposition
+
+| Consumer / actual entry | Required selection and treatment |
+| --- | --- |
+| Raw/disk `restoration_current*.export(revision=...)` | Revision-only, first committed representation. Normal fresh-process export/undo and staged-root refusal exercised. |
+| `query.source_diff` base/revision; `plan_local_scopes.namespace_revision` | Revision-only logical states, selected once through `open_current` / `ProjectDefinitions.open`. No scan or new query surface. Existing semantic/namespace checks stay intact. |
+| Comment/semantic/note inverse tokens; review `selections` before/after | Revision-only accepted states. Non-LIFO inverse stays exact; saved revisions remain selectable after undo. No edit replay. |
+| `ProjectDefinitions.open_owner`; linked views and same-address overlay | Canonical-owner root is selected through the committed project. Changed owner pins are enrolled atomically WITH that project root; a staged owner alone is never committed. Existing owner/input binding checks remain. |
+| Build/regenerate; `restoration_source_publication` binding/load; full/member/component verification | Pin one selected definition snapshot for work; retain original/tool and exact package/component receipt checks. Root selection adds no build to ordinary save. Existing wire receipts remain versioned for the current canonical root codec; future packed-root formats must carry their exact pin before adoption. |
+| `CurrentDefinitions`, `ComponentView`, native source resources, `ProjectDefinitions.fresh` | Exact selected physical root is held in `root_binding`. Fresh checks use that snapshot, not a logical staging filename. Native plan sharing remains behind actual backing-byte authentication. |
+| Semantic jobs / `historical_job` | Exact process-owned completion remains historical, never reconstructed from current. No job-status current-evidence claim or polling change. Future multiple-packing wire results require explicit pin transport; this cut does not silently upgrade old job/receipt schemas. |
+| `_PublicationProof`, `ObjectAccess`, `OperationFrame`, final publisher | Existing semantic checks plus exact consumed/new byte guards remain. Immutable archive plan is staged off-lock and full HEAD/plan identity checked at publication. Mutable media/native checks stay unchanged. |
+| Private caller/project preparation | `from_prepared` requires the actual producer-owned `GeneratedRoot` in the live operation. An ordinary dict, copied/unowned tag or expired producer cannot self-accept. Canonical candidate readers use the same operation-owned root provider. |
+| `RevisionStore.open_view` / old flat source-record helpers | Genuine flat migration/read compatibility only; indexed current stores must use `open_current`. It cannot expose an arbitrary staged file from an indexed store. No replacement credit is inferred for old flat helpers. |
+| Plain v1 HEAD / old saved projects | Existing compatibility behavior retained, not labelled committed-root qualified. No automatic root scan, inferred historical membership or blanket admission. Migration/retirement remains a separate red gate below. |
+
+### Publication, ownership and retirement
+
+The source/solver/emitter remain unchanged. The one existing component/project
+publisher still writes HEAD. Root snapshots use one content-addressed physical
+filename; the logical staging alias→snapshot hard-link adapter introduced during
+iteration was removed. `RevisionStore.path/read_root` resolve committed roots;
+router schema checks and frozen rechecks use that same boundary. Native and
+project preparation consume typed owned roots rather than treating file presence
+as saved status.
+
+Root and archive preparation runs off-lock for ordinary raw and canonical-owner
+updates. Project composition owns its metadata write set separately from native
+semantic output, preserving the original staged-proof identity checks. A moved
+parent causes metadata reconciliation/refusal, not native replay. The existing
+strict `test_normal_metadata_syncs_are_staged_and_reused` and deterministic
+foreground staging controls passed without raising their under-lock ceilings.
+Originals, native tool authentication, data/name/HEAD barriers and final guards
+are retained. Metadata preparation does not excuse the existing mutable-tool
+under-lock or 250 ms reds.
+
+Ownership ledger: one shallow root manifest and immutable logical/physical pin;
+one immutable archive proposal (small before/after HEAD descriptors); existing
+operation-owned index scratch/read sets; weak producer-frame link; operation-owned
+root generations cleared on close. No producer frame/native arena is retained
+by a saved pin. There is no full-owner repack or source-output cache here.
+Python/native allocation and hardware-cache improvement are not claimed.
+
+The root archive adds real work. In the frozen 0/8/64 unrelated-revision model,
+cold lookup hashes/reads 7,480/14,964/20,548 index bytes and visits 10/18/22 nodes;
+publication writes 5,756/6,700/10,413 index bytes in 14/14/20 objects/file syncs.
+HEAD read bytes are separately observed. This is bounded digest-route ancestry,
+**not exact flat work or a total-work/latency win**. Keys have fixed digest length;
+no owner/history list or root directory is walked. The original strict whole
+Restore byte, allocation and latency gates are unchanged and remain separately
+unqualified. The small coordinate model's earlier flat data-path counts are not
+credited as complete root-archive costs.
+
+### Migration boundary / open retirement
+
+Old plain HEAD stores do not record which detached root files were committed.
+Current HEAD plus a directory of valid roots cannot distinguish a legitimate
+historical root from abandoned staging. Therefore this implementation does not
+scan/mark all old roots or silently refresh their proof identities. A checked
+migration needs current reachable roots and independently authenticated retained
+root/receipt evidence, or an explicitly reviewed historical-admission policy.
+Until that gate passes, plain-HEAD compatibility stays and old-writer/reader
+retirement is **not** claimed. The current canonical JSON root codec also still
+has one physical representation per logical state; the two-packing guarantee
+is proved by the shared selector/model, not claimed as adoption of the rejected
+packed child-record format.
+
+| Gate | Disposition |
+| --- | --- |
+| Revision-only selection / exact-pin non-substitution | Shared selector and normal raw/disk frozen export/inverse pass; first representation and exact generations tested. |
+| No orphan mapping/data accepted; no committed pin lost | Single HEAD root; staged, pre-/post-HEAD crash, ABA race, lost-unsynced-content/name negative controls and fresh-process no-scan checks. |
+| Bounded root-selection work | Measured selected ancestry at 0/8/64 revisions, including actual existing-index I/O/barriers; no global child map or scan. Not a strict whole-work pass. |
+| Existing migration / all exact wire receipts / packed child references | Unqualified; retain explicit format/receipt boundaries above. No default, authority or live cutover. |
+
+Pinned commands, source, engine, focused outcomes, work rows and iteration costs
+are recorded in [restore-committed-root-selection-v1.json](validation/restore-committed-root-selection-v1.json).
+No private media, FOFT pilot, native rebuild, full integrated rerun, default change,
+main/target publication or merge was performed.
