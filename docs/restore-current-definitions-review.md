@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [operation-owned canonical work](#operation-owned-canonical-work-after-dd0edcc4). Product/native remain at67315403. The measured repeated immutable encoding is immaterial; the same-format CPU byte-handoff optimization lane is stopped. No writer, late guard, format, legacy policy or authority/default change;250ms and broader replacement gates remain open.
+Latest decision brief: [primary transactional storage](#primary-storage-decision-after-fbe5acad). Design only: recommend an append-first direct primary representation for a kill test, not adoption. SQLite is the mature alternative but has unresolved authentication/locked-index requirements. Product/native, all budgets, legacy policy and defaults remain unchanged.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -14047,3 +14047,154 @@ unmatched retiming, broad suite, ordinary full render/rebuild or old-engine
 swap. V40 entry/call/resource, exact undo/concurrency/crash/frozen-byte evidence
 and the unchanged250ms criteria remain at their existing pin. No format,
 legacy/default/authority, target/private-media, F.O.F.T. or merge change.
+
+## Primary storage decision after fbe5acad
+
+**Recommendation for consideration: one append-first immutable primary store,
+not a container for existing child-object lookups.** Authorize no implementation
+or adoption from this brief. SQLite is the mature keyed alternative below, but
+its normal transaction interface has unresolved conflicts with our late-byte
+and locked-index contract. Neither design has passed Restore qualification.
+
+Evidence: [v34](validation/restore-durable-path-design-v34.json) found every new
+content write reachable—collection/deletion is already rejected.
+[V41](validation/restore-warm-critical-path-v41.json) measured111–128 content
+barriers, worker CPU145–168ms and field native FFI below1ms.
+[V42](validation/restore-operation-canonical-work-v42.json) found only~0.03ms
+repeated immutable encoding. The lever is fewer independent storage/proof
+participants and durability units, not another byte cache. Fewer syncs alone
+cannot promise250ms; substantial preparation/publication CPU remains.
+
+### Two single-authority choices
+
+**Transactional keyed primary, e.g. SQLite:** one database for all canonical
+owners, cells, ordered namespace/proof records, snapshot roots and committed
+history. Replace the nested JSON-object codec; do not put old objects into BLOBs
+and forward their old lookups. A single transaction changes affected records,
+root and history atomically. SQLite WAL supports concurrent readers and one
+writer; `synchronous=FULL` adds a WAL sync per commit. Checkpoint work and its
+I/O/space debt remain real, not free background work. These are engine
+properties, not a Restore performance result.
+[SQLite WAL](https://www.sqlite.org/wal.html),
+[durability settings](https://www.sqlite.org/pragma.html#pragma_synchronous).
+
+The database must retain immutable application snapshot records: a SQLite read
+transaction/WAL end mark is not durable historical export. SQL lookup/range
+results alone cannot authenticate absence or ordering. The primary records need
+root-authenticated key intervals/children and values; a missing required node
+is corruption, not an absent symbol. SQLite's internal lookup index is an engine
+mechanism, not a second application authority. However, ordinary SQL reads can
+serve cached pages; they do not establish our fresh backing-byte check after
+external mutation. A verified fresh-page/VFS boundary would need proving.
+A write transaction also performs B-tree/WAL work while holding its writer lock;
+count that work rather than renaming it HEAD work. Moving it to an engine
+lock does not remove contention or qualify zero locked index work. Off-lock staging plus final
+root/history commit has not been shown to meet our locked-index gate.
+[SQLite isolation](https://www.sqlite.org/isolation.html).
+
+**Append-first direct immutable primary:** primary ordered copy-on-write nodes
+contain typed cells and complete key/interval evidence; children directly name
+bounded extents `(segment,offset,length,hash,expected logical identity)`.
+No digest→locator catalogue, old-object forwarding, separate mutable index or
+second writer. Stage only changed/dependent records and their ancestors in
+operation-owned buffers. Logical hashes exclude placement; physical hashes bind
+actual references and encoding. Cold reads start at the selected authenticated
+root and read only its paths/cells, with explicit absence/namespace evidence.
+
+Both designs key one primary universe by canonical owner, record family and
+stable source/nominal identity; source cells and cold proof/namespace records
+are separately addressable. Linked views resolve to their canonical owner;
+same-address overlays remain isolated. Neither retains a sibling workbench.
+
+For append allocation, prepare the affected buffers first; reserve a bounded
+range with a short allocation lock. New intra-transaction links are relative to
+the authenticated extent base; older links are direct extents. Charge reservation
+contention, capacity slack and aborted/rebased ranges. Offset finalization and
+archive insertion must pass the identity kill test before this is feasible;
+no global locator or work hidden behind an append mutex is allowed.
+
+Append data, snapshot envelope and changed history-index paths to the same
+store; sync the appended data. Then under the existing writer lock validate
+exact parent/archive generation, dependency claims and actual consumed/new
+extents plus original/tool guards; publish a bounded pending HEAD, sync it,
+replace HEAD atomically and sync its directory. That targets **three durability
+barriers** on an established single segment, not one barrier per record. Segment
+creation needs additional explicit name durability. Reads and late checks use
+fresh bounded extent reads and current path/descriptor binding; no mmap/watch
+or cached digest substitutes. This is a new primary reference contract, not a
+retry of either rejected packed adapter. Its crash ordering is a proposal to
+prove, not an existing implementation guarantee.
+
+### Invariants and decision matrix
+
+Both keep one current/committed root and the same solver/emitter. Let `R` be
+canonical logical state, `S` its encoded physical snapshot, and `G` the committed
+root generation. `S` excludes the archive that will contain it, avoiding a hash
+cycle. One commit binds current `(R,S)`, immutable first-representation `R→S`
+and exact committed membership. Staged bytes never establish membership.
+Logical export chooses first committed; exact-pin export must use that `S`,
+never current. An inverse can restore `R` without restoring old placement or
+searching/replaying history. Two encodings of `R` remain distinct physical pins.
+
+| Requirement / gate | Keyed transactional primary | Append-first primary |
+| --- | --- | --- |
+| Independent durability units | One engine commit over changed pages; account for WAL creation/checkpoint as well | One appended data sync + bounded HEAD file/name barriers; no per-child files |
+| Cold selected/absent/ordered queries | Authenticated primary key paths required; SQL ordering alone insufficient | Authenticated ordered nodes directly carry complete intervals/absence |
+| `R/S/G`, first committed history, exact undo | Immutable application roots/history inside the same DB transaction | Roots/history paths included under the one published HEAD |
+| Rebase versus real conflict | Compute off-lock; transactional compare of exact parent and positive/negative/namespace claims | Compute off-lock; same claims and exact `G` at final lock; restage compatible ancestry only |
+| Same-size corruption while live | Unproved fresh page/custody boundary; default cache/transaction guarantee is insufficient | Fresh selected extents/hash + path binding designed in; must fail the actual mutation tests |
+| Locked index work | Normal SQL transaction conflicts with existing zero-work limits; no exclusion of engine pages | All tree construction off-lock; final bounded HEAD/byte guard only |
+| Retained reader / cold history | Versioned app records, not a long WAL reader; checkpoint debt must be bounded | Retain committed extents/pins; ignore detached tail on restart, no log/history scan |
+|250ms / allocation | Unknown; includes engine routing, checkpoint and app authentication cost | Unknown; fewer sync units but new node/write/copy costs must beat current end-to-end path |
+
+The v27 certified lane remains: ≤2MiB index hash,1MiB parse,256KiB writes,
+8,704 node visits and1,024 point routes over the existing operation/readback;
+≤16 branch pages and512 key bytes. Under lock: ≤256KiB index hashing, **zero
+index parse/write/lookup**, and at most one HEAD-file/one directory barrier;
+HEAD wire≤512B. Attribute root-selection/history work too. These are not licences
+to hide database/extent routing or lift ceilings. Unsupported sizes stay explicit;
+no assertion of constant work for unbounded keys/history.
+[Index contract](../tests/restore_workflow/index_budget.py).
+
+### Trust boundary and smallest kill test
+
+Both assume working process memory, OS isolation, locking, atomic replacement
+and honest sync/storage hardware. Neither promises immunity to an attacker
+rewriting the entire trusted root and all evidence. That ordinary assumption
+**does not waive** current tests for consumed/new bytes changed externally,
+same-size mmap/path replacement, wrong owner/locator, stale root or absence.
+SQLite explicitly cannot prevent rogue file overwrites; accepting database
+integrity/cache coherence instead of detecting the existing negatives would be
+a safety-policy change, not an equivalent implementation.
+[SQLite corruption boundary](https://www.sqlite.org/howtocorrupt.html).
+
+Specify, but do not run, one existing normal public disk64 field+note case:
+
+1. **Kill safety first:** hold an old reader, prepare a real save, then mutate a
+   consumed data or routing extent in place at the deterministic final gate
+   (for an engine, its authoritative DB/WAL page, not an obsolete copy).
+   Hot and restarted reads must refuse; HEAD cannot accept the stale result.
+   A wrong locator/length/hash, missing child and forged empty namespace route
+   must refuse, not return absence. A matching intact case must save/read back.
+2. **Kill identity/atomicity:** admit `R@S1`, a different representation `R@S2`,
+   then `R2`; cold logical export stays at first committed `S1`, exact `S1/S2`
+   stay distinct. Detached staging is unselectable. Non-LIFO A/B inverse restores
+   the exact original `R`; old readers survive. Concurrent independent edit
+   composes, actual shared name/type/call dependency refuses. Inject loss of
+   unsynced child content and cuts at data/HEAD sync/replace/name durability:
+   reopen gives complete old/new only; acknowledged roots/history cannot vanish.
+3. **Kill cost only after safety:** extend that same witness with independent
+   unrelated code, owner and history growth. Charge every routing/read/write,
+   sync, allocation and maintenance step; no unrelated payload/replay, whole
+   segment hash, archive walk or checkpoint surprise. Existing v27 and250ms
+   foreground/durable/actual composite-view criteria remain. One independent
+   frozen full rebuild verifies exact media/opaque bytes separately; no routine
+   full rebuild or renderer hash substitutes for assembled bytes.
+
+Both require bounded root lookup after restart, complete owner/view isolation
+and independently verified input/tool identity. Retained committed history is
+real storage, not disposable cache: no GC or compaction may erase an exact pin
+or redefine first history. Cross-host export/re-admission and any later
+compaction must preserve those contracts. Legacy-history policy is unanswered
+and untouched. No implementation, benchmark, format adoption, migration,
+authority/default, targets/private media, F.O.F.T. or merge in this checkpoint.
