@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [connected owned graph lifecycle](#connected-owned-graph-lifecycle-after-6da0a4c8). The unchanged normal raw/disk adoption gate is green through durable save, current readback and exact inverse/reopen. Stable slots and frozen snapshots replace fixed graph backing. Entry-count, dense-capacity and250ms gates remain red; writer, legacy policy, authority and defaults are unchanged.
+Latest focused checkpoint: [WORD scratch lifetime](#word-scratch-lifetime-after-0fb06e84). The unchanged normal raw/disk entry count/byte gate now passes at0/64, with graph adoption and exact inverse/reopen preserved. Call requests and requested bytes fall; actual copy traffic and dense slot slack remain. The250ms and helper-capacity gates stay red; writer, legacy policy, authority and defaults are unchanged.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -13795,3 +13795,100 @@ its stale-engine refusals invalidate that run. Final runs verify identical
 before/after engine hashes. Earlier intermediate controls and repeated compile/
 fixture costs are not final qualification. No integrated suite, private media,
 target changes, default switch, F.O.F.T. pilot or merge.
+
+## WORD scratch lifetime after 0fb06e84
+
+[The v40 receipt](validation/restore-graph-scratch-lifetime-v40.json) pins source
+`5ecd64c7`, engine `ddc6a2a2b167bcebfd88051aa8b7b0fa57a3e8db33b2c9c824e0f5d75c79eef6`,
+commands, actual compile flags/allocator symbols, normal resource counters and
+matched runtime samples. **The original entry49-request/466,630-byte gate is
+green at raw/disk0/64:46 requests,350,035 B each.** The existing four normal
+field/call adoption checks, actual source/outgoing references, clean full-native
+reference, fresh process and exact inverse remain green. No budget changed.
+
+### Owners, overlap and replacement
+
+Request-scoped stack attribution reconciles every counted allocation and byte
+with the native worker totals. The historical51/316-request comparator is an
+archived v37 engine, explicitly distinct from final v38; its byte bookkeeping
+is not substituted for the v39 baseline. V39's call increase is20 pool/header
+requests across four flows plus6 span-page requests. The entry increase is5
+pool/header requests and1 diagnostic formatting buffer. These remain counted.
+An early106,400-byte trace was a different five-node routine-boundary call in
+the fixture; exact counter markers isolate the actual two-node entry gate.
+
+The avoidable overlap was **two separately allocated WORD working sets with
+nonoverlapping lifetimes**, not the distinct producer/reader or frozen values.
+Entry's two recomputations requested12 scratch allocations/47,584 B; one exact
+19,722 B reservation now serves both. Producer before/after requested24/448,000 B;
+now2/216,366 B. Reader before/after requested24/134,400 B; now2/59,102 B.
+All semantic solves still execute.
+
+| Buffer / path | Ownership and disposition |
+| --- | --- |
+| `M68kWordSolveScratch` | One counted malloc per connected graph: contiguous platform input/output arrays, sparse-packet pointer directories, queue and five flag arrays, sized to selected node count. No per-cell allocation. Exclusive borrow; every use clears every directory/flag/value before rederivation. |
+| Sparse WORD packet payload | Existing per-invocation solve arena/mark; pointers never cross the rewind. Capacity reuse does not reuse semantic results. |
+| Full and selected handoff | Free WORD scratch before capture/retained-source handoff. Independently report its peak; converged graph/slot values keep their existing lifetime. No session cache or second solver. |
+| Ten per-pass arena array reservations | **Removed** from the shared `hardware_relative_analyze_graph_body`. The repeated allocation control is executable red on the parent and green on this implementation. |
+| Call preimage, joins, counter-loop/SCC old values | **Keep.** Distinct mutable/frozen generations protect actual call identity, retraction and snapshot isolation. Actual owned copies remain320/48 and1,971,488/296,784 B; no zero-copy claim. |
+| Slot free bins / helper capacity | **Open.** Dense31/32-cell stress still owns246,312/213,480 B; exact bins/page slack remain. Four-value helper is still135,200>134,848 B. No allocator/threshold substitution. |
+
+The real-kernel control injects failure into the actual scratch malloc, retries,
+refuses a nested borrow, proves the second independent solve makes zero repeat
+allocations, then deliberately limits a solve and checks stale count/bounds are
+withdrawn. It uses the production4KiB graph arena; its previous64KiB fixture
+could hide the duplicate reservation. Original semantic assertions remain.
+
+| Actual worker, both raw and disk | V39 | V40 |
+| --- | ---: | ---: |
+| Field requests / requested bytes |140 /624,520 |118 /568,879 |
+| Call requests / requested bytes |342 /2,197,947 |298 /1,891,182 |
+| Entry requests / requested bytes |57 /377,731 |46 /350,035 |
+| Producer / reader retained graph+value bytes |283,800 /87,992 |unchanged |
+| Producer / reader peak capacity upper bound |395,432 /137,640 |391,711 /133,687 |
+| Retained WORD scratch at capture |none |0 B |
+
+Stable value reservation wins are preserved: counted producer/reader payload
+capacity equals133,680/36,384 live bytes. Requests and requested bytes are not
+simultaneous live memory. Peak capacity above includes the explicitly owned
+scratch plus arena/workspace capacities; it is not native RSS or measured
+hardware-cache traffic. Dense slot bins and actual value copying are not fixed.
+
+### Qualification and clocks
+
+Final primary: **40 pass /3 red,133.32 s wall**. All four original entry and
+normal adoption cohorts pass. The unchanged reds are helper saturation and
+both exact350 diagnostics at290; under-ceiling counts do not turn an equality
+comparison green. Final safety: **16 pass,195.13 s wall**, including real
+withdrawal/rejoin at0/64, physical/nominal preimage, independent compose/true
+conflict, unknown/escape, changed inputs and four late same-size object guards.
+One independent final native+vasm frozen disk rebuild agrees exactly. Both
+launches verify identical before/after native image hashes.
+
+Paired warm field+note sessions use the existing normal CLI, actual composite
+current source/references, five new edits per authority and fresh public
+admission per image. Parent/candidate order alternates; startup/admission,
+foreground, durable observation and usable view remain separate. Pinned usable
+medians (parent→candidate, ms): raw0 **242→239**, disk0 **260→249**, raw64
+**227→254**, disk64 **294→276**. First raw64 had five separated samples, so a
+single reversed engine/authority pair was added: **250→253 ms**, overlapping
+ranges; mutable mode favored the candidate in that reversed pair. The earlier
+27 ms separation is not a repeatable product attribution; these small samples
+also establish no speed improvement. **All ten whole timing tests remain red
+against the unchanged250ms usable gate.** No cold/default timing waiver.
+
+Process: two changed-source instrumented builds (~28 s and~27 s); no unchanged
+rebuild or engine change while qualification processes ran. Initial preload
+classification omitted frame paths and required avoidable observer repair;
+those runs are not attribution evidence. Exact snapshot intervals now reconcile
+all requests/bytes. A preliminary repetition check had excess fixture arena
+space and was nondiscriminating; the intended4KiB red preceded implementation.
+A3-pass smoke exposed the need to release scratch before retained capture;
+final primary/safety ran once after that fix. Warm pairs (~97 s) plus the one
+raw64 reversal (~29 s) are runtime evidence, not another integrated sweep.
+
+Original v27 index/no-unrelated-payload receipts are preserved, not newly
+qualified by this native-resource slice. Broad replacement, cold/work/250ms,
+mutable custody and unanswered legacy migration/cutover gates remain separate.
+No writer/storage, authority/default, target, private media, F.O.F.T. or merge
+change.
