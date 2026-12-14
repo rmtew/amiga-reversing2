@@ -194,7 +194,18 @@ def test_direct_join_read_spans_and_owned_snapshot_contract(tmp_path,record_prop
     result=subprocess.run([str(binary)],capture_output=True,text=True)
     assert result.returncode==0,result.stderr
     rows=[json.loads(line) for line in result.stdout.splitlines()]
-    assert len(rows)==20 and all(r['direct_parity'] and r['dense_expansion_bytes']==0 for r in rows)
+    assert len(rows)==20 and all(r['direct_parity'] and r['dense_packet_copy_bytes']==0 for r in rows)
     assert all(r['failed_reserve_requests']==1 for r in rows if r['cells_per_domain']<32)
+    # Same v35 values and complete four-copy workflow, including commit and
+    # retained restore; neither the initial imports nor control bytes disappear.
+    baseline=json.loads((ROOT/'docs/validation/restore-live-value-boundary-v35.json').read_text())['discriminator']['observations']['rows']
+    for row in rows:
+        old=next(r for r in baseline if all(r[k]==row[k] for k in ('cells_per_domain','unknown_memory','unknown_escape')))
+        assert row['operation_moved_bytes']==old['dense_moved_bytes']
+        assert row['owned_requested_peak_bytes']+row['owner_control_bytes']<=old['dense_four_states_owned']+row['owner_control_bytes']
+        assert row['successful_allocation_requested_bytes']==row['owned_requested_live_bytes']
+        assert row['allocation_requests']-row['failed_reserve_requests']==4
+        assert row['all_allocation_requested_bytes']>=row['successful_allocation_requested_bytes']
+
     record_property('direct_state_views',{'rows':rows,'oracle_commit':'9d29723a',
         'scope':'join/equality/owned-state seam only, no ordinary-save or latency credit'})
