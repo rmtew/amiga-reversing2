@@ -306,21 +306,36 @@ def verify_sites(current,expected):
         raise cc.DefinitionDependencyConflict(['accepted source site'])
 
 
-def bind_observation_type_ids(rows,producer_types,accepted_order):
-    """Lower actual native input slots to the accepted observation ABI.
-
-    The persisted cold ABI vector is explicit provenance, not a type lookup by
-    spelling in emitted source. Unknown or changed producers must not borrow it.
-    """
-    names=[r['name'] for r in producer_types]
-    if len(accepted_order)!=len(set(accepted_order)):raise ValueError('ambiguous accepted native type slots')
-    positions={name:n for n,name in enumerate(accepted_order)};result=[]
+def canonical_observation_types(rows,producer_types,owner):
+    """Bind real producer ABI slots to owner-qualified definition identities."""
+    names=[r['name'] for r in producer_types];result=[]
+    if len(names)!=len(set(names)):raise ValueError('ambiguous producer type identities')
     for row in rows:
-        number=row.get('resolved_type',0)
-        if number>=32768:
-            index=number-32768
-            if index>=len(names) or names[index] not in positions:raise ValueError('unbound producer native type slot')
-            row={**row,'resolved_type':32768+positions[names[index]]}
+        number=row.get('resolved_type',0);ref=row.get('resolved_nominal')
+        if type(number) is not int or not 0<=number<=65535:raise ValueError('invalid native observation type slot')
+        if ref is not None:
+            if number!=0 or set(ref)!={'owner','name'} or ref['owner']!=owner or ref['name'] not in names:raise ValueError('unknown or wrong-owner nominal observation')
+        elif number>=32768:
+            slot=number-32768
+            if slot>=len(names):raise ValueError('unbound producer native type slot')
+            row={**row,'resolved_type':0,'resolved_nominal':{'owner':owner,'name':names[slot]}}
+        result.append(row)
+    return result
+
+
+def native_observation_types(rows,types,owner):
+    """Cold/native DTO lowering; no selected identity depends on list position."""
+    names=[r['name'] for r in types];positions={name:n for n,name in enumerate(names)}
+    if len(names)!=len(positions):raise ValueError('ambiguous native type table')
+    result=[]
+    for row in rows:
+        ref=row.get('resolved_nominal')
+        if type(row.get('resolved_type',0)) is not int or not 0<=row.get('resolved_type',0)<=65535:raise ValueError('invalid persisted native type slot')
+        if ref is not None:
+            if row.get('resolved_type')!=0 or set(ref)!={'owner','name'} or ref['owner']!=owner or ref['name'] not in positions:raise ValueError('unknown or wrong-owner nominal observation')
+            row={k:v for k,v in row.items() if k!='resolved_nominal'}
+            row['resolved_type']=32768+positions[ref['name']]
+        elif row.get('resolved_type',0)>=32768:raise ValueError('unqualified persisted native type slot')
         result.append(row)
     return result
 

@@ -874,6 +874,76 @@ def save(current,directory,source,intents,*,pending,comments=()):
         return _save(current,directory,source,intents,pending=pending,objects=objects,comments=comments)
 
 
+def declaration_source_identity(current):
+    """Authenticated primary source identity, without enumerating source cells."""
+    from . import definition_owned_program as owned
+    return {name:current.manifest['groups'].dependency_identity(name) for name in
+            (owned.GROUP,owned.PROOFS,'source_globals/runtime_aliases')}
+
+
+def _declaration_save(current,directory,source,intents,*,pending,objects,comments,restored_types=None):
+    """Unused nominal definitions: native declaration output, no code output.
+
+    Empty source use is an admission proof, invalidated by any source change.
+    It grants no permission to interpret a missing contextual reader as empty.
+    """
+    import json
+    from . import definition_policy_records as records,definition_physical_policy as physical
+    from .definition_mutation_batch import MutationBatch,proof_contribution
+    from .source_definition_records import AcceptedDeclarationResult
+    from . import definition_append_current as primary,definition_components as cc
+    from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
+    from amiga_reversing.disasm.target_metadata import target_metadata_json_payload
+    from amiga_reversing.disasm.restoration_owner_composition import _namespace
+    if comments or len(intents)!=1:raise WiderAnalysisRequired('declaration-only transaction requires one typed intent')
+    command,parameters=intents[0];adding=command.endswith('.add')
+    oldname=parameters.get('previous_name',parameters.get('name'))
+    newname=parameters['name']
+    before=[] if adding else [named_type(current,oldname)]
+    if any(custom_type_references(r) for r in before):raise WiderAnalysisRequired('referenced declaration requires propagation')
+    source_identity=declaration_source_identity(current)
+    coverage=current.value('append_coverage')
+    if coverage.get('state')!='complete' or coverage.get('binding')!={k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')}:
+        raise WiderAnalysisRequired('declaration source coverage is unknown or unbound')
+    prior=None if adding else current.value(PREFIX+oldname)
+    if prior is not None and (prior.get('schema')!='accepted-type-declarations-v1' or prior.get('source_identity')!=source_identity or prior.get('owner')!=current.owner or prior.get('name')!=oldname or prior.get('code_contribution')!={'state':'complete_empty','count':0}):
+        raise WiderAnalysisRequired('declaration has current or unknown source consumers')
+    if (adding or newname!=oldname) and records.row(current,'custom_structs',newname) is not None:raise ValueError('type namespace collision')
+    def negative(live,name):
+        if records.selected(live,'custom_structs','ref:'+name+':') or records.selected(live,'entry_register_seeds','type:'+name+':') or records.selected(live,'function_summaries','type:'+name+':'):
+            raise cc.DefinitionDependencyConflict(['type consumer '+name])
+        for family in ('data_block_layouts','seeded_entities'):
+            if any(live.manifest['groups']['policy/'+family]['chunks'].prefix_items('t:'+name.encode().hex()+'|')):raise cc.DefinitionDependencyConflict(['physical type consumer '+name])
+    negative(current,oldname)
+    policy=json.loads(dc.canonical(target_metadata_json_payload(TargetMetadata(target_type=current.value('policy/target_type'),entry_register_seeds=(),custom_structs=json.loads(dc.canonical(before))))))
+    _,intent=reduce_definition_type_intent(directory,TargetMetadata.from_dict(policy),command,parameters,binary_source=source,intent_identity='current_definition:'+current.revision)
+    after_policy={**policy,**json.loads(dc.canonical(intent['changed_definition_fields']))};after=after_policy['custom_structs']
+    if any(custom_type_references(r) for r in after):raise WiderAnalysisRequired('referenced declaration requires propagation')
+    dll,_=_pin_decoder(current.manifest['header']['backend_sha256'])
+    native=region_bundle(current.raw,[],policy,after_policy,[],[],[],[],dll,current.manifest['header']['context']['load_address'])
+    result=AcceptedDeclarationResult({k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')},before,after,native)
+    olddecl,newdecl=result.declarations
+    namespace=physical.namespace_claim(current,set(_namespace({'source_globals':{'labels':[],'runtime_aliases':[],'declarations':list(olddecl)+list(newdecl)}})))
+    def guard(base,live):
+        if declaration_source_identity(live)!=source_identity or live.value('append_coverage')!=coverage:raise cc.DefinitionDependencyConflict(['declaration source use proof'])
+        negative(live,oldname);physical.check_namespace(live,namespace)
+        if prior is not None and live.value(PREFIX+oldname)!=prior:raise cc.DefinitionDependencyConflict(['declaration ownership'])
+    guard.publication_inputs=('native-declaration-only-v1',source_identity,namespace)
+    mutations=[records.prepare_replace(current,'custom_structs',after,before)]
+    if prior is not None:mutations.append(proof_contribution(current,PREFIX+oldname,None))
+    if after:
+        proof={'schema':'accepted-type-declarations-v1','owner':current.owner,'name':newname,'source_identity':source_identity,'code_contribution':{'state':'complete_empty','count':0},'closed':False,'eligible':False}
+        if prior is not None and oldname==newname:mutations.pop()
+        mutations.append(proof_contribution(current,PREFIX+newname,proof))
+    batch=MutationBatch.prepare(current,mutations,{'source_identity':source_identity,'namespace':namespace},reconcile=guard,native_results=[result],semantic={
+        'declarations':{'before':olddecl,'after':newdecl},'proof_keys':[], 'authored':[],
+        'policy_order_blocks':{'policy/custom_structs':[{'before':[r['name'] for r in before],'after':[r['name'] for r in after]}]},
+        'declaration_order_blocks':[{'before':[primary.declaration_key(r) for r in olddecl],'after':[primary.declaration_key(r) for r in newdecl]}]})
+    changed=cc.ScopedComponentUpdate.publish_records(current,batch,lambda *_: (_ for _ in ()).throw(ValueError('declaration output requires primary publisher')))
+    pending.update(outcome='accepted',result_revision=changed.revision,scope='native_owned_declarations',reconciliation={'scope':'native_owned_declarations','ordinary_work':{'whole_owner_document_materialized':False,'native_allocation_instrumentation':native['native_allocator']['enabled'],'native_allocation_calls':native['native_allocator']['calls'],'native_allocation_requested_bytes':native['native_allocator']['requested_bytes'],'materialized_definition_rows':len(before)+len(after),'copied_definition_bytes':native['policy_serialized_bytes'],'decoded_instruction_visits':0},'accepted_region_work':[native]})
+    return changed
+
+
 def _save(current,directory,source,intents,*,pending,objects,comments,restored_types=None):
     import json,time
     from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
@@ -892,6 +962,11 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             c=='target.function_summary.add' and p.get('callable_kind')=='import' for c,p in intents):
         raise WiderAnalysisRequired('canonical callable inputs use shared accepted-CFG reconciliation')
     if not intents:raise WiderAnalysisRequired('lexical-only batch needs its ordinary writer')
+    if getattr(current.store,'backend',None)=='append-first' and len(intents)==1 and intents[0][0] in {'target.custom_struct.add','target.custom_struct.remove','target.custom_struct.rename'}:
+        command,parameters=intents[0]
+        name=parameters.get('previous_name',parameters.get('name'))
+        if command.endswith(('.add','.remove')) or current.value(PREFIX+name).get('schema')=='accepted-type-declarations-v1':
+            return _declaration_save(current,directory,source,intents,pending=pending,objects=objects,comments=comments,restored_types=restored_types)
     rename=(getattr(current.store,'backend',None)=='append-first' and len(intents)==1 and intents[0][0]=='target.custom_struct.rename')
     fields=rename or all(c in TYPE_COMMANDS and c not in {'target.custom_struct.add','target.custom_struct.remove','target.custom_struct.rename'} for c,_ in intents)
     nominal=all(c in {'target.code.register_seed.add','target.code.register_seed.remove'} for c,_ in intents)
@@ -1098,12 +1173,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             for start,root in roots.items():
                 successor={**root,'input_roles':after_roles[start],'policy_selectors':records.region_selectors(start,root['end'],{r['struct_name'] for r in after_roles[start]},[])}
                 mutations.append(proof_contribution(current,ROUTINES+f'{start:08x}',successor))
-            order=current.value('append_native_type_order')
-            mutations.append(scalar_replacement(current,'append_native_type_order',[new_name if n in field_names else n for n in order]))
         if hasattr(current,'logical_claim'):
-            before_order=current.value('append_native_type_order')
-            after_order=[new_name if n in field_names else n for n in before_order] if rename else before_order
-            contributions=[(start,root['end'],primary.bind_observation_type_ids(r.native['baseline_dependencies'],old,before_order),primary.bind_observation_type_ids(r.native['candidate_dependencies'],new,after_order)) for (start,root),r in zip(sorted(roots.items()),region_results)]
+            contributions=[(start,root['end'],r.native['baseline_dependencies'],r.native['candidate_dependencies']) for (start,root),r in zip(sorted(roots.items()),region_results)]
             try:observations,_=primary.prepare_observations(current,contributions,regions.MODEL)
             except primary.ObservationBoundaryMismatch as error:
                 raise WiderAnalysisRequired('selected type entry lacks accepted address/value-origin imports') from error
@@ -1235,7 +1306,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
                 payload=dc.canonical(policy);policy_serialized_bytes+=len(payload);path.write_bytes(payload);del payload
             allocation_before=native_allocation_snapshot(dll)
             if function(C.c_char_p(raw),len(raw),defs,len(units),str(paths[0]).encode(),str(paths[1]).encode(),
-                load,units[0]['source_offset'],units[-1]['source_offset']+units[-1]['source_size'],C.byref(a),C.byref(b),
+                load,units[0]['source_offset'] if units else 0,units[-1]['source_offset']+units[-1]['source_size'] if units else 0,C.byref(a),C.byref(b),
                 sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,nominal_ids,0 if nominal_ids is None else len(nominal_ids),imported,len(imported),C.byref(output),C.byref(error)):
                 raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
         allocation_after=native_allocation_snapshot(dll)

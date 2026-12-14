@@ -58,6 +58,31 @@ static int region_nominal_id_compare(const void *a,const void *b) {
   uint16_t x=*(const uint16_t *)a,y=*(const uint16_t *)b;
   return (x>y)-(x<y);
 }
+/* Declaration ownership is independent of code ownership. Both regional and
+ * declaration-only output use this native globals/emitter entry. */
+static int region_type_globals_json(JsonBuilder *result,const M68kAnalysisPolicy *policy,
+    const M68kRenderLookup *view,const M68kAcceptedSourceGlobals *imports,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count) {
+  M68kRenderIRPreview globals;m68k_render_ir_preview_init(&globals);
+  int failed=!render_asm_declare_custom_struct_layouts(&globals,policy) ||
+    (view && region_bundle_globals(view,imports,definitions,count,&globals)) ||
+    m68k_render_global_definitions_json_append(result,&globals.asm_source_plan);
+  m68k_render_ir_preview_destroy(&globals);return failed;
+}
+static int region_empty_entry(const M68kRoutineInputDefinition *entry) {
+  return entry && !entry->register_count && !entry->cell_count &&
+    !entry->type_import_count && !entry->call_target_count;
+}
+static int region_declaration_generation(const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,char **out) {
+  JsonBuilder result={0};int rc=-1;
+  if(json_builder_create(&result))return -1;
+  if(json_builder_append(&result,"{\"schema\":\"accepted-type-declarations-v1\",\"code_contribution\":{\"state\":\"complete_empty\",\"count\":0},\"instructions\":[],\"baseline_dependencies\":[],\"candidate_dependencies\":[],\"baseline_globals\":") ||
+      region_type_globals_json(&result,before,NULL,NULL,NULL,0) ||
+      json_builder_append(&result,",\"candidate_globals\":") ||
+      region_type_globals_json(&result,after,NULL,NULL,NULL,0) || json_builder_append(&result,"}"))goto done;
+  *out=json_builder_build(&result);rc=*out?0:-1;
+done:json_builder_destroy(&result);return rc;
+}
 int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,
     const M68kAnalysisPolicy *before_policy,const M68kAnalysisPolicy *after_policy,
@@ -65,7 +90,12 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     const M68kRoutineInputDefinition *after_entry,M68kRoutineDependencySink before_sink,void *before_user,
     M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,
     const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out) {
-  if(!raw || !definitions || !count || count>512 || !before_policy || !after_policy ||
+  if(!count) {
+    if(!raw || !size || start || end || !before_policy || !after_policy || !out || source_imports ||
+        nominal_count || accepted_call_count || !region_empty_entry(before_entry) || !region_empty_entry(after_entry))return -1;
+    *out=NULL;return region_declaration_generation(before_policy,after_policy,out);
+  }
+  if(!raw || !definitions || count>512 || !before_policy || !after_policy ||
       !before_entry || !after_entry || !out || start>=end || end>size || end-start>4096 || load>UINT32_MAX-size) return -1;
   if(source_imports && ((source_imports->expression_count && !source_imports->expressions) ||
       (source_imports->declaration_count && !source_imports->declarations) ||
@@ -235,16 +265,8 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   if(json_builder_append(&result,"]")) goto done;
   const M68kRenderLookup *views[]={&old,&lookup};
   for(size_t phase=0;phase<2;++phase) {
-    M68kRenderIRPreview globals;m68k_render_ir_preview_init(&globals);
-    int failed=0;
-    /* Named and canonical consumers need the same native nominal producer.
-     * This is the selected policy's declaration set, not a copied full-owner
-     * source namespace. Canonical handoff above imports accepted declarations. */
-    failed=!render_asm_declare_custom_struct_layouts(&globals,policies[phase]) ||
-      region_bundle_globals(views[phase],source_imports,definitions,count,&globals);
-    failed=failed || json_builder_append(&result,phase ? ",\"candidate_globals\":" : ",\"baseline_globals\":") ||
-      m68k_render_global_definitions_json_append(&result,&globals.asm_source_plan);
-    m68k_render_ir_preview_destroy(&globals);if(failed) goto done;
+    if(json_builder_append(&result,phase ? ",\"candidate_globals\":" : ",\"baseline_globals\":") ||
+      region_type_globals_json(&result,policies[phase],views[phase],source_imports,definitions,count))goto done;
   }
   }
   if(source_imports && nominal_ids && json_builder_appendf(&result,",\"capture_serialized_bytes\":[%zu,%zu],\"projected_definition_buffer_bytes\":%zu,\"named_output_repack_bytes\":0",

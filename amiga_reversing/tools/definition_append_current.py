@@ -13,7 +13,7 @@ from . import definition_policy_records as policies,definition_owned_program as 
 
 _SOURCE=Path(__file__);_SOURCE_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
 SEP='\x1f'
-FAMILY_SCHEMA='append-keyed-family-v2'
+FAMILY_SCHEMA='append-keyed-family-v3'
 def rk(owner,group,key):return owner+SEP+'r'+SEP+group+SEP+key
 def mk(owner,group,key):return owner+SEP+'m'+SEP+group+SEP+key
 def sk(owner,group):return owner+SEP+'g'+SEP+group
@@ -236,14 +236,7 @@ class AppendCurrent(cc.CurrentDefinitions):
         cells=self.value(owned.GROUP);d['source_selections']=[owned.unit(c) for c in cells]
         d['source_globals']['expressions']=[e for c in cells for e in c[5]]
         rows=[dict(r) for c in self.value(owned.PROOFS) for r in c[3]]
-        producer_types=self.value('append_native_type_order')
-        native_types=[t['name'] for t in d['policy'].get('custom_structs',[])]
-        for row in rows:
-            number=row.get('resolved_type',0)
-            if number>=32768:
-                index=number-32768
-                if index>=len(producer_types) or producer_types[index] not in native_types:raise ValueError('native observation type ownership unavailable')
-                row['resolved_type']=32768+native_types.index(producer_types[index])
+        rows=owned.native_observation_types(rows,d['policy'].get('custom_structs',[]),self.owner)
         d['source_dependencies']={**d.get('source_dependencies',{}),'rows':rows}
         d['admission_policy_sha256']=dc.sha(dc.canonical(d['policy']))
         d['source_definition_admission_sha256']=dc.sha(dc.canonical({k:d[k] for k in ('source_globals','source_selections','source_presentation')}))
@@ -397,11 +390,14 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False):
         identity=digest(v);values[identity]=v;return {'sha256':identity,'size':len(canonical(v))}
     hot=owned.layout(document,keep,owned=owned_bodies);cold=owned.dependency_layout(document,keep)
     add(owned.GROUP,[values[d['sha256']] for d in hot['chunks'].values()],'cells')
-    add(owned.PROOFS,[values[d['sha256']] for d in cold['chunks'].values()],'proofs',shape=[0,len(raw)])
+    proof_cells=[]
+    for descriptor in cold['chunks'].values():
+        cell=values[descriptor['sha256']]
+        proof_cells.append([*cell[:3],owned.canonical_observation_types(cell[3],document['policy'].get('custom_structs',[]),owner)])
+    add(owned.PROOFS,proof_cells,'proofs',shape=[0,len(raw)])
     add('source_dependencies',{k:v for k,v in document.get('source_dependencies',{}).items() if k!='rows'})
     coverage,work=sr.nominal_frontier_coverage(document)
     add('append_coverage',coverage);add('append_policy_fields',sorted(document['policy']))
-    add('append_native_type_order',[t['name'] for t in document['policy'].get('custom_structs',[])])
     inputs=scopes.capture(document,raw);boundaries=inputs.pop('__routines__',{})
     if require_nominal and coverage.get('state')!='complete':
         # Nominal source-class coverage and a region's storage/reader closure
@@ -412,7 +408,13 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False):
             raise ValueError('append fixture lacks complete native nominal or region coverage')
     # Store genuine native certificates; bind logical read sets after the initial
     # tree is staged, never copy component identities into the primary.
-    for name,record in inputs.items():add(scopes.PREFIX+name,record)
+    for name,record in inputs.items():
+        inventory=record.get('type_consumers')
+        if inventory is not None:
+            uses=work.get('nominal_uses',{}).get(name)
+            inventory['declaration_uses']=uses
+            if uses is None:inventory['state']='unknown'
+        add(scopes.PREFIX+name,record)
     for key,record in boundaries.items():add(scopes.ROUTINES+key,record)
     return records
 
@@ -441,6 +443,15 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
                 result.update(group_values(current.owner,'source_dependencies',diagnostics))
     for name in keys:
         record=current.value(name)
+        if record.get('schema')=='accepted-type-declarations-v1':continue
+        inventory=record.get('type_consumers',{})
+        if (name.startswith(scopes.PREFIX) and inventory.get('state')=='complete' and not record.get('roots') and
+                not inventory.get('policy') and not inventory.get('outside_or_physical') and
+                inventory.get('declaration_uses')==[] and not inventory.get('source_sites')):
+            record={'schema':'accepted-type-declarations-v1','owner':current.owner,'name':name[len(scopes.PREFIX):],
+                    'source_identity':scopes.declaration_source_identity(current),
+                    'code_contribution':{'state':'complete_empty','count':0},'closed':False,'eligible':False}
+            result.update(group_values(current.owner,name,record));continue
         if 'region_storage' in record:
             from . import definition_region_storage as regions
             recipe=dict(record['region_storage'])
@@ -503,7 +514,7 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
         if order_blocks:
             order=list(cold['order'])
             for block in order_blocks:
-                at=min(order.index(k) for k in block['before'])
+                at=min((order.index(k) for k in block['before']),default=len(order))
                 order=[k for k in order if k not in block['before']]
                 order[at:at]=block['after']
         else:order.extend(k for k in neworder['order'] if k not in order)
@@ -571,7 +582,7 @@ def _publish_batch(self,batch):
                 changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],[p['after'] for p in pairs if p['after'] is not None]))
             elif group.path.startswith('policy/') and group.path.split('/')[1] in policies.FAMILIES:
                 changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],
-                    [p['after'] for p in pairs if p['after'] is not None],order_rekeys=batch.semantic.get('ordered_rekeys',{}).get(group.path)))
+                    [p['after'] for p in pairs if p['after'] is not None],order_rekeys=batch.semantic.get('ordered_rekeys',{}).get(group.path),order_blocks=batch.semantic.get('policy_order_blocks',{}).get(group.path,())))
             elif set(group.records)=={'$'}:
                 spec=live.store.get(live.tree,sk(live.owner,group.path))
                 if spec is not None and spec['mode']!='scalar':raise ValueError('scalar contribution family differs')
@@ -601,7 +612,9 @@ def _publish_batch(self,batch):
             changes.update(selected_replacement(live,note['path'],note['before'],note['after']))
     tree=self.store.stage(changes,expected=live.root_binding)
     proposed=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
-    if batch.generation is None and batch.groups and not (getattr(batch.reconcile,'owned_region_outputs',None)==batch.native_results or physical.readonly_source_replacement(live,{owned.GROUP:proposed.manifest['groups'][owned.GROUP]},batch.native_results)):
+    from .source_definition_records import AcceptedDeclarationResult
+    declaration_only=(len(batch.native_results)==1 and type(batch.native_results[0]) is AcceptedDeclarationResult and batch.native_results[0].require(live,batch))
+    if batch.generation is None and batch.groups and not (declaration_only or getattr(batch.reconcile,'owned_region_outputs',None)==batch.native_results or physical.readonly_source_replacement(live,{owned.GROUP:proposed.manifest['groups'][owned.GROUP]},batch.native_results)):
         raise ValueError('append native contribution class is not closed; no fallback')
     proof_keys=([name for name in proposed.manifest['groups'] if name.startswith(('source_type_inputs/','source_routine_boundaries/'))] if batch.generation is not None else batch.semantic['proof_keys'])
     proof_changes=bind_captured_proofs(proposed,proof_keys,entry_epoch=batch.generation is not None or any(g.path=='policy/entry_register_seeds' for g in batch.groups))

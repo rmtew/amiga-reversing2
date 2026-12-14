@@ -808,6 +808,10 @@ class AcceptedRegionInput:
             self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions,source_imports=source_imports,
             call_targets=targets,call_target_definitions=target_definitions,
             nominal_type_ids=inputs.nominal_type_ids if inputs is not None else (),accepted_calls=tuple(accepted_calls.values()))
+        if hasattr(self.accepted_subject,'logical_claim'):
+            from .definition_owned_program import canonical_observation_types
+            for phase,policy in (('baseline',self.before_policy),('candidate',self.after_policy)):
+                result[phase+'_dependencies']=canonical_observation_types(result[phase+'_dependencies'],policy['custom_structs'],self.binding['member'])
         if self.accepted_subject is not None:
             from .definition_type_scopes import WiderAnalysisRequired
             actual=[r for r in result['baseline_dependencies'] if r['kind']==17]
@@ -819,6 +823,34 @@ class AcceptedRegionInput:
         # All borrowed FFI arrays end at this synchronous boundary. The result
         # owns only portable producer records, not redundant native input.
         return output
+
+
+class AcceptedDeclarationResult:
+    """Complete native-owned type declarations with explicit empty code output."""
+    def __init__(self,binding,before,after,native):
+        from . import definition_resources as resources,definition_append_current as primary
+        self.frame=resources.current();self.binding=resources.freeze(binding)
+        self.before=resources.freeze(before);self.after=resources.freeze(after)
+        self.native=resources.freeze(native)
+        if native.get('schema')!='accepted-type-declarations-v1' or native.get('code_contribution')!={'state':'complete_empty','count':0} or any(native.get(k) for k in ('instructions','baseline_dependencies','candidate_dependencies')):
+            raise ValueError('native declaration generation lacks complete empty code ownership')
+        values=[]
+        for phase,types in (('baseline',before),('candidate',after)):
+            globals_=native[phase+'_globals']
+            if globals_.get('schema')!='accepted-source-globals-v1' or any(globals_.get(key) for key in ('expressions','labels','runtime_aliases')) or set(globals_)-{'schema','identifier_contract','declarations','expressions','labels','runtime_aliases'}:raise ValueError('declaration generation owns unexpected source output')
+            rows=[primary.canonical_declaration(r,types) for r in globals_['declarations']]
+            if any(r.get('kind')!=3 or 'nominal_type_name' not in r for r in rows) or len({primary.declaration_key(r) for r in rows})!=len(rows):raise ValueError('native declaration owner is missing or duplicated')
+            if {r['nominal_type_name'] for r in rows if not r.get('nominal_field_plus_one')}!={r['name'] for r in types}:raise ValueError('native declaration owner coverage differs')
+            values.append(resources.freeze(rows))
+        self.declarations=tuple(values)
+    def require(self,current,batch):
+        from . import definition_resources as resources
+        if self.frame is not resources.current() or self.binding!={k:current.manifest['header'][k] for k in self.binding}:raise ValueError('declaration generation owner/tool/lifetime differs')
+        if batch.annotations or any(g.path!='policy/custom_structs' and not g.path.startswith('source_type_inputs/') for g in batch.groups):raise ValueError('declaration generation cannot replace code or other policies')
+        delta=batch.group('policy/custom_structs')
+        before=[v['before'] for v in delta.records.values() if v['before'] is not None];after=[v['after'] for v in delta.records.values() if v['after'] is not None]
+        if before!=self.before or after!=self.after or batch.semantic['declarations']!={'before':self.declarations[0],'after':self.declarations[1]}:raise ValueError('declaration generation differs from proposed typed records')
+        return True
 
 
 class RegionEffectContract:
@@ -1697,6 +1729,21 @@ def nominal_frontier_coverage(document):
         work['numeric_body_checks']=sum(u['kind']=='bytes' for u in document['source_selections'])
         symbols.require_numeric_bodies(dll,program,document)
         symbols.require_source_bodies(document,numeric_bodies_proved=True)
+        captured=AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},program.globals,program.instructions,program.instruction_count,keep).capture(dll)
+        types=document['policy'].get('custom_structs',[]);declarations=captured['globals']['declarations'];owners={};uses={t['name']:[] for t in types}
+        for index,symbol in enumerate(captured['symbols']):
+            if symbol['origin']!=2:continue
+            row=declarations[symbol['declaration_ordinal']];slot=row.get('nominal_type_plus_one',0)
+            if slot:
+                if slot>len(types):raise ValueError('native declaration type owner unavailable')
+                owners[index]=(types[slot-1]['name'],symbol['declaration_ordinal'])
+        for use in captured['uses']:
+            owned=owners.get(use['symbol'])
+            if owned is None or use['kind']==2 and use['row']==owned[1]:continue
+            rows=(captured['instructions'] if use['kind']==4 else captured['globals'].get({1:'expressions',2:'declarations',3:'labels'}.get(use['kind'],''),[]))
+            if use['row']>=len(rows):raise ValueError('native declaration consumer row unavailable')
+            uses[owned[0]].append({'kind':use['kind'],'row':use['row'],'source_offset':rows[use['row']].get('source_offset')})
+        work['nominal_uses']=uses
         record['state']='complete'
     except ValueError as error:record['reason']=str(error)
     return record,work

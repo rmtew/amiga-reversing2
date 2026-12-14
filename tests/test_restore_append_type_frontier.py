@@ -121,20 +121,59 @@ def test_type_frontier_cannot_bless_missing_or_incomplete_ownership(tmp_path,dam
             with pytest.raises(OperationRefusal,match='wider type ownership'):
                 edit(client,route,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
 
-@pytest.mark.parametrize('operation',['add','remove'])
-def test_type_only_edit_requires_owned_declaration_generation_without_code(tmp_path,operation,monkeypatch,record_property):
-    """Retained red: no instruction may be borrowed to fabricate empty closure."""
-    from tests.restore_workflow.cases import OperationRefusal
-    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
-        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('count',[0,64])
+@pytest.mark.parametrize('operation',['add','remove','rename'])
+def test_type_only_edit_requires_owned_declaration_generation_without_code(tmp_path,operation,disk,count,monkeypatch,record_property):
+    """Real native declaration ownership; no instruction stands in for empty code."""
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_owned_program as owned
+    with fixture_case(tmp_path,disk,extra_types=count) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT)
+            source_identity=scopes.declaration_source_identity(current)
+            original=current.original
+            before=current.document()
         def no_owner(*a,**kw):raise AssertionError('TYPE-ONLY OUTPUT: shared producer needs an owned empty-code declaration generation')
-        parameters=({'name':'NewType','size':2,'fields':[{'name':'value','type':'WORD','size':2,'offset':0}]} if operation=='add' else {'name':'Other'})
+        parameters=({'name':'NewType','size':2,'fields':[{'name':'value','type':'WORD','size':2,'offset':0}]} if operation=='add' else {'name':'Other'} if operation=='remove' else {'previous_name':'Other','name':'RenamedOther'})
+        from tests.restore_workflow.scope import measured,set_phase
+        from tests.restore_workflow.index_budget import violations
+        from amiga_reversing.tools.definition_append_store import AppendStore
+        read=AppendStore.value;payloads=[]
+        def selected(store,key,reference):
+            if primary.SEP+'r'+primary.SEP+owned.GROUP+primary.SEP in key:payloads.append(key)
+            return read(store,key,reference)
         with monkeypatch.context() as local:
             local.setattr(primary.AppendCurrent,'document',no_owner)
-            try:edit(c,route,'target.custom_struct.'+operation,parameters)
-            except OperationRefusal as error:
-                assert c.call('state')['revision']==base
-                record_property('type_only_blocker',str(error));raise
+            local.setattr(AppendStore,'value',selected)
+            with measured(read_sets=True,allocation_counts=True) as measured_work:
+                set_phase('declaration_save')
+                saved=edit(c,route,'target.custom_struct.'+operation,parameters)
+                set_phase('declaration_current')
+                row=c.call('inspect',source_offset=6,include_outgoing_references=True,expected_revision=saved['revision'],**route)
+            assert 'Pair_second' in str(row)
+        assert payloads and all(k.endswith((':00000006',':0000000a')) for k in payloads),payloads
+        record_property('declaration_index_work',json.dumps(measured_work))
+        assert not violations(measured_work),violations(measured_work)
+        work=saved['job']['reconciliation'];record_property('declaration_work',json.dumps(work))
+        assert work['ordinary_work']['decoded_instruction_visits']==0
+        assert work['ordinary_work']['native_allocation_instrumentation']
+        assert 0<work['ordinary_work']['native_allocation_calls']<=350
+        assert work['accepted_region_work'][0]['code_contribution']=={'state':'complete_empty','count':0}
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT);actual=current.document()
+            assert scopes.declaration_source_identity(current)==source_identity
+            assert actual['source_selections']==before['source_selections']
+            assert actual['source_dependencies']==before['source_dependencies']
+        clean,artifact,_=dc.migrate(original,actual['policy'],member=actual['member'],source_revision='independent-declaration-oracle',capture_source_definitions=True,load_address=actual['context']['load_address'],entry_address=actual['context']['entry_address'],**({'disk_owner_binding':actual['disk_owner_binding']} if disk else {}))
+        try:
+            assert actual['source_globals']==clean['source_globals']
+            assert actual['source_selections']==clean['source_selections']
+        finally:artifact.close()
+        with fresh_server() as (fresh,_):
+            cold=Session(fresh,fixture)
+            assert 'Pair_second' in str(cold.call('inspect',source_offset=6,expected_revision=saved['revision'],**route))
+            assert cold.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'],**route)['revision']==base
 
 
 def test_type_namespace_collision_refuses_without_full_owner(tmp_path,monkeypatch):
@@ -233,3 +272,112 @@ def test_owned_declaration_order_changes_even_when_keys_do_not(tmp_path):
         clean,artifact,_=dc.migrate(current.original,actual['policy'],member=actual['member'],source_revision='independent-same-keys-order',capture_source_definitions=True,load_address=actual['context']['load_address'],entry_address=actual['context']['entry_address'])
         try:assert actual['source_globals']['declarations']==clean['source_globals']['declarations']
         finally:artifact.close()
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_deleting_earlier_unused_type_keeps_live_observation_identity(tmp_path,disk,monkeypatch):
+    from tests.restore_workflow import persistent_session as fixtures
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_owned_program as owned
+    original_fixture=fixtures._fixture_source
+    def reordered(*args):
+        text,metadata=original_fixture(*args)
+        metadata['custom_structs'].sort(key=lambda r:r['name']!='Other')
+        return text,metadata
+    monkeypatch.setattr(fixtures,'_fixture_source',reordered)
+    with fixture_case(tmp_path,disk,extra_types=64) as (fixture,route),real_server() as origin:
+        client=Session(origin,fixture);base=client.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT);cells=current.value(owned.PROOFS)
+            assert any(r.get('resolved_nominal',{}).get('name')=='Pair' for c in cells for r in c[3])
+            assert any(r.get('resolved_type')==32769 for r in current.document()['source_dependencies']['rows'])
+        with monkeypatch.context() as local:
+            local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('deletion cannot rewrite native slots through full owner')))
+            saved=edit(client,route,'target.custom_struct.remove',{'name':'Other'})
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT);actual=current.document()
+            assert current.value(owned.PROOFS)==cells
+            assert any(r.get('resolved_type')==32768 for r in actual['source_dependencies']['rows'])
+        clean,artifact,_=dc.migrate(current.original,actual['policy'],member=actual['member'],source_revision='independent-earlier-slot-removal',capture_source_definitions=True,load_address=actual['context']['load_address'],entry_address=actual['context']['entry_address'],**({'disk_owner_binding':actual['disk_owner_binding']} if disk else {}))
+        try:
+            assert actual['source_globals']==clean['source_globals']
+            assert sorted(actual['source_dependencies']['rows'],key=dc.canonical)==sorted(clean['source_dependencies']['rows'],key=dc.canonical)
+        finally:artifact.close()
+        with fresh_server() as (fresh,_):
+            cold=Session(fresh,fixture)
+            assert 'Pair_second' in str(cold.call('inspect',source_offset=6,expected_revision=saved['revision'],**route))
+            assert cold.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'],**route)['revision']==base
+
+@pytest.mark.parametrize('damage',['slot','owner','absent_name'])
+def test_nominal_observation_identity_refuses_unknown_or_wrong_owner(tmp_path,damage):
+    from amiga_reversing.tools import definition_owned_program as owned
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        client=Session(origin,fixture);client.call('state',migrate_current_definitions=True,storage_backend='append-first')
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT);before=current.value(owned.PROOFS)
+            after=json.loads(json.dumps(before))
+            row=next(r for c in after for r in c[3] if r.get('resolved_nominal'))
+            if damage=='slot':row.pop('resolved_nominal');row['resolved_type']=32768
+            elif damage=='owner':row['resolved_nominal']['owner']='same-address-other-owner'
+            else:row['resolved_nominal']['name']='MissingType'
+            changes=primary.selected_replacement(current,owned.PROOFS,before,after)
+            pin=current.store.commit(changes,expected=current.root_binding)
+        with resources.operation():
+            damaged=append.open_current(fixture['root'],route,ROOT)
+            with pytest.raises(ValueError,match='nominal observation|persisted native type slot'):damaged.document()
+
+@pytest.mark.parametrize('damage',['unknown_code','omitted_declaration','unknown_consumer'])
+def test_declaration_only_generation_cannot_invent_empty_ownership(tmp_path,damage,monkeypatch):
+    from tests.restore_workflow.cases import OperationRefusal
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        client=Session(origin,fixture);base=client.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
+        if damage=='unknown_consumer':
+            with resources.operation():
+                current=append.open_current(fixture['root'],route,ROOT);proof=current.value(scopes.PREFIX+'Other')
+                changed={**proof,'code_contribution':{'state':'unknown','count':0}}
+                current.store.commit(primary.selected_replacement(current,scopes.PREFIX+'Other',proof,changed),expected=current.root_binding)
+                base=current.store.open_current().revision
+        bundle=scopes.region_bundle
+        def broken(*args,**kwargs):
+            result=bundle(*args,**kwargs)
+            if not args[1]:
+                if damage=='unknown_code':result['code_contribution']['state']='unknown'
+                elif damage=='omitted_declaration':result['baseline_globals']['declarations']=[]
+            return result
+        with monkeypatch.context() as local:
+            local.setattr(scopes,'region_bundle',broken)
+            local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('unknown ownership requires explicit wider analysis')))
+            with pytest.raises(OperationRefusal,match='ownership|coverage|empty code|wider analysis'):
+                edit(client,route,'target.custom_struct.remove',{'name':'Other'})
+        assert client.call('state')['revision']==base
+
+@pytest.mark.parametrize('shared',[False,True])
+def test_declaration_only_two_clients_compose_names_or_refuse_collision(tmp_path,shared,monkeypatch):
+    import threading
+    from tests.restore_workflow.cases import OperationRefusal
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        first=Session(origin,fixture);second=Session(origin,fixture)
+        base=first.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
+        entered,released=threading.Event(),threading.Event();bundle=scopes.region_bundle;seen=[]
+        def gate(*args,**kw):
+            result=bundle(*args,**kw)
+            if not args[1] and not seen:
+                seen.append(True);entered.set();assert released.wait(30)
+            return result
+        value={'name':'Added','size':2,'fields':[{'name':'value','type':'WORD','size':2,'offset':0}]}
+        row=first.call('inspect',source_offset=6,expected_revision=base)
+        with monkeypatch.context() as local:
+            local.setattr(scopes,'region_bundle',gate)
+            local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('declaration composition cannot reopen whole owner')))
+            pending=first.call('interpret',expected_revision=base,command_id='target.custom_struct.add',context={'kind':'target'},parameters=value,evidence={'reason':'Complete native declarations.','evidence_refs':[row['locator']['row_key']]})
+            assert entered.wait(15)
+            try:other=edit(second,route,'target.custom_struct.add',{**value,'name':'Added' if shared else 'Independent'})
+            finally:released.set()
+            if shared:
+                with pytest.raises(OperationRefusal,match='conflict|collision|changed'):first.complete(pending)
+                assert second.call('state')['revision']==other['revision']
+            else:
+                saved=first.complete(pending)
+                assert saved['job']['discarded_work']==saved['job']['retried_work']==0
+                assert 'Pair_second' in str(first.call('inspect',source_offset=6,expected_revision=saved['revision']))
+        with resources.operation():
+            policy=append.open_current(fixture['root'],route,ROOT).document()['policy']
+            assert {'Added','Independent'}<=set(r['name'] for r in policy['custom_structs']) if not shared else sum(r['name']=='Added' for r in policy['custom_structs'])==1
