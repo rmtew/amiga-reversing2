@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest implementation: [keyed preparation/publisher seam](#keyed-preparation-batch-after-dcabfa12). The real raw/disk preparation reds are green: typed policy/source/note records reach the publisher before old index writes; default readback/reopen/inverse and one native+vasm media proof pass. Actual append publisher remains two explicit reds with no fallback. No timing, format/default/authority or migration credit.
+Latest implementation: [operation-owned affected generation](#operation-owned-affected-generation-after-de911e8e), pinned at `8e5a791c` / engine `71d67ab1…2901a`. The active raw/disk rename shares exact claims, source/native inputs and workspace lifetime; independent parity and retained resource controls pass. Six unchanged work-cap failures and the active generation's absolute resource/latency limits remain red. No readiness/default, authority or migration credit.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -15739,3 +15739,64 @@ Missing participants refuse. Policy collection also borrows already-derived
 exact proofs from the existing operation frame and derives only missing
 obligations in one authenticated pass. It adds no second cache or trust
 lifetime; a different current object/frame cannot consume the generation.
+
+
+**Final checkpoint — `8e5a791c`, engine `71d67ab1…2901a`:** the existing
+[receipt](validation/restore-append-active-type-frontier-v1.json), section
+`affected_generation_v2`, preserves the baseline and final fixed-snapshot data.
+
+| Gate / exact check | Observed result / disposition |
+| --- | --- |
+| Independent host/native generation discriminators | Raw/disk +64: all four intended baseline reds become green. Exact region selection equals independent checking; missing/stale/conflicting claims refuse. Two native policy parses, one node capacity allocation, one 18-site input owner. |
+| Actual lifecycle and owned output | 20 focused passes, including both full semantic oracles, retraction/rejoin, current source+references, cold reopen/exact inverse, independent two-client compose/selective inverse versus real shared conflict, corrupt unchanged consumed source, output isolation and first/fourth-output abort. Raw native+vasm frozen bytes pass at this engine. |
+| Unchanged real work caps | **Six failures**, after correctness/oracle/reopen/inverse. Raw base/code64: 17,640/18,961 nodes; disk base/code64: 17,664/18,985; cap 8,704. Routes 1,451 raw / 1,457 disk; cap 1,024. Lock hash 297,829/341,364 B raw, 275,836/316,320 B disk; cap 262,144. Phase-hash failures remain. No locked index parse/write/node traversal; existing two content barriers and one directory barrier retained. |
+| Native absolute work | Active generation stays **524 requests**; requested bytes **3,201,257 → 2,784,527**. Both active reference ceilings (350 / 2,768,552) remain red. Do not chase the small byte residual or claim an allocation-count win. |
+| Retained unchanged resource controls | Four field/call tests pass (17.60 s); actual call 298 / 1,891,430 B. Four entry controls pass (54.83 s): 46 / 350,035 B, below unchanged 49 / 466,630. No quota changes. |
+| Usable latency / whole-disk / migration | Unqualified; no new timings while work is red. Canonical multi-owner authority and migration remain separate. No default/cutover or private-media authorization inferred. |
+
+**Measured memory/copy distinctions:** the unique node backing reserves 111,320
+B once across the four pairs; do not sum its repeated per-region reports. This
+reduces repeated requested capacity, not the already-largest node backing peak.
+Shared ctypes input capacity is 91,256 B; the selected slices report zero copied
+FFI payload bytes. Native regional ABI entry/call record copies total 10,048 B;
+scalar pointer/count save/restore writes are separate. Current policy JSON is
+7,139 B. Whole native result serialization and regional graph/typed-slot
+capacities are retained in the receipt; none is a process peak measurement.
+
+The ownership audit rejected two extra 623,880-byte stack policy structs and
+their maximum-size view copies before final qualification. The final synchronous
+owner lends/restores only selected table spans while exclusively busy, including
+native refusal. Exactly two parsed policy structs remain (1,247,760 B of ABI
+capacity). Explicit wrapper initialization sites fall from 16 to two; that is
+source-level write accounting, not measured cache traffic. Decoder/object/fact
+and typed lookup/capture arenas remain region-owned: their selection/presence
+and output lifetimes have not been proved shareable. Python allocation, actual
+whole-operation live/peak/RSS and hardware-cache behavior remain unmeasured.
+Native malloc-exhaustion of this new generation is not a newly closed gate;
+injected output abort and existing kernel/resource controls are distinct proof.
+
+**Retirement / precise remaining boundary:** the certified class no longer
+reparses policy per region, independently owns four source-input buffers or
+four node workspaces, or recollects call/source inputs after table preparation.
+The original v4 producer ABI remains for admission, other supported operations
+and the component caller proven by the retained controls; it is not stale.
+Persisted per-routine dependency templates and `bind_captured_proofs` still
+rebuild overlapping publication evidence. They remain open with the exit test:
+all six existing cap cases, current/rebase conflicts, consumed-byte corruption,
+exact inverse/reopen and frozen pins must pass after a single generation-owned
+claim/publication representation replaces them. No hot-path cache or index
+geometry trial is credited as that retirement. Exact-total metadata remains a
+diagnostic: e.g. raw code64 hashes 1,323,281 B versus 1,323,986 B previously,
+even while lookups/routes fall. The receipt is authoritative for each sample.
+
+**Process accounting:** final scoped qualification took 81.84 s; retained
+resource controls 17.60 s and entry controls 54.83 s (separate processes, some
+overlap). Earlier coherent checkpoints took 82.79/76.08 s. An overbroad
+`-k generation_` selection unnecessarily took 53.16 s and hit the known
+multi-owner disk frozen refusal; it is excluded from final totals. A component
+owner-access regression was caught before its allocation assertion and repaired
+against the shared authenticated header, not by softening the observer. Changed
+native objects were rebuilt with verified allocation flags/symbols; no engine
+was rebuilt while qualification used it. Public fixture setup/admission is
+included in test elapsed, not separately timed. No integrated sweep or warm/
+cold latency loop was run, and no stale-engine timing is inherited.

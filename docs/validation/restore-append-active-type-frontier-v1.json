@@ -1,4 +1,1081 @@
 {
+  "affected_generation_v2": {
+    "baseline": {
+      "discriminator": "test_active_type_generation_owns_shared_inputs",
+      "implementation": "de911e8e",
+      "native_requested_bytes_entire_operation": 3201257,
+      "native_requests_entire_operation": 524,
+      "native_sha256": "173a6d06ef3173f0210a842b156b4c0749f60c27eb197e00bbe61fbad3b4434d",
+      "node_capacity_allocations": 4,
+      "result": "four intended raw/disk host/native failures",
+      "seconds": 15.55
+    },
+    "cohorts": [
+      {
+        "affected_rows": 18,
+        "axis": "code",
+        "count": 0,
+        "disk": false,
+        "legacy_unrelated_rows": 7,
+        "live_policy_record_copy_bytes": 10048,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2784527,
+        "native_requests": 524,
+        "native_serialized_output_bytes": 31802,
+        "node_capacity_allocations": 1,
+        "policy_serialized_bytes": 7139,
+        "post_window_observer_events": {
+          "active_type_oracle_and_inverse:other": {
+            "budget_index_parse_bytes": 204658
+          }
+        },
+        "regional_owned_capacity_not_operation_peak": [
+          {
+            "graph_peak_capacity_bytes": 391711,
+            "graph_retained_owned_bytes": 283800,
+            "node_state_capacity_bytes": 136944,
+            "node_state_live_bytes": 136944
+          },
+          {
+            "graph_peak_capacity_bytes": 214647,
+            "graph_retained_owned_bytes": 185368,
+            "node_state_capacity_bytes": 37744,
+            "node_state_live_bytes": 37744
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          }
+        ],
+        "semantic_job": {
+          "budget_index_hash_bytes": 597327,
+          "budget_index_hash_bytes_under_lock": 297829,
+          "budget_index_parse_bytes": 98787,
+          "budget_index_written_bytes": 155201,
+          "budget_point_routes": 1296,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 16401
+        },
+        "shared_input": {
+          "expression_sites": 18,
+          "ffi_owned_bytes": 91256,
+          "instructions": 18,
+          "native_slot_resolver_calls": 0,
+          "physical_expressions": 8,
+          "row_json_roundtrips": 0,
+          "slice_copy_bytes": 0
+        },
+        "source_sites": [
+          0,
+          4,
+          8,
+          12,
+          14,
+          18,
+          22,
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "test": "test_active_type_frontier_unchanged_work_cap[False-code-0]",
+        "totals": {
+          "budget_index_hash_bytes": 1144766,
+          "budget_index_hash_bytes_under_lock": 297829,
+          "budget_index_parse_bytes": 205970,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 155201,
+          "budget_index_written_bytes_under_lock": 0,
+          "budget_point_routes": 1451,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 17640,
+          "index_node_lookups_under_lock": 0
+        },
+        "unique_node_capacity_bytes": 111320,
+        "violations": [
+          "active_type_save:semantic_job: hash phase cap",
+          "index_node_lookups: 17640 > 8704",
+          "budget_point_routes: 1451 > 1024",
+          "budget_index_hash_bytes_under_lock: 297829 > 262144"
+        ]
+      },
+      {
+        "affected_rows": 18,
+        "axis": "code",
+        "count": 64,
+        "disk": false,
+        "legacy_unrelated_rows": 7,
+        "live_policy_record_copy_bytes": 10048,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2784527,
+        "native_requests": 524,
+        "native_serialized_output_bytes": 31802,
+        "node_capacity_allocations": 1,
+        "policy_serialized_bytes": 7139,
+        "post_window_observer_events": {
+          "active_type_oracle_and_inverse:other": {
+            "budget_index_parse_bytes": 1434550
+          }
+        },
+        "regional_owned_capacity_not_operation_peak": [
+          {
+            "graph_peak_capacity_bytes": 391711,
+            "graph_retained_owned_bytes": 283800,
+            "node_state_capacity_bytes": 136944,
+            "node_state_live_bytes": 136944
+          },
+          {
+            "graph_peak_capacity_bytes": 214647,
+            "graph_retained_owned_bytes": 185368,
+            "node_state_capacity_bytes": 37744,
+            "node_state_live_bytes": 37744
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          }
+        ],
+        "semantic_job": {
+          "budget_index_hash_bytes": 684397,
+          "budget_index_hash_bytes_under_lock": 341364,
+          "budget_index_parse_bytes": 130160,
+          "budget_index_written_bytes": 164264,
+          "budget_point_routes": 1296,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 17666
+        },
+        "shared_input": {
+          "expression_sites": 18,
+          "ffi_owned_bytes": 91256,
+          "instructions": 18,
+          "native_slot_resolver_calls": 0,
+          "physical_expressions": 8,
+          "row_json_roundtrips": 0,
+          "slice_copy_bytes": 0
+        },
+        "source_sites": [
+          0,
+          4,
+          8,
+          12,
+          14,
+          18,
+          22,
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "test": "test_active_type_frontier_unchanged_work_cap[False-code-64]",
+        "totals": {
+          "budget_index_hash_bytes": 1323281,
+          "budget_index_hash_bytes_under_lock": 341364,
+          "budget_index_parse_bytes": 261268,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 164264,
+          "budget_index_written_bytes_under_lock": 0,
+          "budget_point_routes": 1451,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 18961,
+          "index_node_lookups_under_lock": 0
+        },
+        "unique_node_capacity_bytes": 111320,
+        "violations": [
+          "active_type_save:semantic_job: hash phase cap",
+          "index_node_lookups: 18961 > 8704",
+          "budget_point_routes: 1451 > 1024",
+          "budget_index_hash_bytes_under_lock: 341364 > 262144"
+        ]
+      },
+      {
+        "affected_rows": 18,
+        "axis": "storage",
+        "count": 64,
+        "disk": false,
+        "legacy_unrelated_rows": 7,
+        "live_policy_record_copy_bytes": 10048,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2784527,
+        "native_requests": 524,
+        "native_serialized_output_bytes": 31802,
+        "node_capacity_allocations": 1,
+        "policy_serialized_bytes": 7139,
+        "post_window_observer_events": {
+          "active_type_oracle_and_inverse:other": {
+            "budget_index_parse_bytes": 615442
+          }
+        },
+        "regional_owned_capacity_not_operation_peak": [
+          {
+            "graph_peak_capacity_bytes": 391711,
+            "graph_retained_owned_bytes": 283800,
+            "node_state_capacity_bytes": 136944,
+            "node_state_live_bytes": 136944
+          },
+          {
+            "graph_peak_capacity_bytes": 214647,
+            "graph_retained_owned_bytes": 185368,
+            "node_state_capacity_bytes": 37744,
+            "node_state_live_bytes": 37744
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          }
+        ],
+        "semantic_job": {
+          "budget_index_hash_bytes": 613883,
+          "budget_index_hash_bytes_under_lock": 306107,
+          "budget_index_parse_bytes": 102625,
+          "budget_index_written_bytes": 158099,
+          "budget_point_routes": 1296,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 16415
+        },
+        "shared_input": {
+          "expression_sites": 18,
+          "ffi_owned_bytes": 91256,
+          "instructions": 18,
+          "native_slot_resolver_calls": 0,
+          "physical_expressions": 8,
+          "row_json_roundtrips": 0,
+          "slice_copy_bytes": 0
+        },
+        "source_sites": [
+          0,
+          4,
+          8,
+          12,
+          14,
+          18,
+          22,
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "test": "test_active_type_frontier_unchanged_work_cap[False-storage-64]",
+        "totals": {
+          "budget_index_hash_bytes": 1196800,
+          "budget_index_hash_bytes_under_lock": 306107,
+          "budget_index_parse_bytes": 223408,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 158099,
+          "budget_index_written_bytes_under_lock": 0,
+          "budget_point_routes": 1451,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 17654,
+          "index_node_lookups_under_lock": 0
+        },
+        "unique_node_capacity_bytes": 111320,
+        "violations": [
+          "active_type_save:semantic_job: hash phase cap",
+          "index_node_lookups: 17654 > 8704",
+          "budget_point_routes: 1451 > 1024",
+          "budget_index_hash_bytes_under_lock: 306107 > 262144"
+        ]
+      },
+      {
+        "affected_rows": 18,
+        "axis": "code",
+        "count": 0,
+        "disk": true,
+        "legacy_unrelated_rows": 7,
+        "live_policy_record_copy_bytes": 10048,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2784527,
+        "native_requests": 524,
+        "native_serialized_output_bytes": 31802,
+        "node_capacity_allocations": 1,
+        "policy_serialized_bytes": 7139,
+        "post_window_observer_events": {
+          "active_type_oracle_and_inverse:other": {
+            "budget_index_parse_bytes": 213319
+          }
+        },
+        "regional_owned_capacity_not_operation_peak": [
+          {
+            "graph_peak_capacity_bytes": 391711,
+            "graph_retained_owned_bytes": 283800,
+            "node_state_capacity_bytes": 136944,
+            "node_state_live_bytes": 136944
+          },
+          {
+            "graph_peak_capacity_bytes": 214647,
+            "graph_retained_owned_bytes": 185368,
+            "node_state_capacity_bytes": 37744,
+            "node_state_live_bytes": 37744
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          }
+        ],
+        "semantic_job": {
+          "budget_index_hash_bytes": 553314,
+          "budget_index_hash_bytes_under_lock": 275836,
+          "budget_index_parse_bytes": 87521,
+          "budget_index_written_bytes": 148317,
+          "budget_point_routes": 1297,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 16395
+        },
+        "shared_input": {
+          "expression_sites": 18,
+          "ffi_owned_bytes": 91256,
+          "instructions": 18,
+          "native_slot_resolver_calls": 0,
+          "physical_expressions": 8,
+          "row_json_roundtrips": 0,
+          "slice_copy_bytes": 0
+        },
+        "source_sites": [
+          0,
+          4,
+          8,
+          12,
+          14,
+          18,
+          22,
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "test": "test_active_type_frontier_unchanged_work_cap[True-code-0]",
+        "totals": {
+          "budget_index_hash_bytes": 1093278,
+          "budget_index_hash_bytes_under_lock": 275836,
+          "budget_index_parse_bytes": 187032,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 148317,
+          "budget_index_written_bytes_under_lock": 0,
+          "budget_point_routes": 1457,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 17664,
+          "index_node_lookups_under_lock": 0
+        },
+        "unique_node_capacity_bytes": 111320,
+        "violations": [
+          "active_type_save:semantic_job: hash phase cap",
+          "index_node_lookups: 17664 > 8704",
+          "budget_point_routes: 1457 > 1024",
+          "budget_index_hash_bytes_under_lock: 275836 > 262144"
+        ]
+      },
+      {
+        "affected_rows": 18,
+        "axis": "code",
+        "count": 64,
+        "disk": true,
+        "legacy_unrelated_rows": 7,
+        "live_policy_record_copy_bytes": 10048,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2784527,
+        "native_requests": 524,
+        "native_serialized_output_bytes": 31802,
+        "node_capacity_allocations": 1,
+        "policy_serialized_bytes": 7139,
+        "post_window_observer_events": {
+          "active_type_oracle_and_inverse:other": {
+            "budget_index_parse_bytes": 1443211
+          }
+        },
+        "regional_owned_capacity_not_operation_peak": [
+          {
+            "graph_peak_capacity_bytes": 391711,
+            "graph_retained_owned_bytes": 283800,
+            "node_state_capacity_bytes": 136944,
+            "node_state_live_bytes": 136944
+          },
+          {
+            "graph_peak_capacity_bytes": 214647,
+            "graph_retained_owned_bytes": 185368,
+            "node_state_capacity_bytes": 37744,
+            "node_state_live_bytes": 37744
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          }
+        ],
+        "semantic_job": {
+          "budget_index_hash_bytes": 634282,
+          "budget_index_hash_bytes_under_lock": 316320,
+          "budget_index_parse_bytes": 116005,
+          "budget_index_written_bytes": 157218,
+          "budget_point_routes": 1297,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 17660
+        },
+        "shared_input": {
+          "expression_sites": 18,
+          "ffi_owned_bytes": 91256,
+          "instructions": 18,
+          "native_slot_resolver_calls": 0,
+          "physical_expressions": 8,
+          "row_json_roundtrips": 0,
+          "slice_copy_bytes": 0
+        },
+        "source_sites": [
+          0,
+          4,
+          8,
+          12,
+          14,
+          18,
+          22,
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "test": "test_active_type_frontier_unchanged_work_cap[True-code-64]",
+        "totals": {
+          "budget_index_hash_bytes": 1261290,
+          "budget_index_hash_bytes_under_lock": 316320,
+          "budget_index_parse_bytes": 238766,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 157218,
+          "budget_index_written_bytes_under_lock": 0,
+          "budget_point_routes": 1457,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 18985,
+          "index_node_lookups_under_lock": 0
+        },
+        "unique_node_capacity_bytes": 111320,
+        "violations": [
+          "active_type_save:semantic_job: hash phase cap",
+          "index_node_lookups: 18985 > 8704",
+          "budget_point_routes: 1457 > 1024",
+          "budget_index_hash_bytes_under_lock: 316320 > 262144"
+        ]
+      },
+      {
+        "affected_rows": 18,
+        "axis": "owners",
+        "count": 64,
+        "disk": true,
+        "legacy_unrelated_rows": 7,
+        "live_policy_record_copy_bytes": 10048,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2784527,
+        "native_requests": 524,
+        "native_serialized_output_bytes": 31802,
+        "node_capacity_allocations": 1,
+        "policy_serialized_bytes": 7139,
+        "post_window_observer_events": {
+          "active_type_oracle_and_inverse:other": {
+            "budget_index_parse_bytes": 306865
+          }
+        },
+        "regional_owned_capacity_not_operation_peak": [
+          {
+            "graph_peak_capacity_bytes": 391711,
+            "graph_retained_owned_bytes": 283800,
+            "node_state_capacity_bytes": 136944,
+            "node_state_live_bytes": 136944
+          },
+          {
+            "graph_peak_capacity_bytes": 214647,
+            "graph_retained_owned_bytes": 185368,
+            "node_state_capacity_bytes": 37744,
+            "node_state_live_bytes": 37744
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          },
+          {
+            "graph_peak_capacity_bytes": 176130,
+            "graph_retained_owned_bytes": 156648,
+            "node_state_capacity_bytes": 24256,
+            "node_state_live_bytes": 24256
+          }
+        ],
+        "semantic_job": {
+          "budget_index_hash_bytes": 553872,
+          "budget_index_hash_bytes_under_lock": 276071,
+          "budget_index_parse_bytes": 87756,
+          "budget_index_written_bytes": 148405,
+          "budget_point_routes": 1297,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 16397
+        },
+        "shared_input": {
+          "expression_sites": 18,
+          "ffi_owned_bytes": 91256,
+          "instructions": 18,
+          "native_slot_resolver_calls": 0,
+          "physical_expressions": 8,
+          "row_json_roundtrips": 0,
+          "slice_copy_bytes": 0
+        },
+        "source_sites": [
+          0,
+          4,
+          8,
+          12,
+          14,
+          18,
+          22,
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "test": "test_active_type_frontier_unchanged_work_cap[True-owners-64]",
+        "totals": {
+          "budget_index_hash_bytes": 1406595,
+          "budget_index_hash_bytes_under_lock": 276071,
+          "budget_index_parse_bytes": 187619,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 148405,
+          "budget_index_written_bytes_under_lock": 0,
+          "budget_point_routes": 1457,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 17670,
+          "index_node_lookups_under_lock": 0
+        },
+        "unique_node_capacity_bytes": 111320,
+        "violations": [
+          "active_type_save:semantic_job: hash phase cap",
+          "index_node_lookups: 17670 > 8704",
+          "budget_point_routes: 1457 > 1024",
+          "budget_index_hash_bytes_under_lock: 276071 > 262144"
+        ]
+      }
+    ],
+    "frozen": [
+      {
+        "receipt": {
+          "authority": "current_definitions_review_v1",
+          "current_definition_identity": {
+            "backend_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+            "context": {
+              "entry_address": 4096,
+              "load_address": 4096,
+              "platform": "amiga-raw"
+            },
+            "input": {
+              "sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+              "size": 114
+            },
+            "member": "amiga_restore_contract_7k0ea2kw",
+            "schema": "restore-current-definitions-review-v1",
+            "tool_authority": {
+              "kind": "sealed_native_v1",
+              "sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+              "size": 14745400
+            }
+          },
+          "definition_root_pin": {
+            "revision": "7996b9d9c3797e7615f25d77b904a43c093aef84e59f7afc812477bc470ececf",
+            "snapshot": "3afc9fb826357124ed0a84703fd76f44d0d62be1b5c85480deff26aeb9f68e92"
+          },
+          "exact": true,
+          "failure_kinds": [],
+          "framework_exact": true,
+          "framework_status": "exact",
+          "frozen_revision": "7996b9d9c3797e7615f25d77b904a43c093aef84e59f7afc812477bc470ececf",
+          "kind": "verification",
+          "message": "",
+          "oracle": {
+            "assembler_status": "accepted",
+            "comparison_level": "oracle.full_file_match",
+            "message": "oracle output matched original bytes",
+            "oracle_id": "vasm",
+            "output_sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e"
+          },
+          "original_sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+          "original_size": 114,
+          "output_sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+          "rebuilt_path": "/workspace/amiga-flat-checkpoint/.runtime-state/restoration/50367f9e6b112096f073deef5fa686eae9a6ba60054fc2257d5b9558af99ba80/7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e.bin",
+          "receipt_id": "1a3a15210a70aae7a73030b7e65ec4a78304cdfd077ab1811d7cbafeab97e830",
+          "revision": "7996b9d9c3797e7615f25d77b904a43c093aef84e59f7afc812477bc470ececf",
+          "source_package_sha256": "7dbf216cc35bb3dab3a22ff9a14a2ac34b9f458593ce5fb87270649bbe887aec",
+          "source_path": "/workspace/amiga-flat-checkpoint/.runtime-state/restoration/50367f9e6b112096f073deef5fa686eae9a6ba60054fc2257d5b9558af99ba80/source-packages/7dbf216cc35bb3dab3a22ff9a14a2ac34b9f458593ce5fb87270649bbe887aec/amiga_restore_contract_7k0ea2kw-vasm.s",
+          "source_sha256": "1eae60ed3ad29eef7ae6636db7e5a66a59699ade9b895e9df5bffca12a7c374b",
+          "status": "exact",
+          "subject_revision": "7996b9d9c3797e7615f25d77b904a43c093aef84e59f7afc812477bc470ececf",
+          "target_id": "amiga_restore_contract_7k0ea2kw",
+          "tool_authority": {
+            "kind": "sealed_native_v1",
+            "sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+            "size": 14745400
+          }
+        },
+        "test": "test_active_type_frontier_independent_frozen_raw_bytes"
+      }
+    ],
+    "implementation": "8e5a791c",
+    "independent_discriminators": [
+      {
+        "host_participants": [
+          [
+            58,
+            true
+          ],
+          [
+            24,
+            true
+          ],
+          [
+            58,
+            true
+          ],
+          [
+            98,
+            true
+          ],
+          [
+            108,
+            true
+          ],
+          [
+            0,
+            true
+          ],
+          [
+            58,
+            true
+          ],
+          [
+            98,
+            true
+          ]
+        ],
+        "native_calls": 514,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2648301,
+        "node_workspace_allocations": 1,
+        "policy_view_copy_bytes": 10048,
+        "test": "test_active_type_generation_owns_shared_inputs[host-False]"
+      },
+      {
+        "host_participants": [
+          [
+            58,
+            true
+          ],
+          [
+            24,
+            true
+          ],
+          [
+            58,
+            true
+          ],
+          [
+            98,
+            true
+          ],
+          [
+            108,
+            true
+          ],
+          [
+            0,
+            true
+          ],
+          [
+            58,
+            true
+          ],
+          [
+            98,
+            true
+          ]
+        ],
+        "native_calls": 514,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2648301,
+        "node_workspace_allocations": 1,
+        "policy_view_copy_bytes": 10048,
+        "test": "test_active_type_generation_owns_shared_inputs[host-True]"
+      },
+      {
+        "host_participants": [
+          [
+            58,
+            true
+          ],
+          [
+            24,
+            true
+          ],
+          [
+            58,
+            true
+          ],
+          [
+            98,
+            true
+          ],
+          [
+            108,
+            true
+          ],
+          [
+            0,
+            true
+          ],
+          [
+            58,
+            true
+          ],
+          [
+            98,
+            true
+          ]
+        ],
+        "native_calls": 514,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2648301,
+        "node_workspace_allocations": 1,
+        "policy_view_copy_bytes": 10048,
+        "test": "test_active_type_generation_owns_shared_inputs[native-False]"
+      },
+      {
+        "host_participants": [
+          [
+            58,
+            true
+          ],
+          [
+            24,
+            true
+          ],
+          [
+            58,
+            true
+          ],
+          [
+            98,
+            true
+          ],
+          [
+            108,
+            true
+          ],
+          [
+            0,
+            true
+          ],
+          [
+            58,
+            true
+          ],
+          [
+            98,
+            true
+          ]
+        ],
+        "native_calls": 514,
+        "native_policy_parse_passes": 2,
+        "native_requested_bytes": 2648301,
+        "node_workspace_allocations": 1,
+        "policy_view_copy_bytes": 10048,
+        "test": "test_active_type_generation_owns_shared_inputs[native-True]"
+      }
+    ],
+    "iteration_accounting": {
+      "avoidable_selector_run": {
+        "result": "23 passes; known canonical multi-owner disk frozen refusal; overbroad -k generation_ selector, excluded from final qualification",
+        "seconds": 53.16
+      },
+      "baseline_seconds": 15.55,
+      "builds": "changed native inputs only; all rebuilt objects verified TRACK_ALLOCATIONS=1 and allocator symbols; final borrow edit rebuilt one instrumented object; no rebuild during qualification",
+      "earlier_generation_checkpoint_seconds": [
+        82.79,
+        76.08
+      ],
+      "final_entry_controls_seconds": 54.83,
+      "final_resource_controls_seconds": 17.6,
+      "final_scoped_qualification_seconds": 81.84,
+      "fixture_and_media": "public synthetic admission/setup included in pytest elapsed; no private media acquisition or separate admission timing; no repeated integrated sweep",
+      "repairs": "one missing include build failure; local keys shadowing; native ABI order mismatch; duplicate host call/source preparation; component owner attribute; maximum-size policy view copies removed before final pin"
+    },
+    "native_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+    "ownership": {
+      "common_policy_struct_bytes": 623880,
+      "common_policy_struct_count": 2,
+      "current_claims": "exact existing frame proofs borrowed by subject/readset; missing claims derived once; different frame/current object refuses; final consumed/new-byte and HEAD/tool guards unchanged",
+      "explicit_wrapper_policy_initialization_calls_after": 2,
+      "explicit_wrapper_policy_initialization_calls_before": 16,
+      "interpretation": "source-level initialization/copy accounting, not hardware memory traffic or measured process peak",
+      "max_policy_view_struct_copies": 0,
+      "native_arena": "one node workspace plus resettable graph scratch; per-region lookup/typed slots/capture remain region-owned; outputs own portable bytes before scratch reset",
+      "policy_struct_size_probe": "cc -Isrc /tmp/restore-policy-size.c; sizeof(M68kAnalysisPolicy)"
+    },
+    "remaining": [
+      "all six v27 work caps red; no unrelated source payload traversal in qualified frontier",
+      "active generation 524 requests and 2784527 requested bytes still above 350/2768552 call reference; entry and ordinary call controls remain passing",
+      "per-routine persisted dependency/proof templates and bind_captured_proofs remain repeated publication work; not retired or replaced by a cache",
+      "250 ms unqualified; no new warm/CLI/tail benchmark because work is red",
+      "canonical multi-owner whole-media authority separate and unqualified; explicit retained-entry/general SCC/opaque closure remains unsupported",
+      "process peak/RSS, Python allocation and hardware cache behavior unmeasured; native malloc exhaustion of the new generation not newly qualified; first/fourth output abort cleanup tested"
+    ],
+    "restrictions": {
+      "draft_only": true,
+      "existing_stores_migration_defaults_authority_targets_private_media": "unchanged",
+      "frozen_note": "one at ownership checkpoint, one after shared publication API correction; no repeat at unchanged product",
+      "frozen_raw_proofs": 2,
+      "full_integrated_runs": 0,
+      "whole_disk_or_machine_runs": 0
+    },
+    "retained_entry_controls": [
+      {
+        "instrumentation": true,
+        "native_requested_bytes": 350035,
+        "native_requests": 46,
+        "test": "test_active_admission_owns_complete_source_sites[False-0]"
+      },
+      {
+        "instrumentation": true,
+        "native_requested_bytes": 350035,
+        "native_requests": 46,
+        "test": "test_active_admission_owns_complete_source_sites[True-0]"
+      },
+      {
+        "instrumentation": true,
+        "native_requested_bytes": 350035,
+        "native_requests": 46,
+        "test": "test_active_admission_owns_complete_source_sites[False-64]"
+      },
+      {
+        "instrumentation": true,
+        "native_requested_bytes": 350035,
+        "native_requests": 46,
+        "test": "test_active_admission_owns_complete_source_sites[True-64]"
+      }
+    ],
+    "retained_resource_controls": [
+      {
+        "preimage_mismatches": [],
+        "refusal": null,
+        "test": "test_normal_native_resource_handoff[field-False]",
+        "worker_allocator": {
+          "native_allocation_calls": 118,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 569003
+        }
+      },
+      {
+        "preimage_mismatches": [],
+        "refusal": null,
+        "test": "test_normal_native_resource_handoff[field-True]",
+        "worker_allocator": {
+          "native_allocation_calls": 118,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 569003
+        }
+      },
+      {
+        "preimage_mismatches": [],
+        "refusal": null,
+        "test": "test_normal_native_resource_handoff[call_effect-False]",
+        "worker_allocator": {
+          "native_allocation_calls": 298,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 1891430
+        }
+      },
+      {
+        "preimage_mismatches": [],
+        "refusal": null,
+        "test": "test_normal_native_resource_handoff[call_effect-True]",
+        "worker_allocator": {
+          "native_allocation_calls": 298,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 1891430
+        }
+      }
+    ],
+    "suites": [
+      {
+        "classification": "six original unchanged work-cap product failures; correctness/full oracle/reopen/inverse/overlap/conflict/mutation/abort/frozen raw pass",
+        "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_append_type_frontier.py -k 'active_type or affected_generation or affected_policy_generation'",
+        "failed": 6,
+        "passed": 20,
+        "seconds": 81.84
+      },
+      {
+        "command": "PYTHONPATH=. python -m pytest -q tests/test_restore_native_resource_boundary.py -k normal_native_resource_handoff",
+        "failed": 0,
+        "passed": 4,
+        "seconds": 17.6
+      },
+      {
+        "command": "PYTHONPATH=. python -m pytest -q tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites",
+        "failed": 0,
+        "passed": 4,
+        "seconds": 54.83
+      }
+    ]
+  },
   "base": "bdae821ba6af02f3d73316cc521fc1f711315c05",
   "baseline": {
     "reason": "whole-owner document required; old type certificate lacks caller/storage/outside-reader ownership",
