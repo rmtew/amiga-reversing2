@@ -1,0 +1,1368 @@
+{
+  "actual_operation": "one public canonical disk owner with64 unrelated routines; ordinary live CLI field+note save, actual composite current source/outgoing references, exact inverse; explicit pinned authority already supported. Warmup precedes observation. Same solver/publisher, one semantic run. No latency qualification from counted run.",
+  "command": [
+    "env",
+    "PYTHONPATH=.",
+    "/workspace/amiga-reversing/.venv/bin/python",
+    "-m",
+    "pytest",
+    "-q",
+    "tests/test_restore_save_timeline.py::test_canonical_observer_preserves_bytes_and_detects_changed_identity",
+    "tests/test_restore_save_timeline.py::test_disk64_canonical_publication_work",
+    "--junitxml=/tmp/restore-v42-qualified.xml"
+  ],
+  "decision": {
+    "encode": "269 calls,97671 bytes,172 distinct byte strings and266 distinct held input roots;3.06ms total original encode CPU. Only3 closed82-byte values are re-encoded once; repeated original CPU~0.027ms.",
+    "existing_handoff": "definition_components._put already registers canonical bytes/digest with OperationFrame.produced; frame reads borrow those bytes during the operation, then check independently rereads actual files before publication/current evidence. Do not add another byte/proof cache.",
+    "hash": "269 derived SHA calls/872311 bytes/0.84ms;1260 resource hashes/1612107 bytes/2.85ms. Content repeats span genuine reads and safety lifetimes; they are not all removable.",
+    "larger_decision": "A material improvement would need fewer primary record/routing/proof participants or a different transaction-owned representation across preparation/publication, with exact logical/physical identity, mutation and crash guarantees. That is a larger versioned storage/ownership contract decision, not permission to retry packed candidates. v34 already ruled out collecting/deleting redundant content writes; no new write census, barrier deletion or packing experiment proposed.",
+    "limits": "not a general lower-bound proof for every workload or format. No claim that native call core is redundant, no use of call copies to explain field timings, no new250ms pass.",
+    "parse": "606 json.loads calls,254910 bytes,392 distinct byte strings and606 actual returned roots;3.52ms original JSON CPU. resource_parse is nested, not another4.97ms added to it.",
+    "proof": "nine exact-parent binding entries~10.15ms observed CPU; no encode/parse/hash work inside those bindings. Existing logical proof result derives once/reuses3; mutable participant/read-set/root stamps still need checking.",
+    "same_format_lane": "closed by this evidence; no product optimization kept"
+  },
+  "engine": {
+    "rebuilt": false,
+    "sha256": "ddc6a2a2b167bcebfd88051aa8b7b0fa57a3e8db33b2c9c824e0f5d75c79eef6"
+  },
+  "junit": {
+    "cases": [
+      {
+        "properties": {},
+        "seconds": 0.077,
+        "status": "green",
+        "test": "tests.test_restore_save_timeline::test_canonical_observer_preserves_bytes_and_detects_changed_identity"
+      },
+      {
+        "properties": {
+          "canonical_publication_work": {
+            "observed": {
+              "functions": {
+                "derive_hash": {
+                  "bytes": 872311,
+                  "calls": 269,
+                  "cpu_seconds": 0.0008381919999998582,
+                  "distinct_byte_strings": 162,
+                  "distinct_encoded_roots": null,
+                  "distinct_parsed_roots": null
+                },
+                "encode": {
+                  "bytes": 97671,
+                  "calls": 269,
+                  "cpu_seconds": 0.003062750999999678,
+                  "distinct_byte_strings": 172,
+                  "distinct_encoded_roots": 266,
+                  "distinct_parsed_roots": null
+                },
+                "file_hash": {
+                  "bytes": 1612107,
+                  "calls": 1260,
+                  "cpu_seconds": 0.0028548239999994208,
+                  "distinct_byte_strings": 446,
+                  "distinct_encoded_roots": null,
+                  "distinct_parsed_roots": null
+                },
+                "json_parse": {
+                  "bytes": 254910,
+                  "calls": 606,
+                  "cpu_seconds": 0.0035167379999997478,
+                  "distinct_byte_strings": 392,
+                  "distinct_encoded_roots": null,
+                  "distinct_parsed_roots": 606
+                },
+                "resource_parse": {
+                  "bytes": 224426,
+                  "calls": 554,
+                  "cpu_seconds": 0.004972249000000223,
+                  "distinct_byte_strings": 376,
+                  "distinct_encoded_roots": null,
+                  "distinct_parsed_roots": 554
+                }
+              },
+              "groups": [
+                {
+                  "bytes": 174169,
+                  "caller": "definition_resources.py:read",
+                  "calls": 102,
+                  "cpu_seconds": 0.00022525999999999677,
+                  "distinct_contents": 102,
+                  "distinct_objects": 102,
+                  "function": "file_hash",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 2040,
+                  "caller": "definition_root_selection.py:head",
+                  "calls": 6,
+                  "cpu_seconds": 3.569400000000007e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 6,
+                  "function": "json_parse",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 38698,
+                  "caller": "definition_resources.py:parse_object",
+                  "calls": 84,
+                  "cpu_seconds": 0.00032097300000000575,
+                  "distinct_contents": 84,
+                  "distinct_objects": 84,
+                  "function": "json_parse",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 38698,
+                  "caller": "definition_project_index.py:_node",
+                  "calls": 84,
+                  "cpu_seconds": 0.0006232430000000022,
+                  "distinct_contents": 84,
+                  "distinct_objects": 84,
+                  "function": "resource_parse",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 711,
+                  "caller": "restoration_current_disk.py:is_current",
+                  "calls": 1,
+                  "cpu_seconds": 8.764999999999988e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 711,
+                  "caller": "definition_projects.py:open",
+                  "calls": 1,
+                  "cpu_seconds": 7.0339999999999465e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 22760,
+                  "caller": "definition_projects.py:_validate",
+                  "calls": 1,
+                  "cpu_seconds": 1.4913000000000079e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "derive_hash",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 1741,
+                  "caller": "definition_checkpoint.py:seal",
+                  "calls": 2,
+                  "cpu_seconds": 4.200699999999994e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 1741,
+                  "caller": "definition_checkpoint.py:seal",
+                  "calls": 2,
+                  "cpu_seconds": 2.5850000000004775e-06,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "derive_hash",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 1186,
+                  "caller": "definition_components.py:open",
+                  "calls": 1,
+                  "cpu_seconds": 1.0486000000000523e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 171664,
+                  "caller": "definition_components.py:_authenticate",
+                  "calls": 3,
+                  "cpu_seconds": 0.00010517000000000078,
+                  "distinct_contents": 3,
+                  "distinct_objects": 3,
+                  "function": "derive_hash",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 769,
+                  "caller": "app_access_audit.py:_decode_retained_instruction",
+                  "calls": 1,
+                  "cpu_seconds": 1.4705999999999747e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "acceptance"
+                },
+                {
+                  "bytes": 304477,
+                  "caller": "definition_resources.py:read",
+                  "calls": 307,
+                  "cpu_seconds": 0.0007769800000001492,
+                  "distinct_contents": 307,
+                  "distinct_objects": 307,
+                  "function": "file_hash",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 112045,
+                  "caller": "definition_resources.py:parse_object",
+                  "calls": 297,
+                  "cpu_seconds": 0.001424330999999751,
+                  "distinct_contents": 297,
+                  "distinct_objects": 297,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 111072,
+                  "caller": "definition_project_index.py:_node",
+                  "calls": 294,
+                  "cpu_seconds": 0.0023936990000001934,
+                  "distinct_contents": 294,
+                  "distinct_objects": 294,
+                  "function": "resource_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 835085,
+                  "caller": "definition_resources.py:check",
+                  "calls": 693,
+                  "cpu_seconds": 0.001361733999999325,
+                  "distinct_contents": 446,
+                  "distinct_objects": 109,
+                  "function": "file_hash",
+                  "phase": "fresh_integrity"
+                },
+                {
+                  "bytes": 2009,
+                  "caller": "definition_policy_records.py:meaning",
+                  "calls": 7,
+                  "cpu_seconds": 9.699900000001427e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 7,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 2009,
+                  "caller": "definition_policy_records.py:meaning",
+                  "calls": 7,
+                  "cpu_seconds": 7.464999999956534e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 7,
+                  "function": "derive_hash",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 9675,
+                  "caller": "definition_group_index.py:logical_identity",
+                  "calls": 57,
+                  "cpu_seconds": 0.00044754799999993655,
+                  "distinct_contents": 19,
+                  "distinct_objects": 57,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 9675,
+                  "caller": "definition_group_index.py:logical_identity",
+                  "calls": 57,
+                  "cpu_seconds": 5.148500000007328e-05,
+                  "distinct_contents": 19,
+                  "distinct_objects": 57,
+                  "function": "derive_hash",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 1204,
+                  "caller": "definition_type_scopes.py:_save",
+                  "calls": 3,
+                  "cpu_seconds": 5.3049999999971176e-05,
+                  "distinct_contents": 3,
+                  "distinct_objects": 3,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 946,
+                  "caller": "definition_type_scopes.py:_save",
+                  "calls": 2,
+                  "cpu_seconds": 2.390499999999074e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 1570,
+                  "caller": "definition_type_scopes.py:copy",
+                  "calls": 4,
+                  "cpu_seconds": 6.791100000000383e-05,
+                  "distinct_contents": 4,
+                  "distinct_objects": 4,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 1570,
+                  "caller": "definition_type_scopes.py:copy",
+                  "calls": 4,
+                  "cpu_seconds": 3.6391999999996205e-05,
+                  "distinct_contents": 4,
+                  "distinct_objects": 4,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 2655,
+                  "caller": "assembler_profiles.py:load_assembler_profile",
+                  "calls": 1,
+                  "cpu_seconds": 8.023900000000972e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 554,
+                  "caller": "definition_region_storage.py:_policy",
+                  "calls": 1,
+                  "cpu_seconds": 2.188100000000137e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 554,
+                  "caller": "definition_region_storage.py:_policy",
+                  "calls": 1,
+                  "cpu_seconds": 1.2604999999998867e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 1846,
+                  "caller": "definition_type_scopes.py:region_bundle",
+                  "calls": 2,
+                  "cpu_seconds": 4.724600000000079e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 4380,
+                  "caller": "definition_type_scopes.py:region_bundle",
+                  "calls": 1,
+                  "cpu_seconds": 5.3845999999996286e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 26463,
+                  "caller": "definition_components.py:_put",
+                  "calls": 62,
+                  "cpu_seconds": 0.0007079619999999509,
+                  "distinct_contents": 62,
+                  "distinct_objects": 62,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 26463,
+                  "caller": "definition_components.py:_put",
+                  "calls": 62,
+                  "cpu_seconds": 7.202300000008766e-05,
+                  "distinct_contents": 62,
+                  "distinct_objects": 62,
+                  "function": "derive_hash",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 134,
+                  "caller": "definition_owned_program.py:replace",
+                  "calls": 2,
+                  "cpu_seconds": 1.942400000001787e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 458,
+                  "caller": "restoration_owner_composition.py:_namespace",
+                  "calls": 6,
+                  "cpu_seconds": 4.267700000001873e-05,
+                  "distinct_contents": 3,
+                  "distinct_objects": 6,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 458,
+                  "caller": "restoration_owner_composition.py:_namespace",
+                  "calls": 6,
+                  "cpu_seconds": 4.788000000005566e-06,
+                  "distinct_contents": 3,
+                  "distinct_objects": 6,
+                  "function": "derive_hash",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 164,
+                  "caller": "definition_physical_policy.py:check_namespace",
+                  "calls": 2,
+                  "cpu_seconds": 1.7060000000013176e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 973,
+                  "caller": "definition_resources.py:build",
+                  "calls": 3,
+                  "cpu_seconds": 3.588700000003997e-05,
+                  "distinct_contents": 3,
+                  "distinct_objects": 3,
+                  "function": "resource_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 172,
+                  "caller": "definition_physical_policy.py:namespace_entries",
+                  "calls": 2,
+                  "cpu_seconds": 9.107000000008192e-06,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 172,
+                  "caller": "definition_physical_policy.py:namespace_entries",
+                  "calls": 2,
+                  "cpu_seconds": 1.44599999998829e-06,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "derive_hash",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 82,
+                  "caller": "definition_physical_policy.py:reconcile_changes",
+                  "calls": 1,
+                  "cpu_seconds": 1.1068999999974682e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 106,
+                  "caller": "source_identifier_records.py:instruction",
+                  "calls": 1,
+                  "cpu_seconds": 6.239000000018979e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 4420,
+                  "caller": "definition_root_selection.py:head",
+                  "calls": 13,
+                  "cpu_seconds": 0.00010030600000002221,
+                  "distinct_contents": 1,
+                  "distinct_objects": 13,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 711,
+                  "caller": "definition_projects.py:current_head",
+                  "calls": 1,
+                  "cpu_seconds": 8.583000000006447e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 45520,
+                  "caller": "definition_projects.py:_validate",
+                  "calls": 2,
+                  "cpu_seconds": 2.96780000000052e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 2,
+                  "function": "derive_hash",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 4748,
+                  "caller": "definition_checkpoint.py:seal",
+                  "calls": 6,
+                  "cpu_seconds": 0.0001944849999999665,
+                  "distinct_contents": 3,
+                  "distinct_objects": 6,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 4748,
+                  "caller": "definition_checkpoint.py:seal",
+                  "calls": 6,
+                  "cpu_seconds": 8.19699999995982e-06,
+                  "distinct_contents": 3,
+                  "distinct_objects": 6,
+                  "function": "derive_hash",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 2562,
+                  "caller": "definition_resources.py:parse_object",
+                  "calls": 6,
+                  "cpu_seconds": 3.0734000000032236e-05,
+                  "distinct_contents": 6,
+                  "distinct_objects": 6,
+                  "function": "json_parse",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 2562,
+                  "caller": "definition_project_index.py:_node",
+                  "calls": 6,
+                  "cpu_seconds": 5.845700000006726e-05,
+                  "distinct_contents": 6,
+                  "distinct_objects": 6,
+                  "function": "resource_parse",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 3225,
+                  "caller": "definition_group_index.py:logical_identity",
+                  "calls": 19,
+                  "cpu_seconds": 0.0001307130000001433,
+                  "distinct_contents": 19,
+                  "distinct_objects": 19,
+                  "function": "encode",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 3225,
+                  "caller": "definition_group_index.py:logical_identity",
+                  "calls": 19,
+                  "cpu_seconds": 1.6145000000050702e-05,
+                  "distinct_contents": 19,
+                  "distinct_objects": 19,
+                  "function": "derive_hash",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 164,
+                  "caller": "definition_physical_policy.py:check_namespace",
+                  "calls": 2,
+                  "cpu_seconds": 2.0270000000016664e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 172,
+                  "caller": "restoration_owner_composition.py:_namespace",
+                  "calls": 2,
+                  "cpu_seconds": 2.1314999999993978e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 172,
+                  "caller": "restoration_owner_composition.py:_namespace",
+                  "calls": 2,
+                  "cpu_seconds": 1.9069999999954401e-06,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "derive_hash",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 172,
+                  "caller": "definition_physical_policy.py:namespace_entries",
+                  "calls": 2,
+                  "cpu_seconds": 9.623000000014148e-06,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 172,
+                  "caller": "definition_physical_policy.py:namespace_entries",
+                  "calls": 2,
+                  "cpu_seconds": 1.4879999999939386e-06,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "derive_hash",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 26030,
+                  "caller": "definition_components.py:_put",
+                  "calls": 55,
+                  "cpu_seconds": 0.0006947039999995464,
+                  "distinct_contents": 55,
+                  "distinct_objects": 55,
+                  "function": "encode",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 26030,
+                  "caller": "definition_components.py:_put",
+                  "calls": 55,
+                  "cpu_seconds": 6.708099999980233e-05,
+                  "distinct_contents": 55,
+                  "distinct_objects": 55,
+                  "function": "derive_hash",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 82,
+                  "caller": "definition_physical_policy.py:reconcile_changes",
+                  "calls": 1,
+                  "cpu_seconds": 6.591999999999709e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "encode",
+                  "phase": "metadata_stage"
+                },
+                {
+                  "bytes": 32673,
+                  "caller": "definition_resources.py:read",
+                  "calls": 5,
+                  "cpu_seconds": 3.0098999999950138e-05,
+                  "distinct_contents": 5,
+                  "distinct_objects": 5,
+                  "function": "file_hash",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 15544,
+                  "caller": "definition_resources.py:parse_object",
+                  "calls": 39,
+                  "cpu_seconds": 0.0001333230000000185,
+                  "distinct_contents": 39,
+                  "distinct_objects": 39,
+                  "function": "json_parse",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 15544,
+                  "caller": "definition_project_index.py:_node",
+                  "calls": 39,
+                  "cpu_seconds": 0.0002722619999999121,
+                  "distinct_contents": 39,
+                  "distinct_objects": 39,
+                  "function": "resource_parse",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 2849,
+                  "caller": "definition_checkpoint.py:seal",
+                  "calls": 3,
+                  "cpu_seconds": 6.032799999999838e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 3,
+                  "function": "encode",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 2849,
+                  "caller": "definition_checkpoint.py:seal",
+                  "calls": 3,
+                  "cpu_seconds": 4.243999999986592e-06,
+                  "distinct_contents": 2,
+                  "distinct_objects": 3,
+                  "function": "derive_hash",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 1897,
+                  "caller": "definition_components.py:_persist_manifest",
+                  "calls": 2,
+                  "cpu_seconds": 2.6295999999981223e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 3794,
+                  "caller": "definition_components.py:_persist_manifest",
+                  "calls": 4,
+                  "cpu_seconds": 1.0648999999918196e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "derive_hash",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 711,
+                  "caller": "definition_projects.py:_prepare_component_head",
+                  "calls": 1,
+                  "cpu_seconds": 8.479999999977395e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 1360,
+                  "caller": "definition_root_selection.py:head",
+                  "calls": 4,
+                  "cpu_seconds": 2.5302999999921028e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 4,
+                  "function": "json_parse",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 1897,
+                  "caller": "definition_components.py:_prepare_root_selection",
+                  "calls": 2,
+                  "cpu_seconds": 2.0183000000006945e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "json_parse",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 1186,
+                  "caller": "definition_components.py:_prepare_root_selection",
+                  "calls": 1,
+                  "cpu_seconds": 1.2930000000133113e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "derive_hash",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 10180,
+                  "caller": "definition_components.py:_put",
+                  "calls": 23,
+                  "cpu_seconds": 0.00025687400000012905,
+                  "distinct_contents": 23,
+                  "distinct_objects": 23,
+                  "function": "encode",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 10180,
+                  "caller": "definition_components.py:_put",
+                  "calls": 23,
+                  "cpu_seconds": 2.8344999999985188e-05,
+                  "distinct_contents": 23,
+                  "distinct_objects": 23,
+                  "function": "derive_hash",
+                  "phase": "root_record"
+                },
+                {
+                  "bytes": 343328,
+                  "caller": "definition_components.py:_authenticate",
+                  "calls": 6,
+                  "cpu_seconds": 0.0002094370000000345,
+                  "distinct_contents": 3,
+                  "distinct_objects": 3,
+                  "function": "derive_hash",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 339,
+                  "caller": "definition_components.py:_publish",
+                  "calls": 1,
+                  "cpu_seconds": 1.380699999997681e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "encode",
+                  "phase": "prepare"
+                },
+                {
+                  "bytes": 265703,
+                  "caller": "definition_resources.py:read",
+                  "calls": 153,
+                  "cpu_seconds": 0.0004607509999999996,
+                  "distinct_contents": 153,
+                  "distinct_objects": 153,
+                  "function": "file_hash",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 2380,
+                  "caller": "definition_root_selection.py:head",
+                  "calls": 7,
+                  "cpu_seconds": 4.712399999999908e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 7,
+                  "function": "json_parse",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 55577,
+                  "caller": "definition_resources.py:parse_object",
+                  "calls": 128,
+                  "cpu_seconds": 0.001063507999999996,
+                  "distinct_contents": 128,
+                  "distinct_objects": 128,
+                  "function": "json_parse",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 49656,
+                  "caller": "definition_project_index.py:_node",
+                  "calls": 123,
+                  "cpu_seconds": 0.000998605000000006,
+                  "distinct_contents": 123,
+                  "distinct_objects": 123,
+                  "function": "resource_parse",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 711,
+                  "caller": "restoration_current_disk.py:is_current",
+                  "calls": 1,
+                  "cpu_seconds": 9.90999999999991e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 711,
+                  "caller": "definition_projects.py:open",
+                  "calls": 1,
+                  "cpu_seconds": 9.981000000000052e-06,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 22760,
+                  "caller": "definition_projects.py:_validate",
+                  "calls": 1,
+                  "cpu_seconds": 1.473699999999991e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "derive_hash",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 1741,
+                  "caller": "definition_checkpoint.py:seal",
+                  "calls": 2,
+                  "cpu_seconds": 4.3803000000000245e-05,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "encode",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 1741,
+                  "caller": "definition_checkpoint.py:seal",
+                  "calls": 2,
+                  "cpu_seconds": 2.7070000000006637e-06,
+                  "distinct_contents": 2,
+                  "distinct_objects": 2,
+                  "function": "derive_hash",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 1186,
+                  "caller": "definition_components.py:open",
+                  "calls": 1,
+                  "cpu_seconds": 1.1073999999999806e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 171664,
+                  "caller": "definition_components.py:_authenticate",
+                  "calls": 3,
+                  "cpu_seconds": 0.0001824089999999997,
+                  "distinct_contents": 3,
+                  "distinct_objects": 3,
+                  "function": "derive_hash",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 5921,
+                  "caller": "definition_resources.py:build",
+                  "calls": 5,
+                  "cpu_seconds": 0.0005900960000000018,
+                  "distinct_contents": 5,
+                  "distinct_objects": 5,
+                  "function": "resource_parse",
+                  "phase": "current_read"
+                },
+                {
+                  "bytes": 769,
+                  "caller": "app_access_audit.py:_decode_retained_instruction",
+                  "calls": 1,
+                  "cpu_seconds": 1.3014000000000428e-05,
+                  "distinct_contents": 1,
+                  "distinct_objects": 1,
+                  "function": "json_parse",
+                  "phase": "current_read"
+                }
+              ],
+              "phase_calls": [
+                {
+                  "cpu_seconds": 0.004825214000000001,
+                  "phase": "fresh_integrity"
+                },
+                {
+                  "cpu_seconds": 0.015708787000000002,
+                  "phase": "acceptance"
+                },
+                {
+                  "cpu_seconds": 0.0013820189999999843,
+                  "phase": "exact_parent_proof"
+                },
+                {
+                  "cpu_seconds": 0.000969795999999995,
+                  "phase": "exact_parent_proof"
+                },
+                {
+                  "cpu_seconds": 0.002400840000000015,
+                  "phase": "root_record"
+                },
+                {
+                  "cpu_seconds": 0.0013099320000000136,
+                  "phase": "exact_parent_proof"
+                },
+                {
+                  "cpu_seconds": 0.042527804,
+                  "phase": "metadata_stage"
+                },
+                {
+                  "cpu_seconds": 0.011810847999999985,
+                  "phase": "root_record"
+                },
+                {
+                  "cpu_seconds": 0.0012204350000000197,
+                  "phase": "exact_parent_proof"
+                },
+                {
+                  "cpu_seconds": 0.0010846020000000456,
+                  "phase": "exact_parent_proof"
+                },
+                {
+                  "cpu_seconds": 0.0009733060000000071,
+                  "phase": "exact_parent_proof"
+                },
+                {
+                  "cpu_seconds": 0.0009830860000000219,
+                  "phase": "exact_parent_proof"
+                },
+                {
+                  "cpu_seconds": 0.0011616930000000192,
+                  "phase": "exact_parent_proof"
+                },
+                {
+                  "cpu_seconds": 0.0010658610000000013,
+                  "phase": "exact_parent_proof"
+                },
+                {
+                  "cpu_seconds": 0.0064632390000000095,
+                  "phase": "fresh_integrity"
+                },
+                {
+                  "cpu_seconds": 0.161190183,
+                  "phase": "prepare"
+                },
+                {
+                  "cpu_seconds": 0.000296038,
+                  "phase": "acceptance"
+                },
+                {
+                  "cpu_seconds": 0.002365889999999999,
+                  "phase": "fresh_integrity"
+                },
+                {
+                  "cpu_seconds": 0.018626393,
+                  "phase": "current_read"
+                }
+              ],
+              "repeated_object_encodes": [
+                {
+                  "bytes": 82,
+                  "calls": 2,
+                  "closed": true,
+                  "cpu_seconds": 1.3977999999997825e-05,
+                  "path": [
+                    [
+                      "prepare",
+                      "definition_physical_policy.py:check_namespace"
+                    ],
+                    [
+                      "metadata_stage",
+                      "definition_physical_policy.py:check_namespace"
+                    ]
+                  ]
+                },
+                {
+                  "bytes": 82,
+                  "calls": 2,
+                  "closed": true,
+                  "cpu_seconds": 6.591999999999709e-06,
+                  "path": [
+                    [
+                      "prepare",
+                      "definition_physical_policy.py:reconcile_changes"
+                    ],
+                    [
+                      "metadata_stage",
+                      "definition_physical_policy.py:reconcile_changes"
+                    ]
+                  ]
+                },
+                {
+                  "bytes": 82,
+                  "calls": 2,
+                  "closed": true,
+                  "cpu_seconds": 6.292000000018838e-06,
+                  "path": [
+                    [
+                      "prepare",
+                      "definition_physical_policy.py:check_namespace"
+                    ],
+                    [
+                      "metadata_stage",
+                      "definition_physical_policy.py:check_namespace"
+                    ]
+                  ]
+                }
+              ],
+              "scope": "original function thread CPU excludes observer bookkeeping; resource_parse includes nested json_parse and is not additive; held encode values are diagnostic-only; fresh_integrity means actual late path reread, never credited as redundant derivation"
+            }
+          }
+        },
+        "seconds": 11.241,
+        "status": "green",
+        "test": "tests.test_restore_save_timeline::test_disk64_canonical_publication_work"
+      }
+    ],
+    "path": "/tmp/restore-v42-qualified.xml",
+    "pytest_seconds": 11.62,
+    "result": "2 passed",
+    "sha256": "27b36884ae837440dbcd0ee60dbfe124b84b8e4de268bdb6f2408bb28bd4c296"
+  },
+  "measurement_contract": {
+    "distinct": "functions.distinct_byte_strings is exact content identity from observer SHA, not application hash-call count. distinct_encoded_roots and distinct_parsed_roots are held Python roots, not recursive allocation counts. Per-caller distinct_objects is meaningful for held encode inputs; ephemeral hash input IDs make no ownership claim.",
+    "fresh": "fresh_integrity labels actual OperationFrame.check path rereads, not repeated derivation. Hashes of the same content at acceptance, publication and current-read boundaries cannot be discarded as duplicates.",
+    "identity": "canonical inputs and results, and parse roots, are retained by this observer only to prevent id reuse. These diagnostics must not be used as memory/allocator measurements. Mutable object edited between encodes is a distinct byte identity; unit negative proves no object-ID-only dedupe.",
+    "original_function_cpu": "thread_time directly around original function; digest/identity bookkeeping follows. resource_parse includes nested json_parse plus observer work and is not additive. Phase durations include observer overhead and nested phases; not ordinary runtime clocks.",
+    "phase_zero": "explicit phase_calls prove exact-parent binding entered nine times even though it encodes no bytes; missing encode counter is not a zero-work proof",
+    "safety": "all wrappers return original values unchanged; no data supplied to writer, validation bypass, new authority or cross-request cache"
+  },
+  "observer_source": "76d93f09dbf1c6f737da1dc979df7313f68c5564",
+  "phase_totals": {
+    "acceptance": {
+      "calls": 2,
+      "observed_inclusive_cpu_seconds": 0.016004825
+    },
+    "current_read": {
+      "calls": 1,
+      "observed_inclusive_cpu_seconds": 0.018626393
+    },
+    "exact_parent_proof": {
+      "calls": 9,
+      "observed_inclusive_cpu_seconds": 0.010150730000000108
+    },
+    "fresh_integrity": {
+      "calls": 3,
+      "observed_inclusive_cpu_seconds": 0.01365434300000001
+    },
+    "metadata_stage": {
+      "calls": 1,
+      "observed_inclusive_cpu_seconds": 0.042527804
+    },
+    "prepare": {
+      "calls": 1,
+      "observed_inclusive_cpu_seconds": 0.161190183
+    },
+    "root_record": {
+      "calls": 2,
+      "observed_inclusive_cpu_seconds": 0.014211688
+    }
+  },
+  "preserved": "same product/native pin as v40 and v41; both late guards, exact root/undo/concurrency/crash/frozen bytes/resource ceilings and250ms criteria unchanged. No native rebuild, product patch, repeated latency survey, full suite, format/legacy/default/authority, private media, FOFT or merge.",
+  "previous_checkpoint": "dd0edcc4e42c71b38a54b5d54c577374ef135c94",
+  "process": "Initial observer missed prepare/request wrappers due wrapper capture order; repaired. A following check mistook an encoding-free proof phase for inactive instrumentation; explicit phase-entry stamps now resolve it. Observer-only repetitions~10s,18s,12s before the qualified two-case11.62s run; no early run credited as final. No production candidate or unmatched retiming.",
+  "product_source": "67315403aaaf01235f4a4acc526f3aa0cf67611c",
+  "schema": "restore-operation-canonical-work-v42",
+  "trace": {
+    "cprofile_enabled": false,
+    "full_event_count": 458,
+    "full_event_sha256": "7eafcec9f11c9e8f4cd82b63650bf9459e36179679a95c29d13adcba2291664d",
+    "instrumented": true,
+    "key_events": [
+      {
+        "claim": "current",
+        "cpu_end": 0.016053387,
+        "cpu_start": 0.000329928,
+        "end": 36877.166151668,
+        "id": 0,
+        "inclusive_seconds": 0.028137633002188522,
+        "name": "server_request",
+        "operation": "interpret_batch",
+        "parent": null,
+        "self_seconds": 0.007967826015374158,
+        "self_thread_cpu_seconds": 0.007953927999999999,
+        "start": 36877.138014035,
+        "thread": 140259586471616,
+        "thread_cpu_seconds": 0.015723459
+      },
+      {
+        "cpu_end": 0.305469448,
+        "cpu_start": 0.143895211,
+        "end": 36877.374743786,
+        "id": 20,
+        "inclusive_seconds": 0.2258063379995292,
+        "name": "worker_lifetime",
+        "parent": null,
+        "self_seconds": 8.833399624563754e-05,
+        "self_thread_cpu_seconds": 8.688099999995536e-05,
+        "start": 36877.148937448,
+        "thread": 140259578078912,
+        "thread_cpu_seconds": 0.16157423699999998
+      },
+      {
+        "cpu_end": 0.305103524,
+        "cpu_start": 0.143903285,
+        "end": 36877.374378046,
+        "id": 21,
+        "inclusive_seconds": 0.22543135200248798,
+        "name": "semantic_worker",
+        "parent": 20,
+        "self_seconds": 0.07889519497257425,
+        "self_thread_cpu_seconds": 0.07421075100000007,
+        "start": 36877.148946694,
+        "thread": 140259578078912,
+        "thread_cpu_seconds": 0.16120023900000002
+      },
+      {
+        "claim": "job",
+        "cpu_end": 0.000585519,
+        "cpu_start": 0.000272893,
+        "end": 36877.374866025,
+        "id": 61,
+        "inclusive_seconds": 0.2035627189980005,
+        "name": "server_request",
+        "operation": "state",
+        "parent": null,
+        "self_seconds": 0.2035627189980005,
+        "self_thread_cpu_seconds": 0.00031262599999999993,
+        "start": 36877.171303306,
+        "thread": 140259586471616,
+        "thread_cpu_seconds": 0.00031262599999999993
+      },
+      {
+        "cpu_end": 0.186608117,
+        "cpu_start": 0.185897836,
+        "end": 36877.196340902,
+        "function": "region_source_bundle_v4",
+        "id": 78,
+        "inclusive_seconds": 0.0007097850029822439,
+        "name": "native_ffi",
+        "parent": 77,
+        "self_seconds": 0.0007097850029822439,
+        "self_thread_cpu_seconds": 0.0007102809999999793,
+        "start": 36877.195631117,
+        "thread": 140259578078912,
+        "thread_cpu_seconds": 0.0007102809999999793
+      },
+      {
+        "cpu_end": 0.304905711,
+        "cpu_start": 0.227997071,
+        "end": 36877.374180036,
+        "id": 227,
+        "inclusive_seconds": 0.11159665400191443,
+        "name": "publication",
+        "parent": 21,
+        "self_seconds": 0.010658298000635114,
+        "self_thread_cpu_seconds": 0.010657856999999882,
+        "start": 36877.262583382,
+        "thread": 140259578078912,
+        "thread_cpu_seconds": 0.07690864000000003
+      },
+      {
+        "cpu_end": 0.272557775,
+        "cpu_start": 0.230022604,
+        "end": 36877.327971037,
+        "id": 232,
+        "inclusive_seconds": 0.06336123899382073,
+        "name": "stage",
+        "parent": 227,
+        "self_seconds": 0.03362985499552451,
+        "self_thread_cpu_seconds": 0.03363285100000021,
+        "start": 36877.264609798,
+        "thread": 140259578078912,
+        "thread_cpu_seconds": 0.04253517100000001
+      },
+      {
+        "cpu_end": 0.271164296,
+        "cpu_start": 0.26875722,
+        "end": 36877.326577645,
+        "id": 330,
+        "inclusive_seconds": 0.0033340640002279542,
+        "name": "root_staging",
+        "parent": 232,
+        "self_seconds": 0.0021677870099665597,
+        "self_thread_cpu_seconds": 0.0021678079999999933,
+        "start": 36877.323243581,
+        "thread": 140259578078912,
+        "thread_cpu_seconds": 0.002407076000000008
+      },
+      {
+        "cpu_end": 0.287043464,
+        "cpu_start": 0.275227593,
+        "end": 36877.355436173,
+        "id": 349,
+        "inclusive_seconds": 0.022909007995622233,
+        "name": "root_staging",
+        "parent": 227,
+        "self_seconds": 0.009407091012690216,
+        "self_thread_cpu_seconds": 0.00940822199999991,
+        "start": 36877.332527165,
+        "thread": 140259578078912,
+        "thread_cpu_seconds": 0.011815871000000033
+      },
+      {
+        "cpu_end": 0.303948872,
+        "cpu_start": 0.297471515,
+        "end": 36877.372868618,
+        "id": 408,
+        "inclusive_seconds": 0.006477044997154735,
+        "name": "final_guard",
+        "parent": 406,
+        "self_seconds": 8.726994565222412e-06,
+        "self_thread_cpu_seconds": 8.778999999958792e-06,
+        "start": 36877.366391573,
+        "thread": 140259578078912,
+        "thread_cpu_seconds": 0.006477356999999961
+      },
+      {
+        "claim": "current",
+        "cpu_end": 0.018961696,
+        "cpu_start": 0.000326437,
+        "end": 36877.398251713,
+        "id": 415,
+        "inclusive_seconds": 0.018643994997546542,
+        "name": "server_request",
+        "operation": "inspect",
+        "parent": null,
+        "self_seconds": 0.012147171000833623,
+        "self_thread_cpu_seconds": 0.012142001000000003,
+        "start": 36877.379607718,
+        "thread": 140259586471616,
+        "thread_cpu_seconds": 0.018635259
+      },
+      {
+        "cpu_end": 0.018879299,
+        "cpu_start": 0.016501451,
+        "end": 36877.398169262,
+        "id": 455,
+        "inclusive_seconds": 0.002377751996391453,
+        "name": "final_guard",
+        "parent": 454,
+        "self_seconds": 6.822992872912437e-06,
+        "self_thread_cpu_seconds": 6.831999999998284e-06,
+        "start": 36877.39579151,
+        "thread": 140259586471616,
+        "thread_cpu_seconds": 0.0023778479999999984
+      }
+    ],
+    "mode": "pinned",
+    "observation": {
+      "commit_profile": {
+        "authenticated_component_bytes": 43797,
+        "authenticated_consumed_objects": 18,
+        "authenticated_staged_metadata_bytes": 21596,
+        "authenticated_written_objects": 57,
+        "authentication_boundary": "final operation guard",
+        "base_revision": "91744c597e9646e229ff46cd3deda9014ffd974c496bd6fb2e60f4c5b9cf0b66",
+        "changed_components": 5,
+        "effective_parent_revision": "91744c597e9646e229ff46cd3deda9014ffd974c496bd6fb2e60f4c5b9cf0b66",
+        "immutable_staging_attempts": 1,
+        "immutable_staging_seconds": 0.09862787299789488,
+        "logical_verification": {
+          "logical_proof_derivations": 1,
+          "logical_proof_reuses": 3,
+          "ownership_proof_derivations": 1,
+          "ownership_proof_reuses": 1
+        },
+        "publication_written_objects": 0,
+        "reconciled_components": 0,
+        "result_revision": "9ce28ee21248a668f05d6a193a3f8df35cbe1f2d1cbdfcfbdbcb986405ea4fad",
+        "staged_metadata_objects": 44,
+        "superseded_immutable_stages": 0,
+        "whole_document_written_under_lock": false
+      },
+      "cpu_clock_scope": "aggregate_test_driver_server_process_not_attributed_worker_or_native",
+      "durable_observed_seconds": 0.2415799199952744,
+      "foreground_seconds": 0.03192551399843069,
+      "ordinary_work": {
+        "copied_definition_bytes": 1570,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "parent_process_cpu_seconds": 0.2025401819999999,
+      "reference_read_seconds": 1.2719974620267749e-06,
+      "request_count": 3,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.031907332995615434,
+          "tool": "restoration_interpret_batch"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.20964550899952883,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0250677860021824,
+          "tool": "restoration_inspect"
+        }
+      ],
+      "semantic_runs": 1,
+      "source_read_seconds": 0.02507936100300867,
+      "source_usable_seconds": 0.26665928099828307,
+      "usable_seconds": 0.2666605529957451
+    },
+    "work": {},
+    "worker_profile": []
+  }
+}

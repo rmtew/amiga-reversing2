@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [warm critical-path attribution](#warm-critical-path-after-67315403). Product and native engine stay at67315403. The original entry/call allocation ceilings remain qualified; native field work is not the measured latency bottleneck. Ordinary usable tails remain red; no writer, guard, authority/default or legacy change is justified by this attribution.
+Latest focused checkpoint: [operation-owned canonical work](#operation-owned-canonical-work-after-dd0edcc4). Product/native remain at67315403. The measured repeated immutable encoding is immaterial; the same-format CPU byte-handoff optimization lane is stopped. No writer, late guard, format, legacy policy or authority/default change;250ms and broader replacement gates remain open.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -13975,3 +13975,75 @@ Process: ordinary pair21.19s; corrected three traces plus clock control29.08s;
 observer arithmetic/recursion controls0.30s. No native rebuild, old-engine swap,
 full qualification, new byte rebuild, storage format/legacy policy, authority/
 default, private media, targets, F.O.F.T. or merge change.
+
+## Operation-owned canonical work after dd0edcc4
+
+[v42 command, identities and CPU evidence](validation/restore-operation-canonical-work-v42.json)
+pin unchanged product `67315403`, native `ddc6a2a2…` and observer `76d93f09`.
+One public disk64 field+note transaction runs through the normal live CLI,
+actual composite current source/outgoing references and exact inverse. This
+is an operation-work discriminator, **not another latency survey or a native
+resource qualification**. No production candidate is retained.
+
+The observer follows acceptance, preparation, exact-parent binding, metadata
+staging, root records, actual late integrity checks and current readback. It
+counts real function calls/bytes, content identities and original-function
+thread CPU. Held diagnostic roots prevent Python ID reuse; they are not an
+application cache or a memory measurement. A mutable-input negative proves
+that the same object edited between calls has a new byte identity. Explicit
+phase-entry stamps distinguish a correctly encoding-free proof phase from an
+inactive observer. Wrappers return the original application values unchanged.
+
+| Function across the observed operation/readback | Calls | Bytes | Distinct byte strings | Original CPU |
+| --- | ---: | ---: | ---: | ---: |
+| `definition_checkpoint.canonical` |269 |97,671 |172 |3.06ms |
+| `definition_checkpoint.sha` |269 |872,311 |162 |0.84ms |
+| `definition_resources.content_hash` |1,260 |1,612,107 |446 |2.85ms |
+| `json.loads` |606 |254,910 |392 |3.52ms |
+| `definition_resources.parse_object` |554 |224,426 |376 |4.97ms, includes nested JSON observation |
+
+There are266 distinct held encoded roots and606 actual JSON parse roots.
+The resource-parse row is **not another4.97ms added** to JSON parsing; these
+categories and phases overlap. Global totals include separate service threads,
+not one serial worker budget. Equal bytes from different mutable/owned records
+are not automatically a reusable proof. Late file hashing is deliberately
+separate from digest derivation: acceptance, publication and current evidence
+have different authenticated lifetimes.
+
+Only three closed82-byte values are encoded twice as the same immutable object,
+from `definition_physical_policy.check_namespace` / `reconcile_changes` in
+prepare and metadata stage. Their repeated encode CPU totals about0.027ms.
+That is not a material handoff fix. Nine `_PublicationProof.binding` entries
+cost about10.15ms observed CPU and perform **no encoding, parsing or hashing**;
+they check the current exact parent/write/read/namespace participant identity.
+The logical result already derives once/reuses3. Dropping those identity checks
+or memoizing mutable participants would invalidate existing mutation/conflict
+controls; no sound material replacement was demonstrated.
+
+### Existing handoff and disposition
+
+| Exact path | Evidence / disposition |
+| --- | --- |
+| `definition_components._put` → `OperationFrame.produced` | Canonical bytes and digest already cross stages as writer-owned immutable bytes. Keep; no second byte store or post-save index. |
+| `OperationFrame.read` / `parsed` | Existing frame and immutable reader reuse bytes/meaning within the checked lifetime. Multiple equal encodings/parse roots do not certify alias-free mutable input. No cross-request cache added. |
+| `OperationFrame.check` → `content_hash` | Real backing paths are reread for the late guard. Same content seen again is not duplicate logical derivation to delete. Both publication and later current-read guards remain. |
+| `_PublicationProof.binding` / `source_result_identity` | Exact typed/keyed participant stamps stay separate from the reused logical proof. No stable ownership certificate was invented for mutable proposals. |
+| Same-format encode/parse/hash handoff optimization | **Stopped.** All encode CPU is about3ms; the proved same-immutable-object repetition is about0.03ms. No material removable path isolated. |
+
+A larger improvement requires a decision about the **primary record/routing and
+transaction proof ownership boundary**: fewer independently materialized/routed
+participants while retaining exact logical/physical roots, absent/namespace
+coverage, concurrent composition and crash safety. It is not permission to
+retry packed candidates. V34 already ruled out collecting/deleting redundant
+content-file writes; no new write census, barrier removal or storage experiment
+is proposed. A new versioned layout/ownership contract and its migration policy
+would need separate authorization/qualification. This evidence is not a lower
+bound for every workload, nor a claim that250ms is impossible.
+
+Final two discriminators pass in11.62s. Observer-only iteration repaired a
+wrapper-order omission and a false assertion that an encoding-free proof must
+have encode events; no earlier run is credited as final. No native build,
+unmatched retiming, broad suite, ordinary full render/rebuild or old-engine
+swap. V40 entry/call/resource, exact undo/concurrency/crash/frozen-byte evidence
+and the unchanged250ms criteria remain at their existing pin. No format,
+legacy/default/authority, target/private-media, F.O.F.T. or merge change.
