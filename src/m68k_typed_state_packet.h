@@ -16,7 +16,7 @@ typedef enum M68kTypedMutationStatus {
 typedef struct M68kTypedStateCopyWork {
   size_t calls, bytes, capacity_bytes;
   size_t fixed_copy_calls,fixed_copy_bytes;
-  size_t owned_copy_calls,owned_copy_bytes,owned_reserve_copy_bytes;
+  size_t owned_copy_calls,owned_copy_bytes,owned_reserve_copy_bytes,scalar_copy_bytes;
   size_t clear_calls, clear_bytes, clear_capacity_bytes;
 } M68kTypedStateCopyWork;
 static _Thread_local M68kTypedStateCopyWork *typed_state_copy_work;

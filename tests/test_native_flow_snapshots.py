@@ -227,7 +227,7 @@ typedef int (*DirectEntry)(const M68kRenderLookup *, const M68kDecodeSectionIR *
   const M68kRenderTypedFlowNode *, const M68kRenderTypedState *, M68kRenderTypedState *, M68kRenderPlatformState *);
 typedef int (*DirectTransfer)(M68kRenderLookup *, const M68kDecodeIR *, uint8_t **,
   const M68kDecodeSectionIR *, const M68kRenderTypedFlowNode *, const M68kRenderTypedState *, int, int,
-  M68kRenderTypedState *, M68kRenderPlatformState *, int *);
+  M68kRenderTypedState *, M68kRenderPlatformState *, int *, M68kRenderTypedState *);
 typedef int (*DirectEffects)(M68kRenderLookup *, M68kRenderTypedState *,
   uint32_t,uint32_t,uint32_t,uint32_t,const M68kAnalysisFunctionSummary *,int);
 _Static_assert(_Generic(&((M68kRenderTypedState *)0)->stack_slots,M68kRenderTypedStackSlot **:1,default:0),
@@ -267,6 +267,6 @@ def test_shared_primary_mutation_faults_and_actual_transfer(tmp_path,record_prop
     controls=[r for r in values if r.get('controls')]
     assert len(rows)==20 and all(r['parity'] and not r['fixed_expansion_copies'] for r in rows)
     assert len(controls)==1 and controls[0]['full_call_runs']==2 and controls[0]['full_call_completed']==1
-    assert controls[0]['precall_failed_draft'] and controls[0]['live_after_release']==0
+    assert controls[0]['scratch_failed_draft'] and controls[0]['live_after_release']==0
     record_property('primary_mutation_contract',{'rows':rows,'controls':controls[0],
-        'scope':'actual entry, decoded instruction/call/effect, pre-call capture and commit/refusal seam; normal graph slots still fixed'})
+        'scope':'actual entry, decoded instruction/call/effect, caller-reserved pre-call scratch and commit/refusal seam; normal graph slots still fixed'})

@@ -269,12 +269,13 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       report[0].typed_state_copy_bytes+report[1].typed_state_copy_bytes,
       report[0].typed_state_copy_capacity_bytes+report[1].typed_state_copy_capacity_bytes,
       report[1].node_state_capacity_bytes,report[1].node_state_live_bytes)) goto done;
-  if(json_builder_appendf(&result,",\"fixed_state_copy_calls\":%zu,\"fixed_state_copy_bytes\":%zu,\"owned_state_copy_calls\":%zu,\"owned_state_copy_bytes\":%zu,\"owned_state_reserve_copy_bytes\":%zu",
+  if(json_builder_appendf(&result,",\"fixed_state_copy_calls\":%zu,\"fixed_state_copy_bytes\":%zu,\"owned_state_copy_calls\":%zu,\"owned_state_copy_bytes\":%zu,\"owned_state_reserve_copy_bytes\":%zu,\"scalar_word_copy_bytes\":%zu",
       report[0].fixed_state_copy_calls+report[1].fixed_state_copy_calls,
       report[0].fixed_state_copy_bytes+report[1].fixed_state_copy_bytes,
       report[0].owned_state_copy_calls+report[1].owned_state_copy_calls,
       report[0].owned_state_copy_bytes+report[1].owned_state_copy_bytes,
-      report[0].owned_state_reserve_copy_bytes+report[1].owned_state_reserve_copy_bytes))goto done;
+      report[0].owned_state_reserve_copy_bytes+report[1].owned_state_reserve_copy_bytes,
+      report[0].scalar_word_copy_bytes+report[1].scalar_word_copy_bytes))goto done;
   /* Owned capacity and actual solve intervals, not arena used bytes or RSS. */
   if(json_builder_appendf(&result,",\"phase_solves\":2,\"node_workspace_allocations\":%zu,\"node_workspace_owned_bytes\":%zu,\"node_initialized_bytes\":%zu,\"solve_cpu_seconds\":[%.9f,%.9f],\"typed_state_clear_calls\":%zu,\"typed_state_clear_bytes\":%zu,\"typed_state_clear_capacity_bytes\":%zu,\"graph_retained_owned_bytes\":%zu,\"graph_peak_capacity_bytes\":%zu}",
       node_workspace.allocations,node_workspace.capacity*sizeof(*node_workspace.nodes),node_workspace.initialized_bytes,

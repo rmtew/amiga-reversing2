@@ -43,7 +43,7 @@ static int transfer_actual(M68kRenderTypedState *draft,void *user) {
     const M68kDecodeCandidate *c=m68k_decode_ir_find_candidate_at_offset(&p->decode->sections[0],p->offsets[i]);
     M68kInstructionIR instruction;assert(c&&!m68k_decode_candidate_to_instruction(c,&instruction));
     int call=instruction_has_call_flow_local(&instruction);
-    if(typed_state_update_after_instruction(draft,p->lookup,&platform,0,&instruction,c,call?p->summary:NULL,c->offset,0))return -1;
+    if(typed_state_update_after_instruction(draft,p->lookup,&platform,0,&instruction,c,call?p->summary:NULL,c->offset,0,NULL))return -1;
     ++p->transfer_runs;
     if(call) {
       if(typed_region_apply_call_memory(p->lookup,draft,0,c->offset,0,p->summary->entry_offset,p->summary,0))return -1;
@@ -65,7 +65,15 @@ static int transfer_full_call(M68kRenderTypedState *draft,void *user) {
   accepted_bytes[p->offsets[3]]=1;accepted_bytes[p->summary->entry_offset]=1;
   M68kRenderPlatformState platform={0};
   ++p->full_calls;
-  int rc=typed_flow_process_node_impl(p->lookup,p->decode,accepted,&p->decode->sections[0],&node,p->before,0,0,draft,&platform,NULL);
+  /* The operation owns scratch before lending any transfer borrows. */
+  M68kTypedOwnedState scratch;typed_owned_init(&scratch,typed_value_allocator(draft));
+  size_t scratch_capacity[3]={0,0,0};M68kTypedStateEdit scratch_edit;
+  if(typed_owned_reserve(&scratch,scratch_capacity)||typed_owned_edit(&scratch,&scratch_edit)) {
+    typed_owned_destroy(&scratch);typed_state_mutation_fail(draft);p->failed_value=1;return -1;
+  }
+  int rc=typed_flow_process_node_impl(p->lookup,p->decode,accepted,&p->decode->sections[0],&node,p->before,0,0,draft,&platform,NULL,scratch_edit.value);
+  if(typed_owned_finish(&scratch_edit))rc=-1;
+  typed_owned_destroy(&scratch);
   if(rc){p->failed_value=draft->mutation_failed;return rc;}
   ++p->full_completed;
   assert(draft->addr_regs[0].known&&draft->addr_regs[0].pointer_value_known&&draft->addr_regs[0].pointer_value==0x2000);
@@ -180,7 +188,7 @@ int main(int argc,char **argv) {
   summary.results[0].location=summary.inputs[0].location;summary.results[0].kind=M68K_ANALYSIS_FUNCTION_SUMMARY_RESULT_IDENTITY_INPUT;
   size_t capacity[3]={0,0,0};input.force_cell=0;input.before=typed_owned_value(&accepted);
   assert(!typed_owned_transaction(&accepted,capacity,transfer_full_call,&input));
-  /* Fail the pre-call capture allocation, after entry ran, before publication. */
+  /* Fail caller scratch reservation before transfer, without publishing the draft. */
   held=typed_owned_read(&accepted);input.before=typed_owned_value(&accepted);
   size_t completed=input.full_completed;
   fail.fail_at=fail.calls+2;assert(typed_owned_transaction(&accepted,capacity,transfer_full_call,&input)<0);
@@ -211,6 +219,6 @@ int main(int argc,char **argv) {
   moved_node=old_node;typed_flow_rebind_snapshot(&moved_node);
   old_node.typed_in.base_slots[0].value.raw_long_value=200;
   assert(moved_node.typed_in.base_slots[0].value.raw_long_value==7);
-  printf("{\"controls\":true,\"full_call_runs\":%zu,\"full_call_completed\":%zu,\"precall_failed_draft\":%d,\"live_after_release\":%zu}\n",input.full_calls,input.full_completed,input.failed_value,fail.live);
+  printf("{\"controls\":true,\"full_call_runs\":%zu,\"full_call_completed\":%zu,\"scratch_failed_draft\":%d,\"live_after_release\":%zu}\n",input.full_calls,input.full_completed,input.failed_value,fail.live);
   m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
 }

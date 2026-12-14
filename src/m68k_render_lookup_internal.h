@@ -1042,7 +1042,7 @@ typedef struct M68kRoutineSolveReport {
   size_t typed_state_copy_calls, typed_state_copy_bytes, typed_state_copy_capacity_bytes;
   size_t typed_state_clear_calls, typed_state_clear_bytes, typed_state_clear_capacity_bytes;
   size_t fixed_state_copy_calls, fixed_state_copy_bytes;
-  size_t owned_state_copy_calls, owned_state_copy_bytes, owned_state_reserve_copy_bytes;
+  size_t owned_state_copy_calls, owned_state_copy_bytes, owned_state_reserve_copy_bytes, scalar_word_copy_bytes;
   double cpu_seconds;
   const char *reason;
 } M68kRoutineSolveReport;

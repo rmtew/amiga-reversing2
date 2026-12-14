@@ -66,16 +66,9 @@ static M68kPrefixScalar guarded_prefix_value(const M68kRenderLookup *lookup,
 static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
     uint8_t **accepted, size_t section_index, uint32_t entry,
     M68kRenderTypedState *typed, M68kRenderPlatformState *platform,
-    M68kAnalysisFunctionSummary *summary, int discover, int *changed) {
+    M68kAnalysisFunctionSummary *summary, int discover, int *changed,M68kRenderTypedState *next) {
   if(section_index>=decode->section_count)return 0;
-  M68kTypedOwnedState next_owner;typed_owned_init(&next_owner,typed_value_allocator(typed));
-  M68kTypedStateRead input=typed_dense_read(typed);size_t capacity[3]={32,32,32};
-  if(typed_owned_assign(&next_owner,&input)||typed_owned_reserve(&next_owner,capacity)) {
-    typed_owned_destroy(&next_owner);return typed_state_mutation_fail(typed);
-  }
-  M68kTypedStateEdit next_edit;
-  if(typed_owned_edit(&next_owner,&next_edit)){typed_owned_destroy(&next_owner);return -1;}
-  M68kRenderTypedState *next=next_edit.value;
+  if(!next||next==typed||typed_state_copy(next,typed))return typed_state_mutation_fail(typed);
   M68kRenderPlatformState bases=*platform;
   M68kPrefixScalar words[8] = {{0}}, predicate = {0};
   M68kInstructionIR producer = {0}; M68kLocalCalleeInputs visited = {0};
@@ -136,7 +129,7 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
       words[reg].value = (words[reg].value & ~mask) | (value.value & mask);
       words[reg].mask = (words[reg].mask & ~mask) | (value.mask & mask);
     }
-    if(typed_state_update_after_instruction(next,lookup,&bases,section_index,&instruction,candidate,NULL,offset,0)){result=-1;break;}
+    if(typed_state_update_after_instruction(next,lookup,&bases,section_index,&instruction,candidate,NULL,offset,0,NULL)){result=-1;break;}
     platform_state_update_after_instruction(&bases,lookup,&instruction);
     typed_state_project_layout_roots(next,lookup,&bases);
     typed_state_import_layout_roots(next,lookup,&bases,section_index,offset);
@@ -148,8 +141,7 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
     fprintf(stderr,"guarded-call section=%zu entry=%X stop=%X guarded=%d result=%d pcs=%zu cells=%zu\n",
       section_index,entry,offset,guarded,result,visited.count,next->base_slot_count);
   free(visited.states);free(visited.index);
-  if(typed_owned_finish(&next_edit))result=-1;
-  typed_owned_destroy(&next_owner);
+  if(next->mutation_failed)result=-1;
   return result;
 }
 
