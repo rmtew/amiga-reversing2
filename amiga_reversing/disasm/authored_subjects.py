@@ -93,7 +93,9 @@ def transition(before,after,command,parameters,*,owner=None,expected_subject=Non
         inferred=require(subjects[0])['producer']['owner']
         if owner is not None and owner!=inferred:raise ValueError('authored producer owner changed')
         owner=inferred
-        bind_policy(before,owner)  # Validate every supplied reference preimage.
+        # New consumers may be bound below, but accepted consumers must
+        # already carry complete identity. Do not repair a missing preimage.
+        require_policy(before,owner,required=True)
     if owner is None:
         if expected_subject is not None:raise ValueError('subject-targeted edit requires accepted authored identity')
         return after

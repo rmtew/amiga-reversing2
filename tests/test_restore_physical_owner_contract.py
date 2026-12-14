@@ -56,3 +56,21 @@ def test_normal_physical_owner_binding_retraction_reopen_and_inverse(tmp_path,di
                 cold.call('rollback',expected_revision=now,action_id=change['action']['action_id'])
             assert cold.call('state')['revision']==base
         record_property('physical_owner_frozen',json.dumps(proof))
+
+
+def test_layout_transition_refuses_missing_accepted_subject_binding():
+    from tests.restore_workflow.fixture import project_fixture
+    from tests.restore_workflow.cases import OperationRefusal
+    from amiga_reversing.tools import definition_append_current as primary
+    with project_fixture() as fixture,real_server() as origin:
+        client=Client(origin,fixture)
+        client.call('state',migrate_current_definitions=True,storage_backend='append-first')
+        prepare_record(client)
+        with resources.operation():
+            current=append.open_current(fixture['root'],{},ROOT)
+            before=physical.owner(current,'pairs');after=copy.deepcopy(before)
+            after['elements'][0].pop('authored_references')
+            invalid=current.store.commit(primary.selected_replacement(current,'policy/data_block_layouts',[before],[after]),expected=current.root_binding)
+        with pytest.raises(OperationRefusal,match='authored reference|authored type|stale'):
+            mutate(client,'target.data_block.layout.rename',{'layout_id':'pairs','name':'must_not_repair_missing_binding'})
+        assert client.call('state')['revision']==invalid.revision
