@@ -16194,3 +16194,245 @@ file, tests and actual work. Previously qualified working format, exact frozen
 proof, ordinary field behavior and all six work/allocation/250 ms reds remain
 as before. No existing stores, migration, authority/defaults, targets, private
 media, FOFT or merge were touched.
+
+## Whole accepted-program primary design (after 6dabedcf)
+
+**Decision checkpoint:** retain the working product and reject further
+single-family implementations. The one recommended alternative is an
+owner-qualified accepted-program primary, not four family codecs. A program
+revision owns authored definitions, complete producer contributions, source and
+observation columns, declaration/reference relationships and their dependency
+closure together. The decoder, solver, native emitter, input leases and atomic
+publisher stay. The existing accepted-region/full-generation producers must
+emit the same program model; ordinary readers consume it directly. This is a
+cross-stack semantic contract, not a cheaper serialization of Groups.
+
+### Authority, identity and layout
+
+One committed project root owns input/tool bindings, canonical owner roots,
+relationship roots and exact committed-root selection. Each owner binds the
+actual admitted original/placement and engine identity. Each program contains:
+
+| Primary record | Single owner / meaning |
+|---|---|
+| Authored type/layout/call/register/storage definition | producer-qualified persistent subject ID; semantic value/version; namespace bindings refer to this subject |
+| Source-site output | stable owner/coordinate/producer identity, body geometry and retained operand-slot identities; direct body extent |
+| Observation/effect contribution | complete region/site producer, explicit absent/known/unknown/conflicting domains, before-join contribution, ordered memory kills and imports; source and observation columns can share one site envelope |
+| Declaration/use/name relationship | native producer-qualified subject/field and consumer IDs, not global numeric slots or duplicated operand spelling; names are namespace bindings and values derive from the owning definition |
+| Producer manifest | complete owned output-key set and authenticated boundary/dependency domains; retraction replaces that entire contribution, not an incidental-origin/refcount decrement |
+| Reader/namespace/extent relationship | one canonical relationship keyed for target/range discovery; producer manifest references its owned relationship keys for removal; never another independently writable fact copy |
+| Cold order/occurrence | explicit emission order, duplicate multiplicities and layout composition; no routine semantic query needs whole enumeration |
+
+The typed entry header holds identity/state/geometry and independently
+verifiable direct child references. Bodies are separately skippable; source,
+observations and authored values are not inlined together for metadata reads.
+Use the existing compressed routing machinery over compact semantic keys
+(owner, site/producer/subject kind and stable ID), not fixed-depth padding or a
+new generic index. One owner/program traversal returns typed entries and
+positive/negative/range boundaries; there is no independent m lookup, g header
+reconstruction, r lookup, then saved certificate copy of those same records.
+Ordered name and extent relations are part of this primary; complete insertion
+and absence proofs remain mandatory. They are not an optional side index.
+
+Canonical logical hashes include semantic identities and owned child logical
+identities; physical offsets are excluded. Exact envelopes authenticate physical
+references at every selected descent. Sealing writes only final reachable changed
+children and registers them for the existing final fresh-byte guard. An
+operation borrows unchanged committed references, not forwarding packed records.
+First-committed logical lookup and exact physical-pin lookup keep their existing
+separate semantics and bounded archive; no root/history search or replay.
+
+```mermaid
+flowchart LR
+  P[Committed project root] --> O[Owner accepted program]
+  O --> D[Definitions and namespace relationships]
+  O --> S[Site source and observation columns]
+  O --> R[Producer manifests and dependency relationships]
+  O --> C[Cold order and composition]
+  D --> G[One operation-owned native generation]
+  S --> G
+  R --> G
+  G --> W[One final changed graph]
+  W --> H[Fresh bytes and exact HEAD guard]
+  H --> P
+  O --> V[Selected current view]
+  C --> E[Explicit frozen emitter]
+```
+
+### Proposed authored-identity contract — decide before format work
+
+This is the outstanding public semantic contract, not a new authority or cap:
+rename/move retains definition identity; value/layout change retains identity
+but changes its version and dependent inputs; delete retracts the definition and
+all owned effects; a fresh creation with the same spelling gets a new identity;
+exact inverse restores the old identity and references. A portable checkpoint
+exports those identities. Native numeric ordinals are temporary ABI mappings,
+not persisted identity. Creation tokens are allocated once per accepted proposal
+and carried across retry/rebase; no global counter or history replay is needed
+for undo. The compiler must reject a collision or missing identity, never guess
+from equal spelling/address. Aliases, same-address overlays and nominal-only
+pointers retain their actual owner/provenance. There is no inferred pointee.
+
+Recommendation: adopt this identity lifecycle for the new primary. If that
+contract is not wanted, retain the current product and its explicit work and
+latency reds; do not disguise a name-valued model as a local primary-ID codec.
+This requires review of portable authored identity/import/export semantics.
+It does not require or authorize changing legacy-history policy, current
+stores, defaults, authentication or performance ceilings.
+
+The inexpensive new deciding test uses the real raw/disk live route, captures
+actual native/reducer output before the existing publisher, completes the save,
+reads source/references and restores the exact base. Both then fail at
+`WHOLE_PRIMARY_IDENTITY`: policy changes contain `Pair -> absent` plus
+`absent -> RenamedPair`, with no continuing subject. Five mutation groups carry
+policy/source/observations, declarations are separate semantic output, four
+native region results are present, and broader claims are a saved-generation
+marker. This is an architectural contract red, **not** a current-product
+incorrect-render claim. One matrix control passes, two deciding cases are red,
+4.88 s. No storage implementation is justified by passing the cheap control
+while this subject contract is unresolved.
+
+### Edit, propagation, read and durable lifecycle
+
+Open authenticates one exact project/owner root and selected typed records; no
+MAL/history replay or full document. One operation-owned accepted generation
+carries changed definitions and exact selected inputs, including namespace and
+interval absence, stable producer closure and before/after imports. Normal
+field and shared edits use the same contract. Complete native outputs replace
+source/observation/declaration/control/use contributions atomically. Joined
+shared storage is derived from all relevant producer contributions; an unknown
+barrier never becomes absent and a must-result is not preserved by an incidental
+origin. External readers are enqueued when their actual input summary changes.
+Unknown alias/escape/SCC boundaries deliberately widen to the same off-lock
+producer; a pending proposal is not an acknowledged durable/current result.
+
+A certified names-only edit changes the definition's namespace binding and
+rendered spelling through stable references; it does not mutate spelling copies
+in every operand. This is permitted only after *all admitted producer classes*
+have canonical references and a complete namespace/consumer proof. Opaque or
+unclassified expression producers refuse/widen. There is no string replacement
+or opcode whitelist. Layout, call-effect and shared-storage changes actually
+solve the affected closure. The full producer remains the independent clean
+oracle and the genuine broad producer, not the ordinary local fallback.
+
+After preparation, compare the exact current parent and revalidate actual
+positive/negative/order/summary claims against a moved root. Unrelated edits
+compose; a changed shared definition/name/alias/storage input refuses or
+reanalyses. Stage one final changed graph off-lock, sync DATA, then under the
+existing writer lock check exact HEAD and fresh consumed/new/original/tool
+bytes, publish bounded HEAD and sync its directory. No deferred durability or
+second writer. Historical completion reports its exact result; current inspect
+uses the requested current root, independently authenticates its own lifetime
+and returns actual source/references. Cold export enumerates the same program,
+uses the original emitter and performs explicit full validation when required.
+Independent native+vasm exact bytes remain a separate gate.
+
+Future canonical multi-owner uses this same project transaction: plan-qualified
+owner roots plus owner-qualified imports/relationships. One callee edit replaces
+caller/reader contributions in other admitted owners at one project HEAD, with
+one coupled inverse. Linked views resolve to their canonical owner; isolated
+same-address overlays do not. Ambiguous mappings refuse. Current single-owner
+disk admission does **not** prove this. Its positive new-primary probe is missing
+and stays blocked/red; existing negative cross-owner controls cannot close it.
+
+### Ownership, memory and retirement
+
+An exact revision lease owns authenticated routing/header bytes and immutable
+selected bodies. One accepted-generation owner holds compact subject/site/ref
+arrays, the shared native input/policy views, changed-output arena and one
+logical read set. Each consumer borrows those typed spans; before/after roots
+share unchanged immutable references. The arena lives through publication or
+abort; a frozen reader holds its own pin/lease, not solver scratch. Native
+transfer/loop/SCC ownership and late reserve refusal remain unchanged unless a
+separately qualified change is necessary. OS pread-to-owned bytes, canonical
+output construction and final fresh reads are real unavoidable copies. Avoid
+JSON round trips, full-document dictionaries, metadata Descriptor repacking,
+per-family ctypes copies and per-record heap ownership. Cold DTOs live only for
+explicit export and are fully capacity-metered, including held-reader overlap.
+
+Measured native context remains 524 requests / 2,784,527 B for the active scene,
+91,256 B shared ctypes input, two 623,880 B policy owners and one 111,320 B node
+backing from the pinned generation receipt. These are requests/capacities, not
+simultaneous process peak. The new model is expected to remove duplicate host
+objects and name-only recomputation; no measured native allocation, CPU-cache,
+peak-memory or 250 ms improvement is claimed. The active reference needs 174 fewer allocation requests and 15,975 fewer
+requested bytes; storage regrouping alone does not prove either. Allocation
+work must stay in the actual generation and meet the existing 350 / 2,768,552 reference and entry
+49 / 466,630 controls; native scratch is not moved to an uncounted allocator.
+
+The coherent cut retires normal `group_values` m/g/r projections,
+`Groups/LogicalMap/Descriptor` consumer reconstruction, per-routine templates and
+generation copies of primary records, `bind_captured_proofs`, whole-document
+prepare/repack adapters and whole-parent inverse reconstruction for qualified
+work. Full and selected native producers have one output contract; cold full
+projection is a reader, never another writable form. Existing working format
+remains the product until the *whole* connected replacement passes; there is no
+per-family cutover or new permanent compatibility lane. Legacy access and
+retirement remain governed by the separately unanswered migration decision.
+
+### Measured floor and comparison with retaining the product
+
+Frozen v3 raw code64 attribution below is a **partial accounted-work floor**,
+not an inherent lower bound of a new format. Get-node counts omit subtree,
+range, floor and staging work. Mapped final index bytes omit unmapped routing
+extents. Do not relabel these as v6 per-family costs; the rejected source trial
+changed geometry and supplies only its own measured aggregate.
+
+| Existing family/domain | Point requests | Nodes inside get | Mapped final index B |
+|---|---:|---:|---:|
+| entry register policy | 231 | 2,086 | 15,065 |
+| source | 225 | 1,269 | 13,881 |
+| observations | 132 | 594 | 22,119 |
+| generation/certificates | 59 | 372 | 57,638 |
+| declarations | 29 | 241 | 12,931 |
+| custom types | 46 | 254 | 2,396 |
+| call summaries | 16 | 104 | 1,627 |
+
+All mapped families total 1,072 requests / 6,865 get-nodes / 142,158 index B;
+another 4,990 nodes are outside get and 312 range obligations remain. Total
+fresh locked index work is 301,005 B, not the mapped 142,158 B. A design must
+remove whole repeated selections and certificate content, not add these
+partial floors as supposedly disjoint mandatory work. The source-only trial
+left 10,700 nodes / 1,313 routes / 277,400 B: it still needs reductions of
+1,996 / 289 / 15,256 B. Against the working product the required falls are
+3,151 nodes (26.6%), 360 routes (26.0%) and 38,861 B (12.9%).
+
+| Choice | Benefit / cost / decisive risk |
+|---|---|
+| Retain current product | existing exact output, recovery and supported behavior; no new format risk; six active work reds, native and 250 ms goals remain explicitly open |
+| One accepted-program primary | eliminates independent source/observation/policy/declaration selection and copied proof material; names become references, and one closure/read set feeds analysis/publisher/readers; requires whole producer/ID/reader contract and genuine typed child ownership, not a new codec per family |
+
+Removing the copied 55 KB proof alone is not a budget proof: required acceptance
+information must be owned by actual primary subjects/manifests and freshly
+checked at its real bytes. The cost discriminator must measure all routing,
+selected/new bytes and durability at ordinary save-to-current across independent
+code/storage/owner/history growth, not merely estimate a zero-cost header.
+DATA + HEAD sync + directory durability remain the minimum publish barriers;
+primary redesign cannot claim those costs disappeared. No new scalar CPU/ns
+model or inherited median predicts 250 ms. The alternative has a structural
+path to less work, but no current real-save measurement proves it meets the
+caps; the cheaper subject contract must first become green.
+
+### Locked acceptance and next coherent implementation
+
+`docs/contracts/restore-primary-state-v1.json` supplements, and never changes,
+v26/v27 scoring. Eighteen gate groups name executable current selectors and
+falsifiers: mixed session, full type/layout lifecycle, effect withdrawal/join,
+code/data and overlapping roots, actual shared conflicts, cold order/pins,
+child crash/corruption, current integrity, two clients, every scale axis,
+resources, useful latency, input custody, independent bytes and future
+multi-owner atomicity. Every new-primary gate is red/blocked. The validator
+checks selectors/budgets and proves that all-green retained controls cannot
+qualify a missing new primary or the missing multi-owner positive scene.
+
+Next is one cross-stack accepted-program generation: settle the portable
+subject lifecycle, make full/selected producers/reducer expose the same owned
+subject/site/observation/declaration relationships, and make the cheap real
+handoff test green including omission/unknown controls. Only then replace the
+whole primary writer/reader state together. Its first normal cohort combines
+field edit, call withdrawal/rejoin, type/layout change, rename, unrelated note,
+true shared conflict, reopen and selective inverse on raw and canonical disk;
+no family is qualified alone. One frozen native+vasm oracle and matched warm/
+cold clocks follow a coherent passing candidate; the integrated suite follows
+once. No rejection screen, source-family trial, renderer or native build was
+repeated for this design checkpoint.

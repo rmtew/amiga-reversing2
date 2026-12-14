@@ -33259,5 +33259,475 @@
       "new uninstrumented warm/cold 250ms timings",
       "whole integrated qualification"
     ]
+  },
+  "whole_primary_design_v7": {
+    "acceptance": {
+      "all_new_primary_red_or_blocked": true,
+      "final_validator": {
+        "failures": 0,
+        "junit_sha256": "e2e900e4cf3c463ad938b0efe478d022f09683a7fd1588e96c1b4cec3934c887",
+        "seconds": 1.344,
+        "tests": 1
+      },
+      "gates": 18,
+      "multi_owner_positive_probe": "missing; blocked, not credited by current negative/default guards",
+      "old_contracts_and_caps": "unchanged",
+      "path": "docs/contracts/restore-primary-state-v1.json",
+      "sha256": "a3e1febde227e68f48bdad79dc0f3edfa2b3e10ae22677ae3c589c7fde2cc3e6"
+    },
+    "alternative": "One accepted-program primary across all definitions, source/observations, declarations/uses and owner/dependency relationships. Not a family-by-family codec, cache or second authority.",
+    "contract_choice": {
+      "delete": "retract owned outputs and dependencies",
+      "exact_inverse": "restore original subject and references",
+      "modify_value_layout": "retain subject; version changes",
+      "portable_checkpoint": "includes subject identities; no journal replay or global allocator counter",
+      "recommendation": "persistent producer-qualified authored subject independent of namespace spelling and transient native ordinals",
+      "recreate_same_name": "new subject",
+      "rename_move": "retain subject",
+      "status": "proposed_requires_review"
+    },
+    "deciding_run": {
+      "cases": [
+        {
+          "properties": {},
+          "result": "passed",
+          "test": "test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets"
+        },
+        {
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": false,
+              "generation_marker": {
+                "meaning": "3ebf8e28a4c303142c227b183fcd7744cb64bc70560687243d1b09f4d8004f57",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "amiga_restore_contract_qnl23xkg",
+              "type_changes": [
+                {
+                  "after": "RenamedPair",
+                  "before": null,
+                  "key": "RenamedPair"
+                },
+                {
+                  "after": null,
+                  "before": "Pair",
+                  "key": "Pair"
+                }
+              ]
+            }
+          },
+          "result": "architectural_contract_red",
+          "test": "test_whole_primary_type_identity_handoff[False]"
+        },
+        {
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": true,
+              "generation_marker": {
+                "meaning": "57b54540b18bcc351b487ea2962970653530aeecb0729d76f22ec0c214642d5b",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "main",
+              "type_changes": [
+                {
+                  "after": "RenamedPair",
+                  "before": null,
+                  "key": "RenamedPair"
+                },
+                {
+                  "after": null,
+                  "before": "Pair",
+                  "key": "Pair"
+                }
+              ]
+            }
+          },
+          "result": "architectural_contract_red",
+          "test": "test_whole_primary_type_identity_handoff[True]"
+        }
+      ],
+      "classification": "Both actual normal saves/readbacks/inverses succeed; tests then fail at continuing authored subject identity. Current correctly rebuilt rename is not called a product defect.",
+      "failures": 2,
+      "junit_sha256": "dca55ea72f52393a963c261f0d0e988e2980e63982f3e85a271f00e15b45e53f",
+      "seconds": 4.878,
+      "tests": 3
+    },
+    "handoff_inventory": {
+      "actual_mutation_groups": [
+        "policy/custom_structs",
+        "policy/entry_register_seeds",
+        "accepted_source_program",
+        "accepted_source_dependencies",
+        "source_dependencies"
+      ],
+      "claims": "source/observation/input claims plus saved generation marker, not one canonical program identity graph",
+      "declarations": "before/after semantic side payload, two each",
+      "native_regions": 4,
+      "source_inventory_sha256": "ec63fd785b6b373287221cbd97441869820dcdb93e7761f18e20b860a256f09b"
+    },
+    "measured_attribution_floor": {
+      "actual_locked_index_bytes": 301005,
+      "basis": "frozen v3 raw code64 trace plus actual final frame input attribution; not v6 family costs and not an intrinsic new-design lower bound",
+      "caveat": "Mapped byte events omit unmapped routing and node attribution omits non-get work. Separate request/proof/freshness lifetimes cannot be combined by key equality.",
+      "families": {
+        "@root-history": {
+          "get_nodes": 134,
+          "mapped_final_index_bytes": 1736,
+          "point_requests": 45
+        },
+        "Pair_SIZEOF": {
+          "get_nodes": 5,
+          "mapped_final_index_bytes": 138,
+          "point_requests": 1
+        },
+        "Pair_second": {
+          "get_nodes": 5,
+          "mapped_final_index_bytes": 138,
+          "point_requests": 1
+        },
+        "RenamedPair_SIZEOF": {
+          "get_nodes": 3,
+          "mapped_final_index_bytes": 145,
+          "point_requests": 1
+        },
+        "RenamedPair_second": {
+          "get_nodes": 3,
+          "mapped_final_index_bytes": 145,
+          "point_requests": 1
+        },
+        "abs_0_0000104C": {
+          "get_nodes": 14,
+          "mapped_final_index_bytes": 74,
+          "point_requests": 2
+        },
+        "abs_0_00001050": {
+          "get_nodes": 14,
+          "mapped_final_index_bytes": 74,
+          "point_requests": 2
+        },
+        "abs_0_00001060": {
+          "get_nodes": 14,
+          "mapped_final_index_bytes": 74,
+          "point_requests": 2
+        },
+        "accepted_source_dependencies": {
+          "get_nodes": 594,
+          "mapped_final_index_bytes": 22119,
+          "point_requests": 132
+        },
+        "accepted_source_program": {
+          "get_nodes": 1269,
+          "mapped_final_index_bytes": 13881,
+          "point_requests": 225
+        },
+        "active_record": {
+          "get_nodes": 10,
+          "mapped_final_index_bytes": 73,
+          "point_requests": 2
+        },
+        "append_coverage": {
+          "get_nodes": 60,
+          "mapped_final_index_bytes": 0,
+          "point_requests": 10
+        },
+        "append_policy_fields": {
+          "get_nodes": 60,
+          "mapped_final_index_bytes": 0,
+          "point_requests": 10
+        },
+        "definitions/facts": {
+          "get_nodes": 15,
+          "mapped_final_index_bytes": 320,
+          "point_requests": 3
+        },
+        "definitions/label_requests": {
+          "get_nodes": 18,
+          "mapped_final_index_bytes": 336,
+          "point_requests": 3
+        },
+        "definitions/labels": {
+          "get_nodes": 18,
+          "mapped_final_index_bytes": 313,
+          "point_requests": 3
+        },
+        "definitions/output_ownership": {
+          "get_nodes": 20,
+          "mapped_final_index_bytes": 444,
+          "point_requests": 4
+        },
+        "definitions/relative_dispatches": {
+          "get_nodes": 20,
+          "mapped_final_index_bytes": 451,
+          "point_requests": 4
+        },
+        "definitions/spans": {
+          "get_nodes": 15,
+          "mapped_final_index_bytes": 311,
+          "point_requests": 3
+        },
+        "generation/certificates": {
+          "get_nodes": 372,
+          "mapped_final_index_bytes": 57638,
+          "point_requests": 59
+        },
+        "policy/absolute_code_labels": {
+          "get_nodes": 28,
+          "mapped_final_index_bytes": 439,
+          "point_requests": 4
+        },
+        "policy/absolute_storage_slots": {
+          "get_nodes": 21,
+          "mapped_final_index_bytes": 329,
+          "point_requests": 3
+        },
+        "policy/abstract_regions": {
+          "get_nodes": 24,
+          "mapped_final_index_bytes": 427,
+          "point_requests": 4
+        },
+        "policy/bootblock": {
+          "get_nodes": 20,
+          "mapped_final_index_bytes": 406,
+          "point_requests": 4
+        },
+        "policy/custom_structs": {
+          "get_nodes": 254,
+          "mapped_final_index_bytes": 2396,
+          "point_requests": 46
+        },
+        "policy/data_block_layouts": {
+          "get_nodes": 35,
+          "mapped_final_index_bytes": 408,
+          "point_requests": 7
+        },
+        "policy/entry_comments": {
+          "get_nodes": 140,
+          "mapped_final_index_bytes": 0,
+          "point_requests": 20
+        },
+        "policy/entry_register_seeds": {
+          "get_nodes": 2086,
+          "mapped_final_index_bytes": 15065,
+          "point_requests": 231
+        },
+        "policy/execution_views": {
+          "get_nodes": 18,
+          "mapped_final_index_bytes": 315,
+          "point_requests": 3
+        },
+        "policy/function_summaries": {
+          "get_nodes": 104,
+          "mapped_final_index_bytes": 1627,
+          "point_requests": 16
+        },
+        "policy/library": {
+          "get_nodes": 20,
+          "mapped_final_index_bytes": 400,
+          "point_requests": 4
+        },
+        "policy/manual_data_references": {
+          "get_nodes": 24,
+          "mapped_final_index_bytes": 445,
+          "point_requests": 4
+        },
+        "policy/manual_representations": {
+          "get_nodes": 28,
+          "mapped_final_index_bytes": 445,
+          "point_requests": 4
+        },
+        "policy/manual_runtime_address_refs": {
+          "get_nodes": 104,
+          "mapped_final_index_bytes": 460,
+          "point_requests": 16
+        },
+        "policy/resident": {
+          "get_nodes": 24,
+          "mapped_final_index_bytes": 403,
+          "point_requests": 4
+        },
+        "policy/rsset_layout_regions": {
+          "get_nodes": 28,
+          "mapped_final_index_bytes": 439,
+          "point_requests": 4
+        },
+        "policy/rsset_use_site_bindings": {
+          "get_nodes": 28,
+          "mapped_final_index_bytes": 448,
+          "point_requests": 4
+        },
+        "policy/seeded_code_entrypoints": {
+          "get_nodes": 234,
+          "mapped_final_index_bytes": 1224,
+          "point_requests": 23
+        },
+        "policy/seeded_code_labels": {
+          "get_nodes": 24,
+          "mapped_final_index_bytes": 321,
+          "point_requests": 3
+        },
+        "policy/seeded_entities": {
+          "get_nodes": 21,
+          "mapped_final_index_bytes": 402,
+          "point_requests": 3
+        },
+        "policy/suppressed_seeded_items": {
+          "get_nodes": 24,
+          "mapped_final_index_bytes": 448,
+          "point_requests": 4
+        },
+        "policy/target_equates": {
+          "get_nodes": 24,
+          "mapped_final_index_bytes": 421,
+          "point_requests": 4
+        },
+        "policy/target_type": {
+          "get_nodes": 24,
+          "mapped_final_index_bytes": 413,
+          "point_requests": 4
+        },
+        "review_notes": {
+          "get_nodes": 24,
+          "mapped_final_index_bytes": 0,
+          "point_requests": 8
+        },
+        "shared_writer": {
+          "get_nodes": 10,
+          "mapped_final_index_bytes": 73,
+          "point_requests": 2
+        },
+        "source_dependencies": {
+          "get_nodes": 85,
+          "mapped_final_index_bytes": 1052,
+          "point_requests": 17
+        },
+        "source_expression_ownership": {
+          "get_nodes": 8,
+          "mapped_final_index_bytes": 0,
+          "point_requests": 3
+        },
+        "source_globals/declarations": {
+          "get_nodes": 241,
+          "mapped_final_index_bytes": 12931,
+          "point_requests": 29
+        },
+        "source_globals/labels": {
+          "get_nodes": 164,
+          "mapped_final_index_bytes": 324,
+          "point_requests": 22
+        },
+        "source_globals/runtime_aliases": {
+          "get_nodes": 24,
+          "mapped_final_index_bytes": 448,
+          "point_requests": 4
+        },
+        "source_globals/symbol_program": {
+          "get_nodes": 204,
+          "mapped_final_index_bytes": 0,
+          "point_requests": 34
+        },
+        "source_presentation": {
+          "get_nodes": 20,
+          "mapped_final_index_bytes": 415,
+          "point_requests": 4
+        },
+        "source_record_views": {
+          "get_nodes": 13,
+          "mapped_final_index_bytes": 0,
+          "point_requests": 3
+        },
+        "source_routine_inputs": {
+          "get_nodes": 42,
+          "mapped_final_index_bytes": 0,
+          "point_requests": 8
+        },
+        "source_scope_epoch": {
+          "get_nodes": 30,
+          "mapped_final_index_bytes": 824,
+          "point_requests": 6
+        }
+      },
+      "get_nodes": 6865,
+      "mapped_index_bytes": 142158,
+      "nodes_outside_get": 4990,
+      "point_requests": 1072,
+      "range_obligations": 312
+    },
+    "memory": "Operation/revision-owned immutable bytes and compact selected arrays, existing shared native views/arena, direct body spans, no per-family repack or unmetered cache. Measured request/capacity vs expectations/whole-process peak/cache kept separate in design.",
+    "native_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+    "new_test_source_sha256": "78c12adaa23628db411fe63e79e5d1742410ca168d1b33ddacb11cdb06147f14",
+    "process": {
+      "cheap_decider_seconds": 4.88,
+      "cheap_normal_decider_cases": 2,
+      "full_sweeps": 0,
+      "native_builds": 0,
+      "new_normal_handoff_inventory_runs": 1,
+      "rejection_reruns": 0,
+      "renders": 0,
+      "storage_changes": 0
+    },
+    "recommendation": "Retain current product until portable authored identity contract and complete shared producer handoff pass; no storage implementation follows the current cheap red.",
+    "required_reductions": {
+      "latency": "250ms remains empirical acceptance, no inherited median or cost-model pass",
+      "native_active_reference": {
+        "requested_bytes": 15975,
+        "requests": 174
+      },
+      "rejected_source_trial_raw_code64": {
+        "locked_hash_bytes": 15256,
+        "nodes": 1996,
+        "routes": 289
+      },
+      "working_product_raw_code64": {
+        "locked_hash_bytes": 38861,
+        "nodes": 3151,
+        "routes": 360
+      }
+    },
+    "restrictions": [
+      "no existing stores or migration",
+      "no default/authority change",
+      "no private/FOFT/targets",
+      "no merge"
+    ],
+    "retire": [
+      "m/g/r projections",
+      "Groups/LogicalMap/Descriptor reconstruction",
+      "per-routine templates and copied generation claims",
+      "bind_captured_proofs",
+      "whole-document normal prepare/repack",
+      "whole-parent inverse for qualified selected transactions"
+    ],
+    "source": "6dabedcf9e65d4823a4370803a5a6d3ca5e360ed; production unchanged",
+    "state_and_lifecycle": "One root, producer-owned complete contributions, explicit absence/unknown domains, same accepted generation for full/selected, conservative broad off-lock closure, selected current views with own freshness and cold export without replay. Project-qualified multi-owner imports and coupled publication remain blocked until actual positive proof."
   }
 }

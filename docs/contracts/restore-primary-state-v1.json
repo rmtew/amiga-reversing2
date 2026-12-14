@@ -1,0 +1,419 @@
+{
+  "schema": "restore-primary-state-v1",
+  "parent_contract": "restore-workflow-v26.json",
+  "replacement_status": "unimplemented_red",
+  "ordinary_entry": "existing Restore CLI/server/live session; no second command/writer",
+  "index_caps": {
+    "nodes": 8704,
+    "routes": 1024,
+    "locked_hash_bytes": 262144,
+    "total_hash_bytes": 2097152,
+    "total_parse_bytes": 1048576,
+    "written_bytes": 262144
+  },
+  "usable_seconds": 0.25,
+  "native_call_reference": {
+    "requests": 350,
+    "requested_bytes": 2768552
+  },
+  "native_entry_reference": {
+    "requests": 49,
+    "requested_bytes": 466630
+  },
+  "canonical_multi_owner": {
+    "positive_probe": "missing",
+    "existing_selector_role": "negative/default authority control only",
+    "counts_as_pass": false
+  },
+  "sequence": [
+    "cheap whole-generation identity/output contract",
+    "whole-owner primary plan/schema acceptance",
+    "connected complete raw+canonical disk normal fixture cohort",
+    "scope/authority/crash/pins and conflict controls",
+    "one frozen native+vasm oracle",
+    "matched warm/cold clocks then one integrated qualification"
+  ],
+  "gates": [
+    {
+      "id": "whole_generation_identity",
+      "domains": [
+        "policy",
+        "source",
+        "observations",
+        "declarations",
+        "identity"
+      ],
+      "selectors": [
+        "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff"
+      ],
+      "falsifiers": [
+        "rename presented as delete/create",
+        "missing observation or declaration producer",
+        "unaccounted owner"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "mixed_session",
+      "domains": [
+        "source",
+        "policy",
+        "declarations"
+      ],
+      "selectors": [
+        "tests/test_restore_unified_source_session.py::test_one_admitted_owner_supports_the_ordinary_source_session",
+        "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap"
+      ],
+      "falsifiers": [
+        "field before/after rename",
+        "second admission needed",
+        "whole owner adapter invoked"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "type_layout_lifecycle",
+      "domains": [
+        "policy",
+        "source",
+        "observations",
+        "declarations",
+        "closure"
+      ],
+      "selectors": [
+        "tests/test_restore_append_semantic_generation.py::test_append_existing_semantic_scenarios_use_one_primary",
+        "tests/test_restore_append_type_frontier.py::test_type_only_edit_requires_owned_declaration_generation_without_code"
+      ],
+      "falsifiers": [
+        "unused add/remove",
+        "layout-dependent outside reader",
+        "same-name collision",
+        "unknown consumer"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "effect_retraction_join",
+      "domains": [
+        "ownership",
+        "observations",
+        "closure"
+      ],
+      "selectors": [
+        "tests/test_restore_append_region_frontier.py::test_append_region_frontier_normal_withdrawal",
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse"
+      ],
+      "falsifiers": [
+        "withdraw/rejoin",
+        "unknown/absent/conflicting distinct",
+        "outside reader omitted",
+        "shared producer removed"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "body_root_lifecycle",
+      "domains": [
+        "source",
+        "ownership"
+      ],
+      "selectors": [
+        "tests/test_restore_owned_output.py::test_disk_owned_code_data_replacement_concurrent_and_frozen",
+        "tests/test_restore_owner_label_control.py::test_connected_root_loss_and_rejoin_preserves_other_root_contributions"
+      ],
+      "falsifiers": [
+        "code-data-code",
+        "overlapping root loss",
+        "opaque bytes omitted",
+        "authored note lost"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "closure_and_shared_conflict",
+      "domains": [
+        "closure",
+        "concurrency",
+        "policy"
+      ],
+      "selectors": [
+        "tests/test_restore_append_semantic_generation.py::test_append_post_native_shared_type_change_refuses_stale_binding",
+        "tests/test_restore_append_semantic_generation.py::test_append_complete_generation_cannot_elide_semantic_claims"
+      ],
+      "falsifiers": [
+        "actual shared Pair change",
+        "namespace absence invalidated",
+        "unknown alias escape",
+        "disjoint input incorrectly conflicts"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "cold_order_and_pins",
+      "domains": [
+        "cold",
+        "pins",
+        "declarations"
+      ],
+      "selectors": [
+        "tests/test_restore_append_cold_order.py::test_normal_cold_occurrences_prior_pin_and_inverse",
+        "tests/test_restore_append_cold_order.py::test_cold_and_selected_proofs_reject_false_ownership_or_order"
+      ],
+      "falsifiers": [
+        "duplicate/omitted occurrence",
+        "wrong owner",
+        "native order changed",
+        "current substituted for exact pin"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "logical_physical_codec",
+      "domains": [
+        "identity",
+        "pins",
+        "durability"
+      ],
+      "selectors": [
+        "tests/test_restore_append_extent_integrity.py::test_real_primary_exact_pin_history_and_absence",
+        "tests/test_restore_append_claim_ownership.py::test_json_child_reference_is_not_a_logical_family_root"
+      ],
+      "falsifiers": [
+        "same logical bytes different placement",
+        "detached staged root",
+        "non-LIFO inverse",
+        "physical locator in logical meaning"
+      ],
+      "entry": "contract",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "durable_owned_children",
+      "domains": [
+        "durability",
+        "pins"
+      ],
+      "selectors": [
+        "tests/test_restore_append_extent_integrity.py::test_real_primary_interruption_selects_one_committed_root",
+        "tests/test_restore_append_extent_integrity.py::test_real_primary_before_check_mutation_refuses_head"
+      ],
+      "falsifiers": [
+        "data/HEAD/directory crash cut",
+        "missing child",
+        "truncated extent",
+        "before-final mutation"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "current_integrity",
+      "domains": [
+        "authority",
+        "source",
+        "pins"
+      ],
+      "selectors": [
+        "tests/test_restore_append_shared_selection.py::test_selected_frontier_preserves_fresh_bytes_exact_root_and_lifetime",
+        "tests/test_restore_append_cold_order.py::test_explicitly_consumed_cold_order_stays_in_final_fresh_guard"
+      ],
+      "falsifiers": [
+        "same-size mutation",
+        "expired read frame",
+        "changed exact root",
+        "corrupt cold order"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "two_clients_rebase",
+      "domains": [
+        "concurrency",
+        "closure"
+      ],
+      "selectors": [
+        "tests/test_restore_append_primary_handoff.py::test_append_normal_two_clients_rebase_or_refuse",
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse"
+      ],
+      "falsifiers": [
+        "before-native and post-native barriers",
+        "unrelated note survives",
+        "shared definition refuses",
+        "reconnect exact result"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "work_and_payload",
+      "domains": [
+        "resources",
+        "source",
+        "policy",
+        "observations",
+        "declarations"
+      ],
+      "selectors": [
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap",
+        "tests/test_restore_append_primary_handoff.py::test_append_unrelated_payload_observer_is_discriminating"
+      ],
+      "falsifiers": [
+        "base/code64/storage64/owner64/history growth",
+        "deliberate foreign body read",
+        "budget excess",
+        "admission refusal before measurement"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "native_resources",
+      "domains": [
+        "resources"
+      ],
+      "selectors": [
+        "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff",
+        "tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites",
+        "tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader"
+      ],
+      "falsifiers": [
+        "350/2768552 call reference",
+        "entry49/466630",
+        "unqualified instrumentation",
+        "live vs capacity conflation",
+        "unchanged exact-count diagnostics stay separate; no padding to equality"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "normal_usable_latency",
+      "domains": [
+        "resources",
+        "concurrency"
+      ],
+      "selectors": [
+        "tests/test_restore_append_authority.py::test_append_sealed_matched_normal_usable"
+      ],
+      "falsifiers": [
+        "save-to-composite-current <=250ms",
+        "durable completion separate",
+        "cold startup separated",
+        "tail not omitted"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "input_authority",
+      "domains": [
+        "authority"
+      ],
+      "selectors": [
+        "tests/test_restore_append_authority.py::test_normal_append_sealed_admission_save_reopen_inverse",
+        "tests/test_restore_append_authority.py::test_append_real_tool_alias_and_restart_contract"
+      ],
+      "falsifiers": [
+        "mutable fallback unchanged",
+        "same-size alias/tool mutation",
+        "restart wrong/missing bytes",
+        "explicit re-admission"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "independent_bytes",
+      "domains": [
+        "cold",
+        "source"
+      ],
+      "selectors": [
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_independent_frozen_raw_bytes",
+        "tests/test_restore_append_semantic_generation.py::test_append_broad_generation_has_independent_frozen_bytes"
+      ],
+      "falsifiers": [
+        "independent full native and vasm",
+        "omitted spans",
+        "changed placement",
+        "opaque original coverage"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "canonical_multi_owner",
+      "domains": [
+        "multi_owner",
+        "closure",
+        "concurrency",
+        "cold"
+      ],
+      "selectors": [
+        "tests/test_restore_region_disk.py::test_disk_region_genuine_overlap_and_cross_owner_input_guard"
+      ],
+      "falsifiers": [
+        "one callee edit updates second owner atomically",
+        "same-address isolated overlay",
+        "omitted owner proof",
+        "partial multi-owner inverse"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "blocked",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "matrix_integrity",
+      "domains": [
+        "resources",
+        "multi_owner"
+      ],
+      "selectors": [
+        "tests/test_restore_primary_state_design.py::test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets"
+      ],
+      "falsifiers": [
+        "missing scene cannot pass",
+        "old control cannot qualify new primary",
+        "budgets changed",
+        "unexecuted machine/input counted green"
+      ],
+      "entry": "contract",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    }
+  ],
+  "authored_identity_contract": {
+    "status": "proposed_requires_review",
+    "recommendation": "persistent producer-qualified authored subject independent of namespace spelling and transient native ordinals",
+    "rename_move": "retain subject",
+    "modify_value_layout": "retain subject; version changes",
+    "delete": "retract owned outputs and dependencies",
+    "recreate_same_name": "new subject",
+    "exact_inverse": "restore original subject and references",
+    "portable_checkpoint": "includes subject identities; no journal replay or global allocator counter"
+  }
+}
