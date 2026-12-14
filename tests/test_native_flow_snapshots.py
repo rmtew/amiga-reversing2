@@ -136,3 +136,31 @@ def test_dense_candidate_cost_is_not_a_primary_layout_win(tmp_path,record_proper
     assert new['retained_capacity_bytes']<old['retained_capacity_bytes']
     # A small capacity saving must not be mislabeled a shared-value improvement.
     assert all(r['retained_allocation_calls']==1 for r in rows)
+
+
+def test_actual_join_and_effects_expose_live_value_boundary(tmp_path,record_property):
+    """Reject compact storage hidden behind dense semantic adapters.
+
+    The executable includes the actual native semantic implementation. The
+    live-value container is test-only; it grants no region/save permission.
+    """
+    import json
+    binary=tmp_path/'live-value-boundary'
+    command=['cc','-std=c11','-O1','-ffunction-sections','-fdata-sections','-fsanitize=undefined',
+             '-DM68K_TRACK_ALLOCATIONS','-include',str(ROOT/'src/util_allocation_scope.h'),
+             '-I',str(ROOT/'src'),str(ROOT/'tests/fixtures/native_snapshot/live_value_boundary.c'),
+             '-L',str(ROOT/'src/build'),'-lamiga_backend','-lm','-lcrypto',
+             '-Wl,--gc-sections','-Wl,-rpath,'+str(ROOT/'src/build'),'-o',str(binary)]
+    compiled=subprocess.run(command,cwd=ROOT,capture_output=True,text=True)
+    assert compiled.returncode==0,compiled.stderr
+    result=subprocess.run([str(binary)],capture_output=True,text=True)
+    assert result.returncode==0,result.stderr
+    rows=[json.loads(line) for line in result.stdout.splitlines()]
+    assert len(rows)==20 and all(r['semantic_parity'] for r in rows)
+    assert all(not r['direct_join_supported'] for r in rows)
+    assert all(r['compact_boundary_moved_bytes']>r['dense_moved_bytes'] for r in rows)
+    assert all(r['compact_four_states_owned']+r['compatibility_scratch_owned']>r['dense_four_states_owned']
+               for r in rows if r['cells_per_domain']==32)
+    record_property('live_value_boundary',{'rows':rows,
+        'candidate_verdict':'BLOCKED: direct common live-value kernels and explicit snapshot ownership required',
+        'scope':'actual typed join/opaque memory+escape operator, not full instruction/solver or normal save qualification'})

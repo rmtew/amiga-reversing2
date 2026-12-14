@@ -13258,3 +13258,165 @@ strict metadata/cold/mutable/disk and full replacement gates. No threshold,
 legacy access, authority/default, packed mode, target/private media/F.O.F.T. or
 merge change. One4.22s structural witness; zero native builds, new runtime
 profiles/timing loops, independent rebuilds or integrated sweeps.
+
+## Typed live-value boundary after 26d75162
+
+**Decision: no production layout change.** The viable design is a common
+live-value read/mutate/snapshot contract; a compact container behind dense
+consumers fails the discriminator below. Do not implement another buffer-size,
+snapshot-only or two-allocation patch. [Exact evidence and command](validation/restore-live-value-boundary-v35.json).
+Engine remains `30c74f93…ddddc82`; writer/storage/authority unchanged.
+
+### What nodes own and edges move
+
+`M68kRenderTypedFlowNode` is77,528B: two33,712B typed states plus10,104B for
+candidate/control/platform state, edge slices/call target, root/in/out/word flags,
+relative-input diagnostics and accepted-call output identity. Each typed state
+has a6,040B core (16 nominal/concrete register values and their origins,
+physical/affine memory bases, aliases, I/O setup, context/read predicates and
+memory-write barriers), three counts24B, and up to32 stack/base/field cells per
+domain. Zero cells still requires6,064B of semantic state; absence of cells does
+not erase unknown-write barriers or type conflicts. Counts control live arrays,
+not the complete meaning of the state.
+
+| Stage / current code | Read/write ownership and actual motion |
+| --- | --- |
+| `typed_flow_recompute_node_input` | Ordinary predecessor lends const `typed_out`, no payload copy just to traverse edge. First live predecessor copies active bytes into mutable input; subsequent predecessors must-join into it. Guarded predicate and DBF-cell refinement copy to a temporary first. |
+| `typed_flow_process_node` / `typed_flow_solve_region_mode` | Mutate a local next state from node input, compare exact semantics, copy changed live output back. Fixed-point visits repeat this work. Inactive tails already stay out of packet copies. |
+| `typed_flow_call_entry_input` / admitted provider | Builds callee entry from the caller's pre-call state and ABI/accepted import partitions, not ordinary post-call output. Nominal type, physical/pointer origin and unknown domains remain independent. Prefix/entry locals are dense values too. |
+| `typed_state_equal` / `typed_state_merge_into` | Read registers/aliases/predicates and counted slot sets directly; mutate destination meet, OR write barriers and withdraw lost must-values. Require actual `M68kRenderTypedState *`, not live spans. |
+| Counter-loop retention | `M68kLoopEntryState` owns a typed value and platform value; `typed_state_copy` captures independent live data. |
+| Incremental SCC retention | `old[k]=g->nodes[n]` retains independent by-value node states before mutation; later equality reads them by address. |
+| Region before/after | Node workspace reuses capacity, not facts. Lookup/graph arenas and borrowed policy/KB identities have solve lifetimes; snapshots cannot outlive those owners or arena rewind. No cross-revision warm state is retained. |
+
+Same-engine prior ordinary ledger: producer11 nodes /54 paired-phase visits,
+852,808B workspace; typed capacity741,664B vs133,680B live;320 copies1,971,488B
+vs10,787,840 capacity-equivalent. Reader3 nodes /6 visits,232,584B workspace;
+202,272B vs36,384B live;48 copies296,784B vs1,618,176 equivalent. Entry3 producer
+rows,14,448B instruction FFI input,51 requests /470,930B. These are different
+accounting scopes; graph peak capacity is not total native heap/RSS. They are
+prior pinned measurements, not a new allocator or normal-workflow result here.
+
+### One common representation, not an adapter
+
+The proposed primary value has an always-present core and three counted
+contiguous cell spans, one operation-owned storage law. Const `StateRead` borrows
+core/spans for a node, predecessor, imported boundary or retained snapshot.
+`StateEdit` has a unique writable core and explicitly reserved mutable domains.
+Freeze retains/owns an immutable lease; restore checks the same graph/node/
+generation and transfers ownership explicitly. All semantic operators use those
+views directly. The roots/entry provider must construct that representation
+**directly**, not build dense values then pack them. No per-cell heap allocation,
+long-lived cache, second solver or density-based precision/refusal rule.
+
+A domain reserve/mutation barrier must precede returning a writable cell pointer;
+reallocation cannot invalidate a pointer held across transfer/join. A snapshot
+lease cannot silently alias mutable core, even when all cell counts are zero.
+Before/after phase reset must release ownership safely and never retain prior
+facts/policy pointers. Full and selected producers, ordinary edges, guarded and
+call-entry temporaries, loop and SCC snapshots must share this law. Publication
+still consumes the same owned source/fact results; state packets do not become
+another portable authority or serialized result.
+
+This is the required retirement boundary, not implementation by typedef:
+
+1. Make join/equality read checked core/cell spans without expanding a state.
+2. Give transfer and entry construction explicit mutable ownership and bounded
+   reserve; replace uninitialized-destination value copies as well as raw
+   by-value locals/assignments.
+3. Replace both snapshot consumers with explicit freeze/restore lifetimes,
+   including retained/nested states and arena rewind; remove raw node assignment
+   only after equivalent isolation is proved.
+4. Remove the old dense mutating/working representation and adapters in the
+   qualified shared path. No second writable model left behind.
+
+### One adversarial discriminator, using the actual kernels
+
+`test_actual_join_and_effects_expose_live_value_boundary` compiles a test-only
+consumer of the existing `m68k_analysis_render_lookup.c` and links the unchanged
+native library. It uses actual `typed_state_merge_into`, copy/equality,
+`typed_region_apply_call_memory` and opaque invalidation—not another transfer
+interpreter.0/1/8/31/32 cells in **all three** domains × four explicit-empty/
+unknown memory/escape combinations, poisoned inactive tails, retained restore,
+and an alias-negative that changes actual semantic equality via a write barrier.
+
+The compact block owns exactly core+live cells+counts. Its storage can round-trip
+the tested values. But the existing kernels reject that direct type; parity is
+achieved only after expansion to two dense scratch states. A shallow snapshot
+handle changes the retained value when the mutable alias changes its unknown
+barrier, even at zero cells. The deliberate mutation is restored and checked with
+actual `typed_state_equal`; it is not just a pointer-equality assertion.
+
+For explicit-empty effects, controlled four-state working/snapshot sequence:
+
+| Cells/domain | Dense four-state reservation | Compact four-state storage | Required dense scratch | Dense moved bytes | Compact+adapter moved bytes |
+| --- | ---: | ---: | ---: | ---: | ---: |
+|0|134,848|24,256|67,424|24,256|30,320|
+|1|134,848|27,712|67,424|27,712|34,640|
+|8|134,848|51,904|67,424|51,904|64,880|
+|31|134,848|131,392|67,424|131,392|164,240|
+|32|134,848|134,848|67,424|134,848|168,560|
+
+Every case has extra payload movement. At saturation candidate storage+scratch
+is202,272B versus134,848B dense; main-sequence traffic is+25%. Those columns are
+optimistic about native input construction: the two initial dense→compact inputs
+add another2×live-state bytes (67,424B at saturation), yielding235,984B vs134,848B
+(+75%) unless the provider itself migrates. Receipt labels those initial bytes as
+source-derived from the two actual captures. Alias-negative expansion copies are
+reported separately, not hidden in the comparison.
+
+All20 actual helper parity/control cases pass; the **direct adoption gate is
+red**. Unknown/escape effects withdraw canonical memory, preserve independent
+nominal register meaning, and retain barriers instead of becoming explicit
+empty. The zero-cell case still differs semantically under an unknown-write
+barrier. This is helper-level parity, **not** full instruction transfer, custom
+nominal graphs, source rendering or raw/disk save qualification.
+
+Allocation measurement is six actual explicit heap blocks per case, including
+the dense oracle, two-state scratch and four compact allocations. At saturation
+337,120 requested payload bytes all coexist at the report point; compact+scratch
+owns202,272B of that, with134,848B dense oracle. These are actual controlled block
+requests/live payload at that point, not general allocator peak/usable capacity,
+stack usage, RSS or a normal-entry allocation count. Sparse case totals226,528B.
+Moved bytes are logical C payload stores/copies, not measured cache/bus traffic.
+No CPU-cache or solver/250ms speed claim.
+
+### Comparison, disposition and exact blocker
+
+- **Current dense value:** correct isolation; reservation wastes inactive tails,
+  but copies already avoid them and ordinary edges already borrow. Compact
+  storage alone cannot claim those copies as newly eliminated work.
+- **Rejected snapshot-only design:** prior31-cell kernel saved~2.1% retention but
+  added46.75% copy traffic and21.8% median CPU. That old benchmark is not rerun or
+  compared with current normal request time. Required read expansion was the
+  architectural cause of that rejection.
+- **Compact storage behind existing kernels:** rejected by the new discriminator
+  across actual join/effect/snapshot boundaries. Per-domain lazy maximum32 blocks
+  also cannot claim live-proportional storage when each domain has one cell;
+  materializing adapters or moving copies to entry would repeat the old mistake.
+- **Shared direct live value:** potentially removes reservation and read expansion,
+  but **not implemented or qualified** by this fixture. It needs one ownership
+  migration through the named consumers, not a new container or pool beside them.
+
+**Blocker:** current semantic read/mutate APIs and implicit by-value lifetimes do
+not express the proposed borrowed/owned spans. Simply replacing arrays with
+pointers breaks snapshots and destination initialization; retaining dense
+adapters demonstrably loses at dense state and adds traffic even when sparse.
+No safe partial adoption can retire the old runtime in this pass. Keep the
+existing correct model; no ABI change, helper deletion or allocator tweak.
+Mark `m68k_typed_state_packet.h`, guarded-entry locals, both snapshot consumers
+and full/selected root construction as one replacement unit. Retire this
+rejection fixture only when that direct shared unit is adopted and its old
+mutating layout/assignments are actually removed.
+
+Entry51/49 and470,930/466,630B stay real reds. Call accounting316 worker /308 region
+and the unchanged exact350 diagnostic remain as pinned; no padding. Normal raw/
+disk0/64 semantic/retraction/reopen/inverse/concurrency, publication guards,
+index caps and independent frozen-byte evidence are unchanged, not requalified
+from this kernel. v33 composed usable max316ms still fails250ms.
+
+Two C discriminator compilations/tests17.09+15.90s; second strengthened the alias
+negative to actual semantic inequality and explicit-empty control. **Zero native
+backend rebuilds**, normal timing loops, snapshot benchmark repeats, integrated
+runs or new frozen media proofs. No writer/storage/packing/migration/default/
+authority/private-media/F.O.F.T./target/merge change.
