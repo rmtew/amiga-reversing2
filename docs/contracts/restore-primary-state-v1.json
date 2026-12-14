@@ -646,6 +646,44 @@
         "parent_reds_match": true,
         "boundary": "shared physical-policy logical alias reader expects retired representation; declaration-order assertions not reached"
       }
+    },
+    "physical_owner_contract": {
+      "source": "aab41d2935e2032a991df159cbdb81352153db06",
+      "receipt": "docs/validation/restore-physical-owner-contract-v1.json",
+      "status": "normal physical-owner correctness and declaration-order repaired; focused caps preserved; integrated and runtime unchanged red",
+      "authority": "same keyed producer-qualified type and physical owner records; aliases authenticate primary meaning; cold order is emission order only",
+      "qualified": [
+        "raw/disk declaration order, actual semantic save, cold reopen/exact inverse",
+        "raw/disk physical binding withdrawal/rejoin/current references, exact pin and frozen native/vasm bytes",
+        "original disjoint physical binding composition and non-LIFO inverse; original overlapping conflict/refreshed retry",
+        "original layout lifecycle and retained layout metadata"
+      ],
+      "retired": [
+        "retired alias DTO decoding for accepted primary",
+        "legacy ordinal enumeration for append physical/declaration reader",
+        "whole-update writable independent-policy projection for admitted keyed authority"
+      ],
+      "sentinels": {
+        "work_resource_overlap_pass": 17,
+        "entry_pass": 4,
+        "normal_physical_frozen_pass": 2,
+        "native_builds": 0,
+        "integrated_runs": 0,
+        "timing_runs": 0,
+        "final_frozen_caps_guard_pass": 5
+      },
+      "remaining": [
+        "query and source-selection retained endpoints",
+        "static expression producer identity",
+        "plain-label staging and mixed-comment inverse",
+        "harness binding/setup",
+        "251.1ms tail and all-cohort measured regression",
+        "unavailable machine inputs; whole replacement and migration unqualified",
+        "disk authored rename+unrelated note inverse: project semantic dependency, matched pre-guard red"
+      ],
+      "prior_integrated_and_runtime_pins_unchanged": true,
+      "initial_source": "95a35f3c",
+      "preimage_guard": "Complete accepted binding mandatory; newly authored after-state consumers only. Normal acceptance red then refusal green."
     }
   }
 }

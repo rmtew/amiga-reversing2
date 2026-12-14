@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest checkpoint: [operation-owned changed frontiers](#operation-owned-changed-frontiers--1775cd08), product `1775cd08`, corrected live harness `f186ff78`, engine `50da6aab…ef409`. The narrow real raw/disk work and native-resource caps pass; the matched disk64 warm maximum is **251.1 ms**, and integrated breadth remains **7/52 pass**. See [the stage receipt](validation/restore-publication-claim-set-v1.json), [paired runtime](validation/restore-publication-runtime-pairs-v1.json) and [single integrated result](validation/restore-publication-integrated-f186ff78.json). No default, migration, authority or replacement-readiness credit.
+Latest checkpoint: [physical-owner reader/writer contract](#physical-owner-readerwriter-contract--95a35f3c), implementation `aab41d29` (initial repair `95a35f3c`), unchanged engine `50da6aab…ef409`. Normal raw/disk binding, retraction/rejoin, declaration-order, reopen/inverse and frozen native/vasm controls pass. The six-axis scoped work/resource caps remain green. [Focused evidence](validation/restore-physical-owner-contract-v1.json) does **not** change the [7/52 integrated / 155/159 compatibility baseline](validation/restore-publication-integrated-f186ff78.json) or the measured [251.1 ms tail and median regressions](validation/restore-publication-runtime-pairs-v1.json). No new timing claim or cutover.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -17097,3 +17097,103 @@ returns a typed `PrimaryRecord`. This is a real retained-reader retirement gap,
 not missing alias evidence to fabricate or a test to relax. It also explains the
 first physical-layout blocker in the integrated run. Its shared typed alias
 contract must be repaired/qualified before wider physical/order coverage is green.
+
+
+## Physical-owner reader/writer contract —95a35f3c
+
+The integrated blockers had three connected causes. The retained physical reader
+expected retired `{kind: alias, target: ...}` values while the current writer
+produces typed primary headers. The layout reducer and recomposer created real
+nominal consumers without their authored subject bindings. The retained wider
+component updater treated an optional independent-assertion DTO as another
+writable form of the keyed source/namespace authority.
+
+The physical and nominal policy readers now share primary descriptor validation:
+owner, alias target, meaning/size and zero alias count must agree. A selected
+physical row validates its required aliases against the same canonical records;
+missing, wrong-owner and changed-meaning aliases refuse. Cold physical/declaration
+enumeration validates the full inventory and canonical cold order instead of
+sorting the deliberately zero selected ordinals. No legacy alias fallback was
+added. Both existing raw/disk declaration-order tests now reach their original
+semantic save, exact old pin, cold reopen and inverse assertions.
+
+The existing shared authored-subject transition now covers layout reduction and
+owner recomposition before native capture. No post-read binding repair, invented
+identity or second writer is involved. The original normal binding/retraction
+case, conflicting clients and independent physical binding clients pass, including
+zero discard/retry composition, both operands, foreground note, clean oracle,
+non-LIFO selective inverses and later overlap refusal. Layout lifecycle and
+retained layout metadata also pass. These five focused scenario passes are not
+added to the integrated tally.
+
+The wider component writer no longer dereferences/re-emits an admitted keyed
+authority through the optional DTO; its existing full native authority producer
+owns replacement. Both original compatibility layout/removal tests now finish
+functional operations. One final observer was stale: absence of independent
+storage assertions does not imply absence of source/namespace authority. It now
+requires a valid namespace-only authority, no independent DTO and exact original
+policy. A wrong-owner negative now injects a genuine typed record and subject;
+an unowned-occurrence negative now reaches the cold ownership assertion with a
+valid typed record, rather than failing early on a retired record tag.
+
+Validation and scope:
+
+- Reader/order/default-owner controls: 30/31 passed in 81.60 s; the one stale
+  wrapper injector was corrected and its focused replacement passes. Both
+  originally blocked declaration-order tests and all three new alias falsifiers
+  pass. This is not a second whole compatibility qualification.
+- New normal raw/canonical-disk physical scene: 2 pass, 12.50 s. Actual CLI/server
+  saves bind physical elements to the same type subjects, current source/outgoing
+  references agree after restart, removal retracts the field, inverse rejoins,
+  an exact old pin stays readable and final inverse restores the original
+  revision. One raw and one all-member disk native/vasm proof pass; disk includes
+  linked placement, isolated overlay/data owners and independent media re-decode.
+- Fixed candidate work/resource/overlap subset: 17 pass, 68.80 s, including all
+  six unchanged work-axis caps, original 350 native ceilings, normal independent
+  and conflicting raw/disk clients and the corrected cold-occurrence negative.
+- Entry resource controls: 4 pass, 58.38 s; 46 requests /350,035 requested bytes
+  at raw/disk 0/64 against unchanged 49 /466,630. Native engine unchanged; builds0.
+
+All actual point **and range** routes, hash/parse/write bytes, locked bytes and
+barriers remain in the receipt. Counts are bounded, not exactly flat; the old
+exact-equality observations remain diagnostic. No performance improvement is
+inferred from these correctness repairs or heavy-observer samples. No timing or
+integrated rerun was made. The prior all-cohort slower medians and disk64 251.1 ms
+maximum still fail their original acceptance condition.
+
+Remaining blockers are narrower and concrete: retained execution/observation and
+code-selection cases now reach unsupported query endpoints; retained scoped
+inspection still names retired source selections. Element-reference publication
+now reaches a missing native static-expression producer identity. Plain-label
+object staging, mixed semantic/comment selective inverse, HEAD/member/frame
+harness bindings and unavailable machine inputs remain separately red. Those
+setup/endpoint stops provide no latency or lifecycle credit. The baseline remains
+7/52 and155/159 at its original pin; no broad replacement readiness is claimed.
+
+Retired only the exercised duplicate assumptions/adapters above. Default component
+physical writers have real default callers and remain; append never falls back to
+them. No physical format, existing stores, migration/history policy, defaults,
+authority, targets, private media/FOFT, Pandora tools or merge changed.
+
+
+Final safety qualification at `aab41d29`: a real normal layout-rename falsifier
+found that the shared transition could fill a missing **accepted** authored
+reference (red, 4.04 s). It now requires complete preimage binding before binding
+actual new consumers. No old claim is refreshed to make it current. The negative,
+three of four raw/disk occupied-name/note identity controls, and the retained
+layout control pass (5/6, 33.46 s). The disk unrelated-note identity inverse still
+refuses `project inverse semantic dependency`; the same unchanged test also
+fails at the matched pre-guard `95a35f3c` (6.52 s), separately pinned. An initial
+detached-checkout setup stop lacked its ignored targets/ext directories and is
+not evidence of that product failure; the fixture was repaired before comparison.
+
+The final fixed source reruns only the affected physical workflow and two heavy
+code64 sentinels: **5 pass /26.97 s**, including actual missing-binding refusal,
+normal raw/disk retraction/rejoin/reopen/inverse, and final native/vasm raw plus
+all-member disk frozen proofs. These final proofs supersede the earlier positive
+milestone's proofs; both costs remain in the receipt. All original caps stay
+unchanged. Entry resources and the six-axis matrix remain pinned to the prior
+shared-positive candidate, with the two code64 cases and actual 350-request native
+counters rechecked after the host-only refusal guard. No timing, native rebuild or
+integrated rerun follows this safety change. Broader inverse, endpoint, fixture,
+latency and replacement gates remain red as listed above.

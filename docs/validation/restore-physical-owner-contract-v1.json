@@ -1,0 +1,943 @@
+{
+  "baseline": "d4728fa19d05a898ff09fcf1103682922ed4ea3d",
+  "final_candidate": {
+    "command": "python -m pytest -q tests/test_restore_physical_owner_contract.py 'tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[False-code-64]' 'tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[True-code-64]'",
+    "frozen": [
+      {
+        "definition_root_pin": {
+          "revision": "7554bd2a44a31cf088cc479f8749f110597b53412db52f3bb2afcf7e250b9ea1",
+          "snapshot": "50af5dba965bd7edda031d18520f98b85a5e05b8a66b55d1472ae6f707220b2f"
+        },
+        "disk": false,
+        "exact": true,
+        "framework_exact": true,
+        "original_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+        "output_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+        "receipt_id": "1bf7f6e9d5defef8a6996c858b06f19c6929db77ac3b7de02583c45d2e8d08ed",
+        "source_package_sha256": "483354050aa3af00ed9d01b441ab729223374cb5c3f4280a05eec907811015d7",
+        "subject_revision": "7554bd2a44a31cf088cc479f8749f110597b53412db52f3bb2afcf7e250b9ea1"
+      },
+      {
+        "complete_media_coverage": true,
+        "definition_root_pin": {
+          "revision": "d7cec4ff52f576d4115c1ebc49ed73afd2391616c73facbf5042bacab15f7b77",
+          "snapshot": "88599b8bdb88e597552a57f25d205a2b2482b9f918fc652ef623fcd4861d8806"
+        },
+        "disk": true,
+        "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+        "exact": true,
+        "independent_redecode": true,
+        "media": {
+          "custom": {
+            "sha256": "24044f158f241c7c48e57dd03572035730898d22e79d146d13b36985641f7d21"
+          },
+          "dos": {
+            "sha256": "777ac2101e24d121451a10b1250137d2ab3f3ec1a174b93ac19d3e6b82234ff3"
+          }
+        },
+        "members": {
+          "main": {
+            "bytes": 44,
+            "kind": "independent_assembly",
+            "native_exact": true,
+            "sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+            "vasm_exact": true
+          },
+          "overlay": {
+            "bytes": 4,
+            "kind": "independent_assembly",
+            "native_exact": true,
+            "sha256": "620ceb941395e4876037533f7c0bdc1d9f1f9684832277761556a1a26ffe3c46",
+            "vasm_exact": true
+          },
+          "palette": {
+            "bytes": 4,
+            "kind": "independent_assembly",
+            "native_exact": true,
+            "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+            "vasm_exact": true
+          },
+          "return_view": {
+            "bytes": 2,
+            "kind": "assembled_owner_slice",
+            "sha256": "1ceeabf0c6a5a30bad12cdac0e3ab015a7188a42e6aebb556aad00bb9cd693ad"
+          }
+        },
+        "receipt_id": "d71d23a0479422b55604f6a06ffc4b1e85ff5ddb535f2577c65cdcd0f6143ea0",
+        "source_package_sha256": "50d0e71127f1ed54928c2111bdd33eb5dddc940f1a173e96e9061cc46b15f78f",
+        "subject_revision": "d7cec4ff52f576d4115c1ebc49ed73afd2391616c73facbf5042bacab15f7b77",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825"
+      }
+    ],
+    "result": {
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "5",
+      "time": "26.969"
+    },
+    "source": "aab41d2935e2032a991df159cbdb81352153db06",
+    "work": [
+      {
+        "axis": "code",
+        "count": 64,
+        "disk": false,
+        "native_requested_bytes": 1778742,
+        "native_requests": 350,
+        "source_reads": [
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "violations": [],
+        "work": {
+          "budget_index_hash_bytes": 910770,
+          "budget_index_hash_bytes_under_lock": 225415,
+          "budget_index_parse_bytes": 234531,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 103240,
+          "budget_point_routes": 585,
+          "budget_range_routes": 280,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 4286,
+          "index_node_lookups_under_lock": 0,
+          "total_routes": 865
+        }
+      },
+      {
+        "axis": "code",
+        "count": 64,
+        "disk": true,
+        "native_requested_bytes": 1778742,
+        "native_requests": 350,
+        "source_reads": [
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "violations": [],
+        "work": {
+          "budget_index_hash_bytes": 907032,
+          "budget_index_hash_bytes_under_lock": 212695,
+          "budget_index_parse_bytes": 246385,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 99135,
+          "budget_point_routes": 705,
+          "budget_range_routes": 290,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 5342,
+          "index_node_lookups_under_lock": 0,
+          "total_routes": 995
+        }
+      }
+    ]
+  },
+  "fixed_candidate": {
+    "entry_command": "python -m pytest -q tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites",
+    "entry_resources": [
+      {
+        "native_allocation_calls": 46,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 350035,
+        "test": "test_active_admission_owns_complete_source_sites[False-0]"
+      },
+      {
+        "native_allocation_calls": 46,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 350035,
+        "test": "test_active_admission_owns_complete_source_sites[True-0]"
+      },
+      {
+        "native_allocation_calls": 46,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 350035,
+        "test": "test_active_admission_owns_complete_source_sites[False-64]"
+      },
+      {
+        "native_allocation_calls": 46,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 350035,
+        "test": "test_active_admission_owns_complete_source_sites[True-64]"
+      }
+    ],
+    "entry_result": {
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "4",
+      "time": "58.381"
+    },
+    "result": {
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "17",
+      "time": "68.790"
+    },
+    "source": "95a35f3c",
+    "work": [
+      {
+        "axis": "code",
+        "count": 0,
+        "disk": false,
+        "native_requested_bytes": 1778742,
+        "native_requests": 350,
+        "source_reads": [
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "violations": [],
+        "work": {
+          "budget_index_hash_bytes": 856627,
+          "budget_index_hash_bytes_under_lock": 216458,
+          "budget_index_parse_bytes": 213900,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 101318,
+          "budget_point_routes": 585,
+          "budget_range_routes": 280,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 4163,
+          "index_node_lookups_under_lock": 0,
+          "total_routes": 865
+        }
+      },
+      {
+        "axis": "code",
+        "count": 64,
+        "disk": false,
+        "native_requested_bytes": 1778742,
+        "native_requests": 350,
+        "source_reads": [
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "violations": [],
+        "work": {
+          "budget_index_hash_bytes": 913897,
+          "budget_index_hash_bytes_under_lock": 225954,
+          "budget_index_parse_bytes": 235669,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 103480,
+          "budget_point_routes": 585,
+          "budget_range_routes": 280,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 4295,
+          "index_node_lookups_under_lock": 0,
+          "total_routes": 865
+        }
+      },
+      {
+        "axis": "storage",
+        "count": 64,
+        "disk": false,
+        "native_requested_bytes": 1778742,
+        "native_requests": 350,
+        "source_reads": [
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "violations": [],
+        "work": {
+          "budget_index_hash_bytes": 879842,
+          "budget_index_hash_bytes_under_lock": 219663,
+          "budget_index_parse_bytes": 223185,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 102038,
+          "budget_point_routes": 585,
+          "budget_range_routes": 280,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 4164,
+          "index_node_lookups_under_lock": 0,
+          "total_routes": 865
+        }
+      },
+      {
+        "axis": "code",
+        "count": 0,
+        "disk": true,
+        "native_requested_bytes": 1778742,
+        "native_requests": 350,
+        "source_reads": [
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "violations": [],
+        "work": {
+          "budget_index_hash_bytes": 853635,
+          "budget_index_hash_bytes_under_lock": 203956,
+          "budget_index_parse_bytes": 226004,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 97187,
+          "budget_point_routes": 705,
+          "budget_range_routes": 290,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 5219,
+          "index_node_lookups_under_lock": 0,
+          "total_routes": 995
+        }
+      },
+      {
+        "axis": "code",
+        "count": 64,
+        "disk": true,
+        "native_requested_bytes": 1778742,
+        "native_requests": 350,
+        "source_reads": [
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "violations": [],
+        "work": {
+          "budget_index_hash_bytes": 909291,
+          "budget_index_hash_bytes_under_lock": 213181,
+          "budget_index_parse_bytes": 247102,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 99349,
+          "budget_point_routes": 705,
+          "budget_range_routes": 290,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 5351,
+          "index_node_lookups_under_lock": 0,
+          "total_routes": 995
+        }
+      },
+      {
+        "axis": "owners",
+        "count": 64,
+        "disk": true,
+        "native_requested_bytes": 1778742,
+        "native_requests": 350,
+        "source_reads": [
+          24,
+          28,
+          58,
+          62,
+          64,
+          68,
+          72,
+          76,
+          80,
+          84,
+          88,
+          90,
+          94,
+          98,
+          102,
+          106,
+          108,
+          112
+        ],
+        "violations": [],
+        "work": {
+          "budget_index_hash_bytes": 903217,
+          "budget_index_hash_bytes_under_lock": 204890,
+          "budget_index_parse_bytes": 250288,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes": 97267,
+          "budget_point_routes": 705,
+          "budget_range_routes": 290,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "index_node_lookups": 5261,
+          "index_node_lookups_under_lock": 0,
+          "total_routes": 995
+        }
+      }
+    ],
+    "work_resource_overlap_command": "python -m pytest -q tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff tests/test_restore_append_primary_handoff.py::test_append_normal_two_clients_rebase_or_refuse tests/test_restore_append_cold_order.py::test_cold_enumeration_rejects_unowned_primary_occurrence"
+  },
+  "focused_runs": [
+    {
+      "dirty_diff": "e1bf8456ba3769a845102bece6619fb04ad2f40068790caeb3e18c25602fe319",
+      "qualification_credit": false,
+      "run": "restore-physical-baseline.json",
+      "selected": [
+        {
+          "case": "layouts_create_change_remove",
+          "correctness": "pass",
+          "evidence": null,
+          "reason": null
+        }
+      ],
+      "source": "d4728fa19d05a898ff09fcf1103682922ed4ea3d"
+    },
+    {
+      "dirty_diff": "e1bf8456ba3769a845102bece6619fb04ad2f40068790caeb3e18c25602fe319",
+      "qualification_credit": false,
+      "run": "restore-physical-workflows.json",
+      "selected": [
+        {
+          "case": "record_binding",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: semantic propagation: accepted policy lacks authored reference coverage"
+        },
+        {
+          "case": "concurrent_conflict",
+          "correctness": "fail",
+          "evidence": {
+            "analysis_scope": "whole accepted CFG",
+            "background_error": "semantic propagation: accepted policy lacks authored reference coverage",
+            "background_outcome": "refused",
+            "busy_rejection_is_dependency_proof": false,
+            "changed_components": [],
+            "discarded_work": 1,
+            "overlapping_owner": true,
+            "retried_work": 0
+          },
+          "reason": "ContractFailure: second semantic job was refused before dependency reconciliation: semantic propagation: accepted policy lacks authored reference coverage"
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "correctness": "fail",
+          "evidence": {
+            "analysis_scope": "whole accepted CFG",
+            "background_error": "semantic propagation: accepted policy lacks authored reference coverage",
+            "background_outcome": "refused",
+            "busy_rejection_is_dependency_proof": false,
+            "changed_components": [],
+            "discarded_work": 1,
+            "overlapping_owner": false,
+            "retried_work": 0
+          },
+          "reason": "ContractFailure: second semantic job was refused before dependency reconciliation: semantic propagation: accepted policy lacks authored reference coverage"
+        },
+        {
+          "case": "retained_layout_metadata",
+          "correctness": "pass",
+          "evidence": null,
+          "reason": null
+        },
+        {
+          "case": "retained_element_reference",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: semantic propagation: static expression lacks native producer identity"
+        },
+        {
+          "case": "retained_execution_views",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: semantic propagation: accepted policy lacks authored reference coverage"
+        },
+        {
+          "case": "retained_observation_views",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: semantic propagation: accepted policy lacks authored reference coverage"
+        },
+        {
+          "case": "retained_scoped_routes",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: semantic propagation: accepted policy lacks authored reference coverage"
+        },
+        {
+          "case": "retained_code_selections",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: query: append fixture operation unsupported; no storage fallback: query"
+        }
+      ],
+      "source": "d4728fa19d05a898ff09fcf1103682922ed4ea3d"
+    },
+    {
+      "dirty_diff": "ce38a3bcb2d348e57a9aa8d452359754fbdab0f3c134a309888d08b8f8cbdefc",
+      "qualification_credit": false,
+      "run": "restore-physical-binding.json",
+      "selected": [
+        {
+          "case": "record_binding",
+          "correctness": "pass",
+          "evidence": null,
+          "reason": null
+        },
+        {
+          "case": "concurrent_conflict",
+          "correctness": "pass",
+          "evidence": {
+            "analysis_scope": "whole accepted CFG",
+            "background_error": "semantic propagation: dependency_conflict: effective owner contribution does not match independent definitions",
+            "background_outcome": "conflict",
+            "busy_rejection_is_dependency_proof": false,
+            "changed_components": [],
+            "discarded_work": 1,
+            "explicit_refresh_retry": true,
+            "foreground_before_release": true,
+            "native_invocations_before_release": 2,
+            "overlapping_owner": true,
+            "retried_work": 0,
+            "useful_overlap_seconds": 0.5782105199905345
+          },
+          "reason": null
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "correctness": "fail",
+          "evidence": {
+            "analysis_scope": "whole accepted CFG",
+            "background_error": "semantic propagation: dependency_conflict: effective owner contribution does not match independent definitions",
+            "background_outcome": "conflict",
+            "busy_rejection_is_dependency_proof": false,
+            "changed_components": [],
+            "discarded_work": 1,
+            "foreground_before_release": true,
+            "foreground_native_work": {
+              "control_discovery_seconds": 0.000119,
+              "control_read_proof_passes": 1,
+              "listing_rows_built": 0,
+              "native_runs": 1,
+              "scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+              "seconds": 0.13964586799556855,
+              "solver_visit_count": "not_exposed",
+              "source_text_bytes": 0,
+              "subject_accepted_instructions": 9
+            },
+            "native_invocations_before_release": 2,
+            "overlapping_owner": false,
+            "retried_work": 0,
+            "useful_overlap_seconds": 1.1806877490016632
+          },
+          "reason": "ContractFailure: independent semantic owners still hit the conservative whole-subject read set"
+        }
+      ],
+      "source": "d4728fa19d05a898ff09fcf1103682922ed4ea3d"
+    },
+    {
+      "dirty_diff": "bd12f9b1812876f3346b42ac5053c602f3397b47664156fa3c7834c307af388e",
+      "qualification_credit": false,
+      "run": "restore-physical-composition.json",
+      "selected": [
+        {
+          "case": "concurrent_semantic_independent",
+          "correctness": "pass",
+          "evidence": {
+            "analysis_scope": "whole accepted CFG",
+            "background_native_work": {
+              "control_discovery_seconds": 8.7e-05,
+              "control_read_proof_passes": 1,
+              "listing_rows_built": 0,
+              "native_runs": 1,
+              "scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+              "seconds": 1.074573165999027,
+              "solver_visit_count": "not_exposed",
+              "source_text_bytes": 0,
+              "subject_accepted_instructions": 9
+            },
+            "background_outcome": "accepted",
+            "busy_rejection_is_dependency_proof": false,
+            "composition": {
+              "concurrent_label_contributions": 1,
+              "consumers": 3,
+              "input_dependency_rows": 108,
+              "input_subject_instructions": 27,
+              "label_contributions": 1,
+              "namespace_records_read": 64,
+              "native_reruns": 0,
+              "owners": 1,
+              "proof_scope": "native closed read-only subject, unchanged control/request contribution and owned label demands",
+              "result_namespace_claims": 12,
+              "source_partition": "unchanged"
+            },
+            "discarded_work": 0,
+            "foreground_before_release": true,
+            "foreground_native_work": {
+              "control_discovery_seconds": 0.000126,
+              "control_read_proof_passes": 1,
+              "listing_rows_built": 0,
+              "native_runs": 1,
+              "scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+              "seconds": 0.12545432800834533,
+              "solver_visit_count": "not_exposed",
+              "source_text_bytes": 0,
+              "subject_accepted_instructions": 9
+            },
+            "native_invocations_before_release": 2,
+            "non_lifo_undo": "first operand withdrawn, second retained after fresh clean comparison",
+            "overlapping_owner": false,
+            "retried_work": 0,
+            "useful_overlap_seconds": 0.952911790998769
+          },
+          "reason": null
+        },
+        {
+          "case": "retained_execution_views",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: query: append fixture operation unsupported; no storage fallback: query"
+        },
+        {
+          "case": "retained_observation_views",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: query: append fixture operation unsupported; no storage fallback: query"
+        },
+        {
+          "case": "retained_scoped_routes",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: inspect: 'source_selections'"
+        }
+      ],
+      "source": "d4728fa19d05a898ff09fcf1103682922ed4ea3d"
+    }
+  ],
+  "implementation": "aab41d2935e2032a991df159cbdb81352153db06",
+  "initial_product": "95a35f3c",
+  "integrated_runs": 0,
+  "native_builds": 0,
+  "native_sha256": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+  "normal_physical_workflow": {
+    "assertions": [
+      "current source and outgoing references",
+      "layout element subject equals current canonical type subject",
+      "retained physical full/selected reader agrees",
+      "fresh server exact current readback",
+      "real layout removal retracts dependent field and inverse rejoins",
+      "held exact pin survives removal",
+      "exact final revision inverse",
+      "native/vasm raw and all-member disk verification"
+    ],
+    "command": "python -m pytest -q tests/test_restore_physical_owner_contract.py",
+    "frozen": [
+      {
+        "definition_root_pin": {
+          "revision": "93a97a8b5860b139db313a6f4d85c6acbd20295d6fe2b5b18dbe162068d6742e",
+          "snapshot": "4900b3cbe669d655234d0f9b28d6adc8e753f12384cebdd4708915e48b7aaa6a"
+        },
+        "disk": false,
+        "exact": true,
+        "framework_exact": true,
+        "original_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+        "output_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+        "receipt_id": "b0cdf75caf9bedd310e8dc96c7d2aa547810f9011233be79e2fe2cfe969ce3b3",
+        "source_package_sha256": "62d6d3f01b1dc49a1e9b04b09a4fd1d284fa7b89c720e85d3686c81f34b9376e",
+        "subject_revision": "93a97a8b5860b139db313a6f4d85c6acbd20295d6fe2b5b18dbe162068d6742e"
+      },
+      {
+        "complete_media_coverage": true,
+        "definition_root_pin": {
+          "revision": "83ae3d6486f8d71a14bbd509d2dc1c4332a2a2748e173f6d5db7b93bba69c3bc",
+          "snapshot": "e4cd924ca747d4d720233dd35dd13a3d7ea63b12842adb47edb83330c3f5bf9e"
+        },
+        "disk": true,
+        "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+        "exact": true,
+        "independent_redecode": true,
+        "media": {
+          "custom": {
+            "sha256": "24044f158f241c7c48e57dd03572035730898d22e79d146d13b36985641f7d21"
+          },
+          "dos": {
+            "sha256": "777ac2101e24d121451a10b1250137d2ab3f3ec1a174b93ac19d3e6b82234ff3"
+          }
+        },
+        "members": {
+          "main": {
+            "bytes": 44,
+            "kind": "independent_assembly",
+            "native_exact": true,
+            "sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+            "vasm_exact": true
+          },
+          "overlay": {
+            "bytes": 4,
+            "kind": "independent_assembly",
+            "native_exact": true,
+            "sha256": "620ceb941395e4876037533f7c0bdc1d9f1f9684832277761556a1a26ffe3c46",
+            "vasm_exact": true
+          },
+          "palette": {
+            "bytes": 4,
+            "kind": "independent_assembly",
+            "native_exact": true,
+            "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+            "vasm_exact": true
+          },
+          "return_view": {
+            "bytes": 2,
+            "kind": "assembled_owner_slice",
+            "sha256": "1ceeabf0c6a5a30bad12cdac0e3ab015a7188a42e6aebb556aad00bb9cd693ad"
+          }
+        },
+        "receipt_id": "a6d02b728a711950d2d8db025c4929b56f4f4b7a1f6f14c91db59ac79c3da5a6",
+        "source_package_sha256": "c0e32cd13c577245367502d6ea6eea301750dc3993bae38db0712e78f076782f",
+        "subject_revision": "83ae3d6486f8d71a14bbd509d2dc1c4332a2a2748e173f6d5db7b93bba69c3bc",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825"
+      }
+    ],
+    "normal_entry": "existing CLI/server, real native owned generation and single append publisher",
+    "result": {
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "2",
+      "time": "12.503"
+    },
+    "source": "95a35f3c"
+  },
+  "preimage_guard": {
+    "red": {
+      "elapsed_seconds": 4.04,
+      "reason": "normal layout rename accepted an existing missing authored reference",
+      "source": "95a35f3c"
+    },
+    "remaining_red": {
+      "classification": "same pre-existing product red on candidate and pre-guard; no stale-proof weakening",
+      "error": "project inverse semantic dependency",
+      "initial_parent_fixture_error": "detached checkout lacked ignored targets/ext directories; first setup failure not credited; directories/public SDK path restored before matched execution",
+      "matched_pre_guard_result": {
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "1",
+        "time": "6.519"
+      },
+      "matched_pre_guard_source": "95a35f3c",
+      "test": "tests/test_restore_authored_identity.py::test_normal_authored_type_identity_collision_and_inverse[unrelated_note-True]"
+    },
+    "repair": "shared transition requires complete accepted preimage; only actual after-state consumers are bound",
+    "six_check_followup": {
+      "errors": "0",
+      "failures": "1",
+      "skipped": "0",
+      "tests": "6",
+      "time": "33.454"
+    },
+    "source": "aab41d2935e2032a991df159cbdb81352153db06",
+    "test": "tests/test_restore_physical_owner_contract.py::test_layout_transition_refuses_missing_accepted_subject_binding"
+  },
+  "reader_compatibility": {
+    "command": "python -m pytest -q tests/test_restore_append_cold_order.py tests/test_restoration_owner_definitions.py",
+    "focused_recheck": "test_cold_enumeration_rejects_unowned_primary_occurrence passes in fixed-candidate 17-check run",
+    "other_observer_corrections": [
+      "wrong-owner declaration now forges actual PrimaryRecord / nominal subject; refusal remains mandatory",
+      "no independent-storage DTO differs from no source/namespace authority; exact policy retained"
+    ],
+    "remaining_failure_at_run": "stale unindexed test injected retired wrapper, stopped at key/tag validation; changed to real typed unowned occurrence",
+    "result": {
+      "errors": "0",
+      "failures": "1",
+      "skipped": "0",
+      "tests": "31",
+      "time": "81.594"
+    }
+  },
+  "red_baseline": {
+    "declaration_order": [
+      "test_keyed_declaration_proof_survives_cold_order_and_has_exact_inverse[False]",
+      "test_keyed_declaration_proof_survives_cold_order_and_has_exact_inverse[True]"
+    ],
+    "failure": "logical physical alias missing before intended order assertions",
+    "matched_parent": "548df873 also reproduces, preserved prior receipt",
+    "source": "d4728fa1"
+  },
+  "remaining": [
+    {
+      "evidence": "execution/observation/code-selection cases now stop at explicit append query unsupported; scoped routes inspect still source_selections; no credit before intended assertions",
+      "group": "retained endpoints"
+    },
+    {
+      "evidence": "retained_element_reference passes old alias boundary but stops at static expression lacks native producer identity",
+      "group": "owned expression producer"
+    },
+    {
+      "evidence": "plain label rename physical object staging and mixed semantic/comment scalar inverse remain pinned product reds; not attempted",
+      "group": "other writer/inverse"
+    },
+    {
+      "evidence": "HEAD filename, canonical member and operation-frame observers still separate; no silent setup success",
+      "group": "harness bindings"
+    },
+    {
+      "evidence": "prior all-cohort median regression retained; disk64 max251.1ms >250; zero new timing runs, no inherited speed pass",
+      "group": "runtime"
+    },
+    {
+      "evidence": "integrated baseline7/52 and compatibility155/159 unmodified, no arithmetic promotion from focused results; machine inputs unavailable; legacy/migration/default/authority unchanged",
+      "group": "qualification"
+    }
+  ],
+  "retained": "Default component physical storage writers retain actual default callers; append normal saves never dispatch to them. No new authority/fallback or physical layout change.",
+  "retired": [
+    "logical physical alias {kind,target} reader assumption",
+    "append physical/declaration enumeration by legacy component ordinals",
+    "generic wider writer attempt to reconstruct/rewrite admitted physical authority from optional DTO",
+    "retired wrapper-shaped corruption injection (now valid typed wrong-owner/unowned records)"
+  ],
+  "root_causes": [
+    {
+      "cause": "retired alias DTO versus typed primary header",
+      "controls": "missing alias, different owner, different meaning, wrong nominal subject, reordered declarations, exact old pin",
+      "repair": "physical and nominal policy routes use one primary-descriptor owner/meaning check; physical enumeration uses checked canonical cold order and validates the complete alias inventory"
+    },
+    {
+      "cause": "layout reducer/recomposer did not carry authored type consumers",
+      "controls": "binding withdrawal/rejoin, real disjoint two-client composition and selective inverses, true overlap refusal",
+      "repair": "same authored subject transition binds the actual reduced projection before native capture; accepted readers still require complete references"
+    },
+    {
+      "cause": "wider component writer treated the independent-assertion projection as writable keyed authority",
+      "controls": "two original compatibility cases reach final assertions; one stale GROUP absence assertion replaced by namespace-only authority validation and exact original policy / no independent DTO",
+      "repair": "full native authority producer owns source_policy_inputs replacement; removed generic DTO dereference for admitted authority"
+    }
+  ],
+  "schema": "restore-physical-owner-contract-v1",
+  "scope": "fresh opt-in synthetic/public raw and canonical disk; retained component controls separately labelled",
+  "source_files": {
+    "amiga_reversing/disasm/authored_subjects.py": "53b1c65bb988f4cc1db72dab708e7cc48ff15a9e2867960230e23e2588c0fd4e",
+    "amiga_reversing/disasm/effective_metadata.py": "81eb0971d83a36f07a9294f7700896fc582eca1fa8a55a308e6528554723d52f",
+    "amiga_reversing/disasm/restoration_owner_definitions.py": "676c04d2fa5b7d665af414675a13ea4b8c146d17fa67864af1252e318fdc7963",
+    "amiga_reversing/tools/definition_components.py": "37104146f7756c54c8353591dfb04bcc27e6f83dc8d38abac799972caf1ce044",
+    "amiga_reversing/tools/definition_physical_policy.py": "9354d2453e1a43f1730d8091f392068276fbb462664d224f60b99f2343476b73",
+    "amiga_reversing/tools/definition_policy_records.py": "274cbd9b52a2e997e34daa67bb7da178d22281b1aea13eebeb700300cab118f4",
+    "tests/test_restoration_owner_definitions.py": "9f4447345763a4dbc2cdec1a25a464da84ada789b4cd86b2fee7dfbf50acc9dc",
+    "tests/test_restore_append_cold_order.py": "bacb37b3699da35e263a9ccab4b7d7b19554d58b8b6ac990b621f41d6fdb267b",
+    "tests/test_restore_physical_owner_contract.py": "cb0b9694f234054f7c830705523068a22fd28725ad7bb7fa838835e0eb370c5d"
+  },
+  "timing_runs": 0,
+  "unchanged_caps": {
+    "entry_requested_bytes": 466630,
+    "entry_requests": 49,
+    "locked_index_hash_bytes": 262144,
+    "native_requested_bytes": 2768552,
+    "native_requests": 350,
+    "nodes": 8704,
+    "routes": 1024,
+    "usable_seconds": 0.25
+  },
+  "vasm_sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825"
+}
