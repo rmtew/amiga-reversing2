@@ -15241,3 +15241,121 @@ A wrong-owner test incorrectly required passive inspect to read an unused
 declaration; it now tests the selected proof and actual normal field replacement.
 Those failed adapters are not product-pass evidence. The final classification
 comes from the coherent 153.08 s run, with no repeated full qualification loop.
+
+## Shared exact-root selected proof/value frontier (2026-12-14)
+
+Implementation **4ef6fa86**, based on **1c36ecea** (initial handoff **d88770f0**). Exact evidence and commands:
+[`restore-append-shared-selection-v1.json`](validation/restore-append-shared-selection-v1.json).
+Explicit opt-in fresh disposable public fixtures only; primary bytes/schema,
+defaults, authority, legacy access and migration are unchanged.
+
+The new executable red selects a real canonical Pair declaration through the
+normal admitted raw/disk base/code64 stores: metadata plus typed value requires
+**20 node visits, two duplicate shared-branch visits** in every baseline case.
+The proof and value share a canonical key and exact physical root, but metadata
+operations must not read a value merely to learn its ownership/extent. A single
+co-packed decoded entry would violate that boundary. The chosen common access
+contract is therefore a **lazy authenticated routing frontier** with independent
+value extents; no new persistent representation, global cache or authority.
+
+`SelectedRecords` owns the exact store/root/OperationFrame, two keys and encoded
+targets, two pending frontier references and up to two resolved extent references.
+It holds no typed payload. Traversing the metadata path advances the value's
+frontier only through authenticated common branches. After divergence, that
+route is untouched until requested. Both values still go through ordinary
+`AppendStore.get/value`, and every actual node call stays observable. The
+selection rejects another frame/root/key, including **same logical R at different
+physical S1/S2**. Consumed original route and value bytes remain in final fresh
+checks; before/after-value corruption controls refuse. No final guard is removed.
+Native working storage/copies are unchanged. Added Python descriptor/frontier
+allocations were not counted as native allocations; Python allocator count/peak
+and processor-cache effects are not measured here.
+
+**Retirement:** immediate descriptor consumers in the common logical chunk,
+keyed policy and physical declaration readers no longer restart the value path
+at root. Standalone independently requested records still authenticate their own
+route. The old full-root traversal at the migrated boundary is removed, not
+kept behind a flag/fallback. No payload is fetched by metadata-only selection;
+there is no change to whole-order cold meaning or occurrence identity.
+
+The four original red controls now use **18 visits / zero duplicate visits**,
+still one actual payload read when requested and none before it. Five ordinary
+field cap controls pass. All seven regional cohorts, including withdrawal,
+identity rejoin/retraction and final rejoin, pass the **unchanged** v27 caps:
+
+| Cohort | Withdrawal node visits, prior → new | Point routes | Locked index hash bytes |
+|---|---:|---:|---:|
+| raw base | 8,440 → 8,152 | 740 | 160,708 |
+| raw +64 code | 8,968 → 8,667 | 740 | 180,229 |
+| raw +64 storage | 8,440 → 8,152 | 740 | 164,394 |
+| disk base | 8,458 → 8,172 | 745 | 149,109 |
+| disk +64 code | 8,982 → 8,683 | 745 | 167,622 |
+| disk +64 owners | 8,458 → 8,172 | 745 | 149,109 |
+| raw +64 history | 8,449 → 8,161 | 740 | 166,828 |
+
+Node cap remains **8,704**, point-route cap **1,024**, locked hash cap **262,144**;
+no ceilings or observers changed. This removes repeated logical traversal; it
+is not a claim that all corresponding physical bytes were read twice before
+(the existing request read set already shares exact bytes). Absolute hash,
+parse, write and durability counts for both revisions are in the receipt.
+Unrelated source payload/analysis stays zero. Deliberate actual unrelated reads
+and excess real routes still fail their original observers. Regional native
+work remains **290 requests / 1,882,640 requested bytes, 14 affected rows**;
+standalone historical allocation gates are not newly qualified by this number.
+
+Validation: initial red **4 fail at intended duplicate traversal** (7.83 s);
+normal proof/field controls **9 pass** (49.44 s); regional/selection matrix
+**15 pass** (58.88 s); safety/cold/concurrent/frozen controls **45 pass / two
+retained broad type-rename reds** (48.46 s); final exact-S1/S2/absence and deliberate
+observer negatives **3 pass** (7.50 s). The safety pass includes ordinary raw/disk
+independent annotation composition versus actual shared Pair conflict, exact
+selective inverse and cold reopen, order/occurrence/ownership negatives,
+crash/refusal and one final independent raw native+vasm frozen byte proof.
+Final corrected-snapshot qualification is **70 pass** (149.82 s; four paced cases deliberately deselected), including every regional/ordinary cap, unknown/omitted reader closure, corruption, overlap, inverse/reopen and final raw native+vasm proof. All runs used fixed implementation bytes and the unchanged instrumented engine
+`ddc6a2a2…eef6`; no native rebuild or integrated sweep.
+
+The initial handoff introduced duplicate canonical derivation at `record` and
+`_chunk`; four real declaration controls pin that red. The correction validates
+once after alias resolution, with plain independent descriptors retaining their
+own consumption guard. Final late byte checks are unchanged. Introduced work is
+visible: raw withdrawal JSON serialization is **417→442 calls, 785,697→800,435
+bytes**, with a newly explicit meaning check for direct selected policy/physical
+consumers. No duplicate immediate derivation remains; this is not claimed as an
+all-CPU or Python-memory win. Initial results and overhead remain in the receipt.
+
+Final paced matched normal `restoration --stdio` sessions use the same fixtures,
+explicit pinned raw/sealed disk and both real current producer/outside-reader
+source+outgoing-reference views after each acknowledged save. Six saves per
+cohort, 50 ms pacing outside clocks, no heavy observers. Startup/admission/first
+current access are separate. Durable observation includes the existing exact-job
+polling; it is not an internal fsync timestamp.
+
+| Cohort | Parent usable median / max ms | Candidate usable median / max ms |
+|---|---:|---:|
+| raw base | 122.3 / 198.5 | 124.8 / 190.0 |
+| raw code64 | 132.5 / 226.2 | 128.3 / 199.7 |
+| disk base | 130.8 / 190.7 | 141.9 / 201.4 |
+| disk code64 | 125.3 / 195.7 | 144.6 / 206.4 |
+
+The final 24 candidate saves meet **250 ms** in these four warm pinned cohorts;
+this is a narrow observed pass, with **no general speed improvement** established.
+Earlier d88770f0 results remain separately visible: two raw64 candidate tails up
+to 279.9 ms and one disk-base tail at 250.8 ms; its paired parent had two raw64
+misses too. They are not erased or causally attributed to the content-derivation
+correction. The final matched set requalifies changed implementation bytes; no
+sampling/retry loop was used to select green tails. Cold one-shot, mutable clocks,
+sustained tail behavior and whole-disk/integrated readiness remain unqualified.
+The stronger after-last-check external-writer diagnostic is unchanged; the
+supported sole-coordinated-writer integrity contract is not expanded.
+
+**Next shared producer prerequisite, not a second fast path:**
+`definition_type_scopes.save` excludes type add/remove/rename from its closed
+field lane, so `_save_impl` materializes `current.document()` for those edits.
+The two original +64 type-rename tests remain red, with 33→609 rows and multiple
+work cap failures. Applying this same selected input/publication/readback
+contract there requires a complete canonical incoming type/name/use/extent
+frontier and complete replacement/retraction for every affected region and
+outside reader, including namespace changes. Unknown alias/shared-memory effects
+must remain conservative/off-lock. Shared routing does not create that missing
+semantic closure. Canonical multi-owner disk frozen verification for this
+frontier is still unsupported; no broader admission or rewrite is attempted.
