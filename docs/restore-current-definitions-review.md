@@ -15474,3 +15474,106 @@ component backend. Intermediate failures remain in the receipt.
 The four bounded-path reds are executable through the normal entry and keep HEAD
 unchanged when the test forbids whole-owner widening. They are not counted as
 production capabilities removed, integrated passes, or replacement readiness.
+
+## Declaration-only native ownership and stable observation identity (2026-12-14)
+
+**Gate changed:** the two unused-type add/remove reds at `1393baa1` are now
+normal-entry passes. Implementation `393c7bdf`, frozen-consumer tests `cc0bec52`,
+and final conservative reference preflight `d39036af` are recorded separately in
+[the focused receipt](validation/restore-append-declaration-ownership-v1.json).
+This remains the explicitly selected append backend on fresh disposable public
+fixtures. It is not migration, default adoption or integrated qualification.
+
+The existing native region entry now has a declaration-only output domain:
+`accepted-type-declarations-v1`, with **explicit complete-empty code ownership**.
+The same native custom-layout globals/emitter produces both selected and empty
+code generations. No instruction is borrowed; Python does not emit declarations.
+There is no invented empty memory/escape effect. The typed result authenticates
+owner/input/context/engine and matches the exact proposed declaration and policy
+records. The existing reducer, MutationBatch and one atomic publisher consume it.
+Positive/absent type, reverse type-reference, entry, callable, physical-owner and
+namespace claims remain checked. Existing final consumed/new byte and mutable
+original/tool checks are unchanged.
+
+An empty-source proof is produced only from actual native symbol/use capture at
+full admission. It is bound to the authenticated primary source/model identities
+and runtime-alias state. Any source change invalidates that proof conservatively;
+it cannot stand in for an omitted contextual reader. Unknown code ownership,
+omitted native declarations, changed consumers and real namespace collisions
+refuse or require the existing wider producer. Referenced new declarations widen
+before the narrow reducer is given an incomplete type table. This class does not
+authorize general type/layout or external-reader propagation.
+
+**Identity/retirement:** persisted custom nominal observations now carry canonical
+`{owner, name}` references. Actual producer-local numeric slots are converted at
+the capture boundary. Cold native interchange lowers against the actual current
+policy order. Delete/order changes no longer rewrite unrelated observation cells.
+The global `append_native_type_order` record, its reader/writer and
+`bind_observation_type_ids` adapter are removed. Fresh disposable schema is
+`append-keyed-family-v3`; old disposable layouts refuse explicitly. No old-store
+access or compatibility policy changed. The duplicate named-region globals
+emission block is replaced by the shared native helper. Whole-owner preparation
+is not used for the certified declaration class; dependent/unknown classes keep
+explicit wider analysis, without bounded-work credit.
+
+**Ownership ledger:** one operation owns the selected before/after type records,
+two serialized native policy inputs, borrowed zero-length instruction arrays,
+the native globals preview and returned JSON. Native previews/text are destroyed
+at the synchronous boundary. The portable result and exact claims live through
+publication only; current readback owns its independent authenticated frame.
+Admission adds one actual native identifier capture and transient per-type use
+inventory; it is not a second source authority. Its extra CPU/peak is **not
+separately measured** here. Native requested bytes below are allocator requests,
+not total stack/capacity, live/peak/RSS or Python allocations. No hardware-cache or
+new latency result is claimed.
+
+The unchanged v27 caps pass for add/remove/unused rename, raw and canonical disk
+owner, at **0/64 unrelated types**. No source/model contribution changes; actual
+current source payload reads are restricted to the selected 6/10 sites. Native
+work is flat: add/remove **18 requests, 55,921/55,917 requested bytes**; rename
+**22 requests, 90,182 bytes**; zero decoded instructions. Cold authored-order
+vectors remain genuine enumeration data and their bytes grow with type count:
+
+| Operation | Raw nodes 0/64 | Disk nodes 0/64 | Raw total index hash B 0/64 | Raw locked index hash B 0/64 |
+|---|---:|---:|---:|---:|
+| add | 952 / 952 | 979 / 979 | 282,343 / 313,789 | 54,522 / 65,004 |
+| remove | 1,067 / 1,067 | 1,094 / 1,094 | 257,827 / 291,361 | 46,350 / 57,528 |
+| unused rename | 1,262 / 1,262 | 1,289 / 1,289 | 302,368 / 334,942 | 61,197 / 72,055 |
+
+Each operation observed two file barriers, one under the publication lock; no
+index parsing/writing or node lookup under that lock. This is bounded-index
+acceptance, not exact-total equality. Retained original call resource controls
+pass **298 requests / 1,891,182 B** against 350 / 2,768,552; entry controls pass
+**46 / 350,035 B** against 49 / 466,630 at raw/disk code0/64. No ceiling changed.
+
+**Evidence/process:** pinned `cc0bec52` type suite **42 pass / three explicit
+failures**, 83.57 s. Independent cap/corruption/cold-order/default field+call
+resource controls **32 pass**, 95.70 s. Final `d39036af` reference preflight plus
+all twelve declaration cohorts **13 pass**, 31.11 s; retained-entry controls
+**4 pass**, 54.71 s. Suites overlap and are not an integrated count. The two
+larger focused suites ran concurrently: their times are correctness-run elapsed,
+not comparable latency measurements. Source/engine stayed fixed during each run.
+Engine `173a6d06…434d` was rebuilt with `TRACK_ALLOCATIONS=1`; the actual compile
+macro, allocator symbol and positive worker counters were checked. Two native
+compile attempts occurred after an edit was corrected before any qualification;
+only the corrected engine was tested. Short raw smoke iterations repaired the
+new contract plumbing; no integrated run or native rebuild during qualification.
+
+**Open gates / exact exit conditions:**
+
+- **Active type rename, raw/disk: remains red.** The existing contextual caller,
+  physical storage and outside reader do not yet supply complete renamed type
+  input/output ownership. The normal tests reach the explicit whole-owner
+  boundary and leave HEAD unchanged. Implement contextual import replacement and
+  full reader contribution retraction/rejoin before crediting this capability.
+  Declaration-only empty output cannot solve this prerequisite.
+- **Whole-disk frozen proof: blocked, not a declaration pass.** The real normal
+  verify attempt refuses because not all canonical owners have accepted source;
+  no fallback or owner omission was added. Raw normal frozen native+vasm proof
+  passes with exact root pin and identical original/output SHA256. Disk selected
+  native/full source parity, cold reopen and inverse pass; those are not a full
+  media rebuild. Multi-owner accepted generation remains separately required.
+- **Cold order, admission capture cost, 250 ms and exact-total diagnostics:**
+  remain explicit. No current warm/cold latency or peak-memory claim is inherited.
+  Existing input authority, mutable-tool lock obligation, broad fallback,
+  migration decision and all default/target restrictions remain unchanged.
