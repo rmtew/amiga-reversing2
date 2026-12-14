@@ -382,7 +382,7 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
       report[0].word_scratch_peak_bytes>report[1].word_scratch_peak_bytes ? report[0].word_scratch_peak_bytes : report[1].word_scratch_peak_bytes,
       report[0].word_scratch_uses+report[1].word_scratch_uses))goto done;
   if(json_builder_appendf(&result,",\"pipeline_input_builds\":%zu,\"pipeline_epoch\":%zu,\"pipeline_owned_bytes\":%zu,\"pipeline_capture_capacity\":%zu,\"pipeline_lookup_capacity\":%zu,\"pipeline_decode_capacity\":%zu",
-    pipeline->uses==1?1U:0U,pipeline->uses,region_pipeline_owned(workspace),
+    (size_t)(pipeline->uses==1),pipeline->uses,region_pipeline_owned(workspace),
     arena_stats(pipeline->capture).current_capacity,arena_stats(pipeline->lookup).current_capacity,arena_stats(pipeline->decode).current_capacity))goto done;
   output_end=m68k_allocation_counts();
   if(json_builder_appendf(&result,",\"pipeline_allocations\":{\"input_decode\":[%zu,%zu],\"lookups\":[%zu,%zu],\"solves\":[%zu,%zu],\"capture_export\":[%zu,%zu]}",
