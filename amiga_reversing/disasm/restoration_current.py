@@ -116,6 +116,7 @@ def open_current(directory, *, project_root, revision=None):
 
 def _revision(current):
     return {'revision': current.revision, 'subject_revision': current.revision,
+            **({'owner_revision':current.owner_revision} if getattr(current.store,'project',None) is not None and hasattr(current,'owner_revision') else {}),
             'authority': 'current_definitions_review_v1',
             'tool_authority':current.tool_authority or {'kind':'mutable'},
             **({'input_authority':current.input_authority} if getattr(current,'input_authority',None) is not None else {})}
@@ -755,7 +756,8 @@ def export(directory, target_id, parameters, *, project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm import restoration_current_disk as disk
     from . import restoration_append as append
-    if not append.installed(directory) and disk.is_current(directory):
+    from .disk_set import is_disk_set
+    if (append.installed(directory) and is_disk_set(directory)) or (not append.installed(directory) and disk.is_current(directory)):
         return disk.export(directory,target_id,parameters,project_root=project_root)
     from amiga_reversing.disasm.source_export import (
         _join_header_and_source,

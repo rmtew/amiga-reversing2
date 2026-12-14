@@ -181,11 +181,11 @@ def test_real_append_primary_work_cap(tmp_path,disk,count,axis,record_property,m
             row=c.call('inspect',expected_revision=base,source_offset=6,**route)
             from amiga_reversing.tools.definition_append_store import AppendStore
             value=AppendStore.value;foreign=[]
-            def selected_value(store,key,ref):
+            def selected_value(store,key,ref,**kwargs):
                 if '\x1fr\x1faccepted_source_program\x1f' in key:
                     offset=int(key.rsplit(':',1)[1],16)
                     if not 6<=offset<12:foreign.append(offset)
-                return value(store,key,ref)
+                return value(store,key,ref,**kwargs)
             with monkeypatch.context() as patch,measured(allocation_counts=True) as work:
                 patch.setattr(AppendStore,'value',selected_value)
                 set_phase('ordinary_save')

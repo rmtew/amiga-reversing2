@@ -669,14 +669,23 @@ def require_coupled_project_publication(f,base):
             if raw.lstrip().startswith(b'{'):
                 from amiga_reversing.tools.definition_root_selection import RootPin,RootSelection,read_snapshot
                 envelope=json.loads(raw)
-                assert envelope.get('schema')=='restore-root-selection-v1','publication observer needs the actual backend root adapter'
-                pin=RootPin.read(envelope['current'])
-                assert RootSelection(root).resolve(pin,head=envelope)==pin
-                revision=pin.revision;manifest=json.loads(read_snapshot(root,pin))
+                if envelope.get('schema')=='restore-append-primary-v2':
+                    from amiga_reversing.tools.definition_append_store import AppendStore,Extent
+                    store=AppendStore(root);tree,history=store.state(raw);pin=store.pin(tree)
+                    committed=store.get(history,'S/'+pin.snapshot)
+                    assert committed=={'pin':pin.record(),'tree':tree.row()},'candidate has no committed exact selection'
+                    owners={name:store.subtree(tree,name+'\x1f').meaning.hex() for name in base['owners']}
+                    assert set(store.get(tree,'@subject')['owners'])==set(owners)
+                    revision=pin.revision;manifest=None
+                else:
+                    assert envelope.get('schema')=='restore-root-selection-v1','publication observer needs the actual backend root adapter'
+                    pin=RootPin.read(envelope['current'])
+                    assert RootSelection(root).resolve(pin,head=envelope)==pin
+                    revision=pin.revision;manifest=json.loads(read_snapshot(root,pin))
             else:
                 revision=raw.decode().strip()
                 manifest=json.loads((root/(revision+'.json')).read_text())
-            owners=OwnerIndex(f['root']/'.restore-current',manifest['owners'])
+            if manifest is not None:owners=OwnerIndex(f['root']/'.restore-current',manifest['owners'])
             if owners['overlay']!=base['owners']['overlay']:
                 assert owners['main']!=observed['foreground_main'],'callee published before dependent caller'
                 observed['coupled_roots'].append(revision)

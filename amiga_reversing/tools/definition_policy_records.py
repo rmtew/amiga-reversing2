@@ -162,7 +162,7 @@ def full(current,name,group,*,fresh=False):
 def prepare_replace(current,family,rows,before):
     """Replace an exact selected set without reordering untouched definitions."""
     from .definition_mutation_batch import Payloads,GroupMutation
-    payloads=Payloads()
+    payloads=Payloads(current)
     group=current.manifest['groups']['policy/'+family]
     if not present(group):raise ValueError('prepared policy needs keyed admission')
     old={keys(family,r,0)[0]:r for r in before};new={keys(family,r,0)[0]:r for r in rows}

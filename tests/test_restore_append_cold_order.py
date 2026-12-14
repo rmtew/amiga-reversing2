@@ -125,12 +125,12 @@ def test_regional_operation_does_not_consume_cold_global_enumeration(tmp_path,di
     with case(tmp_path,disk,'code',64) as (fixture,start),real_server() as origin:
         client=Client(origin,fixture);admit(client);old=contract(client,start)
         value=AppendStore.value;reads=[]
-        def guarded(store,key,reference):
+        def guarded(store,key,reference,**kwargs):
             if primary.SEP+'o'+primary.SEP in key:
                 group=key.split(primary.SEP+'o'+primary.SEP,1)[1]
                 if group.startswith(('definitions/','source_globals/','accepted_source_')):
                     reads.append(group);raise AssertionError('regional operation consumed cold global order: '+group)
-            return value(store,key,reference)
+            return value(store,key,reference,**kwargs)
         with monkeypatch.context() as local:
             local.setattr(AppendStore,'value',guarded)
             saved=replace_contract(client,start,withdrawn(old))

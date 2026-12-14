@@ -221,6 +221,7 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                           'authority': 'current_definitions_review_v1',
                           **({'action': action} if single else {'actions': [action]}),
                           'semantic_analysis_runs': 0 if changed.commit_profile.get('canonical_symbol_replacement') else 1, 'commit_profile': changed.commit_profile}
+                if getattr(changed.store,'project',None) is not None and hasattr(changed,'owner_revision'):result['owner_revision']=changed.owner_revision
                 if getattr(changed,'input_authority',None) is not None:
                     result['input_authority']=changed.input_authority
                 if changed.tool_authority is not None:

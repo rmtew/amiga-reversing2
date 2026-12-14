@@ -28,7 +28,7 @@ from amiga_reversing.disasm import restoration_append as append
 
 class Client(MemberSession):
     def call(self,operation,**parameters):
-        if 'media_paths' in self.fixture and parameters.get('state_scope')!='job':
+        if 'media_paths' in self.fixture and parameters.get('state_scope')!='job' and operation!='export':
             parameters={'media_paths':self.fixture['media_paths'],**parameters}
         return super().call(operation,**parameters)
 
@@ -130,11 +130,11 @@ def test_append_region_frontier_normal_withdrawal(tmp_path,disk,axis,count,recor
             began=time.perf_counter()
             from amiga_reversing.tools.definition_append_store import AppendStore
             value_reader=AppendStore.value;foreign=[]
-            def selected_value(store,key,reference):
+            def selected_value(store,key,reference,**kwargs):
                 if '\x1fr\x1faccepted_source_program\x1f' in key:
                     offset=int(key.rsplit(':',1)[1],16)
                     if not any(a<=offset<b for a,b in allowed):foreign.append(offset)
-                return value_reader(store,key,reference)
+                return value_reader(store,key,reference,**kwargs)
             with monkeypatch.context() as local,measured(read_sets=True,allocation_counts=True) as work:
                 require_frontier(local)
                 local.setattr(AppendStore,'value',selected_value)

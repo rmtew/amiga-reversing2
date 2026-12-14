@@ -18,7 +18,7 @@ def test_real_declaration_proof_and_value_share_authenticated_walk(tmp_path,disk
             key=next(d['alias_of'] for k,d in chunks.prefix_items('tn:'+b'Pair'.hex()+'|'))
             nodes=[];values=[];hashes=[];node=AppendStore.node;value=AppendStore.value;digest=primary.digest
             def walked(store,ref):nodes.append(ref);return node(store,ref)
-            def consumed(store,key,ref):values.append(key);return value(store,key,ref)
+            def consumed(store,key,ref,**kwargs):values.append(key);return value(store,key,ref,**kwargs)
             def hashed(value):hashes.append(value);return digest(value)
             with monkeypatch.context() as local:
                 local.setattr(AppendStore,'node',walked);local.setattr(AppendStore,'value',consumed);local.setattr(primary,'digest',hashed)

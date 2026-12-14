@@ -12,6 +12,7 @@ from .definition_root_selection import RootPin
 
 SCHEMA='restore-append-primary-v2'
 _REF=struct.Struct('>QI32s32sH')
+PRIMARY_HEADER_MAX=65536-512-3-2-1-_REF.size  # existing extent/key limits, no padding
 _SOURCE=Path(__file__);_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
 def auth():resources.read(_SOURCE,sha256=_SHA,category='tool-source')
 def sha(raw):return hashlib.sha256(raw).digest()
@@ -30,6 +31,23 @@ def child_at(children,slot):
 def common(a,b):
     n=next((n for n,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
     return a[:n]
+
+class PrimaryRecord(dict):
+    """One authoritative typed claim with a skippable direct body extent."""
+    def __init__(self,header,body):dict.__init__(self,header=resources.freeze(header),body=resources.freeze(body))
+    def _immutable(self,*a,**k):raise TypeError('immutable accepted primary record')
+    __setitem__=__delitem__=clear=pop=popitem=setdefault=update=__ior__=_immutable
+    def __deepcopy__(self,memo):return self
+
+
+@dataclass(frozen=True,slots=True,eq=False)
+class DraftPrimary:
+    key:str
+    header:object
+    body:object
+    meaning:bytes
+    frame:object
+
 
 @dataclass(frozen=True,slots=True,eq=False)
 class DraftValue:
@@ -180,7 +198,7 @@ class AppendStore:
         if frame is None:raise ValueError('append operation-owned access requires a frame')
         return frame
     def _owned(self,ref):
-        if isinstance(ref,(DraftTree,DraftValue)) and ref.frame is not self._frame():
+        if isinstance(ref,(DraftTree,DraftValue,DraftPrimary)) and ref.frame is not self._frame():
             raise ValueError('append prepared lifetime ended')
     def read(self,ref,*,category="index"):
         if self.locked:raise ValueError('append decode under publication lock')
@@ -216,7 +234,36 @@ class AppendStore:
             decoded=('branch',prefix,children,None)
         else:raise ValueError('append node tag')
         frame.append_nodes[key]=decoded;return decoded
-    def value(self,key,ref):
+    def decode_index(self,raw,*,charged_bytes=None):
+        self.work['value_parse_bytes']+=len(raw) if charged_bytes is None else charged_bytes
+        return resources.freeze(json.loads(raw))
+    def primary_header(self,key,ref):
+        self._owned(ref)
+        if isinstance(ref,DraftPrimary):return ref.header,ref.body
+        frame=self._frame()
+        if not hasattr(frame,'append_primary'):frame.append_primary={}
+        token=(str(self.data),key,ref)
+        if token in frame.append_primary:return frame.append_primary[token]
+        raw=self.read(ref);n=struct.unpack('>H',raw[1:3])[0];at=3+n
+        if raw[:1]!=b'T' or raw[3:at].decode()!=key:raise ValueError('typed primary key/tag differs')
+        size=struct.unpack('>H',raw[at:at+2])[0];at+=2
+        if not 0<size<=PRIMARY_HEADER_MAX:raise ValueError('typed primary header bound')
+        encoded=raw[at:at+size];at+=size
+        header=self.decode_index(encoded,charged_bytes=len(raw));flag=raw[at:at+1];at+=1
+        if flag not in (b'0',b'1') or len(raw)!=at+(_REF.size if flag==b'1' else 0):raise ValueError('typed primary body reference shape')
+        body=Extent.read(raw[at:]) if flag==b'1' else None
+        if (('alias_of' in header)!=(body is None) or ref.height!=0 or
+            ref.meaning!=sha(b'T'+key.encode()+encoded+(body.meaning if body else b''))):raise ValueError('typed primary logical binding differs')
+        frame.append_primary[token]=(header,body);return header,body
+    def metadata(self,tree,key,default=None,*,selection=None):
+        ref=self.find(tree,key) if selection is None else selection.find(self,tree,key)
+        return self.primary_header(key,ref)[0] if ref is not None else default
+    def metadata_items(self,tree,prefix,*,selection=None):
+        refs=selection.items(self,tree,prefix) if selection is not None else self.references(tree,prefix)
+        for key,ref in refs:yield key,self.primary_header(key,ref)[0]
+    def references(self,tree,prefix):
+        selected=self.select_ranges(tree,[prefix]);yield from selected.items(self,tree,prefix)
+    def value(self,key,ref,*,body=False):
         self._owned(ref)
         if isinstance(ref,DraftValue):
             if ref.key!=key:raise ValueError('append draft value owner/key')
@@ -225,11 +272,22 @@ class AppendStore:
         if not hasattr(frame,'append_values'):frame.append_values={}
         identity=(str(self.data),key,ref)
         if identity in frame.append_values:return frame.append_values[identity]
+        if not body and (isinstance(ref,DraftPrimary) or self.read(ref)[:1]==b'T'):
+            header,body=self.primary_header(key,ref)
+            result=PrimaryRecord(header,self.value(key,body,body=True) if body is not None else None)
+            frame.append_values[identity]=result;return result
         raw=self.read(ref,category="definition" if "\x1fr\x1f" in key else "index");n=struct.unpack('>H',raw[1:3])[0]
         if raw[:1]!=b'V' or raw[3:3+n].decode()!=key or sha(raw)!=ref.meaning:raise ValueError('append value owner/key')
-        if '\x1fr\x1f' not in key:self.work['value_parse_bytes']+=len(raw)-3-n
-        result=resources.freeze(json.loads(raw[3+n:]));frame.append_values[identity]=result;return result
+        result=(resources.freeze(json.loads(raw[3+n:])) if '\x1fr\x1f' in key else self.decode_index(raw[3+n:]))
+        frame.append_values[identity]=result;return result
     def leaf(self,key,value):
+        if isinstance(value,PrimaryRecord):
+            k=key_bytes(key);header=value['header'];encoded=canonical(header)
+            if len(encoded)>PRIMARY_HEADER_MAX:raise ValueError('typed primary header bound')
+            body=None if 'alias_of' in header else self.leaf(key,value['body']).value
+            meaning=sha(b'T'+k+encoded+(body.meaning if body else b''))
+            typed=DraftPrimary(key,header,body,meaning,self._frame())
+            return DraftTree('leaf',k,key,typed,(),sha(b'K'+k+meaning),0,self._frame())
         k=key_bytes(key);raw=b'V'+struct.pack('>H',len(k))+k+canonical(value)
         if len(raw)>65536:raise ValueError('append record bound')
         v=DraftValue(key,raw,resources.freeze(value),sha(raw),self._frame())
@@ -252,6 +310,11 @@ class AppendStore:
         if not hasattr(frame,'append_sealed'):frame.append_sealed={}
         # Operation identity only; no digest-to-locator authority or root scan.
         if tree in frame.append_sealed:return frame.append_sealed[tree]
+        if isinstance(tree,DraftPrimary):
+            body=self.seal(tree.body) if tree.body is not None else None
+            name=tree.key.encode();header=canonical(tree.header)
+            raw=b'T'+struct.pack('>H',len(name))+name+struct.pack('>H',len(header))+header+(b'1'+body.wire() if body else b'0')
+            result=self.put(raw,tree.meaning);frame.append_sealed[tree]=result;return result
         if tree.kind=='leaf':
             value=self.seal(tree.value);name=tree.key.encode();raw=b'K'+struct.pack('>H',len(name))+name+value.wire()
         else:
@@ -319,7 +382,7 @@ class AppendStore:
             tree=a[at][1] if at<len(a) and a[at][0]==slot else None
         return candidate
     def diff(self,a,b,prefix):
-        a=self.subtree(a,prefix);b=self.subtree(b,prefix)
+        a=self.subtree(a,prefix) if prefix else a;b=self.subtree(b,prefix) if prefix else b
         def walk(a,b):
             if a is not None and b is not None and a.meaning==b.meaning:return
             if a is None or b is None:
@@ -461,4 +524,6 @@ class AppendStore:
             finally:fcntl.flock(f,fcntl.LOCK_UN)
     def open_current(self,original=None,revision=None):
         from .definition_append_current import AppendCurrent
-        return AppendCurrent(self,self.resolve(revision),self.logical_owner,self.bound_source)
+        tree=self.resolve(revision)
+        project=getattr(self,'project',None)
+        return project.at(tree).open_owner(self.logical_owner) if project is not None else AppendCurrent(self,tree,self.logical_owner,self.bound_source)

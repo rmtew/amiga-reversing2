@@ -1,0 +1,78 @@
+"""Immutable plan records in the same accepted project root.
+
+DiskSet owns recovery/assembly semantics. This reader supplies authenticated
+selected members and relations; full reconstruction is explicit cold work.
+"""
+from collections.abc import Mapping
+from pathlib import Path
+from . import definition_checkpoint as dc,definition_resources as resources
+from .definition_input_index import IndexedInputPlan
+from amiga_reversing.disasm.disk_set import DiskSet
+
+_SOURCE=Path(__file__);_SHA=dc.sha(_SOURCE.read_bytes())
+def auth():resources.read(_SOURCE,sha256=_SHA,category='tool-source')
+P='@plan/'
+class Records(Mapping):
+    def __init__(self,plan,kind):self.plan,self.prefix=plan,P+kind+'/'
+    def __iter__(self):return (k[len(self.prefix):] for k in self.plan.store.keys(self.plan.tree,self.prefix))
+    def __len__(self):return sum(1 for _ in self)
+    def __getitem__(self,name):
+        v=self.plan.store.get(self.plan.tree,self.prefix+name)
+        if v is None:raise KeyError(name)
+        return v
+    def __contains__(self,name):return self.plan.store.find(self.plan.tree,self.prefix+name) is not None
+
+class AcceptedInputs(IndexedInputPlan):
+    @staticmethod
+    def encode(record,plan):
+        auth();m=record['manifest'];rows={P+'header':{'schema':record['schema'],'revision':record['revision'],
+            'extras':{k:v for k,v in record.items() if k not in ('manifest','recipes','revision','schema')},
+            'manifest':{k:v for k,v in m.items() if k not in ('members','relationships','media')},
+            'media':[r['id'] for r in m['media']]},P+'member-order':[r['id'] for r in m['members']],
+            P+'relationship-order':[]}
+        rows.update({P+'member/'+r['id']:r for r in m['members']})
+        rows.update({P+'media/'+r['id']:r for r in m['media']})
+        rows.update({P+'recipe/'+k:v for k,v in record['recipes'].items()})
+        for i,r in enumerate(m['relationships']):
+            key='embedded/'+r['member'] if r['kind']=='embedded' else 'other/'+f'{i:08x}'
+            rows[P+'relationship/'+key]=r;rows[P+'relationship-order'].append(key)
+        # Canonical ownership/alias names are admitted relationships. Member
+        # payload is not copied into the assembly claim and is checked on use.
+        for owner,member in plan.members.items():
+            if member['source'] is None:continue
+            aliases=[]
+            for name,memb in plan.members.items():
+                if memb['source'] is None:
+                    root,bias=plan.owner(name)
+                    if root==owner:aliases.append([name,bias])
+            rows[P+'assembly/'+owner]=aliases
+        return rows
+    def __init__(self,store,tree,directory,project_root):
+        auth();self.store,self.tree=store,tree;self.root=Path(directory);self.project_root=Path(project_root)
+        self.record=resources.freeze(store.get(tree,P+'header'));self.current_input_definitions=self.record;self.package=None
+        self.authentication_identity=store.subtree(tree,P).meaning.hex()
+        self._bindings=Records(self,'member');self._links=Records(self,'relationship/embedded')
+        self.manifest={**self.record['manifest'],'members':self._bindings.values(),
+            'media':[{k:v for k,v in store.get(tree,P+'media/'+name).items() if k!='outputs'} for name in self.record['media']]}
+    def _require_input_definitions(self):
+        auth()
+        if self.current_input_definitions is not self.record or self.package is not None:raise ValueError('accepted input capability rebound')
+        if self.record['extras']['tools']!=DiskSet._input_definition_tools():raise ValueError('accepted input implementation changed; re-admit')
+    def assembly_names(self):return iter(Records(self,'assembly'))
+    def assembly_record(self,owner):
+        self._require_input_definitions();member=self.members[owner]
+        if member['source'] is None:raise ValueError('not a canonical assembly owner')
+        aliases=[]
+        for name,bias in self.store.get(self.tree,P+'assembly/'+owner):
+            linked=self.members[name]
+            if linked['source'] is not None or self.owner(name)!=(owner,bias):raise ValueError('accepted alias ownership changed')
+            aliases.append((name,bias,linked))
+        return member,aliases
+    def input_definitions(self):
+        m={**self.record['manifest'],'members':[self.members[n] for n in self.store.get(self.tree,P+'member-order')],
+            'media':[self.store.get(self.tree,P+'media/'+n) for n in self.record['media']],
+            'relationships':[self.store.get(self.tree,P+'relationship/'+k) for k in self.store.get(self.tree,P+'relationship-order')]}
+        result=dc.seal({**self.record['extras'],'schema':self.record['schema'],'manifest':m,
+            'recipes':dict(Records(self,'recipe'))})
+        if result['revision']!=self.revision:raise ValueError('accepted cold input reconstruction differs')
+        return result

@@ -7,15 +7,15 @@ import copy,hashlib
 from pathlib import Path
 from collections.abc import Mapping
 from . import definition_checkpoint as dc,definition_components as cc,definition_resources as resources
-from .definition_append_store import AppendStore,canonical,Extent
+from .definition_append_store import AppendStore,canonical,Extent,PrimaryRecord
 from .definition_group_index import MetadataMap
 from . import definition_policy_records as policies,definition_owned_program as owned
 
 _SOURCE=Path(__file__);_SOURCE_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
 SEP='\x1f'
-FAMILY_SCHEMA='append-keyed-family-v3'
+FAMILY_SCHEMA='accepted-program-family-v1'
 def rk(owner,group,key):return owner+SEP+'r'+SEP+group+SEP+key
-def mk(owner,group,key):return owner+SEP+'m'+SEP+group+SEP+key
+def mk(owner,group,key):return rk(owner,group,key)  # metadata is the primary entry header
 def sk(owner,group):return owner+SEP+'g'+SEP+group
 def ok(owner,group):return owner+SEP+'o'+SEP+group
 
@@ -37,14 +37,14 @@ class LogicalMap(MetadataMap):
     def descriptor(self):
         sub=self.current.store.subtree(self.current.tree,rk(self.current.owner,self.name,''))
         return {'format':'append-selected-family-v1','meaning':digest([self.spec['mode'],self.spec['header'],sub.meaning.hex() if sub else None])}
-    def __contains__(self,key):return self.current.store.get(self.current.tree,mk(self.current.owner,self.name,key)) is not None
+    def __contains__(self,key):return self.current.store.metadata(self.current.tree,mk(self.current.owner,self.name,key)) is not None
     def __iter__(self):
         base=mk(self.current.owner,self.name,'')
         return (k[len(base):] for k in self.current.store.keys(self.current.tree,base))
     def __len__(self):return self.spec['key_count']
     def __getitem__(self,key):
-        selection=self.current.store.select(self.current.tree,(mk(self.current.owner,self.name,key),rk(self.current.owner,self.name,key)))
-        m=self.current.store.get(self.current.tree,mk(self.current.owner,self.name,key),selection=selection)
+        selection=self.current.store.select(self.current.tree,(rk(self.current.owner,self.name,key),))
+        m=self.current.store.metadata(self.current.tree,mk(self.current.owner,self.name,key),selection=selection)
         if m is None:raise KeyError(key)
         result=Descriptor({**m,'ordinal':0,'sha256':m['logical_record_meaning'],'size':m['record_bytes']})
         if self.name=='policy/seeded_code_entrypoints':result['ordinal']=int(m.get('alias_of',key).rsplit(':',1)[1],16)
@@ -56,7 +56,7 @@ class LogicalMap(MetadataMap):
         return result
     def prefix_items(self,prefix):
         base=mk(self.current.owner,self.name,prefix)
-        for key,_ in self.current.store.items(self.current.tree,base):yield key[len(mk(self.current.owner,self.name,'')):],self[key[len(mk(self.current.owner,self.name,'')):]]
+        for key,_ in self.current.store.metadata_items(self.current.tree,base):yield key[len(mk(self.current.owner,self.name,'')):],self[key[len(mk(self.current.owner,self.name,'')):]]
     def floor(self,key):
         result=self.current.store.floor(self.current.tree,mk(self.current.owner,self.name,key))
         base=mk(self.current.owner,self.name,'')
@@ -70,6 +70,8 @@ class LogicalMap(MetadataMap):
     def claim_descriptor(self,key):
         d=self[key]
         return {**{k:v for k,v in d.items() if k not in ('ordinal','sha256','size','record_bytes','source_symbol_rows','scope')},'scope_key':d.get('scope',[None])[0] if d.get('scope') else None}
+    def changed(self,*a,**k):raise ValueError('accepted primary changes require the shared generation')
+    def with_value(self,*a,**k):raise ValueError('component index writer retired for accepted primary')
     def __deepcopy__(self,memo):return dict(self)
 
 class Groups(Mapping):
@@ -122,6 +124,9 @@ class AppendCurrent(cc.CurrentDefinitions):
         self.manifest={'schema':'append-logical-subject-v1','header':header,'groups':Groups(self),'revision':self.revision}
         self._loaded={};self._prepared_root=False
     @property
+    def owner_revision(self):
+        return self.store.subtree(self.tree,self.owner+SEP).meaning.hex()
+    @property
     def tool_authority(self):return self._authority.get('tool_authority')
     @property
     def input_authority(self):return self._authority.get('input_authority')
@@ -160,11 +165,15 @@ class AppendCurrent(cc.CurrentDefinitions):
         if descriptor is not None:
             if descriptor.cap is not self.cap or descriptor.group!=name or descriptor.key!=key:raise ValueError('selected record owner/root differs')
             selection=descriptor.selection
-        value=self.store.get(self.tree,rk(self.owner,name,key),selection=selection)
+        if selection is not None:
+            ref=selection.find(self.store,self.tree,rk(self.owner,name,key))
+            value=self.store.value(rk(self.owner,name,key),ref) if ref is not None else None
+        else:value=self.store.get(self.tree,rk(self.owner,name,key))
         if value is None:raise KeyError(key)
-        if value.get('kind')=='alias':result=self.record(name,value['target'])
+        if not isinstance(value,PrimaryRecord):raise ValueError('accepted typed primary required')
+        if 'alias_of' in value['header']:result=self.record(name,value['header']['alias_of'])
         else:
-            result=value['value']
+            result=value['body']
             if name=='source_globals/declarations' and declaration_key(result)!=key:raise ValueError('canonical declaration owner/key differs')
         if descriptor is not None and digest(result)!=descriptor['logical_record_meaning']:raise ValueError('selected proof/value meaning differs')
         return result
@@ -210,7 +219,7 @@ class AppendCurrent(cc.CurrentDefinitions):
         cold=self.store.get(self.tree,ok(self.owner,name))
         if cold is None or digest(cold)!=spec.get('order_identity'):raise ValueError('cold order identity differs')
         if len(cold['order'])!=len(set(cold['order'])):raise ValueError('duplicate cold primary identity')
-        base=mk(self.owner,name,'');metadata=dict(self.store.items(self.tree,base))
+        base=mk(self.owner,name,'');metadata=dict(self.store.metadata_items(self.tree,base))
         primaries={k[len(base):] for k,v in metadata.items() if 'alias_of' not in v}
         values_base=rk(self.owner,name,'')
         values={k[len(values_base):] for k in self.store.keys(self.tree,values_base)}
@@ -359,7 +368,9 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
             row=rows[key][0] if mode=='site_rows' else rows[key]
             if row.get('name') and not row['name'].startswith('.'):scope=key
             metadata[key]['scope_key']=scope
-    for key,m in metadata.items():result[mk(owner,name,key)]=m
+    for key,m in metadata.items():
+        entry=result[rk(owner,name,key)]
+        result[rk(owner,name,key)]=PrimaryRecord(m,None if entry['kind']=='alias' else entry['value'])
     h=header or {'path':name.split('/'),'kind':'value' if mode=='scalar' else 'paged-list','count':len(value) if mode!='scalar' else 1,'page_size':1}
     if mode=='policy':
         family=name.split('/')[1];h={**h,'policy_records':policies.SCHEMA,'scope_keys':{'custom_structs':'name','entry_register_seeds':'register-seed','function_summaries':'callable','seeded_code_entrypoints':'code-entry'}[family],'next_ordinal':len(value)}
@@ -514,7 +525,7 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
     if mode=='cells':
         for row in before:
             key=owned.key(row[0],row[1])
-            prior[key]=(source_proof.metadata(current,name,key) if source_proof is not None else current.store.get(current.tree,mk(current.owner,name,key)))
+            prior[key]=(source_proof.metadata(current,name,key) if source_proof is not None else current.store.metadata(current.tree,mk(current.owner,name,key)))
     old=group_values(current.owner,name,before,mode,metadata=prior)
     new=group_values(current.owner,name,after,mode,metadata=prior)
     result={};special={sk(current.owner,name),ok(current.owner,name)}
@@ -565,6 +576,16 @@ class PreparedGeneration:
         self.owned_proof_work={'scope':'complete native owned generation','logical_batch':batch.ledger()}
         self.changes={}
     def commit(self):return self.current.publish_batch(self.batch)
+    def stage(self,live):
+        # Whole affected-owner native work is conservative. A different owner
+        # or lexical note may compose, but every semantic input stays exact.
+        ignored=self.batch.generation['ignored']
+        def selected(current):
+            return {k:v for k,v in current.store.items(current.tree,current.owner+SEP)
+                if not any(k in (sk(current.owner,n),ok(current.owner,n)) or k.startswith(rk(current.owner,n,'')) for n in ignored)}
+        if selected(live)!=selected(self.current):raise cc.DefinitionDependencyConflict(['accepted owner semantic inputs'])
+        return _publish_batch(self.current,self.batch,publish=False,live=live)
+
 
 
 def generation_changes(current,batch):
@@ -590,16 +611,16 @@ def generation_changes(current,batch):
         'retractions':len(before.keys()-after.keys()),'source_units':len(document['source_selections'])}
 
 
-def _publish_batch(self,batch):
+def _publish_batch(self,batch,*,publish=True,live=None):
     """One typed semantic generation, one direct-extent root, no materializer."""
     from . import definition_physical_policy as physical
     from amiga_reversing.disasm.restoration_owner_composition import _namespace
     batch.require(self)
     self._fresh_export_subject(self.original)
-    live=self.store.open_current()
+    live=self.store.open_current() if live is None else live
     if live.root_binding!=self.root_binding:
         # Rebase is admitted only by the same exact canonical dependency guard.
-        if batch.reconcile is None:raise cc.DefinitionDependencyConflict(['exact parent'])
+        if batch.reconcile is None and not (not publish and batch.generation is not None):raise cc.DefinitionDependencyConflict(['exact parent'])
     else:live=self
     if batch.reconcile is not None and (live is not self or getattr(batch.reconcile,'owned_region_outputs',None) is not None):batch.reconcile(self,live)
     if batch.generation is not None:
@@ -616,7 +637,7 @@ def _publish_batch(self,batch):
             if group.path.startswith(('source_type_inputs/','source_routine_boundaries/')) and set(group.records)=={'$'}:
                 pair=pairs[0]
                 raw=live.logical_claim(group.path,'$')
-                raw_value=None if raw is None else raw.get('value')
+                raw_value=None if raw is None else raw.get('body')
                 if is_pointer(raw_value) or isinstance(pair['after'],dict) and MARKER in pair['after']:
                     actual=live.value(group.path) if raw_value is not None else None
                     if actual!=pair['before']:raise cc.DefinitionDependencyConflict(['generation participant '+group.path])
@@ -662,7 +683,7 @@ def _publish_batch(self,batch):
         proposed,generation_proofs,unowned=update(live,changes,generation_members)
         if unowned:raise ValueError('unowned generation participant replacement')
     if proposed is None:
-        tree=self.store.stage(changes,expected=live.root_binding)
+        tree=(self.store.stage(changes,expected=live.root_binding) if publish else self.store.changed_many(live.tree,changes))
         proposed=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
     else:tree=proposed.tree
     from .source_definition_records import AcceptedDeclarationResult
@@ -678,8 +699,17 @@ def _publish_batch(self,batch):
         tree=self.store.stage(proof_changes,tree=tree)
         bound=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
         proof_changes=consolidate_admission(bound,{name:bound.value(name) for name in proof_keys})
+    if not publish:
+        tree=self.store.stage(proof_changes,tree=tree)
+        return AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
+    project=getattr(self.store,'project',None)
+    if project is not None:
+        candidate=project.at(tree).open_owner(self.owner,check_imports=False)
+        relationships=project.relationships(live,candidate)
+        tree=self.store.stage(relationships,tree=tree)
+        project.at(tree).open_owner(self.owner)
     pin=self.store.commit(proof_changes,expected=live.root_binding,staged=tree)
-    changed=AppendCurrent(self.store,self.store.resolve(pin),self.owner,self.store.bound_source)
+    changed=(project.at(self.store.resolve(pin)).open_owner(self.owner) if project is not None else AppendCurrent(self.store,self.store.resolve(pin),self.owner,self.store.bound_source))
     changed.commit_profile={'scope':('append_complete_owned_generation' if batch.generation is not None else 'append_owned_annotation' if not batch.groups else 'append_owned_field_note'),'effective_parent_revision':live.revision,
         'reconciled_components':len(batch.groups),'work':dict(self.store.work),'logical_batch':batch.ledger(),
         'action_id':f'definition-append-semantic:{live.revision}:{live.root_binding.snapshot}:{pin.revision}:{pin.snapshot}'}
@@ -698,7 +728,8 @@ def inverse(current,action_id):
     before_pin=RootPin(parts[1],parts[2]);after_pin=RootPin(parts[3],parts[4])
     before=current.store.resolve(before_pin);after=current.store.resolve(after_pin)
     changes={};conflicts=[]
-    for key in current.store.diff(before,after,current.owner+SEP):
+    project=getattr(current.store,'project',None)
+    for key in current.store.diff(before,after,'' if project is not None else current.owner+SEP):
         old=current.store.get(before,key);saved=current.store.get(after,key)
         if current.store.get(current.tree,key)!=saved:conflicts.append(key)
         changes[key]=old
@@ -707,12 +738,12 @@ def inverse(current,action_id):
     type_prefix=rk(current.owner,'policy/custom_structs','')
     for key,desired in changes.items():
         if not key.startswith(type_prefix) or desired is None:continue
-        wanted=desired.get('value') if isinstance(desired,dict) else None
+        wanted=desired.get('body') if isinstance(desired,dict) else None
         if not isinstance(wanted,dict) or not wanted.get('authored_subject'):continue
         actual=current.store.get(current.tree,key)
-        live_value=actual.get('value') if isinstance(actual,dict) else None
+        live_value=actual.get('body') if isinstance(actual,dict) else None
         saved=current.store.get(after,key)
-        saved_value=saved.get('value') if isinstance(saved,dict) else None
+        saved_value=saved.get('body') if isinstance(saved,dict) else None
         if (isinstance(live_value,dict) and live_value.get('authored_subject')!=wanted['authored_subject']
                 and (saved_value is None or saved_value.get('authored_subject')!=live_value.get('authored_subject'))):
             raise cc.DefinitionDependencyConflict(['occupied type name '+wanted['name']])
@@ -731,6 +762,22 @@ def inverse(current,action_id):
         changed=current.prepare_update(document,ignore_groups={'policy/entry_comments','review_notes'},owned_bodies=bodies).commit()
         changed.commit_profile['dependency_composition']=profile
         return changed
+    if project is not None:
+        owners={k.split(SEP,1)[0] for k in changes if SEP in k}
+        if current.owner not in owners:raise ValueError('wrong canonical owner for inverse')
+        if any(k.startswith('@') and not k.startswith('@call/') for k in changes):raise ValueError('inverse cannot change admitted project inputs/authority')
+        if conflicts:raise cc.DefinitionDependencyConflict(['project inverse changed output'])
+        tree=current.store.stage(changes,expected=current.root_binding)
+        for owner in owners:
+            for key in current.store.diff(before,tree,owner+SEP):
+                if not any(key in (sk(owner,n),ok(owner,n)) or key.startswith(rk(owner,n,'')) for n in ('policy/entry_comments','review_notes')):
+                    raise cc.DefinitionDependencyConflict(['project inverse semantic dependency'])
+        candidate=project.at(tree)
+        checked=set(owners)
+        for owner in owners:checked.update(candidate.dependents(owner))
+        for owner in checked:candidate.open_owner(owner)
+        pin=current.store.commit({},expected=current.root_binding,staged=tree)
+        return project.at(current.store.resolve(pin)).open_owner(current.owner)
     if conflicts:return composed_inverse()
     if not changes:raise ValueError('append inverse has no committed delta')
     tree=current.store.stage(changes,expected=current.root_binding)

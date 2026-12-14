@@ -1,7 +1,7 @@
 {
   "schema": "restore-primary-state-v1",
   "parent_contract": "restore-workflow-v26.json",
-  "replacement_status": "unimplemented_red",
+  "replacement_status": "connected_project_primary_implemented_work_red",
   "ordinary_entry": "existing Restore CLI/server/live session; no second command/writer",
   "index_caps": {
     "nodes": 8704,
@@ -21,11 +21,11 @@
     "requested_bytes": 466630
   },
   "canonical_multi_owner": {
-    "positive_probe": "implemented_red",
+    "positive_probe": "focused_normal_scene_pass",
     "selectors": [
       "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow"
     ],
-    "existing_selector_role": "retained complete component control; append stops at second owner admission",
+    "existing_selector_role": "append normal two-owner propagation, four canonical source owners, same-address isolation, note composition, stale evidence, exact project inverse and full native+vasm bytes; not integrated coverage",
     "counts_as_pass": false
   },
   "sequence": [
@@ -457,5 +457,55 @@
       "inverse": "occupied old name refuses; exact committed preimage restores original evidence state without proof refresh; moved-parent validation retained",
       "status": "implemented; focused qualification, not whole-primary/work/latency adoption"
     }
+  },
+  "project_primary_cut": {
+    "scope": "fresh disposable opt-in raw and complete canonical disk project",
+    "expected_work_removal": {
+      "persisted_m_projection_records": 0,
+      "separate_m_r_routes_per_primary_record": "replace two traversals with one selected entry; body is direct and independently authenticated",
+      "unrelated_source_payload_reads": 0,
+      "cold_order_reads_for_metadata_only_selection": 0,
+      "coupled_project_HEAD_publications": 1,
+      "duplicate_normal_writers": 0
+    },
+    "retirement": [
+      "persisted m metadata projection for all accepted families",
+      "per-owner component manifests as append project authority",
+      "component-only callable cone publication on append",
+      "definitions-query refusal for accepted policy families",
+      "append component payload encode/hash/retention and GroupMutation.materialize normal path",
+      "copied source metadata headers and duplicate source_values map in generation proof"
+    ],
+    "preserved": "all v27 caps, absolute allocation and 250ms budgets; exact physical/logical pins, proof completeness and fresh integrity",
+    "selectors": [
+      "tests/test_restore_project_primary.py::test_one_primary_claim_per_accepted_record",
+      "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow",
+      "tests/test_restore_project_primary.py::test_primary_metadata_selection_skips_source_body",
+      "tests/test_restore_project_primary.py::test_normal_project_callable_cone_and_exact_inverse",
+      "tests/test_restore_primary_multi_owner.py::test_append_shared_caller_change_refuses_coupled_publication",
+      "tests/test_restore_append_extent_integrity.py::test_typed_primary_actual_header_and_body_are_in_final_guard"
+    ],
+    "status": "connected_normal_correctness_pass; routes/nodes red; integrated sweep blocked",
+    "layout": {
+      "entry": "owner + family + stable site/subject key; typed header owns claim and a direct independently authenticated body extent; no persisted m projection",
+      "project": "one root includes every accepted owner and one canonical callable relationship per call site; owners are derived subtree logical identities, not separately writable manifests",
+      "proof": "one affected owner generation binds actual primary leaf meanings; selected metadata is borrowed from those authenticated headers rather than copied into another proof authority",
+      "input_plan": "selected authenticated member/relationship records in same root; full portable enumeration is explicit cold work",
+      "logical_physical": "logical identity excludes placement; exact pins authenticate the whole committed physical project generation"
+    },
+    "ownership_lifetimes": {
+      "native": "existing full/selected owned generation is input to same reducer; no second solver/semantic producer",
+      "operation": "DraftPrimary owns frozen header and body until sealing; selection/frame borrows never survive operation or exact root; physical header and body both remain in final fresh guard",
+      "cold": "full export materializes every requested member through same source_resource/emitter; no hot cold-order payload copy",
+      "measured": "index bytes/routes/nodes and old unused component payload encoding removed; native engine unchanged; no measured hardware cache or peak-memory claim",
+      "known_remaining": "coupled native reconciliation still materializes full affected owners; same-owner locality and broad semantics are not qualified by cross-owner correctness"
+    },
+    "remaining": [
+      "selected route/node caps remain red raw/disk code64",
+      "250ms usable and absolute native resources need current-primary qualification",
+      "full broader requirement matrix not executed because cheap work sentinels remain red",
+      "old/default implementation retained independently; no migration or default adoption",
+      "transitive/recursive or unresolved cross-owner call closure remains conservative/unsupported"
+    ]
   }
 }

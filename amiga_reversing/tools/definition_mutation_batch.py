@@ -20,9 +20,10 @@ def owner(current):return (str(current.store.root),getattr(current.store,'owner'
 
 
 class Payloads:
-    def __init__(self):
-        _auth();self.values={}
+    def __init__(self,current=None):
+        _auth();self.values={};self.logical=current is not None and getattr(current.store,'backend',None)=='append-first'
     def __call__(self,value):
+        if self.logical:return {}  # owned typed records are sealed once by the primary publisher
         raw=dc.canonical(value);identity=dc.sha(raw)
         prior=self.values.setdefault(identity,raw)
         if prior!=raw:raise ValueError('ambiguous prepared record')
@@ -53,6 +54,7 @@ class GroupMutation:
             for pair in records.values():
                 for phase in ('before','after'):
                     if pair[phase] is not None:require(pair[phase].get('authored_subject'),current.owner)
+        if getattr(current.store,'backend',None)=='append-first':updates={}
         return cls(owner(current),current.revision,current.root_binding,path,resources.current(),
             resources.freeze(header),resources.freeze(updates),frozenset(removed),
             resources.freeze(expected),resources.freeze(records),tuple(payloads.values.items()),
@@ -68,6 +70,7 @@ class GroupMutation:
         for key,before in self.expected.items():
             if group['chunks'].get(key)!=before:raise ValueError('prepared positive/absence claim changed: '+key)
     def materialize(self,current):
+        if getattr(current.store,'backend',None)=='append-first':raise ValueError('component materializer retired for accepted primary')
         self.require(current)
         from . import definition_components as cc
         for identity,raw in self.payloads:
@@ -81,7 +84,7 @@ def scalar_replacement(current,path,after):
     """One complete cold contribution, not a guessed row-level patch."""
     if not hasattr(current,'logical_claim'):raise ValueError('scalar batch needs logical primary')
     before=current.value(path)
-    payloads=Payloads()
+    payloads=Payloads(current)
     return GroupMutation.prepare(current,path,current.manifest['groups'][path],{},(),{'$':None},
         {'$':{'before':before,'after':after}},payloads)
 
@@ -92,7 +95,7 @@ def proof_contribution(current,path,after):
     group=current.manifest['groups'].get(path)
     before=current.value(path) if group is not None else None
     return GroupMutation.prepare(current,path,group or {'kind':'value'}, {},('$',) if after is None else (),{'$':None},
-        {'$':{'before':before,'after':after}},Payloads())
+        {'$':{'before':before,'after':after}},Payloads(current))
 
 
 @dataclass(frozen=True,slots=True)

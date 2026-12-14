@@ -597,8 +597,10 @@ def measured(*, read_sets=False, allocation_counts=False):
         before=store.work['nodes'];value=append_node(store,ref)
         if store.work['nodes']>before:add('budget_index_parse_bytes',ref.size)
         return value
-    def measured_append_value(store,key,ref):
-        before=store.work['value_parse_bytes'];value=append_value(store,key,ref)
+    append_decode_index=AppendStore.decode_index
+    def measured_append_value(store,key,ref,**kwargs):return append_value(store,key,ref,**kwargs)
+    def measured_append_decode_index(store,raw,**kwargs):
+        before=store.work['value_parse_bytes'];value=append_decode_index(store,raw,**kwargs)
         add('budget_index_parse_bytes',store.work['value_parse_bytes']-before)
         return value
     def measured_append_get(store,tree,key,*args,**kwargs):
@@ -609,6 +611,15 @@ def measured(*, read_sets=False, allocation_counts=False):
             row['budget_max_route_pages']=max(row.get('budget_max_route_pages',0),tree.height if tree else 0)
             row['budget_max_route_key_bytes']=max(row.get('budget_max_route_key_bytes',0),len(key.encode()))
         return append_get(store,tree,key,*args,**kwargs)
+    append_metadata=AppendStore.metadata
+    def measured_append_metadata(store,tree,key,*args,**kwargs):
+        add('budget_point_routes',1)
+        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+        with guard:
+            row=result.setdefault(phase,{})
+            row['budget_max_route_pages']=max(row.get('budget_max_route_pages',0),tree.height if tree else 0)
+            row['budget_max_route_key_bytes']=max(row.get('budget_max_route_key_bytes',0),len(key.encode()))
+        return append_metadata(store,tree,key,*args,**kwargs)
     def measured_append_ranges(store,tree,prefixes):
         prefixes=tuple(prefixes)
         # New batched range obligations are additional charged routes, not
@@ -640,7 +651,7 @@ def measured(*, read_sets=False, allocation_counts=False):
 
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
-        for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock),('value',measured_append_value),('select_ranges',measured_append_ranges)):
+        for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock),('value',measured_append_value),('decode_index',measured_append_decode_index),('metadata',measured_append_metadata),('select_ranges',measured_append_ranges)):
             patches.enter_context(patch.object(AppendStore,name,observer))
         if allocation_counts:
             patches.enter_context(patch.object(json,'loads',measured_json_loads))

@@ -39,7 +39,8 @@ def test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets():
             tree=ast.parse((ROOT/path).read_text())
             assert any(isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==name for n in tree.body),selector
     assert set(verdict(matrix,{g['id']:'pass' for g in matrix['gates']}).values())=={'red'}
-    assert matrix['canonical_multi_owner']['positive_probe']=='implemented_red'
+    assert matrix['canonical_multi_owner']['positive_probe']=='focused_normal_scene_pass'
+    assert matrix['project_primary_cut']['status']=='connected_normal_correctness_pass; routes/nodes red; integrated sweep blocked'
     assert matrix['canonical_multi_owner']['counts_as_pass'] is False
 
 

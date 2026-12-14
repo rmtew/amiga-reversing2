@@ -272,9 +272,9 @@ def _render_owner(project,values,name):
     # Native assets use the existing package attachment path, including
     # declaration fixups and exact original span admission.
     from amiga_reversing.disasm.source_export import _attach_native_source_package
+    metadata_identity=(current.owner_revision if getattr(current.store,'backend',None)=='append-first' else dc.sha(dc.canonical({k:v for k,v in current.manifest['groups'].items() if not k.startswith('predicate_reviews/')})))
     payload={'source_text':text,'filename':name+'.s','target':name,'assembler_profile':'vasm',
-             'metadata_hash':dc.sha(dc.canonical({k:v for k,v in current.manifest['groups'].items()
-                if not k.startswith('predicate_reviews/')})),
+             'metadata_hash':metadata_identity,
              'target_identity_sha256':current.manifest['header']['input']['sha256'],'header':''}
     if native is not None:
         _attach_native_source_package(payload,native,minimum_asset_size=256,
@@ -300,7 +300,12 @@ def export(directory,target_id,parameters,*,project_root):
         raise ValueError('current disk export currently uses canonical 256-byte asset admission')
     if 'binary_assets' in parameters and parameters['binary_assets'] not in (True,'true'):
         raise ValueError('current disk export is a complete source/assets package')
-    project,values,paths=_open(directory,{},project_root,revision=parameters.get('revision'))
+    from . import restoration_append as append
+    if append.installed(directory):
+        current=append.open_current(directory,{},project_root,selection=parameters.get('revision'))
+        project=current.store.project;values=project.callable_owner_values;paths=current.store.media_paths
+    else:
+        project,values,paths=_open(directory,{},project_root,revision=parameters.get('revision'))
     package=_render(project,values)
     files=validate_source_package(package)
     project.validate_inputs()
@@ -399,7 +404,7 @@ def _verify_member(project,values,body,target_id,normal,*,assembly=None):
         'verification_scope':'whole_component','runtime':'not tested'})
     result={'target_id':target_id,'subject_revision':project.revision,
         'definition_root_pin':_root_pin(project),'owner_root_pin':_root_pin(current),'canonical_owner':owner,
-        'owner_revision':current.revision,'kind':'current_definition_disk_member_build',
+        'owner_revision':getattr(current,'owner_revision',current.revision),'kind':'current_definition_disk_member_build',
         'analysis_scope':'canonical_owner_local','cross_owner_semantic_completeness':'not_verified',
         'source_package_sha256':package['sha256'],'verification_scope':'member','input_mode':body.get('input_mode','media'),
         'assembled_source_bounds':[0,assembly.members[owner]['size']],
@@ -433,11 +438,18 @@ def _component_evidence(project,assembly,target_id,owner,revision,receipt_id):
             or evidence.get('tool_authority')!=project.record.get('tool_authority',{'kind':'mutable'})):
         raise ValueError('stale component evidence: owner, definitions, input, context or assembly tools differ')
     from amiga_reversing.tools.definition_root_selection import receipt_selection
-    frozen=ProjectDefinitions.open(project.store.root,project.directory,project.project_root,
-        revision=receipt_selection(project.store,evidence['subject_revision'],evidence.get('definition_root_pin')))
+    selection=receipt_selection(project.store,evidence['subject_revision'],evidence.get('definition_root_pin'))
+    frozen=(project.at(project.store.resolve(selection)) if hasattr(project,'at') else
+        ProjectDefinitions.open(project.store.root,project.directory,project.project_root,revision=selection))
     if frozen.manifest['owners'].get(owner)!=revision:raise ValueError('component root pin has wrong canonical owner')
-    raw,_=project.store.read_root(receipt_selection(project.store,revision,evidence.get('owner_root_pin')))
-    if json.loads(raw).get('header',{}).get('member')!=owner:raise ValueError('component owner root pin has wrong owner')
+    if hasattr(project,'at'):
+        pin=receipt_selection(project.store,evidence['subject_revision'],evidence.get('owner_root_pin'))
+        bound=project.at(project.store.resolve(pin))
+        if bound.manifest['owners'].get(owner)!=revision or bound.open_owner(owner).manifest['header']['member']!=owner:
+            raise ValueError('component owner root pin has wrong owner')
+    else:
+        raw,_=project.store.read_root(receipt_selection(project.store,revision,evidence.get('owner_root_pin')))
+        if json.loads(raw).get('header',{}).get('member')!=owner:raise ValueError('component owner root pin has wrong owner')
     expected={owner,*[name for name,_,_ in assembly.aliases[owner]]}
     if set(evidence.get('members',{}))!=expected:
         raise ValueError('incomplete component alias coverage')
@@ -539,8 +551,9 @@ def _verify_components(project,values,body,target_id,normal):
                     or base.get('verification_implementation_sha256')!=LOADED_SOURCE.require_current()):
                 raise ValueError('stale component-set evidence: composition, input, authority or tools differ; bootstrap older proof formats explicitly')
             from amiga_reversing.tools.definition_root_selection import receipt_selection
-            previous=ProjectDefinitions.open(project.store.root,project.directory,project.project_root,
-                revision=receipt_selection(project.store,base['subject_revision'],base.get('definition_root_pin')))
+            selection=receipt_selection(project.store,base['subject_revision'],base.get('definition_root_pin'))
+            previous=(project.at(project.store.resolve(selection)) if hasattr(project,'at') else
+                ProjectDefinitions.open(project.store.root,project.directory,project.project_root,revision=selection))
             if previous.record['inputs']!=project.record['inputs']:
                 raise ValueError('component composition changed; full verification or new admission required')
             # This is the proof's coverage domain, not an unauthenticated count

@@ -140,9 +140,9 @@ def test_type_only_edit_requires_owned_declaration_generation_without_code(tmp_p
         from tests.restore_workflow.index_budget import violations
         from amiga_reversing.tools.definition_append_store import AppendStore
         read=AppendStore.value;payloads=[]
-        def selected(store,key,reference):
+        def selected(store,key,reference,**kwargs):
             if primary.SEP+'r'+primary.SEP+owned.GROUP+primary.SEP in key:payloads.append(key)
-            return read(store,key,reference)
+            return read(store,key,reference,**kwargs)
         with monkeypatch.context() as local:
             local.setattr(primary.AppendCurrent,'document',no_owner)
             local.setattr(AppendStore,'value',selected)
@@ -214,11 +214,11 @@ def test_type_rename_never_reads_unrelated_source_payload(tmp_path,disk,monkeypa
     with fixture_case(tmp_path,disk,extra_code=64) as (fixture,route),real_server() as origin:
         client=Session(origin,fixture);client.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)
         read=AppendStore.value;seen=[]
-        def selected(store,key,ref):
+        def selected(store,key,ref,**kwargs):
             if primary.SEP+'r'+primary.SEP+'accepted_source_program'+primary.SEP in key:
                 offset=int(key.rsplit(':',1)[1],16);seen.append(offset)
                 assert offset in (6,10),'unrelated accepted source body read'
-            return read(store,key,ref)
+            return read(store,key,ref,**kwargs)
         with monkeypatch.context() as local:
             local.setattr(AppendStore,'value',selected)
             saved=edit(client,route,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
@@ -252,11 +252,11 @@ def _active_type_lifecycle(tmp_path,disk,axis,count,monkeypatch,record_property,
         def no_owner(*a,**kw):raise AssertionError('TYPE OUTSIDE READER: accepted call/storage type frontier is not complete')
         reads=[];read=AppendStore.value
         allowed=[(r['start'],r['end']) for r in (frontier['regions']|frontier['input_only']).values()]
-        def selected(store,key,reference):
+        def selected(store,key,reference,**kwargs):
             if primary.SEP+'r'+primary.SEP+'accepted_source_program'+primary.SEP in key:
                 offset=int(key.rsplit(':',1)[1],16);reads.append(offset)
                 assert any(lo<=offset<hi for lo,hi in allowed),'unrelated type-rename source payload'
-            return read(store,key,reference)
+            return read(store,key,reference,**kwargs)
         with monkeypatch.context() as local,measured(read_sets=True,allocation_counts=True) as work:
             local.setattr(primary.AppendCurrent,'document',no_owner)
             local.setattr(AppendStore,'value',selected)
@@ -748,8 +748,8 @@ def test_active_generation_publication_has_one_proof_owner(tmp_path,disk,monkeyp
             try:return save(*args,**kwargs)
             except ValueError as error:raise AssertionError('generation publication: '+str(error)) from error
         value=AppendStore.value;leaf=AppendStore.leaf;put=AppendStore.put;check=resources.before_publish;bind=primary.bind_captured_proofs
-        def capture_value(store,key,ref):
-            result=value(store,key,ref)
+        def capture_value(store,key,ref,**kwargs):
+            result=value(store,key,ref,**kwargs)
             if isinstance(ref,Extent):reads[(str(store.data.absolute()),ref.offset,ref.size)]=key
             return result
         meanings={}

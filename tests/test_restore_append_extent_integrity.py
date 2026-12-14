@@ -187,3 +187,66 @@ def test_direct_ref_fields_are_independently_checked(tmp_path,part):
     replacement={'offset':tree.offset+1,'size':tree.size-1,'digest':bytes(32),'meaning':bytes(32)}[part]
     wrong=replace(tree,**{part:replacement})
     with pytest.raises(ValueError),resources.operation():store.get(wrong,'owner/field')
+
+
+@pytest.mark.parametrize('damage',['consumed_header','consumed_body','produced_header','produced_body'])
+def test_typed_primary_actual_header_and_body_are_in_final_guard(tmp_path,damage):
+    from amiga_reversing.tools.definition_append_store import PrimaryRecord
+    with resources.operation():
+        store=AppendStore.create(tmp_path/'typed')
+        old=store.commit({'owner/cell':PrimaryRecord({'state':'complete','size':2},[1,2])})
+    head=store.head_bytes()
+    with pytest.raises(ValueError,match='extent bytes differ'),resources.operation():
+        tree=store.resolve(old);prior=store.find(tree,'owner/cell')
+        _,prior_body=store.primary_header('owner/cell',prior)
+        assert store.get(tree,'owner/cell')['body']==[1,2]
+        draft=store.stage({'owner/cell':PrimaryRecord({'state':'complete','size':2},[3,4])},expected=old)
+        proposed=store.seal(store.find(draft,'owner/cell'))
+        _,proposed_body=store.primary_header('owner/cell',proposed)
+        target={'consumed_header':prior,'consumed_body':prior_body,
+                'produced_header':proposed,'produced_body':proposed_body}[damage]
+        def mutate(at):
+            if at!='head_synced':return
+            with store.data.open('r+b') as f:
+                f.seek(target.offset);byte=f.read(1);f.seek(target.offset);f.write(bytes([byte[0]^1]))
+        store.commit({},expected=old,staged=draft,gate=mutate)
+    assert store.head_bytes()==head
+    if damage.startswith('consumed'):
+        with pytest.raises(ValueError,match='extent bytes differ'),resources.operation():
+            cold=AppendStore(store.root);cold.get(cold.resolve(old),'owner/cell')
+
+
+@pytest.mark.parametrize('part',['offset','size','digest','meaning','key','truncated'])
+def test_typed_primary_forged_child_is_not_consumable(tmp_path,part):
+    from dataclasses import replace
+    from amiga_reversing.tools.definition_append_store import PrimaryRecord,sha,canonical
+    import struct
+    with resources.operation():
+        store=AppendStore.create(tmp_path/'typed')
+        pin=store.commit({'owner/cell':PrimaryRecord({'state':'complete'},[1,2])})
+    with resources.operation():
+        tree=store.resolve(pin);ref=store.find(tree,'owner/cell');header,body=store.primary_header('owner/cell',ref)
+        if part in ('offset','size','digest','meaning'):
+            field={'offset':body.offset+1,'size':body.size-1,'digest':bytes(32),'meaning':bytes(32)}[part]
+            body=replace(body,**{part:field})
+        key='owner/wrong' if part=='key' else 'owner/cell';encoded=canonical(header)
+        raw=b'T'+struct.pack('>H',len(key))+key.encode()+struct.pack('>H',len(encoded))+encoded+b'1'+body.wire()
+        if part=='truncated':raw=raw[:-1]
+        forged=store.put(raw,sha(b'T'+key.encode()+encoded+body.meaning))
+        with pytest.raises(ValueError):store.value('owner/cell',forged)
+
+
+@pytest.mark.parametrize('phase',['data_appended','data_synced','head_written','head_synced','checked','replaced','directory_synced'])
+def test_typed_primary_crash_retains_complete_exact_pins(tmp_path,phase):
+    from amiga_reversing.tools.definition_append_store import PrimaryRecord
+    with resources.operation():
+        store=AppendStore.create(tmp_path/'typed')
+        old=store.commit({'owner/cell':PrimaryRecord({'state':'complete'},[1,2])})
+    def cut(at):
+        if at==phase:raise OSError('typed interruption')
+    with resources.operation(),pytest.raises(OSError,match='typed interruption'):
+        store.commit({'owner/cell':PrimaryRecord({'state':'complete'},[3,4])},expected=old,gate=cut)
+    with resources.operation():
+        cold=AppendStore(store.root);tree=cold.resolve()
+        assert cold.get(tree,'owner/cell')['body']==([3,4] if phase in ('replaced','directory_synced') else [1,2])
+        assert cold.get(cold.resolve(old),'owner/cell')['body']==[1,2]

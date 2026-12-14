@@ -12,7 +12,7 @@ from . import definition_checkpoint as dc
 _SOURCE=Path(__file__);_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
 def _auth():resources.read(_SOURCE,sha256=_SHA,category='tool-source')
 
-SCHEMA='accepted-source-generation-v1'
+SCHEMA='accepted-project-generation-v1'
 MEMBER='accepted-generation-member-v1'
 PREFIX='source_region_generation/'
 MARKER='proof_generation'
@@ -95,34 +95,21 @@ def encode(current,records):
             selected=cells.setdefault(group,{})
             for prefix in policies.interval_prefixes(definition['start'],definition['end']):
                 selected['00000000:'+prefix.removesuffix(':')]={}
-    from .definition_append_current import rk,mk
-    prefixes=[route(current.owner,group,prefix) for group,spans in cells.items() for prefix in spans for route in (mk,rk)]
-    selected=current.store.select_ranges(current.tree,prefixes);source_values={}
-    for group,spans in cells.items():
-        for coordinate in spans:
-            base=mk(current.owner,group,coordinate);stem=mk(current.owner,group,'')
-            values={key[len(stem):]:current.store.get(current.tree,key,selection=selected) for key,ref in selected.items(current.store,current.tree,base)}
-            base_r=rk(current.owner,group,coordinate)
-            refs={key[len(rk(current.owner,group,'')):]:ref for key,ref in selected.items(current.store,current.tree,base_r)}
-            if set(refs)!=set(values):raise ValueError('generation owned value/metadata coverage differs')
-            spans[coordinate]=values
-            source_values.update({rk(current.owner,group,key)[len(current.owner):]:ref.meaning.hex() for key,ref in refs.items()})
-    # A shared claim is derived once by name; participant-specific key sets stay
-    # explicit in their owned view. No source payload or global order is copied.
-    # Metadata and value identities are separate primary claims. Reusing an
-    # unchanged leaf does not permit a different r-value behind unchanged m.
     from .definition_append_current import rk
-    value_keys={rk(current.owner,group,key) for group,prefixes in cells.items() for rows in prefixes.values() for key in rows}
-    selected=current.store.select(current.tree,value_keys)
-    source_values={}
-    for key in sorted(value_keys):
-        ref=selected.find(current.store,current.tree,key)
-        if ref is None:raise ValueError('generation owned value missing')
-        source_values[key[len(current.owner):]]=ref.meaning.hex()
+    prefixes=[rk(current.owner,group,prefix) for group,spans in cells.items() for prefix in spans]
+    selected=current.store.select_ranges(current.tree,prefixes)
+    for group,spans in cells.items():
+        stem=rk(current.owner,group,'')
+        for coordinate in spans:
+            found={}
+            for key,ref in selected.items(current.store,current.tree,rk(current.owner,group,coordinate)):
+                current.store.primary_header(key,ref)  # actual header remains in fresh-byte guard
+                found[key[len(stem):]]=ref.meaning.hex()
+            spans[coordinate]=found
     dependencies={name:current.manifest['groups'].dependency_identity(name) for name in sorted(dependency_names)}
     reads=policies.bind_reads(current.manifest['groups'],_selectors(views))
     return {'schema':SCHEMA,'state':'complete','binding':binding,'members':members,
-        'claims':{'policy':reads,'views':views,'dependencies':dependencies,'cells':cells,'source_values':source_values,
+        'claims':{'policy':reads,'views':views,'dependencies':dependencies,'cells':cells,
             'observation_header':{k:current.manifest['groups'][owned.PROOFS].get(k) for k in ('schema','complete','scope')},
             'producer_fields':current.record('append_policy_fields','$'),
             'coverage':current.record('append_coverage','$'),
@@ -142,13 +129,14 @@ class GenerationReader:
         if reference is None:raise ValueError('generation record missing')
         self.identity=reference.meaning.hex()
         outer=current.store.get(current.tree,key,selection=self.selection)
-        if outer.get('kind')!='record':raise ValueError('generation primary value kind differs')
-        self.record=outer['value']
+        from .definition_append_store import PrimaryRecord
+        if not isinstance(outer,PrimaryRecord) or 'alias_of' in outer['header']:raise ValueError('generation primary value kind differs')
+        self.record=outer['body']
         if current.store.get(current.tree,sk(current.owner,name),selection=self.selection)!=group_values(current.owner,name,{})[sk(current.owner,name)]:
             raise ValueError('generation primary family missing/changed')
         if (set(self.record)!={'schema','state','binding','members','claims'} or
             self.record.get('schema')!=SCHEMA or self.record.get('state')!='complete' or
-            set(self.record['claims'])!={'policy','views','dependencies','cells','source_values','observation_header','producer_fields','coverage','absent_groups'}):
+            set(self.record['claims'])!={'policy','views','dependencies','cells','observation_header','producer_fields','coverage','absent_groups'}):
             raise ValueError('unknown generation record')
         self.checked=False
     def _scope(self,current):
@@ -201,18 +189,16 @@ class GenerationReader:
         for name,expected in claims['dependencies'].items():
             if name not in current.manifest['groups'] or current.manifest['groups'].dependency_identity(name)!=expected:
                 raise ValueError('generation shared dependency changed: '+name)
-        prefixes=[route(current.owner,group,prefix) for group,spans in claims['cells'].items() for prefix in spans for route in (mk,rk)]
+        prefixes=[route(current.owner,group,prefix) for group,spans in claims['cells'].items() for prefix in spans for route in (rk,)]
         self.source_selection=current.store.select_ranges(current.tree,prefixes)
-        source_values={}
         for group,spans in claims['cells'].items():
+            stem=rk(current.owner,group,'')
             for prefix,expected in spans.items():
-                base=mk(current.owner,group,prefix);stem=mk(current.owner,group,'')
-                actual={key[len(stem):]:current.store.get(current.tree,key,selection=self.source_selection) for key,ref in self.source_selection.items(current.store,current.tree,base)}
-                if actual!=expected:raise ValueError('generation owned leaf/absence changed')
-                refs={key[len(rk(current.owner,group,'')):]:ref for key,ref in self.source_selection.items(current.store,current.tree,rk(current.owner,group,prefix))}
-                if set(refs)!=set(actual):raise ValueError('generation owned value/metadata coverage changed')
-                source_values.update({rk(current.owner,group,key)[len(current.owner):]:ref.meaning.hex() for key,ref in refs.items()})
-        if source_values!=claims['source_values']:raise ValueError('generation owned value identity changed')
+                actual={}
+                for key,ref in self.source_selection.items(current.store,current.tree,rk(current.owner,group,prefix)):
+                    current.store.primary_header(key,ref)
+                    actual[key[len(stem):]]=ref.meaning.hex()
+                if actual!=expected:raise ValueError('generation owned primary/absence changed')
         if {k:current.manifest['groups'][owned.PROOFS].get(k) for k in ('schema','complete','scope')}!=claims['observation_header']:
             raise ValueError('generation observation coverage unknown/changed')
         self.checked=True
@@ -333,7 +319,7 @@ class GenerationReplacement:
                 if actual!=expected:raise ValueError('generation consumed before-value changed')
                 local=key.rsplit('\x1f',1)[1]
                 pair=group.records.get(local)
-                if pair is not None and pair['before']!=(actual.get('value') if actual is not None and actual.get('kind')=='record' else None):
+                if pair is not None and pair['before']!=(actual.get('body') if actual is not None and 'alias_of' not in actual['header'] else None):
                     raise ValueError('generation typed before/absence differs')
         self.validated_tree=current.tree
     def protects(self,group):return id(group) in self.protected
@@ -341,7 +327,10 @@ class GenerationReplacement:
         self.require(current)
         owner=reader(current,self.marker['name'])
         for prefix,rows in owner.record['claims']['cells'][group].items():
-            if key.startswith(prefix):return rows.get(key)
+            if key.startswith(prefix):
+                if key not in rows:return None
+                from .definition_append_current import rk
+                return current.store.metadata(current.tree,rk(current.owner,group,key),selection=owner.source_selection)
         raise ValueError('changed leaf outside generation metadata coverage')
     def publish(self,current,changes):
         self.require(current)

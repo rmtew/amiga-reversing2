@@ -166,6 +166,12 @@ def receipt_selection(store,revision,record):
     Legacy receipts remain logical-only on legacy stores. Missing physical pins
     are never upgraded by choosing today's canonical or current generation.
     """
+    if getattr(store,'backend',None)=='append-first':
+        if record is None:raise ValueError('receipt is missing exact definition root pin')
+        pin=RootPin.read(record)
+        if pin.revision!=revision:raise ValueError('receipt root pin has wrong logical revision')
+        store.resolve(pin)
+        return pin
     if indexed(store.root):
         if record is None:raise ValueError('receipt is missing exact definition root pin')
         pin=RootPin.read(record)

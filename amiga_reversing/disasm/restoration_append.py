@@ -44,19 +44,8 @@ def inputs(directory,body,project_root):
 
 
 def _plan(store,tree,directory,project_root):
-    from amiga_reversing.tools import definition_projects as projects
-    from . import disk_set,disk_codecs
-    immutable_input_plan=projects.immutable_input_plan
-    record=store.get(tree,'@disk_inputs')
-    if record is None:raise ValueError('fresh admitted disk input plan required; no legacy fallback')
-    store.input_code_claims=((projects.__file__,projects._IMPLEMENTATION,'tool-source'),
-        (disk_set.__file__,record['tools']['disk_set'],'tool-source'),(disk_codecs.__file__,record['tools']['disk_codecs'],'tool-source'))
-    identity=store.value_identity(tree,'@disk_inputs')
-    def build():
-        value=immutable_input_plan(directory,record,project_root,authentication_identity=identity)
-        return value,resources.retained_size(record),None
-    key=('input-plan',str(Path(directory).absolute()),str(Path(project_root).absolute()),identity)
-    with resources.POOL.lease(key,build) as plan:return plan
+    from amiga_reversing.tools.definition_accepted_inputs import AcceptedInputs
+    return AcceptedInputs(store,tree,directory,project_root)
 
 
 def open_current(directory,body,project_root,*,selection=None):
@@ -65,14 +54,16 @@ def open_current(directory,body,project_root,*,selection=None):
     if subject is None:raise ValueError('fresh append subject required; no existing-store conversion')
     authority=store.get(tree,'@authority') or {};store.bound_authority=authority
     if authority.get('tool_authority') is not None:resources.current().bind_tool_authority(authority['tool_authority'])
-    owner=subject['owner'];disk=subject['kind']=='disk'
+    owner=body.get('member_id',subject['owner']);disk=subject['kind']=='disk'
+    if disk and 'owners' in subject and owner not in subject['owners']:
+        raise ValueError('append requires an accepted canonical owner')
     store.logical_owner=owner;store.owner=owner if disk else None
     store.target_directory=Path(directory);store.job_identity=str(store.root.resolve())+(':'+owner if disk else '')
     store.original_claims=();store.input_revision=None
     if disk:
         from .restoration_current_disk import _paths
         from .authenticated_media import recover
-        if body.get('member_id')!=owner:raise ValueError('append requires its exact admitted canonical owner')
+        if body.get('member_id',subject['owner'])!=owner:raise ValueError('append requires its exact admitted canonical owner')
         plan=_plan(store,tree,directory,project_root);paths,_=_paths(directory,body,project_root)
         media_authority=authority.get('input_authority')
         if media_authority is None:
@@ -96,6 +87,9 @@ def open_current(directory,body,project_root,*,selection=None):
         if body.get('member_id') is not None:raise ValueError('raw append subject has no member_id')
         source=_source(Path(directory),project_root)
     store.bound_source=source
+    if disk and 'owners' in subject:
+        from amiga_reversing.tools.definition_accepted_project import AcceptedProject
+        return AcceptedProject(store,tree,plan,values).open_owner(owner)
     return AppendCurrent(store,tree,owner,source)
 
 
@@ -115,45 +109,66 @@ def open_frozen(directory,project_root,*,selection=None):
 
 def admit(directory,body,project_root):
     from .effective_metadata import effective_metadata_text
-    source,owner,disk,values,claims=inputs(directory,body,project_root)
     root=Path(directory)/'.restore-current'
     if root.exists():raise ValueError('append storage requires a fresh fixture; no migration or fallback')
+    source,owner,disk,values,claims=inputs(directory,body,project_root)
     if disk:
-        member=disk.members[owner]
-        if member.get('analysis') is None:raise ValueError('append field fixture requires its native analysis input')
-        _,metadata=disk._analysis_input(owner,values)
-        if member['analysis'].get('state'):
-            from .disk_set_state import state_context
-            with state_context(disk,owner):text=effective_metadata_text(directory,binary_source=source)
-        else:text=metadata.read_text()
-    else:text=effective_metadata_text(directory,binary_source=source)
-    policy=json.loads(text) if text else {}
+        from .restoration_current_disk import _paths
+        paths,location=_paths(directory,body,project_root)
+        location.write_text(json.dumps(paths))
     from .authored_subjects import bind_policy
-    policy=bind_policy(policy,owner,admission=True)
-    document,artifact,elapsed=dc.migrate(source.path,policy,member=owner,
-        source_revision=hashlib.sha256(text.encode()).hexdigest(),load_address=source.load_address,
-        entry_address=source.entrypoint,capture_source_definitions=True,
-        **({'disk_owner_binding':{'input_revision':disk.input_definitions()['revision'],'owner':owner}} if disk else {}))
-    try:records=admission_records(document,artifact._definition_owned_bodies,source.read_bytes())
-    finally:artifact.close()
-    records['@subject']={'kind':'disk' if disk else 'raw','owner':owner}
+    from amiga_reversing.tools.definition_append_current import generation_records
+    admitted_owners=sorted(name for name in disk.members if disk.owner(name)==(name,0) and disk.members[name]['source'] is not None) if disk else [owner]
+    records={};elapsed=0
+    for name in admitted_owners:
+        own_source=disk._member_source(name,values) if disk else source
+        if disk:
+            member=disk.members[name]
+            if member.get('analysis') is not None:
+                _,metadata=disk._analysis_input(name,values)
+                if member['analysis'].get('state'):
+                    from .disk_set_state import state_context
+                    with state_context(disk,name):text=effective_metadata_text(directory,binary_source=own_source)
+                else:text=metadata.read_text()
+            else:
+                from .target_metadata import TargetMetadata,target_metadata_json_payload
+                text=json.dumps(target_metadata_json_payload(TargetMetadata(target_type='raw_binary',entry_register_seeds=())))
+        else:text=effective_metadata_text(directory,binary_source=own_source)
+        policy=bind_policy(json.loads(text) if text else {},name,admission=True)
+        document,artifact,cost=dc.migrate(own_source.path,policy,member=name,
+            source_revision=hashlib.sha256(text.encode()).hexdigest(),load_address=own_source.load_address,
+            entry_address=own_source.entrypoint,capture_source_definitions=True,
+            **({'disk_owner_binding':{'input_revision':disk.input_definitions()['revision'],'owner':name}} if disk else {}))
+        elapsed+=cost
+        try:records.update(generation_records(document,artifact._definition_owned_bodies,own_source.read_bytes(),require_nominal=not disk))
+        finally:artifact.close()
+    records['@subject']={'kind':'disk' if disk else 'raw','owner':owner,**({'owners':admitted_owners} if disk else {})}
     records['@authority']={}
     if disk:
-        records['@disk_inputs']=disk.input_definitions()
+        from amiga_reversing.tools.definition_accepted_inputs import AcceptedInputs
+        records.update(AcceptedInputs.encode(disk.input_definitions(),disk))
         records['@input_aliases']=[[str(Path(path).relative_to(directory)),expected,category] for path,expected,category in claims if category=='input-manifest']
     store=AppendStore.create(root);store.logical_owner=owner;store.owner=owner if disk else None
     store.original_claims=claims;store.input_revision=disk.input_definitions()['revision'] if disk else None
     store.bound_source=source;store.target_directory=Path(directory)
     tree=store.stage(records)
-    current=AppendCurrent(store,tree,owner,source)
-    from amiga_reversing.tools import definition_type_scopes as scopes
-    keys=[name for name in current.manifest['groups'] if name.startswith((scopes.PREFIX,scopes.ROUTINES))]
-    bound=bind_captured_proofs(current,keys,entry_epoch=True)
-    tree=store.stage(bound,tree=tree)
-    current=AppendCurrent(store,tree,owner,source)
     from amiga_reversing.tools.definition_generation_proof import consolidate_admission
-    primary_proofs=consolidate_admission(current,{name:current.value(name) for name in keys})
-    pin=store.commit(primary_proofs,staged=tree)
+    if disk:
+        store.plan=disk;store.media_paths={k:Path(v) for k,v in body['media_paths'].items()};store.input_revision=disk.input_definitions()['revision']
+        from amiga_reversing.tools.definition_accepted_project import AcceptedProject
+        for name in admitted_owners:
+            current=AcceptedProject(store,tree,disk,values).open_owner(name,check_imports=False)
+            keys=[n for n in current.manifest['groups'] if n.startswith(('source_type_inputs/','source_routine_boundaries/'))]
+            tree=store.stage(bind_captured_proofs(current,keys,entry_epoch=True),tree=tree)
+            current=AcceptedProject(store,tree,disk,values).open_owner(name,check_imports=False)
+            tree=store.stage(consolidate_admission(current,{n:current.value(n) for n in keys}),tree=tree)
+        pin=store.commit({},staged=tree)
+    else:
+        current=AppendCurrent(store,tree,owner,source)
+        keys=[n for n in current.manifest['groups'] if n.startswith(('source_type_inputs/','source_routine_boundaries/'))]
+        tree=store.stage(bind_captured_proofs(current,keys,entry_epoch=True),tree=tree)
+        current=AppendCurrent(store,tree,owner,source)
+        pin=store.commit(consolidate_admission(current,{n:current.value(n) for n in keys}),staged=tree)
     return {'revision':pin.revision,'storage_backend':'append-first','admission_seconds':elapsed,
             'fresh_fixture':True,'review_only':True,'work':dict(store.work)}
 
@@ -228,12 +243,25 @@ def execute(directory,target_id,body,*,project_root):
     if operation=='state':
         from .restoration_current_semantics import job
         return {**normal._revision(current),'ready':True,'job':job(current,body.get('job_id')),
-                'admission':receipt,'semantic_analysis_runs':0,'storage_backend':'append-first'}
+                'admission':receipt,'semantic_analysis_runs':0,'storage_backend':'append-first',
+                **({'owners':dict(current.store.project.manifest['owners'])} if getattr(current.store,'project',None) is not None else {})}
     if operation=='inspect':
         result=normal._inspect(current,target_id,body)
+        if getattr(current.store,'project',None) is not None:
+            result.update(target_context={'kind':'target','canonical_owner':current.owner,'owner_revision':current.owner_revision},
+                comment=normal._comment(current,body['source_offset']),owner_revision=current.owner_revision)
         if body.get('include_outgoing_references'):normal._require(current,body.get('expected_revision'))
         normal._check_current_inspect(current)
         return result
+    if operation=='query' and body.get('kind')=='source_diff':
+        from amiga_reversing.tools.definition_source_diff import compare
+        if not isinstance(body.get('base_revision'),str) or not isinstance(body.get('revision'),str):raise ValueError('source diff requires two explicit revisions')
+        before=open_current(directory,body,project_root,selection=body['base_revision'])
+        after=open_current(directory,body,project_root,selection=body['revision'])
+        return compare(before,after)
+    if operation=='query' and body.get('kind')=='definitions':
+        result=normal._definitions(current,{k:v for k,v in body.items() if k not in ('member_id','media_paths','storage_backend')})
+        normal._check_current_inspect(current);return result
     if operation=='query' and body.get('kind')=='instruction_inputs':
         result=normal._observed_inputs(current,body);normal._check_current_inspect(current);return result
     if operation=='query' and body.get('kind')=='references':
@@ -242,7 +270,14 @@ def execute(directory,target_id,body,*,project_root):
         result=normal._references(current,body);normal._check_current_inspect(current);return result
     if operation=='verify':
         if current.store.owner is not None:
-            raise ValueError('append whole-media verification requires accepted source for all canonical owners; no legacy fallback')
+            from . import restoration_current_disk as disk_current
+            project=current.store.project
+            if body.get('scope')=='components':
+                return disk_current._verify_components(project,project.callable_owner_values,
+                    {k:v for k,v in body.items() if k!='member_id'},target_id,normal)
+            if body.get('scope') is not None:raise ValueError('unsupported accepted verification scope')
+            normal._require(current,body.get('expected_revision'))
+            return disk_current._verify(project,project.callable_owner_values,current.store.media_paths,target_id)
         normal._require(current,body.get('expected_revision'))
         return normal._verify(current,target_id,project_root=project_root,directory=directory,options=body)
     if operation=='rollback':
@@ -250,6 +285,17 @@ def execute(directory,target_id,body,*,project_root):
         from amiga_reversing.tools.definition_append_current import inverse
         changed=inverse(current,body.get('action_id'))
         return {**normal._revision(changed),'saved':True,'storage_backend':'append-first','semantic_analysis_runs':0}
+    if operation in ('interpret','interpret_batch') and getattr(current.store,'project',None) is not None:
+        entries=body.get('entries') if operation=='interpret_batch' else [body]
+        normalized=[]
+        for entry in entries:
+            context=entry.get('context',{})
+            if context.get('kind')=='target' and 'canonical_owner' in context:
+                if context!={'kind':'target','canonical_owner':current.owner,'owner_revision':current.owner_revision}:
+                    raise ValueError('wrong_owner_or_stale_context')
+                entry={**entry,'context':{'kind':'target'}}
+            normalized.append(entry)
+        body=normalized[0] if operation=='interpret' else {**body,'entries':normalized}
     if operation=='interpret':
         if body.get('command_id')=='comment.edit':return normal._interpret(current,target_id,body)
         from . import restoration_current_semantics as semantics

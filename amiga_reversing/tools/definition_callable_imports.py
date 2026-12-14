@@ -126,11 +126,14 @@ def require_current(current):
         _auth()
         from .definition_project_index import OwnerIndex
         project=getattr(current.store,'project',None)
-        if project is None or 'callable_callers' not in project.record:raise ValueError('canonical callable dependency index absent')
-        index=OwnerIndex(project.store.root,project.record['callable_callers'])
-        targets=sorted({r['callee']['canonical_owner'] for r in rows})
-        if index.get('out:'+current.store.owner,[])!=targets or any(current.store.owner not in index.get('in:'+t,[]) for t in targets):
-            raise ValueError('canonical callable dependency index differs from caller input')
+        if project is not None and hasattr(project,'require_import_edges'):
+            project.require_import_edges(current,rows)
+        elif project is None or 'callable_callers' not in project.record:raise ValueError('canonical callable dependency index absent')
+        if not hasattr(project,'require_import_edges'):
+            index=OwnerIndex(project.store.root,project.record['callable_callers'])
+            targets=sorted({r['callee']['canonical_owner'] for r in rows})
+            if index.get('out:'+current.store.owner,[])!=targets or any(current.store.owner not in index.get('in:'+t,[]) for t in targets):
+                raise ValueError('canonical callable dependency index differs from caller input')
     for row in rows:
         fresh=resolve(current,row)
         if fresh['callee']!=row['callee'] or fresh['effects']!=row['effects']:
@@ -166,6 +169,7 @@ def update_index(root,index,owner,before,after):
 
 
 def dependents(project,owner):
+    if hasattr(project,"dependents"):return project.dependents(owner)
     from .definition_project_index import OwnerIndex
     return (OwnerIndex(project.store.root,project.record['callable_callers']).get('in:'+owner,[])
             if 'callable_callers' in project.record else [])
@@ -255,6 +259,7 @@ def save_coupled(current,directory,source,intents,comments,pending):
     from .definition_components import CurrentDefinitions
     from amiga_reversing.disasm.restoration_current_semantics import _save
     project=current.store.project;callee=current.store.owner
+    if hasattr(project,'save_coupled'):return project.save_coupled(current,directory,source,intents,comments,pending)
     result=_save(current,directory,source,intents,comments,pending,prepare_only=True)
     # Changes outside the accepted callable boundary do not invalidate a
     # caller. Retain the current dependency and avoid a needless native solve.

@@ -232,7 +232,7 @@ def prepare_replace(current,updates,before_expressions,after_expressions):
     """Complete replacement of each affected site's native source contribution."""
     require_current()
     from .definition_mutation_batch import Payloads,GroupMutation
-    payloads=Payloads();records={}
+    payloads=Payloads(current);records={}
     group=current.manifest['groups'][GROUP];cells={};expected={};old=defaultdict(list);new=defaultdict(list)
     for rows,target in ((before_expressions,old),(after_expressions,new)):
         for r in rows:target[key(r.get('source_section_index',0),r.get('source_offset',0))].append(r)
@@ -366,7 +366,7 @@ def prepare_observations(current,contributions,kinds):
     group=current.manifest['groups'][PROOFS];require_header(group,PROOFS)
     if group.get('scope')!=[0,current.manifest['header']['input']['size']]:raise ValueError('wrong native observation scope')
     from .definition_mutation_batch import Payloads,GroupMutation
-    payloads=Payloads();records={}
+    payloads=Payloads(current);records={}
     changes={};expected={}
     for start,end,before,after in contributions:
         old=defaultdict(list);new=defaultdict(list)
