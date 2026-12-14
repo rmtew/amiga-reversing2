@@ -132,7 +132,8 @@ def test_paced_pinned_active_rename_to_usable_views(tmp_path,disk,count,record_p
                 await asyncio.sleep(.05)
                 name='MeasuredPair'+('Warm' if n<0 else str(n));begin_requests=len(requests);began=time.perf_counter()
                 pending=await call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},
-                    parameters={'previous_name':'Pair','name':name},evidence={'reason':'Actual paced accepted caller/outside-reader rename.','evidence_refs':[row['locator']['row_key']]})
+                    parameters={'previous_name':'Pair','name':name},question='Rename this accepted type?',reason='Actual paced accepted caller/outside-reader rename.',
+                    source_evidence_status='analysis_proven',source_evidence_refs=[row['locator']['row_key']])
                 foreground=time.perf_counter()-began
                 saved,job=await complete(session,requests,fixture['target'],pending)
                 durable=time.perf_counter()-began
