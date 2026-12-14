@@ -46,7 +46,7 @@ class GroupMutation:
     logical_expected:object
 
     @classmethod
-    def prepare(cls,current,path,header,updates,removed,expected,records,payloads):
+    def prepare(cls,current,path,header,updates,removed,expected,records,payloads,*,working_set=None):
         if set(updates)&set(removed) or (set(updates)|set(removed))-set(expected):
             raise ValueError('missing or conflicting keyed claims')
         if path=='policy/custom_structs' and getattr(current.store,'backend',None)=='append-first':
@@ -58,7 +58,7 @@ class GroupMutation:
         return cls(owner(current),current.revision,current.root_binding,path,resources.current(),
             resources.freeze(header),resources.freeze(updates),frozenset(removed),
             resources.freeze(expected),resources.freeze(records),tuple(payloads.values.items()),
-            resources.freeze({k:current.logical_claim(path,k) for k in expected}) if hasattr(current,"logical_claim") else None)
+            resources.freeze({k:(current.logical_claim(path,k) if working_set is None else working_set.logical_claim(current,path,k)) for k in expected}) if hasattr(current,"logical_claim") else None)
     def require(self,current):
         if self.frame is not resources.current():raise ValueError('prepared record lifetime ended')
         if owner(current)!=self.owner or current.revision!=self.revision or current.root_binding!=self.pin:

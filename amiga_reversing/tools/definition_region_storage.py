@@ -70,10 +70,17 @@ class AffectedRegionGeneration:
         from . import definition_policy_records as policies
         from . import definition_resources as resources
         self.current=current;self.frame=resources.current()
-        self.definitions={dc.canonical(d):d for d in definitions}
+        # Portable coordinates identify a region; exact owned records distinguish
+        # its imported views. Never serialize the whole proof to address it.
+        self.definitions=[];self.by_region={}
+        for definition in definitions:
+            identity=(definition['source_owner'],definition['start'],definition['end'])
+            slots=self.by_region.setdefault(identity,[])
+            if not any(self.definitions[i]==definition for i in slots):
+                slots.append(len(self.definitions));self.definitions.append(resources.freeze(definition))
         # Validate coverage before combining, without deriving it per region.
         claims=[]
-        for definition in self.definitions.values():
+        for definition in self.definitions:
             inputs=definition.get('policy_inputs',{})
             selectors=inputs.get('selectors',{})
             if (inputs.get('schema')!='accepted-region-policy-v1' or
@@ -84,24 +91,37 @@ class AffectedRegionGeneration:
             claims.append(inputs['reads'])
         try:values=policies.checked_selections(current,claims)
         except ValueError as error:raise scopes.WiderAnalysisRequired(str(error)) from error
-        self.selected=dict(zip(self.definitions,values,strict=True))
-        self.spans={(d['start'],d['end']) for d in self.definitions.values()}
-        if any(d['source_owner']!=current.manifest['header']['member'] for d in self.definitions.values()):
+        self.selected=values
+        self.spans={(d['start'],d['end']) for d in self.definitions}
+        if any(d['source_owner']!=current.manifest['header']['member'] for d in self.definitions):
             raise scopes.WiderAnalysisRequired('affected generation source owner differs')
-        self.source_units={}
+        self.source_units={};self.working_set=None
+        markers=[d['policy_inputs']['proof_generation'] for d in self.definitions if 'proof_generation' in d.get('policy_inputs',{})]
+        if markers:
+            if any(marker!=markers[0] for marker in markers) or any('proof_generation' not in d.get('policy_inputs',{}) for d in self.definitions):
+                raise scopes.WiderAnalysisRequired('affected working generation ownership differs')
+            from .definition_generation_proof import reader
+            from .definition_owned_program import AcceptedGenerationInputs
+            marker=markers[0]
+            self.working_set=AcceptedGenerationInputs(current,reader(current,marker['name']))
     def values(self,current,definition):
         from . import definition_resources as resources
         if current is not self.current or resources.current() is not self.frame:
             raise scopes.WiderAnalysisRequired('affected policy snapshot or lifetime differs')
-        try:return self.selected[dc.canonical(definition)]
-        except KeyError as error:raise scopes.WiderAnalysisRequired('unowned affected region policy') from error
+        index=self.slot(definition)
+        if index is None:raise scopes.WiderAnalysisRequired('unowned affected region policy')
+        return self.selected[index]
+    def slot(self,definition):
+        identity=(definition['source_owner'],definition['start'],definition['end'])
+        return next((i for i in self.by_region.get(identity,()) if self.definitions[i]==definition),None)
+    def owns(self,definition):return self.slot(definition) is not None
 
     def units(self,start,end):
         from . import definition_resources as resources
         if resources.current() is not self.frame or (start,end) not in self.spans:
             raise scopes.WiderAnalysisRequired('unowned affected generation source extent')
         if (start,end) not in self.source_units:
-            self.source_units[start,end]=resources.freeze(selected_units(self.current,start,end))
+            self.source_units[start,end]=resources.freeze(selected_units(self.current,start,end) if self.working_set is None else self.working_set.units(self.current,start,end))
         return self.source_units[start,end]
 
 
@@ -1759,7 +1779,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         owned_units=list(selected.values())
         for site,size in recipe.get('call_target_sites',[]):
             selected.update((u['source_offset'],u) for u in selected_units(current,site,site+size))
-        source_inputs=SelectedSourceInputs(current,list(selected.values()),type_rows,dll,owned_units=owned_units)
+        source_inputs=SelectedSourceInputs(current,list(selected.values()),type_rows,dll,owned_units=owned_units,working_set=policy_generation.working_set)
     input_allocation_after=scopes.native_allocation_snapshot(dll)
     def produce_generation():
         writer = evaluate(
@@ -1789,7 +1809,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             require_bound_recipe(retained, subject_binding)
             if (
                 retained["namespace"] != recipe["namespace"]
-                or region_input(current,retained['region'],generation=policy_generation if dc.canonical(retained['region']) in policy_generation.definitions else None)['policy']['custom_structs'] != type_rows
+                or region_input(current,retained['region'],generation=policy_generation if policy_generation.owns(retained['region']) else None)['policy']['custom_structs'] != type_rows
             ):
                 raise scopes.WiderAnalysisRequired(
                     "retained contribution type identity differs"
@@ -2052,12 +2072,12 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             'chunks':symbol_group['chunks'].changed(symbol_updates,symbol_removed),
             'use_count':symbol_group['use_count']+symbol_delta,'count':symbol_group['count']+symbol_delta}
     if primary_source:
-        prepared,expected_sites=primary.prepare_replace(current,emitted_units,old_expr,new_expr)
+        prepared,expected_sites=primary.prepare_replace(current,emitted_units,old_expr,new_expr,working_set=policy_generation.working_set)
         if logical:mutations.append(prepared)
         else:changes[primary.GROUP]=prepared.materialize(current)
         source_before.update(expected_sites)
         source_updates=prepared.updates if logical else {k:changes[primary.GROUP]['chunks'].get(k) for k in changes[primary.GROUP]['chunks'].changed_keys(groups[primary.GROUP]['chunks'])}
-        prepared,model_before=primary.prepare_observations(current,model_contributions,model_kinds)
+        prepared,model_before=primary.prepare_observations(current,model_contributions,model_kinds,working_set=policy_generation.working_set)
         if logical:mutations.append(prepared)
         else:changes[primary.PROOFS]=prepared.materialize(current)
     else:
@@ -2317,6 +2337,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             "whole_owner_document_materialized": False,
             "copied_definition_bytes": work.copied,
             "selected_input_work":None if source_inputs is None else source_inputs.work,
+            "typed_working_input":None if policy_generation.working_set is None else dict(policy_generation.working_set.work),
             "native_input_allocator":{"calls":input_allocation_after.calls-allocation_before.calls,"requested_bytes":input_allocation_after.requested_bytes-allocation_before.requested_bytes},
             "distinct_semantic_owners_reopened": 1,
             "source_selections_replanned": len(source_updates),

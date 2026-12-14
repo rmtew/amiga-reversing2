@@ -46,6 +46,9 @@ class LogicalMap(MetadataMap):
         selection=self.current.store.select(self.current.tree,(rk(self.current.owner,self.name,key),))
         m=self.current.store.metadata(self.current.tree,mk(self.current.owner,self.name,key),selection=selection)
         if m is None:raise KeyError(key)
+        return self.selected_descriptor(key,m,selection)
+    def selected_descriptor(self,key,m,selection):
+        """Borrow an already authenticated selected header, not another route."""
         result=Descriptor({**m,'ordinal':0,'sha256':m['logical_record_meaning'],'size':m['record_bytes']})
         if self.name=='policy/seeded_code_entrypoints':result['ordinal']=int(m.get('alias_of',key).rsplit(':',1)[1],16)
         result.cap=self.current.cap;result.group=self.name;result.key=key

@@ -221,6 +221,11 @@ def observations(current,descriptor,*,fresh=False,name=PROOFS,group=None):
         raise ValueError('unknown accepted dependency site encoding')
     if group.get('scope')!=[0,current.manifest['header']['input']['size']]:raise ValueError('wrong native observation scope')
     value=cc._read(current.store.root,descriptor) if fresh else current._chunk(name,descriptor)
+    return observation_rows(descriptor,value)
+
+
+def observation_rows(descriptor,value):
+    """Same typed validation for a fetched or operation-owned contribution."""
     if (not isinstance(value,(tuple,list)) or len(value)!=4 or value[2] is not True or
             value[1]!=descriptor['start'] or descriptor['end']!=value[1]+1 or
             any(key(r.get('section',0),r['consumer'])!=key(value[0],value[1]) for r in value[3])):
@@ -228,7 +233,7 @@ def observations(current,descriptor,*,fresh=False,name=PROOFS,group=None):
     return value[3]
 
 
-def prepare_replace(current,updates,before_expressions,after_expressions):
+def prepare_replace(current,updates,before_expressions,after_expressions,*,working_set=None):
     """Complete replacement of each affected site's native source contribution."""
     require_current()
     from .definition_mutation_batch import Payloads,GroupMutation
@@ -237,7 +242,7 @@ def prepare_replace(current,updates,before_expressions,after_expressions):
     for rows,target in ((before_expressions,old),(after_expressions,new)):
         for r in rows:target[key(r.get('source_section_index',0),r.get('source_offset',0))].append(r)
     for offset,row in updates.items():
-        k,desc,value=at(current,offset)
+        k,desc,value=at(current,offset) if working_set is None else working_set.at(current,offset)
         if row['source_offset']!=value[1] or row['source_size']!=value[2]:
             raise ValueError('changed body topology requires complete range replacement')
         if sorted(value[5],key=dc.canonical)!=sorted(old.pop(k,[]),key=dc.canonical):
@@ -248,7 +253,7 @@ def prepare_replace(current,updates,before_expressions,after_expressions):
             cells[k]={**desc,**payloads(replacement)}
     if old or new:raise ValueError('expression output escapes affected source')
     header={k:v for k,v in group.items() if k!='chunks'}
-    return GroupMutation.prepare(current,GROUP,header,cells,(),expected,records,payloads),expected
+    return GroupMutation.prepare(current,GROUP,header,cells,(),expected,records,payloads,working_set=working_set),expected
 
 
 
@@ -361,7 +366,63 @@ class ObservationBoundaryMismatch(ValueError):
     """The selected entry does not reproduce its accepted model preimage."""
 
 
-def prepare_observations(current,contributions,kinds):
+class AcceptedGenerationInputs:
+    """One complete selected preimage owned by a semantic operation.
+
+    The generation's authenticated range/absence frontier bounds this input.
+    Native input, source replacement and observation replacement borrow the
+    same typed records. It never authorizes another root, owner or request;
+    rebase and final fresh bytes remain independent publication obligations.
+    """
+    def __init__(self,current,owner):
+        from . import definition_resources as resources
+        self.current=current;self.frame=resources.current();self.owner=owner
+        self.tree=current.tree;self.binding=current.root_binding;self.canonical_owner=current.owner
+        owner.require(current,owner.marker)
+        self.selection=owner.source_selection;self.records={};self.descriptors={};self.logical_records={}
+        self.coverage=owner.record['claims']['cells']
+        self.work={'source_records':0,'observation_records':0,'absent_records':0}
+    def require(self,current):
+        from . import definition_resources as resources
+        if (current is not self.current or resources.current() is not self.frame or
+                current.tree is not self.tree or current.root_binding!=self.binding or current.owner!=self.canonical_owner):
+            raise ValueError('accepted working input owner/root/lifetime differs')
+    def acquire(self,current,group,k):
+        self.require(current);token=(group,k)
+        if token in self.records:return self.descriptors[token],self.records[token]
+        if group not in self.coverage or not any(k.startswith(prefix) for prefix in self.coverage[group]):
+            raise ValueError('unowned accepted working input')
+        from .definition_append_current import rk
+        full=rk(current.owner,group,k)
+        ref=self.selection.find(current.store,current.tree,full)
+        if ref is None:descriptor=value=logical=None;self.work['absent_records']+=1
+        else:
+            header=current.store.primary_header(full,ref)[0]
+            descriptor=current.manifest['groups'][group]['chunks'].selected_descriptor(k,header,self.selection)
+            logical=current.store.value(full,ref)
+            if 'alias_of' in logical['header']:raise ValueError('accepted source input is not a primary')
+            value=logical['body'];self.work['source_records' if group==GROUP else 'observation_records']+=1
+        self.descriptors[token]=descriptor;self.records[token]=value;self.logical_records[token]=logical
+        return descriptor,value
+    def logical_claim(self,current,group,k):
+        self.acquire(current,group,k)
+        return self.logical_records[group,k]
+    def at(self,current,offset):
+        k=key(0,offset);descriptor,value=self.acquire(current,GROUP,k)
+        if value is None or value[1]!=offset:raise ValueError('missing accepted working source head')
+        row=unit(value)
+        if descriptor['start']!=offset or descriptor['end']!=offset+row['source_size']:
+            raise ValueError('accepted working source span differs')
+        return k,descriptor,value
+    def units(self,current,start,end):
+        self.require(current);result=[];offset=start
+        while offset<end:
+            _,_,value=self.at(current,offset);row=unit(value);result.append(row);offset+=row['source_size']
+        if offset!=end:raise ValueError('accepted working input interval differs')
+        return result
+
+
+def prepare_observations(current,contributions,kinds,*,working_set=None):
     require_current()
     group=current.manifest['groups'][PROOFS];require_header(group,PROOFS)
     if group.get('scope')!=[0,current.manifest['header']['input']['size']]:raise ValueError('wrong native observation scope')
@@ -374,10 +435,10 @@ def prepare_observations(current,contributions,kinds):
             for row in rows:
                 if start<=row['consumer']<end and row['kind'] in kinds:target[key(row.get('section',0),row['consumer'])].append(row)
         for k in old.keys()|new.keys():
-            descriptor=group['chunks'].get(k)
+            descriptor,value=(group['chunks'].get(k),None) if working_set is None else working_set.acquire(current,PROOFS,k)
             if descriptor is None and group.get('complete') is not True:
                 raise ValueError('source dependency has unknown absence')
-            expected[k]=descriptor;rows=observations(current,descriptor) if descriptor is not None else []
+            expected[k]=descriptor;rows=(observations(current,descriptor) if working_set is None else observation_rows(descriptor,value)) if descriptor is not None else []
             if sorted((r for r in rows if r['kind'] in kinds),key=dc.canonical)!=sorted(old[k],key=dc.canonical):
                 raise ObservationBoundaryMismatch('owned converged model differs from baseline')
             candidate=[r for r in rows if r['kind'] not in kinds]+new[k]
@@ -387,7 +448,7 @@ def prepare_observations(current,contributions,kinds):
                 changes[k]={**(descriptor or {'start':int(k[9:],16),'end':int(k[9:],16)+1}),**payloads(value)}
     header={k:v for k,v in group.items() if k!='chunks'}
     header['count']+=sum(d is None for k,d in expected.items() if k in changes)
-    return GroupMutation.prepare(current,PROOFS,header,changes,(),expected,records,payloads),expected
+    return GroupMutation.prepare(current,PROOFS,header,changes,(),expected,records,payloads,working_set=working_set),expected
 
 
 def replace_observations(current,contributions,kinds):
@@ -414,14 +475,14 @@ class SelectedSourceInputs:
     Full canonical records and the existing native slot resolver remain the
     only spelling/meaning authority. All backing files stay in the final frame.
     """
-    def __init__(self,current,units,types,dll,*,owned_units=None):
+    def __init__(self,current,units,types,dll,*,owned_units=None,working_set=None):
         from . import source_symbol_program as symbols
         from . import definition_components as cc,definition_type_scopes as scopes
         from . import source_definition_records as sr
         require_current()
         self.canonical=hasattr(current,'manifest') and symbols.GROUP in current.manifest['groups']
         if not self.canonical:
-            self._resolved(current,units,dll)
+            self._resolved(current,units,dll,working_set=working_set)
             return
         self.current=current;self.group=current.manifest['groups'][symbols.GROUP];symbols.require_header(self.group)
         self.units=sorted(units,key=lambda r:r['source_offset'])
@@ -503,7 +564,7 @@ class SelectedSourceInputs:
             'native_slot_resolver_calls':1,'row_json_roundtrips':0,'slice_copy_bytes':0,
             'ffi_owned_bytes':sum(C.sizeof(v) for v in self.keep)}
 
-    def _resolved(self,current,units,dll):
+    def _resolved(self,current,units,dll,*,working_set=None):
         """The same FFI contract from complete named cells, without a symbol DTO.
 
         Physical expressions are accepted input; nominal expressions are the
@@ -529,7 +590,7 @@ class SelectedSourceInputs:
                     by_site[row.get('source_offset',0)].append(row)
         for u in self.units:
             if document is None:
-                k,d,value=at(current,u['source_offset'])
+                k,d,value=at(current,u['source_offset']) if working_set is None else working_set.at(current,u['source_offset'])
                 if unit(value)!=u:raise ValueError('accepted region cell preimage differs')
                 self.site_descriptors[k]=d;expressions=value[5]
             else:
