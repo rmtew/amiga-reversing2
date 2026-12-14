@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [fallible primary mutation and caller-owned scratch](#fallible-primary-mutation-and-caller-owned-scratch-after-70c31e36). Real entry/transfer/effects now share reserved storage and failure handling. Normal compact graph/loop/SCC ownership, original allocation/capacity and 250 ms gates remain red. Writer, migration, authority and defaults are unchanged.
+Latest focused checkpoint: [connected owned graph lifecycle](#connected-owned-graph-lifecycle-after-6da0a4c8). The unchanged normal raw/disk adoption gate is green through durable save, current readback and exact inverse/reopen. Stable slots and frozen snapshots replace fixed graph backing. Entry-count, dense-capacity and250ms gates remain red; writer, legacy policy, authority and defaults are unchanged.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -13714,3 +13714,84 @@ That avoidable repetition cost ~17 s kernel, ~75 s resource and ~63 s controls,
 plus the repair build. No integrated suite, unchanged-engine rebuild, ordinary
 latency loop, writer/storage experiment, legacy migration, authority/default,
 target/private-media, pilot or merge change.
+
+## Connected owned graph lifecycle after 6da0a4c8
+
+**The unchanged v37 normal adoption gate is green:** raw and canonical-disk
+call-effect saves, plus both field controls. These are actual normal saves,
+current source/outgoing references, full-native semantic comparison, fresh
+process reopen and exact inverse. [v39 commands and pinned evidence](validation/restore-owned-graph-lifecycle-v39.json)
+record implementation `c34d1629`, engine
+`8f676f03e5394c3eeb8b11be817693328cfea310e58d132e8d8070bb464b95cd`,
+and the separate test-observer checkpoint. Native re-admission was on public
+fixtures only. Portable definitions and the existing publisher remain authoritative.
+
+Routing nodes now point to stable operation-owned input/output headers. The
+same entry/transfer/join/effect bodies consume their counted spans directly;
+there is no dense expansion, density-selected solver, additional store or writer.
+Three domain/size bins reserve before append, with existing saturation distinct
+from reservation failure. Constructor inputs are copied before a destination
+span can move. Retained values compact at real solve boundaries.
+
+A local value binds to its **declaring frame**, not whichever nested transfer
+happens to reserve it. This fixed an actual admission refusal during development.
+Pre-call const loans have independent spans; frozen SCC/counter-loop slabs own
+read-only old values, survive nested scratch rewind, and release explicitly.
+Routing relocation preserves stable values; restoring a snapshot copies into
+current slots. Flow leases own a separate arena, released at flow completion;
+retained flows keep it until their own release. Recording/SCC scratch scopes
+close dead temporaries. An independent frozen reader survives flow release.
+
+| Ownership / retirement | Disposition and executable proof |
+| --- | --- |
+| `M68kRenderTypedFlowNode` backing arrays and `typed_flow_rebind_snapshot` | **Removed.** Nodes are 10,120-byte control/platform records with stable value pointers. Normal raw/disk adoption passes. |
+| Value headers / cold cell spans | One exact 2N contiguous header allocation; each header is 6,152 B (6,064 semantic core/counts +88 control). Cell spans use an operation arena, not individual heap objects. Arena capacity/slack is reported separately from active payload. |
+| Transfer, recording and SCC scratch | Explicit declaring-frame ownership; actual entry/call/effect fault controls, 18 existing native region/SCC cases and 29 loop guards. Reserve failure discards the candidate; it does not become empty/unknown success. |
+| Old SCC/loop values | Scope-owned frozen slabs replace raw graph copies/rebinding; old spans are dropped, not accumulated as a cache. Saturated/unknown, output across nested frame close, relocation and reader-after-release controls pass. |
+| Standalone fixed bindings | **Keep:** diagnostic/unit callers of the same semantic kernels. They are absent from the normal graph lifetime; rejected snapshot codecs are not adopted. Historical experimental snapshot fixtures still assume an obsolete private ABI and are not credited as current workflow proof. |
+| Storage writer, portable format, input custody and legacy access | Unchanged. No replay, history policy, source/tool authority, default or cutover change. |
+
+| Both raw and disk, same normal operation | v38 | v39 |
+| --- | ---: | ---: |
+| Field worker requests / requested bytes | 130 /677,223 | 140 /624,520 |
+| Call worker requests / requested bytes | 316 /2,683,532 | 342 /2,197,947 |
+| Producer / reader fixed packet copies | 320 /48 | 0 /0 |
+| **Actual owned** copies / moved active bytes | — | 320 /1,971,488 B; 48 /296,784 B |
+| Producer / reader counted payload capacity | 741,664 /202,272 B, excluding binding control | 133,680 /36,384 B, exactly counted live payload |
+| Producer / reader value-arena owned bytes | inline graph reservation | 168,280 /53,432 B, including arena/control/slack |
+| Producer / reader graph retention including value arena | old full node workspace | 283,800 /87,992 B |
+
+This is a reservation reduction, **not zero copy traffic**. Worker request count
+increases26 while requested bytes fall~18%; the350 request ceiling still passes.
+Source/reader endpoint sums are not whole-operation simultaneous peak. Arena
+capacity is measured; native stack/process RSS and hardware cache misses are not.
+The dense31/32-cell stress owns246,312/213,480 B in its slot arena, with additional
+snapshot header/control reservations. Free-bin/page slack remains a measured
+resource finding, not hidden by the exact-payload gate.
+
+Final focused qualification: **36 pass /5 red, 106.90 s**, plus **16 safety passes /
+223.46 s**. Source58 physical/nominal preimage, withdrawal/rejoin at0/64 unrelated
+code, real disjoint composition/conflict, unknown/escape widening, changed-input
+and four late same-size object guards, and one final independently rebuilt
+native+vasm disk oracle pass. The5 reds are unchanged comparisons: entry57>49
+(observed377,731 B versus466,630 B budget), two exact350 diagnostics at334,
+and the four-value helper capacity135,200>134,848 B. No ceilings were raised.
+
+Warm timing is a separate red: one existing CLI stdio session, five new
+field+note edits per authority/cohort, actual composite current source+references,
+no heavy observer. Explicit pinned median usable time is282/277 ms raw0/64 and
+318/273 ms disk0/64; maxima317/313/348/279 ms. Mutable medians344/385/385/335 ms
+also miss250 ms. Pinned foreground medians21/24/31/22 ms are acceptance only;
+observed durable medians262/258/297/253 ms remain separate. Admission, authority
+transition, cold one-shot and session startup are recorded separately. There is
+no matched-parent runtime experiment or inherited latency/cache-efficiency claim.
+
+Process accounting is in v39: changed-input builds all explicitly used
+`TRACK_ALLOCATIONS=1`, with allocator symbols checked before qualification.
+Direct loop fixtures were ported to the real constructor without dropping
+assertions; the scalar-limit fixture's missing platform/object failure was
+reproduced against its old pin. A rebuild overlapped an earlier safety process:
+its stale-engine refusals invalidate that run. Final runs verify identical
+before/after engine hashes. Earlier intermediate controls and repeated compile/
+fixture costs are not final qualification. No integrated suite, private media,
+target changes, default switch, F.O.F.T. pilot or merge.
