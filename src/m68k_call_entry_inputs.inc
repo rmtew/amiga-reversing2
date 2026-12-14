@@ -5,7 +5,7 @@
 static void typed_flow_call_entry_input(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const M68kRenderTypedFlowNode *caller,
     M68kRenderTypedState *typed, M68kRenderPlatformState *platform) {
-  if(typed_flow_instruction_input(lookup, section, caller, &caller->typed_in, typed, platform))return;
+  if(typed_flow_instruction_input(lookup, section, caller, caller->typed_in, typed, platform))return;
   typed->source_snapshot_entry &= M68K_TYPED_SOURCE_CONTEXT_IMAGE;
   typed->stack_slot_count = 0U;
   /* Canonical cells name memory independently of the caller's registers and

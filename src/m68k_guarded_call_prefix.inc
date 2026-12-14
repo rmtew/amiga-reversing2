@@ -187,11 +187,11 @@ static int guarded_branch_allows_edge(const M68kRenderLookup *lookup,
    * later gameplay/interrupt phases. Ordinary pruning stops at that boundary;
    * the separate call-local proof still uses its own reaching packet. */
   if(!prior || !prior->has_in ||
-      !(prior->typed_in.source_snapshot_entry & M68K_TYPED_SOURCE_CONTEXT_INITIAL_PREFIX)) return 1;
+      !(prior->typed_in->source_snapshot_entry & M68K_TYPED_SOURCE_CONTEXT_INITIAL_PREFIX)) return 1;
   const M68kSimFormMetadata *p=m68k_sim_metadata_for_instruction(&producer);
   uint8_t source=p->operation_type==M68K_SIM_OP_BIT_TEST ? p->dest_operand_index : p->source_operand_index;
-  guarded_prefix_words(&prior->typed_in,&prior->platform_in,words);
-  M68kPrefixScalar value=guarded_prefix_value(lookup,&prior->typed_in,&producer,source,words,section);
+  guarded_prefix_words(prior->typed_in,&prior->platform_in,words);
+  M68kPrefixScalar value=guarded_prefix_value(lookup,prior->typed_in,&producer,source,words,section);
   if(!m68k_sim_known_value_branch(&producer,&branch,value.value,value.mask,&taken)) return 1;
   int target=graph->nodes[to].candidate->offset != graph->nodes[from].candidate->offset+graph->nodes[from].candidate->byte_count;
   return taken==target;

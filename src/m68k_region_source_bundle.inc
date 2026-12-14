@@ -276,6 +276,11 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       report[0].owned_state_copy_bytes+report[1].owned_state_copy_bytes,
       report[0].owned_state_reserve_copy_bytes+report[1].owned_state_reserve_copy_bytes,
       report[0].scalar_word_copy_bytes+report[1].scalar_word_copy_bytes))goto done;
+  if(json_builder_appendf(&result,",\"slot_requested_bytes\":%zu,\"slot_live_bytes\":%zu,\"slot_peak_bytes\":%zu,\"slot_reservations\":%zu,\"slot_reuses\":%zu",
+      report[1].slot_requested_bytes,report[1].slot_live_bytes,report[1].slot_peak_bytes,
+      report[1].slot_reservations,report[1].slot_reuses))goto done;
+  if(json_builder_appendf(&result,",\"slot_arena_owned_bytes\":%zu,\"slot_arena_peak_capacity\":%zu",
+      report[1].slot_arena_owned_bytes,report[1].slot_arena_peak_capacity))goto done;
   /* Owned capacity and actual solve intervals, not arena used bytes or RSS. */
   if(json_builder_appendf(&result,",\"phase_solves\":2,\"node_workspace_allocations\":%zu,\"node_workspace_owned_bytes\":%zu,\"node_initialized_bytes\":%zu,\"solve_cpu_seconds\":[%.9f,%.9f],\"typed_state_clear_calls\":%zu,\"typed_state_clear_bytes\":%zu,\"typed_state_clear_capacity_bytes\":%zu,\"graph_retained_owned_bytes\":%zu,\"graph_peak_capacity_bytes\":%zu}",
       node_workspace.allocations,node_workspace.capacity*sizeof(*node_workspace.nodes),node_workspace.initialized_bytes,

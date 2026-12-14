@@ -33,7 +33,7 @@ typedef struct TransferInput {
   int late_failure,force_cell,failed_value;size_t entry_runs,transfer_runs,effect_runs,full_calls,full_completed;
 } TransferInput;
 static int transfer_actual(M68kRenderTypedState *draft,void *user) {
-  TransferInput *p=user;M68kRenderTypedFlowNode node;typed_flow_node_initialize(&node);
+  TransferInput *p=user;M68kRenderTypedFlowNode node;assert(typed_flow_node_initialize(&node,typed_lookup_slots(p->lookup)));
   node.is_root=node.has_in=1;node.successor_count=1;
   node.candidate=m68k_decode_ir_find_candidate_at_offset(&p->decode->sections[0],0);
   M68kRenderPlatformState platform={0};
@@ -58,7 +58,7 @@ static int transfer_actual(M68kRenderTypedState *draft,void *user) {
   return p->late_failure?-1:0;
 }
 static int transfer_full_call(M68kRenderTypedState *draft,void *user) {
-  TransferInput *p=user;M68kRenderTypedFlowNode node;typed_flow_node_initialize(&node);
+  TransferInput *p=user;M68kRenderTypedFlowNode node;assert(typed_flow_node_initialize(&node,typed_lookup_slots(p->lookup)));
   node.has_in=node.is_root=1;node.successor_count=1;
   node.candidate=m68k_decode_ir_find_candidate_at_offset(&p->decode->sections[0],p->offsets[3]);
   uint8_t accepted_bytes[256]={0};uint8_t *accepted[1]={accepted_bytes};
@@ -109,7 +109,7 @@ int main(int argc,char **argv) {
   strcpy(summary.function_summary_id,"owned-contract-callee");
   function_summary_set_register_partition(&summary,0xff,0xfe);
   M68kAnalysisPolicy policy={0};policy.function_summaries=&summary;policy.function_summary_count=1;
-  M68kRenderLookup lookup={0};lookup.object=&object;lookup.policy=&policy;
+  M68kRenderLookup lookup={0};lookup.object=&object;lookup.policy=&policy;lookup.arena=arena_create(4096);assert(lookup.arena);
   const size_t densities[]={0,1,8,31,32};
   for(size_t d=0;d<5;++d)for(int memory=0;memory<2;++memory)for(int escape=0;escape<2;++escape) {
     size_t n=densities[d];M68K_TYPED_FIXED_LOCAL(before);M68K_TYPED_FIXED_LOCAL(reference);
@@ -206,19 +206,68 @@ int main(int argc,char **argv) {
   assert(!typed_state_read_valid(&exact_source)&&typed_state_read_valid(&held_target));
   now=typed_owned_read(&target_owner);assert(typed_state_equal_views(&now,&held_target));
   typed_owned_destroy(&target_owner);typed_owned_destroy(&source_owner);assert(!reentrant.live);
-  /* Existing fixed graph snapshot callers retain their deep-copy behavior
-   * while stable owned graph slots remain the next migration boundary. */
-  M68kRenderTypedFlowNode original_node,old_node,moved_node;
-  typed_flow_node_initialize(&original_node);fill_value(&original_node.typed_in,1);
-  old_node=original_node;typed_flow_rebind_snapshot(&old_node);
-  original_node.typed_in.base_slots[0].value.raw_long_value=100;
-  assert(old_node.typed_in.base_slots[0].value.raw_long_value==7);
-  M68kRenderTypedState bad_alias=old_node.typed_in;
-  assert(typed_state_copy(&bad_alias,&old_node.typed_in)<0);
-  assert(old_node.typed_in.base_slots[0].value.raw_long_value==7);
-  moved_node=old_node;typed_flow_rebind_snapshot(&moved_node);
-  old_node.typed_in.base_slots[0].value.raw_long_value=200;
-  assert(moved_node.typed_in.base_slots[0].value.raw_long_value==7);
+  for(size_t d=0;d<5;++d) {
+    M68kRenderLookup isolated=lookup;isolated.arena=arena_create(4096);isolated.typed_values=NULL;assert(isolated.arena);
+    M68kTypedSlotPool *slots=typed_lookup_slots(&isolated);
+    M68kRenderTypedFlowNode live;M68kTypedNodeSnapshot frozen={0};assert(typed_flow_node_initialize(&live,slots));
+    fill_value(live.typed_in,densities[d]);assert(!typed_slot_compact(live.typed_in));
+    assert(typed_slot_payload_capacity(live.typed_in)==typed_state_live_bytes(live.typed_in));
+    assert(!typed_flow_snapshot_node(&frozen,&live,slots));
+    fill_value(live.typed_in,0);assert(frozen.node.typed_in->base_slot_count==densities[d]);
+    assert(!typed_flow_restore_node(&live,&frozen.node));
+    assert(live.typed_in->base_slot_count==densities[d]);
+    M68kTypedOwnedState held_old;typed_owned_init(&held_old,(M68kTypedStateAllocator){0});
+    M68kTypedStateRead old_read=typed_dense_read(frozen.node.typed_in);
+    assert(!typed_owned_freeze(&held_old,&old_read));
+    typed_flow_discard_snapshot(&frozen);
+    M68kRenderTypedFlowWorkflow scope={.values=slots,.value_owner=&isolated};++slots->flows;
+    typed_flow_workflow_destroy(&scope);assert(!isolated.typed_values);
+    M68kTypedStateRead surviving=typed_owned_read(&held_old);
+    assert(typed_state_read_valid(&surviving)&&surviving.base_slot_count==densities[d]);
+    typed_owned_destroy(&held_old);arena_destroy(isolated.arena);
+  }
+  /* Stable values survive routing relocation and unrelated scratch rewind.
+   * Frozen old generations cannot be changed through real mutators. */
+  M68kTypedSlotPool *pool=typed_lookup_slots(&lookup);
+  M68kRenderTypedFlowNode original_node,moved_node;M68kTypedNodeSnapshot old_node={0};
+  assert(typed_flow_node_initialize(&original_node,pool));fill_value(original_node.typed_in,1);
+  assert(!typed_flow_snapshot_node(&old_node,&original_node,pool));
+  original_node.typed_in->base_slots[0].value.raw_long_value=100;
+  assert(old_node.node.typed_in->base_slots[0].value.raw_long_value==7);
+  M68kRenderTypedState bad_alias=*old_node.node.typed_in;bad_alias.writable=1;
+  assert(typed_state_copy(&bad_alias,old_node.node.typed_in)<0);
+  assert(old_node.node.typed_in->base_slots[0].value.raw_long_value==7);
+  moved_node=original_node;assert(moved_node.typed_in==original_node.typed_in);
+  Arena *scratch=arena_create(4096);assert(scratch);ArenaMark mark=arena_mark(scratch);
+  assert(arena_alloc(scratch,10000));arena_rewind(scratch,mark);arena_destroy(scratch);
+  assert(moved_node.typed_in->base_slots[0].value.raw_long_value==100);
+  assert(typed_state_set_memory_cell(old_node.node.typed_in,90,&forbidden)<0);
+  assert(!typed_flow_restore_node(&moved_node,&old_node.node));
+  assert(moved_node.typed_in->base_slots[0].value.raw_long_value==7);
+  /* Real transfer returns into its caller's still-live value. Ending the
+   * nested call scratch frame must not recycle that output's cells. */
+  original_node.candidate=m68k_decode_ir_find_candidate_at_offset(&decode.sections[0],offsets[1]);
+  original_node.is_root=original_node.has_in=1;original_node.successor_count=1;
+  typed_state_clear_all(original_node.typed_in);
+  original_node.typed_in->data_regs[0]=(M68kRenderTypedRegValue){.known=1,.raw_long_value_known=1,.raw_long_value=7};
+  uint8_t starts[256]={0};uint8_t *accepted_starts[]={starts};starts[offsets[1]]=1;
+  M68kTypedSlotFrame caller_frame;typed_slot_frame_begin(&caller_frame,pool);
+  M68K_TYPED_SLOT_LOCAL(returned,pool);M68kRenderPlatformState returned_platform={0};
+  assert(!typed_flow_process_node(&lookup,&decode,accepted_starts,&decode.sections[0],&original_node,0,0,&returned,&returned_platform,NULL));
+  assert(returned.stack_slot_count==1&&returned.stack_slots[0].value.raw_long_value==7);
+  assert(!typed_state_copy(original_node.typed_out,&returned));
+  typed_slot_frame_end(&caller_frame);
+  assert(original_node.typed_out->stack_slot_count==1&&original_node.typed_out->stack_slots[0].value.raw_long_value==7);
+  /* Real append reserve fails after another mutation in a separate candidate;
+   * immutable preimage stays valid and the failed generation is discarded. */
+  M68kRenderTypedFlowNode candidate_node;assert(typed_flow_node_initialize(&candidate_node,pool));
+  assert(!typed_state_copy(candidate_node.typed_in,old_node.node.typed_in));
+  pool->fail_at=pool->reservations+1;
+  candidate_node.typed_in->data_regs[5].known=1;
+  assert(typed_state_set_memory_cell(candidate_node.typed_in,90,&forbidden)<0);
+  assert(candidate_node.typed_in->mutation_failed&&old_node.node.typed_in->base_slot_count==1);
+  pool->fail_at=0;pool->failed=0;
   printf("{\"controls\":true,\"full_call_runs\":%zu,\"full_call_completed\":%zu,\"scratch_failed_draft\":%d,\"live_after_release\":%zu}\n",input.full_calls,input.full_completed,input.failed_value,fail.live);
-  m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
+  typed_flow_discard_snapshot(&old_node);
+  m68k_analysis_render_lookup_release_typed_values(&lookup);assert(!lookup.typed_values);arena_destroy(lookup.arena);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
 }

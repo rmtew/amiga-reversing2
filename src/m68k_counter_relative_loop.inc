@@ -5,7 +5,6 @@
  * lose the identity. */
 typedef struct M68kLoopEntrySnapshot {
   M68kRenderTypedState typed;
-  M68kTypedFixedBacking backing;
   M68kRenderPlatformState platform;
 } M68kLoopEntrySnapshot;
 
@@ -126,7 +125,7 @@ static int loop_cell_root_matches(const M68kLoopEntryRoot *root, const M68kRende
 static void typed_flow_refine_loop_cell_edge(const M68kRenderTypedFlowGraph *graph,
     const M68kRenderLookup *lookup, size_t tail, size_t next, M68kRenderTypedState *state) {
   const M68kLoopCellSummary *c = typed_flow_loop_cell_edge(graph, tail, next);
-  M68K_TYPED_FIXED_LOCAL(entry);
+  M68K_TYPED_SLOT_LOCAL(entry,typed_lookup_slots(lookup));
   if (!c || !c->entry_count) return;
   for (size_t i = 0U; i < c->body_count; ++i) {
     size_t n = c->body[i];
@@ -139,9 +138,9 @@ static void typed_flow_refine_loop_cell_edge(const M68kRenderTypedFlowGraph *gra
     if (!node->has_out || count->requires_input_contract || count->count != 1U ||
         (uint32_t)count->values[0] + 1U != c->iterations) return;
     for (size_t j = 0U; j < c->requirement_count; ++j)
-      if (!loop_cell_root_matches(&c->requirements[j], &node->typed_out)) return;
-    if (!i) typed_state_copy(&entry, &node->typed_out);
-    else (void)typed_state_merge_into(&entry, &node->typed_out, lookup->policy);
+      if (!loop_cell_root_matches(&c->requirements[j], node->typed_out)) return;
+    if (!i) typed_state_copy(&entry, node->typed_out);
+    else (void)typed_state_merge_into(&entry, node->typed_out, lookup->policy);
   }
   for (size_t i = 0U; i < c->storage_count; ++i) {
     const M68kRenderTypedBaseSlot *cell = typed_state_memory_cell(&entry, c->storage_ids[i]);
@@ -184,7 +183,7 @@ static int counter_loop_field_row(const M68kRenderLookup *lookup,
     size_t operand, uint8_t reg, int16_t displacement, uint8_t width,
     int64_t first_index, int64_t index_stride, uint32_t iterations,
     uint8_t counter, uint32_t header, uint32_t tail, M68kLoopFieldRow *row) {
-  const M68kRenderTypedRegValue *base = &node->typed_in.addr_regs[reg];
+  const M68kRenderTypedRegValue *base = &node->typed_in->addr_regs[reg];
   uint16_t size = lookup_policy_struct_size_by_id(lookup->policy, base->struct_id);
   uint16_t records = base->array_element_count ? base->array_element_count : 1U;
   uint16_t record = base->array_element_count ? base->array_element_index : 0U;
@@ -329,7 +328,7 @@ static int counter_loop_source_write_disjoint(const M68kRenderLookup *lookup,
   }
   if (!typed_register_memory_span(instruction, operand, &reg, &displacement, &access, &width, &element, &count))
     return 0;
-  const M68kAffineEntryValue *value = affine_entry_value(context, node->typed_in.addr_regs[reg].entry_value_id);
+  const M68kAffineEntryValue *value = affine_entry_value(context, node->typed_in->addr_regs[reg].entry_value_id);
   if (!value || value->coefficient != 1 || !value->root || value->root > root_count) return 0;
   const M68kLoopEntryRoot *root = &roots[value->root - 1U];
   int64_t relative = (int64_t)value->offset + displacement;
@@ -468,9 +467,9 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   M68kAffineEntryContext context = {0};
   M68kLoopEntryRoot roots[M68K_LOOP_ROOT_LIMIT];
   M68kLoopEntrySnapshot entry;
-  m68k_typed_bind_fixed(&entry.typed,&entry.backing);
+  typed_slot_init(&entry.typed,typed_lookup_slots(lookup));
   M68kLoopRangeRow *rows = NULL;
-  M68kRenderTypedFlowNode *retained_nodes=NULL;
+  M68kTypedNodeSnapshot *retained_nodes=NULL;
   M68kLoopFieldRow *fields = NULL;
   size_t field_count = 0U, field_capacity = 0U;
   size_t row_count = 0U, row_capacity = 0U;
@@ -543,13 +542,13 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   /* The final induction pass may loan packets only when nobody retains
    * them for a later edit. Snapshot the touched body, not the whole member. */
   if(lookup->retain_edit_flow && !preserve_cells) {
-    retained_nodes=malloc(body_count*sizeof(*retained_nodes));
+    retained_nodes=calloc(body_count,sizeof(*retained_nodes));
     if(!retained_nodes) goto allocation;
-    for(size_t i=0;i<body_count;++i){retained_nodes[i]=graph->nodes[body[i]];typed_flow_rebind_snapshot(&retained_nodes[i]);}
+    for(size_t i=0;i<body_count;++i){if(typed_flow_snapshot_node(retained_nodes+i,graph->nodes+body[i],typed_lookup_slots(lookup)))goto allocation;}
   }
   for (size_t i = 0U; i < body_count; ++i) {
     M68kRenderTypedFlowNode *node = &graph->nodes[body[i]];
-    typed_state_clear_all(&node->typed_in); typed_state_clear_all(&node->typed_out);
+    typed_state_clear_all(node->typed_in); typed_state_clear_all(node->typed_out);
     memset(&node->platform_in, 0, sizeof(node->platform_in)); memset(&node->platform_out, 0, sizeof(node->platform_out));
     node->has_in = 0U;
   }
@@ -619,7 +618,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   }
   if (context.failed) goto allocation;
   queue = malloc(body_count * sizeof(*queue)); if (!queue) goto allocation;
-  typed_state_copy(&graph->nodes[candidate->header].typed_in, &entry.typed);
+  typed_state_copy(graph->nodes[candidate->header].typed_in, &entry.typed);
   graph->nodes[candidate->header].platform_in = entry.platform;
   graph->nodes[candidate->header].has_in = 2U; queue[queue_count++] = candidate->header;
   while (queue_count) {
@@ -627,28 +626,28 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
     M68kRenderTypedFlowNode *node = &graph->nodes[index];
     queue_head = (queue_head + 1U) % body_count; --queue_count; node->has_in = 1U;
     if (index == candidate->tail) continue;
-    counter_loop_project_registers(&node->typed_in, &context, roots, root_count);
+    counter_loop_project_registers(node->typed_in, &context, roots, root_count);
     if (typed_flow_process_node(lookup, decode, accepted_start, section, node, 0, 0,
-        &node->typed_out, &node->platform_out, NULL) != 0) goto allocation;
+        node->typed_out, &node->platform_out, NULL) != 0) goto allocation;
     ++transfers;
     if (step_trace && strtoul(step_trace, NULL, 0) == node->candidate->offset && traced_steps++ < 16U) {
       fprintf(stderr, "entry-step pc=%X", node->candidate->offset);
       for (size_t r = 0U; r < root_count; ++r)
-        fprintf(stderr, " root%zu=%u/%u", r + 1U, counter_loop_root_at_tail(&node->typed_in, &roots[r]),
-          counter_loop_root_at_tail(&node->typed_out, &roots[r]));
-      fprintf(stderr, " stack_in=%zu stack_out=%zu", node->typed_in.stack_slot_count, node->typed_out.stack_slot_count);
-      for (size_t k = 0U; k < node->typed_out.stack_slot_count; ++k)
-        fprintf(stderr, " slot%d=%u:%u", node->typed_out.stack_slots[k].displacement,
-          node->typed_out.stack_slots[k].value.entry_value_id, node->typed_out.stack_slots[k].caller_save_temporary);
+        fprintf(stderr, " root%zu=%u/%u", r + 1U, counter_loop_root_at_tail(node->typed_in, &roots[r]),
+          counter_loop_root_at_tail(node->typed_out, &roots[r]));
+      fprintf(stderr, " stack_in=%zu stack_out=%zu", node->typed_in->stack_slot_count, node->typed_out->stack_slot_count);
+      for (size_t k = 0U; k < node->typed_out->stack_slot_count; ++k)
+        fprintf(stderr, " slot%d=%u:%u", node->typed_out->stack_slots[k].displacement,
+          node->typed_out->stack_slots[k].value.entry_value_id, node->typed_out->stack_slots[k].caller_save_temporary);
       fputc('\n', stderr);
     }
     if (context.failed) goto allocation;
     for (size_t i = 0U; i < node->successor_count; ++i) {
       M68kRenderTypedFlowNode *next = &graph->nodes[node->successors[i]];
       int changed = !next->has_in;
-      if (!next->has_in) { typed_state_copy(&next->typed_in, &node->typed_out); next->platform_in = node->platform_out; }
+      if (!next->has_in) { typed_state_copy(next->typed_in, node->typed_out); next->platform_in = node->platform_out; }
       else {
-        changed |= typed_state_merge_into(&next->typed_in, &node->typed_out, lookup->policy);
+        changed |= typed_state_merge_into(next->typed_in, node->typed_out, lookup->policy);
         changed |= platform_state_merge_into(&next->platform_in, &node->platform_out);
       }
       if (changed && next->has_in != 2U) {
@@ -660,7 +659,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   if (!graph->nodes[candidate->tail].has_in) { reason = "tail_has_no_input"; goto cleanup; }
   for (size_t i = 0U; i < root_count; ++i) {
     const M68kAffineEntryValue *value = affine_entry_value(&context,
-      counter_loop_root_at_tail(&graph->nodes[candidate->tail].typed_in, &roots[i]));
+      counter_loop_root_at_tail(graph->nodes[candidate->tail].typed_in, &roots[i]));
     if (!value || value->coefficient != 1 || value->root != i + 1U) {
       if (roots[i].source || roots[i].address || roots[i].app) {
         if (roots[i].source) roots[i].source = 2U;
@@ -687,7 +686,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
     size_t index = body[i]; M68kRenderTypedFlowNode *node = &graph->nodes[index];
     M68kInstructionIR instruction;
     if (index == candidate->tail || !node->has_in) continue;
-    counter_loop_project_registers(&node->typed_in, &context, roots, root_count);
+    counter_loop_project_registers(node->typed_in, &context, roots, root_count);
     if (m68k_decode_candidate_to_instruction(node->candidate, &instruction) != 0) goto allocation;
     for (size_t operand = 0U; operand < instruction.operand_count; ++operand) {
       uint8_t reg, access, width, element, count; int16_t displacement;
@@ -708,8 +707,8 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
         access = app_slot_access_kind_from_instruction(&instruction, operand);
         if (access != M68K_APP_SLOT_ACCESS_READ) continue;
         index = affine_entry_value(&context, ea->value.index_is_address
-          ? node->typed_in.addr_regs[ea->value.index_reg].entry_value_id
-          : node->typed_in.data_regs[ea->value.index_reg].entry_value_id);
+          ? node->typed_in->addr_regs[ea->value.index_reg].entry_value_id
+          : node->typed_in->data_regs[ea->value.index_reg].entry_value_id);
         if (!index || index->root != counter_root || index->width != 2U) continue;
         /* The body leaves the WORD counter unchanged; DBF decrements it at
          * the boundary. Keep the signed WORD contribution linear only when
@@ -724,7 +723,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
         reg = ea->value.ea_reg; displacement = (int16_t)encoded; indexed = 1;
       }
       if (access == M68K_APP_SLOT_ACCESS_ADDRESS) continue;
-      value = affine_entry_value(&context, node->typed_in.addr_regs[reg].entry_value_id);
+      value = affine_entry_value(&context, node->typed_in->addr_regs[reg].entry_value_id);
       if (!value || value->coefficient != 1 || value->root > root_count) continue;
       const M68kLoopEntryRoot *root = &roots[value->root - 1U];
       if (indexed && root->source == 1U && root->stride == 0) {
@@ -787,7 +786,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
         continue;
       }
       if (indexed) continue; /* No new app-owner/index inference in this slice. */
-      if (root->app != 1U || !typed_app_memory_span(lookup, &node->typed_in, &instruction, operand, &reg,
+      if (root->app != 1U || !typed_app_memory_span(lookup, node->typed_in, &instruction, operand, &reg,
           &displacement, &access, &width, &element, &count)) continue;
       first = (int64_t)root->app_displacement + value->offset + displacement;
       last = first + (int64_t)root->stride * (iterations - 1U);
@@ -830,7 +829,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
     if (row->source) {
       if (!counter_loop_source_range_stable(lookup, section, graph, body, body_count, candidate,
           &context, roots, root_count, row, iterations)) continue;
-      M68kRenderTypedMemoryBaseValue base = node->typed_in.memory_base_regs[row->reg];
+      M68kRenderTypedMemoryBaseValue base = node->typed_in->memory_base_regs[row->reg];
       int32_t displacement = (int32_t)((int64_t)row->source_first - base.offset);
       if (render_lookup_add_affine_address_use(lookup, section->section_index, node->candidate->offset,
           (uint8_t)row->operand, row->reg, &base, displacement)) goto allocation;
@@ -852,7 +851,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
       continue;
     }
     if (m68k_decode_candidate_to_instruction(node->candidate, &instruction) != 0 ||
-        render_lookup_record_derived_app_operand(lookup, section->section_index, &node->typed_in,
+        render_lookup_record_derived_app_operand(lookup, section->section_index, node->typed_in,
           &instruction, node->candidate->offset, row->operand) != 0) goto allocation;
     for (size_t j = 0U; j < lookup->app_slot_ref_count; ++j) {
       M68kRenderAppSlotRef *ref = &lookup->app_slot_refs[j];
@@ -883,7 +882,9 @@ cleanup:
   }
   lookup->affine_entry_context = NULL;
   for (size_t i = 0U; i < body_count; ++i) graph->nodes[body[i]].has_in = graph->nodes[body[i]].has_out = 0U;
-  if(retained_nodes) for(size_t i=0;i<body_count;++i){graph->nodes[body[i]]=retained_nodes[i];typed_flow_rebind_snapshot(&graph->nodes[body[i]]);}
+  if(retained_nodes) for(size_t i=0;i<body_count;++i){if(typed_flow_restore_node(graph->nodes+body[i],&retained_nodes[i].node))result=-1;}
+  if(retained_nodes)for(size_t i=0;i<body_count;++i)typed_flow_discard_snapshot(retained_nodes+i);
+  typed_slot_drop(&entry.typed);
   free(retained_nodes);
   affine_entry_destroy(&context); free(body); free(queue); free(rows); free(fields); return result;
 }
@@ -914,7 +915,7 @@ static int typed_flow_record_app_loop_ranges(M68kRenderLookup *lookup, const M68
         for (size_t p = graph->predecessor_offsets[header]; p < graph->predecessor_offsets[header + 1U]; ++p) {
           size_t pred = graph->predecessors[p];
           if (pred == tail || !graph->nodes[pred].has_out) continue;
-          const M68kRenderTypedState *state = &graph->nodes[pred].typed_out;
+          const M68kRenderTypedState *state = graph->nodes[pred].typed_out;
           for (size_t i = 0U; i < state->base_slot_count; ++i) {
             uint32_t id = state->base_slots[i].storage_id;
             if (state->base_slots[i].known && id && id <= lookup->typed_storage_slot_count &&
@@ -944,8 +945,9 @@ static int typed_flow_record_app_loop_ranges(M68kRenderLookup *lookup, const M68
           edge->iterations = (uint32_t)word->values[0] + 1U;
           edge->snapshot = malloc(sizeof(*edge->snapshot));
           if (!edge->snapshot) { result = -1; goto done; }
-          m68k_typed_bind_fixed(&edge->snapshot->typed,&edge->snapshot->backing);
-          typed_state_copy(&edge->snapshot->typed, &node->typed_out); edge->snapshot->platform = node->platform_out;
+          typed_slot_init(&edge->snapshot->typed,typed_lookup_slots(lookup));
+          if(typed_state_copy(&edge->snapshot->typed, node->typed_out)){result=-1;goto done;}
+          edge->snapshot->typed.writable=0;edge->snapshot->platform = node->platform_out;
           snapshot_bytes += sizeof(*edge->snapshot);
         }
       }
@@ -970,7 +972,10 @@ done:
     }
     free(retained_flags);
     for (size_t i = 0U; i < count; ++i) {
-      for (size_t j = 0U; j < candidates[i].entry_count; ++j) free(candidates[i].entries[j].snapshot);
+      for (size_t j = 0U; j < candidates[i].entry_count; ++j) {
+        M68kLoopEntrySnapshot *snapshot=candidates[i].entries[j].snapshot;
+        if(snapshot)typed_slot_drop(&snapshot->typed);free(snapshot);
+      }
       free(candidates[i].entries);
     }
     free(candidates); if (result) return result;

@@ -20,6 +20,8 @@ typedef struct M68kTypedStateCopyWork {
   size_t clear_calls, clear_bytes, clear_capacity_bytes;
 } M68kTypedStateCopyWork;
 static _Thread_local M68kTypedStateCopyWork *typed_state_copy_work;
+static int typed_slot_reserve(M68kRenderTypedState *,size_t,size_t);
+static int typed_slot_grow(M68kRenderTypedState *,size_t,size_t);
 
 static size_t typed_state_live_bytes(const M68kRenderTypedState *s) {
   return sizeof(s->core)+sizeof(s->counts)+
@@ -47,7 +49,8 @@ static int typed_state_request_cell(M68kRenderTypedState *s,size_t domain) {
   if(!typed_state_storage_valid(s)||!s->writable||s->mutation_failed||domain>=3)
     return typed_state_mutation_fail(s);
   if(s->counts[domain]==typed_state_domain_limit(domain))return M68K_TYPED_MUTATION_SATURATED;
-  if(s->counts[domain]>=s->capacities[domain])return typed_state_mutation_fail(s);
+  if(s->counts[domain]>=s->capacities[domain] &&
+      (!s->slot_pool||typed_slot_grow(s,domain,s->counts[domain]+1)))return typed_state_mutation_fail(s);
   return M68K_TYPED_MUTATION_OK;
 }
 static void typed_state_zero_live(M68kRenderTypedState *s) {
@@ -78,7 +81,9 @@ static int typed_state_copy(M68kRenderTypedState *dest,const M68kRenderTypedStat
   if(dest==source)return source && !source->mutation_failed ? 0 : -1;
   if(!typed_state_storage_valid(source)||source->mutation_failed||!dest||!typed_state_storage_valid(dest)||!dest->writable||dest->mutation_failed)
     return typed_state_mutation_fail(dest);
-  for(size_t n=0;n<3;++n)if(source->counts[n]>dest->capacities[n])return typed_state_mutation_fail(dest);
+  if(typed_state_copy_overlaps(dest,source))return typed_state_mutation_fail(dest);
+  for(size_t n=0;n<3;++n)if(source->counts[n]>dest->capacities[n] &&
+      (!dest->slot_pool||typed_slot_reserve(dest,n,source->counts[n])))return typed_state_mutation_fail(dest);
   if(typed_state_copy_overlaps(dest,source))return typed_state_mutation_fail(dest);
   memcpy(&dest->core,&source->core,sizeof(dest->core));
 #define TYPED_COPY(member,count) do {if(source->count)memcpy(dest->member,source->member,source->count*sizeof(*source->member));}while(0)
@@ -86,9 +91,10 @@ static int typed_state_copy(M68kRenderTypedState *dest,const M68kRenderTypedStat
 #undef TYPED_COPY
   memcpy(dest->counts,source->counts,sizeof(dest->counts));
   if(typed_state_copy_work) {
-    ++typed_state_copy_work->calls;typed_state_copy_work->bytes+=typed_state_live_bytes(source);
+    if(dest->fixed_backing) {++typed_state_copy_work->calls;typed_state_copy_work->bytes+=typed_state_live_bytes(source);}
+    else {++typed_state_copy_work->owned_copy_calls;typed_state_copy_work->owned_copy_bytes+=typed_state_live_bytes(source);}
     if(dest->fixed_backing){++typed_state_copy_work->fixed_copy_calls;typed_state_copy_work->fixed_copy_bytes+=typed_state_live_bytes(source);}
-    typed_state_copy_work->capacity_bytes+=typed_state_reserved_bytes(dest);
+    if(dest->fixed_backing)typed_state_copy_work->capacity_bytes+=typed_state_reserved_bytes(dest);
   }
   return M68K_TYPED_MUTATION_OK;
 }
