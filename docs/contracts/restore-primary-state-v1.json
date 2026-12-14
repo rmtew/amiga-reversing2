@@ -519,6 +519,21 @@
       "retired": "three source-head reconstructions and source/observation logical preimage rerouting for covered handoff; serialized whole region proof as ephemeral lookup identity",
       "status": "partial_work_reduction; active routes/native allocation remain red; no timing or integrated pass",
       "remaining": "native paired bundle decoder/lookup/capture owners and host policy/namespace claim traversal; cross-owner local closure not established"
+    },
+    "native_pipeline": {
+      "source": "909eea5b68b441d2d31ee6b0b1c623a81c9024cb",
+      "main_source": "45fa81b1d47e4d906b204189ba611ffe8ba9d7bd",
+      "native_sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+      "evidence": "docs/validation/restore-native-operation-pipeline-v1.json",
+      "ownership": "one borrowed immutable input mapping and operation-owned resettable decoder/lookup/slot/capture scratch; independently owned accepted output; no cross-operation data",
+      "status": "active requests352 >350 remains red; requested bytes1777846 within2768552; independent host routing remains red",
+      "controls": "normal raw/disk call and field, retained entry limits, allocator faults, real overlap/conflict, cold inverse, unknown effects and independent frozen bytes",
+      "qualification": "focused pins only; no new integrated total, warm/cold or250ms qualification; no budget change",
+      "selectors": [
+        "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline",
+        "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch",
+        "tests/test_restore_native_pipeline.py::test_operation_arena_reset_reuses_only_capacity_and_failed_growth_is_atomic"
+      ]
     }
   }
 }

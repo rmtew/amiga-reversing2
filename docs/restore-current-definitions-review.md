@@ -16789,3 +16789,104 @@ The original allocation and routing requirements therefore remain red. Paced
 warm/cold timing and integrated qualification are unexecuted, rather than inferred
 from instrumented counters or old-engine timings. No persistent layout, existing
 store, migration, default, input authority, target, private-media or FOFT change.
+
+## Native operation pipeline after 1ec79d8d
+
+`45fa81b1` extends the selected handoff into the existing native paired producer;
+`909eea5b` corrects the width of one diagnostic format argument. The final engine
+is `ac8be45c…95eef`. This is a new engine identity requiring explicit fresh
+admission, not relabelling old evidence. Storage, authority, default routing,
+transfer/join semantics and the atomic publisher are unchanged.
+
+### Ownership and measured allocation boundary
+
+One workspace now owns the operation's object/runtime mapping and borrows its
+exact authenticated original bytes. Region-specific decode/presence is rebuilt
+in resettable scratch; it never retains another region's candidates or tokens.
+The ordinary lookup builder accepts an explicit scratch loan. Typed slots use a
+fresh zeroed pool/free-bin header per solve, backed by operation-owned capacity;
+frames, loops and SCC snapshots retain their existing unique-value lifetime.
+Capture uses the ordinary globals/emitter and a loaned plan arena. Its before/after
+JSON is independently owned before scratch is reset. Canonical accepted-array
+construction remains the same producer with its existing owned output.
+
+`arena_reset_reuse` retires values while retaining only capacity. Owning callers
+keep their ordinary reset/destroy semantics. The single workspace destructor
+releases input/decode/lookup/capture/view capacity, graph nodes, solve and value
+arenas. No semantic memory, native handle, pointer cache or solver result survives
+an operation. TLS counters and review-build fault injection are diagnostics only.
+Allocator failure in the qualified engine discards the operation rather than
+being treated as permission for semantic widening.
+
+The initial per-bundle attribution measured 16 input/decode allocations, six for
+the two lookup builds, 34–42 for capture/export, and 44–90 within paired solves.
+These intervals do not cover every call: setup/view preparation, retained old
+accesses and final output growth remain charged by the total native counter.
+There is no subtraction for those residual costs. The complete operation remains
+our resource discriminator, not a cheaper kernel proxy.
+
+| Normal raw/disk code64 active type rename | Requests | Requested bytes |
+|---|---:|---:|
+| Original engine `71d67ab1…2901a` | 526 | 2,800,915 |
+| Parent plus additive attribution, `7b8e5ae3…48c90` | 528 | 2,805,523 |
+| Native operation pipeline | **352 — red vs 350** | **1,777,846 — within 2,768,552** |
+
+Diagnostics have a real visible cost; the final 352 is not normalized back down.
+The operation builds its input once and reports epochs 1–4. Owned pipeline
+capacity is 280,568 B across all four calls, including its input arenas,
+decode/lookup/capture/views and value arena. Decode capacity is 12,544 B, lookup
+42,240 B and capture 12,928 B. These are repeated views of the **same** capacity,
+not four owners to sum. Graph nodes/solve storage, temporary exports and Python
+objects have separate lifetimes: this is not a whole-process peak or RSS claim.
+Recorded owned-state copy movement remains 2,681,664 B and scalar-word movement
+608 B. Allocation reduction does not mean zero copies or measured cache wins.
+
+Normal default-writer field/call controls (not new-primary coverage) preserve
+exact source/inverse and report 101 requests / 469,214 B for field work and
+266 / 1,604,174 B for call effects on raw and disk. Retained-entry assertions
+49 / 466,630 pass. The normal observer now forwards the shared working-set
+argument; its preimage and absolute resource assertions were not relaxed.
+
+### Qualification and remaining reds
+
+[Receipt](validation/restore-native-operation-pipeline-v1.json) records all source,
+engine and vasm pins, build-log hashes/flags, observed allocation partitions,
+case selectors and failure classifications. Every rebuilt instrumented object
+uses `M68K_TRACK_ALLOCATIONS`; no rebuild occurred during qualification.
+
+- Fixed `45fa81b1` / `306b09a3…43534`: **22 focused passes, four actual budget
+  failures / 97.76 s**. Includes raw/disk real active edits, current source/refs,
+  clean full semantic oracle, cold inverse, unrelated note versus true conflict,
+  unknown/opaque refusal, final consumed-source mutation, and independent raw
+  plus all-member frozen native+vasm byte proofs.
+- The final diagnostic correction at `909eea5b` / `ac8be45c…95eef` was checked
+  narrowly: **three passes, one actual native-cap failure / 23.28 s**. It repeats
+  real raw active output/inverse, late failure refusal and raw/all-member frozen
+  byte proofs at the new pin. The preceding wider result stays separately pinned.
+- Setup and bundle allocation faults at 1/4 and 1/8/24/60/100/145 leave HEAD and
+  current source unchanged, release all pipeline owners, and permit successful
+  retry/inverse. Capture output held before later resets remains identical.
+  Direct arena failed growth preserves prior values/capacity. These are review
+  engine fault controls, not a claim about an uninstrumented release build.
+- Current shared mutation/transfer/fault, 18 retained native SCC cases, and
+  unknown-domain/absence controls pass separately: **six tests / 25.85 s**.
+  These helper controls are not ordinary workflow or latency coverage.
+
+An early disposable admission run segfaulted: the decode-section builder erased
+its loan flag, then teardown freed borrowed capacity twice. The corrected builder
+preserves ownership across reset; normal admission and refusal/retry exercise the
+fixed boundary. This is retained as a caught implementation defect, not a pass.
+Three older standalone helpers fail to compile on both parent and candidate.
+A fourth helper has a fixed-size node assertion expecting 77,520 B although
+compiled parent and candidate node sizes are both 10,120 B. Those controls stay visibly stale/red;
+no ceilings or assertions were changed to make them pass.
+
+Host policy/namespace work is independent and unchanged: raw **1,250 routes** and
+disk **1,380 routes / 9,600 nodes** still exceed the 1,024 / 8,704 limits. Active
+native requests remain two above the hard 350 cap. No further two-allocation or
+routing tweak was attempted. The pipeline is a verified ownership/resource
+improvement, not full resource/latency qualification. Matched warm/cold timing
+and integrated sweeps remain **unexecuted/blocked**, with no inherited 250 ms
+claim. Cross-owner local propagation beyond the already admitted complete cone
+still requires its actual dependency/owned-output proof; no wider case was silently
+narrowed. No existing stores, migration, defaults, private media, FOFT or merge.
