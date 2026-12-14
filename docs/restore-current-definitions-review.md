@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest safety comparison: [normal component custody interval](#normal-component-custody-interval-after-2771d353). Three characterization controls pass: before-check mutation refuses, while after-check mutation is acknowledged and both warm/cold current reads then refuse. This matches the v44 counterexample in the existing raw writer; no custody guarantee, writer change or safety waiver is inferred.
+Latest test-only checkpoint: [connected append-first extent contract](#connected-disposable-extent-contract-after-e4a8f845). Richard selected the existing integrity guarantee. Connected requirements19/19 pass; retained stronger after-check diagnostic remains red (34 pass/1 diagnostic red total). Overall fixture work fits v27, but its original under-lock gates remain red. No production writer, format, migration, default or authority adoption.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -14304,3 +14304,64 @@ render/rebuild, media admission, storage implementation or native change. Engine
 `ddc6a2a2…` is unchanged. This covers one public raw annotation writer and actual
 warm/cold source reads, not disk, input-tool custody, latency, allocation or
 cutover gates. All prior reds remain open independently.
+
+
+## Connected disposable extent contract after e4a8f845
+
+**Supported integrity contract**, selected by Richard (`Sentinel_4ed6557d309081919f7e703448d23ab7`):
+Restore is the sole intended writer and intended writes coordinate through it.
+Mutation before final validation refuses without advancing HEAD. Warm/cold
+current and exact frozen reads authenticate consumed bytes and refuse corruption.
+There is **no new OS-custody promise** against an unrelated process retaining a
+writable mapping in the final-check-to-HEAD interval. The unchanged v44 stronger
+test stays a named red diagnostic, neither a safety pass nor a production
+regression. This does not waive the other crash, integrity, pin or conflict gates.
+
+[Connected executable requirements](../tests/test_append_extent_contract.py) and
+[pinned receipt](validation/restore-disposable-connected-extents-v1.json): **19/19
+new controls pass; combined with unchanged v44,34 pass/1 named diagnostic red in
+3.23s**. The command and expected nonzero exit are in the receipt. Only test code
+and this evidence changed; there is no production writer or storage adoption.
+
+One disposable DATA holds independently hashed extents. Compressed ordered
+routes separate routing records from value extents; logical node identity omits
+physical placement. One HEAD binds the primary and committed-selection roots.
+The latter uses the same tree/reader, with first-logical and exact-physical keys,
+not a locator table or archive scan. Admitted test bounds are96-byte keys,
+16 branches,4KiB extents,1KiB values and8 returned range values; real over-depth,
+over-key and over-result controls refuse. Changed-path builders and reference
+sets are operation-owned. No decoded-node cache or native pipeline is involved.
+
+Fresh child processes prove point, absence, namespace and three-value ordered
+range reads (including the interior value), independently varying64 unrelated
+cells and64 committed revisions. No unrelated cell payload is read; a deliberate
+unrelated read makes the observer fail its locality condition. Moved-parent
+independent edits compose, while changed positive, absent and namespace claims
+refuse. Non-LIFO inverse recovers the original logical revision while both
+physical generations remain separately selectable. Corrupt payload/route,
+wrong locator/digest/logical identity, consumed/staged/truncated pre-check data,
+and actual detached pending pins refuse. Seven child-process crash cuts keep one
+complete old or new root including history. Unsynced-tail loss is explicit;
+arbitrary power-loss/directory rollback is not claimed.
+
+| Unrelated cells / committed setup revisions | Hash bytes (including logical) | Parse bytes | Appended bytes | Node visits | Content/directory barriers |
+| --- | ---: | ---: | ---: | ---: | --- |
+| 0 /0 | 54,679 | 34,525 | 5,759 | 63 | 2 /1 |
+| 64 /0 | 64,517 | 40,672 | 6,465 | 78 | 2 /1 |
+| 0 /64 | 98,885 | 61,866 | 10,260 | 117 | 2 /1 |
+| 64 /64 | 109,873 | 68,834 | 10,597 | 136 | 2 /1 |
+
+These are one tiny transaction plus selected current/frozen reads, not Restore
+workflows or a250ms claim. Preparation, locked commit, cold reads and setup are
+separate in the receipt. Setup appends4,492–550,199 bytes; it is not hidden in a
+speed comparison. The unchanged overall v27 caps hold at this scope, with bounded
+ancestry growth rather than exact equality. **Original under-lock caps remain
+red:**15,095–33,231 parsed bytes,5,759–10,597 written bytes,20–46 lookups and2
+content barriers where v27 allows0/0/0/1. This builder holds the cooperative DATA
+lock through construction and final validation; no short-lock claim is made.
+
+**Next blocked acceptance:** any production feasibility claim still needs a
+bounded off-lock changed-record preparation/rebase contract, normal raw/disk
+integration, allocations/peak/copies,250ms usable timing and independent media
+bytes. None is licensed by these tests. No migration, legacy access, format,
+authority/default, target or FOFT change; the production writer remains unchanged.
