@@ -94,17 +94,103 @@ def identity(group):
     return {'schema':SCHEMA,'count':group['count'],'index':group['chunks'].descriptor,'next_ordinal':group['next_ordinal']}
 
 
-def row(current,family,key,*,group=None,fresh=False):
+class AcceptedPolicyInputs:
+    """Exact-root selected policy handoff owned by one affected generation.
+
+    The selector union is fixed before discovery. One authenticated range walk
+    discovers complete positive/negative sets; primary aliases borrow those
+    headers and values. Values never authorize another owner, root or frame.
+    Rebase creates another handoff; late byte integrity remains independent.
+    """
+    def __init__(self,current,selectors):
+        from . import definition_resources as resources
+        from .definition_append_current import rk
+        if (set(selectors)!=FAMILIES or any(set(v)!={'keys','prefixes'} or
+                any(not isinstance(v[k],(list,tuple)) or any(not isinstance(x,str) for x in v[k]) for k in ('keys','prefixes'))
+                for v in selectors.values())):raise ValueError('incomplete selected policy families')
+        self.current=current;self.tree=current.tree;self.binding=current.root_binding
+        self.owner=current.owner;self.frame=resources.current()
+        self.selectors=resources.freeze(selectors);self.descriptors={};self.values={}
+        self.groups={family:current.manifest['groups'].get('policy/'+family) for family in FAMILIES}
+        prefixes=[rk(current.owner,'policy/'+f,p) for f,v in selectors.items() for p in v['prefixes']]
+        self.ranges=current.store.select_ranges(current.tree,prefixes) if prefixes else None
+        points=[rk(current.owner,'policy/'+f,k) for f,v in selectors.items() for k in v['keys']]
+        self.points=current.store.select(current.tree,points)
+        self.work={'headers':0,'primary_values':0,'prefixes':len(prefixes),'keys':len(points)}
+        # Resolve every claimed header, then acquire otherwise unselected alias
+        # owners together. No family enumeration or second payload authority.
+        for family,selection in selectors.items():
+            for key in selection['keys']:self.descriptor(family,key)
+            for prefix in selection['prefixes']:
+                for key,_ in self.items(family,prefix):pass
+        owners={}
+        for (family,key),d in list(self.descriptors.items()):
+            if d is not None and (family,d.get('alias_of',key)) not in self.descriptors:
+                owners[family,d.get('alias_of',key)]=rk(current.owner,'policy/'+family,d.get('alias_of',key))
+        selected=current.store.select(current.tree,owners.values())
+        for (family,key),full in owners.items():self._descriptor(family,key,full,selected)
+        self.frame.policy_inputs.append(self)
+    def close(self):
+        self.current=self.tree=self.binding=self.frame=None
+        self.points=self.ranges=self.selectors=None
+        self.groups.clear();self.descriptors.clear();self.values.clear()
+    def require(self,current):
+        from . import definition_resources as resources
+        if (self.frame is None or current is None or current is not self.current or current.tree is not self.tree or
+                current.root_binding!=self.binding or current.owner!=self.owner or resources.current() is not self.frame):
+            raise ValueError('selected policy owner/root/lifetime differs')
+    def _descriptor(self,family,key,full,selection):
+        self.require(self.current);token=(family,key)
+        if token not in self.descriptors:
+            group=self.groups[family]
+            if not present(group):self.descriptors[token]=None;return None
+            header=self.current.store.metadata(self.tree,full,selection=selection)
+            self.descriptors[token]=None if header is None else group['chunks'].selected_descriptor(key,header,selection)
+            self.work['headers']+=1
+        return self.descriptors[token]
+    def descriptor(self,family,key):
+        self.require(self.current)
+        if (family,key) in self.descriptors:return self.descriptors[family,key]
+        from .definition_append_current import rk
+        selection=self.selectors[family]
+        if key in selection['keys']:frontier=self.points
+        elif any(key.startswith(p) for p in selection['prefixes']):frontier=self.ranges
+        else:raise ValueError('unowned selected policy key')
+        return self._descriptor(family,key,rk(self.owner,'policy/'+family,key),frontier)
+    def items(self,family,prefix):
+        self.require(self.current)
+        if prefix not in self.selectors[family]['prefixes']:raise ValueError('unowned selected policy prefix')
+        from .definition_append_current import rk
+        stem=rk(self.owner,'policy/'+family,'')
+        return [(full[len(stem):],self._descriptor(family,full[len(stem):],full,self.ranges))
+                for full,_ in self.ranges.items(self.current.store,self.tree,stem+prefix)]
+    def row(self,family,key):
+        return row(self.current,family,key,inputs=self)
+    def coordinate_rows(self,family,start,end,*,hunk=0):
+        self.require(self.current)
+        if self.groups[family].get('scope_keys')!='register-seed':raise ValueError('routine input cells need admission')
+        return [row for prefix in interval_prefixes(start,end) for row in self.selected(family,f'{hunk:08x}:'+prefix)]
+    def selected(self,family,prefix):
+        return [self.row(family,key) for key,d in sorted(self.items(family,prefix),key=lambda pair:(pair[1]['ordinal'],pair[0]))]
+
+
+def row(current,family,key,*,group=None,fresh=False,inputs=None):
     _auth();name='policy/'+family
     if group is None:group=current.manifest['groups'][name]
     if not present(group):raise ValueError('primary policy requires explicit admission')
-    descriptor=group['chunks'].get(key)
+    if inputs is not None:inputs.require(current)
+    descriptor=group['chunks'].get(key) if inputs is None else inputs.descriptor(family,key)
     if descriptor is None:return None
-    primary=descriptor.get('alias_of',key);owner=group['chunks'].get(primary)
+    primary=descriptor.get('alias_of',key);owner=group['chunks'].get(primary) if inputs is None else inputs.descriptor(family,primary)
     if owner is None or 'alias_of' in owner or {k:v for k,v in descriptor.items() if k not in ('count','alias_of')}!={k:v for k,v in owner.items() if k!='count'}:
         raise ValueError('policy route does not identify its primary row')
     if hasattr(current,'logical_claim'):
-        value=current.record(name,primary,descriptor=owner)
+        if inputs is not None and (family,primary) in inputs.values:value=inputs.values[family,primary]
+        else:
+            value=current.record(name,primary,descriptor=owner)
+            if inputs is not None:
+                from .definition_resources import freeze
+                value=freeze(value);inputs.values[family,primary]=value;inputs.work['primary_values']+=1
         actual,aliases,_=entry(family,value,owner['ordinal'],lambda _: {},typed_consumers=True)
         if actual!=primary or key not in (primary,*aliases):raise ValueError('logical policy alias owner differs')
         return value
@@ -420,6 +506,7 @@ def _dependency(family,descriptor):
 
 
 def bind_reads(groups,selectors):
+    inputs=AcceptedPolicyInputs(groups.current,selectors) if hasattr(groups,'current') else None
     result={}
     for family,select in selectors.items():
         group=groups.get('policy/'+family)
@@ -429,8 +516,8 @@ def bind_reads(groups,selectors):
                 'prefixes':{p:{} for p in select['prefixes']}}
             continue
         chunks=group['chunks']
-        result[family]={'keys':{key:_dependency(family,chunks.get(key)) for key in select['keys']},
-            'prefixes':{prefix:{key:_dependency(family,d) for key,d in chunks.prefix_items(prefix)} for prefix in select['prefixes']}}
+        result[family]={'keys':{key:_dependency(family,chunks.get(key) if inputs is None else inputs.descriptor(family,key)) for key in select['keys']},
+            'prefixes':{prefix:{key:_dependency(family,d) for key,d in (chunks.prefix_items(prefix) if inputs is None else inputs.items(family,prefix))} for prefix in select['prefixes']}}
     return {'schema':'accepted-policy-read-set-v1','families':result}
 
 
@@ -471,7 +558,7 @@ def checked_selection(current,reads):
     return values
 
 
-def _derive_selection(current,reads,*,participants=None):
+def _derive_selection(current,reads,*,participants=None,inputs=None):
     """One authenticated selected policy handoff, including negative routes.
 
     Validate complete prefix/absence sets, then construct each PRIMARY value
@@ -482,6 +569,9 @@ def _derive_selection(current,reads,*,participants=None):
             not isinstance(reads.get('families'),dict) or set(reads['families'])!=FAMILIES):
         raise ValueError('missing primary policy read-set')
     require(current);result={}
+    if inputs is None and hasattr(current,'logical_claim'):
+        inputs=AcceptedPolicyInputs(current,{f:{k:list(v[k]) for k in ('keys','prefixes')} for f,v in reads['families'].items()})
+    if inputs is not None:inputs.require(current)
     projections=None if participants is None else [{} for _ in participants]
     for family,expected in reads['families'].items():
         if (not isinstance(expected,dict) or set(expected) not in ({'keys','prefixes'},{'keys','prefixes','empty_object'}) or
@@ -500,24 +590,25 @@ def _derive_selection(current,reads,*,participants=None):
         if not present(group):raise ValueError('policy read-set admission changed')
         chunks=group['chunks'];routes={}
         for key,before in expected['keys'].items():
-            descriptor=chunks.get(key)
+            descriptor=chunks.get(key) if inputs is None else inputs.descriptor(family,key)
             if _dependency(family,descriptor)!=before:raise ValueError('policy dependency changed: '+family+':'+key)
             if descriptor is not None:routes[key]=descriptor
         for prefix,before in expected['prefixes'].items():
-            found=dict(chunks.prefix_items(prefix))
+            found=dict(chunks.prefix_items(prefix) if inputs is None else inputs.items(family,prefix))
             if {key:_dependency(family,d) for key,d in found.items()}!=before:
                 raise ValueError('policy range/absence changed: '+family+':'+prefix)
             routes.update(found)
         primaries={d.get('alias_of',key) for key,d in routes.items()};values={}
-        for primary in primaries:values[primary]=row(current,family,primary,group=group)
+        for primary in primaries:values[primary]=row(current,family,primary,group=group,inputs=inputs)
         for key,descriptor in routes.items():
             primary=descriptor.get('alias_of',key);value=values[primary]
             if value is None:raise ValueError('policy route does not identify its primary row')
-            owner=chunks[primary];actual,aliases=keys(family,value,owner['ordinal'])
+            owner=chunks[primary] if inputs is None else inputs.descriptor(family,primary)
+            actual,aliases=keys(family,value,owner['ordinal'],typed_consumers=hasattr(current,'logical_claim'))
             expected_owner=owner if key==primary else {**owner,'count':0,'alias_of':primary}
             if actual!=primary or key not in (primary,*aliases) or descriptor!=expected_owner:
                 raise ValueError('policy alias omitted or mismatched')
-        ordered=sorted(values,key=lambda k:(chunks[k]['ordinal'],k))
+        ordered=sorted(values,key=lambda k:((chunks[k] if inputs is None else inputs.descriptor(family,k))['ordinal'],k))
         result[family]=[values[key] for key in ordered]
         if projections is not None:
             for participant,projection in zip(participants,projections,strict=True):
@@ -559,7 +650,7 @@ def _merge_read_sets(participants):
     return merged
 
 
-def checked_selections(current,participants):
+def checked_selections(current,participants,*,inputs=None):
     """One generation borrows exact frame-owned proofs and derives missing ones.
 
     This uses the existing request proof owner, not a new cache/lifetime. Even
@@ -583,7 +674,7 @@ def checked_selections(current,participants):
     if missing:
         unproved=[participants[i] for i in missing]
         claims=merged if len(missing)==len(participants) else _merge_read_sets(unproved)
-        derived=resources.freeze(_derive_selection(current,claims,participants=unproved))
+        derived=resources.freeze(_derive_selection(current,claims,participants=unproved,inputs=inputs))
         for i,value in zip(missing,derived,strict=True):
             values[i]=value
             if subject is not None:frame.policy_claims.append(_PolicyClaim(subject,resources.freeze(participants[i]),value))

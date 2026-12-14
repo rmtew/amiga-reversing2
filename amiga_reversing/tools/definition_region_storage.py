@@ -89,17 +89,22 @@ class AffectedRegionGeneration:
                     for f in policies.FAMILIES for k in ('keys','prefixes'))):
                 raise scopes.WiderAnalysisRequired('region policy lookup coverage differs')
             claims.append(inputs['reads'])
-        try:values=policies.checked_selections(current,claims)
+        markers=[d['policy_inputs']['proof_generation'] for d in self.definitions if 'proof_generation' in d.get('policy_inputs',{})]
+        self.policy_inputs=None
+        if markers:
+            if any(marker!=markers[0] for marker in markers) or len(markers)!=len(self.definitions):
+                raise scopes.WiderAnalysisRequired('affected working generation ownership differs')
+            from .definition_generation_proof import reader
+            owner=reader(current,markers[0]['name']);owner.require(current,markers[0])
+            self.policy_inputs=owner.policy_inputs
+        try:values=policies.checked_selections(current,claims,inputs=self.policy_inputs)
         except ValueError as error:raise scopes.WiderAnalysisRequired(str(error)) from error
         self.selected=values
         self.spans={(d['start'],d['end']) for d in self.definitions}
         if any(d['source_owner']!=current.manifest['header']['member'] for d in self.definitions):
             raise scopes.WiderAnalysisRequired('affected generation source owner differs')
         self.source_units={};self.working_set=None
-        markers=[d['policy_inputs']['proof_generation'] for d in self.definitions if 'proof_generation' in d.get('policy_inputs',{})]
         if markers:
-            if any(marker!=markers[0] for marker in markers) or any('proof_generation' not in d.get('policy_inputs',{}) for d in self.definitions):
-                raise scopes.WiderAnalysisRequired('affected working generation ownership differs')
             from .definition_generation_proof import reader
             from .definition_owned_program import AcceptedGenerationInputs
             marker=markers[0]
@@ -1681,18 +1686,19 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if type_edit:generation_definitions.extend((type_frontier['regions']|type_frontier.get('input_only',{})).values())
     policy_generation=AffectedRegionGeneration(current,generation_definitions)
     region=region_input(current,recipe['region'],generation=policy_generation)
+    if groups['policy/custom_structs'].get('scope_keys')!='name':raise scopes.WiderAnalysisRequired('named type component unavailable')
     for name in recipe["namespace"]:
-        descriptor = groups["policy/custom_structs"]["chunks"].get(name)
+        descriptor = (groups["policy/custom_structs"]["chunks"].get(name) if policy_generation.policy_inputs is None else policy_generation.policy_inputs.descriptor('custom_structs',name))
         if not descriptor:
             raise scopes.WiderAnalysisRequired("type namespace needs admission")
-        row = scopes.named_type(current, name)
+        row = (scopes.named_type(current,name) if policy_generation.policy_inputs is None else policy_generation.policy_inputs.row('custom_structs',name))
         expected_types[name] = descriptor
         type_rows.append(row)
     if type_rows != region['policy']['custom_structs']:
         raise scopes.WiderAnalysisRequired("nominal type definitions moved")
     end = region["end"]
     units = policy_generation.units(start,end)
-    before_seeds = scopes.seed_rows(current, start, end)
+    before_seeds = (scopes.seed_rows(current,start,end) if policy_generation.policy_inputs is None else policy_generation.policy_inputs.coordinate_rows('entry_register_seeds',start,end))
     # The provider owns this small DTO. Reducers replace top-level fields and
     # never mutate its borrowed immutable rows; only candidate keys diverge.
     old_policy = region['policy']
@@ -1707,9 +1713,11 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if type_edit:
         if recipe.get('entry_readers'):raise scopes.WiderAnalysisRequired('explicit contextual entry generation requires its own complete output')
         for name in (type_name,new_type_name):
-            if policies.selected(current,'custom_structs','ref:'+name+':') or policies.selected(current,'function_summaries','type:'+name+':'):
+            provider=policy_generation.policy_inputs if name==type_name else None
+            if ((policies.selected(current,'custom_structs','ref:'+name+':') if provider is None else provider.selected('custom_structs','ref:'+name+':')) or
+                    (policies.selected(current,'function_summaries','type:'+name+':') if provider is None else provider.selected('function_summaries','type:'+name+':'))):
                 raise scopes.WiderAnalysisRequired('referenced/callable type requires wider consumer closure')
-        type_seed_rows=policies.selected(current,'entry_register_seeds','type:'+type_name+':')
+        type_seed_rows=(policies.selected(current,'entry_register_seeds','type:'+type_name+':') if policy_generation.policy_inputs is None else policy_generation.policy_inputs.selected('entry_register_seeds','type:'+type_name+':'))
         for rk,definition in (type_frontier['regions']|type_frontier.get('input_only',{})).items():
             if rk!=f"{definition['start']:08x}" or definition.get('source_owner')!=current.owner:
                 raise scopes.WiderAnalysisRequired('type consumer canonical owner differs')
@@ -1880,7 +1888,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             for definition in recipe["readers"].values():
                 r=region_input(current,definition,generation=policy_generation)
                 span = (r["start"], r["end"])
-                reader_seeds[span] = scopes.seed_rows(current, *span)
+                reader_seeds[span] = (scopes.seed_rows(current,*span) if policy_generation.policy_inputs is None else policy_generation.policy_inputs.coordinate_rows('entry_register_seeds',*span))
                 if reader_seeds[span] != r["policy"]["entry_register_seeds"]:
                     raise scopes.WiderAnalysisRequired(
                         "reader entry inputs need fresh admission"

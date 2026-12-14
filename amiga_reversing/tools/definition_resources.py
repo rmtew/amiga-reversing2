@@ -255,6 +255,7 @@ class OperationFrame:
         self.files = {}
         self.tools = {}
         self.policy_claims = []
+        self.policy_inputs = []  # Owned handoffs, not a lookup/cache catalogue.
         self.input_leases = []
         self.tool_authority = None
         self.checking = False
@@ -331,6 +332,8 @@ class OperationFrame:
             if hasattr(self,name):getattr(self,name).clear()
         self.input_leases.clear()
         self.policy_claims.clear()
+        for inputs in self.policy_inputs:inputs.close()
+        self.policy_inputs.clear()
         self.tools.clear()
 
     def check(self):

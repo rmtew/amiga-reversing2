@@ -185,7 +185,9 @@ class GenerationReader:
             raise ValueError('generation membership/negative producer namespace changed')
         if current.record('append_policy_fields','$')!=claims['producer_fields'] or current.record('append_coverage','$')!=claims['coverage']:
             raise ValueError('generation producer coverage changed/unknown')
-        policies.checked_selections(current,[_project(claims['policy'],view) for view in claims['views'].values()])
+        selectors={f:{k:list(v[k]) for k in ('keys','prefixes')} for f,v in claims['policy']['families'].items()}
+        self.policy_inputs=policies.AcceptedPolicyInputs(current,selectors)
+        policies.checked_selections(current,[_project(claims['policy'],view) for view in claims['views'].values()],inputs=self.policy_inputs)
         for name,expected in claims['dependencies'].items():
             if name not in current.manifest['groups'] or current.manifest['groups'].dependency_identity(name)!=expected:
                 raise ValueError('generation shared dependency changed: '+name)

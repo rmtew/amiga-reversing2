@@ -797,10 +797,10 @@ def test_generation_proof_refuses_unowned_or_unknown_current_claims(tmp_path,dam
             if damage=='wrong_member':
                 changes=primary.group_values(current.owner,name,{**member,'member':scopes.ROUTINES+f'{start:08x}'})
             elif damage=='source_identity':
-                key=primary.rk(current.owner,owned.GROUP,owned.key(0,0))
-                value=json.loads(json.dumps(current.store.get(current.tree,key)))
-                value['value'][4]['target_cpu']=1 if value['value'][4]['target_cpu']==0 else 0
-                changes={key:value}
+                cell=current.record(owned.GROUP,owned.key(0,0))
+                changed=json.loads(json.dumps(cell))
+                changed[4]['target_cpu']=1 if changed[4]['target_cpu']==0 else 0
+                changes=primary.selected_replacement(current,owned.GROUP,[cell],[changed])
             elif damage=='missing_family':
                 changes={primary.sk(current.owner,gid):None}
             elif damage=='source_absence':
