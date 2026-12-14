@@ -269,7 +269,7 @@ def test_shared_primary_mutation_faults_and_actual_transfer(tmp_path,record_prop
     assert len(controls)==1 and controls[0]['full_call_runs']==2 and controls[0]['full_call_completed']==1
     assert controls[0]['scratch_failed_draft'] and controls[0]['live_after_release']==0
     record_property('primary_mutation_contract',{'rows':rows,'controls':controls[0],
-        'scope':'actual entry, decoded instruction/call/effect, caller-reserved pre-call scratch and commit/refusal seam; normal graph slots still fixed'})
+        'scope':'actual entry, decoded transfer/effects, declared-frame output lifetime, frozen SCC/loop/routing storage and fault discard; FaultAllocator owns only direct value blocks. Slot density arenas are measured separately; normal raw/disk adoption is a distinct gate.'})
 
 
 def test_retained_region_scc_cases_keep_clean_semantics(tmp_path,record_property):

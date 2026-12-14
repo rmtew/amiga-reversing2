@@ -33,7 +33,7 @@ typedef struct TransferInput {
   int late_failure,force_cell,failed_value;size_t entry_runs,transfer_runs,effect_runs,full_calls,full_completed;
 } TransferInput;
 static int transfer_actual(M68kRenderTypedState *draft,void *user) {
-  TransferInput *p=user;M68kRenderTypedFlowNode node;assert(typed_flow_node_initialize(&node,typed_lookup_slots(p->lookup)));
+  TransferInput *p=user;M68kRenderTypedFlowNode node={0}; /* Explicit incoming value, no unused graph slots. */
   node.is_root=node.has_in=1;node.successor_count=1;
   node.candidate=m68k_decode_ir_find_candidate_at_offset(&p->decode->sections[0],0);
   M68kRenderPlatformState platform={0};
@@ -58,7 +58,7 @@ static int transfer_actual(M68kRenderTypedState *draft,void *user) {
   return p->late_failure?-1:0;
 }
 static int transfer_full_call(M68kRenderTypedState *draft,void *user) {
-  TransferInput *p=user;M68kRenderTypedFlowNode node;assert(typed_flow_node_initialize(&node,typed_lookup_slots(p->lookup)));
+  TransferInput *p=user;M68kRenderTypedFlowNode node={0}; /* Explicit incoming value, no unused graph slots. */
   node.has_in=node.is_root=1;node.successor_count=1;
   node.candidate=m68k_decode_ir_find_candidate_at_offset(&p->decode->sections[0],p->offsets[3]);
   uint8_t accepted_bytes[256]={0};uint8_t *accepted[1]={accepted_bytes};
@@ -206,6 +206,7 @@ int main(int argc,char **argv) {
   assert(!typed_state_read_valid(&exact_source)&&typed_state_read_valid(&held_target));
   now=typed_owned_read(&target_owner);assert(typed_state_equal_views(&now,&held_target));
   typed_owned_destroy(&target_owner);typed_owned_destroy(&source_owner);assert(!reentrant.live);
+  size_t slot_owned[5],slot_peak[5],slot_requested[5],slot_copies[5];
   for(size_t d=0;d<5;++d) {
     M68kRenderLookup isolated=lookup;isolated.arena=arena_create(4096);isolated.typed_values=NULL;assert(isolated.arena);
     M68kTypedSlotPool *slots=typed_lookup_slots(&isolated);
@@ -225,6 +226,8 @@ int main(int argc,char **argv) {
     M68kTypedOwnedState held_old;typed_owned_init(&held_old,(M68kTypedStateAllocator){0});
     M68kTypedStateRead old_read=typed_dense_read(frozen.node.typed_in);
     assert(!typed_owned_freeze(&held_old,&old_read));
+    slot_owned[d]=arena_owned_requested_bytes(slots->arena);slot_peak[d]=arena_stats(slots->arena).peak_capacity;
+    slot_requested[d]=slots->requested_bytes;slot_copies[d]=slots->reserve_copy_bytes;
     typed_flow_discard_snapshot(&frozen);
     M68kRenderTypedFlowWorkflow scope={.values=slots,.value_owner=&isolated};++slots->flows;
     typed_flow_workflow_destroy(&scope);assert(!isolated.typed_values);
@@ -273,7 +276,7 @@ int main(int argc,char **argv) {
   assert(typed_state_set_memory_cell(candidate_node.typed_in,90,&forbidden)<0);
   assert(candidate_node.typed_in->mutation_failed&&old_node.node.typed_in->base_slot_count==1);
   pool->fail_at=0;pool->failed=0;
-  printf("{\"controls\":true,\"full_call_runs\":%zu,\"full_call_completed\":%zu,\"scratch_failed_draft\":%d,\"live_after_release\":%zu}\n",input.full_calls,input.full_completed,input.failed_value,fail.live);
+  printf("{\"controls\":true,\"full_call_runs\":%zu,\"full_call_completed\":%zu,\"scratch_failed_draft\":%d,\"live_after_release\":%zu,\"slot_owned_bytes\":[%zu,%zu,%zu,%zu,%zu],\"slot_peak_capacity\":[%zu,%zu,%zu,%zu,%zu],\"slot_requested_bytes\":[%zu,%zu,%zu,%zu,%zu],\"slot_reserve_copied_bytes\":[%zu,%zu,%zu,%zu,%zu],\"external_snapshot_header_bytes\":%zu}\n",input.full_calls,input.full_completed,input.failed_value,fail.live,slot_owned[0],slot_owned[1],slot_owned[2],slot_owned[3],slot_owned[4],slot_peak[0],slot_peak[1],slot_peak[2],slot_peak[3],slot_peak[4],slot_requested[0],slot_requested[1],slot_requested[2],slot_requested[3],slot_requested[4],slot_copies[0],slot_copies[1],slot_copies[2],slot_copies[3],slot_copies[4],sizeof(M68kRenderTypedState)*2);
   typed_flow_discard_snapshot(&old_node);
   m68k_analysis_render_lookup_release_typed_values(&lookup);assert(!lookup.typed_values);arena_destroy(lookup.arena);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
 }
