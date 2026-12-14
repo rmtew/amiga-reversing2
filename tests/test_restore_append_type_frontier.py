@@ -239,6 +239,11 @@ def _active_type_lifecycle(tmp_path,disk,axis,count,monkeypatch,record_property,
         client=Client(origin,fixture);base=admit(client)
         with resources.operation():
             current=read_current(fixture);before=current.document()
+            from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
+            from amiga_reversing.disasm.target_metadata import TargetMetadata
+            _,intent=reduce_definition_type_intent(fixture['root'],TargetMetadata.from_dict(json.loads(json.dumps(before['policy']))),
+                'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'},binary_source=current.store.bound_source,intent_identity='current_definition:'+base)
+            expected_policy={**before['policy'],**json.loads(json.dumps(intent['changed_definition_fields']))}
             frontier=current.value(scopes.PREFIX+'Pair')['region_type_frontier']
             assert frontier['state']=='complete' and len(frontier['regions'])==4
             assert set(frontier['input_only'])=={'00000000'}
@@ -267,10 +272,11 @@ def _active_type_lifecycle(tmp_path,disk,axis,count,monkeypatch,record_property,
         assert profile['ordinary_work']['whole_owner_document_materialized'] is False
         with resources.operation():
             actual=read_current(fixture).document()
+            assert actual['policy']==expected_policy
             assert not any(r.get('resolved_nominal',{}).get('name')=='Pair' for c in read_current(fixture).value('accepted_source_dependencies') for r in c[3])
         # Independent complete generation is an untimed semantic oracle. Never
         # invoke it from the ordinary edit or to manufacture the selected result.
-        proof=oracle(fixture)
+        proof=oracle(fixture,complete=True)
         assert actual['source_globals']!=before['source_globals']
         with fresh_server() as (fresh,_):
             cold=Client(fresh,fixture)

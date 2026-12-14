@@ -89,7 +89,7 @@ def require_frontier(monkeypatch):
     monkeypatch.setattr(primary,'generation_changes',forbidden)
 
 
-def oracle(fixture):
+def oracle(fixture,*,complete=False):
     # Deliberate independent full analysis, outside ordinary measured work.
     with resources.operation():saved=read_current(fixture).document()
     clean,artifact,_=dc.migrate(fixture['original'],saved['policy'],member=saved['member'],
@@ -101,7 +101,10 @@ def oracle(fixture):
         assert_control_definition_equivalence(saved['definitions'],clean['definitions'])
         selected=lambda d:sorted(dc.canonical(r) for r in d['source_dependencies']['rows'] if r['kind'] in (9,10,11,12,13,15,17))
         assert selected(saved)==selected(clean)
-    return {'source_and_control_multisets':True,'observations':True}
+        if complete:
+            assert saved['definitions']==clean['definitions']
+            assert sorted(map(dc.canonical,saved['source_dependencies']['rows']))==sorted(map(dc.canonical,clean['source_dependencies']['rows']))
+    return {'source_and_control_multisets':True,'observations':True,'all_definitions_and_observations':complete}
 
 
 @pytest.mark.parametrize('disk,axis,count',[(False,'code',0),(False,'code',64),(False,'storage',64),
