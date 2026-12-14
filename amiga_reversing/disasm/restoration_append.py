@@ -146,7 +146,7 @@ def admit(directory,body,project_root):
     current=AppendCurrent(store,tree,owner,source)
     from amiga_reversing.tools import definition_type_scopes as scopes
     keys=[name for name in current.manifest['groups'] if name.startswith((scopes.PREFIX,scopes.ROUTINES))]
-    pin=store.commit(bind_captured_proofs(current,keys),staged=tree)
+    pin=store.commit(bind_captured_proofs(current,keys,entry_epoch=True),staged=tree)
     return {'revision':pin.revision,'storage_backend':'append-first','admission_seconds':elapsed,
             'fresh_fixture':True,'review_only':True,'work':dict(store.work)}
 

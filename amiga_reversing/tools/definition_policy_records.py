@@ -92,7 +92,7 @@ def row(current,family,key,*,group=None,fresh=False):
         raise ValueError('policy route does not identify its primary row')
     if hasattr(current,'logical_claim'):
         value=current.record(name,primary)
-        actual,aliases=keys(family,value,owner['ordinal'])
+        actual,aliases,_=entry(family,value,owner['ordinal'],lambda _: {})
         if actual!=primary or key not in (primary,*aliases):raise ValueError('logical policy alias owner differs')
         return value
     if fresh:

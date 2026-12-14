@@ -1135,27 +1135,7 @@ def bind_admission(store, manifest, *, proof_keys=None):
         return manifest
     if not isinstance(groups,ProposedGroups):manifest = prepared(store.root, manifest)
     groups = manifest["groups"]
-    fixed = {
-        name: token(group)
-        for name, group in groups.items()
-        if name.startswith(("definitions/", "policy/"))
-        and name
-        not in (
-            "policy/entry_comments",
-            "policy/entry_register_seeds",
-            "policy/custom_structs",
-            "policy/function_summaries",
-            "policy/seeded_code_entrypoints",
-        )
-        or name
-        in (
-            "source_scope_epoch",
-            "source_globals/labels",
-            "source_globals/runtime_aliases",
-            "source_presentation",
-            "source_globals/declarations",
-        )
-    }
+    fixed = fixed_groups(groups)
     from . import source_symbol_program as symbols
     canonical=groups.get(symbols.GROUP,{}).get('header',{}).get('schema')==symbols.SCHEMA
     changes = {}
@@ -1328,6 +1308,31 @@ def replace_expressions(current, before, after, work):
 
 
 
+def fixed_groups(groups):
+    fixed = {
+        name: token(group)
+        for name, group in groups.items()
+        if name.startswith(("definitions/", "policy/"))
+        and name
+        not in (
+            "policy/entry_comments",
+            "policy/entry_register_seeds",
+            "policy/custom_structs",
+            "policy/function_summaries",
+            "policy/seeded_code_entrypoints",
+        )
+        or name
+        in (
+            "source_scope_epoch",
+            "source_globals/labels",
+            "source_globals/runtime_aliases",
+            "source_presentation",
+            "source_globals/declarations",
+        )
+    }
+    return fixed
+
+
 def fixed_current(recipe,current):
     fixed=recipe['fixed']
     if all(entry_epoch_covered(r,current) for r in (recipe['region'],*recipe['readers'].values())):
@@ -1383,8 +1388,8 @@ def owned_record_claim(current,name,definition=None):
 
 def save(current, directory, source, intents, *, pending, objects, comments):
     """One native region/reader transaction on the shared atomic publisher."""
-    if getattr(current.store,'backend',None)=='append-first':
-        raise scopes.WiderAnalysisRequired('regional producer requires complete logical publication output')
+    logical=getattr(current.store,'backend',None)=='append-first'
+    mutations=[]
     import time
 
     from amiga_reversing.disasm import restoration_definition_intents as definitions
@@ -1476,6 +1481,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     subject_binding = binding(current.manifest["header"])
     require_bound_recipe(recipe, subject_binding)
     contextual=bool(recipe.get('entry_readers'))
+    if logical and (contextual or not primary_source):raise scopes.WiderAnalysisRequired('logical region needs complete primary source ownership; contextual output not yet admitted')
     context_views=current._borrow_value('source_routine_inputs') if contextual and 'source_routine_inputs' in groups else []
     if contextual and (not call_edit or [_entry_reader_identity(v) for v in context_views]!=recipe['entry_readers']):
         raise scopes.WiderAnalysisRequired('caller/entry reader ownership is absent or moved')
@@ -1777,9 +1783,13 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             new_contract if r.get("entry_offset") == call_target else r
             for r in summaries
         ]
-        changes['policy/function_summaries']=policies.replace(current,'function_summaries',replaced,summaries)
+        prepared=policies.prepare_replace(current,'function_summaries',replaced,summaries)
+        if logical:mutations.append(prepared)
+        else:changes['policy/function_summaries']=prepared.materialize(current)
     else:
-        changes['policy/entry_register_seeds']=policies.replace(current,'entry_register_seeds',policy['entry_register_seeds'],before_seeds)
+        prepared=policies.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],before_seeds)
+        if logical:mutations.append(prepared)
+        else:changes['policy/entry_register_seeds']=prepared.materialize(current)
     if canonical:
         symbol_group=groups[symbols.GROUP]
         policy_key='function_summaries' if call_edit else 'entry_register_seeds'
@@ -1794,10 +1804,14 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             'chunks':symbol_group['chunks'].changed(symbol_updates,symbol_removed),
             'use_count':symbol_group['use_count']+symbol_delta,'count':symbol_group['count']+symbol_delta}
     if primary_source:
-        changes[primary.GROUP],expected_sites=primary.replace(current,emitted_units,old_expr,new_expr)
+        prepared,expected_sites=primary.prepare_replace(current,emitted_units,old_expr,new_expr)
+        if logical:mutations.append(prepared)
+        else:changes[primary.GROUP]=prepared.materialize(current)
         source_before.update(expected_sites)
-        source_updates={k:changes[primary.GROUP]['chunks'].get(k) for k in changes[primary.GROUP]['chunks'].changed_keys(groups[primary.GROUP]['chunks'])}
-        changes[primary.PROOFS],model_before=primary.replace_observations(current,model_contributions,model_kinds)
+        source_updates=prepared.updates if logical else {k:changes[primary.GROUP]['chunks'].get(k) for k in changes[primary.GROUP]['chunks'].changed_keys(groups[primary.GROUP]['chunks'])}
+        prepared,model_before=primary.prepare_observations(current,model_contributions,model_kinds)
+        if logical:mutations.append(prepared)
+        else:changes[primary.PROOFS]=prepared.materialize(current)
     else:
         changes["source_selections"] = {
             **groups["source_selections"],
@@ -1811,7 +1825,12 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         changes["source_globals/expressions"] = replace_expressions(
             current, old_expr, new_expr, work
         )
-    changes.update(scopes._diagnostic_withdrawal(current, [], work))
+    if not logical:changes.update(scopes._diagnostic_withdrawal(current, [], work))
+    else:
+        from .definition_mutation_batch import scalar_replacement
+        header=dict(current.value('source_dependencies'))
+        header.update(policy_sha256=None,component_bound=True,scope_epoch_identity=dc.sha(dc.canonical(groups['source_scope_epoch'])))
+        mutations.append(scalar_replacement(current,'source_dependencies',header))
     new_record = work.copy(record)
     new_record["region_storage"]["contribution"] = semantic_storage(native["storage"])
     new_record["region_storage"]["effects"] = writer.effects.parts['after']
@@ -1827,10 +1846,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     # Borrow the affected delta over the authenticated parent. Only the atomic
     # publisher builds a durable root; persisting here creates unreachable
     # intermediate roots and pulls their routing pages into the final read set.
-    effective=groups.proposed(changes)
+    effective=groups.proposed(changes) if not logical else None
     # Consume the actual staged primary order, not a replacement-in-place DTO:
     # a renamed author ID may receive a new ordinal at the same callable target.
-    selected_after=policy_records.selection(current,recipe['region']['policy_inputs']['selectors'],groups=effective)
+    selected_after=policy if logical else policy_records.selection(current,recipe['region']['policy_inputs']['selectors'],groups=effective)
     mini['policy'].update(selected_after)
     if contextual:
         from .definition_policy_records import semantic_entry
@@ -1845,7 +1864,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             changes[reader_key]=cc._group(current.store.root,['source_routine_boundaries',f"{view['start']:08x}"],next_reader)
         changes['source_routine_inputs']=cc._group(current.store.root,['source_routine_inputs'],context_updates)
         effective=effective.proposed(changes)
-    new_record['region_storage']['region']=bind_region(recipe['region'],effective)
+    if not logical:new_record['region_storage']['region']=bind_region(recipe['region'],effective)
     if primary_source:
         control_units=[primary.unit(primary.read(current,d)) for d in source_before.values()
                        if start<=d['start']<end]
@@ -1868,9 +1887,9 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             native_call_inputs=record.get('native_call_inputs'),
         )
     new_record["input_roles"] = new_roles
-    changes[key] = cc._group(
-        current.store.root, ["source_routine_boundaries", f"{start:08x}"], new_record
-    )
+    if logical:mutations.append(scalar_replacement(current,key,new_record))
+    else:changes[key] = cc._group(current.store.root, ['source_routine_boundaries', f'{start:08x}'], new_record)
+    if logical and comments:raise scopes.WiderAnalysisRequired('mixed regional authored comments need keyed annotation claims')
     if comments:
         comment_rows = work.copy(current._borrow_value("policy/entry_comments"))
         from .definition_comment_edit import set_comment
@@ -2028,9 +2047,16 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     }
     pending.update(reconciliation=profile, scope=profile["scope"])
     certificate=symbols._SelectedSourceProof(current,changes,{},guard) if canonical else None
-    changed = cc.ScopedComponentUpdate(
-        current, changes, {}, objects=objects, inventory_ignored=None, reconcile=guard,_source_proof=certificate
-    ).commit()
+    if logical:
+        from .definition_mutation_batch import MutationBatch
+        guard.owned_region_outputs=tuple(outputs)
+        changed=current.publish_batch(MutationBatch.prepare(current,mutations,
+            {'source':source_before,'observations':model_before,'inputs':guard.publication_inputs},
+            reconcile=guard,native_results=outputs,
+            semantic={'declarations':{'before':[],'after':[]},'proof_keys':[key],'authored':authored}))
+    else:
+        changed = cc.ScopedComponentUpdate(current, changes, {}, objects=objects, inventory_ignored=None,
+            reconcile=guard,_source_proof=certificate).commit()
     profile["seconds"] = time.perf_counter() - began
     pending.update(
         outcome="accepted",

@@ -56,10 +56,10 @@ class GroupMutation:
         if self.frame is not resources.current():raise ValueError('prepared record lifetime ended')
         if owner(current)!=self.owner or current.revision!=self.revision or current.root_binding!=self.pin:
             raise ValueError('prepared record owner/revision differs')
-        group=current.manifest['groups'][self.path]
         if self.logical_expected is not None:
             if any(current.logical_claim(self.path,k)!=v for k,v in self.logical_expected.items()):raise ValueError('logical keyed claim changed')
             return
+        group=current.manifest['groups'][self.path]
         for key,before in self.expected.items():
             if group['chunks'].get(key)!=before:raise ValueError('prepared positive/absence claim changed: '+key)
     def materialize(self,current):
@@ -70,6 +70,15 @@ class GroupMutation:
             if actual!={'sha256':identity,'size':len(raw)}:raise ValueError('prepared record identity differs')
         group=current.manifest['groups'][self.path]
         return {**self.header,'chunks':group['chunks'].changed(self.updates,self.removed)}
+
+
+def scalar_replacement(current,path,after):
+    """One complete cold contribution, not a guessed row-level patch."""
+    if not hasattr(current,'logical_claim'):raise ValueError('scalar batch needs logical primary')
+    before=current.value(path)
+    payloads=Payloads()
+    return GroupMutation.prepare(current,path,current.manifest['groups'][path],{},(),{'$':None},
+        {'$':{'before':before,'after':after}},payloads)
 
 
 @dataclass(frozen=True,slots=True)

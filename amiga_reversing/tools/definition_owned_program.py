@@ -306,10 +306,12 @@ def verify_sites(current,expected):
         raise cc.DefinitionDependencyConflict(['accepted source site'])
 
 
-def replace_observations(current,contributions,kinds):
+def prepare_observations(current,contributions,kinds):
     require_current()
     group=current.manifest['groups'][PROOFS];require_header(group,PROOFS)
     if group.get('scope')!=[0,current.manifest['header']['input']['size']]:raise ValueError('wrong native observation scope')
+    from .definition_mutation_batch import Payloads,GroupMutation
+    payloads=Payloads();records={}
     changes={};expected={}
     for start,end,before,after in contributions:
         old=defaultdict(list);new=defaultdict(list)
@@ -325,8 +327,17 @@ def replace_observations(current,contributions,kinds):
                 raise ValueError('owned converged model differs from baseline')
             candidate=[r for r in rows if r['kind'] not in kinds]+new[k]
             if sorted(rows,key=dc.canonical)!=sorted(candidate,key=dc.canonical):
-                changes[k]={**(descriptor or {'start':int(k[9:],16),'end':int(k[9:],16)+1}),**cc._put(current.store.root,[int(k[:8],16),int(k[9:],16),True,candidate])}
-    return {**group,'count':group['count']+sum(d is None for k,d in expected.items() if k in changes),'chunks':group['chunks'].changed(changes)},expected
+                value=[int(k[:8],16),int(k[9:],16),True,candidate]
+                records[k]={'before':[int(k[:8],16),int(k[9:],16),True,rows] if descriptor is not None else None,'after':value}
+                changes[k]={**(descriptor or {'start':int(k[9:],16),'end':int(k[9:],16)+1}),**payloads(value)}
+    header={k:v for k,v in group.items() if k!='chunks'}
+    header['count']+=sum(d is None for k,d in expected.items() if k in changes)
+    return GroupMutation.prepare(current,PROOFS,header,changes,(),expected,records,payloads),expected
+
+
+def replace_observations(current,contributions,kinds):
+    prepared,expected=prepare_observations(current,contributions,kinds)
+    return prepared.materialize(current),expected
 
 
 def require_region_source_site(current, unit):

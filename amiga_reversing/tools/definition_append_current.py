@@ -42,6 +42,7 @@ class LogicalMap(MetadataMap):
         m=self.current.store.get(self.current.tree,mk(self.current.owner,self.name,key))
         if m is None:raise KeyError(key)
         rank=self.spec['order'].index(m.get('alias_of',key)) if m.get('alias_of',key) in self.spec['order'] else 0
+        if self.name=='policy/seeded_code_entrypoints':rank=int(m.get('alias_of',key).rsplit(':',1)[1],16)
         result=Descriptor({**m,'ordinal':rank,'sha256':m['logical_record_meaning'],'size':m['record_bytes']})
         result.cap=self.current.cap;result.group=self.name;result.key=key
         if 'scope_key' in result:
@@ -159,8 +160,9 @@ class AppendCurrent(cc.CurrentDefinitions):
         value=self.record(name,key)
         if digest(value)!=descriptor['logical_record_meaning']:raise ValueError('logical record meaning changed')
         spec=self.store.get(self.tree,sk(self.owner,name));mode=spec['mode']
-        if mode in ('scalar','cells','proofs'):return value
-        rank=spec['order'].index(descriptor.get('alias_of',key));rows=value if mode=='site_rows' else [value]
+        cc.observe_component_rows(name,descriptor['logical_record_meaning'],value)
+        if mode in ('scalar','cells','proofs','control_sites'):return value
+        rank=descriptor['ordinal'] if name=='policy/seeded_code_entrypoints' else spec['order'].index(descriptor.get('alias_of',key));rows=value if mode=='site_rows' else [value]
         if mode=='policy' and name.split('/')[-1] not in ('custom_structs','seeded_code_entrypoints'):return rows
         return [[rank+i,r] for i,r in enumerate(rows)]
     def value(self,name):
@@ -172,6 +174,7 @@ class AppendCurrent(cc.CurrentDefinitions):
         if spec['mode']=='scalar':return copy.deepcopy(self.record(name,'$'))
         values=[self.record(name,k) for k in spec['order']]
         if spec['mode']=='site_rows':values=[r for rows in values for r in rows]
+        elif spec['mode']=='control_sites':values=[r for _,r in sorted(pair for rows in values for pair in rows)]
         return copy.deepcopy(values)
     def _borrow_value(self,name,*,group=None):return self.value(name)
     def _iter_rows(self,name):return iter(self.value(name))
@@ -221,13 +224,15 @@ def group_values(owner,name,value,mode=None,header=None,shape=None):
     if mode is None:mode='rows' if isinstance(value,list) and value and all(isinstance(r,dict) for r in value) else 'scalar'
     if mode=='scalar':rows={'$':value}
     elif mode in ('cells','proofs'):rows={owned.key(v[0],v[1]):v for v in value}
-    elif mode=='site_rows':
+    elif mode in ('site_rows','control_sites'):
         rows={}
-        for row in value:
+        for ordinal,row in enumerate(value):
             k=owned.key(row.get('source_section_index',row.get('section_index',0)),row.get('source_offset',row.get('offset',0)))
-            rows.setdefault(k,[]).append(row)
+            # Site owns the multiset. Cold emission order is retained for
+            # exact interchange; it is never a producer/dependency identity.
+            rows.setdefault(k,[]).append([ordinal,row] if mode=='control_sites' else row)
     else:rows={stable_key(name,row):row for row in value}
-    if mode not in ('scalar','site_rows') and len(rows)!=len(value):raise ValueError('ambiguous logical row identity: '+name)
+    if mode not in ('scalar','site_rows','control_sites') and len(rows)!=len(value):raise ValueError('ambiguous logical row identity: '+name)
     for key,row in rows.items():
         result[rk(owner,name,key)]={'kind':'record','value':row};order.append(key);keys.append(key)
         m={'logical_record_key':key,'logical_record_meaning':digest(row),'record_bytes':len(canonical(row))}
@@ -275,7 +280,7 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False):
     for family in ('policy','definitions','source_globals'):
         for name,value in document[family].items():
             if family=='source_globals' and name=='expressions':continue
-            mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'site_rows' if (family,name)==('source_globals','labels') else None
+            mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'control_sites' if family=='definitions' and name in ('facts','label_requests') else 'site_rows' if (family,name)==('source_globals','labels') else None
             add(family+'/'+name,value,mode)
     for name in ('source_presentation',):add(name,document[name])
     for name in ('source_record_views','source_routine_inputs','source_expression_ownership','record_projection_inputs','source_policy_inputs'):
@@ -293,9 +298,15 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False):
     add(owned.PROOFS,[values[d['sha256']] for d in cold['chunks'].values()],'proofs',shape=[0,len(raw)])
     add('source_dependencies',{k:v for k,v in document.get('source_dependencies',{}).items() if k!='rows'})
     coverage,work=sr.nominal_frontier_coverage(document)
-    if require_nominal and coverage.get('state')!='complete':raise ValueError('append fixture lacks complete native nominal coverage')
     add('append_coverage',coverage);add('append_policy_fields',sorted(document['policy']))
     inputs=scopes.capture(document,raw);boundaries=inputs.pop('__routines__',{})
+    if require_nominal and coverage.get('state')!='complete':
+        # Nominal source-class coverage and a region's storage/reader closure
+        # are different proofs. Unknown nominal coverage grants no permission.
+        # The complete owned body is checked independently by the real producer.
+        sr.require_owned_body_output(document,{'owned_body_output':owned_bodies})
+        if not any(r.get('region_storage') for r in boundaries.values()) or not any(r.get('region_call_import') for r in boundaries.values()):
+            raise ValueError('append fixture lacks complete native nominal or region coverage')
     # Store genuine native certificates; bind logical read sets after the initial
     # tree is staged, never copy component identities into the primary.
     for name,record in inputs.items():add(scopes.PREFIX+name,record)
@@ -309,12 +320,33 @@ def admission_records(document,owned_bodies,raw):
     return generation_records(document,owned_bodies,raw,require_nominal=True)
 
 
-def bind_captured_proofs(current,keys):
+def bind_captured_proofs(current,keys,*,entry_epoch=False):
     """Bind only freshly produced native evidence to its logical inputs."""
     from . import definition_type_scopes as scopes
     result={}
+    if entry_epoch:
+        # The one canonical keyed primary, not a mutable admission-time list
+        # digest or a chain token. Changed entry definitions must invalidate
+        # unqualified old global scope proofs, including negative root claims.
+        subtree=current.store.subtree(current.tree,rk(current.owner,'policy/entry_register_seeds',''))
+        epoch={'schema':'accepted-routine-scope-epoch-keyed-v1','primary_meaning':subtree.meaning.hex() if subtree else None}
+        if current.value('source_scope_epoch')!=epoch:
+            result=group_values(current.owner,'source_scope_epoch',epoch)
+            staged=current.store.stage(result,tree=current.tree)
+            current=AppendCurrent(current.store,staged,current.owner,current.store.bound_source)
+            diagnostics=current.value('source_dependencies')
+            if diagnostics.get('component_bound'):
+                diagnostics={**diagnostics,'scope_epoch_identity':dc.sha(dc.canonical(current.manifest['groups']['source_scope_epoch']))}
+                result.update(group_values(current.owner,'source_dependencies',diagnostics))
     for name in keys:
         record=current.value(name)
+        if 'region_storage' in record:
+            from . import definition_region_storage as regions
+            recipe=dict(record['region_storage'])
+            if 'fixed' not in recipe:recipe['fixed']=regions.fixed_groups(current.manifest['groups'])
+            recipe['region']=regions.bind_region(recipe['region'],current.manifest['groups'])
+            recipe['readers']={k:regions.bind_region(v,current.manifest['groups']) for k,v in recipe['readers'].items()}
+            record={**record,'region_storage':recipe}
         record=policies.bind_proof(record,current.manifest['groups'])
         record={**record,'dependencies':scopes.dependencies(current.manifest['groups'],record=record)}
         if name.startswith(scopes.PREFIX):
@@ -327,6 +359,10 @@ def selected_replacement(current,name,before,after,*,mode=None):
     """Encode the producer's keyed delta; unchanged cells retain exact extents."""
     spec=current.store.get(current.tree,sk(current.owner,name))
     mode=spec['mode'] if mode is None else mode
+    if mode=='scalar':
+        old=group_values(current.owner,name,before,mode)
+        if current.logical_claim(name,'$')!=old[rk(current.owner,name,'$')]:raise ValueError('append scalar before-record differs: '+name)
+        return {k:v for k,v in group_values(current.owner,name,after,mode).items() if current.store.get(current.tree,k)!=v}
     old=group_values(current.owner,name,before,mode)
     new=group_values(current.owner,name,after,mode)
     result={}
@@ -392,8 +428,8 @@ def _publish_batch(self,batch):
     if live.root_binding!=self.root_binding:
         # Rebase is admitted only by the same exact canonical dependency guard.
         if batch.reconcile is None:raise cc.DefinitionDependencyConflict(['exact parent'])
-        batch.reconcile(self,live)
     else:live=self
+    if batch.reconcile is not None and (live is not self or getattr(batch.reconcile,'owned_region_outputs',None) is not None):batch.reconcile(self,live)
     if batch.generation is not None:
         changes,generation_work=generation_changes(live,batch)
     else:
@@ -403,11 +439,13 @@ def _publish_batch(self,batch):
             for key,before in group.logical_expected.items():
                 if live.logical_claim(group.path,key)!=before:raise cc.DefinitionDependencyConflict([group.path+'/'+key])
             pairs=list(group.records.values())
-            if group.path==owned.GROUP:
-                changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs],[p['after'] for p in pairs]))
-            elif group.path=='policy/custom_structs':
+            if group.path in (owned.GROUP,owned.PROOFS):
+                changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],[p['after'] for p in pairs if p['after'] is not None]))
+            elif group.path.startswith('policy/') and group.path.split('/')[1] in policies.FAMILIES:
                 changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],
                     [p['after'] for p in pairs if p['after'] is not None]))
+            elif set(group.records)=={'$'} and self.store.get(self.tree,sk(self.owner,group.path))['mode']=='scalar':
+                changes.update(selected_replacement(live,group.path,pairs[0]['before'],pairs[0]['after']))
             else:raise ValueError('append batch family unsupported')
         declarations=batch.semantic['declarations']
         before,after=declarations['before'],declarations['after']
@@ -429,10 +467,10 @@ def _publish_batch(self,batch):
             changes.update(selected_replacement(live,note['path'],note['before'],note['after']))
     tree=self.store.stage(changes,expected=live.root_binding)
     proposed=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
-    if batch.generation is None and batch.groups and not physical.readonly_source_replacement(live,{owned.GROUP:proposed.manifest['groups'][owned.GROUP]},batch.native_results):
+    if batch.generation is None and batch.groups and not (getattr(batch.reconcile,'owned_region_outputs',None)==batch.native_results or physical.readonly_source_replacement(live,{owned.GROUP:proposed.manifest['groups'][owned.GROUP]},batch.native_results)):
         raise ValueError('append native contribution class is not closed; no fallback')
     proof_keys=([name for name in proposed.manifest['groups'] if name.startswith(('source_type_inputs/','source_routine_boundaries/'))] if batch.generation is not None else batch.semantic['proof_keys'])
-    proof_changes=bind_captured_proofs(proposed,proof_keys)
+    proof_changes=bind_captured_proofs(proposed,proof_keys,entry_epoch=batch.generation is not None or any(g.path=='policy/entry_register_seeds' for g in batch.groups))
     pin=self.store.commit(proof_changes,expected=live.root_binding,staged=tree)
     changed=AppendCurrent(self.store,self.store.resolve(pin),self.owner,self.store.bound_source)
     changed.commit_profile={'scope':('append_complete_owned_generation' if batch.generation is not None else 'append_owned_annotation' if not batch.groups else 'append_owned_field_note'),'effective_parent_revision':live.revision,

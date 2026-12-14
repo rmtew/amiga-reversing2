@@ -1085,17 +1085,7 @@ class CurrentDefinitions:
         if identity not in self._loaded:
             self._loaded[identity] = _read(self.store.root, descriptor)
         value = self._loaded[identity]
-        if access is not None and access.observe_rows:
-            from . import definition_owned_program as owned_program
-            if key==owned_program.GROUP:
-                rows={'calls':0,'rows':1,'source_offsets':[value[1]],'typed_expression_rows':len(value[5])}
-            elif key==owned_program.PROOFS:
-                rows={'calls':0,'rows':len(value[3]),'source_offsets':[value[1]]}
-            else:rows={'calls':0,'rows':len(value) if isinstance(value,list) else 1}
-            read = access.row_reads.setdefault((key, identity),rows)
-            read['calls'] += 1
-            if key == 'source_selections':
-                read['source_offsets'] = [row['source_offset'] for _,row in value]
+        observe_component_rows(key,identity,value)
         return value
 
     def _borrow_value(self, name, *, group=None):
@@ -2373,3 +2363,18 @@ class ComponentView(ImmutableDefinitionView):
         )
         result["query_seconds"] = time.perf_counter() - started
         return result
+
+
+def observe_component_rows(key,identity,value):
+    """Count real materialization for both canonical primary readers."""
+    access=_OBJECT_SCOPE.get()
+    if access is None or not access.observe_rows:return
+    from . import definition_owned_program as owned_program
+    if key==owned_program.GROUP:
+        rows={'calls':0,'rows':1,'source_offsets':[value[1]],'typed_expression_rows':len(value[5])}
+    elif key==owned_program.PROOFS:
+        rows={'calls':0,'rows':len(value[3]),'source_offsets':[value[1]]}
+    else:rows={'calls':0,'rows':len(value) if isinstance(value,list) else 1}
+    read=access.row_reads.setdefault((key,identity),rows)
+    read['calls']+=1
+    if key=='source_selections':read['source_offsets']=[row['source_offset'] for _,row in value]

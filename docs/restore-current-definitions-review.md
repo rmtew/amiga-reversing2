@@ -14951,3 +14951,34 @@ first-mismatch probe had a multiprocessing bootstrap error and gets no pass
 credit; the final normal runner proves the actual fix. Native ddc6a2a2… reused,
 zero builds, zero integrated sweeps or paced timing loops. Legacy policy,
 existing stores, defaults/authority, targets, private media and FOFT unchanged.
+
+## Producer-owned frontier design after 02de27c8
+
+The first frontier cut uses the existing `accepted-region-source-storage-v3`
+certificate, not a second dependency graph. Its canonical owner and region span
+bind keyed policy selectors (positive and absent), accepted source sites, native
+call imports, the writer's pre-merge contribution, retained producers, canonical
+cell IDs and admitted outside readers. A changed joined summary schedules those
+readers; unchanged joined summaries preserve their output bytes. Every selected
+site owns its complete expression/observation multiset, including empty. Region
+proof records own complete replacement of their contribution and effect state.
+
+Input custody and immutable bytes are shared for the operation; decoded units,
+policy rows, native states, output arrays and scratch are scoped to the selected
+writer/readers. No `document()` or complete-owner canonical compilation is
+allowed for a certified edit. Positive/absence policy selectors, exact type
+identity, namespace, input owner and each old output/contribution are rechecked
+on a moved revision; a shared change refuses while independent work composes.
+The same scalar/group mutation contracts feed the existing atomic publisher.
+No component materializer, projection store or cached authority is permitted.
+
+Cell destination changes, unowned/overlapping writes, changed opaque memory or
+escape effects, unknown imports, recursive reader/writer closure and uncertified
+source topology deliberately broaden or refuse. Unknown is never complete-empty.
+Cross-canonical-owner calls still require the separate project authority gate.
+Initial body integrity, nominal-edit coverage and region-effect closure are
+separate certificates; a region lane must not gain permission from a nominal
+marker, or vice versa. Full owner generation remains a correctness oracle and a
+conservative path for truly nonlocal/unknown work, not the certified local path.
+The existing raw/disk type-rename work reds and five correctness results remain
+separate from this cut.
