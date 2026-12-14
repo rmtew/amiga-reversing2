@@ -15359,3 +15359,118 @@ outside reader, including namespace changes. Unknown alias/shared-memory effects
 must remain conservative/off-lock. Shared routing does not create that missing
 semantic closure. Canonical multi-owner disk frozen verification for this
 frontier is still unsupported; no broader admission or rewrite is attempted.
+
+## Closed type identity/layout contribution checkpoint (2026-12-14)
+
+Implementation **0386cd1c**, based on **2dffc767**; exact commands/cases, counters,
+red boundaries and iteration evidence are in
+[`restore-append-type-frontier-v1.json`](validation/restore-append-type-frontier-v1.json).
+Scope remains explicit opt-in fresh disposable public raw/canonical-disk stores.
+No existing data, migration, default, input authority or native engine change.
+
+**Gate changed:** both original `test_append_broader_generation_keeps_strict_affected_work`
+raw/disk reds now pass. The existing selected type producer owns primitive
+nominal identity rename and field/layout replacement, uses actual native
+before/after output, and publishes through the same `MutationBatch` and root.
+Normal CLI tests forbid `current.document()` for the certified class. Full
+reducer policy and independent clean native source/observation output are oracles,
+not routine preparation. Exact cold reopen/inverse and layout retraction/rejoin
+pass. Native generation remains two instructions; source materialization is
+**5→5**, compared with the prior full-owner **33→609**.
+
+The accepted producer records canonical owner, positive/negative policy
+consumers, source query sites, region ownership and complete/unknown state.
+Typed callable aliases are derived with the same append policy encoder and
+verified against their real records; component encoding keeps its old aliases.
+The guard checks real incoming references, consumer membership, namespace
+absence, seeds, source/proof and canonical owner. Raw/disk gated post-native
+checks compose a genuine independent `Other` register-input save, preserve it
+through selective inverse, and refuse an actual shared `Pair` definition edit.
+Missing/unknown/omitted source-site inventory and wrong-owner controls refuse;
+no guessed same-address attribution is accepted.
+
+Cold order uses explicit native-owned per-type before/after blocks and explicit
+identity rekeys. Checked replacement preserves the admitted key-set invariant
+without reparsing unrelated declaration rows. The consumed order's actual bytes
+remain freshly checked; its length/fingerprint, changed positive/absence claims,
+result size/uniqueness and exact set equation are verified. A malformed producer
+that duplicates a retained SIZEOF is pinned red/green. Whole cold enumeration
+still checks all primary/metadata ownership. Same-key order through normal
+writers is canonically normalized by offset and matches the independent oracle.
+
+**Retired:** the duplicated full family-name JSON list. Actual `g` records in
+the existing authenticated index now supply cold family enumeration. Creating,
+retracting and rebinding an accepted type proof is a complete scalar contribution
+at that same primary root, with exact absence claims; no new catalog, store,
+cache, writer, command or persistent secondary representation was introduced.
+Fresh disposable schema is `append-keyed-family-v2`; old disposable schema
+explicitly refuses, with no migration/adapter. Default component format stays
+unchanged. Replaced whole-owner preparation is not used by the certified class;
+the existing wider path remains for genuinely unclosed inputs and unqualified
+operations, never credited as bounded.
+
+| Rename cohort | Node visits | Point routes | Locked index hash bytes | Native requests / requested bytes |
+|---|---:|---:|---:|---:|
+| raw base | 5,657 | 622 | 122,077 | 114 / 564,604 |
+| raw +64 code | 5,918 | 622 | 148,996 | 114 / 564,604 |
+| disk base | 5,687 | 627 | 111,366 | 114 / 564,604 |
+| disk +64 code | 5,948 | 627 | 137,610 | 114 / 564,604 |
+
+Original 8,704 / 1,024 / 262,144 caps and all observers stay unchanged. Native
+requests are measured on the actual worker from selected preparation through
+append publication and remain below the unchanged 350 ceiling. Requested bytes
+are not peak/live/RSS; retained-entry49 and its separate byte ceiling are not
+newly qualified. No Python allocator or hardware-cache claim. Actual unrelated
+source-payload witnesses read only offsets **6/10** at code64. Routing growth
+remains visible and within the cap; exact equality is not claimed.
+
+Final checkpoint **23 pass / four explicit broader reds**, 67.85 s; paired
+component/append ordinary field controls **5 pass**, 54.83 s; same-key order
+control **1 pass**, 2.96 s. Regional raw/disk code64 controls and one final raw
+native+vasm frozen byte proof pass on this implementation. Earlier fixed-source
+cold order/extent/crash/pin controls passed in the63-pass run. No full integrated
+matrix or runtime timing sweep. The earlier 250 ms results are not inherited.
+Engine remains `ddc6a2a2…eef6`, with positive worker allocation instrumentation;
+there was no native rebuild.
+
+**Recovery finding:** enforcing model retraction exposed a retained type-lifecycle
+regression. The first actual mismatch at consumer22 was accepted known pointer
+origin / physical-bus span `[4126,4128]` versus nominal reconstruction's unknown
+alias / no spans. Binding local native type slots to explicit accepted ABI
+provenance is necessary (a separate raw/disk global-slot1 versus local-slot0
+control passes), but does not invent that missing origin. Such inventory is
+unknown; `ObservationBoundaryMismatch` widens before publication. Integrity and
+other native errors are not converted into permission. The focused original
+type lifecycle passes again (21.79 s). The other four retained scenarios passed
+before this final boundary repair; they are not called one final five-case pass.
+Paired controls also caught and fixed an append-only ABI lookup reaching the
+component backend. Intermediate failures remain in the receipt.
+
+**Open producer gates / retirement criteria:**
+
+- **Unused type add/remove: two bounded-path reds.** Python `region_bundle`
+  indexes first/last instruction; native `m68k_render_region_bundle` rejects
+  zero count / empty extent. The shared producer needs explicit complete owned
+  declaration-only output with empty code ownership, using the same native
+  globals/emitter. Borrowing an unrelated instruction or synthesizing output in
+  Python is not permitted. Existing wider functionality is retained and is not
+  a bounded pass.
+- **Active caller/storage/outside-reader type rename: raw/disk reds.** Contextual
+  admission does not yet emit this complete type-consumer inventory; the selected
+  type route rejects the explicit views. The same input/output contract must own
+  renamed type imports and replace/retract joined contributions across the real
+  reader closure. Unknown memory/escape domains remain unknown, not empty.
+- **General type-count/deletion scale: unqualified.** The cold
+  `append_native_type_order` vector is still consumed/updated for numeric
+  observation ABI lowering; unrelated-type growth and deletion require primary
+  producer-qualified type identity in observation rows. No proof identity is
+  refreshed to conceal this dependency. The measured new scale axis is code64.
+- **Several canonical disk owners: not qualified.** Keys and the one committed
+  root can already distinguish owners, but `MutationBatch.prepare` and the
+  current publisher bind one owner/source. Next requires owner-partitioned
+  accepted generations/read claims on that same root plus actual cross-owner
+  closure tests; no second authority is needed or implemented.
+
+The four bounded-path reds are executable through the normal entry and keep HEAD
+unchanged when the test forbids whole-owner widening. They are not counted as
+production capabilities removed, integrated passes, or replacement readiness.
