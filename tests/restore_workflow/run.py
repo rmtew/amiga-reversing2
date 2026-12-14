@@ -108,10 +108,18 @@ def inventory():
 class Session:
     def __init__(self, origin, fixture):
         self.origin, self.fixture, self.requests = origin, fixture, []
+        from tests.restore_workflow.fixture import REQUESTED_BACKEND
+        self.storage_backend=fixture.get('storage_backend') or REQUESTED_BACKEND.get()
         self.phase = 'case'
         self._pending_requests = {}
 
     def call(self, operation, **parameters):
+        backend=self.storage_backend
+        if backend:
+            if parameters.get('storage_backend',backend)!=backend:
+                raise AssertionError('fixture cannot switch its authoritative backend')
+            if parameters.get('migrate_current_definitions') or not (self.fixture['root']/'.restore-current'/'HEAD').exists():
+                parameters={**parameters,'storage_backend':backend}
         command = [sys.executable, '-m', 'amiga_reversing.tools.restoration',
                    '--server', self.origin, '--target', self.fixture['target'],
                    '--timeout', '120', operation, '--request', '-']
@@ -284,7 +292,7 @@ def replacement_checklist(result, coverage):
     scope stays the exercised fixture and operation, never a universal claim.
     """
     commands, operations = {}, {}
-    if result['implementation'] == 'current':
+    if result['implementation'] in ('current','append'):
         for case in result['cases']:
             if case['correctness'] != 'pass':
                 continue
@@ -406,7 +414,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
     started_run = time.perf_counter()
     from tests.restore_workflow.machine_probe import prerequisites
     machine = prerequisites(expected=json.loads((ROOT/'docs/contracts/restore-machine-inputs-reviewed.json').read_text()))
-    if not case_ids and machine['status'] != 'available':
+    if not case_ids and machine['status'] != 'available' and implementation!='append':
         # A full qualification requires its actual reviewed machine inputs.
         # Leave every case unexecuted/red and retain usable partial diagnostics;
         # do not pay for inventory, native admission or fixtures first.
@@ -443,7 +451,8 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
                                 for p in Path(__file__).parent.glob('*.py')}
     result['machine_prerequisites'] = machine
     result['worktree_diff_sha256'] = hashlib.sha256(subprocess.check_output(['git', 'diff', 'HEAD', '--binary'], cwd=ROOT)).hexdigest()
-    with real_server() as origin:
+    from tests.restore_workflow.fixture import fixture_backend
+    with fixture_backend('append-first' if implementation=='append' else None), real_server() as origin:
         for case in contract['required_cases']:
             report = {'id': case['id'], 'correctness': 'fail', 'latency': 'unmeasured'}
             result['cases'].append(report)
@@ -478,7 +487,7 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
                 started = time.perf_counter()
                 print('case '+case['id']+' started', file=sys.stderr, flush=True)
                 try:
-                    if implementation == 'current':
+                    if implementation in ('current','append'):
                         admission = session.call('state', migrate_current_definitions=True)
                         report['one_time_admission_seconds'] = time.perf_counter()-started
                         if admission.get('authority') != 'current_definitions_review_v1':
@@ -487,7 +496,10 @@ def run(case_ids=None, *, implementation='legacy', run_compatibility=False):
                     admitted = time.perf_counter()
                     report['admission_seconds'] = admitted-started
                     if result['inventory']['row_range_catalog'].get('status') == 'requires_current_native_context':
-                        result['inventory']['row_range_catalog'] = scoped_inventory(session)
+                        try:result['inventory']['row_range_catalog'] = scoped_inventory(session)
+                        except Exception as exc:
+                            if implementation!='append':raise
+                            result['inventory']['row_range_catalog']={'status':'failed','errors':[str(exc)],'scope':'catalog only; scenario still executes'}
                     session.phase = 'case'
                     report['evidence'] = CASES[case['id']](session)
                     report['correctness'] = 'pass'
@@ -579,7 +591,7 @@ def public_summary(result):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--receipt', type=Path, required=True)
-    parser.add_argument('--implementation', choices=('legacy', 'current'), default='legacy')
+    parser.add_argument('--implementation', choices=('legacy', 'current', 'append'), default='legacy')
     parser.add_argument('--compatibility', action='store_true', help='run the exact named catalog/operation compatibility controls')
     parser.add_argument('--case', action='append', choices=[c['id'] for c in json.loads(CONTRACT.read_text())['required_cases']])
     args = parser.parse_args()

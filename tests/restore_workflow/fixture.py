@@ -5,6 +5,7 @@ fixture lives under the configured project root so the normal entry point's
 path/provenance resolver is exercised without monkeypatching domain services.
 """
 import contextlib
+import contextvars
 import json
 import multiprocessing
 import shutil
@@ -25,6 +26,14 @@ from amiga_reversing.disasm.target_metadata import (
 
 ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).with_name('original.s')
+REQUESTED_BACKEND = contextvars.ContextVar('restore_fixture_backend',default=None)
+
+@contextlib.contextmanager
+def fixture_backend(backend):
+    token=REQUESTED_BACKEND.set(backend)
+    try:yield
+    finally:REQUESTED_BACKEND.reset(token)
+
 _ROUTE_TIMINGS = []
 _TIMING_LOCK = threading.Lock()
 
@@ -109,7 +118,7 @@ def project_fixture(*, source_path=SOURCE, metadata_fields=None, load_address=0x
         offsets = ({'entry':0,'call':14,'helper':22,'records':28,'candidate':36,'receiver':40} if source_path == SOURCE else
                    {'entry':0,'call':16,'helper':24,'records':30,'candidate':38,'receiver':42}
                    if source_path == SOURCE.with_name('two-owners.s') else {})
-        yield {'target':directory.name,'root':directory,'original':original,'raw':raw,'offsets':offsets, 'evidence_offset':12 if source_path == SOURCE else 0}
+        yield {'storage_backend':REQUESTED_BACKEND.get(),'target':directory.name,'root':directory,'original':original,'raw':raw,'offsets':offsets, 'evidence_offset':12 if source_path == SOURCE else 0}
     finally:
         # This server belongs only to the fixture. Close native handles before removal.
         server._LISTING_PROJECTION_SERVICE.reset()
