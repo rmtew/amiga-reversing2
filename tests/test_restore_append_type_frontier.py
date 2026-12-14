@@ -381,3 +381,13 @@ def test_declaration_only_two_clients_compose_names_or_refuse_collision(tmp_path
         with resources.operation():
             policy=append.open_current(fixture['root'],route,ROOT).document()['policy']
             assert {'Added','Independent'}<=set(r['name'] for r in policy['custom_structs']) if not shared else sum(r['name']=='Added' for r in policy['custom_structs'])==1
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_declaration_only_generation_has_independent_frozen_bytes(tmp_path,disk,record_property):
+    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
+        client=Session(origin,fixture);client.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)
+        saved=edit(client,route,'target.custom_struct.rename',{'previous_name':'Other','name':'RenamedOther'})
+        proof=client.call('verify',expected_revision=saved['revision'],binary_assets=True,**route)
+        assert proof['framework_exact'] and proof['exact']
+        assert proof['definition_root_pin']['revision']==saved['revision']
+        record_property('declaration_frozen_bytes',json.dumps({'disk':disk,'proof':proof}))
