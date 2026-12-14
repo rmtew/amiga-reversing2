@@ -16711,3 +16711,81 @@ semantic breadth, absolute entry-resource and latency requirements remain open;
 old implementation checks do not count as new-primary integrated coverage.
 Legacy history, existing-store migration, defaults, authority and private media
 remain untouched.
+
+## Operation-owned selected handoff after f35e888a
+
+`8ea1a9e3` narrows the shared regional preparation boundary without changing the
+persistent primary, native engine, solver semantics, publisher or current-reader
+protection. `76f99aab` keeps the same normal-path discriminator executable against
+the parent (an observer may recognize the new type, never a backend fallback).
+[Receipt](validation/restore-operation-working-inputs-v1.json) preserves exact
+source/tool pins, selected scopes, raw before/after work and allocator ownership.
+
+The actual raw/disk code64 operation reconstructed each of 18 source heads three
+times: selected region input, FFI input construction and owned output replacement.
+One `AcceptedGenerationInputs` now borrows the authenticated generation frontier
+and supplies those 18 source primaries and nine observation primaries to all three
+consumers and the typed batch preimage. Complete absence remains explicit; source
+heads outside coverage refuse. Observation validation is shared with the original
+reader, including section/site/multiplicity ownership. A different owner/root or
+operation cannot borrow the set. Regional input addressing now uses canonical
+owner/coordinates plus exact record equality, not serialized whole proofs as keys.
+No new store, saved projection or cross-request memoization was added.
+
+The operation owns only selected record/descriptor references and the existing
+FFI arrays. The data stays immutable and expires with the frame. Namespace,
+positive/negative policy and import claims still validate against a moved parent;
+publication freshly authenticates actual consumed and new spans and HEAD. Current
+client/source/reference reads remain independent requests. The existing source
+at/reconstruction route is retired for this certified handoff, not for arbitrary
+edits. Cross-owner call cones still reconcile their genuinely affected owners;
+this change does not establish complete local cross-owner output closure.
+
+### Measured result and stopping boundary
+
+The fixed-source/tool run at `8ea1a9e3` gives **20 focused passes / 2 actual work
+failures / 128.53 s**. It includes unchanged ordinary field caps, actual two-client
+compose/refuse, missing/unknown contribution and opaque-closure refusal, consumed
+source mutation, cold rejoin/selective inverse, multi-owner negative controls and
+independent raw plus all-member frozen bytes. This is not an integrated tally.
+The original red handoff witness is retained; the test's new typed-set assertions
+add ownership/lifetime evidence without replacing existing budgets.
+
+| Whole normal active rename code64, parent → candidate | Raw | Disk |
+|---|---:|---:|
+| Routes (cap 1,024) | 1,348 → **1,250 red** | 1,478 → **1,380 red** |
+| Node visits (cap 8,704) | 10,479 → 8,544 | 11,531 → **9,600 red** |
+| Index hash / parse / write B | 921,031 / 238,119 / 103,408 → 911,725 / 234,929 / 103,320 | 915,072 / 248,977 / 99,223 → 907,032 / 246,385 / 99,135 |
+| Locked index hash B | 228,332 → 225,494 | 215,375 → 212,695 |
+| Semantic-job JSON serializations / serialized B | 597 / 584,567 → 518 / 464,262 | 599 / 577,300 → 520 / 457,643 |
+
+Point/range accounting keeps actual scopes and phases distinct. The trace's raw
+primitive find requests fall 329→294; disk 382→347. Range requests remain 345/350
+with 324/326 distinct phase-qualified scopes: removing source handoff repetition
+does not discharge policy/namespace range obligations. Admission and current
+readback have not acquired another hidden reconstruction phase. Tiny wire-byte
+variation is reported, not forced to equality or rounded into a pass.
+
+**Native allocation did not improve:** 526 requests / 2,800,915 requested B both
+before and after. Four paired calls account for 514 requests / 2,648,301 B; storage
+joins account for 6 / 8,400 B; the residual outside those calls at the shared native
+generation setup/teardown boundary is 6 / 144,214 B. FFI construction accounts for
+zero native requests and owns 91,256 ctypes bytes for 18 selected instructions.
+Those are distinct measures, not RSS, peak live memory or Python allocation counts.
+No hardware-cache or latency gain is claimed.
+
+The concrete remaining native boundary is `AcceptedRegionInput.solve` →
+`platform_file_region_generation_bundle_v1` → `m68k_render_region_bundle_shared`:
+the generation shares policies and node/solve scratch, but each bundle still owns
+its decoder, lookup lifetime and before/after capture. Lookup destruction releases
+flow/typed values and destroys its arena; old typed accesses and portable output
+have separate retained lifetimes. A host record borrow cannot reduce these 514
+requests. Migrating that connected native lifetime requires explicit output and
+before/after isolation, not omitting the baseline, sharing mutable lookups, or
+retaining a second solver. The remaining host policy/namespace claim traversal is
+also still visible; it has not been removed by this source-only handoff.
+
+The original allocation and routing requirements therefore remain red. Paced
+warm/cold timing and integrated qualification are unexecuted, rather than inferred
+from instrumented counters or old-engine timings. No persistent layout, existing
+store, migration, default, input authority, target, private-media or FOFT change.

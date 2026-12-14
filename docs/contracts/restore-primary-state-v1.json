@@ -510,6 +510,15 @@
     ],
     "evidence": "docs/validation/restore-accepted-project-primary-v1.json",
     "source": "c43c354ca3a8bc02f3920c1703f00b0df042204a",
-    "exact_reader_completion": "c3214f6bb96ab4b248f7523d3940bfd64a3c73b6"
+    "exact_reader_completion": "c3214f6bb96ab4b248f7523d3940bfd64a3c73b6",
+    "operation_working_set": {
+      "source": "8ea1a9e378edbe9d09277a11f891118bef123135",
+      "test_comparator_completion": "76f99aabbc895ce14341c372d6942203e87d8f8d",
+      "evidence": "docs/validation/restore-operation-working-inputs-v1.json",
+      "qualified": "normal raw/disk code64 source/observation preimage handoff through native input, output replacement and typed batch; exact full oracle, rebase/refusal and independent final/current guards",
+      "retired": "three source-head reconstructions and source/observation logical preimage rerouting for covered handoff; serialized whole region proof as ephemeral lookup identity",
+      "status": "partial_work_reduction; active routes/native allocation remain red; no timing or integrated pass",
+      "remaining": "native paired bundle decoder/lookup/capture owners and host policy/namespace claim traversal; cross-owner local closure not established"
+    }
   }
 }

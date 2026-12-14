@@ -1,0 +1,3255 @@
+{
+  "schema": "restore-operation-working-inputs-v1",
+  "product": "8ea1a9e378edbe9d09277a11f891118bef123135",
+  "test_comparator_completion": "76f99aabbc895ce14341c372d6942203e87d8f8d",
+  "engine_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+  "vasm_sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+  "preflight": "both actual executables hashed in detached source checkout before pytest; m68k_allocation_counts export present and actual native accounting qualified; no rebuild",
+  "normal_entry": "existing CLI/server, fresh opt-in public raw/canonical disk fixtures; no fallback or new store",
+  "runs": {
+    "red": {
+      "source": "f35e888af476a3c7d20fe30035199103d7255493",
+      "xml_sha256": "cadbd8a213691b7c7d9e7bb6891abe07b766d7acf99d95b067298acdef93c402",
+      "tests": 2,
+      "failures": 2,
+      "seconds": 15.282,
+      "cases": [
+        {
+          "selector": "tests/test_restore_operation_working_set.py::test_normal_active_generation_has_one_typed_preparation[False]",
+          "seconds": 7.226,
+          "result": "fail",
+          "failure": "AssertionError: ('same owned source reconstructed during preparation', {24: 3, 28: 3, 58: 3, 62: 3, ...})\nassert 3 == 1\n +  where 3 = max(dict_values([3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]))\n +    where dict_values([3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]) = <built-in method values of Counter object at 0x7fdfd9c2a890>()\n +      where <built-in method values of Counter object at 0x7fdfd9c2a890> = Counter({58: 3, 62: 3, 64: 3, 68: 3, 72: 3, 76: 3, 80: 3, 84: 3, 88: 3, 90: 3, 94: 3, 24: 3, 28: 3, 98: 3, 102: 3, 106: 3, 108: 3, 112: 3}).values",
+          "actual_operation": {
+            "disk": false,
+            "axis": "code",
+            "count": 64,
+            "total": {
+              "budget_point_routes": 812,
+              "budget_range_routes": 536,
+              "index_node_lookups": 10479,
+              "budget_index_hash_bytes": 921031,
+              "budget_index_parse_bytes": 238119,
+              "budget_index_written_bytes": 103408,
+              "budget_index_hash_bytes_under_lock": 228332,
+              "stdlib_json_serialization_calls": 651,
+              "stdlib_json_serialized_bytes": 924835,
+              "native_allocation_calls": 526,
+              "native_allocation_requested_bytes": 2800915,
+              "routes": 1348
+            },
+            "violations": [
+              "budget_total_routes: 1348 > 1024",
+              "index_node_lookups: 10479 > 8704"
+            ],
+            "affected_regions": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ],
+            "source_rows": [
+              24,
+              28,
+              58,
+              62,
+              64,
+              68,
+              72,
+              76,
+              80,
+              84,
+              88,
+              90,
+              94,
+              98,
+              102,
+              106,
+              108,
+              112
+            ],
+            "copied_definition_bytes": 15396,
+            "typed_working_input": null,
+            "ffi_input": {
+              "expression_sites": 18,
+              "ffi_owned_bytes": 91256,
+              "instructions": 18,
+              "native_slot_resolver_calls": 0,
+              "physical_expressions": 8,
+              "row_json_roundtrips": 0,
+              "slice_copy_bytes": 0
+            },
+            "phase_work": {
+              "active_type_save:other": {
+                "stdlib_json_serialization_calls": 16,
+                "stdlib_json_serialized_bytes": 66080,
+                "budget_index_hash_bytes": 228332
+              },
+              "active_type_save:GET": {},
+              "active_type_save:interpret": {
+                "budget_point_routes": 17,
+                "index_node_lookups": 137,
+                "budget_index_hash_bytes": 41496,
+                "budget_index_parse_bytes": 20397,
+                "stdlib_json_serialization_calls": 2,
+                "stdlib_json_serialized_bytes": 1074
+              },
+              "active_type_save:semantic_job": {
+                "budget_point_routes": 675,
+                "index_node_lookups": 9264,
+                "budget_index_hash_bytes": 458341,
+                "budget_index_parse_bytes": 123227,
+                "budget_range_routes": 500,
+                "stdlib_json_serialization_calls": 597,
+                "stdlib_json_serialized_bytes": 584567,
+                "budget_index_written_bytes": 103408,
+                "budget_index_hash_bytes_under_lock": 228332,
+                "native_allocation_calls": 526,
+                "native_allocation_requested_bytes": 2800915
+              },
+              "active_type_save:state": {},
+              "active_type_current:other": {
+                "stdlib_json_serialization_calls": 16,
+                "stdlib_json_serialized_bytes": 264594
+              },
+              "active_type_current:GET": {},
+              "active_type_current:inspect": {
+                "budget_point_routes": 120,
+                "index_node_lookups": 1078,
+                "budget_index_hash_bytes": 192862,
+                "budget_index_parse_bytes": 94495,
+                "stdlib_json_serialization_calls": 20,
+                "stdlib_json_serialized_bytes": 8520,
+                "budget_range_routes": 36
+              }
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "paired_bundle_allocations": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 166,
+                  "enabled": true,
+                  "requested_bytes": 1105601,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 1,
+                "policy_parse_passes": 2,
+                "borrowed_ffi_bytes": 57312
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 124,
+                  "enabled": true,
+                  "requested_bytes": 572680,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 15376
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485002,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 10024
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485018,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 10024
+              }
+            ]
+          },
+          "handoff": {
+            "disk": false,
+            "source_heads": {
+              "58": 3,
+              "62": 3,
+              "64": 3,
+              "68": 3,
+              "72": 3,
+              "76": 3,
+              "80": 3,
+              "84": 3,
+              "88": 3,
+              "90": 3,
+              "94": 3,
+              "24": 3,
+              "28": 3,
+              "98": 3,
+              "102": 3,
+              "106": 3,
+              "108": 3,
+              "112": 3
+            },
+            "point_requests": 329,
+            "distinct_point_scopes": 202,
+            "range_requests": 345,
+            "distinct_range_scopes": 324,
+            "repeated_points": [
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_globals/symbol_program",
+                14
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fdefinitions/facts",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fdefinitions/label_requests",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fdefinitions/labels",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fdefinitions/output_ownership",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fdefinitions/relative_dispatches",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fdefinitions/spans",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/absolute_code_labels",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/absolute_storage_slots",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/abstract_regions",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/bootblock",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/data_block_layouts",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/execution_views",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/library",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/manual_data_references",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/manual_representations",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/manual_runtime_address_refs",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/resident",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/rsset_layout_regions",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/rsset_use_site_bindings",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/seeded_code_labels",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/seeded_entities",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/suppressed_seeded_items",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/target_equates",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/target_type",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_globals/declarations",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_globals/runtime_aliases",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_presentation",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_routine_boundaries/0000003a",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/custom_structs\u001fPair",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fnamespace\u001fabs_0_0000104C",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fnamespace\u001fabs_0_00001050",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fnamespace\u001fabs_0_00001060",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fnamespace\u001factive_record",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fnamespace\u001fshared_writer",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_dependencies",
+                3
+              ],
+              [
+                true,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fsource_dependencies\u001f$",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/custom_structs\u001fRenamedPair",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/custom_structs\u001fPair",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000003A-A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000003A-A1",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000006C-A4",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-00000000-A2",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-00000018-A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fsource_dependencies\u001f$",
+                5
+              ],
+              [
+                false,
+                "@authority",
+                4
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001flayout",
+                4
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fheader",
+                4
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/custom_structs",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fpolicy/entry_register_seeds",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001faccepted_source_dependencies",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_dependencies",
+                4
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_globals/declarations",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_type_inputs/RenamedPair",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_routine_boundaries/00000018",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fsource_routine_boundaries/00000018\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_routine_boundaries/00000062",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fsource_routine_boundaries/00000062\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_routine_boundaries/0000006c",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fsource_routine_boundaries/0000006c\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_routine_boundaries/00000000",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fsource_routine_boundaries/00000000\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_routine_boundaries/0000003a",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fr\u001fsource_routine_boundaries/0000003a\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3lscrkk7\u001fg\u001fsource_scope_epoch",
+                2
+              ]
+            ],
+            "repeated_ranges": [
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/custom_structs\u001fref:Pair:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003b:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003c:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003d:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003e:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003f:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000004"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000005"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000062:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000063:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000064:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000065:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000066:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000067:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000068:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000069:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006a:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006b:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3lscrkk7\u001fr\u001fpolicy/function_summaries\u001ftype:Pair:"
+                ],
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_operation_working_set.py::test_normal_active_generation_has_one_typed_preparation[True]",
+          "seconds": 6.841,
+          "result": "fail",
+          "failure": "AssertionError: ('same owned source reconstructed during preparation', {24: 3, 28: 3, 58: 3, 62: 3, ...})\nassert 3 == 1\n +  where 3 = max(dict_values([3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]))\n +    where dict_values([3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]) = <built-in method values of Counter object at 0x7fdfd9623770>()\n +      where <built-in method values of Counter object at 0x7fdfd9623770> = Counter({58: 3, 62: 3, 64: 3, 68: 3, 72: 3, 76: 3, 80: 3, 84: 3, 88: 3, 90: 3, 94: 3, 24: 3, 28: 3, 98: 3, 102: 3, 106: 3, 108: 3, 112: 3}).values",
+          "actual_operation": {
+            "disk": true,
+            "axis": "code",
+            "count": 64,
+            "total": {
+              "budget_point_routes": 932,
+              "budget_range_routes": 546,
+              "index_node_lookups": 11531,
+              "budget_index_hash_bytes": 915072,
+              "budget_index_parse_bytes": 248977,
+              "budget_index_written_bytes": 99223,
+              "budget_index_hash_bytes_under_lock": 215375,
+              "stdlib_json_serialization_calls": 653,
+              "stdlib_json_serialized_bytes": 923161,
+              "native_allocation_calls": 526,
+              "native_allocation_requested_bytes": 2800915,
+              "routes": 1478
+            },
+            "violations": [
+              "budget_total_routes: 1478 > 1024",
+              "index_node_lookups: 11531 > 8704"
+            ],
+            "affected_regions": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ],
+            "source_rows": [
+              24,
+              28,
+              58,
+              62,
+              64,
+              68,
+              72,
+              76,
+              80,
+              84,
+              88,
+              90,
+              94,
+              98,
+              102,
+              106,
+              108,
+              112
+            ],
+            "copied_definition_bytes": 15437,
+            "typed_working_input": null,
+            "ffi_input": {
+              "expression_sites": 18,
+              "ffi_owned_bytes": 91256,
+              "instructions": 18,
+              "native_slot_resolver_calls": 0,
+              "physical_expressions": 8,
+              "row_json_roundtrips": 0,
+              "slice_copy_bytes": 0
+            },
+            "phase_work": {
+              "active_type_save:other": {
+                "stdlib_json_serialization_calls": 12,
+                "stdlib_json_serialized_bytes": 64705,
+                "index_node_lookups": 4,
+                "budget_index_hash_bytes": 215375
+              },
+              "active_type_save:GET": {},
+              "active_type_save:interpret": {
+                "budget_point_routes": 32,
+                "index_node_lookups": 268,
+                "budget_index_hash_bytes": 48282,
+                "budget_index_parse_bytes": 23816,
+                "budget_range_routes": 1,
+                "stdlib_json_serialization_calls": 2,
+                "stdlib_json_serialized_bytes": 1074
+              },
+              "active_type_save:semantic_job": {
+                "budget_point_routes": 720,
+                "index_node_lookups": 9629,
+                "budget_index_hash_bytes": 435353,
+                "budget_index_parse_bytes": 118746,
+                "budget_range_routes": 505,
+                "stdlib_json_serialization_calls": 599,
+                "stdlib_json_serialized_bytes": 577300,
+                "budget_index_written_bytes": 99223,
+                "budget_index_hash_bytes_under_lock": 215375,
+                "native_allocation_calls": 526,
+                "native_allocation_requested_bytes": 2800915
+              },
+              "active_type_save:state": {},
+              "active_type_current:other": {
+                "stdlib_json_serialization_calls": 16,
+                "stdlib_json_serialized_bytes": 271554
+              },
+              "active_type_current:GET": {},
+              "active_type_current:inspect": {
+                "budget_point_routes": 180,
+                "index_node_lookups": 1630,
+                "budget_index_hash_bytes": 216062,
+                "budget_index_parse_bytes": 106415,
+                "budget_range_routes": 40,
+                "stdlib_json_serialization_calls": 24,
+                "stdlib_json_serialized_bytes": 8528
+              }
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "paired_bundle_allocations": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 166,
+                  "enabled": true,
+                  "requested_bytes": 1105601,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 1,
+                "policy_parse_passes": 2,
+                "borrowed_ffi_bytes": 57312
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 124,
+                  "enabled": true,
+                  "requested_bytes": 572680,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 15376
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485002,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 10024
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485018,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 10024
+              }
+            ]
+          },
+          "handoff": {
+            "disk": true,
+            "source_heads": {
+              "58": 3,
+              "62": 3,
+              "64": 3,
+              "68": 3,
+              "72": 3,
+              "76": 3,
+              "80": 3,
+              "84": 3,
+              "88": 3,
+              "90": 3,
+              "94": 3,
+              "24": 3,
+              "28": 3,
+              "98": 3,
+              "102": 3,
+              "106": 3,
+              "108": 3,
+              "112": 3
+            },
+            "point_requests": 382,
+            "distinct_point_scopes": 209,
+            "range_requests": 350,
+            "distinct_range_scopes": 326,
+            "repeated_points": [
+              [
+                true,
+                "main\u001fg\u001fsource_globals/symbol_program",
+                14
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/facts",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/label_requests",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/labels",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/output_ownership",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/relative_dispatches",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/spans",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/absolute_code_labels",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/absolute_storage_slots",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/abstract_regions",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/bootblock",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/data_block_layouts",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/execution_views",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/library",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/manual_data_references",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/manual_representations",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/manual_runtime_address_refs",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/resident",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/rsset_layout_regions",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/rsset_use_site_bindings",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/seeded_code_labels",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/seeded_entities",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/suppressed_seeded_items",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/target_equates",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/target_type",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_globals/declarations",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_globals/runtime_aliases",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_presentation",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_routine_boundaries/0000003a",
+                2
+              ],
+              [
+                true,
+                "main\u001fr\u001fpolicy/custom_structs\u001fPair",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001fabs_0_0000104C",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001fabs_0_00001050",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001fabs_0_00001060",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001factive_record",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001fshared_writer",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_dependencies",
+                3
+              ],
+              [
+                true,
+                "main\u001fr\u001fsource_dependencies\u001f$",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/custom_structs\u001fRenamedPair",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/custom_structs\u001fPair",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000003A-A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000003A-A1",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000006C-A4",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-00000000-A2",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-00000018-A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_dependencies\u001f$",
+                5
+              ],
+              [
+                false,
+                "@subject",
+                4
+              ],
+              [
+                false,
+                "@authority",
+                10
+              ],
+              [
+                false,
+                "@plan/member/main",
+                20
+              ],
+              [
+                false,
+                "@plan/relationship/embedded/main",
+                4
+              ],
+              [
+                false,
+                "main\u001flayout",
+                6
+              ],
+              [
+                false,
+                "main\u001fheader",
+                6
+              ],
+              [
+                false,
+                "main\u001fg\u001fpolicy/function_summaries",
+                7
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_globals/symbol_program",
+                3
+              ],
+              [
+                false,
+                "main\u001fg\u001fpolicy/custom_structs",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fpolicy/entry_register_seeds",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001faccepted_source_dependencies",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_dependencies",
+                4
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_globals/declarations",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_type_inputs/RenamedPair",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/00000018",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/00000018\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/00000062",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/00000062\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/0000006c",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/0000006c\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/00000000",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/00000000\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/0000003a",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/0000003a\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_scope_epoch",
+                2
+              ],
+              [
+                false,
+                "main\u001fo\u001fpolicy/function_summaries",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/function_summaries\u001fid:callee_effect",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/function_summaries\u001fid:catalog-function-summary-entry-h0-00000060",
+                2
+              ]
+            ],
+            "repeated_ranges": [
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/custom_structs\u001fref:Pair:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003b:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003c:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003d:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003e:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003f:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000004"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000005"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000062:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000063:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000064:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000065:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000066:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000067:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000068:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000069:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006a:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006b:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/function_summaries\u001ftype:Pair:"
+                ],
+                2
+              ],
+              [
+                false,
+                [
+                  "main\u001fr\u001fpolicy/function_summaries\u001fimport:"
+                ],
+                3
+              ],
+              [
+                false,
+                [
+                  "main\u001fr\u001fpolicy/function_summaries\u001f"
+                ],
+                2
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "fixed_source": {
+      "source": "8ea1a9e378edbe9d09277a11f891118bef123135",
+      "xml_sha256": "8de1f069edf40d0d3feda89821c4ca6a5771161d51e2c17692a19ec7fd6b53dc",
+      "tests": 22,
+      "failures": 2,
+      "seconds": 128.517,
+      "cases": [
+        {
+          "selector": "tests/test_restore_operation_working_set.py::test_normal_active_generation_has_one_typed_preparation[False]",
+          "seconds": 6.843,
+          "result": "pass",
+          "handoff": {
+            "disk": false,
+            "source_heads": {},
+            "working_sets": [
+              {
+                "source_records": 18,
+                "observation_records": 9,
+                "absent_records": 0
+              }
+            ],
+            "point_requests": 294,
+            "distinct_point_scopes": 175,
+            "range_requests": 345,
+            "distinct_range_scopes": 324,
+            "repeated_points": [
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_globals/symbol_program",
+                6
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fdefinitions/facts",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fdefinitions/label_requests",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fdefinitions/labels",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fdefinitions/output_ownership",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fdefinitions/relative_dispatches",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fdefinitions/spans",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/absolute_code_labels",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/absolute_storage_slots",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/abstract_regions",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/bootblock",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/data_block_layouts",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/execution_views",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/library",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/manual_data_references",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/manual_representations",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/manual_runtime_address_refs",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/resident",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/rsset_layout_regions",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/rsset_use_site_bindings",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/seeded_code_labels",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/seeded_entities",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/suppressed_seeded_items",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/target_equates",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/target_type",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_globals/declarations",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_globals/runtime_aliases",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_presentation",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_routine_boundaries/0000003a",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/custom_structs\u001fPair",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fnamespace\u001fabs_0_0000104C",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fnamespace\u001fabs_0_00001050",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fnamespace\u001fabs_0_00001060",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fnamespace\u001factive_record",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fnamespace\u001fshared_writer",
+                2
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_dependencies",
+                3
+              ],
+              [
+                true,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fsource_dependencies\u001f$",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/custom_structs\u001fRenamedPair",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/custom_structs\u001fPair",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000003A-A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-00000000-A2",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000006C-A4",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-00000018-A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000003A-A1",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fsource_dependencies\u001f$",
+                5
+              ],
+              [
+                false,
+                "@authority",
+                4
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001flayout",
+                4
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fheader",
+                4
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/custom_structs",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fpolicy/entry_register_seeds",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001faccepted_source_dependencies",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_dependencies",
+                4
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_globals/declarations",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_type_inputs/RenamedPair",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_routine_boundaries/00000018",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fsource_routine_boundaries/00000018\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_routine_boundaries/00000062",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fsource_routine_boundaries/00000062\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_routine_boundaries/0000006c",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fsource_routine_boundaries/0000006c\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_routine_boundaries/00000000",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fsource_routine_boundaries/00000000\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_routine_boundaries/0000003a",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fr\u001fsource_routine_boundaries/0000003a\u001f$",
+                2
+              ],
+              [
+                false,
+                "amiga_restore_contract_3ceqvzlr\u001fg\u001fsource_scope_epoch",
+                2
+              ]
+            ],
+            "repeated_ranges": [
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/custom_structs\u001fref:Pair:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003b:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003c:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003d:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003e:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003f:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000004"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000005"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000062:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000063:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000064:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000065:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000066:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000067:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000068:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000069:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006a:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006b:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "amiga_restore_contract_3ceqvzlr\u001fr\u001fpolicy/function_summaries\u001ftype:Pair:"
+                ],
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_operation_working_set.py::test_normal_active_generation_has_one_typed_preparation[True]",
+          "seconds": 6.803,
+          "result": "pass",
+          "handoff": {
+            "disk": true,
+            "source_heads": {},
+            "working_sets": [
+              {
+                "source_records": 18,
+                "observation_records": 9,
+                "absent_records": 0
+              }
+            ],
+            "point_requests": 347,
+            "distinct_point_scopes": 182,
+            "range_requests": 350,
+            "distinct_range_scopes": 326,
+            "repeated_points": [
+              [
+                true,
+                "main\u001fg\u001fsource_globals/symbol_program",
+                6
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/facts",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/label_requests",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/labels",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/output_ownership",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/relative_dispatches",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fdefinitions/spans",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/absolute_code_labels",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/absolute_storage_slots",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/abstract_regions",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/bootblock",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/data_block_layouts",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/execution_views",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/library",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/manual_data_references",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/manual_representations",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/manual_runtime_address_refs",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/resident",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/rsset_layout_regions",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/rsset_use_site_bindings",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/seeded_code_labels",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/seeded_entities",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/suppressed_seeded_items",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/target_equates",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fpolicy/target_type",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_globals/declarations",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_globals/runtime_aliases",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_presentation",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_routine_boundaries/0000003a",
+                2
+              ],
+              [
+                true,
+                "main\u001fr\u001fpolicy/custom_structs\u001fPair",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001fabs_0_0000104C",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001fabs_0_00001050",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001fabs_0_00001060",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001factive_record",
+                2
+              ],
+              [
+                true,
+                "main\u001fnamespace\u001fshared_writer",
+                2
+              ],
+              [
+                true,
+                "main\u001fg\u001fsource_dependencies",
+                3
+              ],
+              [
+                true,
+                "main\u001fr\u001fsource_dependencies\u001f$",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/custom_structs\u001fRenamedPair",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/custom_structs\u001fPair",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000003A-A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-00000000-A2",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000006c:A4",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:00000000:A2",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000006C-A4",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-00000018-A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:RenamedPair:00000000:0000003a:A1",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001fid:catalog-code-register-seed-h0-0000003A-A1",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000018:A0",
+                3
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_dependencies\u001f$",
+                5
+              ],
+              [
+                false,
+                "@subject",
+                4
+              ],
+              [
+                false,
+                "@authority",
+                10
+              ],
+              [
+                false,
+                "@plan/member/main",
+                20
+              ],
+              [
+                false,
+                "@plan/relationship/embedded/main",
+                4
+              ],
+              [
+                false,
+                "main\u001flayout",
+                6
+              ],
+              [
+                false,
+                "main\u001fheader",
+                6
+              ],
+              [
+                false,
+                "main\u001fg\u001fpolicy/function_summaries",
+                7
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_globals/symbol_program",
+                3
+              ],
+              [
+                false,
+                "main\u001fg\u001fpolicy/custom_structs",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fpolicy/entry_register_seeds",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001faccepted_source_dependencies",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_dependencies",
+                4
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_globals/declarations",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_type_inputs/RenamedPair",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/00000018",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/00000018\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/00000062",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/00000062\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/0000006c",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/0000006c\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/00000000",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/00000000\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_routine_boundaries/0000003a",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fsource_routine_boundaries/0000003a\u001f$",
+                2
+              ],
+              [
+                false,
+                "main\u001fg\u001fsource_scope_epoch",
+                2
+              ],
+              [
+                false,
+                "main\u001fo\u001fpolicy/function_summaries",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/function_summaries\u001fid:callee_effect",
+                2
+              ],
+              [
+                false,
+                "main\u001fr\u001fpolicy/function_summaries\u001fid:catalog-function-summary-entry-h0-00000060",
+                2
+              ]
+            ],
+            "repeated_ranges": [
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/custom_structs\u001fref:Pair:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003a:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003b:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003c:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003d:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003e:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000003f:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000004"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000005"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001ftype:Pair:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000062:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000063:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000064:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000065:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000066:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000067:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000068:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:00000069:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006a:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/entry_register_seeds\u001f00000000:0000006b:"
+                ],
+                2
+              ],
+              [
+                true,
+                [
+                  "main\u001fr\u001fpolicy/function_summaries\u001ftype:Pair:"
+                ],
+                2
+              ],
+              [
+                false,
+                [
+                  "main\u001fr\u001fpolicy/function_summaries\u001fimport:"
+                ],
+                3
+              ],
+              [
+                false,
+                [
+                  "main\u001fr\u001fpolicy/function_summaries\u001f"
+                ],
+                2
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_operation_working_set.py::test_typed_working_input_refuses_changed_subject_and_unowned_span",
+          "seconds": 0.908,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[False-code-64]",
+          "seconds": 6.505,
+          "result": "fail",
+          "failure": "AssertionError: ['budget_total_routes: 1250 > 1024']\nassert not ['budget_total_routes: 1250 > 1024']\n +  where ['budget_total_routes: 1250 > 1024'] = <function violations at 0x7fcab639eb90>({'__coverage__': {'all_object_writes_and_durability': True, 'assembly_tool_authentication': True, 'authenticated_objec...94, 'stdlib_json_parse_calls': 12, 'stdlib_json_serialization_calls': 16, 'stdlib_json_serialized_bytes': 264594}, ...})",
+          "actual_operation": {
+            "disk": false,
+            "axis": "code",
+            "count": 64,
+            "total": {
+              "budget_point_routes": 714,
+              "budget_range_routes": 536,
+              "index_node_lookups": 8544,
+              "budget_index_hash_bytes": 911725,
+              "budget_index_parse_bytes": 234929,
+              "budget_index_written_bytes": 103320,
+              "budget_index_hash_bytes_under_lock": 225494,
+              "stdlib_json_serialization_calls": 568,
+              "stdlib_json_serialized_bytes": 800735,
+              "native_allocation_calls": 526,
+              "native_allocation_requested_bytes": 2800915,
+              "routes": 1250
+            },
+            "violations": [
+              "budget_total_routes: 1250 > 1024"
+            ],
+            "affected_regions": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ],
+            "source_rows": [],
+            "copied_definition_bytes": 15396,
+            "typed_working_input": {
+              "absent_records": 0,
+              "observation_records": 9,
+              "source_records": 18
+            },
+            "ffi_input": {
+              "expression_sites": 18,
+              "ffi_owned_bytes": 91256,
+              "instructions": 18,
+              "native_slot_resolver_calls": 0,
+              "physical_expressions": 8,
+              "row_json_roundtrips": 0,
+              "slice_copy_bytes": 0
+            },
+            "phase_work": {
+              "active_type_save:other": {
+                "stdlib_json_serialization_calls": 12,
+                "stdlib_json_serialized_bytes": 62285,
+                "budget_index_hash_bytes": 225494
+              },
+              "active_type_save:GET": {},
+              "active_type_save:interpret": {
+                "budget_point_routes": 17,
+                "index_node_lookups": 137,
+                "budget_index_hash_bytes": 41496,
+                "budget_index_parse_bytes": 20397,
+                "stdlib_json_serialization_calls": 2,
+                "stdlib_json_serialized_bytes": 1074
+              },
+              "active_type_save:semantic_job": {
+                "budget_point_routes": 577,
+                "index_node_lookups": 7333,
+                "budget_index_hash_bytes": 452577,
+                "budget_index_parse_bytes": 120389,
+                "budget_range_routes": 500,
+                "stdlib_json_serialization_calls": 518,
+                "stdlib_json_serialized_bytes": 464262,
+                "budget_index_written_bytes": 103320,
+                "budget_index_hash_bytes_under_lock": 225494,
+                "native_allocation_calls": 526,
+                "native_allocation_requested_bytes": 2800915
+              },
+              "active_type_save:state": {},
+              "active_type_current:other": {
+                "stdlib_json_serialization_calls": 16,
+                "stdlib_json_serialized_bytes": 264594
+              },
+              "active_type_current:GET": {},
+              "active_type_current:inspect": {
+                "budget_point_routes": 120,
+                "index_node_lookups": 1074,
+                "budget_index_hash_bytes": 192158,
+                "budget_index_parse_bytes": 94143,
+                "stdlib_json_serialization_calls": 20,
+                "stdlib_json_serialized_bytes": 8520,
+                "budget_range_routes": 36
+              }
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "paired_bundle_allocations": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 166,
+                  "enabled": true,
+                  "requested_bytes": 1105601,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 1,
+                "policy_parse_passes": 2,
+                "borrowed_ffi_bytes": 57312
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 124,
+                  "enabled": true,
+                  "requested_bytes": 572680,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 15376
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485002,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 10024
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485018,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 10024
+              }
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[True-code-64]",
+          "seconds": 6.944,
+          "result": "fail",
+          "failure": "AssertionError: ['budget_total_routes: 1380 > 1024', 'index_node_lookups: 9600 > 8704']\nassert not ['budget_total_routes: 1380 > 1024', 'index_node_lookups: 9600 > 8704']\n +  where ['budget_total_routes: 1380 > 1024', 'index_node_lookups: 9600 > 8704'] = <function violations at 0x7fcab639eb90>({'__coverage__': {'all_object_writes_and_durability': True, 'assembly_tool_authentication': True, 'authenticated_objec...34, 'stdlib_json_parse_calls': 12, 'stdlib_json_serialization_calls': 16, 'stdlib_json_serialized_bytes': 271554}, ...})",
+          "actual_operation": {
+            "disk": true,
+            "axis": "code",
+            "count": 64,
+            "total": {
+              "budget_point_routes": 834,
+              "budget_range_routes": 546,
+              "index_node_lookups": 9600,
+              "budget_index_hash_bytes": 907032,
+              "budget_index_parse_bytes": 246385,
+              "budget_index_written_bytes": 99135,
+              "budget_index_hash_bytes_under_lock": 212695,
+              "stdlib_json_serialization_calls": 574,
+              "stdlib_json_serialized_bytes": 803296,
+              "native_allocation_calls": 526,
+              "native_allocation_requested_bytes": 2800915,
+              "routes": 1380
+            },
+            "violations": [
+              "budget_total_routes: 1380 > 1024",
+              "index_node_lookups: 9600 > 8704"
+            ],
+            "affected_regions": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ],
+            "source_rows": [],
+            "copied_definition_bytes": 15437,
+            "typed_working_input": {
+              "absent_records": 0,
+              "observation_records": 9,
+              "source_records": 18
+            },
+            "ffi_input": {
+              "expression_sites": 18,
+              "ffi_owned_bytes": 91256,
+              "instructions": 18,
+              "native_slot_resolver_calls": 0,
+              "physical_expressions": 8,
+              "row_json_roundtrips": 0,
+              "slice_copy_bytes": 0
+            },
+            "phase_work": {
+              "active_type_save:other": {
+                "stdlib_json_serialization_calls": 12,
+                "stdlib_json_serialized_bytes": 64497,
+                "index_node_lookups": 4,
+                "budget_index_hash_bytes": 212695
+              },
+              "active_type_save:GET": {},
+              "active_type_save:interpret": {
+                "budget_point_routes": 32,
+                "index_node_lookups": 268,
+                "budget_index_hash_bytes": 48282,
+                "budget_index_parse_bytes": 23816,
+                "budget_range_routes": 1,
+                "stdlib_json_serialization_calls": 2,
+                "stdlib_json_serialized_bytes": 1074
+              },
+              "active_type_save:semantic_job": {
+                "budget_point_routes": 622,
+                "index_node_lookups": 7698,
+                "budget_index_hash_bytes": 429993,
+                "budget_index_parse_bytes": 116154,
+                "budget_range_routes": 505,
+                "stdlib_json_serialization_calls": 520,
+                "stdlib_json_serialized_bytes": 457643,
+                "budget_index_written_bytes": 99135,
+                "budget_index_hash_bytes_under_lock": 212695,
+                "native_allocation_calls": 526,
+                "native_allocation_requested_bytes": 2800915
+              },
+              "active_type_save:state": {},
+              "active_type_current:other": {
+                "stdlib_json_serialization_calls": 16,
+                "stdlib_json_serialized_bytes": 271554
+              },
+              "active_type_current:GET": {},
+              "active_type_current:inspect": {
+                "budget_point_routes": 180,
+                "index_node_lookups": 1630,
+                "budget_index_hash_bytes": 216062,
+                "budget_index_parse_bytes": 106415,
+                "budget_range_routes": 40,
+                "stdlib_json_serialization_calls": 24,
+                "stdlib_json_serialized_bytes": 8528
+              }
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "paired_bundle_allocations": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 166,
+                  "enabled": true,
+                  "requested_bytes": 1105601,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 1,
+                "policy_parse_passes": 2,
+                "borrowed_ffi_bytes": 57312
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 124,
+                  "enabled": true,
+                  "requested_bytes": 572680,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 15376
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485002,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 10024
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485018,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                },
+                "node_workspace_allocations": 0,
+                "policy_parse_passes": 0,
+                "borrowed_ffi_bytes": 10024
+              }
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[False-0-code]",
+          "seconds": 5.33,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[True-0-code]",
+          "seconds": 6.35,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[False-64-code]",
+          "seconds": 14.498,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[True-64-code]",
+          "seconds": 16.352,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[True-64-owners]",
+          "seconds": 16.295,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow",
+          "seconds": 12.394,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_primary_multi_owner.py::test_append_shared_caller_change_refuses_coupled_publication",
+          "seconds": 7.997,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_refuses_incomplete_contributions[missing_region]",
+          "seconds": 1.541,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_refuses_incomplete_contributions[unknown]",
+          "seconds": 1.497,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_refuses_incomplete_contributions[missing_retained]",
+          "seconds": 1.539,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_refuses_incomplete_contributions[wrong_owner]",
+          "seconds": 1.442,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_refuses_incomplete_contributions[omitted_readers]",
+          "seconds": 1.552,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_refuses_changed_opaque_closure",
+          "seconds": 2.029,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_unchanged_consumed_source_remains_fresh_at_publication",
+          "seconds": 1.54,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse[False]",
+          "seconds": 2.922,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse[True]",
+          "seconds": 2.951,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_independent_frozen_raw_bytes",
+          "seconds": 1.505,
+          "result": "pass"
+        }
+      ]
+    }
+  },
+  "interpretation": {
+    "same_scene": "same type rename changes four caller/storage/outside-reader regions, explicit input-only region retained; tests exercise actual source/reference views, clean full semantic oracle, cold rejoin and exact selective inverse",
+    "retired": "repeated source-at reconstruction between regional unit selection, native input and source replacement; observation-body refetch and logical-preimage rerouting for those owned records; whole-proof JSON as operation lookup key",
+    "ownership": "existing authenticated generation frontier owns source and observation headers/bodies; one operation-owned set borrows 18 source and 9 observation primaries; typed positive/absence claims retained in batch; no cross-root/request/client reuse",
+    "freshness": "new live parent, changed owner/policy/absence/imports, current client reads and final consumed/new extents remain independent checks; no digest-only freshness",
+    "allocation": "526 requests/2800915 requested bytes unchanged. Four paired bundles own 514 requests/2648301 bytes; joins 6/8400; residual shared policy setup+teardown 6/144214. Host FFI construction 0 native requests; no allocator improvement claimed",
+    "remaining": "raw 1250 routes exceeds1024 despite 8544 nodes within8704; disk1380 routes/9600 nodes red. Policy/namespace range claims remain; native per-bundle decoder/lookup/capture owners are not covered by the host typed handoff",
+    "larger_call_cones": "whole affected-owner canonical cross-owner reconciliation unchanged; no claim of local closure without complete ownership/import/retraction coverage",
+    "resource_scope": "native requested bytes/counts, FFI owned bytes and logical copied-definition bytes are distinct; no measured Python allocation count/whole-process peak/cache statistics",
+    "timing": "not run: work and allocation gates remain red. Instrumented route elapsed is not paced250ms evidence",
+    "qualification": "20 focused passes/2 unchanged actual budget failures; no new integrated case tally. Earlier two red witnesses retained. No warm/cold or integrated sweep while red"
+  },
+  "caps_unchanged": {
+    "nodes": 8704,
+    "routes": 1024,
+    "locked_hash_bytes": 262144,
+    "total_hash_bytes": 2097152,
+    "total_parse_bytes": 1048576,
+    "written_bytes": 262144
+  },
+  "forbidden_changes": "no persistent format, existing-store/migration, defaults, authority, targets/private-media/FOFT or merge"
+}
