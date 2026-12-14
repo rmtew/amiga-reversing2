@@ -16015,3 +16015,100 @@ behavior, not a new layout. The v3 independent native+vasm frozen-byte receipt
 remains tied to unchanged production/engine; it was not rerun. Native 524 /
 2,784,527 and broad 250 ms remain independent reds. No claim of new raw/disk
 scale coverage, multi-owner authority, migration, default adoption or readiness.
+
+### Canonical primary claim/value boundary (after 3593ab91)
+
+**Outcome:** the tested local shortcuts fail the operating/ownership screens.
+Production and storage encoding remain unchanged. This checkpoint adds actual
+writer/codec falsifiers and a normal raw/disk cost discriminator, rather than a
+third generation wrapper or another leaf layout. Native identity was checked
+as `71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a`.
+
+**Minimal replacement contract, not implemented:** one typed family root owns
+`owner, family, schema/mode, semantic header, keyed-entry root, cold-order root`.
+Logical identity includes semantic fields and child logical identities; exact
+physical binding independently authenticates child offsets/lengths/digests. A
+keyed entry owns its stable ID, metadata/retained source slots or declaration
+owner, explicit contribution state, body logical identity and direct body
+extent. Aliases are typed relationships to that same primary entry, not copied
+values. Missing keys are distinct from complete-empty and unknown contributions.
+Metadata-only selection reads the authenticated entry/header without the body.
+Native type/import order is hot when consumed; whole emission occurrence order
+is separately cold and authenticated when enumerated.
+
+| Existing boundary | Required replacement / retirement |
+|---|---|
+| `group_values`, full `generation_records` | emit the same typed family entries and owned child references; source slots are input/output state, not guessed from body spelling |
+| `selected_replacement`, `GroupMutation.prepare/require` | replace/retract keyed entries from the exact typed before-values; no separate m proof, g lookup and r preimage derivations |
+| `LogicalMap.__getitem__`, `AppendCurrent.record/_chunk` | borrow one exact-root/frame entry and consume its direct body; retire m/g projection lookups and the second global r traversal for that selection |
+| `Groups.dependency_identity`, `LogicalMap.descriptor` | use authenticated family/table identity or the exact selected claim, rather than reconstructing it via global family subtrees |
+| `GenerationReader.require/encode` | use actual current typed entries and positive/negative/range claims; retire saved copies of m metadata and separate m/r coverage tables, never substitute saved claims for changed-root checks |
+| `AppendStore` node/value/seal and final publication | typed child logical identity and physical ownership must be understood here; seal/guard all new owned children, bind genuinely consumed children and keep one committed root/HEAD |
+
+**Checks that remain:** owner/engine/policy binding, alias and namespace absence,
+insertions anywhere in a covered range, same-name/adjacent shared consumers,
+real order/occurrence changes, unknown/escape widening, expected HEAD/rebase,
+original/tool and actual consumed/new byte freshness, crash durability and exact
+old/frozen pins. A moved family root requires selected positive/negative/range
+revalidation at its new table; it is neither automatic conflict on an unrelated
+change nor permission to trust the previous table. Current reads retain their
+own request lifetime. Admission cannot refresh old proofs.
+
+**Operating screen:** one normal active rename plus all four actual current
+source/outgoing views and exact inverse, at code64:
+
+| Cohort | Actual nodes/routes | Metadata reader calls/nodes | Ideal zero-cost removal of those calls |
+|---|---:|---:|---:|
+| raw | 11,855 / 1,384 | 314 / 2,702 | 9,153 nodes / 1,070 routes |
+| canonical disk | 11,891 / 1,390 | 315 / 2,708 | 9,183 nodes / 1,075 routes |
+
+Both still exceed 8,704/1,024, even before replacement cost. Raw LogicalMap g
+reads add 110 calls / 651 nodes; deleting those too would leave 8,502 nodes and
+960 routes, but then only 202 node visits remain for ALL replacement selection
+and those genuinely required family/mode/identity checks. That is not an
+implemented saving. Eliminating *all* m/g consumers (including writer and
+rebase checks) would have a larger optimistic envelope, 7,534 nodes / 711
+routes, but is precisely the wider ownership change above. Fresh locked bytes
+cannot be priced by subtracting semantic calls: extents are independently
+required by other consumers and by final validation. The current 301,005 B raw
+code64 versus 262,144 B cap remains the measured result, not a projected pass.
+
+**Executable barriers to a cosmetic local handoff:**
+
+- Real raw/disk writer inputs produce the *same body* with different retained
+  reserved source-slot identities. `require_region_source_site` and selected
+  symbol inputs require these slots. A value-only reconstruction loses primary
+  state; it is not a canonical metadata replacement.
+- Inlining a real source observation body behind its 184 B claim makes the
+  existing V codec read 3,584 B raw / 3,557 B disk for metadata-only access.
+  This directly violates independently skippable body consumption; it is not a
+  normal-workflow or cap result.
+- Encoding the same body at two extents and placing its physical references in
+  ordinary JSON produces different logical roots. A typed family root cannot
+  be a plain V JSON wrapper if exact logical undo/repacking is to survive.
+- Ordinary JSON strings also do not register referenced owned child bytes with
+  the final frame. A deliberately corrupt alleged child can accompany a valid
+  JSON root; explicit child reading refuses. This is a **rejected proposed
+  encoding**, not a production integrity regression: current JSON does not
+  promise those strings are semantic references. New typed child ownership
+  must reach seal/guard before that encoding can be considered.
+
+Thus the concrete wider cut is a typed primary family/entry codec and its
+owned-child logical/physical guard, shared admission/update writer and direct
+logical/dependency reader adoption together. Reader memoization, dropping m
+checks, embedding a physical-ref JSON catalogue, or a second proof directory
+cannot implement it. No candidate demonstrated all three budgets with those
+requirements, so no layout or connected production slice was committed.
+
+**Evidence:** `tests/test_restore_append_claim_ownership.py` contains six
+writer/codec kill controls and two normal raw/disk cost screens. The six plus
+ten retained exact-root/lifetime/mutation/missing/inserted-claim controls pass
+(16 tests, 22.75 s); two cost screens pass as rejection evidence (8.33 s).
+The source-body and inline tests use actual normally admitted public fixture
+records; codec tests exercise the existing store only on disposable bytes and
+are not counted as normal operation passes. No full matrix, native rebuild,
+new frozen render or latency loop. Previous ordinary field/cap/frozen evidence
+is retained against unchanged production, not rerun or added to totals. All six
+active work gates, native 524 / 2,784,527 versus cited 350 / 2,768,552 and broad
+250 ms remain red. No existing stores, migration, defaults, authority, private
+media, FOFT, targets or merge.

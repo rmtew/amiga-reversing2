@@ -13705,6 +13705,413 @@
     "seconds": 4.09,
     "status": "two original normal-route failures"
   },
+  "canonical_primary_claim_contract_v5": {
+    "codec_negative_classification": "JSON physical child pointers are invalid proposed typed encoding, not current-product semantic references. Tests intentionally demonstrate missing child ownership and placement-dependent logical identity; no production integrity promise altered.",
+    "decision": "Tested local wrapper/fusion shortcuts fail operating/ownership screens. Stop before production storage change; typed family/entry primary codec + owned child guard + shared writer/direct reader is the wider replacement boundary. No proof of universal layout infeasibility is claimed.",
+    "locked_bytes": "Current measured raw code64 301005 vs cap262144 preserved. No valid new codec cost or bytes pass; logical call deletion does not prove fresh extents may be omitted.",
+    "minimal_contract": {
+      "entry": [
+        "stable producer-qualified ID",
+        "retained source slots/declaration ownership",
+        "explicit present/complete-empty/unknown contribution state",
+        "body logical meaning and direct authenticated physical extent",
+        "typed alias relation"
+      ],
+      "family_root": [
+        "canonical owner/family and schema/mode",
+        "semantic header",
+        "primary keyed-table logical identity and exact physical root",
+        "cold order logical identity and exact physical root"
+      ],
+      "one_authority": "Replace independent m/g/r projections for admitted families; do not persist a second catalogue. Full and selected source/policy writers emit the same primary entries.",
+      "publication": "Existing one authoritative committed root. Child logical identities exclude placement, exact pins authenticate physical placement; actual consumed/new children enter final byte guard. Same original/tool/HEAD/durability safety.",
+      "readers": "Exact root/frame entry ownership; metadata-only body skipping; direct value consumption and selected rebase/absence/order checks. No cross-request protection reuse."
+    },
+    "native_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+    "process": {
+      "frozen_renders": 0,
+      "full_sweeps": 0,
+      "native_builds": 0,
+      "normal_extra_trace_runs": 1,
+      "production_changes": 0,
+      "raw_disk_cost_screen_seconds": 8.33,
+      "writer_codec_safety_seconds": 22.75
+    },
+    "production_implementation": "1bb0dd27 (unchanged); previous published checkpoint 3593ab91",
+    "restrictions": [
+      "no existing stores or migration",
+      "no default/authority change",
+      "no private media/FOFT/targets",
+      "no merge"
+    ],
+    "suites": {
+      "normal_raw_disk_route_screens": {
+        "errors": 0,
+        "failures": 0,
+        "junit_sha256": "f844b00adc6d1ca0e30f3e1701e8aa1c18dfa501ae221b7c8065267f1abc6cb7",
+        "outcomes": [
+          {
+            "result": "passed",
+            "test": "test_local_reader_fusion_needs_primary_writer_and_family_identity[False]"
+          },
+          {
+            "result": "passed",
+            "test": "test_local_reader_fusion_needs_primary_writer_and_family_identity[True]"
+          }
+        ],
+        "properties": [
+          {
+            "property": "primary_claim_route_screen",
+            "test": "test_local_reader_fusion_needs_primary_writer_and_family_identity[False]",
+            "value": {
+              "actual_nodes": 11855,
+              "actual_routes": 1384,
+              "disk": false,
+              "get_calls": [
+                {
+                  "calls": 27,
+                  "consumer": "other",
+                  "nodes": 80,
+                  "role": "root"
+                },
+                {
+                  "calls": 9,
+                  "consumer": "other",
+                  "nodes": 27,
+                  "role": "layout"
+                },
+                {
+                  "calls": 9,
+                  "consumer": "other",
+                  "nodes": 27,
+                  "role": "header"
+                },
+                {
+                  "calls": 110,
+                  "consumer": "logical_map",
+                  "nodes": 651,
+                  "role": "g"
+                },
+                {
+                  "calls": 314,
+                  "consumer": "logical_map",
+                  "nodes": 2702,
+                  "role": "m"
+                },
+                {
+                  "calls": 338,
+                  "consumer": "other",
+                  "nodes": 2322,
+                  "role": "r"
+                },
+                {
+                  "calls": 112,
+                  "consumer": "other",
+                  "nodes": 653,
+                  "role": "g"
+                },
+                {
+                  "calls": 137,
+                  "consumer": "other",
+                  "nodes": 315,
+                  "role": "m"
+                },
+                {
+                  "calls": 14,
+                  "consumer": "other",
+                  "nodes": 78,
+                  "role": "namespace"
+                },
+                {
+                  "calls": 2,
+                  "consumer": "other",
+                  "nodes": 10,
+                  "role": "o"
+                }
+              ],
+              "ideal_zero_cost_logical_map_m_removal": {
+                "nodes": 9153,
+                "routes": 1070
+              },
+              "nodes_outside_get": 4990,
+              "range_obligations": 312,
+              "status": "local metadata-reader fusion rejected; family identity and writer checks remain"
+            }
+          },
+          {
+            "property": "primary_claim_route_screen",
+            "test": "test_local_reader_fusion_needs_primary_writer_and_family_identity[True]",
+            "value": {
+              "actual_nodes": 11891,
+              "actual_routes": 1390,
+              "disk": true,
+              "get_calls": [
+                {
+                  "calls": 32,
+                  "consumer": "other",
+                  "nodes": 95,
+                  "role": "root"
+                },
+                {
+                  "calls": 9,
+                  "consumer": "other",
+                  "nodes": 27,
+                  "role": "layout"
+                },
+                {
+                  "calls": 9,
+                  "consumer": "other",
+                  "nodes": 27,
+                  "role": "header"
+                },
+                {
+                  "calls": 110,
+                  "consumer": "logical_map",
+                  "nodes": 651,
+                  "role": "g"
+                },
+                {
+                  "calls": 315,
+                  "consumer": "logical_map",
+                  "nodes": 2708,
+                  "role": "m"
+                },
+                {
+                  "calls": 338,
+                  "consumer": "other",
+                  "nodes": 2322,
+                  "role": "r"
+                },
+                {
+                  "calls": 112,
+                  "consumer": "other",
+                  "nodes": 653,
+                  "role": "g"
+                },
+                {
+                  "calls": 137,
+                  "consumer": "other",
+                  "nodes": 315,
+                  "role": "m"
+                },
+                {
+                  "calls": 14,
+                  "consumer": "other",
+                  "nodes": 78,
+                  "role": "namespace"
+                },
+                {
+                  "calls": 2,
+                  "consumer": "other",
+                  "nodes": 10,
+                  "role": "o"
+                }
+              ],
+              "ideal_zero_cost_logical_map_m_removal": {
+                "nodes": 9183,
+                "routes": 1075
+              },
+              "nodes_outside_get": 5005,
+              "range_obligations": 312,
+              "status": "local metadata-reader fusion rejected; family identity and writer checks remain"
+            }
+          }
+        ],
+        "seconds": 8.332,
+        "tests": 2
+      },
+      "writer_codec_and_retained_safety": {
+        "errors": 0,
+        "failures": 0,
+        "junit_sha256": "ab8cf44846743c887bcabb33d4fae607f16b82097455a13a83d075845307803a",
+        "outcomes": [
+          {
+            "result": "passed",
+            "test": "test_primary_claim_writer_requires_retained_source_identity[False]"
+          },
+          {
+            "result": "passed",
+            "test": "test_primary_claim_writer_requires_retained_source_identity[True]"
+          },
+          {
+            "result": "passed",
+            "test": "test_inlined_primary_claim_forces_cold_body_read[False]"
+          },
+          {
+            "result": "passed",
+            "test": "test_inlined_primary_claim_forces_cold_body_read[True]"
+          },
+          {
+            "result": "passed",
+            "test": "test_json_child_reference_is_not_a_logical_family_root"
+          },
+          {
+            "result": "passed",
+            "test": "test_json_child_reference_does_not_register_owned_fresh_bytes"
+          },
+          {
+            "result": "passed",
+            "test": "test_selected_frontier_preserves_fresh_bytes_exact_root_and_lifetime[before_value]"
+          },
+          {
+            "result": "passed",
+            "test": "test_selected_frontier_preserves_fresh_bytes_exact_root_and_lifetime[after_value]"
+          },
+          {
+            "result": "passed",
+            "test": "test_selected_frontier_preserves_fresh_bytes_exact_root_and_lifetime[other_root]"
+          },
+          {
+            "result": "passed",
+            "test": "test_selected_frontier_preserves_fresh_bytes_exact_root_and_lifetime[expired]"
+          },
+          {
+            "result": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[wrong_member]"
+          },
+          {
+            "result": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[unknown]"
+          },
+          {
+            "result": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[missing_policy]"
+          },
+          {
+            "result": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[source_absence]"
+          },
+          {
+            "result": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[missing_family]"
+          },
+          {
+            "result": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[source_identity]"
+          }
+        ],
+        "properties": [
+          {
+            "property": "primary_source_claim",
+            "test": "test_primary_claim_writer_requires_retained_source_identity[False]",
+            "value": {
+              "body_bytes": 763,
+              "disk": false,
+              "metadata_bytes": 263,
+              "result": "writer retains meaningful claim state not reconstructible from body alone",
+              "source_key": "00000000:00000054"
+            }
+          },
+          {
+            "property": "primary_source_claim",
+            "test": "test_primary_claim_writer_requires_retained_source_identity[True]",
+            "value": {
+              "body_bytes": 763,
+              "disk": true,
+              "metadata_bytes": 263,
+              "result": "writer retains meaningful claim state not reconstructible from body alone",
+              "source_key": "00000000:00000054"
+            }
+          },
+          {
+            "property": "inline_claim_cost",
+            "test": "test_inlined_primary_claim_forces_cold_body_read[False]",
+            "value": {
+              "actual_metadata_only_read_bytes": 3584,
+              "body_bytes": 3368,
+              "disk": false,
+              "metadata_bytes": 184,
+              "result": "current V codec authenticates and parses entire body for claim-only access"
+            }
+          },
+          {
+            "property": "inline_claim_cost",
+            "test": "test_inlined_primary_claim_forces_cold_body_read[True]",
+            "value": {
+              "actual_metadata_only_read_bytes": 3557,
+              "body_bytes": 3341,
+              "disk": true,
+              "metadata_bytes": 184,
+              "result": "current V codec authenticates and parses entire body for claim-only access"
+            }
+          }
+        ],
+        "seconds": 22.745,
+        "tests": 16
+      }
+    },
+    "trace": {
+      "counter_caveat": "Node costs attributed inside get only; outside-get subtree/lookup/staging costs stay in total. These are logical costs not CPU/cache measurements.",
+      "node_calls": 11855,
+      "point_calls": 1072,
+      "point_roles": {
+        "g": {
+          "calls": 222,
+          "nodes_inside_get": 1304
+        },
+        "header": {
+          "calls": 9,
+          "nodes_inside_get": 27
+        },
+        "layout": {
+          "calls": 9,
+          "nodes_inside_get": 27
+        },
+        "m": {
+          "calls": 451,
+          "nodes_inside_get": 3017
+        },
+        "namespace": {
+          "calls": 14,
+          "nodes_inside_get": 78
+        },
+        "o": {
+          "calls": 2,
+          "nodes_inside_get": 10
+        },
+        "r": {
+          "calls": 338,
+          "nodes_inside_get": 2322
+        },
+        "root": {
+          "calls": 27,
+          "nodes_inside_get": 80
+        }
+      },
+      "range_obligations": 312,
+      "raw_trace_sha256": "e993e55cac23f35224c16f7c156f1b778cef5a21bb14e29b9f8ce74f74a497ee",
+      "scope": "normal raw code64 active rename plus four actual current views; no new storage/read suppression"
+    },
+    "unchanged_reds": {
+      "native_requested_bytes": 2784527,
+      "native_requests": 524,
+      "reference_requested_bytes": 2768552,
+      "reference_requests": 350,
+      "usable_latency": "250ms open",
+      "work_cases": 6
+    },
+    "unsupported": "No replacement family codec, full typed ownership/publication slice or new frozen/mutation/latency qualification executed. Previous exact byte proof and normal field results remain pinned to unchanged production.",
+    "writer_reader_inventory": {
+      "emitters": [
+        "definition_append_current.group_values",
+        "generation_records",
+        "selected_replacement",
+        "definition_mutation_batch.GroupMutation.prepare/require"
+      ],
+      "readers": [
+        "definition_append_current.LogicalMap.__getitem__/descriptor",
+        "Groups.dependency_identity",
+        "AppendCurrent.record/_chunk",
+        "definition_generation_proof.GenerationReader.require/encode"
+      ],
+      "remain": "Changed-root insertions/absence, alias/name/type shared consumers, native/occurrence ordering, unknowns, exact pins and real fresh bytes; no proof refresh or digest-only validation.",
+      "required_codec_guard": [
+        "definition_append_store.AppendStore.node/value/leaf/seal",
+        "definition_resources.OperationFrame.extents/before_publish"
+      ],
+      "superseded": "Independent m/g projection and second r derivation/lookup for the selected entry; duplicate generation metadata and m/r coverage tables only after actual canonical entry/range ownership replaces them."
+    }
+  },
   "cohorts": [
     {
       "axis": "code",
