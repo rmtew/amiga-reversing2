@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest test-only checkpoint: [connected append-first extent contract](#connected-disposable-extent-contract-after-e4a8f845). Richard selected the existing integrity guarantee. Connected requirements19/19 pass; retained stronger after-check diagnostic remains red (34 pass/1 diagnostic red total). Overall fixture work fits v27, but its original under-lock gates remain red. No production writer, format, migration, default or authority adoption.
+Latest test-only checkpoint: [off-lock extent publication](#disposable-off-lock-publication-after-b466b943). The four original under-lock cap reds now pass across all four cell/history rows, including reservation locking. Deterministic overlapping writers compose or refuse correctly, with abandoned bytes/retries charged.42 pass/1 unchanged stronger diagnostic red. No production integration, format/admission/default/authority change or250ms credit.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -14365,3 +14365,62 @@ bounded off-lock changed-record preparation/rebase contract, normal raw/disk
 integration, allocations/peak/copies,250ms usable timing and independent media
 bytes. None is licensed by these tests. No migration, legacy access, format,
 authority/default, target or FOFT change; the production writer remains unchanged.
+
+
+## Disposable off-lock publication after b466b943
+
+The [same executable harness](../tests/test_append_extent_contract.py) first
+failed all four cell/history rows at the original under-lock cap assertion
+(1.39s); [before/after receipt](validation/restore-disposable-offlock-publication-v1.json)
+retains the failures. **All four now pass the unchanged whole-operation and
+under-lock v27 caps.** Combined focused result:42 pass/1 unchanged stronger v44
+post-check diagnostic red in3.52s;27 connected controls pass. No xfail, fault
+removal, cap increase or production change.
+
+**Protocol:** one short same-DATA reservation lock only checks EOF/overflow and
+extends space. Canonical extent bytes are written with pwrite outside either
+lock; offsets are never reused/truncated after abandonment. Per-extent4KiB and
+original256KiB transaction-write bounds include retries. Source/history paths,
+claim checks and canonical HEAD bytes are prepared off-lock; DATA is synced
+before publication. Under the publication lock, exact HEAD bytes must still
+match. The writer writes/syncs only the already encoded <=512-byte pending HEAD,
+freshly checks that envelope and all sealed consumed/produced extent bytes,
+then replaces HEAD and syncs the directory. No routing, JSON parsing/encoding or
+DATA sync occurs in either lock (executable forbidden-call controls enforce it).
+The replaced whole-transaction lock branch is removed from this test builder.
+Record/HEAD wire encoding and the production writer remain unchanged.
+
+| Cells / history | Locked hash bytes | Locked parse / index-write / lookups | Locked content / directory barriers | Reservations / bytes |
+| --- | ---: | --- | --- | --- |
+| 0 /0 | 8,288 | 0 /0 /0 | 1 /1 | 17 /5,759 |
+| 64 /0 | 9,334 | 0 /0 /0 | 1 /1 | 19 /6,465 |
+| 0 /64 | 17,018 | 0 /0 /0 | 1 /1 | 30 /10,260 |
+| 64 /64 | 17,360 | 0 /0 /0 | 1 /1 | 31 /10,597 |
+
+`lock_cost` sums **both** lock kinds. EOF reservation metadata updates are charged
+as reserved bytes/acquisitions/wait/held time, not falsely called canonical
+index writes. Overall hashes/writes/nodes remain54,679–109,873 /5,759–10,597 /
+63–136; total parse drops to26,237–51,474 by removing final JSON reconstruction.
+Final byte hashing remains. Total barriers remain2 content+1 directory; one
+content sync moved off-lock. Added reservation syscalls and all setup/cold work
+are visible in the receipt; inherited empty-DATA bootstrap is separately charged
+as1 file+1 directory sync per created fixture. No normal-workflow timing claim follows.
+
+**Overlap discriminator:** writer A pauses after independently reserving its
+first range, before filling it. Writer B must publish before A is released.
+Ranges are disjoint. A's now-stale staged root is not committed: an independent
+edit rebases off-lock and preserves B; an accepted shared type change causes
+real dependency refusal. Both abandoned candidates remain unselectable by
+logical/exact history, while held old pins read exact bytes. A's discarded
+4,799/4,793 bytes and retry are charged. Repeated HEAD moves stop after3 charged
+DATA-sync/build attempts. Separate abandoned/partial-write controls retain the
+hole, count written vs slack bytes and prove later reservations do not reuse it.
+All original namespace, corruption, crash cuts, exact inverse/history and
+no-unrelated-payload controls remain; pending-envelope corruption also refuses.
+
+**Still unqualified:** this is reversible test-only feasibility, not normal
+Restore raw/disk storage adoption, allocation/locality or250ms qualification.
+Successful construction may leave intermediate path extents (all charged);
+reclamation and arbitrary power-loss recovery are not implemented/proved here.
+The supported integrity contract and stronger diagnostic stay as recorded above.
+No existing-data access/migration, format, authority/default, target or FOFT change.

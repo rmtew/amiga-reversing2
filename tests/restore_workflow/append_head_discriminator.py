@@ -5,6 +5,8 @@ The archive is deliberately <=3 entries: this cannot qualify an index/store.
 """
 from dataclasses import dataclass
 import hashlib,json,os
+from contextlib import contextmanager
+import time,tempfile
 from pathlib import Path
 
 
@@ -171,26 +173,69 @@ class IndexedProbe(Probe):
         self.cost.update(nodes=0,routes=0,max_depth=0,hash_bytes=0,parse_bytes=0,
                          logical_hash_bytes=0,written_nodes=0,payload_reads=0,
                          validation_bytes=0,head_read_bytes=0,index_read_bytes=0,
-                         index_written_bytes=0,payload_bytes=0)
+                         index_written_bytes=0,payload_bytes=0,reserved_bytes=0,reservations=0,
+                         unwritten_reserved_bytes=0,abandoned_bytes=0,retries=0,
+                         reservation_locks=0,publication_locks=0,
+                         reservation_wait_seconds=0.0,reservation_held_seconds=0.0,
+                         publication_wait_seconds=0.0,publication_held_seconds=0.0)
         self.payload_keys=[]
-        self.consumed={};self.written={};self.locked=False
-    def append(self,value):
+        self.consumed={};self.written={};self.locked=False;self.lock_kind=None
+        self.lock_cost={k:0 for k in self.cost};self.reservations=[]
+        self.reservation_gate=lambda ref:None;self.pending=None;self.reservation_ceiling=None;self.staged_pin=None;self.payload_refs={}
+    @contextmanager
+    def coordinated_lock(self,kind):
         import fcntl
         with self.data.open('r+b') as guard:
-            if not self.locked:fcntl.flock(guard,fcntl.LOCK_EX)
-            try:ref=super().append(value)
+            started=time.monotonic();fcntl.flock(guard,fcntl.LOCK_EX)
+            acquired=time.monotonic();self.cost[kind+'_wait_seconds']+=acquired-started
+            before=dict(self.cost);self.cost[kind+'_locks']+=1;self.lock_kind=kind
+            if kind=='publication':self.locked=True
+            try:yield guard
             finally:
-                if not self.locked:fcntl.flock(guard,fcntl.LOCK_UN)
+                self.cost[kind+'_held_seconds']+=time.monotonic()-acquired
+                for key,value in self.cost.items():
+                    if key!='max_depth':self.lock_cost[key]+=value-before[key]
+                self.locked=False;self.lock_kind=None;fcntl.flock(guard,fcntl.LOCK_UN)
+    def append(self,value):
+        if self.lock_kind is not None:raise AssertionError('construction under coordinated lock')
+        raw=wire(value)
+        if not 0<len(raw)<=4096:raise ValueError('extent bounds')
+        if self.reservation_ceiling is not None and self.cost['reserved_bytes']+len(raw)>self.reservation_ceiling:
+            raise ValueError('reservation budget')
+        # One O(1) reservation: extend EOF while coordinated, then write only
+        # our disjoint range outside both reservation and publication locks.
+        with self.coordinated_lock('reservation') as f:
+            offset=os.fstat(f.fileno()).st_size
+            if offset>2**63-1-len(raw):raise ValueError('offset bounds')
+            os.ftruncate(f.fileno(),offset+len(raw))
+            self.cost['reserved_bytes']+=len(raw);self.cost['reservations']+=1
+        ref=Ref(offset,len(raw),digest(raw));self.reservations.append(ref)
+        self.cost['hash_bytes']+=ref.size
+        written=0
+        try:
+            self.reservation_gate(ref)
+            fd=os.open(self.data,os.O_WRONLY|os.O_NOFOLLOW)
+            try:
+                while written<len(raw):
+                    count=os.pwrite(fd,raw[written:],offset+written)
+                    if count<=0:raise OSError('short extent write')
+                    written+=count;self.cost['append_bytes']+=count
+                    if value.get('t')!='value':self.cost['index_written_bytes']+=count
+            finally:os.close(fd)
+        except BaseException:
+            self.cost['unwritten_reserved_bytes']+=len(raw)-written
+            raise
         self.written[ref]=True;self.cost['written_nodes']+=1
-        self.cost['hash_bytes']+=ref.size # append's actual canonical-byte digest
-        if value.get('t')!='value':self.cost['index_written_bytes']+=ref.size
+        if value.get('t')=='value':self.payload_refs[ref]=bytes.fromhex(value['k'])
         return ref
     def extent(self,ref):
+        if self.lock_kind is not None:raise AssertionError('decode under coordinated lock')
         value=super().extent(ref)
         self.consumed[ref]=True
         self.cost['hash_bytes']+=ref.size;self.cost['parse_bytes']+=ref.size
         if value.get('t')=='value':
             self.cost['payload_bytes']+=ref.size;self.payload_keys.append(bytes.fromhex(value['k']))
+            self.payload_refs[ref]=bytes.fromhex(value['k'])
         else:self.cost['index_read_bytes']+=ref.size
         return value
     def head_raw(self):
@@ -308,15 +353,33 @@ class IndexedProbe(Probe):
     def read_point(self,selection,key):return self.point(self.selection(selection),key)
     def read_range(self,selection,lo,hi):return self.interval(self.selection(selection),lo,hi)
     def commit(self,edit,*,gate=lambda phase:None):
-        import fcntl
-        with self.data.open('r+b') as guard:
-            fcntl.flock(guard,fcntl.LOCK_EX);self.locked=True
-            try:return self._commit(edit,gate)
-            finally:self.locked=False;fcntl.flock(guard,fcntl.LOCK_UN)
-    def _commit(self,edit,gate):
-        # Test-scope writer holds the cooperative lock across construction;
-        # off-lock preparation/short-lock performance is not qualified here.
-        self.consumed={};self.written={}
+        from tests.restore_workflow.index_budget import BUDGET
+        if self.reservation_ceiling is not None:raise ValueError('nested transaction')
+        self.reservation_ceiling=self.cost['reserved_bytes']+BUDGET.write_bytes
+        try:return self.commit_attempts(edit,gate=gate)
+        finally:self.reservation_ceiling=None
+    def commit_attempts(self,edit,*,gate=lambda phase:None):
+        # Finite retries; every discarded build, reservation, sync and final
+        # verification remains charged. Never redo semantic work under lock.
+        for attempt in range(3):
+            start=self.cost['reserved_bytes']
+            try:proposal=self.stage(edit,gate=gate)
+            except BaseException:
+                self.cost['abandoned_bytes']+=self.cost['reserved_bytes']-start
+                if self.pending is not None:self.pending.unlink(missing_ok=True)
+                raise
+            try:accepted=self.publish_staged(proposal,gate=gate)
+            except BaseException:
+                self.discard(proposal);raise
+            if accepted:return proposal['pin']
+            self.discard(proposal);self.cost['retries']+=1
+        raise ValueError('HEAD contention retry bound')
+    def discard(self,proposal):
+        self.cost['abandoned_bytes']+=proposal['reserved_bytes']
+        if proposal['pending'] is not None:proposal['pending'].unlink(missing_ok=True)
+    def stage(self,edit,*,gate=lambda phase:None):
+        if self.locked:raise AssertionError('stage under publication lock')
+        self.consumed={};self.written={};self.pending=None;self.payload_refs={};start=self.cost['reserved_bytes']
         before=self.head_raw();tree,history=self.state(before)
         for key,value in edit.claims.items():
             if self.point(tree,key)!=value:raise ValueError('dependency conflict')
@@ -327,20 +390,40 @@ class IndexedProbe(Probe):
         pin=(tree.logical,tree.ref.sha256);entry=wire({'pin':pin,'tree':tree.row()})
         first=b'L'+pin[0].encode();exact=b'S'+pin[1].encode()
         if self.point(history,first) is None:history=self.update(history,first,entry)
-        history=self.update(history,exact,entry)
+        history=self.update(history,exact,entry);self.staged_pin=pin
         gate('data_appended')
         with self.data.open('rb') as f:os.fsync(f.fileno())
         self.cost['data_syncs']+=1;gate('data_synced')
         raw=wire({'v':1,'current':pin,'tree':tree.row(),'history':history.row()})
         if len(raw)>512:raise ValueError('HEAD bound')
-        pending=self.root/'HEAD.pending';pending.write_bytes(raw);self.cost['head_bytes']+=len(raw);gate('head_written')
-        with pending.open('rb') as f:os.fsync(f.fileno())
-        self.cost['head_syncs']+=1;gate('head_synced')
-        if self.head_raw()!=before:raise ValueError('stale HEAD')
-        # Fresh final checks of actual consumed and newly staged extents, not
-        # builder metadata. Unchanged unreachable objects are not consumed.
-        for ref in self.consumed.keys()|self.written.keys():
-            self.extent(ref);self.cost['validation_bytes']+=ref.size
-        gate('checked');os.replace(pending,self.head);gate('replaced')
-        self.sync_dir();gate('directory_synced')
-        return pin
+        return {'before':before,'pin':pin,'raw':raw,'pending':None,
+                'refs':tuple(self.consumed.keys()|self.written.keys()),
+                'reserved_bytes':self.cost['reserved_bytes']-start}
+    def verify_bytes(self,ref):
+        # No JSON reconstruction or routing: exact sealed consumed/new spans.
+        fd=os.open(self.data,os.O_RDONLY|os.O_NOFOLLOW)
+        try:raw=os.pread(fd,ref.size,ref.offset)
+        finally:os.close(fd)
+        self.cost['read_bytes']+=len(raw);self.cost['hash_bytes']+=len(raw)
+        self.cost['validation_bytes']+=len(raw)
+        if ref in self.payload_refs:
+            self.cost['payload_bytes']+=len(raw);self.payload_keys.append(self.payload_refs[ref])
+        else:self.cost['index_read_bytes']+=len(raw)
+        if len(raw)!=ref.size or digest(raw)!=ref.sha256:raise ValueError('extent bytes differ')
+    def publish_staged(self,proposal,*,gate=lambda phase:None):
+        with self.coordinated_lock('publication'):
+            if self.head_raw()!=proposal['before']:return False
+            # Only the already encoded <=512-byte HEAD is written/synced here.
+            # A stale candidate performs no HEAD write or durability barrier.
+            fd,name=tempfile.mkstemp(prefix='HEAD.pending-',dir=self.root)
+            proposal['pending']=self.pending=Path(name)
+            with os.fdopen(fd,'wb') as f:
+                f.write(proposal['raw']);f.flush();self.cost['head_bytes']+=len(proposal['raw']);gate('head_written')
+                os.fsync(f.fileno())
+            self.cost['head_syncs']+=1;gate('head_synced')
+            raw=proposal['pending'].read_bytes();self.cost['head_read_bytes']+=len(raw)
+            if raw!=proposal['raw']:raise ValueError('pending HEAD differs')
+            for ref in proposal['refs']:self.verify_bytes(ref)
+            gate('checked');os.replace(proposal['pending'],self.head);gate('replaced')
+            self.sync_dir();gate('directory_synced')
+            return True

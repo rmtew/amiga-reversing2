@@ -29,6 +29,7 @@ def costs(p):return dict(p.cost)
 def reset(p):
     for k in p.cost:p.cost[k]=0
     p.payload_keys=[];p.consumed={};p.written={}
+    p.lock_cost={k:0 for k in p.cost}
 
 
 def cap_report(p,locked):
@@ -58,7 +59,7 @@ def test_cold_selected_extents_ranges_absence_and_current_cost(tmp_path,extra,hi
     p,first,values=build(tmp_path,extra,history);admission=costs(p);reset(p)
     edit=p.prepare_edit({A:b'changed public source',NAME:b'new_name'},reads=[TYPE],ranges=[(LO,HI)])
     preparation=costs(p);reset(p)
-    pin=p.commit(edit);locked=costs(p)
+    pin=p.commit(edit);locked=dict(p.lock_cost)
     # Reopen with no cached tree, including selection through committed history.
     code='''import json,sys
 from tests.restore_workflow.append_head_discriminator import IndexedProbe
@@ -87,12 +88,7 @@ print(json.dumps({'result':result,'cost':p.cost,'payload_keys':[k.hex() for k in
         if k=='max_depth':p.cost[k]=max(p.cost[k],v)
         else:p.cost[k]+=v
     row,reds=cap_report(p,locked)
-    nonlock=[e for e in reds if 'under_lock' not in e]
-    assert nonlock==[],nonlock
-    # This deliberately small writer still builds under its cooperative lock.
-    # Preserve the original cap reds, not an end-to-end/short-lock claim.
-    assert any('parse_bytes_under_lock' in e for e in reds)
-    assert any('file_syncs_under_lock' in e for e in reds)
+    assert reds==[],reds
     record_property('extent_cost',json.dumps({'extra':extra,'history':history,
         'admission':admission,'preparation':preparation,'commit_locked':locked,
         'cold_views':cold.cost,'total':p.cost,'v27_observed':row,'v27_reds':reds}))
@@ -164,8 +160,8 @@ from tests.restore_workflow.append_head_discriminator import IndexedProbe
 p=IndexedProbe(sys.argv[1]);edit=p.prepare_edit({b'main/source/0008':b'changed',b'main/name/new':b'name'})
 def gate(phase):
  if phase==sys.argv[2]:
-  pending=p.root/'HEAD.pending'
-  if pending.exists():print(pending.read_text(),flush=True)
+  pending=p.pending
+  if pending is not None and pending.exists():print(pending.read_text(),flush=True)
   os._exit(23)
 p.commit(edit,gate=gate)
 '''
@@ -188,9 +184,10 @@ p.commit(edit,gate=gate)
 
 @pytest.mark.parametrize('target',['staged','consumed','truncated'])
 def test_before_check_corruption_refuses_and_detached_staging_is_not_history(tmp_path,target):
-    p,first,_=build(tmp_path);old=p.head_raw()
+    p,first,_=build(tmp_path);old=p.head_raw();staged=[]
     def gate(phase):
         if phase!='head_synced':return
+        staged.append(tuple(json.loads(p.pending.read_bytes())['current']))
         if target=='truncated':
             with p.data.open('r+b') as f:f.truncate(p.data.stat().st_size-1);f.flush();os.fsync(f.fileno())
         else:
@@ -200,7 +197,7 @@ def test_before_check_corruption_refuses_and_detached_staging_is_not_history(tmp
         p.commit(p.prepare_edit({A:b'detached'}),gate=gate)
     assert p.head_raw()==old
     # DATA presence and HEAD.pending do not confer committed history.
-    staged=tuple(json.loads((p.root/'HEAD.pending').read_bytes())['current'])
+    staged=staged[0]
     if target!='consumed':
         with pytest.raises(ValueError,match='not committed'):IndexedProbe(p.root).read_point(staged,A)
         with pytest.raises(ValueError,match='not committed'):IndexedProbe(p.root).read_point(staged[0],A)
@@ -243,3 +240,138 @@ def test_key_route_and_range_bounds_are_real_refusals(tmp_path):
     p.commit(p.prepare_edit({b'main/name/'+str(i).encode():b'n' for i in range(9)}))
     tree,_=p.state()
     with pytest.raises(ValueError,match='range result bound'):p.interval(tree,LO,HI)
+
+
+@pytest.mark.parametrize('shared',[False,True])
+def test_overlapping_reserved_writers_rebase_or_refuse(tmp_path,shared,record_property):
+    from concurrent.futures import ThreadPoolExecutor
+    import threading
+    seed,first,values=build(tmp_path)
+    a,b=IndexedProbe(seed.root),IndexedProbe(seed.root)
+    ea=a.prepare_edit({A:b'A staged'},reads=[TYPE])
+    eb=b.prepare_edit({TYPE:b'changed shared type'} if shared else {B:b'B accepted'},reads=[TYPE])
+    reserved=threading.Event();resume=threading.Event();attempts=[]
+    def hold_first_reservation(ref):
+        if not reserved.is_set():
+            reserved.set();assert resume.wait(10),'reservation gate not released'
+    a.reservation_gate=hold_first_reservation
+    def gate(phase):
+        if phase=='data_synced':attempts.append(a.staged_pin)
+    with ThreadPoolExecutor(max_workers=1) as pool:
+        pending=pool.submit(a.commit,ea,gate=gate)
+        try:
+            assert reserved.wait(10),'first writer did not reserve'
+            # Must complete BEFORE first writer can fill its reserved hole.
+            accepted_b=b.commit(eb)
+            assert not pending.done() and not resume.is_set()
+            assert IndexedProbe(seed.root).read_point(accepted_b,A)==values[A]
+        finally:resume.set()
+        if shared:
+            with pytest.raises(ValueError,match='dependency conflict'):pending.result(timeout=10)
+            current=accepted_b
+        else:
+            current=pending.result(timeout=10)
+            assert a.read_point(current,A)==b'A staged'
+            assert a.read_point(current,B)==b'B accepted'
+    assert a.cost['retries']==1 and a.cost['abandoned_bytes']>0
+    assert a.cost['reserved_bytes']==a.cost['append_bytes']
+    spans=sorted([(r.offset,r.offset+r.size) for r in a.reservations+b.reservations])
+    assert all(end<=start for (_,end),(start,_) in zip(spans,spans[1:])), 'overlapping reservations'
+    assert attempts and attempts[0]!=current
+    for selection in (attempts[0],attempts[0][0]):
+        with pytest.raises(ValueError,match='not committed'):IndexedProbe(seed.root).read_point(selection,A)
+    assert IndexedProbe(seed.root).read_point(first,A)==values[A]
+    if shared:assert IndexedProbe(seed.root).read_point(current,A)==values[A]
+    for writer in (a,b):
+        assert writer.lock_cost['parse_bytes']==writer.lock_cost['append_bytes']==writer.lock_cost['nodes']==0
+        assert writer.lock_cost['data_syncs']==0 and writer.lock_cost['head_syncs']<=1
+        _,errors=cap_report(writer,writer.lock_cost)
+        assert errors==[],errors
+        assert writer.cost['reservations']<=BUDGET.mutation_paths*BUDGET.path_nodes
+        assert writer.cost['reserved_bytes']<=BUDGET.write_bytes
+    record_property('overlap',json.dumps({'shared':shared,'a':a.cost,'b':b.cost,
+        'a_locks':a.lock_cost,'b_locks':b.lock_cost,'a_abandoned_pins':attempts[:1],
+        'disjoint_reserved_extents':len(spans),'b_published_before_a_filled_reservation':True}))
+
+
+@pytest.mark.parametrize('partial',[False,True])
+def test_abandoned_reservation_and_partial_write_are_charged_not_reused(tmp_path,monkeypatch,partial,record_property):
+    seed,first,_=build(tmp_path);old=seed.head_raw()
+    failed=IndexedProbe(seed.root);pwrite=os.pwrite;calls=[]
+    if partial:
+        def broken(fd,raw,offset):
+            if calls:raise OSError('injected partial-write failure')
+            calls.append(offset)
+            return pwrite(fd,raw[:len(raw)//2],offset)
+        monkeypatch.setattr(os,'pwrite',broken)
+    else:
+        def abandon(ref):raise OSError('injected abandoned reservation')
+        failed.reservation_gate=abandon
+    with pytest.raises(OSError):failed.commit(failed.prepare_edit({A:b'abandoned'}))
+    monkeypatch.setattr(os,'pwrite',pwrite)
+    assert seed.head_raw()==old
+    assert failed.cost['reserved_bytes']>0 and failed.cost['unwritten_reserved_bytes']>0
+    assert failed.cost['reserved_bytes']==failed.cost['append_bytes']+failed.cost['unwritten_reserved_bytes']
+    assert failed.cost['abandoned_bytes']==failed.cost['reserved_bytes']
+    good=IndexedProbe(seed.root);new=good.commit(good.prepare_edit({B:b'after abandoned hole'}))
+    assert min(r.offset for r in good.reservations)>=max(r.offset+r.size for r in failed.reservations)
+    assert IndexedProbe(seed.root).read_point(first,A)==INITIAL[A]
+    assert IndexedProbe(seed.root).read_point(new,B)==b'after abandoned hole'
+    record_property('abandon',json.dumps({'partial':partial,'failed':failed.cost,'next':good.cost}))
+
+
+def test_coordinated_locks_cannot_decode_serialize_or_sync_data(tmp_path,monkeypatch):
+    from tests.restore_workflow import append_head_discriminator as module
+    p,first,_=build(tmp_path)
+    loads=module.json.loads;wire=module.wire;sync=os.fsync
+    def no_decode(raw,*a,**kw):
+        assert p.lock_kind is None,'JSON decode under coordinated lock'
+        return loads(raw,*a,**kw)
+    def no_encode(value):
+        assert p.lock_kind is None,'JSON encode under coordinated lock'
+        return wire(value)
+    def no_bulk_sync(fd):
+        if p.lock_kind is not None:assert os.fstat(fd).st_ino!=p.data.stat().st_ino,'DATA sync under publication lock'
+        return sync(fd)
+    monkeypatch.setattr(module.json,'loads',no_decode)
+    monkeypatch.setattr(module,'wire',no_encode)
+    monkeypatch.setattr(os,'fsync',no_bulk_sync)
+    result=p.commit(p.prepare_edit({A:b'no locked rederivation'},reads=[TYPE]))
+    assert p.read_point(result,A)==b'no locked rederivation'
+    assert p.read_point(first,A)==INITIAL[A]
+
+
+def test_reservation_budget_refuses_without_publishing_or_reusing_bytes(tmp_path):
+    p,first,_=build(tmp_path);old=p.head_raw();reset(p)
+    too_many={b'quota/'+str(i).zfill(4).encode():b'x'*1024 for i in range(100)}
+    with pytest.raises(ValueError,match='reservation budget'):p.commit(p.prepare_edit(too_many))
+    assert p.head_raw()==old and 0<p.cost['reserved_bytes']<=BUDGET.write_bytes
+    assert p.cost['abandoned_bytes']==p.cost['reserved_bytes']
+    assert p.read_point(first,A)==INITIAL[A]
+
+
+def test_pending_envelope_mutation_refuses(tmp_path):
+    p,first,_=build(tmp_path);old=p.head_raw()
+    def gate(phase):
+        if phase=='head_synced':external_mutate(p.pending,1)
+    with pytest.raises(ValueError,match='pending HEAD differs'):
+        p.commit(p.prepare_edit({A:b'pending envelope control'}),gate=gate)
+    assert p.head_raw()==old
+    assert IndexedProbe(p.root).read_point(first,A)==INITIAL[A]
+    assert p.cost['abandoned_bytes']>0
+
+
+def test_repeated_head_moves_have_charged_finite_retry_bound(tmp_path,record_property):
+    seed,first,_=build(tmp_path);a,b=IndexedProbe(seed.root),IndexedProbe(seed.root);moves=[]
+    def gate(phase):
+        if phase=='data_synced':
+            moves.append(b.commit(b.prepare_edit({B:str(len(moves)).encode()})))
+    with pytest.raises(ValueError,match='HEAD contention retry bound'):
+        a.commit(a.prepare_edit({A:b'never acknowledged'},reads=[TYPE]),gate=gate)
+    assert len(moves)==a.cost['retries']==a.cost['data_syncs']==3
+    assert a.cost['head_bytes']==a.cost['head_syncs']==0
+    assert a.cost['abandoned_bytes']==a.cost['reserved_bytes']==a.cost['append_bytes']>0
+    assert IndexedProbe(seed.root).read_point(moves[-1],A)==INITIAL[A]
+    assert IndexedProbe(seed.root).read_point(first,B)==INITIAL[B]
+    _,errors=cap_report(a,a.lock_cost);assert errors==[],errors
+    record_property('retry_bound',json.dumps({'a':a.cost,'a_locks':a.lock_cost,'moves':len(moves)}))
