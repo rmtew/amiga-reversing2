@@ -13,7 +13,8 @@ from amiga_reversing.tools.definition_append_store import AppendStore
 def test_normal_active_generation_has_one_typed_preparation(tmp_path,disk,monkeypatch,record_property):
     active=ContextVar('selected_preparation_ledger',default=None);ledgers=[]
     save=regions.save;at=owned.at;publish=AppendCurrent.publish_batch;find=AppendStore.find;ranges=AppendStore.select_ranges
-    acquire=owned.AcceptedGenerationInputs.acquire
+    working_type=getattr(owned,'AcceptedGenerationInputs',None)
+    acquire=None if working_type is None else working_type.acquire
     def run(*a,**kw):
         ledger={'preparing':True,'source_heads':Counter(),'routes':Counter(),'ranges':Counter(),'working_sets':[]};ledgers.append(ledger)
         token=active.set(ledger)
@@ -43,7 +44,7 @@ def test_normal_active_generation_has_one_typed_preparation(tmp_path,disk,monkey
         local.setattr(regions,'save',run);local.setattr(owned,'at',source)
         local.setattr(AppendStore,'find',point);local.setattr(AppendStore,'select_ranges',span)
         local.setattr(AppendCurrent,'publish_batch',commit)
-        local.setattr(owned.AcceptedGenerationInputs,'acquire',typed)
+        if working_type is not None:local.setattr(working_type,'acquire',typed)
         _active_type_lifecycle(tmp_path,disk,'code',64,local,record_property,check_budget=False)
     first=ledgers[0]
     record_property('typed_preparation',json.dumps({'disk':disk,'source_heads':dict(first['source_heads']),
@@ -52,8 +53,8 @@ def test_normal_active_generation_has_one_typed_preparation(tmp_path,disk,monkey
         'range_requests':sum(first['ranges'].values()),'distinct_range_scopes':len(first['ranges']),
         'repeated_points':[[phase,key,count] for (phase,key),count in first['routes'].items() if count>1],
         'repeated_ranges':[[phase,list(prefixes),count] for (phase,prefixes),count in first['ranges'].items() if count>1]}))
-    assert len(first['working_sets'])==1 and first['working_sets'][0].work['source_records']>0
     assert max(first['source_heads'].values(),default=0)<=1,('same owned source reconstructed during preparation',dict(first['source_heads']))
+    assert len(first['working_sets'])==1 and first['working_sets'][0].work['source_records']>0
     with pytest.raises(ValueError,match='lifetime'):
         first['working_sets'][0].require(first['working_sets'][0].current)
 
