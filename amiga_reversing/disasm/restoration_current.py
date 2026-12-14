@@ -94,6 +94,9 @@ def admit(directory, *, project_root,source_routing=None,expected_revision=None)
 
 
 def open_current(directory, *, project_root, revision=None):
+    from . import restoration_append as append
+    if append.installed(directory):
+        return append.open_frozen(directory,project_root,selection=revision)
     from amiga_reversing.tools.definition_revisions import RevisionStore
     source = _source(Path(directory), project_root)
     store = RevisionStore(Path(directory)/STORE_DIRECTORY)
@@ -751,7 +754,8 @@ def _catalog(current,target_id,parameters,*,source_bounds=None):
 def export(directory, target_id, parameters, *, project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm import restoration_current_disk as disk
-    if disk.is_current(directory):
+    from . import restoration_append as append
+    if not append.installed(directory) and disk.is_current(directory):
         return disk.export(directory,target_id,parameters,project_root=project_root)
     from amiga_reversing.disasm.source_export import (
         _join_header_and_source,

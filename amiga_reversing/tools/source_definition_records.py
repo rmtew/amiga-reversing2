@@ -1241,11 +1241,9 @@ def source_resource(current,original):
     ignored=('source_type_inputs','source_routine_boundaries','source_dependencies','accepted_source_dependencies','source_scope_epoch','predicate_reviews/')
     groups={k:v for k,v in current.manifest['groups'].items()
             if not k.startswith(ignored) and k not in ('record_projection_inputs','source_policy_inputs','review_notes','legacy_audit')}
-    for group in current.manifest['groups'].values():
-        if group['path'][0] in {'legacy_audit','predicate_reviews'}:continue
-        for row in ([group['object']] if group['kind']=='value' else group['chunks'].values()):
-            from amiga_reversing.tools.definition_components import _read
-            _read(current.store.root,row,parse=False)
+    # The owning backend authenticates its canonical records; virtual group
+    # descriptors are emitter inputs, not necessarily object-file locators.
+    current.authenticate_objects(definitions_only=True)
     identity=dc.sha(dc.canonical([current.manifest['header'],groups]))
     key=('source-dto',str(current.store.root.absolute()),identity)
     family=('source-dto',str(current.store.root.absolute()),current.manifest['header']['member'])

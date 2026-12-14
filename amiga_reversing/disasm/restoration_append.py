@@ -99,6 +99,20 @@ def open_current(directory,body,project_root,*,selection=None):
     return AppendCurrent(store,tree,owner,source)
 
 
+def open_frozen(directory,project_root,*,selection=None):
+    """Existing full renderer/verifier receives the exact committed primary.
+
+    A single admitted disk owner cannot claim the other owners' accepted source;
+    input-plan coverage alone is not whole-media source authority.
+    """
+    store=AppendStore(Path(directory)/'.restore-current')
+    subject=store.get(store.resolve(selection),'@subject')
+    if subject is None:raise ValueError('append frozen subject is absent')
+    if subject['kind']!='raw':
+        raise ValueError('append whole-media frozen export/verify requires accepted source for all canonical owners; no legacy fallback')
+    return open_current(directory,{},project_root,selection=selection)
+
+
 def admit(directory,body,project_root):
     from .effective_metadata import effective_metadata_text
     source,owner,disk,values,claims=inputs(directory,body,project_root)
@@ -218,6 +232,11 @@ def execute(directory,target_id,body,*,project_root):
         if body.get('direction')!='outgoing' or type(body.get('source_offset')) is not int:
             raise ValueError('append fixture requires selected outgoing references; no storage fallback')
         result=normal._references(current,body);normal._check_current_inspect(current);return result
+    if operation=='verify':
+        if current.store.owner is not None:
+            raise ValueError('append whole-media verification requires accepted source for all canonical owners; no legacy fallback')
+        normal._require(current,body.get('expected_revision'))
+        return normal._verify(current,target_id,project_root=project_root,directory=directory,options=body)
     if operation=='rollback':
         normal._require(current,body.get('expected_revision'))
         from amiga_reversing.tools.definition_append_current import inverse

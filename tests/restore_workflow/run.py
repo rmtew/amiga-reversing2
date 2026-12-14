@@ -118,7 +118,10 @@ class Session:
         if backend:
             if parameters.get('storage_backend',backend)!=backend:
                 raise AssertionError('fixture cannot switch its authoritative backend')
-            if parameters.get('migrate_current_definitions') or not (self.fixture['root']/'.restore-current'/'HEAD').exists():
+            head=self.fixture['root']/'.restore-current'/'HEAD'
+            if head.exists() and json.loads(head.read_bytes()).get('schema')!='restore-append-primary-v2':
+                raise AssertionError('append fixture contains another backend; no default dispatch permitted')
+            if parameters.get('migrate_current_definitions') or not head.exists():
                 parameters={**parameters,'storage_backend':backend}
         command = [sys.executable, '-m', 'amiga_reversing.tools.restoration',
                    '--server', self.origin, '--target', self.fixture['target'],

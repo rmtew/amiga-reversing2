@@ -14764,3 +14764,80 @@ unrelated-payload observer. Isolated matched timing 5/83.29s. Earlier timing
 accidentally overlapped the work observer for part of raw64; every preliminary
 clock is retained as confounded, followed by this one isolated run. No native
 build, full integrated suite, new media, migration, target or private/FOFT work.
+
+## Append breadth and normal frozen readers after 07905ca4
+
+[Reproducible integrated red baseline](validation/restore-append-breadth-baseline-v1.json)
+at **31a4481f**; [52-row current checklist and focused evidence](validation/restore-append-breadth-frozen-v1.json).
+The existing inventory now accepts `--implementation append`, selecting the
+explicit backend at normal fresh-fixture admission, including minimal nested
+clients. A fixture containing a different backend refuses before dispatch.
+Catalog failure is recorded separately and cannot prevent the scenario itself
+from running. Retained scoring uses the same effect/assertion requirements;
+no thresholds or exclusions changed. Migration preview remains unqualified.
+
+The corrected integrated inventory is **0/52 passing**: 50 executed reds and two
+machine cases unexecuted. It took 27.04 s. An initial 50.41 s adapter run had three
+apparent default-backend passes from nested dictionaries; it is invalid for
+append credit and retained as overhead, not included in the baseline. The
+baseline commit reproduces the actual pre-fix product. No full integrated run
+was repeated after the product change; focused checks below do not change its
+0/52 total.
+
+| Shared missing contract | Baseline cases | Evidence / disposition |
+|---|---:|---|
+| Frozen/current consumers still select component HEAD | 34 | Most fail at initial `export` before intended assertions; native fields, layout and dependencies are **not** thereby proven. Normal raw frozen export/verify now fixed below; deeper assertions remain unproved. |
+| Complete semantic intent → owned generation → keyed publication | 3 initially visible | `interpret` explicitly refuses. Focused post-reader cases expose this same boundary in types, layouts, caller/shared-storage, durable undo, two-client semantic work and frozen-overlap. |
+| Canonical multi-owner project admission/source authority | 6 | Current primary admits one canonical owner; whole-project admission, linked/overlay ownership and whole-media export/build need accepted source for all owners. Input-plan coverage is not source authority. No legacy fallback. |
+| Complete native owned-body/expression admission | 6 | Nominal coverage / static-expression producer identity is absent. Assets/tails and unclassified outputs must remain refused, not treated as empty. |
+| Scale observer assumes old component manifest | 1 | `ordinary_work_scale` fails reading HEAD JSON as a manifest filename, before intended gates. This is a harness adapter blocker; focused v27 results do not replace it. |
+| Machine prerequisites | 2 unexecuted | This launch lacks configured reviewed Copperline executable/ROM identities. Required hashes and machine assertions unchanged; no acquisition or private-game execution. |
+
+The first coherent product cut closes the **normal raw frozen reader** contract.
+`restoration_current.open_current/export` selects the authenticated committed
+append snapshot instead of the component RevisionStore. The existing
+`source_resource` delegates record authentication to the owning current subject,
+retiring its physical object-file traversal; virtual semantic descriptors cannot
+be interpreted as object locators. Same emitter, existing bounded DTO pool and
+capacity meter, same native+vasm verifier, no alternate exporter or serializer.
+Full frozen authentication can traverse all canonical records and retains final
+actual data/tool/original checks; this is not a bounded ordinary-read claim.
+
+The executable red had three real failures. The replacement now proves public
+raw export/package and verification from changed accepted cells, exact physical
+pin in the receipt, fresh-process cold export, exact inverse and retained old
+logical export after HEAD moves, unknown revision refusal and late same-size
+original mutation refusal. A held frozen export permits another normal client
+to save and read the new source/outgoing references before it finishes; the
+export still returns the selected old revision. Disk whole-media export/verify
+explicitly refuses until **all canonical owners** have authoritative accepted
+source. That refusal is a safety control, not a green disk capability.
+
+The eight focused inventory follow-ups remain **8 reds / no scenario passes**:
+references reaches unsupported non-instruction inspect; type/layout/call/storage,
+undo and concurrent cases reach unsupported normal semantic intent publication.
+The next coherent writer contract must emit complete replacement/retraction and
+positive/negative/namespace claims from the existing broader producers into the
+same logical batch and publisher. Extending a dispatch allowlist alone is not
+safe: its current publisher only owns cell and custom-struct/declaration changes
+plus annotation. Broad/unknown dependencies must still widen or refuse, and
+multi-owner atomic publication remains a separate prerequisite.
+
+Preserved focused controls: all five unchanged raw/disk base/+64 v27 cohorts in
+mutable and pinned modes; 21 unchanged extent/crash/pin/absence tests; two default
+source-resource cleanup/capacity tests. Native engine `ddc6a2a2…` was reused with
+no rebuild. Existing 250 ms, allocation and integrity limits remain unchanged.
+The last paced warm field+note clocks belong to 07905ca4; no new warm timing or
+broader latency credit here. Cold reopened frozen export took 330 ms in its one recorded sample; it is
+not initial admission, a warm save or a 250 ms qualification. Stronger OS custody,
+power-loss and cross-platform sealing guarantees remain unclaimed.
+
+Iteration accounting is in the receipt: red frozen tests 4.59 s; two genuine
+consumer-boundary failures 4.61/4.11 s; a cold observer compared runtime profiles
+and failed after exact native+vasm (5.78 s). The corrected complete cold/inverse
+check passed in 6.72 s, requiring a second raw independent proof; all non-profile
+response fields, source and package remain exact. Adapter falsifiers 2/3.02 s,
+frozen overlap 1/2.78 s, cap cohort 5/13.85 s, default/extent controls 23/1.25 s; three unchanged
+coverage-credit/specialist-scope unit controls also pass separately.
+No full compatibility suite, repeated warm loop, media build, unchanged native
+compile, migration, production/default switch, targets, private media or FOFT.

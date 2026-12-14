@@ -13,7 +13,7 @@ def verdict(result,spec):
             if not group.get('reason','').strip():raise ValueError('exclusion requires a specific reason')
             rows.append({'id':group['id'],'status':'excluded','reason':group['reason']});continue
         case=next((c for c in result['cases'] if c['id']==group['case']),None)
-        effect=result.get('implementation')=='current' and case is not None and case.get('correctness')=='pass'
+        effect=result.get('implementation') in ('current','append') and case is not None and case.get('correctness')=='pass'
         # A pinned test body must execute every declared assertion. Missing
         # values never become absence/unknown evidence by empty defaults.
         evidence=case.get('evidence',{}) if case else {}
