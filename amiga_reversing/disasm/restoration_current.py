@@ -680,6 +680,9 @@ def _check_current_inspect(current):
             project.validate_inputs()
         elif current.store._head_unlocked()!=current.revision:
             raise ValueError('stale_revision: owner moved during current inspect')
+        if (getattr(current.store,'backend',None)=='append-first' and
+                current.store.current_root()!=current.root_binding):
+            raise ValueError('stale_revision: exact append generation moved during current inspect')
         before_publish()
 
 
@@ -1256,6 +1259,9 @@ def execute(directory, target_id, body, *, project_root):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm import restoration_current_disk as disk
     from amiga_reversing.disasm.disk_set import is_disk_set
+    from . import restoration_append as append
+    if body.get('storage_backend')=='append-first' or append.installed(directory):
+        return append.execute(directory,target_id,body,project_root=project_root)
     if disk.is_current(directory) or (body.get('migrate_current_definitions') is True and is_disk_set(directory)):
         if 'source_routing' in body:raise ValueError('source routing candidate requires a canonical raw owner; disk admission is unqualified')
         return disk.execute(directory,target_id,body,project_root=project_root)

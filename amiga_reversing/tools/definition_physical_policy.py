@@ -107,6 +107,13 @@ def row(current,family,primary,*,group=None,fresh=False):
     if descriptor is None:return None
     target=descriptor.get('alias_of',primary);owned=group['chunks'].get(target)
     if owned is None or 'alias_of' in owned:raise ValueError('missing physical primary')
+    if hasattr(current,'logical_claim'):
+        value=current.record(name,target)
+        actual=key(family,value);other=aliases(family,value,actual)
+        if target!=actual or primary not in [actual,*other]:raise ValueError('logical physical row/route differs')
+        for alias in other:
+            if current.logical_claim(name,alias)!={'kind':'alias','target':target}:raise ValueError('logical physical alias missing')
+        return value
     if descriptor!={**owned,**({'count':0,'alias_of':target} if primary!=target else {})}:
         raise ValueError('physical alias differs from primary')
     from .definition_components import _read
@@ -334,6 +341,7 @@ def _binding(header):
 
 
 def require(current):
+    if hasattr(current,'logical_claim'):return current.authority()
     _auth();g=current.manifest['groups'].get(GROUP)
     if not authority_present(g):raise ValueError('physical policy needs versioned admission')
     if g['binding']!=_binding(current.manifest['header']):
@@ -426,6 +434,8 @@ def namespace_claim(current,names):
     No independent-storage or alias closure follows from a name claim. Several
     producers may support one meaning; removal must retain other contributors.
     """
+    if hasattr(current,'logical_namespace'):
+        return {'schema':'append-logical-namespace-v1','namespace':{name:current.logical_namespace(name) for name in sorted(set(names))}}
     g=require(current)
     if g.get('namespace_complete') is not True:raise ValueError('unknown source namespace coverage')
     return {'schema':'accepted-source-namespace-read-v1','binding':g['binding'],'namespace':{
@@ -435,6 +445,7 @@ def namespace_claim(current,names):
 def check_namespace(current,proof):
     actual=namespace_claim(current,proof['namespace'])
     if actual!=proof:raise ValueError('source namespace dependency changed')
+    if proof.get('schema')=='append-logical-namespace-v1':return True
     meanings={}
     for name,contributions in proof['namespace'].items():
         meanings[name]=set()

@@ -90,6 +90,11 @@ def row(current,family,key,*,group=None,fresh=False):
     primary=descriptor.get('alias_of',key);owner=group['chunks'].get(primary)
     if owner is None or 'alias_of' in owner or {k:v for k,v in descriptor.items() if k not in ('count','alias_of')}!={k:v for k,v in owner.items() if k!='count'}:
         raise ValueError('policy route does not identify its primary row')
+    if hasattr(current,'logical_claim'):
+        value=current.record(name,primary)
+        actual,aliases=keys(family,value,owner['ordinal'])
+        if actual!=primary or key not in (primary,*aliases):raise ValueError('logical policy alias owner differs')
+        return value
     if fresh:
         from .definition_components import _read
         values=_read(current.store.root,owner)
@@ -393,6 +398,9 @@ def entry_lookup_provenance(current, views, *, fresh=False):
 
 def _dependency(family,descriptor):
     if descriptor is None:return None
+    if 'logical_record_key' in descriptor:
+        return ({k:descriptor[k] for k in ('logical_record_key','meaning_sha256','references')} if family=='custom_structs' else
+            {k:v for k,v in descriptor.items() if k not in ('ordinal','sha256','size','record_bytes')})
     if family=='custom_structs':return {k:descriptor[k] for k in ('ordinal','meaning_sha256','references')}
     return descriptor
 

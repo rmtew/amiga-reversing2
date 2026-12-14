@@ -1,0 +1,383 @@
+"""Logical accepted-record views for the opt-in append primary.
+
+Only semantic records, relationships, and named presentation order are stored.
+Component descriptors/ranks are derived call-boundary DTOs, never primary data.
+"""
+import copy,hashlib
+from pathlib import Path
+from collections.abc import Mapping
+from . import definition_checkpoint as dc,definition_components as cc,definition_resources as resources
+from .definition_append_store import AppendStore,canonical,Extent
+from .definition_group_index import MetadataMap
+from . import definition_policy_records as policies,definition_owned_program as owned
+
+_SOURCE=Path(__file__);_SOURCE_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
+SEP='\x1f'
+def rk(owner,group,key):return owner+SEP+'r'+SEP+group+SEP+key
+def mk(owner,group,key):return owner+SEP+'m'+SEP+group+SEP+key
+def sk(owner,group):return owner+SEP+'g'+SEP+group
+
+def digest(value):return hashlib.sha256(canonical(value)).hexdigest()
+
+class Descriptor(dict):pass
+
+class Capability:
+    def __init__(self,store,tree,owner):self.store,self.tree,self.owner=store,tree,owner
+    def __str__(self):return str(self.store.root)+':'+self.owner+':'+self.tree.digest.hex()
+    def read_logical(self,descriptor):return descriptor.cap.current._chunk(descriptor.group,descriptor)
+
+class LogicalMap(MetadataMap):
+    def __init__(self,current,name,spec):
+        self.current,self.name,self.spec=current,name,spec
+        self.root=current.cap;self.groups=False;self.index=self
+        self.legacy=None;self.domain=None;self.typed=False
+    @property
+    def descriptor(self):
+        sub=self.current.store.subtree(self.current.tree,rk(self.current.owner,self.name,''))
+        return {'format':'append-logical-prefix-v1','meaning':digest([self.spec,sub.meaning.hex() if sub else None])}
+    def __contains__(self,key):return self.current.store.get(self.current.tree,mk(self.current.owner,self.name,key)) is not None
+    def __iter__(self):return iter(self.spec['keys'])
+    def __len__(self):return len(self.spec['keys'])
+    def __getitem__(self,key):
+        m=self.current.store.get(self.current.tree,mk(self.current.owner,self.name,key))
+        if m is None:raise KeyError(key)
+        rank=self.spec['order'].index(m.get('alias_of',key)) if m.get('alias_of',key) in self.spec['order'] else 0
+        result=Descriptor({**m,'ordinal':rank,'sha256':m['logical_record_meaning'],'size':m['record_bytes']})
+        result.cap=self.current.cap;result.group=self.name;result.key=key
+        if 'scope_key' in result:
+            target=result.pop('scope_key');result['scope']=[target,self.spec['order'].index(target)] if target else None
+        if self.spec['mode']=='cells' and m.get('source_site_size'):
+            value=self.current.record(self.name,key);slots={f"{e['kind']}:{e.get('operand_index',0)}":e['source_symbol_row'] for e in value[5] if 'source_symbol_row' in e}
+            for n in range(4):slots.setdefault('1:'+str(n),self.spec['symbol_base']+rank*4+n)
+            result['source_symbol_rows']=slots
+        return result
+    def prefix_items(self,prefix):
+        base=mk(self.current.owner,self.name,prefix)
+        for key,_ in self.current.store.items(self.current.tree,base):yield key[len(mk(self.current.owner,self.name,'')):],self[key[len(mk(self.current.owner,self.name,'')):]]
+    def floor(self,key):
+        result=self.current.store.floor(self.current.tree,mk(self.current.owner,self.name,key))
+        base=mk(self.current.owner,self.name,'')
+        return self[result[len(base):]] if result and result.startswith(base) else None
+    def __eq__(self,other):
+        if isinstance(other,LogicalMap):return self.name==other.name and self.current.owner==other.current.owner and self.descriptor==other.descriptor
+        return dict(self)==other
+    def changed_keys(self,other):
+        base=rk(self.current.owner,self.name,'')
+        return [k[len(base):] for k in self.current.store.diff(self.current.tree,other.current.tree,base)]
+    def claim_descriptor(self,key):
+        d=self[key]
+        return {**{k:v for k,v in d.items() if k not in ('ordinal','sha256','size','record_bytes','source_symbol_rows','scope')},'scope_key':d.get('scope',[None])[0] if d.get('scope') else None}
+    def __deepcopy__(self,memo):return dict(self)
+
+class Groups(Mapping):
+    def __init__(self,current):self.current=current;self.cache={}
+    def __iter__(self):return iter(self.current.store.get(self.current.tree,self.current.owner+SEP+'groups'))
+    def __len__(self):return len(list(iter(self)))
+    def selected_names(self,predicate):return [k for k in self if predicate(k)]
+    def dependency_identity(self,name,**kw):
+        spec=self.current.store.get(self.current.tree,sk(self.current.owner,name))
+        if spec is None:raise KeyError(name)
+        return LogicalMap(self.current,name,spec).descriptor['meaning']
+    def __getitem__(self,name):
+        if name in self.cache:return self.cache[name]
+        if name=='source_policy_inputs':return self.current.authority()
+        spec=self.current.store.get(self.current.tree,sk(self.current.owner,name))
+        if spec is None:raise KeyError(name)
+        group={**spec['header'],'logical_records':True}
+        if spec['mode']=='scalar':group['object']=LogicalMap(self.current,name,spec)['$']
+        else:group['chunks']=LogicalMap(self.current,name,spec)
+        self.cache[name]=group;return group
+
+class AppendCurrent(cc.CurrentDefinitions):
+    def __init__(self,store,tree,owner,source):
+        resources.read(_SOURCE,sha256=_SOURCE_SHA,category='tool-source')
+        self.store,self.tree,self.owner=store,tree,owner
+        self.cap=Capability(store,tree,owner);self.cap.current=self
+        self.root_binding=store.pin(tree);self.revision=self.root_binding.revision
+        self.original=source.path;self.raw=source.data if hasattr(source,'data') else source.path.read_bytes()
+        header=store.get(tree,owner+SEP+'header')
+        if header is None:raise ValueError('append canonical owner was not admitted')
+        if hashlib.sha256(self.raw).hexdigest()!=header['input']['sha256']:raise ValueError('append original changed')
+        dc.cb.native_backend_identity(dc.ROOT)
+        if dc.cb.native_backend_identity(dc.ROOT)['sha256']!=header['backend_sha256']:raise ValueError('append tool changed')
+        resources.read(self.original,sha256=header['input']['sha256'],category='original')
+        self.manifest={'schema':'append-logical-subject-v1','header':header,'groups':Groups(self),'revision':self.revision}
+        self._loaded={};self._prepared_root=False
+    @property
+    def tool_authority(self):return None
+    def publish_batch(self,batch):return _publish_batch(self,batch)
+    def logical_namespace(self,name):return self.store.get(self.tree,self.owner+SEP+'namespace'+SEP+name)
+    def authenticate_objects(self,*,definitions_only=False):
+        # Explicit full/frozen validation only. Ordinary consumers select spans.
+        return sum(len(canonical(value)) for _,value in self.store.items(self.tree,self.owner+SEP))
+    def record(self,name,key):
+        value=self.store.get(self.tree,rk(self.owner,name,key))
+        if value is None:raise KeyError(key)
+        if value.get('kind')=='alias':return self.record(name,value['target'])
+        return value['value']
+    def logical_claim(self,name,key):return self.store.get(self.tree,rk(self.owner,name,key))
+    def _chunk(self,name,descriptor):
+        if hasattr(descriptor,'cap') and descriptor.cap is not self.cap:return descriptor.cap.current._chunk(name,descriptor)
+        key=descriptor.key if hasattr(descriptor,'key') else descriptor['logical_record_key']
+        value=self.record(name,key)
+        if digest(value)!=descriptor['logical_record_meaning']:raise ValueError('logical record meaning changed')
+        spec=self.store.get(self.tree,sk(self.owner,name));mode=spec['mode']
+        if mode in ('scalar','cells','proofs'):return value
+        rank=spec['order'].index(descriptor.get('alias_of',key));rows=value if mode=='site_rows' else [value]
+        if mode=='policy' and name.split('/')[-1] not in ('custom_structs','seeded_code_entrypoints'):return rows
+        return [[rank+i,r] for i,r in enumerate(rows)]
+    def value(self,name):
+        if name=='source_policy_inputs':return self.authority()
+        spec=self.store.get(self.tree,sk(self.owner,name))
+        if spec is None:raise KeyError(name)
+        if spec['mode']=='scalar':return copy.deepcopy(self.record(name,'$'))
+        values=[self.record(name,k) for k in spec['order']]
+        if spec['mode']=='site_rows':values=[r for rows in values for r in rows]
+        return copy.deepcopy(values)
+    def _borrow_value(self,name,*,group=None):return self.value(name)
+    def _iter_rows(self,name):return iter(self.value(name))
+    def authority(self):
+        marker=self.record('append_coverage','$')
+        from . import definition_physical_policy as physical
+        return {'owner_policy_schema':physical.SCHEMA,'binding':{k:self.manifest['header'][k] for k in ('input','backend_sha256','context')},
+            'namespace_complete':True,'nominal_coverage':marker,'policy_fields':self.record('append_policy_fields','$'),
+            'source_authority':{owned.GROUP:{},owned.PROOFS:{}},'projection':{},'namespace_sources':{},'dependency_source':{}}
+    def document(self):
+        d=dict(self.manifest['header']);d.update(policy={},definitions={},source_globals={})
+        for name in self.manifest['groups']:
+            if name in ('source_policy_inputs',owned.GROUP,owned.PROOFS) or name.startswith(('append_','source_type_inputs/','source_routine_boundaries/')):continue
+            parts=name.split('/');parent=d
+            for k in parts[:-1]:parent=parent.setdefault(k,{})
+            parent[parts[-1]]=self.value(name)
+        cells=self.value(owned.GROUP);d['source_selections']=[owned.unit(c) for c in cells]
+        d['source_globals']['expressions']=[e for c in cells for e in c[5]]
+        d['source_dependencies']={**d.get('source_dependencies',{}),'rows':[r for c in self.value(owned.PROOFS) for r in c[3]]}
+        d['admission_policy_sha256']=dc.sha(dc.canonical(d['policy']))
+        d['source_definition_admission_sha256']=dc.sha(dc.canonical({k:d[k] for k in ('source_globals','source_selections','source_presentation')}))
+        return dc.seal(d)
+    def _fresh_export_subject(self,original):
+        resources.read(original,sha256=self.manifest['header']['input']['sha256'],category='original');return self.raw
+    def _source_snapshot(self,original):return self.document(),self._fresh_export_subject(original)
+
+
+def stable_key(name,row):
+    if name=='source_globals/labels':return owned.key(row.get('source_section_index',0),row.get('source_offset',0))
+    if name=='source_globals/declarations':
+        from .definition_physical_policy import key
+        return key('source_declarations',row)
+    if name in ('policy/data_block_layouts','policy/seeded_entities'):
+        from .definition_physical_policy import key
+        return key(name.split('/')[1],row)
+    if name.startswith('policy/') and name.split('/')[1] in policies.FAMILIES:return policies.keys(name.split('/')[1],row,0)[0]
+    if name=='policy/entry_comments':return owned.key(row.get('hunk') or 0,row['addr'])
+    return digest(row)
+
+
+def group_values(owner,name,value,mode=None,header=None,shape=None):
+    """Logical rows + semantic routing summaries, never component descriptors."""
+    result={};keys=[];order=[];metadata={}
+    if mode is None:mode='rows' if isinstance(value,list) and value and all(isinstance(r,dict) for r in value) else 'scalar'
+    if mode=='scalar':rows={'$':value}
+    elif mode in ('cells','proofs'):rows={owned.key(v[0],v[1]):v for v in value}
+    elif mode=='site_rows':
+        rows={}
+        for row in value:
+            k=owned.key(row.get('source_section_index',row.get('section_index',0)),row.get('source_offset',row.get('offset',0)))
+            rows.setdefault(k,[]).append(row)
+    else:rows={stable_key(name,row):row for row in value}
+    if mode not in ('scalar','site_rows') and len(rows)!=len(value):raise ValueError('ambiguous logical row identity: '+name)
+    for key,row in rows.items():
+        result[rk(owner,name,key)]={'kind':'record','value':row};order.append(key);keys.append(key)
+        m={'logical_record_key':key,'logical_record_meaning':digest(row),'record_bytes':len(canonical(row))}
+        if mode in ('cells','proofs'):m.update(start=row[1],end=row[1]+(row[2] if mode=='cells' else 1),count=1)
+        if mode=='cells' and row[3]==1:m['source_site_size']=row[2]
+        if mode=='policy':
+            primary,aliases,desc=policies.entry(name.split('/')[1],row,0,lambda _: {})
+            m.update({k:v for k,v in desc.items() if k not in ('ordinal','sha256','size')})
+            for alias in aliases:
+                if rk(owner,name,alias) in result:raise ValueError('logical policy alias collision')
+                result[rk(owner,name,alias)]={'kind':'alias','target':key};keys.append(alias)
+                metadata[alias]={**m,'alias_of':key,'count':0}
+        if name=='source_globals/labels':m.update(start=row[0].get('source_offset',0),end=row[0].get('source_offset',0)+1) if mode=='site_rows' else m.update(start=row.get('source_offset',0),end=row.get('source_offset',0)+1)
+        if name=='source_globals/declarations' or name in ('policy/data_block_layouts','policy/seeded_entities'):
+            from .definition_physical_policy import aliases,key as declkey
+            family='source_declarations' if name=='source_globals/declarations' else name.split('/')[1]
+            primary=declkey(family,row)
+            for alias in aliases(family,row,primary):
+                result[rk(owner,name,alias)]={'kind':'alias','target':key};keys.append(alias);metadata[alias]={**m,'alias_of':key,'count':0}
+        metadata[key]=m
+    if name=='source_globals/labels':
+        scope=None
+        for key in sorted(order):
+            row=rows[key][0] if mode=='site_rows' else rows[key]
+            if row.get('name') and not row['name'].startswith('.'):scope=key
+            metadata[key]['scope_key']=scope
+    for key,m in metadata.items():result[mk(owner,name,key)]=m
+    h=header or {'path':name.split('/'),'kind':'value' if mode=='scalar' else 'paged-list','count':len(value) if mode!='scalar' else 1,'page_size':1}
+    if mode=='policy':
+        family=name.split('/')[1];h={**h,'policy_records':policies.SCHEMA,'scope_keys':{'custom_structs':'name','entry_register_seeds':'register-seed','function_summaries':'callable','seeded_code_entrypoints':'code-entry'}[family],'next_ordinal':len(value)}
+    if name=='source_globals/declarations' or name in ('policy/data_block_layouts','policy/seeded_entities'):
+        from .definition_physical_policy import ROWS
+        h={**h,'physical_policy':ROWS,'scope_keys':'physical','next_ordinal':len(value)}
+    if mode=='cells':h={**h,'path':[owned.GROUP],'schema':owned.SCHEMA,'page_size':1}
+    if mode=='proofs':h={**h,'path':[owned.PROOFS],'schema':owned.SCHEMA,'page_size':1,'complete':True,'scope':shape}
+    result[sk(owner,name)]={'mode':mode,'header':h,'keys':keys,'order':order,'symbol_base':max((e.get('source_symbol_row',-1) for c in value for e in c[5]),default=-1)+1 if mode=='cells' else 0}
+    return result
+
+
+def admission_records(document,owned_bodies,raw):
+    from . import definition_type_scopes as scopes,source_definition_records as sr
+    owner=document['member'];records={owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context')}};names=[]
+    def add(name,value,mode=None,header=None,shape=None):
+        names.append(name);records.update(group_values(owner,name,value,mode,header,shape))
+    for family in ('policy','definitions','source_globals'):
+        for name,value in document[family].items():
+            if family=='source_globals' and name=='expressions':continue
+            mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'site_rows' if (family,name)==('source_globals','labels') else None
+            add(family+'/'+name,value,mode)
+    for name in ('source_presentation',):add(name,document[name])
+    for name in ('review_notes',):
+        if name in document:add(name,document[name])
+    add('source_scope_epoch',{'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
+    from amiga_reversing.disasm.restoration_owner_composition import _namespace
+    for name,value in _namespace(document).items():records[owner+SEP+'namespace'+SEP+name]=value
+    values={}
+    def keep(v):
+        identity=digest(v);values[identity]=v;return {'sha256':identity,'size':len(canonical(v))}
+    hot=owned.layout(document,keep,owned=owned_bodies);cold=owned.dependency_layout(document,keep)
+    add(owned.GROUP,[values[d['sha256']] for d in hot['chunks'].values()],'cells')
+    add(owned.PROOFS,[values[d['sha256']] for d in cold['chunks'].values()],'proofs',shape=[0,len(raw)])
+    add('source_dependencies',{k:v for k,v in document.get('source_dependencies',{}).items() if k!='rows'})
+    coverage,work=sr.nominal_frontier_coverage(document)
+    if coverage.get('state')!='complete':raise ValueError('append fixture lacks complete native nominal coverage')
+    add('append_coverage',coverage);add('append_policy_fields',sorted(document['policy']))
+    inputs=scopes.capture(document,raw);boundaries=inputs.pop('__routines__',{})
+    # Store genuine native certificates; bind logical read sets after the initial
+    # tree is staged, never copy component identities into the primary.
+    for name,record in inputs.items():add(scopes.PREFIX+name,record)
+    for key,record in boundaries.items():add(scopes.ROUTINES+key,record)
+    names.append('source_policy_inputs');records[owner+SEP+'groups']=names
+    return records
+
+
+def bind_captured_proofs(current,keys):
+    """Bind only freshly produced native evidence to its logical inputs."""
+    from . import definition_type_scopes as scopes
+    result={}
+    for name in keys:
+        record=current.value(name)
+        record=policies.bind_proof(record,current.manifest['groups'])
+        record={**record,'dependencies':scopes.dependencies(current.manifest['groups'],record=record)}
+        if name.startswith(scopes.PREFIX):
+            record['incoming_type_dependencies']=scopes.incoming_type_dependencies(current.manifest['groups'],name[len(scopes.PREFIX):])
+        result.update(group_values(current.owner,name,record))
+    return result
+
+
+def selected_replacement(current,name,before,after,*,mode=None):
+    """Encode the producer's keyed delta; unchanged cells retain exact extents."""
+    spec=current.store.get(current.tree,sk(current.owner,name))
+    mode=spec['mode'] if mode is None else mode
+    old=group_values(current.owner,name,before,mode)
+    new=group_values(current.owner,name,after,mode)
+    result={}
+    for key,value in old.items():
+        if key==sk(current.owner,name):continue
+        if current.store.get(current.tree,key)!=value:
+            raise ValueError('append typed before-record or alias differs: '+name)
+        result[key]=None
+    for key,value in new.items():
+        if key==sk(current.owner,name):continue
+        if key not in old and current.store.get(current.tree,key) is not None:
+            raise ValueError('append new record/namespace collision: '+name)
+        result[key]=value
+    oldspec=old[sk(current.owner,name)];newspec=new[sk(current.owner,name)]
+    order=[k for k in spec['order'] if k not in oldspec['order'] or k in newspec['order']]
+    order.extend(k for k in newspec['order'] if k not in order)
+    keys=[k for k in spec['keys'] if k not in oldspec['keys'] or k in newspec['keys']]
+    keys.extend(k for k in newspec['keys'] if k not in keys)
+    header={**spec['header'],'count':spec['header']['count']+len(after)-len(before)}
+    replacement={**spec,'header':header,'order':order,'keys':keys}
+    if replacement!=spec:result[sk(current.owner,name)]=replacement
+    return result
+
+
+def _publish_batch(self,batch):
+    """One typed semantic generation, one direct-extent root, no materializer."""
+    from . import definition_physical_policy as physical
+    from amiga_reversing.disasm.restoration_owner_composition import _namespace
+    batch.require(self)
+    self._fresh_export_subject(self.original)
+    live=self.store.open_current()
+    if live.root_binding!=self.root_binding:
+        # Rebase is admitted only by the same exact canonical dependency guard.
+        if batch.reconcile is None:raise cc.DefinitionDependencyConflict(['exact parent'])
+        batch.reconcile(self,live)
+    else:live=self
+    changes={}
+    for group in batch.groups:
+        if group.logical_expected is None:raise ValueError('append batch lacks logical input claims')
+        for key,before in group.logical_expected.items():
+            if live.logical_claim(group.path,key)!=before:raise cc.DefinitionDependencyConflict([group.path+'/'+key])
+        pairs=list(group.records.values())
+        if group.path==owned.GROUP:
+            changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs],[p['after'] for p in pairs]))
+        elif group.path=='policy/custom_structs':
+            changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],
+                [p['after'] for p in pairs if p['after'] is not None]))
+        else:raise ValueError('append batch family unsupported')
+    declarations=batch.semantic['declarations']
+    before,after=declarations['before'],declarations['after']
+    changes.update(selected_replacement(live,'source_globals/declarations',before,after))
+    def names(rows):return _namespace({'source_globals':{'labels':[],'runtime_aliases':[],'declarations':rows}})
+    oldnames,newnames=names(before),names(after)
+    for name in oldnames.keys()|newnames.keys():
+        key=live.owner+SEP+'namespace'+SEP+name
+        actual=live.logical_namespace(name)
+        expected=resources.freeze(oldnames.get(name))
+        if canonical(actual)!=canonical(expected):raise cc.DefinitionDependencyConflict(['nominal namespace '+name])
+        changes[key]=newnames.get(name)
+    if batch.annotations:
+        note=batch.annotations
+        # Require exact selected authoring source; notes may not drift to a new body.
+        for key,descriptor in note['source_claims'].items():
+            if live.logical_claim(owned.GROUP,key)!=self.logical_claim(owned.GROUP,key):
+                raise cc.DefinitionDependencyConflict(['comment source '+key])
+        changes.update(selected_replacement(live,note['path'],note['before'],note['after']))
+    tree=self.store.stage(changes,expected=live.root_binding)
+    proposed=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
+    if not physical.readonly_source_replacement(live,{owned.GROUP:proposed.manifest['groups'][owned.GROUP]},batch.native_results):
+        raise ValueError('append native contribution class is not closed; no fallback')
+    proof_changes=bind_captured_proofs(proposed,batch.semantic['proof_keys'])
+    pin=self.store.commit(proof_changes,expected=live.root_binding,staged=tree)
+    changed=AppendCurrent(self.store,self.store.resolve(pin),self.owner,self.store.bound_source)
+    changed.commit_profile={'scope':'append_owned_field_note','effective_parent_revision':live.revision,
+        'reconciled_components':len(batch.groups),'work':dict(self.store.work),'logical_batch':batch.ledger(),
+        'action_id':f'definition-append-semantic:{live.revision}:{live.root_binding.snapshot}:{pin.revision}:{pin.snapshot}'}
+    changed.intent_details=batch.semantic['authored']
+    return changed
+
+
+
+def inverse(current,action_id):
+    """Selective inverse of the exact committed logical/physical transaction."""
+    from .definition_root_selection import RootPin
+    from . import definition_type_scopes as scopes
+    parts=action_id.split(':') if isinstance(action_id,str) else []
+    if len(parts)!=5 or parts[0]!='definition-append-semantic':raise ValueError('append inverse needs its exact committed action')
+    before_pin=RootPin(parts[1],parts[2]);after_pin=RootPin(parts[3],parts[4])
+    before=current.store.resolve(before_pin);after=current.store.resolve(after_pin)
+    changes={}
+    for key in current.store.diff(before,after,current.owner+SEP):
+        old=current.store.get(before,key);saved=current.store.get(after,key)
+        if current.store.get(current.tree,key)!=saved:raise cc.DefinitionDependencyConflict(['inverse '+key])
+        changes[key]=old
+    if not changes:raise ValueError('append inverse has no committed delta')
+    tree=current.store.stage(changes,expected=current.root_binding)
+    proposed=AppendCurrent(current.store,tree,current.owner,current.store.bound_source)
+    proof_keys={key.split(SEP,3)[2] for key in changes if key.startswith(current.owner+SEP+'r'+SEP) and key.split(SEP,3)[2].startswith((scopes.PREFIX,scopes.ROUTINES))}
+    for name in proof_keys:
+        record=proposed.value(name)
+        if not scopes.current_dependencies(record,proposed):raise cc.DefinitionDependencyConflict(['inverse proof '+name])
+    pin=current.store.commit({},expected=current.root_binding,staged=tree)
+    return AppendCurrent(current.store,current.store.resolve(pin),current.owner,current.store.bound_source)

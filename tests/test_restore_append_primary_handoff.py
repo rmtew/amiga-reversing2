@@ -114,28 +114,102 @@ def test_normal_field_note_primary_handoff(tmp_path,monkeypatch,record_property,
 
 @pytest.mark.parametrize('disk',[False,True])
 def test_next_append_publisher_handoff_is_explicit_without_legacy_fallback(tmp_path,monkeypatch,record_property,disk):
-    """Retained red: actual append publication is not implemented by this seam."""
+    """Actual normal save, current views and inverse in a fresh direct primary."""
     from amiga_reversing.tools import definition_components as cc
+    from amiga_reversing.tools import definition_project_index as index
+    from amiga_reversing.tools import definition_mutation_batch as batch_api
     with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
-        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,**route)['revision']
+        c=Session(origin,fixture)
+        state=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)
+        base=state['revision']
         before=c.call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True,**route)
-        publish=cc.ScopedComponentUpdate.publish_records;calls=[];legacy=[];saved=None;error=None
+        assert 'Pair_second' in str(before['outgoing_references'])
+        primary=fixture['root']/'.restore-current'
+        assert not (primary/'objects').exists()
+        calls=[];publish=cc.ScopedComponentUpdate.publish_records
+        def forbidden(*a,**kw):raise AssertionError('append lane persisted a legacy component')
         def handoff(current,batch,materializer):
-            batch.require(current);calls.append(batch.ledger())
-            def forbidden(_):
-                legacy.append(True);raise AssertionError('append request fell back to old materializer')
-            return publish(current,batch,forbidden,backend='append-first')
+            batch.require(current)
+            assert all(g.logical_expected is not None for g in batch.groups)
+            calls.append(batch.ledger())
+            return publish(current,batch,forbidden)
+        monkeypatch.setattr(cc,'_put',forbidden)
+        monkeypatch.setattr(cc,'_put_bytes',forbidden)
+        monkeypatch.setattr(index,'_store',forbidden)
         monkeypatch.setattr(cc.ScopedComponentUpdate,'publish_records',staticmethod(handoff))
-        try:
-            saved=c.complete(c.call('interpret_batch',expected_revision=base,
-                entries=field_batch(before,'append_required',comment='One explicit handoff.'),**route),
-                **({'member_id':route['member_id']} if disk else {}))
-        except OperationRefusal as exc:error=str(exc)
-        assert calls and not legacy
-        if saved is None:
-            assert 'append primary publisher is not installed; no storage fallback' in error
-            assert c.call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True,**route)==before
-        record_property('append_handoff',json.dumps({'disk':disk,'batch':calls[0],
-            'legacy_materializer_called':bool(legacy),'saved':saved is not None,'error':error,
-            'scope':'publisher selection on the shared batch; append admission/storage remains unimplemented'}))
-        assert saved is not None,'append primary publisher remains the next executable handoff'
+        saved=c.complete(c.call('interpret_batch',expected_revision=base,
+            entries=field_batch(before,'append_required',comment='One explicit handoff.'),**route),
+            **({'member_id':route['member_id']} if disk else {}))
+        assert calls
+        current=c.call('inspect',expected_revision=saved['revision'],source_offset=6,include_outgoing_references=True,**route)
+        assert 'Pair_append_required' in current['instructions']['items'][0]['text']
+        assert 'One explicit handoff.' in current['instructions']['items'][0]['text']
+        assert current['outgoing_references']['items'][0]['symbol']=='Pair_append_required'
+        with fresh_server() as (fresh,_):
+            reopened=Session(fresh,fixture)
+            assert reopened.call('inspect',expected_revision=saved['revision'],source_offset=6,include_outgoing_references=True,**route)==current
+        with pytest.raises(OperationRefusal,match='unsupported; no storage fallback'):
+            c.call('allocation_plan',expected_revision=saved['revision'],**route)
+        inverse=c.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)
+        assert inverse['revision']==base
+        assert c.call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True,**route)==before
+        assert not (primary/'objects').exists()
+        record_property('append_handoff',json.dumps({'disk':disk,'base':base,'saved':saved['revision'],
+            'normal_saved':True,'current_source_and_references':True,'fresh_reopen':True,'exact_inverse':True,
+            'publication_work':saved['commit_profile']['work'],'admission':state['admission'],
+            'scope':'fresh fixture field+note correctness; no cap or latency qualification'}))
+
+
+@pytest.mark.parametrize('disk,count',[(False,0),(True,0),(False,64),(True,64)])
+def test_real_append_primary_work_cap(tmp_path,disk,count,record_property):
+    """Unchanged v27 limits applied to actual ack plus both current views."""
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.index_budget import violations
+    samples=[]
+    for backend in ('components','append-first'):
+        folder=tmp_path/backend;folder.mkdir()
+        with fixture_case(folder,disk,extra_code=count) as (fixture,route),real_server() as origin:
+            c=Session(origin,fixture)
+            try:
+                base=c.call('state',migrate_current_definitions=True,
+                    **({'storage_backend':backend} if backend=='append-first' else {}),**route)['revision']
+            except OperationRefusal as error:
+                if backend!='append-first':raise
+                samples.append({'backend':backend,'disk':disk,'unrelated':count,'admission_refusal':str(error),
+                    'violations':['normal admission blocked before intended work assertion']})
+                break
+            row=c.call('inspect',expected_revision=base,source_offset=6,**route)
+            with measured(allocation_counts=True) as work:
+                set_phase('ordinary_save')
+                saved=c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'cost',comment='Same actual transaction.'),**route),
+                    **({'member_id':route['member_id']} if disk else {}))
+                set_phase('current_source_references')
+                seen=c.call('inspect',expected_revision=saved['revision'],source_offset=6,include_outgoing_references=True,**route)
+            assert 'Pair_cost' in seen['instructions']['items'][0]['text']
+            assert seen['outgoing_references']['items'][0]['symbol']=='Pair_cost'
+            samples.append({'backend':backend,'disk':disk,'unrelated':count,'work':work,'violations':violations(work)})
+    record_property('real_append_primary_work',json.dumps(samples))
+    assert not samples[1]['violations'],samples[1]['violations']
+
+
+def test_append_current_read_refuses_same_logical_different_physical_head(tmp_path,monkeypatch):
+    from amiga_reversing.disasm import restoration_current as normal
+    from amiga_reversing.tools.definition_append_current import AppendCurrent
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
+        references=normal._references;once=[]
+        def moved(current,body):
+            result=references(current,body)
+            if isinstance(current,AppendCurrent) and not once:
+                once.append(True);tree=None
+                for key,value in current.store.items(current.tree):tree=current.store.changed(tree,key,value)
+                pin=current.store.commit({},expected=current.root_binding,staged=tree)
+                assert pin.revision==base and pin!=current.root_binding
+            return result
+        monkeypatch.setattr(normal,'_references',moved)
+        with pytest.raises(OperationRefusal,match='exact append generation moved'):
+            c.call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True)
+        assert once
+        assert 'Pair_second' in str(c.call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True))

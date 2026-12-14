@@ -330,6 +330,9 @@ def _put_bytes(root,raw,*,category="definition"):
 
 
 def _read(root, descriptor, *, parse=True, category="definition"):
+    if hasattr(root,"read_logical"):
+        value=root.read_logical(descriptor)
+        return value if parse else len(dc.canonical(value))
     digest = descriptor["sha256"]
     if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
         raise ValueError("invalid component identity")
@@ -1966,6 +1969,8 @@ class ScopedComponentUpdate:
     @staticmethod
     def publish_records(current,batch,materializer,*,backend="components"):
         """One logical handoff; default physical encoding remains downstream."""
+        if getattr(current.store,"backend",None)=="append-first":
+            return current.publish_batch(batch)
         if backend!="components":raise ValueError("append primary publisher is not installed; no storage fallback")
         return batch.consume(current,materializer)
 

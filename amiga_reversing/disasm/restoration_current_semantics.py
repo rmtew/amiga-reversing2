@@ -199,6 +199,7 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
             parent = changed.commit_profile.get('effective_parent_revision', current.revision)
             coupled=changed.commit_profile.get('coupled_project')
             action_id=(f"definition-project-semantic:{coupled['before']}:{coupled['after']}" if coupled else f'{tag}:{parent}:{changed.revision}')
+            action_id=changed.commit_profile.get('action_id',action_id)
             action = {'action_id': action_id,
                       'kind': 'current_semantic', 'atomic_entries': entry_count}
             if single and getattr(changed, 'intent_details', None):
@@ -307,6 +308,8 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             return definition_type_scopes.save(current,directory,source,intents,pending=pending,comments=comments)
         except definition_type_scopes.WiderAnalysisRequired as refusal:
             pending['bounded_preflight_refusal'] = str(refusal)
+        if getattr(current.store,'backend',None)=='append-first':
+            raise ValueError('append selected producer refused; no whole-owner storage fallback: '+pending.get('bounded_preflight_refusal','unknown'))
         materialized_at=time.perf_counter()
         baseline = current.document()
         if canonical:

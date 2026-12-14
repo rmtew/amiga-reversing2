@@ -407,6 +407,7 @@ def _label_boundaries(groups,ranges):
                 not any(a<=int(key[9:],16)<b for a,b in ranges) or (descriptor.get('scope') is not None and not (physical_frontier and
                     descriptor['scope'][0]==key))):
             raise WiderAnalysisRequired('canonical label boundary escapes explicit source ownership')
+    if hasattr(chunks,"claim_descriptor"):found={k:chunks.claim_descriptor(k) for k in found}
     return found
 
 
@@ -451,7 +452,7 @@ def check_label_boundaries(record,groups):
     chunks=groups['source_globals/labels']['chunks']
     if not hasattr(chunks,'root'):raise ValueError('canonical label read requires authenticated primary roots')
     for key,descriptor in reads['routes'].items():
-        rows=_read(chunks.root,descriptor)
+        rows=_read(chunks.root,chunks[key] if hasattr(chunks,'claim_descriptor') else descriptor)
         if (len(rows)!=1 or len(rows[0])!=2 or not isinstance(rows[0][1],dict) or
                 rows[0][1].get('source_section_index',0)!=0 or
                 rows[0][1].get('source_offset')!=int(key[9:],16) or
@@ -1041,7 +1042,10 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         batch=MutationBatch.prepare(current,(policy_delta,source_delta),{
             'positive_and_absence':getattr(guard,'publication_inputs',None),
             'strict_groups':strict,'namespace':namespace if all(complete_frontier(r) for r in roots.values()) else None},
-            annotations=prepare_comments() if comments else None)
+            annotations=prepare_comments() if comments else None,
+            semantic={'declarations':{'before':old_declarations,'after':new_declarations},
+                'proof_keys':[PREFIX+name for name in type_names]+[ROUTINES+f'{start:08x}' for start in roots],
+                'authored':authored},reconcile=guard,native_results=region_results)
 
     def materialize(batch,guard=guard):
         changes={}

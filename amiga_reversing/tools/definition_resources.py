@@ -320,6 +320,7 @@ class OperationFrame:
     def close(self):
         owned=getattr(self,'generated_roots',None)
         if owned is not None:owned.clear()
+        if hasattr(self,'extents'):self.extents.clear()
         self.policy_claims.clear()
         self.tools.clear()
 
@@ -328,6 +329,8 @@ class OperationFrame:
             return
         self.checking = True
         try:
+            for (path,offset,size), (expected,category) in getattr(self,"extents",{}).items():
+                _extent_bytes(path,offset,size,expected,category)
             for path, (_, expected, category) in tuple(self.files.items()):
                 if (
                     content_hash(Path(path).read_bytes(), Path(path), category=category)
@@ -488,3 +491,29 @@ def memory_status():
     except AttributeError, OSError:
         pass
     return result
+
+
+
+def _extent_bytes(path,offset,size,expected,category):
+    import os
+    if type(offset) is not int or type(size) is not int or offset<0 or not 0<size<=65536 or offset>2**63-1-size:
+        raise ValueError('authenticated extent bounds')
+    fd=os.open(path,os.O_RDONLY|os.O_NOFOLLOW)
+    try:raw=os.pread(fd,size,offset)
+    finally:os.close(fd)
+    if len(raw)!=size or content_hash(raw,Path(path),category=category)!=expected:
+        raise ValueError('authenticated extent bytes differ')
+    return raw
+
+
+def read_extent(path,offset,size,expected,*,category='definition'):
+    """One actual direct span; never authenticate an entire append container."""
+    raw=_extent_bytes(path,offset,size,expected,category)
+    frame=current()
+    if frame is not None:
+        if not hasattr(frame,'extents'):frame.extents={}
+        key=(str(Path(path).absolute()),offset,size)
+        old=frame.extents.setdefault(key,(expected,category))
+        if old[0]!=expected:raise ValueError('extent identity changed in operation')
+        frame.generation+=1
+    return raw

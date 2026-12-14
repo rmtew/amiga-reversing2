@@ -14522,3 +14522,58 @@ uses the normal route and passes. Receipt separates97.53s focused controls,
 18.38s resource checks,57.36s entry checks,5.37s field byte proof, and28.15+22.42s
 failed-fixture comparison; independent processes overlapped. No integrated loop,
 private media, FOFT, target/default/authority changes or merge.
+
+## Real append-primary integration after cac849d8
+
+[Executable receipt](validation/restore-real-append-primary-v1.json).
+The explicit fresh-public-fixture backend now executes the real field+note
+transaction through the normal server, existing native producer, logical batch,
+atomic extent publisher and actual current source/outgoing-reference readers.
+Both raw and canonical disk-main cases acknowledge, show the renamed operand and
+note, reopen in a fresh process, and inverse to the exact original logical
+revision. Legacy component writes/materialization are forbidden in these tests.
+This closes the two prior handoff reds; it does **not** qualify adoption.
+
+The primary holds semantic rows and relationships keyed by canonical owner,
+family and stable source/nominal identity. It does not persist the old component
+descriptors or their discovery ordinals. Presentation ranks and compatibility
+read DTOs are derived. A logical batch owns before/after cells and positive,
+absence, native and namespace claims. Native input/capture and semantic reducers
+remain shared. DATA extents and the one current/committed-root HEAD carry physical
+binding; exact inverse actions name both physical generations and logical IDs.
+Preparation and DATA sync occur off-lock. Final publication compares exact HEAD,
+syncs pending HEAD and freshly authenticates consumed/new extents and original/tool
+inputs before replacement and directory sync. This preserves the reviewed
+single-writer integrity contract; the stronger v44 after-check diagnostic remains
+unchanged, and OS-enforced custody is not claimed.
+
+| Gate | Evidence and disposition |
+|---|---|
+| Normal acknowledged handoff, source+references, reopen/inverse | **Green at base**, raw/disk, `test_next_append_publisher_handoff_is_explicit_without_legacy_fallback`, 2 passes plus the same-logical/different-physical HEAD race control, 3 passes/8.35s. Unsupported operations explicitly refuse. |
+| Default producer/publisher compatibility | 4 unchanged seam controls pass/14.95s, including its actual native+vasm disk frozen proof. Default encoding/authority unchanged. |
+| Direct extent crash/integrity/root contract | 11 passes/0.21s in `test_restore_append_extent_integrity.py`: seven exception cuts, consumed/produced mutation/truncation refusal, held old roots, absence/ordered namespace, exact pin mismatch and detached-root refusal. Exception cuts are not simulated power loss. |
+| v27 normal base work | **Red**, same limits. Raw hash/parse 2,283,615/1,732,115 B; disk 1,956,137/1,476,703 B. Raw baseline 366,862/188,550 B; disk baseline 441,741/215,613 B. Phase limits also fail. |
+| Durability and fixed write costs | Append 2 file barriers (1 locked), versus baseline 112/124; append 85,451/73,687 written B versus 50,841/56,440. Each append save makes **400 reservation locks/extents**. Lower barriers alone are not a win. |
+| +64 unrelated code | **Blocked before intended assertion**, both raw/disk normal admission refuses `append route depth unsupported` at unchanged 16-level bound. Baseline controls complete. Not a scaling pass. |
+| Native/resource | Actual base field workers count 114 allocations/564,552 requested B, same engine `ddc6a2a2…`, no rebuild. Call/retained-entry budgets and peak/live memory not newly qualified. |
+| 250ms, normal new-backend concurrency/mutation, frozen independent media | **Unexecuted**, stopped at material storage work/admission failure. No inherited timing or default byte-oracle credit. |
+
+The measured blocker is the candidate's transaction construction: sequential
+key updates repeatedly parse and emit shared ancestors and register intermediate
+staged extents for final authentication. The same operation's proof/header views
+also revisit those primary routes. The branch limit additionally rejects the
+scaled schema. This fails the required fixed-work comparison; **do not adopt or
+raise the cap**, and do not treat this as a request for another geometry trial.
+A retained next design would need a single operation-owned final changed-tree
+construction/read-set boundary, not physical-index wrapping or a locator cache;
+no such improvement is claimed here.
+
+No default paths are retired at this checkpoint. Opt-in semantic batches use the
+new primary directly; broader producers, whole-disk export/composition, migration
+and normal concurrency qualification remain blockers. Existing default paths stay
+necessary until their exact behavior and these resource gates are proved.
+Composed historical/current semantics, legacy-history policy, authority choices,
+private media and FOFT are unchanged. No integrated suite or native rebuild ran.
+The first matched observer attempt omitted its yielded lock file handle and was
+repaired; its failures are harness failures, not cap evidence. The repeated +64
+run only preserves the previously lost admission-refusal/baseline receipt.

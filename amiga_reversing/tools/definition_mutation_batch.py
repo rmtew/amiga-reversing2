@@ -42,6 +42,7 @@ class GroupMutation:
     expected:object
     records:object
     payloads:tuple
+    logical_expected:object
 
     @classmethod
     def prepare(cls,current,path,header,updates,removed,expected,records,payloads):
@@ -49,12 +50,16 @@ class GroupMutation:
             raise ValueError('missing or conflicting keyed claims')
         return cls(owner(current),current.revision,current.root_binding,path,resources.current(),
             resources.freeze(header),resources.freeze(updates),frozenset(removed),
-            resources.freeze(expected),resources.freeze(records),tuple(payloads.values.items()))
+            resources.freeze(expected),resources.freeze(records),tuple(payloads.values.items()),
+            resources.freeze({k:current.logical_claim(path,k) for k in expected}) if hasattr(current,"logical_claim") else None)
     def require(self,current):
         if self.frame is not resources.current():raise ValueError('prepared record lifetime ended')
         if owner(current)!=self.owner or current.revision!=self.revision or current.root_binding!=self.pin:
             raise ValueError('prepared record owner/revision differs')
         group=current.manifest['groups'][self.path]
+        if self.logical_expected is not None:
+            if any(current.logical_claim(self.path,k)!=v for k,v in self.logical_expected.items()):raise ValueError('logical keyed claim changed')
+            return
         for key,before in self.expected.items():
             if group['chunks'].get(key)!=before:raise ValueError('prepared positive/absence claim changed: '+key)
     def materialize(self,current):
@@ -76,14 +81,17 @@ class MutationBatch:
     groups:tuple
     claims:object
     annotations:object
+    semantic:object
+    reconcile:object
+    native_results:tuple
 
     @classmethod
-    def prepare(cls,current,groups,claims,*,annotations=None):
+    def prepare(cls,current,groups,claims,*,annotations=None,semantic=None,reconcile=None,native_results=()):
         _auth();groups=tuple(groups)
         if len({g.path for g in groups})!=len(groups):raise ValueError('duplicate mutation family')
         if not groups or any(g.owner!=owner(current) or g.revision!=current.revision or g.pin!=current.root_binding for g in groups):
             raise ValueError('mixed prepared owners/revisions')
-        return cls(owner(current),current.revision,current.root_binding,resources.current(),groups,resources.freeze(claims),resources.freeze(annotations))
+        return cls(owner(current),current.revision,current.root_binding,resources.current(),groups,resources.freeze(claims),resources.freeze(annotations),resources.freeze(semantic),reconcile,tuple(native_results))
     def group(self,path):return next(g for g in self.groups if g.path==path)
     def require(self,current):
         if self.frame is None or self.frame is not resources.current():raise ValueError('prepared operation lifetime ended')

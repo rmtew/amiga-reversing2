@@ -238,7 +238,7 @@ def measured(*, read_sets=False, allocation_counts=False):
         return value
     hash_content=resources.content_hash
     def measured_content(raw,path=None,*,category="definition"):
-        if path is not None and ((Path(path).parent.name=='objects' and category!='definition') or Path(path).parent.name=='roots'):
+        if path is not None and ((Path(path).parent.name=='objects' and category!='definition') or Path(path).parent.name=='roots' or (Path(path).name=='DATA' and category=='index')):
             add('budget_index_hash_bytes',len(raw))
             frame=resources.current()
             if frame is not None:metadata_raw.setdefault(frame,{})[id(raw)]=(raw,'index')
@@ -586,8 +586,44 @@ def measured(*, read_sets=False, allocation_counts=False):
         finally:_LOCAL.assembly_tool_source=old
     result['__coverage__']['assembly_tool_authentication']=True
 
+    # The explicit fresh-fixture primary uses direct authenticated extents.
+    # Observe actual work at its decoder/reservation boundary, with no zero
+    # projection from the old object-file hooks.
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    append_node,append_get,append_put,append_lock=AppendStore.node,AppendStore.get,AppendStore.put,AppendStore.lock
+    def measured_append_node(store,ref):
+        add('index_node_lookups',1);add('budget_index_parse_bytes',ref.size)
+        return append_node(store,ref)
+    def measured_append_get(store,tree,key,*args,**kwargs):
+        add('budget_point_routes',1)
+        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+        with guard:
+            row=result.setdefault(phase,{})
+            row['budget_max_route_pages']=max(row.get('budget_max_route_pages',0),tree.height if tree else 0)
+            row['budget_max_route_key_bytes']=max(row.get('budget_max_route_key_bytes',0),len(key.encode()))
+        return append_get(store,tree,key,*args,**kwargs)
+    def measured_append_put(store,raw,*args,**kwargs):
+        value=append_put(store,raw,*args,**kwargs)
+        # Charge all records, even hot bodies, as with ordinary object writes.
+        add('budget_index_written_bytes',len(raw));add('append_reserved_bytes',len(raw))
+        return value
+    @contextlib.contextmanager
+    def measured_append_lock(store,publication=False):
+        start=time.perf_counter()
+        with append_lock(store,publication=publication) as handle:
+            at=time.perf_counter();old=getattr(_LOCAL,'exclusive',False)
+            add('append_publication_lock_wait_seconds' if publication else 'append_reservation_lock_wait_seconds',at-start)
+            _LOCAL.exclusive=old or publication
+            add('append_publication_locks' if publication else 'append_reservation_locks',1)
+            try:yield handle
+            finally:
+                _LOCAL.exclusive=old
+                add('append_publication_lock_held_seconds' if publication else 'append_reservation_lock_held_seconds',time.perf_counter()-at)
+
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
+        for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock)):
+            patches.enter_context(patch.object(AppendStore,name,observer))
         if allocation_counts:
             patches.enter_context(patch.object(json,'loads',measured_json_loads))
             patches.enter_context(patch.object(json,'dumps',measured_json_dumps))
