@@ -1,0 +1,95 @@
+{
+  "schema": "restore-normal-component-custody-v1",
+  "production_source": "2771d3534beb2f752cf125f33c6c2e1efd828d42",
+  "test": "tests/test_restore_component_custody.py",
+  "test_sha256": "43042d076f13c3a63c22e3ea2d096f59d6a87128ace882ffd5682386eea5488f",
+  "engine_sha256": "ddc6a2a2b167bcebfd88051aa8b7b0fa57a3e8db33b2c9c824e0f5d75c79eef6",
+  "engine_rebuilt": false,
+  "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q -s tests/test_restore_component_custody.py -o junit_family=legacy --junitxml=/tmp/restore-component-custody.xml",
+  "result": {
+    "passed": 3,
+    "failed": 0,
+    "suite_seconds": 8.784
+  },
+  "scope": "Normal raw comment.edit save through existing CLI/server/writer; disposable public fixture, actual new component; not disk or tool/media custody qualification.",
+  "mutation": "Separate process opens writable mmap at normal staged-object fsync (0600), retains mapping through normal chmod0400 and rename; same-size ASCII comment A\u2192B remains valid JSON. No test chmod/access change.",
+  "rows": [
+    {
+      "stage": "intact",
+      "published": true,
+      "warm_refused": false,
+      "cold_refused": false,
+      "held_old_exact": true,
+      "mapping": {
+        "inode": 3419558,
+        "size": 54,
+        "opened_mode": "0o600"
+      },
+      "events": [],
+      "final_checks": 1,
+      "refusals": {},
+      "restored_current_and_exact_inverse": true,
+      "head_unchanged_on_refusal": false
+    },
+    {
+      "stage": "before_check",
+      "published": false,
+      "warm_refused": false,
+      "cold_refused": false,
+      "held_old_exact": true,
+      "mapping": {
+        "inode": 3419603,
+        "size": 54,
+        "opened_mode": "0o600"
+      },
+      "events": [
+        {
+          "inode": 3419603,
+          "size": 54,
+          "mode": "0o400",
+          "byte": "B"
+        }
+      ],
+      "final_checks": 0,
+      "refusals": {
+        "save": "interpret: consumed input changed during operation"
+      },
+      "restored_current_and_exact_inverse": false,
+      "head_unchanged_on_refusal": true
+    },
+    {
+      "stage": "at_replace",
+      "published": true,
+      "warm_refused": true,
+      "cold_refused": true,
+      "held_old_exact": true,
+      "mapping": {
+        "inode": 3419650,
+        "size": 54,
+        "opened_mode": "0o600"
+      },
+      "events": [
+        {
+          "inode": 3419650,
+          "size": 54,
+          "mode": "0o400",
+          "byte": "B"
+        }
+      ],
+      "final_checks": 1,
+      "refusals": {
+        "warm": "inspect: component bytes do not match identity",
+        "cold": "inspect: component bytes do not match identity"
+      },
+      "restored_current_and_exact_inverse": true,
+      "head_unchanged_on_refusal": false
+    }
+  ],
+  "interpretation": "Existing writer does not enforce OS custody against a retained writable mapping across final validation and HEAD replace. Pre-check mutation refuses; post-check mutation can be acknowledged, then current warm and cold authenticated reads refuse. This compares existing behavior with stronger v44 acknowledgement requirement, not a production change/regression claim or a safety waiver.",
+  "limits": [
+    "No format/writer/access/default/authority/migration changes.",
+    "No native build, full render/build, disk qualification, live/private input, performance or power-loss claim.",
+    "Current old reader remains on the exact previous immutable generation; only a newly staged child is mutated.",
+    "No deployment-compatible custody replacement is qualified by this test. Read-only chmod and cooperating advisory flock do not cover this retained mapping."
+  ]
+}

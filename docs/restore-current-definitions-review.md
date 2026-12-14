@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest feasibility result: [disposable append/HEAD kill](#disposable-appendhead-kill-after-c7cb8ef3). Test-only result15 green/1 red: an external mutation after final validation can be acknowledged before HEAD replacement, then rejected by a cold reader. Stop pending an explicit custody invariant; no production writer/format or safety-policy change.
+Latest safety comparison: [normal component custody interval](#normal-component-custody-interval-after-2771d353). Three characterization controls pass: before-check mutation refuses, while after-check mutation is acknowledged and both warm/cold current reads then refuse. This matches the v44 counterexample in the existing raw writer; no custody guarantee, writer change or safety waiver is inferred.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -14249,3 +14249,58 @@ rebase, selective undo, frozen media and migration remain unexecuted for this
 hypothesis. V40–42 product/native and all existing gates stay unchanged. No
 format adoption, legacy/default/authority, target/private media, F.O.F.T. or
 merge change.
+
+
+## Normal component custody interval after 2771d353
+
+**Gate changed:** the stronger v44 publication-acknowledgement property is now
+compared against the unchanged normal raw writer, rather than inferred from a
+new storage helper. [Executable control](../tests/test_restore_component_custody.py)
+and [pinned receipt](validation/restore-normal-component-custody-v1.json): **3/3
+characterization controls pass**. This is not a fix or qualification of the
+stronger property.
+
+| Actual normal operation | HEAD/save | Warm and fresh-process current source | Held old revision |
+| --- | --- | --- | --- |
+| Intact component | Publishes | Exact authored comment | Exact |
+| Same-size mutation before final byte check | Refuses; HEAD unchanged | Exact previous source | Exact |
+| Same-size mutation after final check, immediately before real HEAD replace | Acknowledges new revision | Both refuse: `component bytes do not match identity` | Exact |
+
+The separate actor opens a writable mapping at the normal staging fsync while
+the new 54-byte JSON comment component is0600. The writer subsequently changes it
+to0400 and renames it normally. The actor retains the same inode/length and
+changes `Custody_marker_A` to `Custody_marker_B`, with mmap flush and fsync, while
+the file is0400. The test changes no permissions and mutates no original/tool.
+The exact replacement hook delegates to the real `os.replace` immediately after
+the mutation. The before-check control reaches `OperationFrame.check` and refuses
+with `consumed input changed during operation`. After observation, restoring that
+single disposable byte permits exact current source and selective inverse back
+to the exact original revision and inspect response.
+
+**Existing contract versus v44:** `_put` creates/syncs content, applies0400 and
+publishes the object name; `OperationFrame.check` freshly authenticates consumed
+and produced paths, and `_publish` replaces HEAD after that check (plus committed
+root-selection validation). `RevisionStore._lock` is cooperative `flock` on a
+separate file. None of those operations revokes the actor's retained mapping.
+The evidence therefore establishes detection on the next authenticated read, not
+OS-enforced no-mutation custody through acknowledgement. Existing source/tool
+binding controls already distinguish final authentication from atomic external
+path currency; this case concerns actual new component bytes instead. It does
+not justify weakening any intended promise, classifying corruption as valid, or
+changing an access rule. No new production regression is claimed.
+
+**Custody decision remains open:** chmod, another last check, or the current
+cooperative lock cannot establish the stronger property against this actor.
+Immutable backing or a publisher with exclusive enforced write custody would
+need a deployment-specific proof that all writable handles/mappings are excluded
+or revoked through publication. Neither is validated in this worker/deployment;
+no replacement or access-policy change is proposed as qualified. The disposable
+v44 storage implementation remains stopped, and legacy migration is unchanged.
+
+**Process accounting/scope:** final focused run8.79s, plus two focused8.9s runs
+(the first exposed a missing expected-revision argument in the added undo
+observer; repaired without product changes). No compilation, broad suite,
+render/rebuild, media admission, storage implementation or native change. Engine
+`ddc6a2a2…` is unchanged. This covers one public raw annotation writer and actual
+warm/cold source reads, not disk, input-tool custody, latency, allocation or
+cutover gates. All prior reds remain open independently.
