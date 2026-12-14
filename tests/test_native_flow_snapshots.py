@@ -164,3 +164,37 @@ def test_actual_join_and_effects_expose_live_value_boundary(tmp_path,record_prop
     record_property('live_value_boundary',{'rows':rows,
         'candidate_verdict':'BLOCKED: direct common live-value kernels and explicit snapshot ownership required',
         'scope':'actual typed join/opaque memory+escape operator, not full instruction/solver or normal save qualification'})
+
+
+def test_direct_join_read_spans_and_owned_snapshot_contract(tmp_path,record_property):
+    import json,re
+    source=subprocess.check_output(['git','show','9d29723a:src/m68k_analysis_render_lookup.c'],cwd=ROOT,text=True)
+    names=['typed_base_slot_sets_equal','typed_field_slot_sets_equal','typed_state_equal',
+           'typed_state_merge_stack_slots','typed_state_merge_base_slots','typed_state_merge_field_slots','typed_state_merge_into']
+    alias=subprocess.check_output(['git','show','9d29723a:src/m68k_register_value_alias.inc'],cwd=ROOT,text=True)
+    def function(text,name):
+        start=text.rfind('\nstatic ',0,text.index(name+'('))+1
+        begin=text.index('{',text.index(name+'(',start));level=1;end=begin+1
+        while level:
+            level+=(text[end]=='{')-(text[end]=='}');end+=1
+        return text[start:end]
+    frozen='\n'.join([function(alias,'typed_register_alias_meet')]+[function(source,n) for n in names])
+    for name in ['typed_register_alias_meet']+names:
+        frozen=re.sub(r'\b'+name+r'\b','baseline_'+name,frozen)
+    (tmp_path/'frozen_state_kernels.inc').write_text(frozen)
+    binary=tmp_path/'direct-state-views'
+    command=['cc','-std=c11','-O1','-ffunction-sections','-fdata-sections','-fsanitize=undefined',
+             '-DM68K_TRACK_ALLOCATIONS','-include',str(ROOT/'src/util_allocation_scope.h'),
+             '-I',str(ROOT/'src'),'-I',str(tmp_path),
+             str(ROOT/'tests/fixtures/native_snapshot/direct_state_views.c'),'-L',str(ROOT/'src/build'),
+             '-lamiga_backend','-lm','-lcrypto','-Wl,--gc-sections',
+             '-Wl,-rpath,'+str(ROOT/'src/build'),'-o',str(binary)]
+    result=subprocess.run(command,cwd=ROOT,capture_output=True,text=True)
+    assert result.returncode==0,result.stderr
+    result=subprocess.run([str(binary)],capture_output=True,text=True)
+    assert result.returncode==0,result.stderr
+    rows=[json.loads(line) for line in result.stdout.splitlines()]
+    assert len(rows)==20 and all(r['direct_parity'] and r['dense_expansion_bytes']==0 for r in rows)
+    assert all(r['failed_reserve_requests']==1 for r in rows if r['cells_per_domain']<32)
+    record_property('direct_state_views',{'rows':rows,'oracle_commit':'9d29723a',
+        'scope':'join/equality/owned-state seam only, no ordinary-save or latency credit'})
