@@ -243,8 +243,9 @@ def prepare_replace(current,updates,before_expressions,after_expressions):
         if sorted(value[5],key=dc.canonical)!=sorted(old.pop(k,[]),key=dc.canonical):
             raise ValueError('owned expression preimage differs')
         replacement=cell(row,new.pop(k,[]));expected[k]=desc
-        records[k]={'before':value,'after':replacement}
-        if replacement!=value:cells[k]={**desc,**payloads(replacement)}
+        if replacement!=value:
+            records[k]={'before':value,'after':replacement}
+            cells[k]={**desc,**payloads(replacement)}
     if old or new:raise ValueError('expression output escapes affected source')
     header={k:v for k,v in group.items() if k!='chunks'}
     return GroupMutation.prepare(current,GROUP,header,cells,(),expected,records,payloads),expected

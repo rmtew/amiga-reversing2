@@ -542,3 +542,53 @@ def test_active_type_frontier_independent_frozen_raw_bytes(tmp_path,record_prope
         assert proof['exact'] and proof['framework_exact']
         assert proof['definition_root_pin']['revision']==saved['revision']
         record_property('active_type_frozen_bytes',json.dumps(proof))
+
+
+def test_active_type_publication_separates_consumed_closure_from_changed_source(tmp_path,monkeypatch,record_property):
+    from tests.test_restore_append_region_frontier import case,Client,admit
+    from amiga_reversing.tools import definition_owned_program as owned
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        publish=primary.AppendCurrent.publish_batch;seen=[]
+        def exact_delta(current,batch):
+            source=batch.group(owned.GROUP)
+            assert source.expected and source.logical_expected
+            assert all(pair['before']!=pair['after'] for pair in source.records.values()),'complete region output was mistaken for a changed-record write set'
+            assert len(source.records)<len(source.expected),'unchanged read dependencies disappeared'
+            seen.append({'consumed_sites':len(source.expected),'changed_sites':len(source.records)})
+            return publish(current,batch)
+        row=client.call('inspect',source_offset=start+44)
+        with monkeypatch.context() as local:
+            local.setattr(primary.AppendCurrent,'publish_batch',exact_delta)
+            saved=client.complete(client.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'One exact changed-record publication from complete native output.','evidence_refs':[row['locator']['row_key']]}))
+        assert seen==[{'consumed_sites':18,'changed_sites':4}]
+        assert 'RenamedPair_second' in str(client.call('inspect',source_offset=start+44,expected_revision=saved['revision']))
+        record_property('active_type_publication_frontier',json.dumps(seen))
+
+
+def test_active_type_unchanged_consumed_source_remains_fresh_at_publication(tmp_path,monkeypatch):
+    from tests.test_restore_append_region_frontier import case,Client,admit
+    from amiga_reversing.tools import definition_owned_program as owned
+    from tests.restore_workflow.cases import OperationRefusal
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        publish=primary.AppendCurrent.publish_batch;restores=[]
+        def mutate(current,batch):
+            source=batch.group(owned.GROUP);key=owned.key(0,start+36)
+            assert key in source.expected and key in source.logical_expected and key not in source.records
+            ref=current.store.find(current.tree,primary.rk(current.owner,owned.GROUP,key))
+            with current.store.data.open('r+b') as stream:
+                stream.seek(ref.offset+ref.size-1);old=stream.read(1)
+                stream.seek(ref.offset+ref.size-1);stream.write(bytes([old[0]^1]));stream.flush()
+            restores.append((current.store.data,ref.offset+ref.size-1,old))
+            return publish(current,batch)
+        row=client.call('inspect',source_offset=start+44)
+        try:
+            with monkeypatch.context() as local:
+                local.setattr(primary.AppendCurrent,'publish_batch',mutate)
+                with pytest.raises(OperationRefusal,match='bytes differ|digest|changed'):
+                    client.complete(client.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Unchanged consumed source remains a real final integrity input.','evidence_refs':[row['locator']['row_key']]}))
+        finally:
+            for path,offset,old in restores:
+                with path.open('r+b') as stream:stream.seek(offset);stream.write(old);stream.flush()
+        assert restores and client.call('state')['revision']==base
