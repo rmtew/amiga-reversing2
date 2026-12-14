@@ -82,7 +82,7 @@ class AffectedRegionGeneration:
         except ValueError as error:raise scopes.WiderAnalysisRequired(str(error)) from error
         self.selected=dict(zip(self.definitions,values,strict=True))
         self.spans={(d['start'],d['end']) for d in self.definitions.values()}
-        if any(d['source_owner']!=current.owner for d in self.definitions.values()):
+        if any(d['source_owner']!=current.manifest['header']['member'] for d in self.definitions.values()):
             raise scopes.WiderAnalysisRequired('affected generation source owner differs')
         self.source_units={}
     def values(self,current,definition):
