@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused implementation: [authored custom-type subjects](#authored-custom-type-subjects--880f4edb), product `880f4edb` / unchanged engine `71d67ab1…2901a`; the extra stale-evidence regression is pinned at `e0a25c0c`. Raw/disk type identity, reference binding, name reuse and inverse semantics pass in the stated fresh opt-in scope. The prior six work-cap failures, active generation resource/latency limits, multi-owner append admission and whole replacement remain open. No readiness/default, authority or migration credit.
+Latest focused implementation: [operation-owned policy claims](#operation-owned-policy-claims--1533309f), source `1533309f`, unchanged engine `ac8be45c…95eef`. The real active raw/disk scene shares policy discovery and lowers node work; route and native-request gates remain red. Independent frozen checks pass after repairing the detached checkout's missing vasm launch path. Exact focused outcomes are in [the pinned receipt](validation/restore-policy-claim-owner-v1.json); no new timing, integrated, default or migration credit.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -16890,3 +16890,80 @@ and integrated sweeps remain **unexecuted/blocked**, with no inherited 250 ms
 claim. Cross-owner local propagation beyond the already admitted complete cone
 still requires its actual dependency/owned-output proof; no wider case was silently
 narrowed. No existing stores, migration, defaults, private media, FOFT or merge.
+
+
+## Operation-owned policy claims — 1533309f
+
+This is one shared host handoff, not a native two-allocation change or a new
+store. The actual normal heavy rename previously selected equivalent policy
+prefixes again for generation validation, regional input and nominal consumers,
+then routed primary headers again for alias and value consumption. A matched
+parent discriminator fails on that independent discovery in both raw and disk.
+The replacement uses the existing root selection and row codec: the generation
+owns the exact complete selector union, authenticated frontier, derived headers
+and borrowed immutable primary rows. The binder and selected validator consume
+that same contract; native preparation borrows nominal types, seed coordinates
+and incoming type consumers rather than rediscovering them. Coordinate consumers
+still demand their actual complete interval scopes, so an omitted selector is
+not silently accepted. New-name absence and staged/current roots remain distinct
+checks, not claims borrowed from the old generation.
+
+Ownership is operation-scoped. Frontiers and derived headers live until frame
+close; primary rows share already frozen frame-owned values, with no additional
+semantic source or persisted projection. Close clears current/root references,
+headers, values and groups on success or abort, avoiding a retained-current
+cycle. The accepted native output and four-bundle pipeline are unchanged. The
+normal append binder/validator's repeated alias/header/value routing is replaced;
+standalone/default readers and independently required proposed-root, rebase and
+final fresh-byte guards remain. No stored encoding or budget changed.
+
+| Same real code64 save + current views | Parent | Candidate | Unchanged gate |
+|---|---:|---:|---|
+| Raw node visits | 8,544 | 4,940 | 8,704: pass |
+| Canonical disk node visits | 9,600 | 5,996 | 8,704: pass |
+| Raw point + range routes | 1,250 | 1,151 | 1,024: **red** |
+| Canonical disk point + range routes | 1,380 | 1,281 | 1,024: **red** |
+| Native active requests / requested bytes | 352 / 1,777,846 | 352 / 1,777,846 | 350 requests: **red**; bytes pass |
+
+The reduction is traversal work, not a large byte or I/O saving. Disk index
+hash/parse/write totals remain 907,032 / 246,385 / 99,135 bytes; raw totals are
+911,245 / 234,849 / 103,240 (parent 911,725 / 234,929 / 103,320). Most immutable
+bytes were already shared by the frame. The larger implementation has a visible
+custody cost: raw implementation-auth reads 3,825,569 → 3,848,064 bytes and disk
+4,569,096 → 4,656,961; under-lock implementation-auth bytes increase by 6,925 in
+both. This cost is included, not moved outside observation. Native counts and
+copies are unchanged; Python allocation requests/peak and hardware cache effects
+were not measured. Selected owner header/primary-value counts are recorded as
+owned records, not allocator or peak-memory figures.
+
+The frozen source run at `1533309f` completed 37 focused checks in 157.854 s:
+27 pass, six actual route-cap failures and two actual 352-versus-350 failures,
+plus two frozen prerequisite failures. I checked the existing vasm binary hash
+but initially missed the path used by the detached checkout. Linking its ignored
+`tools/vasmm68k_mot.exe` to that exact verified binary, with no source/engine
+change, allowed only those two checks to rerun: both pass in 17.11 s, including
+raw and all-member canonical disk native+vasm bytes. These are separate receipts,
+not a relabelled first run or an integrated total. Native field/call resource and
+retained-entry limits, real disjoint/shared and name-insertion conflicts, missing
+and stale claims, same-size consumed-source mutation, unknown closure, exact
+cold reopen/selective inverse and late allocation refusal pass in stated scopes.
+The stale `source_identity` test's retired `value` access was separately corrected
+to mutate the actual typed cell through the existing publisher; its refusal
+assertion now executes unchanged.
+
+The current selector/publication boundary still fails the route contract. One
+active generation owns 160 disjoint, non-contained policy-prefix claims; sharing
+their discovery removes repeated visits but does not remove those independently
+charged scopes or the new-name/order/proposed-root obligations. This is not proof
+that the cap is impossible. A further cut must unify the operation's owner/range
+and namespace claim semantics with changed-record publication, rather than tune
+another individual lookup or drop absence coverage. Raw base/code/storage and
+disk base/code/owner fixtures all retain the route red. Native 352/350 is an
+independent remaining resource red. Matched 250 ms and integrated qualification
+remain blocked; no new timing or replacement-readiness claim.
+
+A final same-source safety follow-up passes five unchanged normal controls in
+9.64 s: same logical revision at a different physical HEAD is refused, and raw/disk
+consumed-extent/original mutation before final publication refuses with HEAD and
+cold readback preserved. It is separately pinned in the receipt; the selected
+single-writer integrity contract and stronger diagnostic are unchanged.

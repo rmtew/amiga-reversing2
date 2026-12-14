@@ -534,6 +534,36 @@
         "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch",
         "tests/test_restore_native_pipeline.py::test_operation_arena_reset_reuses_only_capacity_and_failed_growth_is_atomic"
       ]
+    },
+    "policy_claim_owner": {
+      "source": "1533309fd554b3592c8fcfbcad4f2402ddacefc2",
+      "engine_sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+      "status": "shared_discovery_and_node_cap_pass_route_and_native_request_caps_red",
+      "receipt": "docs/validation/restore-policy-claim-owner-v1.json",
+      "selectors": [
+        "tests/test_restore_policy_claim_owner.py",
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap",
+        "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline"
+      ],
+      "qualified_scope": "existing fresh opt-in raw/canonical disk active rename, same code/storage/owner axes; unchanged ordinary field/call/entry controls; not integrated coverage",
+      "raw_code64": {
+        "routes": 1151,
+        "nodes": 4940,
+        "native_requests": 352,
+        "native_requested_bytes": 1777846
+      },
+      "disk_code64": {
+        "routes": 1281,
+        "nodes": 5996,
+        "native_requests": 352,
+        "native_requested_bytes": 1777846
+      },
+      "boundary": "160 disjoint policy prefix obligations per checked generation plus independent changed-key/current-root obligations; sharing discovery alone does not meet route cap. Not a lower-bound claim.",
+      "blocked": [
+        "250ms matched qualification",
+        "integrated concurrent workflow qualification"
+      ],
+      "retirement": "normal append policy binder/selected validator no longer independently rediscover alias/header/value; admitted region borrows same nominal/coordinate consumers. Standalone/default and genuinely new-root checks remain."
     }
   }
 }
