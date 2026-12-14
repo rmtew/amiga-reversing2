@@ -41556,6 +41556,8 @@ static int test_scalar_move_effect_changed_inputs_and_pointer_width_refuse(void)
   uint8_t bytes[]={0x33,0xc0,0,0xdf,0xf0,0x9c,0x32,0x80,0x22,0x80,0x53,0x69,0,6,0x42,0x69,0,6,0xd1,0x69,0,6};
   M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kRenderLookup lookup={0};
   M68kRenderTypedState *a=calloc(1,sizeof(*a)),*b=calloc(1,sizeof(*b));
+  M68kTypedFixedBacking abacking,bbacking;
+  if(a)m68k_typed_bind_fixed(a,&abacking);if(b)m68k_typed_bind_fixed(b,&bbacking);
   M68kRenderPlatformState pa={0},pb={0};M68kInstructionIR ins[6];
   M68K_C_ASSERT(a && b);M68K_C_ASSERT_INT(0,m68k_object_create(&object));
   object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
@@ -41570,7 +41572,8 @@ static int test_scalar_move_effect_changed_inputs_and_pointer_width_refuse(void)
   }
   for(size_t r=0;r<8;++r) {a->addr_regs[r].struct_id=AMIGA_OS_STRUCT_ID_NONE;a->data_regs[r].struct_id=AMIGA_OS_STRUCT_ID_NONE;}
   pa.word_values[0].count=1;pa.word_values[0].values[0]=7;pb=pa;
-  a->addr_regs[1].pointer_value_known=1;a->addr_regs[1].pointer_value=0x700000;*b=*a;
+  a->addr_regs[1].pointer_value_known=1;a->addr_regs[1].pointer_value=0x700000;
+  b->core=a->core;
   M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[0],a,b,&pa,&pb));
   pb.word_values[0].values[0]=8;
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[0],a,b,&pa,&pb));
@@ -41586,24 +41589,24 @@ static int test_scalar_move_effect_changed_inputs_and_pointer_width_refuse(void)
   M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[0],a,b,&pa,&pb));
   pb=pa;b->addr_regs[1].pointer_value+=2;
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[1],a,b,&pa,&pb));
-  *b=*a;M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[1],a,b,&pa,&pb));
+  b->core=a->core;memcpy(b->counts,a->counts,sizeof(b->counts));memcpy(&bbacking,&abacking,sizeof(bbacking));M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[1],a,b,&pa,&pb));
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[2],a,b,&pa,&pb));
   /* Same finite alias set despite different presentation/type extents. */
-  *b=*a;b->addr_regs[1].array_element_count=4;
+  b->core=a->core;memcpy(b->counts,a->counts,sizeof(b->counts));memcpy(&bbacking,&abacking,sizeof(bbacking));b->addr_regs[1].array_element_count=4;
   M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
   M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[4],a,b,&pa,&pb));
   b->addr_regs[1].pointer_value+=2;
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
-  *b=*a;b->base_slot_count=1;b->base_slots[0].known=1;b->base_slots[0].base_reg=1;
+  b->core=a->core;memcpy(b->counts,a->counts,sizeof(b->counts));memcpy(&bbacking,&abacking,sizeof(bbacking));b->base_slot_count=1;b->base_slots[0].known=1;b->base_slots[0].base_reg=1;
   b->base_slots[0].scalar_word_mask=0xffff;b->base_slots[0].scalar_word_value=9;
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
-  *b=*a;b->source_snapshot_entry=M68K_TYPED_SOURCE_CONTEXT_IMAGE;
+  b->core=a->core;memcpy(b->counts,a->counts,sizeof(b->counts));memcpy(&bbacking,&abacking,sizeof(bbacking));b->source_snapshot_entry=M68K_TYPED_SOURCE_CONTEXT_IMAGE;
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pb));
   /* Concrete bits remain separate from symbolic cursor/type provenance. */
-  memset(a,0,sizeof(*a));a->addr_regs[1].raw_long_value_known=1;
+  m68k_typed_bind_fixed(a,&abacking);a->addr_regs[1].raw_long_value_known=1;
   a->addr_regs[1].raw_long_candidate_count=4;
   for(uint8_t n=0;n<4;++n) a->addr_regs[1].raw_long_candidates[n]=0x1000+34*n;
-  *b=*a;
+  b->core=a->core;memcpy(b->counts,a->counts,sizeof(b->counts));memcpy(&bbacking,&abacking,sizeof(bbacking));
   for(uint8_t n=0;n<4;++n) b->addr_regs[1].raw_long_candidates[n]=a->addr_regs[1].raw_long_candidates[3-n];
   M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pa));
   M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[5],a,b,&pa,&pa));
@@ -41617,7 +41620,7 @@ static int test_scalar_move_effect_changed_inputs_and_pointer_width_refuse(void)
   M68K_C_ASSERT(m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pa));
   b->addr_regs[1].raw_long_candidates[0]+=2;
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pa));
-  *b=*a;b->addr_regs[1].raw_long_value_known=0;b->addr_regs[1].raw_long_candidate_count=0;
+  b->core=a->core;memcpy(b->counts,a->counts,sizeof(b->counts));memcpy(&bbacking,&abacking,sizeof(bbacking));b->addr_regs[1].raw_long_value_known=0;b->addr_regs[1].raw_long_candidate_count=0;
   M68K_C_ASSERT(!m68k_analysis_render_lookup_same_scalar_write_effect(&lookup,&ins[3],a,b,&pa,&pa));
   free(a);free(b);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return 0;
 }

@@ -30,10 +30,13 @@ static void expand(const LiveValue *v,M68kRenderTypedState *s,MoveWork *work) {
   ++work->calls;work->bytes+=(size_t)(p-(const unsigned char *)v);
 }
 static void fill(M68kRenderTypedState *s,size_t count) {
-  memset(s,0,sizeof(*s));s->stack_slot_count=s->base_slot_count=s->field_slot_count=count;
+  typed_state_zero_live(s);s->stack_slot_count=s->base_slot_count=s->field_slot_count=count;
   s->addr_regs[2].known=1;s->addr_regs[2].struct_id=3;s->addr_regs[2].pointer_value_known=1;s->addr_regs[2].pointer_value=0x1000;
   s->source_snapshot_entry=M68K_TYPED_SOURCE_CONTEXT_IMAGE|M68K_TYPED_SOURCE_CONTEXT_INITIAL_PREFIX;
   for(size_t n=0;n<count;++n) {
+    memset(s->stack_slots+n,0,sizeof(*s->stack_slots));
+    memset(s->base_slots+n,0,sizeof(*s->base_slots));
+    memset(s->field_slots+n,0,sizeof(*s->field_slots));
     M68kRenderTypedStoredValue value={0};value.known=1;value.struct_id=3;
     value.raw_long_value_known=1;value.raw_long_value=(uint32_t)n;
     s->stack_slots[n].known=1;s->stack_slots[n].caller_save_temporary=(n%2)==0;
@@ -70,7 +73,11 @@ int main(void) {
   for(size_t d=0;d<5;++d)for(int memory=0;memory<2;++memory)for(int escape=0;escape<2;++escape) {
     M68kAllocationCounts before=m68k_allocation_counts();
     M68kRenderTypedState *dense=malloc(4*sizeof(*dense));assert(dense);
+    M68kTypedFixedBacking *dense_backing=malloc(4*sizeof(*dense_backing));assert(dense_backing);
+    for(size_t i=0;i<4;++i)m68k_typed_bind_fixed(dense+i,dense_backing+i);
     M68kRenderTypedState *bridge=malloc(2*sizeof(*bridge));assert(bridge);
+    M68kTypedFixedBacking *bridge_backing=malloc(2*sizeof(*bridge_backing));assert(bridge_backing);
+    for(size_t i=0;i<2;++i)m68k_typed_bind_fixed(bridge+i,bridge_backing+i);
     fill(dense,sizes[d]);fill(dense+1,sizes[d]);
     if(sizes[d])dense[1].base_slots[sizes[d]-1].value.raw_long_value^=1;
     M68kTypedStateCopyWork copies={0};typed_state_copy_work=&copies;
@@ -103,8 +110,8 @@ int main(void) {
     M68kAllocationCounts after=m68k_allocation_counts();
     assert(after.enabled && moved.bytes>copies.bytes);
     printf("{\"cells_per_domain\":%zu,\"unknown_memory\":%d,\"unknown_escape\":%d,\"semantic_parity\":true,\"direct_join_supported\":false,\"dense_state_capacity\":%zu,\"dense_live_state_bytes\":%zu,\"dense_node_capacity\":%zu,\"dense_four_states_owned\":%zu,\"compact_four_states_owned\":%zu,\"compatibility_scratch_owned\":%zu,\"dense_moved_bytes\":%zu,\"compact_boundary_moved_bytes\":%zu,\"alias_control_moved_bytes\":%zu,\"actual_test_allocation_requests\":%zu,\"actual_test_requested_bytes\":%zu}\n",
-      sizes[d],memory,escape,sizeof(*dense),live_size(dense+2),sizeof(M68kRenderTypedFlowNode),
-      4*sizeof(*dense),owned,2*sizeof(*bridge),copies.bytes,moved.bytes,alias_control.bytes,after.calls-before.calls,after.requested_bytes-before.requested_bytes);
-    free(output);free(snapshot);free(left);free(right);free(bridge);free(dense);
+      sizes[d],memory,escape,typed_state_reserved_bytes(dense),live_size(dense+2),sizeof(M68kRenderTypedFlowNode),
+      4*typed_state_reserved_bytes(dense),owned,2*typed_state_reserved_bytes(bridge),copies.bytes,moved.bytes,alias_control.bytes,after.calls-before.calls,after.requested_bytes-before.requested_bytes);
+    free(output);free(snapshot);free(left);free(right);free(bridge_backing);free(dense_backing);free(bridge);free(dense);
   }
 }

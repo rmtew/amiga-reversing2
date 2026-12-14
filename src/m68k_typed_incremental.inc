@@ -145,8 +145,8 @@ static int typed_effect_side_json(JsonBuilder *j,const M68kRenderLookup *lookup,
 static void typed_capture_refused_effect(const M68kRenderLookup *lookup,const M68kDecodeSectionIR *section,
     const M68kRenderTypedFlowNode *a,const M68kRenderTypedFlowNode *b,const M68kInstructionIR *ins,
     uint8_t operand,M68kTypedIncrementalReport *report) {
-  M68kRenderTypedState ta,tb;M68kRenderPlatformState pa,pb;JsonBuilder j={0};char *text=NULL;
-  typed_flow_instruction_input(lookup,section,a,&ta,&pa);typed_flow_instruction_input(lookup,section,b,&tb,&pb);
+  M68K_TYPED_FIXED_LOCAL(ta);M68K_TYPED_FIXED_LOCAL(tb);M68kRenderPlatformState pa,pb;JsonBuilder j={0};char *text=NULL;
+  typed_flow_instruction_input(lookup,section,a,&a->typed_in,&ta,&pa);typed_flow_instruction_input(lookup,section,b,&b->typed_in,&tb,&pb);
   if(!json_builder_create(&j) && !json_builder_append(&j,"{\"scope\":\"diagnostic_storage_effect_inputs\",\"admission\":false,\"before\":") &&
       !typed_effect_side_json(&j,lookup,ins,operand,&ta,&pa) && !json_builder_append(&j,",\"after\":") &&
       !typed_effect_side_json(&j,lookup,ins,operand,&tb,&pb) && !json_builder_append(&j,"}")) text=json_builder_build(&j);
@@ -166,9 +166,9 @@ static int typed_incremental_same_scalar_store(const M68kRenderLookup *lookup,
     const M68kRenderTypedFlowNode *b,const M68kInstructionIR *ins,const char **why) {
   if(why) *why="non-scalar or unclosed storage inputs";
   if(ins->size_suffix!='b' && ins->size_suffix!='w') return 0;
-  M68kRenderTypedState ta,tb;M68kRenderPlatformState pa,pb;
-  typed_flow_instruction_input(lookup,section,a,&ta,&pa);
-  typed_flow_instruction_input(lookup,section,b,&tb,&pb);
+  M68K_TYPED_FIXED_LOCAL(ta);M68K_TYPED_FIXED_LOCAL(tb);M68kRenderPlatformState pa,pb;
+  typed_flow_instruction_input(lookup,section,a,&a->typed_in,&ta,&pa);
+  typed_flow_instruction_input(lookup,section,b,&b->typed_in,&tb,&pb);
   if(a->has_in && b->has_in && typed_incremental_move_effect_inputs(lookup,ins,&ta,&tb,&pa,&pb,why)) return 1;
   if(a->has_in && b->has_in && typed_incremental_same_rmw_effect(lookup,ins,&ta,&tb,&pa,&pb,why)) return 1;
   if(memcmp(pa.word_values,pb.word_values,sizeof(pa.word_values))) return 0;
@@ -314,7 +314,8 @@ int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
     if(!dirty[component]) {++report->reused_components;continue;}
     memset(active,0,g->node_count);
     for(size_t k=offsets[component];k<offsets[component+1];++k) {
-      size_t n=members[k];active[n]=1;old[k-offsets[component]]=g->nodes[n];++report->recomputed_nodes;
+      size_t n=members[k];active[n]=1;old[k-offsets[component]]=g->nodes[n];
+      typed_flow_rebind_snapshot(&old[k-offsets[component]]);++report->recomputed_nodes;
     }
     size_t visits=0;int shared_changed=0;
     if(typed_flow_solve_region_mode(lookup,decode,accepted,&decode->sections[0],g,
@@ -365,7 +366,7 @@ int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
         int changed=output_changed;
         if(g->call_inputs_enabled && next==b->call_target &&
             e==deps.offsets[n]+b->successor_count) {
-          M68kRenderTypedState ta,tb;M68kRenderPlatformState pa,pb;
+          M68K_TYPED_FIXED_LOCAL(ta);M68K_TYPED_FIXED_LOCAL(tb);M68kRenderPlatformState pa,pb;
           typed_flow_call_entry_input(lookup,&decode->sections[0],a,&ta,&pa);
           typed_flow_call_entry_input(lookup,&decode->sections[0],b,&tb,&pb);
           changed=a->has_in!=b->has_in || !typed_state_equal(&ta,&tb) || !platform_states_equal(&pa,&pb);

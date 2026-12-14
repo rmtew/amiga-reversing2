@@ -67,11 +67,20 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
     uint8_t **accepted, size_t section_index, uint32_t entry,
     M68kRenderTypedState *typed, M68kRenderPlatformState *platform,
     M68kAnalysisFunctionSummary *summary, int discover, int *changed) {
-  M68kRenderTypedState next; typed_state_copy(&next, typed); M68kRenderPlatformState bases = *platform;
+  if(section_index>=decode->section_count)return 0;
+  M68kTypedOwnedState next_owner;typed_owned_init(&next_owner,typed_value_allocator(typed));
+  M68kTypedStateRead input=typed_dense_read(typed);size_t capacity[3]={32,32,32};
+  if(typed_owned_assign(&next_owner,&input)||typed_owned_reserve(&next_owner,capacity)) {
+    typed_owned_destroy(&next_owner);return typed_state_mutation_fail(typed);
+  }
+  M68kTypedStateEdit next_edit;
+  if(typed_owned_edit(&next_owner,&next_edit)){typed_owned_destroy(&next_owner);return -1;}
+  M68kRenderTypedState *next=next_edit.value;
+  M68kRenderPlatformState bases=*platform;
   M68kPrefixScalar words[8] = {{0}}, predicate = {0};
   M68kInstructionIR producer = {0}; M68kLocalCalleeInputs visited = {0};
   int have_predicate = 0, guarded = 0, result = 0; uint32_t offset = entry;
-  if (section_index >= decode->section_count) return 0;
+
   const M68kDecodeSectionIR *section = &decode->sections[section_index];
   guarded_prefix_words(typed,platform,words);
   for (;;) {
@@ -109,14 +118,14 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
     if (metadata->flow_kind != M68K_SIM_FLOW_NONE && metadata->flow_kind != M68K_SIM_FLOW_SEQUENTIAL) simple_move = test = 0;
     if (!simple_move && !test) {
       if (guarded && typed_flow_local_callee_effect_summary(lookup,decode,accepted,section_index,offset,summary,&limit,NULL,NULL)) {
-        typed_state_copy(typed, &next); *platform = bases; result = 1;
+        typed_state_copy(typed, next); *platform = bases; result = 1;
       }
       break;
     }
     uint8_t source = test && metadata->operation_type == M68K_SIM_OP_BIT_TEST ?
       metadata->dest_operand_index : metadata->source_operand_index;
     if(discover) guarded_prefix_reserve(lookup,&instruction,source,section_index,changed);
-    M68kPrefixScalar value = guarded_prefix_value(lookup,&next,&instruction,source,words,section_index);
+    M68kPrefixScalar value = guarded_prefix_value(lookup,next,&instruction,source,words,section_index);
     if (source < instruction.operand_count &&
         platform_operand_memory_access(&instruction,source) == M68K_SIM_ACCESS_MEMORY_READ && !value.mask) break;
     producer = instruction; predicate = value;
@@ -127,18 +136,20 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
       words[reg].value = (words[reg].value & ~mask) | (value.value & mask);
       words[reg].mask = (words[reg].mask & ~mask) | (value.mask & mask);
     }
-    typed_state_update_after_instruction(&next,lookup,&bases,section_index,&instruction,candidate,NULL,offset,0);
+    if(typed_state_update_after_instruction(next,lookup,&bases,section_index,&instruction,candidate,NULL,offset,0)){result=-1;break;}
     platform_state_update_after_instruction(&bases,lookup,&instruction);
-    typed_state_project_layout_roots(&next,lookup,&bases);
-    typed_state_import_layout_roots(&next,lookup,&bases,section_index,offset);
+    typed_state_project_layout_roots(next,lookup,&bases);
+    typed_state_import_layout_roots(next,lookup,&bases,section_index,offset);
     if (candidate->byte_count > section->size-offset) break;
     offset += candidate->byte_count;
   }
   const char *trace = getenv("AMIGA_REVERSING_GUARDED_CALL_TRACE");
   if (trace && (!strcmp(trace,"*") || strtoul(trace,NULL,0) == entry))
     fprintf(stderr,"guarded-call section=%zu entry=%X stop=%X guarded=%d result=%d pcs=%zu cells=%zu\n",
-      section_index,entry,offset,guarded,result,visited.count,next.base_slot_count);
+      section_index,entry,offset,guarded,result,visited.count,next->base_slot_count);
   free(visited.states);free(visited.index);
+  if(typed_owned_finish(&next_edit))result=-1;
+  typed_owned_destroy(&next_owner);
   return result;
 }
 

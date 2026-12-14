@@ -13,7 +13,10 @@ static void probe_free(void *user,void *data,size_t bytes) {AllocationProbe *p=u
 int main(void) {
   size_t sizes[]={0,1,8,31,32};
   for(size_t d=0;d<5;++d)for(int memory=0;memory<2;++memory)for(int escape=0;escape<2;++escape) {
-    M68kRenderTypedState *dense=malloc(4*sizeof(*dense));assert(dense);fill(dense,sizes[d]);fill(dense+1,sizes[d]);
+    M68kRenderTypedState *dense=malloc(4*sizeof(*dense));assert(dense);
+    M68kTypedFixedBacking *backing=malloc(4*sizeof(*backing));assert(backing);
+    for(size_t i=0;i<4;++i)m68k_typed_bind_fixed(dense+i,backing+i);
+    fill(dense,sizes[d]);fill(dense+1,sizes[d]);
     if(sizes[d])dense[1].base_slots[sizes[d]-1].value.raw_long_value^=1;
     actual_effect(dense+1,memory,escape);
     AllocationProbe allocations={0};M68kTypedStateAllocator allocator={&allocations,probe_allocate,probe_free};
@@ -77,6 +80,6 @@ int main(void) {
       assert(typed_state_read_valid(&held));
     }
     typed_owned_destroy(&out);typed_owned_destroy(&snapshot);typed_owned_destroy(&right);typed_owned_destroy(&left);
-    assert(!allocations.live);typed_state_copy_work=NULL;free(dense);
+    assert(!allocations.live);typed_state_copy_work=NULL;free(backing);free(dense);
   }
 }

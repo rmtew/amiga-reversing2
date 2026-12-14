@@ -3143,7 +3143,7 @@ static void typed_stored_value_activate_address(M68kRenderTypedStoredValue *valu
   typed_stored_value_update_known(value);
 }
 
-static void typed_state_set_stack_slot(M68kRenderTypedState *state, int16_t displacement,
+static int typed_state_set_stack_slot(M68kRenderTypedState *state, int16_t displacement,
     uint8_t caller_save_temporary, uint8_t abi_stack_convention, const M68kRenderTypedStoredValue *value,
     const M68kRenderTypedMemoryBaseValue *memory_base);
 static const M68kRenderTypedStoredValue *typed_state_stack_slot_value(const M68kRenderTypedState *state,
@@ -3398,6 +3398,7 @@ static void typed_state_apply_function_summary_results(M68kRenderTypedState *sta
 static void typed_state_clear_all(M68kRenderTypedState *state) {
   size_t index;
   if (state == NULL) return;
+  if(!state->writable||state->mutation_failed){typed_state_mutation_fail(state);return;}
   typed_state_zero_live(state);
   for (index = 0U; index < 8U; ++index) {
     state->data_regs[index].struct_id = AMIGA_OS_STRUCT_ID_NONE;
@@ -4133,13 +4134,15 @@ static void typed_state_clear_stack_write(M68kRenderTypedState *state, int16_t d
   }
 }
 
-static void typed_state_set_stack_slot(M68kRenderTypedState *state, int16_t displacement,
+static int typed_state_set_stack_slot(M68kRenderTypedState *state, int16_t displacement,
     uint8_t caller_save_temporary, uint8_t abi_stack_convention, const M68kRenderTypedStoredValue *value,
     const M68kRenderTypedMemoryBaseValue *memory_base) {
+  if(!state||!state->writable||state->mutation_failed||!typed_state_storage_valid(state))
+    return typed_state_mutation_fail(state);
   size_t index;
   if (state == NULL || value == NULL ||
       (!typed_stored_value_has_useful_info(value) && (memory_base == NULL ||
-       (memory_base->known == 0U && memory_base->pointer_table_known == 0U)))) return;
+       (memory_base->known == 0U && memory_base->pointer_table_known == 0U)))) return M68K_TYPED_MUTATION_OK;
   for (index = 0U; index < state->stack_slot_count; ++index) {
     if (state->stack_slots[index].known == 0U || state->stack_slots[index].displacement != displacement) continue;
     state->stack_slots[index].value = *value;
@@ -4147,9 +4150,10 @@ static void typed_state_set_stack_slot(M68kRenderTypedState *state, int16_t disp
     state->stack_slots[index].abi_stack_convention = abi_stack_convention;
     if (memory_base != NULL) state->stack_slots[index].memory_base = *memory_base;
     else typed_memory_base_clear(&state->stack_slots[index].memory_base);
-    return;
+    return M68K_TYPED_MUTATION_OK;
   }
-  if (state->stack_slot_count >= M68K_RENDER_TYPED_STACK_SLOT_LIMIT) return;
+  int reservation=typed_state_request_cell(state,0);
+  if(reservation)return reservation;
   state->stack_slots[state->stack_slot_count].known = 1U;
   state->stack_slots[state->stack_slot_count].caller_save_temporary = caller_save_temporary;
   state->stack_slots[state->stack_slot_count].abi_stack_convention = abi_stack_convention;
@@ -4158,6 +4162,7 @@ static void typed_state_set_stack_slot(M68kRenderTypedState *state, int16_t disp
   if (memory_base != NULL) state->stack_slots[state->stack_slot_count].memory_base = *memory_base;
   else typed_memory_base_clear(&state->stack_slots[state->stack_slot_count].memory_base);
   ++state->stack_slot_count;
+  return M68K_TYPED_MUTATION_OK;
 }
 
 static const M68kRenderTypedMemoryBaseValue *typed_state_stack_slot_memory_base(
@@ -4279,10 +4284,12 @@ static void typed_state_clear_base_write_at(M68kRenderTypedState *state, uint8_t
 }
 
 
-static void typed_state_set_base_slot(M68kRenderTypedState *state, uint8_t base_reg, int16_t displacement,
+static int typed_state_set_base_slot(M68kRenderTypedState *state, uint8_t base_reg, int16_t displacement,
     const M68kRenderTypedStoredValue *value) {
+  if(!state||!state->writable||state->mutation_failed||!typed_state_storage_valid(state))
+    return typed_state_mutation_fail(state);
   size_t index;
-  if (state == NULL || base_reg >= 8U || value == NULL || !typed_stored_value_has_useful_info(value)) return;
+  if (state == NULL || base_reg >= 8U || value == NULL || !typed_stored_value_has_useful_info(value)) return M68K_TYPED_MUTATION_OK;
   for (index = 0U; index < state->base_slot_count; ++index) {
     if (state->base_slots[index].known == 0U || state->base_slots[index].base_reg != base_reg ||
         state->base_slots[index].displacement != displacement) {
@@ -4290,9 +4297,10 @@ static void typed_state_set_base_slot(M68kRenderTypedState *state, uint8_t base_
     }
     state->base_slots[index].value = *value;
     state->base_slots[index].scalar_word_value=state->base_slots[index].scalar_word_mask=0U;
-    return;
+    return M68K_TYPED_MUTATION_OK;
   }
-  if (state->base_slot_count >= M68K_RENDER_TYPED_BASE_SLOT_LIMIT) return;
+  int reservation=typed_state_request_cell(state,1);
+  if(reservation)return reservation;
   memset(&state->base_slots[state->base_slot_count],0,sizeof(state->base_slots[0]));
   state->base_slots[state->base_slot_count].known = 1U;
   state->base_slots[state->base_slot_count].storage_id = 0U;
@@ -4300,6 +4308,7 @@ static void typed_state_set_base_slot(M68kRenderTypedState *state, uint8_t base_
   state->base_slots[state->base_slot_count].displacement = displacement;
   state->base_slots[state->base_slot_count].value = *value;
   ++state->base_slot_count;
+  return M68K_TYPED_MUTATION_OK;
 }
 
 static const M68kRenderTypedStoredValue *typed_state_base_slot_value(const M68kRenderTypedState *state,
@@ -4316,24 +4325,28 @@ static const M68kRenderTypedFieldSlot *typed_state_field_slot_entry(const M68kRe
   return typed_view_field(&view,base_reg,struct_id,displacement);
 }
 
-static void typed_state_set_field_slot(M68kRenderTypedState *state, uint8_t base_reg, uint16_t struct_id,
+static int typed_state_set_field_slot(M68kRenderTypedState *state, uint8_t base_reg, uint16_t struct_id,
     int32_t displacement, const M68kRenderTypedStoredValue *value) {
+  if(!state||!state->writable||state->mutation_failed||!typed_state_storage_valid(state))
+    return typed_state_mutation_fail(state);
   const M68kRenderTypedFieldSlot *existing;
   size_t index;
   if (state == NULL || base_reg >= 8U || struct_id == AMIGA_OS_STRUCT_ID_NONE || value == NULL ||
-      !typed_stored_value_has_useful_info(value)) return;
+      !typed_stored_value_has_useful_info(value)) return M68K_TYPED_MUTATION_OK;
   existing = typed_state_field_slot_entry(state, base_reg, struct_id, displacement);
   if (existing != NULL) {
     state->field_slots[existing - state->field_slots].value = *value;
-    return;
+    return M68K_TYPED_MUTATION_OK;
   }
-  if (state->field_slot_count >= M68K_RENDER_TYPED_FIELD_SLOT_LIMIT) return;
+  int reservation=typed_state_request_cell(state,2);
+  if(reservation)return reservation;
   index = state->field_slot_count++;
   state->field_slots[index].known = 1U;
   state->field_slots[index].base_reg = base_reg;
   state->field_slots[index].struct_id = struct_id;
   state->field_slots[index].displacement = displacement;
   state->field_slots[index].value = *value;
+  return M68K_TYPED_MUTATION_OK;
 }
 
 static const M68kRenderTypedStoredValue *typed_state_field_slot_value(const M68kRenderTypedState *state,
@@ -4558,20 +4571,24 @@ static const M68kRenderTypedBaseSlot *typed_state_cell_for_storage(const M68kRen
   return NULL;
 }
 
-static void typed_state_set_memory_cell(M68kRenderTypedState *state, uint32_t id,
+static int typed_state_set_memory_cell(M68kRenderTypedState *state, uint32_t id,
     const M68kRenderTypedStoredValue *value) {
+  if(!state||!state->writable||state->mutation_failed||!typed_state_storage_valid(state))
+    return typed_state_mutation_fail(state);
   M68kRenderTypedBaseSlot *slot;
   size_t index;
-  if (id == 0U || !typed_stored_value_has_useful_info(value)) return;
+  if (id == 0U || !typed_stored_value_has_useful_info(value)) return M68K_TYPED_MUTATION_OK;
   for (index = 0U; index < state->base_slot_count; ++index)
     if (state->base_slots[index].storage_id == id) break;
   if (index == state->base_slot_count) {
-    if (index == M68K_RENDER_TYPED_BASE_SLOT_LIMIT) return; /* Unknown, never global fallback. */
+    int reservation=typed_state_request_cell(state,1);
+  if(reservation)return reservation; /* Unknown, never global fallback. */
     ++state->base_slot_count;
   }
   slot = &state->base_slots[index];
   memset(slot, 0, sizeof(*slot));
   slot->known = 1U; slot->base_reg = UINT8_MAX; slot->storage_id = id; slot->value = *value;
+  return M68K_TYPED_MUTATION_OK;
 }
 
 static void typed_state_forget_memory_cells(M68kRenderTypedState *state) {
@@ -4590,6 +4607,9 @@ static void typed_state_forget_memory_cells(M68kRenderTypedState *state) {
 static int typed_region_apply_call_memory(M68kRenderLookup *lookup,M68kRenderTypedState *state,
     uint32_t section,uint32_t site,uint32_t target_section,uint32_t target,
     const M68kAnalysisFunctionSummary *summary,int generated) {
+  if(!typed_state_storage_valid(state)||!state->writable||state->mutation_failed)
+    return typed_state_mutation_fail(state);
+
   int invalid=!summary || summary->effects_invalid;
   int writes=invalid || summary->memory_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ||
     summary->escape_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT || summary->escape_count;
@@ -7662,7 +7682,7 @@ static int typed_stored_value_from_direct_pointer_table_read(M68kRenderTypedStor
     size_t section_index, uint32_t offset) {
   M68kRenderTypedMemoryBaseValue memory_base;
   const M68kAnalysisStructuredDataItem *item;
-  M68kRenderTypedState empty_state;
+  M68K_TYPED_FIXED_LOCAL(empty_state);
   size_t table_section_index;
   uint32_t table_offset;
   int64_t pc_target;
@@ -7680,7 +7700,7 @@ static int typed_stored_value_from_direct_pointer_table_read(M68kRenderTypedStor
   }
   item = lookup_pointer_table_item_covering_address(lookup, table_section_index, table_offset);
   if (item == NULL) return 0;
-  memset(&empty_state, 0, sizeof(empty_state));
+  typed_state_zero_live(&empty_state);
   typed_memory_base_clear(&memory_base);
   memory_base.known = 1U;
   memory_base.section_index = table_section_index;
@@ -9360,7 +9380,7 @@ static void typed_read_clear_predicate_core(M68kTypedStateCore *);
 static void typed_tag_note_store(M68kRenderLookup *, M68kRenderTypedState *,
     const M68kRenderPlatformState *, const M68kInstructionIR *, size_t, uint32_t);
 
-static void typed_state_update_after_instruction(M68kRenderTypedState *state, M68kRenderLookup *lookup,
+static void typed_state_update_after_instruction_body(M68kRenderTypedState *state, M68kRenderLookup *lookup,
     const M68kRenderPlatformState *platform_state, size_t section_index, const M68kInstructionIR *instruction,
     const M68kDecodeCandidate *candidate, const M68kAnalysisFunctionSummary *local_effects, uint32_t offset,
     int record_table_load_consumers) {
@@ -10161,6 +10181,19 @@ static void typed_state_update_after_instruction(M68kRenderTypedState *state, M6
   typed_read_predicate_after(state, instruction, direct_test_relation);
 }
 
+static int typed_state_update_after_instruction(M68kRenderTypedState *state, M68kRenderLookup *lookup,
+    const M68kRenderPlatformState *platform_state, size_t section_index, const M68kInstructionIR *instruction,
+    const M68kDecodeCandidate *candidate, const M68kAnalysisFunctionSummary *local_effects, uint32_t offset,
+    int record_table_load_consumers) {
+  if(!typed_state_storage_valid(state)||!state->writable||state->mutation_failed) {
+    if(lookup)lookup->source_domain_error=1;
+    return typed_state_mutation_fail(state);
+  }
+  typed_state_update_after_instruction_body(state,lookup,platform_state,section_index,instruction,candidate,local_effects,offset,record_table_load_consumers);
+  if(state->mutation_failed){if(lookup)lookup->source_domain_error=1;return -1;}
+  return 0;
+}
+
 static int typed_reg_values_equal(const M68kRenderTypedRegValue *left,
     const M68kRenderTypedRegValue *right) {
   if (left == NULL || right == NULL) return 0;
@@ -10808,7 +10841,7 @@ static int typed_view_merge_field_slots(M68kTypedStateEdit *dest,
 static int typed_state_merge_views(M68kTypedStateEdit *dest,
     const M68kTypedStateRead *source, const M68kAnalysisPolicy *policy) {
   size_t index;
-  if(!typed_state_edit_valid(dest)||!typed_state_read_valid(source))return -1;
+  if(!typed_state_edit_valid(dest)||dest->value->mutation_failed||!typed_state_read_valid(source))return -1;
   int changed = 0;
   if (dest == NULL || source == NULL) return 0;
   if ((source->core->memory_write_barriers | dest->core->memory_write_barriers) != dest->core->memory_write_barriers) {
@@ -11455,7 +11488,7 @@ static int typed_flow_infer_local_helper_output_reg_at(M68kRenderLookup *lookup,
     const AmigaOsLibraryVectorInfo *expected_vector, unsigned depth, uint8_t *out_reg_kind,
     uint8_t *out_reg_index) {
   const M68kDecodeSectionIR *section;
-  M68kRenderTypedState typed_state;
+  M68K_TYPED_FIXED_LOCAL(typed_state);
   M68kRenderPlatformState platform_state;
   uint32_t cursor;
   if (out_reg_kind != NULL) *out_reg_kind = 0U;
@@ -11481,7 +11514,7 @@ static int typed_flow_infer_local_helper_output_reg_at(M68kRenderLookup *lookup,
     M68kTypedFlowCallResolution nested_resolution;
     M68kAnalysisFunctionSummary generated_platform_summary;
     const M68kAnalysisFunctionSummary *call_summary = NULL;
-    M68kRenderTypedState call_input_state;
+    M68K_TYPED_FIXED_LOCAL(call_input_state);
     if (!accepted_start_at(section, accepted_start[section_index], cursor)) break;
     candidate = find_candidate_at_offset_local(section, cursor);
     if (candidate == NULL || candidate->byte_count == 0U) break;
@@ -11526,8 +11559,8 @@ static int typed_flow_infer_local_helper_output_reg_at(M68kRenderLookup *lookup,
       call_summary = &generated_platform_summary;
       typed_state_copy(&call_input_state, &typed_state);
     }
-    typed_state_update_after_instruction(&typed_state, lookup, &platform_state, section->section_index,
-      &instruction, candidate, call_summary, candidate->offset, 0);
+    if(typed_state_update_after_instruction(&typed_state, lookup, &platform_state, section->section_index,
+      &instruction, candidate, call_summary, candidate->offset, 0))return 0; /* generation error latched in lookup */
     if (call_summary != NULL)
       typed_state_apply_function_summary_results(&typed_state, &call_input_state, lookup, call_summary,
         section->section_index, candidate->offset);
@@ -11808,10 +11841,11 @@ static void typed_state_project_layout_roots(const M68kRenderTypedState *typed, 
 
 /* The instruction-entry contract is shared by ordinary transfer and call
  * edges. It runs before call effects, never from a post-call output state. */
-static void typed_flow_instruction_input(const M68kRenderLookup *lookup,
+static int typed_flow_instruction_input(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section, const M68kRenderTypedFlowNode *node,
-    M68kRenderTypedState *typed, M68kRenderPlatformState *platform) {
-  typed_state_copy(typed, &node->typed_in);
+    const M68kRenderTypedState *incoming,M68kRenderTypedState *typed, M68kRenderPlatformState *platform) {
+  if(typed==incoming)return typed_state_mutation_fail(typed);
+  if(typed_state_copy(typed,incoming))return -1;
   *platform = node->platform_in;
   /* A provided root is the complete external-entry state, including explicit
    * unknowns. Reapplying declaration defaults here resurrects withdrawn roles
@@ -11828,6 +11862,7 @@ static void typed_flow_instruction_input(const M68kRenderLookup *lookup,
   }
   typed_state_import_layout_roots(typed, lookup, platform, section->section_index,
     node->candidate->offset);
+  return typed->mutation_failed?-1:0;
 }
 
 static void typed_state_apply_produced_storage_contracts(M68kRenderTypedState *state,
@@ -11916,10 +11951,10 @@ static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t secti
 done:free(json);json_builder_destroy(&b);return rc;
 }
 
-static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDecodeIR *decode, uint8_t **accepted_start,
-    const M68kDecodeSectionIR *section, const M68kRenderTypedFlowNode *node, int allow_lookup_storage,
+static int typed_flow_process_node_body(M68kRenderLookup *lookup, const M68kDecodeIR *decode, uint8_t **accepted_start,
+    const M68kDecodeSectionIR *section, const M68kRenderTypedFlowNode *node, const M68kRenderTypedState *incoming, int allow_lookup_storage,
     int record_typed_accesses, M68kRenderTypedState *out_typed_state, M68kRenderPlatformState *out_platform_state,
-    int *io_changed) {
+    int *io_changed, M68kTypedOwnedState *call_input_owner) {
   M68kInstructionIR instruction;
   const AmigaOsLibraryVectorInfo *chosen_vector;
   M68kTypedFlowCallResolution call_resolution;
@@ -11928,7 +11963,7 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   const M68kAnalysisFunctionSummary *selected_local_effects = NULL;
   const M68kAnalysisFunctionSummary *result_summary = NULL;
   M68kAnalysisFunctionSummary generated_platform_summary, guarded_local_summary;
-  M68kRenderTypedState call_input_state;
+  const M68kRenderTypedState *call_input_state=NULL;
   M68kRenderTypedStoredValue direct_table_value;
   uint8_t direct_table_value_known = 0U;
   uint8_t local_call_target_known = 0U;
@@ -11940,7 +11975,7 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
       out_typed_state == NULL || out_platform_state == NULL || node->candidate == NULL) {
     return -1;
   }
-  typed_flow_instruction_input(lookup, section, node, out_typed_state, out_platform_state);
+  if(typed_flow_instruction_input(lookup, section, node, incoming, out_typed_state, out_platform_state))return -1;
   if (m68k_decode_candidate_to_instruction(node->candidate, &instruction) != 0) return -1;
   const M68kSimFormMetadata *phase_metadata = m68k_sim_metadata_for_instruction(&instruction);
   if (phase_metadata && phase_metadata->flow_kind == M68K_SIM_FLOW_TRAP)
@@ -11980,10 +12015,12 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
       if (selected_local_effects &&
           function_summary_register_effect(selected_local_effects,M68K_ANALYSIS_REGISTER_ADDRESS,7U) !=
             M68K_FUNCTION_SUMMARY_LOCATION_PRESERVED &&
-          !lookup_configured_direct_function_summary(lookup,target_section_index,target_offset) &&
-          typed_flow_guarded_call_prefix(lookup,decode,accepted_start,target_section_index,target_offset,
-            out_typed_state,out_platform_state,&guarded_local_summary,allow_lookup_storage,io_changed))
-        selected_local_effects = &guarded_local_summary;
+          !lookup_configured_direct_function_summary(lookup,target_section_index,target_offset)) {
+        int prefix=typed_flow_guarded_call_prefix(lookup,decode,accepted_start,target_section_index,target_offset,
+            out_typed_state,out_platform_state,&guarded_local_summary,allow_lookup_storage,io_changed);
+        if(prefix<0)return -1;
+        if(prefix)selected_local_effects=&guarded_local_summary;
+      }
     } else {
       size_t table_section_index = 0U;
       uint32_t table_offset = 0U;
@@ -12121,7 +12158,9 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
   if ((instruction_has_call_flow_local(&instruction) || generated_platform_contract_selected != 0U) &&
       selected_local_effects != NULL &&
       selected_local_effects->result_contract_invalid == 0U && selected_local_effects->result_count != 0U) {
-    typed_state_copy(&call_input_state, out_typed_state);
+    M68kTypedStateRead before_call=typed_dense_read(out_typed_state);
+    if(typed_owned_freeze(call_input_owner,&before_call))return typed_state_mutation_fail(out_typed_state);
+    call_input_state=typed_owned_value(call_input_owner);
     result_summary = selected_local_effects;
     call_has_result_summary = 1U;
   }
@@ -12129,11 +12168,11 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
       definition_record_call_effect(lookup,(uint32_t)section->section_index,node->candidate->offset,
         node,local_call_target_known,target_section_index,target_offset,selected_local_effects,
         generated_platform_contract_selected)) return -1;
-  typed_state_update_after_instruction(out_typed_state, lookup, out_platform_state, section->section_index,
+  if(typed_state_update_after_instruction(out_typed_state, lookup, out_platform_state, section->section_index,
     &instruction, node->candidate, selected_local_effects, node->candidate->offset,
-    lookup->affine_entry_context == NULL);
+    lookup->affine_entry_context == NULL))return -1;
   if (call_has_result_summary != 0U)
-    typed_state_apply_function_summary_results(out_typed_state, &call_input_state, lookup, result_summary,
+    typed_state_apply_function_summary_results(out_typed_state, call_input_state, lookup, result_summary,
       section->section_index, node->candidate->offset);
   /* Sequential rendering drops terminal/call contexts. CFG successors may retain
    * literal hardware identities only across unchanged or proven preserved registers. */
@@ -12205,7 +12244,22 @@ static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDeco
     }
     if(!admitted_exit) typed_state_clear_all(out_typed_state);
   }
-  return 0;
+  return out_typed_state->mutation_failed?-1:0;
+}
+
+static int typed_flow_process_node_impl(M68kRenderLookup *lookup, const M68kDecodeIR *decode, uint8_t **accepted_start,
+    const M68kDecodeSectionIR *section, const M68kRenderTypedFlowNode *node, const M68kRenderTypedState *incoming, int allow_lookup_storage,
+    int record_typed_accesses, M68kRenderTypedState *out_typed_state, M68kRenderPlatformState *out_platform_state,
+    int *io_changed) {
+  M68kTypedOwnedState pre_call;typed_owned_init(&pre_call,typed_value_allocator(out_typed_state));
+  int rc=typed_flow_process_node_body(lookup,decode,accepted_start,section,node,incoming,allow_lookup_storage,
+    record_typed_accesses,out_typed_state,out_platform_state,io_changed,&pre_call);
+  typed_owned_destroy(&pre_call);
+  if(rc<0|| (out_typed_state&&out_typed_state->mutation_failed)) {
+    if(lookup)lookup->source_domain_error=1;
+    return -1;
+  }
+  return lookup&&lookup->source_domain_error?-1:rc;
 }
 
 /* Solving mutates transient states; only the converged recording walk may
@@ -12230,24 +12284,30 @@ static int typed_flow_process_node(M68kRenderLookup *lookup, const M68kDecodeIR 
   }
   uint8_t previous_recording=lookup->record_region_storage;
   lookup->record_region_storage=record_typed_accesses && lookup->routine_inputs && lookup->routine_inputs->storage_output;
-  result = typed_flow_process_node_impl(lookup, decode, accepted_start, section, node,
+  result = typed_flow_process_node_impl(lookup, decode, accepted_start, section, node, &node->typed_in,
     allow_lookup_storage, record_typed_accesses, out_typed_state, out_platform_state, io_changed);
   if (result == 0 && node->word_proof_ready)
     memcpy(out_platform_state->word_values, node->platform_out.word_values,
       sizeof(out_platform_state->word_values));
   lookup->record_region_storage=previous_recording;
   lookup->suppress_address_value_observations = before;
-  return lookup->routine_inputs && lookup->routine_inputs->failed ? -1 : result;
+  return out_typed_state->mutation_failed || (lookup->routine_inputs && lookup->routine_inputs->failed) ? -1 : result;
 }
 
 /* Keep cold cell capacity out of initialization traffic. Platform/control
  * fields are all live and must reset; typed inactive tails are unspecified. */
 static size_t typed_flow_node_initialize(M68kRenderTypedFlowNode *node) {
   memset(node,0,offsetof(M68kRenderTypedFlowNode,typed_in));
-  typed_state_zero_live(&node->typed_in);typed_state_zero_live(&node->typed_out);
+  m68k_typed_bind_fixed(&node->typed_in,&node->typed_in_backing);
+  m68k_typed_bind_fixed(&node->typed_out,&node->typed_out_backing);
   memset(&node->platform_in,0,sizeof(*node)-offsetof(M68kRenderTypedFlowNode,platform_in));
   return offsetof(M68kRenderTypedFlowNode,typed_in)+
-    2*typed_state_live_bytes(&node->typed_in)+sizeof(*node)-offsetof(M68kRenderTypedFlowNode,platform_in);
+    2*sizeof(M68kRenderTypedState)+sizeof(*node)-offsetof(M68kRenderTypedFlowNode,platform_in);
+}
+
+static void typed_flow_rebind_snapshot(M68kRenderTypedFlowNode *node) {
+  m68k_typed_rebind_fixed(&node->typed_in,&node->typed_in_backing);
+  m68k_typed_rebind_fixed(&node->typed_out,&node->typed_out_backing);
 }
 
 static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint8_t *accepted_start,
@@ -12888,6 +12948,8 @@ static int hardware_relative_refine_compare_edge(const M68kRenderLookup *lookup,
 static int typed_flow_provided_entry(const M68kRenderLookup *lookup,
     const M68kDecodeSectionIR *section,uint32_t offset,M68kRenderTypedState *typed,
     M68kRenderPlatformState *platform) {
+  if(!typed_state_storage_valid(typed)||!typed->writable||typed->mutation_failed)
+    return typed_state_mutation_fail(typed);
   M68kRoutineInputs *in=lookup->routine_inputs;
   if(!in) return 0;
   M68kRoutineInputDefinition d={0};
@@ -13006,6 +13068,7 @@ static int typed_flow_provided_entry(const M68kRenderLookup *lookup,
     dep.semantic_inputs_json=details;routine_record_dependency(lookup,&dep);
   }
   routine_dependency(lookup,M68K_ROUTINE_INPUT,(uint32_t)section->section_index,offset,0,0,0,0,0,d.identity);
+  if(typed->mutation_failed){in->failed=1;return -1;}
   return 1;
 invalid:
   in->failed=1;return -1;
@@ -13014,14 +13077,14 @@ invalid:
 static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size_t node_index,
     const M68kRenderLookup *lookup, const M68kDecodeSectionIR *section) {
   M68kRenderTypedFlowNode *node;
-  M68kRenderTypedState typed_input;
+  M68K_TYPED_FIXED_LOCAL(typed_input);
   M68kRenderPlatformState platform_input;
   int has_input;
   size_t predecessor_index;
   if (graph == NULL || node_index >= graph->node_count || graph->predecessor_offsets == NULL ||
       graph->predecessors == NULL) return 0;
   node = &graph->nodes[node_index];
-  memset(&typed_input, 0, sizeof(typed_input));
+  typed_state_zero_live(&typed_input);
   memset(&platform_input, 0, sizeof(platform_input));
   has_input = node->is_root != 0U;
   if (has_input && lookup->routine_inputs) {
@@ -13040,7 +13103,7 @@ static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size
     if (predecessor->has_out == 0U || !guarded_branch_allows_edge(lookup,graph,
         graph->predecessors[predecessor_index],node_index,section->section_index)) continue;
     const M68kRenderTypedState *edge = &predecessor->typed_out;
-    M68kRenderTypedState refined;
+    M68K_TYPED_FIXED_LOCAL(refined);
     /* Ordinary edges borrow the converged packet. Copy only for an active
      * read predicate; do not add a full state copy to every CFG predecessor. */
     size_t pred_index = graph->predecessors[predecessor_index];
@@ -13065,7 +13128,7 @@ static int typed_flow_recompute_node_input(M68kRenderTypedFlowGraph *graph, size
     for (size_t p = graph->call_predecessor_offsets[node_index];
         p < graph->call_predecessor_offsets[node_index + 1U]; ++p) {
       const M68kRenderTypedFlowNode *caller = &graph->nodes[graph->call_predecessors[p]];
-      M68kRenderTypedState entry;
+      M68K_TYPED_FIXED_LOCAL(entry);
       M68kRenderPlatformState platform;
       if (!caller->has_in) continue;
       typed_flow_call_entry_input(lookup, section, caller, &entry, &platform);
@@ -13192,11 +13255,11 @@ static int hardware_relative_analyze_graph(M68kRenderLookup *lookup, const M68kD
       node->candidate->offset);
     hardware_relative_apply_policy_inputs(&before, lookup->policy, section->section_index, node->candidate->offset);
     if (m68k_decode_candidate_to_instruction(node->candidate, &instruction) != 0) goto done;
-    M68kRenderTypedState scalar_state={0};
+    M68K_TYPED_FIXED_LOCAL(scalar_state);
     /* Borrow the current shared must-type context. Sparse WORD packets retain
      * only numeric cells; they never synthesize record owners or pointer roots. */
     M68kRenderPlatformState record_context;
-    typed_flow_instruction_input(lookup,section,node,&scalar_state,&record_context);
+    typed_flow_instruction_input(lookup,section,node,&node->typed_in,&scalar_state,&record_context);
     scalar_state.base_slot_count=0U;
     scalar_word_packet_unpack(&scalar_state,cell_inputs[index]);
     M68kScalarWordTransfer scalar=scalar_word_prepare(lookup,&scalar_state,&before,
@@ -13269,7 +13332,7 @@ static int hardware_relative_analyze_graph(M68kRenderLookup *lookup, const M68kD
       size_t successor = successor_index < node->successor_count ? node->successors[successor_index] : node->call_target;
       size_t predecessor_index;
       M68kRenderPlatformState input;
-      M68kRenderTypedState scalar_input={0};
+      M68K_TYPED_FIXED_LOCAL(scalar_input);
       int found = typed_flow_hardware_root(graph, successor);
       memset(&input, 0, sizeof(input));
       for (predecessor_index = graph->predecessor_offsets[successor];
@@ -13280,9 +13343,9 @@ static int hardware_relative_analyze_graph(M68kRenderLookup *lookup, const M68kD
         edge = outputs[predecessor];
         if (!hardware_relative_refine_dbf_edge(&graph->nodes[predecessor], &graph->nodes[successor], &edge)) continue;
         if (!hardware_relative_refine_compare_edge(lookup, graph, section->section_index, predecessor, successor, &edge)) continue;
-        M68kRenderTypedState scalar_edge={0};
+        M68K_TYPED_FIXED_LOCAL(scalar_edge);
         scalar_word_packet_unpack(&scalar_edge,cell_outputs[predecessor]);
-        if (!found) {input = edge;scalar_input=scalar_edge;}
+        if (!found) {input = edge;(void)typed_state_copy(&scalar_input,&scalar_edge);}
         else {(void)platform_state_merge_into(&input, &edge);
           (void)typed_state_merge_base_slots(&scalar_input,&scalar_edge,lookup->policy);}
         found = 1;
@@ -13347,9 +13410,9 @@ static int hardware_relative_analyze_graph(M68kRenderLookup *lookup, const M68kD
       }
     }
     if (has_word_index) {
-      M68kRenderTypedState typed_input;
+      M68K_TYPED_FIXED_LOCAL(typed_input);
       M68kRenderPlatformState unused_platform;
-      typed_flow_instruction_input(lookup, section, &graph->nodes[index], &typed_input, &unused_platform);
+      typed_flow_instruction_input(lookup, section, &graph->nodes[index], &graph->nodes[index].typed_in, &typed_input, &unused_platform);
       if (render_lookup_record_typed_struct_accesses(lookup, section->section_index, &typed_input, &proof,
           &instruction, graph->nodes[index].candidate->offset, 1, NULL, 1) != 0) goto done;
     }
@@ -13448,7 +13511,7 @@ static int typed_flow_solve_region_mode(M68kRenderLookup *lookup, const M68kDeco
     }
   }
   while (queue_count != 0U && node_visit_count < max_visits) {
-    M68kRenderTypedState next_typed_state;
+    M68K_TYPED_FIXED_LOCAL(next_typed_state);
     M68kRenderPlatformState next_platform_state;
     M68kRenderTypedFlowNode *node;
     size_t successor_index;
@@ -13521,7 +13584,7 @@ static int typed_flow_solve_region_mode(M68kRenderLookup *lookup, const M68kDeco
       graph->nodes[queue[queue_head]].candidate->offset, max_visits, queue_count) != 0) goto cleanup;
   if (final_pass) {
     for (node_index = 0U; node_index < graph->node_count; ++node_index) {
-      M68kRenderTypedState ignored_typed_state;
+      M68K_TYPED_FIXED_LOCAL(ignored_typed_state);
       M68kRenderPlatformState ignored_platform_state;
       if ((active && !active[node_index]) || graph->nodes[node_index].has_in == 0U) continue;
       if (record_visits) ++*record_visits;
@@ -13923,7 +13986,7 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     if(typed_flow_record_definition_dependencies(lookup,decode,local,&flow)) rc=-1;
     lookup->definition_dependencies=previous;lookup->definition_dependencies_user=previous_user;
   }
-  if(inputs->failed || lookup->typed_flow_incomplete_count) rc=-1;
+  if(inputs->failed || lookup->source_domain_error || lookup->typed_flow_incomplete_count) rc=-1;
   if(inputs->storage_output && inputs->storage_output->unknown_effect && !inputs->effect_output) {
     report->reason="region storage requires wider unknown/alias/call effect boundary";rc=1;goto done;
   }
@@ -13934,11 +13997,18 @@ done:
   typed_state_copy_work=parent_work;
   if(flow.graphs && flow.graphs[0].node_by_offset) {
     report->node_bytes=flow.graphs[0].node_count*sizeof(*flow.graphs[0].nodes);
-    report->node_state_capacity_bytes=flow.graphs[0].node_count*2*sizeof(M68kRenderTypedState);
+    report->node_state_capacity_bytes=0;
     for(size_t n=0;n<flow.graphs[0].node_count;++n) {
+      report->node_state_capacity_bytes+=typed_state_reserved_bytes(&flow.graphs[0].nodes[n].typed_in)+
+        typed_state_reserved_bytes(&flow.graphs[0].nodes[n].typed_out);
       report->node_state_live_bytes+=typed_state_live_bytes(&flow.graphs[0].nodes[n].typed_in);
       report->node_state_live_bytes+=typed_state_live_bytes(&flow.graphs[0].nodes[n].typed_out);
     }
+    report->fixed_state_copy_calls=state_work.fixed_copy_calls;
+    report->fixed_state_copy_bytes=state_work.fixed_copy_bytes;
+    report->owned_state_copy_calls=state_work.owned_copy_calls;
+    report->owned_state_copy_bytes=state_work.owned_copy_bytes;
+    report->owned_state_reserve_copy_bytes=state_work.owned_reserve_copy_bytes;
     report->typed_state_copy_calls=state_work.calls;
     report->typed_state_copy_bytes=state_work.bytes;
     report->typed_state_copy_capacity_bytes=state_work.capacity_bytes;
@@ -14072,10 +14142,10 @@ static void typed_flow_filter_nonapp_fallbacks(M68kRenderLookup *lookup, const M
           source_node_at(graph->node_by_offset,ref->ref.offset) != SIZE_MAX) {
         const M68kRenderTypedFlowNode *node = &graph->nodes[source_node_at(graph->node_by_offset,ref->ref.offset)];
         if (node->has_in) {
-          M68kRenderTypedState typed;
+          M68K_TYPED_FIXED_LOCAL(typed);
           M68kRenderPlatformState platform;
           uint8_t reg = ref->ref.base_reg;
-          typed_flow_instruction_input(lookup, &decode->sections[ref->section_index], node, &typed, &platform);
+          typed_flow_instruction_input(lookup, &decode->sections[ref->section_index], node, &node->typed_in, &typed, &platform);
           M68kHardwareRelativeBase hardware;
           int raw_hardware = !typed.app_addr_regs[reg].known &&
             typed_raw_hardware_value(&typed.addr_regs[reg], &hardware);
@@ -14263,7 +14333,7 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
       M68kRoutineDependency proof={.kind=M68K_ROUTINE_CLOSED_SOURCE_SUBJECT,
         .section=(uint32_t)s,.consumer=c->offset,.width=c->byte_count,.resolved_type=1};
       const M68kRenderTypedFlowNode *node=NULL;
-      M68kRenderTypedState input; M68kRenderPlatformState platform;
+      M68K_TYPED_FIXED_LOCAL(input); M68kRenderPlatformState platform;
       if(g && c->offset<g->node_by_offset_count && source_node_at(g->node_by_offset,c->offset)<g->node_count)
         node=&g->nodes[source_node_at(g->node_by_offset,c->offset)];
       if(m && m->flow_kind==M68K_SIM_FLOW_CALL) {
@@ -14275,7 +14345,7 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
       }
       if(!m || !node || !node->has_in) proof.name="missing converged instruction input";
       else {
-        typed_flow_instruction_input(lookup,section,node,&input,&platform);
+        typed_flow_instruction_input(lookup,section,node,&node->typed_in,&input,&platform);
         if(m->sp_effect_count && m->flow_kind!=M68K_SIM_FLOW_CALL && m->flow_kind!=M68K_SIM_FLOW_RETURN)
           proof.name="implicit stack effect";
         if(m->flow_conditional || (m->flow_kind!=M68K_SIM_FLOW_NONE && m->flow_kind!=M68K_SIM_FLOW_SEQUENTIAL &&
@@ -14421,7 +14491,7 @@ static int typed_flow_record_final_accesses(M68kRenderLookup *lookup, const M68k
     M68kRenderTypedFlowGraph *graph = &workflow->graphs[section_index];
     size_t node_index;
     for (node_index = 0U; node_index < graph->node_count; ++node_index) {
-      M68kRenderTypedState ignored_typed_state;
+      M68K_TYPED_FIXED_LOCAL(ignored_typed_state);
       M68kRenderPlatformState ignored_platform_state;
       if (graph->nodes[node_index].has_in == 0U) continue;
       if (typed_flow_process_node(lookup, decode, accepted_start, section, &graph->nodes[node_index], 0,
@@ -18156,16 +18226,29 @@ fail:
 
 static void typed_state_apply_function_summary_effects(M68kRenderTypedState *state,
     const M68kAnalysisFunctionSummary *summary) {
-  M68kRenderTypedState old_state;
+  const M68kRenderTypedState *old_state=state;
+  M68kTypedOwnedState input_snapshot;typed_owned_init(&input_snapshot,typed_value_allocator(state));
   M68kRenderTypedStackSlot preserved_stack_slots[M68K_RENDER_TYPED_STACK_SLOT_LIMIT];
   size_t preserved_stack_slot_count = 0U;
   uint8_t reg;
   int complete_partition = 1;
   if (state == NULL) return;
-  old_state = *state;
-  for (reg = 0U; reg < old_state.stack_slot_count; ++reg) {
-    if (old_state.stack_slots[reg].known != 0U && old_state.stack_slots[reg].caller_save_temporary != 0U)
-      preserved_stack_slots[preserved_stack_slot_count++] = old_state.stack_slots[reg];
+  if(!typed_state_storage_valid(state)||!state->writable||state->mutation_failed){typed_state_mutation_fail(state);return;}
+  int retain_inputs=0;
+  if(summary) {
+    for(size_t i=0;i<summary->memory_effect_count;++i)
+      retain_inputs|=summary->memory_effects[i].subject.kind==M68K_FUNCTION_SUMMARY_EFFECT_SUBJECT_INPUT;
+    for(size_t i=0;i<summary->escape_count;++i)
+      retain_inputs|=summary->escapes[i].sink_subject.kind==M68K_FUNCTION_SUMMARY_EFFECT_SUBJECT_INPUT;
+  }
+  if(retain_inputs) {
+    M68kTypedStateRead before=typed_dense_read(state);
+    if(typed_owned_freeze(&input_snapshot,&before)){typed_state_mutation_fail(state);goto done;}
+    old_state=typed_owned_value(&input_snapshot); /* independently retained input contribution */
+  }
+  for (reg = 0U; reg < old_state->stack_slot_count; ++reg) {
+    if (old_state->stack_slots[reg].known != 0U && old_state->stack_slots[reg].caller_save_temporary != 0U)
+      preserved_stack_slots[preserved_stack_slot_count++] = old_state->stack_slots[reg];
   }
   if (summary != NULL && summary->effects_invalid == 0U &&
       summary->register_effect_state == M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT) {
@@ -18187,7 +18270,7 @@ static void typed_state_apply_function_summary_effects(M68kRenderTypedState *sta
     typed_state_clear_all(state);
     for (reg = 0U; reg < preserved_stack_slot_count; ++reg) state->stack_slots[reg] = preserved_stack_slots[reg];
     state->stack_slot_count = preserved_stack_slot_count;
-    return;
+    goto done;
   }
   for (reg = 0U; reg < 8U; ++reg) {
     if (function_summary_register_effect(summary, M68K_ANALYSIS_REGISTER_DATA, reg) !=
@@ -18223,7 +18306,7 @@ static void typed_state_apply_function_summary_effects(M68kRenderTypedState *sta
   if (summary->memory_effect_state != M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ||
       summary->escape_effect_state != M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT) {
     typed_state_invalidate_opaque_memory_effects(state);
-    return;
+    goto done;
   }
   for (reg = 0U; reg < summary->memory_effect_count; ++reg) {
     uint8_t kind = summary->memory_effects[reg].kind;
@@ -18233,13 +18316,13 @@ static void typed_state_apply_function_summary_effects(M68kRenderTypedState *sta
         typed_state_invalidate_static_storage_subject(state, subject);
       } else if (subject->kind == M68K_FUNCTION_SUMMARY_EFFECT_SUBJECT_INPUT &&
           subject->input_index < summary->input_count) {
-        typed_state_invalidate_input_subject(state, summary, subject->input_index, &old_state);
+        typed_state_invalidate_input_subject(state, summary, subject->input_index, old_state);
       } else if (subject->kind == M68K_FUNCTION_SUMMARY_EFFECT_SUBJECT_STACK) {
         typed_state_invalidate_stack_subject(state, subject);
       } else {
         /* Abstract regions still lack a stable caller-side storage identity. */
         typed_state_clear_all(state);
-        return;
+        goto done;
       }
     }
     /* `nonaliasing_write` is already the precise negative alias proof: it
@@ -18253,14 +18336,14 @@ static void typed_state_apply_function_summary_effects(M68kRenderTypedState *sta
       typed_state_invalidate_static_storage_subject(state, sink);
     } else if (sink->kind == M68K_FUNCTION_SUMMARY_EFFECT_SUBJECT_INPUT &&
         sink->input_index < summary->input_count) {
-      typed_state_invalidate_input_subject(state, summary, sink->input_index, &old_state);
+      typed_state_invalidate_input_subject(state, summary, sink->input_index, old_state);
     } else if (sink->kind == M68K_FUNCTION_SUMMARY_EFFECT_SUBJECT_STACK) {
       typed_state_invalidate_stack_subject(state, sink);
     } else {
       /* An abstract escape sink has no caller-side identity in the typed
        * state, so retaining any cache would manufacture a non-alias proof. */
       typed_state_clear_all(state);
-      return;
+      goto done;
     }
   }
   if (summary->location_effect_count == 0U) {
@@ -18288,6 +18371,8 @@ static void typed_state_apply_function_summary_effects(M68kRenderTypedState *sta
       }
     }
   }
+done:
+  typed_owned_destroy(&input_snapshot);
 }
 
 static void render_lookup_materialize_typed_address_target(M68kRenderLookup *lookup,
@@ -21003,6 +21088,7 @@ int m68k_analysis_render_lookup_build_source_analysis(M68kRenderLookup *lookup,
       accepted_bytes == NULL || source_analysis == NULL) {
     return -1;
   }
+  if(lookup->source_domain_error)return -1;
   if (out_stats != NULL) {
     out_stats->platform_base_slot_count = (uint32_t)(lookup->global_base_slot_count + lookup->base_field_slot_count);
   }
@@ -21050,6 +21136,7 @@ int m68k_analysis_render_lookup_build_source_analysis(M68kRenderLookup *lookup,
     m68k_ir_section_analysis_destroy(&section_analysis);
     section_analysis_live = 0;
   }
+  if(lookup->source_domain_error)goto fail;
   arena_destroy(scratch_arena);
   return 0;
 fail:
@@ -21439,7 +21526,7 @@ int m68k_analysis_render_lookup_call_boundaries(M68kRenderLookup *lookup,const M
  * This is an observation of effects, not a second transfer implementation or
  * a register-state import API. No guest or platform runtime state is touched. */
 int m68k_analysis_call_effect_probe(const M68kAnalysisPolicy *policy,const M68kAnalysisFunctionSummary *summary,char **out) {
-  M68kRenderTypedState state={0},before;M68kRenderLookup lookup={0};M68kObject object={0};
+  M68K_TYPED_FIXED_LOCAL(state);M68K_TYPED_FIXED_LOCAL(before);M68kRenderLookup lookup={0};M68kObject object={0};
   JsonBuilder b={0};unsigned data=0,address=0;
   lookup.policy=policy;lookup.object=&object;object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   if(!out) return -1;*out=NULL;
@@ -21467,7 +21554,7 @@ int m68k_analysis_call_effect_probe(const M68kAnalysisPolicy *policy,const M68kA
       }
     }
   }
-  before=state;
+  if(typed_state_copy(&before,&state))return -1;
   state.base_slot_count=1;state.base_slots[0].known=1;state.base_slots[0].storage_id=1;
   state.base_slots[0].value.known=1;state.base_slots[0].value.struct_id=AMIGA_OS_STRUCT_ID_LIB;
   typed_state_apply_function_summary_effects(&state,summary);

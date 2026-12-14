@@ -538,19 +538,39 @@ typedef struct M68kRenderTypedFieldSlot {
   uint16_t zero_read_relation; \
   uint16_t zero_read_compare_value;
 typedef struct M68kTypedStateCore { M68K_TYPED_STATE_CORE_FIELDS } M68kTypedStateCore;
+/* Primary value: the semantic core and counted spans are independent of
+ * backing storage. Existing graph callers bind fixed backing; owned callers
+ * reserve one bounded block. Neither transfer nor join converts representations. */
 typedef struct M68kRenderTypedState {
-  /* Common initial sequence preserves existing dense field access and ABI.
-   * New read/edit kernels borrow this core without a payload conversion. */
   union { M68kTypedStateCore core; struct { M68K_TYPED_STATE_CORE_FIELDS }; };
-  M68kRenderTypedStackSlot stack_slots[M68K_RENDER_TYPED_STACK_SLOT_LIMIT];
-  size_t stack_slot_count;
-  M68kRenderTypedBaseSlot base_slots[M68K_RENDER_TYPED_BASE_SLOT_LIMIT];
-  size_t base_slot_count;
-  M68kRenderTypedFieldSlot field_slots[M68K_RENDER_TYPED_FIELD_SLOT_LIMIT];
-  size_t field_slot_count;
+  M68kRenderTypedStackSlot *stack_slots;
+  M68kRenderTypedBaseSlot *base_slots;
+  M68kRenderTypedFieldSlot *field_slots;
+  union { struct { size_t stack_slot_count, base_slot_count, field_slot_count; }; size_t counts[3]; };
+  size_t capacities[3];
+  unsigned mutation_failed, writable, fixed_backing;
+  struct M68kTypedOwnedState *storage_owner;
 } M68kRenderTypedState;
 #undef M68K_TYPED_STATE_CORE_FIELDS
-_Static_assert(offsetof(M68kRenderTypedState,stack_slots)==sizeof(M68kTypedStateCore),"dense core prefix changed");
+
+typedef struct M68kTypedFixedBacking {
+  M68kRenderTypedStackSlot stack_slots[M68K_RENDER_TYPED_STACK_SLOT_LIMIT];
+  M68kRenderTypedBaseSlot base_slots[M68K_RENDER_TYPED_BASE_SLOT_LIMIT];
+  M68kRenderTypedFieldSlot field_slots[M68K_RENDER_TYPED_FIELD_SLOT_LIMIT];
+} M68kTypedFixedBacking;
+
+static inline void m68k_typed_rebind_fixed(M68kRenderTypedState *s,M68kTypedFixedBacking *backing) {
+  s->stack_slots=backing->stack_slots;s->base_slots=backing->base_slots;s->field_slots=backing->field_slots;
+  s->capacities[0]=M68K_RENDER_TYPED_STACK_SLOT_LIMIT;s->capacities[1]=M68K_RENDER_TYPED_BASE_SLOT_LIMIT;
+  s->capacities[2]=M68K_RENDER_TYPED_FIELD_SLOT_LIMIT;s->writable=s->fixed_backing=1;s->storage_owner=NULL;
+}
+static inline void m68k_typed_bind_fixed(M68kRenderTypedState *s,M68kTypedFixedBacking *backing) {
+  *s=(M68kRenderTypedState){0};m68k_typed_rebind_fixed(s,backing);
+}
+/* Compatibility storage caller only; semantic functions always see the same
+ * primary value. Retire with stable graph/temporary ownership, not an adapter. */
+#define M68K_TYPED_FIXED_LOCAL(name) M68kTypedFixedBacking name##_backing; \
+  M68kRenderTypedState name; m68k_typed_bind_fixed(&name,&name##_backing)
 
 
 typedef struct M68kAcceptedCallUse {
@@ -563,6 +583,7 @@ typedef struct M68kRenderTypedFlowNode {
   const M68kDecodeCandidate *candidate;
   M68kRenderTypedState typed_in;
   M68kRenderTypedState typed_out;
+  M68kTypedFixedBacking typed_in_backing, typed_out_backing;
   M68kRenderPlatformState platform_in;
   M68kRenderPlatformState platform_out;
   size_t *successors; /* One compact graph-owned edge pool, not a fixed fanout. */
@@ -1020,6 +1041,8 @@ typedef struct M68kRoutineSolveReport {
   size_t node_state_capacity_bytes, node_state_live_bytes;
   size_t typed_state_copy_calls, typed_state_copy_bytes, typed_state_copy_capacity_bytes;
   size_t typed_state_clear_calls, typed_state_clear_bytes, typed_state_clear_capacity_bytes;
+  size_t fixed_state_copy_calls, fixed_state_copy_bytes;
+  size_t owned_state_copy_calls, owned_state_copy_bytes, owned_state_reserve_copy_bytes;
   double cpu_seconds;
   const char *reason;
 } M68kRoutineSolveReport;

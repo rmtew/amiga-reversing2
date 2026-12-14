@@ -5,6 +5,7 @@
  * lose the identity. */
 typedef struct M68kLoopEntrySnapshot {
   M68kRenderTypedState typed;
+  M68kTypedFixedBacking backing;
   M68kRenderPlatformState platform;
 } M68kLoopEntrySnapshot;
 
@@ -125,7 +126,7 @@ static int loop_cell_root_matches(const M68kLoopEntryRoot *root, const M68kRende
 static void typed_flow_refine_loop_cell_edge(const M68kRenderTypedFlowGraph *graph,
     const M68kRenderLookup *lookup, size_t tail, size_t next, M68kRenderTypedState *state) {
   const M68kLoopCellSummary *c = typed_flow_loop_cell_edge(graph, tail, next);
-  M68kRenderTypedState entry;
+  M68K_TYPED_FIXED_LOCAL(entry);
   if (!c || !c->entry_count) return;
   for (size_t i = 0U; i < c->body_count; ++i) {
     size_t n = c->body[i];
@@ -467,6 +468,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   M68kAffineEntryContext context = {0};
   M68kLoopEntryRoot roots[M68K_LOOP_ROOT_LIMIT];
   M68kLoopEntrySnapshot entry;
+  m68k_typed_bind_fixed(&entry.typed,&entry.backing);
   M68kLoopRangeRow *rows = NULL;
   M68kRenderTypedFlowNode *retained_nodes=NULL;
   M68kLoopFieldRow *fields = NULL;
@@ -543,7 +545,7 @@ static int counter_loop_prove(M68kRenderLookup *lookup, const M68kDecodeIR *deco
   if(lookup->retain_edit_flow && !preserve_cells) {
     retained_nodes=malloc(body_count*sizeof(*retained_nodes));
     if(!retained_nodes) goto allocation;
-    for(size_t i=0;i<body_count;++i) retained_nodes[i]=graph->nodes[body[i]];
+    for(size_t i=0;i<body_count;++i){retained_nodes[i]=graph->nodes[body[i]];typed_flow_rebind_snapshot(&retained_nodes[i]);}
   }
   for (size_t i = 0U; i < body_count; ++i) {
     M68kRenderTypedFlowNode *node = &graph->nodes[body[i]];
@@ -881,7 +883,7 @@ cleanup:
   }
   lookup->affine_entry_context = NULL;
   for (size_t i = 0U; i < body_count; ++i) graph->nodes[body[i]].has_in = graph->nodes[body[i]].has_out = 0U;
-  if(retained_nodes) for(size_t i=0;i<body_count;++i) graph->nodes[body[i]]=retained_nodes[i];
+  if(retained_nodes) for(size_t i=0;i<body_count;++i){graph->nodes[body[i]]=retained_nodes[i];typed_flow_rebind_snapshot(&graph->nodes[body[i]]);}
   free(retained_nodes);
   affine_entry_destroy(&context); free(body); free(queue); free(rows); free(fields); return result;
 }
@@ -942,6 +944,7 @@ static int typed_flow_record_app_loop_ranges(M68kRenderLookup *lookup, const M68
           edge->iterations = (uint32_t)word->values[0] + 1U;
           edge->snapshot = malloc(sizeof(*edge->snapshot));
           if (!edge->snapshot) { result = -1; goto done; }
+          m68k_typed_bind_fixed(&edge->snapshot->typed,&edge->snapshot->backing);
           typed_state_copy(&edge->snapshot->typed, &node->typed_out); edge->snapshot->platform = node->platform_out;
           snapshot_bytes += sizeof(*edge->snapshot);
         }

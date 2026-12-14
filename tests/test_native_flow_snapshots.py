@@ -162,7 +162,7 @@ def test_actual_join_and_effects_expose_live_value_boundary(tmp_path,record_prop
     assert all(r['compact_four_states_owned']+r['compatibility_scratch_owned']>r['dense_four_states_owned']
                for r in rows if r['cells_per_domain']==32)
     record_property('live_value_boundary',{'rows':rows,
-        'candidate_verdict':'BLOCKED: direct common live-value kernels and explicit snapshot ownership required',
+        'candidate_verdict':'REJECT legacy expanded live-value codec; primary mutation uses direct shared values',
         'scope':'actual typed join/opaque memory+escape operator, not full instruction/solver or normal save qualification'})
 
 
@@ -196,6 +196,8 @@ def test_direct_join_read_spans_and_owned_snapshot_contract(tmp_path,record_prop
     rows=[json.loads(line) for line in result.stdout.splitlines()]
     assert len(rows)==20 and all(r['direct_parity'] and r['dense_packet_copy_bytes']==0 for r in rows)
     assert all(r['failed_reserve_requests']==1 for r in rows if r['cells_per_domain']<32)
+    record_property('direct_state_views',{'rows':rows,'oracle_commit':'9d29723a',
+        'scope':'actual shared join/equality; original capacity ceiling is independently asserted below'})
     # Same v35 values and complete four-copy workflow, including commit and
     # retained restore; neither the initial imports nor control bytes disappear.
     baseline=json.loads((ROOT/'docs/validation/restore-live-value-boundary-v35.json').read_text())['discriminator']['observations']['rows']
@@ -216,26 +218,55 @@ def test_real_transfer_entry_and_effect_share_direct_edit_contract(tmp_path):
 
     A direct join alone cannot adopt normal flow: entry construction, transfer
     and unknown-memory effect mutation must accept the same direct edit lease.
-    This deliberately stays red while those actual producers require Dense*.
+    Storage bindings and fallible setters distinguish this contract from the old Dense* signature; the actual producers have one shared primary value.
     """
     source=tmp_path/'connected-state-contract.c'
     source.write_text(r'''
 #include "m68k_analysis_render_lookup.c"
-typedef void (*DirectEntry)(const M68kRenderLookup *, const M68kDecodeSectionIR *,
-  const M68kRenderTypedFlowNode *, M68kTypedStateEdit *, M68kRenderPlatformState *);
+typedef int (*DirectEntry)(const M68kRenderLookup *, const M68kDecodeSectionIR *,
+  const M68kRenderTypedFlowNode *, const M68kRenderTypedState *, M68kRenderTypedState *, M68kRenderPlatformState *);
 typedef int (*DirectTransfer)(M68kRenderLookup *, const M68kDecodeIR *, uint8_t **,
-  const M68kDecodeSectionIR *, const M68kRenderTypedFlowNode *, int, int,
-  M68kTypedStateEdit *, M68kRenderPlatformState *, int *);
-typedef int (*DirectEffects)(M68kRenderLookup *, M68kTypedStateEdit *,
+  const M68kDecodeSectionIR *, const M68kRenderTypedFlowNode *, const M68kRenderTypedState *, int, int,
+  M68kRenderTypedState *, M68kRenderPlatformState *, int *);
+typedef int (*DirectEffects)(M68kRenderLookup *, M68kRenderTypedState *,
   uint32_t,uint32_t,uint32_t,uint32_t,const M68kAnalysisFunctionSummary *,int);
+_Static_assert(_Generic(&((M68kRenderTypedState *)0)->stack_slots,M68kRenderTypedStackSlot **:1,default:0),
+  "primary mutation still owns fixed array storage");
+_Static_assert(_Generic(&typed_state_set_memory_cell,int (*)(M68kRenderTypedState *,uint32_t,const M68kRenderTypedStoredValue *):1,default:0),
+  "cell mutation cannot distinguish failed reservation from saturation");
 _Static_assert(_Generic(&typed_flow_instruction_input,DirectEntry:1,default:0),
-  "normal entry still constructs a dense state");
+  "normal entry lacks the fallible primary-value contract");
 _Static_assert(_Generic(&typed_flow_process_node_impl,DirectTransfer:1,default:0),
-  "normal transfer still requires a dense mutable state");
+  "normal transfer lacks the shared primary-value contract");
 _Static_assert(_Generic(&typed_region_apply_call_memory,DirectEffects:1,default:0),
-  "unknown memory/escape operator still requires a dense mutable state");
+  "opaque effect operator lacks the shared primary-value contract");
 ''')
     result=subprocess.run(['cc','-std=c11','-fsyntax-only','-DM68K_TRACK_ALLOCATIONS',
         '-include',str(ROOT/'src/util_allocation_scope.h'),'-I',str(ROOT/'src'),str(source)],
         cwd=ROOT,capture_output=True,text=True)
     assert result.returncode==0,result.stderr
+
+
+def test_shared_primary_mutation_faults_and_actual_transfer(tmp_path,record_property):
+    import json
+    from amiga_reversing.disasm.c_backend import assemble_platform_source_text_with_c_backend
+    data,_=assemble_platform_source_text_with_c_backend('amiga-raw',
+        ' section code,code\n moveq #7,d0\n move.l d0,-(sp)\n move.l (sp)+,d1\n bsr.w callee\n rts\ncallee: rts\n',project_root=ROOT)
+    original=tmp_path/'transfer.bin';original.write_bytes(data)
+    binary=tmp_path/'mutation-contract'
+    command=['cc','-std=c11','-O1','-ffunction-sections','-fdata-sections','-fsanitize=undefined',
+        '-DM68K_TRACK_ALLOCATIONS','-include',str(ROOT/'src/util_allocation_scope.h'),'-I',str(ROOT/'src'),
+        str(ROOT/'tests/fixtures/native_snapshot/mutation_contract.c'),'-L',str(ROOT/'src/build'),
+        '-lamiga_backend','-lm','-lcrypto','-Wl,--gc-sections','-Wl,-rpath,'+str(ROOT/'src/build'),'-o',str(binary)]
+    build=subprocess.run(command,cwd=ROOT,capture_output=True,text=True)
+    assert build.returncode==0,build.stderr
+    run=subprocess.run([str(binary),str(original)],capture_output=True,text=True)
+    assert run.returncode==0,run.stderr
+    values=[json.loads(line) for line in run.stdout.splitlines()]
+    rows=[r for r in values if not r.get('controls')]
+    controls=[r for r in values if r.get('controls')]
+    assert len(rows)==20 and all(r['parity'] and not r['fixed_expansion_copies'] for r in rows)
+    assert len(controls)==1 and controls[0]['full_call_runs']==2 and controls[0]['full_call_completed']==1
+    assert controls[0]['precall_failed_draft'] and controls[0]['live_after_release']==0
+    record_property('primary_mutation_contract',{'rows':rows,'controls':controls[0],
+        'scope':'actual entry, decoded instruction/call/effect, pre-call capture and commit/refusal seam; normal graph slots still fixed'})
