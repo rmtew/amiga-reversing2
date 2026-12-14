@@ -39,6 +39,10 @@ def test_normal_resource_fixture_admission_keeps_owned_output_authority(tmp_path
 @pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('operation',['field','call_effect'])
 def test_normal_native_resource_handoff(tmp_path,disk,operation,record_property):
+    _normal_native_resource_handoff(tmp_path,disk,operation,record_property)
+
+
+def _normal_native_resource_handoff(tmp_path,disk,operation,record_property,verify=None):
     import contextlib,copy,json,time
     from tests.restore_workflow.persistent_session import fixture_case,field_batch
     from tests.restore_workflow.cases import OperationRefusal
@@ -82,9 +86,94 @@ def test_normal_native_resource_handoff(tmp_path,disk,operation,record_property)
             'native_calls':outputs,'preimage_mismatches':mismatches,'refusal':refusal,'instrumented_elapsed':time.perf_counter()-began,
             'total_work':totals(work)},sort_keys=True))
         if saved:
+            if verify:verify(client,f,route_or_start,route,saved['revision'],False)
             assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)['revision']==base
+            if verify:verify(client,f,route_or_start,route,base,True)
         else:assert client.ready()['revision']==base,'failed transaction lost the original HEAD'
         assert saved is not None,refusal
         if operation=='call_effect':
             assert allocation['native_allocation_calls'] <= 350, allocation
             assert allocation['native_allocation_requested_bytes'] <= 2768552, allocation
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('operation',['field','call_effect'])
+def test_normal_transaction_requires_primary_owned_lifetime(tmp_path,disk,operation,record_property):
+    """The helper-only seam is insufficient for an actual normal transaction.
+
+    Reuse the existing real save/owned-source-preimage/rollback witness. Field
+    is a measured control, not credit for adopting the call-effect lifetime.
+    These counters are the current dense packet API and retained value payload;
+    bookkeeping and allocator request/peak figures remain separate.
+    """
+    observations=[]
+    def capture(name,value):
+        if name=='native_resource_handoff':
+            import json
+            observations.append(json.loads(value))
+    verified=[]
+    def verify(client,fixture,start,route,revision,inverse):
+        from tests.restore_workflow.fixture import fresh_server
+        offsets=(6,) if operation=='field' else (start+26,start+44)
+        expected_name='Pair_second' if operation=='call_effect' or inverse else 'Pair_resource'
+        expected_present=operation=='field' or inverse
+        rows=[]
+        for offset in offsets:
+            actual=client.call('inspect',expected_revision=revision,source_offset=offset,
+                               include_outgoing_references=True,**route)
+            assert actual['revision']==actual['outgoing_references']['revision']==revision
+            assert (expected_name in str(actual))==expected_present
+            rows.append((offset,actual))
+        with fresh_server() as (fresh,_):
+            reopened=MemberSession(fresh,fixture)
+            assert reopened.ready()['revision']==revision
+            for offset,actual in rows:
+                assert reopened.call('inspect',expected_revision=revision,source_offset=offset,
+                                     include_outgoing_references=True,**route)==actual
+        if not inverse:
+            if disk:
+                # fixture_case's disk transport intentionally has no raw
+                # `original` fixture field. Read the authenticated owner,
+                # matching the existing composed-view oracle.
+                from tests.test_accepted_call_boundary import normal_owner
+                from amiga_reversing.tools import definition_checkpoint as dc
+                owner=normal_owner(fixture,True);document=owner.document()
+                clean,artifact,_=dc.migrate(owner.original,document['policy'],member=document['member'],
+                    source_revision='owned-lifetime-independent-source',load_address=document['context']['load_address'],
+                    entry_address=document['context']['entry_address'],capture_source_definitions=True)
+                try:
+                    for family in ('source_globals','source_selections','source_presentation'):
+                        assert document[family]==clean[family],family
+                finally:artifact.close()
+            else:
+                from tests.restore_workflow.cases import clean_reopen_agreement
+                clean_reopen_agreement(client)
+        verified.append({'revision':revision,'inverse':inverse,'offsets':list(offsets),
+                         'source_and_outgoing_exact_after_restart':True,'full_native_oracle':not inverse})
+    _normal_native_resource_handoff(tmp_path,disk,operation,capture,verify)
+    assert len(observations)==1
+    row=observations[0]
+    required=('nodes','visits','typed_state_copy_calls','typed_state_copy_bytes',
+              'typed_state_copy_capacity_bytes','node_state_capacity_bytes','node_state_live_bytes')
+    calls=row['native_calls']
+    assert calls and all(all(key in c for key in required) for c in calls), 'inactive lifetime observer'
+    summary={**{key:row[key] for key in ('disk','operation','worker_allocator','preimage_mismatches','refusal')},
+             'native_lifetimes':[{key:c[key] for key in required} for c in calls]}
+    summary['normal_view_and_inverse']=verified
+    assert len(verified)==2
+    record_property('normal_owned_lifetime',summary)
+    assert all(c['nodes']>0 and c['visits']>=c['nodes'] for c in calls)
+    assert not row['preimage_mismatches'] and row['refusal'] is None
+    if operation=='field':return
+    # No dense payload copies/expansion in this adopted lifetime. A compact
+    # value still has nonzero active copy traffic and explicit owner overhead;
+    # these legacy packet counters must not be renamed into that new traffic.
+    violations=[]
+    for index,c in enumerate(calls):
+        if c['typed_state_copy_calls']:
+            violations.append({'producer':index,'dense_packet_copy_calls':c['typed_state_copy_calls'],
+                               'active_bytes':c['typed_state_copy_bytes']})
+        if c['node_state_capacity_bytes']>c['node_state_live_bytes']:
+            violations.append({'producer':index,'retained_payload_capacity':c['node_state_capacity_bytes'],
+                               'active_payload_bytes':c['node_state_live_bytes']})
+    assert not violations, ('normal transaction still uses dense entry/transfer/retention',violations)

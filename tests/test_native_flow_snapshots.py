@@ -209,3 +209,33 @@ def test_direct_join_read_spans_and_owned_snapshot_contract(tmp_path,record_prop
 
     record_property('direct_state_views',{'rows':rows,'oracle_commit':'9d29723a',
         'scope':'join/equality/owned-state seam only, no ordinary-save or latency credit'})
+
+
+def test_real_transfer_entry_and_effect_share_direct_edit_contract(tmp_path):
+    """Compile the existing semantic symbols, not another solver or adapter.
+
+    A direct join alone cannot adopt normal flow: entry construction, transfer
+    and unknown-memory effect mutation must accept the same direct edit lease.
+    This deliberately stays red while those actual producers require Dense*.
+    """
+    source=tmp_path/'connected-state-contract.c'
+    source.write_text(r'''
+#include "m68k_analysis_render_lookup.c"
+typedef void (*DirectEntry)(const M68kRenderLookup *, const M68kDecodeSectionIR *,
+  const M68kRenderTypedFlowNode *, M68kTypedStateEdit *, M68kRenderPlatformState *);
+typedef int (*DirectTransfer)(M68kRenderLookup *, const M68kDecodeIR *, uint8_t **,
+  const M68kDecodeSectionIR *, const M68kRenderTypedFlowNode *, int, int,
+  M68kTypedStateEdit *, M68kRenderPlatformState *, int *);
+typedef int (*DirectEffects)(M68kRenderLookup *, M68kTypedStateEdit *,
+  uint32_t,uint32_t,uint32_t,uint32_t,const M68kAnalysisFunctionSummary *,int);
+_Static_assert(_Generic(&typed_flow_instruction_input,DirectEntry:1,default:0),
+  "normal entry still constructs a dense state");
+_Static_assert(_Generic(&typed_flow_process_node_impl,DirectTransfer:1,default:0),
+  "normal transfer still requires a dense mutable state");
+_Static_assert(_Generic(&typed_region_apply_call_memory,DirectEffects:1,default:0),
+  "unknown memory/escape operator still requires a dense mutable state");
+''')
+    result=subprocess.run(['cc','-std=c11','-fsyntax-only','-DM68K_TRACK_ALLOCATIONS',
+        '-include',str(ROOT/'src/util_allocation_scope.h'),'-I',str(ROOT/'src'),str(source)],
+        cwd=ROOT,capture_output=True,text=True)
+    assert result.returncode==0,result.stderr
