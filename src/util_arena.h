@@ -60,6 +60,8 @@ char *arena_strndup(Arena *arena, const char *text, size_t length);
 ArenaMark arena_mark(Arena *arena);
 void arena_rewind(Arena *arena, ArenaMark mark);
 void arena_reset(Arena *arena);
+/* Operation-owned scratch: retire all values, retain only allocation capacity. */
+void arena_reset_reuse(Arena *arena);
 ArenaStats arena_stats(const Arena *arena);
 /* Requested live malloc storage, including arena/block headers; not used bytes or RSS. */
 size_t arena_owned_requested_bytes(const Arena *arena);

@@ -12589,7 +12589,7 @@ static void typed_flow_workflow_destroy(M68kRenderTypedFlowWorkflow *workflow) {
     for (section_index = 0U; section_index < workflow->section_count; ++section_index)
       typed_flow_graph_destroy(&workflow->graphs[section_index]);
   }
-  if(workflow->borrowed_arena)arena_reset(workflow->arena);else arena_destroy(workflow->arena);
+  if(workflow->borrowed_arena)arena_reset_reuse(workflow->arena);else arena_destroy(workflow->arena);
   if(workflow->values) {
     assert(workflow->values->flows);--workflow->values->flows;
     if(!workflow->values->flows)m68k_analysis_render_lookup_release_typed_values(workflow->value_owner);

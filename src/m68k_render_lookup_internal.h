@@ -603,6 +603,7 @@ typedef struct M68kRenderTypedFlowNode {
 /* A synchronous region transaction owns this exact-sized contiguous buffer.
  * Only capacity is reused between epochs; no values, edges or policy pointers
  * survive the reset. It is never attached to a listing or saved revision. */
+typedef struct M68kRegionPipeline M68kRegionPipeline;
 typedef struct M68kRoutineNodeWorkspace {
   M68kRenderTypedFlowNode *nodes;
   size_t capacity, allocations, initialized_bytes, peak_arena_capacity;
@@ -610,6 +611,8 @@ typedef struct M68kRoutineNodeWorkspace {
   Arena *solve_arena; /* Operation-owned scratch; no facts survive a solve. */
   uint8_t reuse_solve_arena;
   size_t policy_parse_passes,policy_view_copy_bytes;
+  Arena *value_arena; /* no typed slot identity survives a solve */
+  M68kRegionPipeline *pipeline; /* one borrowed-input/owned-scratch transaction */
 } M68kRoutineNodeWorkspace;
 
 typedef struct M68kRenderTypedAccess {
@@ -1054,6 +1057,9 @@ typedef struct M68kRoutineSolveReport {
   const char *reason;
 } M68kRoutineSolveReport;
 int m68k_render_lookup_build_region(M68kRenderLookup *,const M68kObject *,const M68kDecodeIR *,const M68kFactIR *,const M68kAnalysisPolicy *,uint8_t **);
+int m68k_render_lookup_build_region_borrowed(M68kRenderLookup *,const M68kObject *,const M68kDecodeIR *,const M68kFactIR *,const M68kAnalysisPolicy *,uint8_t **,Arena *);
+void m68k_routine_workspace_destroy(M68kRoutineNodeWorkspace *);
+Arena *m68k_region_pipeline_views(M68kRoutineNodeWorkspace *,const void *,uint32_t,uint32_t);
 int m68k_facts_v2_visit_named_labels(const M68kObject *,const M68kAnalysisPolicy *,
  int (*)(void *,uint32_t,uint32_t,uint8_t),void *);
 int m68k_facts_v2_join_source_labels(const M68kObject *,const M68kDecodeIR *,
@@ -1121,6 +1127,7 @@ struct M68kRenderLookup {
   M68kRenderStaticRecordArray *static_record_arrays;
   size_t static_record_array_count;
   Arena *arena;
+  uint8_t borrowed_arena;
   struct M68kTypedSlotPool *typed_values;
   struct M68kAffineEntryContext *affine_entry_context;
   uint8_t suppress_address_value_observations; /* Intermediate CFG states are non-admitting. */

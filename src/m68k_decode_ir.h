@@ -72,6 +72,7 @@ typedef struct M68kDecodeSectionIR {
 
 typedef struct M68kDecodeIR {
   Arena *arena;
+  uint8_t borrowed_arena; /* synchronous operation scratch, not persistent decode */
   M68kDecodeSectionIR *sections;
   size_t section_count;
   size_t section_capacity;

@@ -16,7 +16,7 @@ typedef struct M68kTypedSlotPool {
   struct M68kTypedSlotFrame *frame;
   size_t requested_bytes,live_bytes,peak_bytes,reservations,reuses,reserve_copy_bytes;
   size_t fail_at,flows,stable_values;
-  unsigned failed;
+  unsigned failed,borrowed_arena;
 } M68kTypedSlotPool;
 typedef struct M68kTypedSlotFrame {
   M68kTypedSlotPool *pool;
@@ -27,10 +27,13 @@ static M68kTypedSlotPool *typed_lookup_slots(const M68kRenderLookup *lookup) {
   if(!lookup)return NULL;
   M68kRenderLookup *owner=(M68kRenderLookup *)lookup;
   if(!owner->typed_values) {
-    Arena *arena=arena_create(16384);
+    M68kRoutineNodeWorkspace *workspace=lookup->routine_inputs?lookup->routine_inputs->node_workspace:NULL;
+    unsigned borrowed=workspace&&workspace->reuse_solve_arena;
+    if(borrowed&&!workspace->value_arena)workspace->value_arena=arena_create(16384);
+    Arena *arena=borrowed?workspace->value_arena:arena_create(16384);
     M68kTypedSlotPool *p=arena?arena_calloc(arena,1,sizeof(*p)):NULL;
-    if(!p){arena_destroy(arena);owner->source_domain_error=1;return NULL;}
-    p->arena=arena;owner->typed_values=p;
+    if(!p){if(!borrowed)arena_destroy(arena);owner->source_domain_error=1;return NULL;}
+    p->arena=arena;p->borrowed_arena=borrowed;owner->typed_values=p;
   }
   return owner->typed_values;
 }
@@ -38,7 +41,8 @@ void m68k_analysis_render_lookup_release_typed_values(M68kRenderLookup *lookup) 
   if(!lookup||!lookup->typed_values)return;
   M68kTypedSlotPool *p=lookup->typed_values;
   assert(!p->flows&&!p->frame);
-  Arena *arena=p->arena;lookup->typed_values=NULL;arena_destroy(arena);
+  Arena *arena=p->arena;unsigned borrowed=p->borrowed_arena;lookup->typed_values=NULL;
+  if(borrowed)arena_reset_reuse(arena);else arena_destroy(arena);
 }
 static void typed_slot_init(M68kRenderTypedState *s,M68kTypedSlotPool *p) {
   *s=(M68kRenderTypedState){0};s->slot_pool=p;s->writable=1;

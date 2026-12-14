@@ -64,12 +64,12 @@ def _normal_native_resource_handoff(tmp_path,disk,operation,record_property,veri
                 'capture_work':[g['work'] for g in value.native.get('canonical_programs',[])],
                 'unit_count':len(value.native['instructions'])})
             return value
-        def preimage(owner,updates,before_expressions,after_expressions):
+        def preimage(owner,updates,before_expressions,after_expressions,**kwargs):
             for offset in updates:
                 _,_,cell=primary.at(owner,offset)
                 old=[r for r in before_expressions if r.get('source_offset',0)==offset]
                 if cell[5]!=old:mismatches.append({'source_offset':offset,'stored':cell[5],'native_before':old})
-            return replace(owner,updates,before_expressions,after_expressions)
+            return replace(owner,updates,before_expressions,after_expressions,**kwargs)
         if operation=='call_effect':
             doc=current(client,disk).document();contract=copy.deepcopy(next(r for r in doc['policy']['function_summaries'] if r['entry_offset']==route_or_start+38))
             for effect in contract['effects']['registers']['locations']:

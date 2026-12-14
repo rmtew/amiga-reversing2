@@ -402,9 +402,9 @@ void m68k_decode_ir_init(M68kDecodeIR *ir) {
 void m68k_decode_ir_destroy(M68kDecodeIR *ir) {
   Arena *arena;
   if (ir == NULL) return;
-  arena = ir->arena;
+  arena = ir->arena;uint8_t borrowed=ir->borrowed_arena;
   memset(ir, 0, sizeof(*ir));
-  arena_destroy(arena);
+  if(borrowed)arena_reset_reuse(arena);else arena_destroy(arena);
 }
 
 static void set_instruction_operand_from_candidate(M68kOperandIR *operand, uint8_t kind,
@@ -473,10 +473,10 @@ int m68k_decode_ir_build_object_sections(M68kDecodeIR *ir, const M68kObject *obj
   if (ir->arena == NULL) {
     m68k_decode_ir_init(ir);
   } else {
-    Arena *arena = ir->arena;
-    arena_reset(arena);
+    Arena *arena = ir->arena;uint8_t borrowed=ir->borrowed_arena;
+    if(borrowed)arena_reset_reuse(arena);else arena_reset(arena);
     memset(ir, 0, sizeof(*ir));
-    ir->arena = arena;
+    ir->arena = arena;ir->borrowed_arena=borrowed;
   }
   if (ir->arena == NULL) goto oom;
   if (!ARENA_BUILDER_INIT_TYPED(&section_builder, ir->arena, M68kDecodeSectionIR, 4U)) goto oom;

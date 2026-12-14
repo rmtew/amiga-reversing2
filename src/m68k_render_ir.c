@@ -7828,7 +7828,7 @@ void m68k_render_lookup_destroy(M68kRenderLookup *lookup) {
   if (lookup == NULL) return;
   m68k_analysis_render_lookup_release_source_flow(lookup);
   m68k_analysis_render_lookup_release_typed_values(lookup);
-  arena_destroy(lookup->arena);
+  if(lookup->borrowed_arena)arena_reset_reuse(lookup->arena);else arena_destroy(lookup->arena);
   memset(lookup, 0, sizeof(*lookup));
 }
 
@@ -8371,12 +8371,13 @@ static void render_lookup_mark_code_interior_operand_anchor_labels(M68kRenderLoo
 
 static int render_lookup_build_mode(M68kRenderLookup *lookup, const M68kObject *object, const M68kDecodeIR *decode,
     const M68kFactIR *facts, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
-    const M68kAnalysisLabelPoint *analysis_labels, size_t analysis_label_count, int definitions_only) {
+    const M68kAnalysisLabelPoint *analysis_labels, size_t analysis_label_count, int definitions_only, Arena *scratch) {
   size_t section_index;
   size_t fact_index;
   size_t analysis_label_index;
   if (lookup == NULL || decode == NULL || facts == NULL) return -1;
   memset(lookup, 0, sizeof(*lookup));
+  lookup->arena=scratch;lookup->borrowed_arena=scratch!=NULL;
   if (policy && !m68k_analysis_policy_rsset_layout_regions_valid(policy)) return -1;
   if (policy && !m68k_analysis_policy_custom_structs_valid(policy)) return -1;
   lookup->section_count = decode->section_count;
@@ -8702,12 +8703,18 @@ oom:
 int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object, const M68kDecodeIR *decode,
     const M68kFactIR *facts, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
     const M68kAnalysisLabelPoint *labels, size_t label_count) {
-  return render_lookup_build_mode(lookup, object, decode, facts, policy, accepted_start, labels, label_count, 0);
+  return render_lookup_build_mode(lookup, object, decode, facts, policy, accepted_start, labels, label_count, 0, NULL);
 }
 
 int m68k_render_lookup_build_region(M68kRenderLookup *lookup,const M68kObject *object,
     const M68kDecodeIR *decode,const M68kFactIR *facts,const M68kAnalysisPolicy *policy,uint8_t **accepted) {
-  return render_lookup_build_mode(lookup,object,decode,facts,policy,accepted,NULL,0,2);
+  return render_lookup_build_mode(lookup,object,decode,facts,policy,accepted,NULL,0,2,NULL);
+}
+
+int m68k_render_lookup_build_region_borrowed(M68kRenderLookup *lookup,const M68kObject *object,
+    const M68kDecodeIR *decode,const M68kFactIR *facts,const M68kAnalysisPolicy *policy,uint8_t **accepted,Arena *scratch) {
+  if(!scratch)return -1;
+  return render_lookup_build_mode(lookup,object,decode,facts,policy,accepted,NULL,0,2,scratch);
 }
 
 int lookup_has_label(const M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
@@ -14263,7 +14270,7 @@ static int source_definitions_prepare(const M68kObject *object, const M68kAnalys
     if (label->source_section_index || label->source_offset > extent ||
         (bytes[0][label->source_offset] && !starts[0][label->source_offset])) return -1;
   }
-  if (render_lookup_build_mode(lookup, object, decode, facts, policy, starts, NULL, 0, definitions_only)) return -1;
+  if (render_lookup_build_mode(lookup, object, decode, facts, policy, starts, NULL, 0, definitions_only,NULL)) return -1;
   return 0;
 }
 

@@ -14634,7 +14634,7 @@ int platform_file_region_generation_v1(const void *raw,uint32_t size,uint32_t lo
   int bad_b=configure_analysis_policy_for_alloc(&b,"amiga-raw",after_metadata,NULL,&diagnostics);
   if(!bad_a&&!bad_b)rc=run(&generation,user);
   assert(!generation.workspace.borrowed);
-  free(generation.workspace.nodes);arena_destroy(generation.workspace.solve_arena);
+  m68k_routine_workspace_destroy(&generation.workspace);
   m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
   return rc?listing_artifact_set_error(error,&diagnostics,"affected generation refused"):0;
 }
@@ -14689,14 +14689,14 @@ int platform_file_region_generation_bundle_v1(void *handle,
  const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out,char **error) {
   PlatformRegionGeneration *g=handle;if(!g||g->busy||!out||!error||raw!=g->raw||size!=g->size||load!=g->load)return -1;
   *out=NULL;*error=NULL;g->busy=1;int rc=-1;
-  RegionPolicySelection a={0},b={0};Arena *views=arena_create(4096);
+  RegionPolicySelection a={0},b={0};Arena *views=m68k_region_pipeline_views(&g->workspace,raw,size,load);
   g->workspace.policy_view_copy_bytes=(ns0+ns1)*sizeof(M68kAnalysisRegisterSeed)+(nc0+nc1)*sizeof(M68kAnalysisFunctionSummary);
   if(views&&!region_policy_view(g->policies[0],seed0,ns0,call0,nc0,&a,views)&&
       !region_policy_view(g->policies[1],seed1,ns1,call1,nc1,&b,views))
     rc=m68k_render_region_bundle_shared(raw,size,definitions,count,g->policies[0],g->policies[1],load,start,end,before,after,
       before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,out,&g->workspace);
   region_policy_restore(g->policies[0],&a);region_policy_restore(g->policies[1],&b);
-  arena_destroy(views);g->busy=0;g->workspace.policy_parse_passes=0;
+  arena_reset_reuse(views);g->busy=0;g->workspace.policy_parse_passes=0;
   if(rc)*error=m68k_platform_dup_string("affected region view requires wider analysis");return rc;
 }
 

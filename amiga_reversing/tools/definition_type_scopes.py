@@ -1333,8 +1333,12 @@ def with_region_generation(before,after,dll,raw,load,run,*,prepared_calls):
         with tempfile.TemporaryDirectory(prefix='region-generation-') as folder:
             paths=[Path(folder)/f'{i}.json' for i in (0,1)]
             for path,policy in zip(paths,common,strict=True):path.write_bytes(dc.canonical(policy))
+            allocation_failure=getattr(dll,'m68k_allocation_failed',None)
+            if allocation_failure is not None:
+                dll.m68k_allocation_clear_failure();allocation_failure.restype=C.c_uint
             rc=function(C.c_char_p(raw),len(raw),load,*(str(path).encode() for path in paths),callback,None,C.byref(error))
         if failures:raise failures[0]
+        if rc and allocation_failure is not None and allocation_failure():raise MemoryError('native generation allocation failure; discard operation')
         if rc:raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'affected generation refused')
         return result[0]
     finally:
@@ -1383,6 +1387,10 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
         nominal_ids,0 if nominal_ids is None else len(nominal_ids),imported,len(imported),C.byref(output),C.byref(error))
     try:
         allocation_before=native_allocation_snapshot(dll)
+        allocation_failure=getattr(dll,'m68k_allocation_failed',None)
+        if allocation_failure is not None:
+            dll.m68k_allocation_clear_failure()
+            allocation_failure.restype=C.c_uint
         if generation is not None:
             generation.bundle_args=bundle_args
             policy_serialized_bytes=generation.serialized if not generation.used else 0
@@ -1397,7 +1405,9 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
                 for path,policy in zip(paths,(before_policy,after_policy),strict=True):
                     payload=dc.canonical(policy);policy_serialized_bytes+=len(payload);path.write_bytes(payload);del payload
                 rc=function(*args[:4],*(str(path).encode() for path in paths),*args[4:])
-        if rc:raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
+        if rc:
+            if allocation_failure is not None and allocation_failure():raise MemoryError('native region allocation failure; discard operation')
+            raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
         allocation_after=native_allocation_snapshot(dll)
         raw_result=C.string_at(output.value);result=json.loads(raw_result)
         source_import_ffi_bytes=(0 if source_imports is None else C.sizeof(sr.Globals)+source_imports.expression_count*C.sizeof(sr.Expression)+source_imports.declaration_count*C.sizeof(sr.Declaration)+source_imports.label_count*C.sizeof(sr.Label))
