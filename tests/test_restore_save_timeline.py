@@ -14,19 +14,23 @@ from tests.test_accepted_call_boundary import normal_active_call,normal_edit,rep
 class Timeline:
     def __init__(self):self.events=[];self.local=threading.local();self.lock=threading.Lock()
     @contextlib.contextmanager
-    def span(self,name):
+    def span(self,name,**details):
         stack=getattr(self.local,'stack',[]);self.local.stack=stack
         row={'name':name,'thread':threading.get_ident(),'start':time.perf_counter(),'cpu_start':time.thread_time(),
-             'parent':stack[-1] if stack else None}
+             'parent':stack[-1] if stack else None,**details}
         with self.lock:index=len(self.events);self.events.append(row)
         stack.append(index)
-        try:yield
+        try:yield row
         finally:row.update(end=time.perf_counter(),cpu_end=time.thread_time());stack.pop()
-    def wrap(self,obj,name,label=None):
-        original=getattr(obj,name)
+    def wrap(self,obj,name,label=None,*,outermost=False):
+        original=getattr(obj,name);local=threading.local()
         @functools.wraps(original)
         def run(*a,**kw):
-            with self.span(label or name):return original(*a,**kw)
+            if outermost and getattr(local,'active',False):return original(*a,**kw)
+            local.active=True
+            try:
+                with self.span(label or name):return original(*a,**kw)
+            finally:local.active=False
         return patch.object(obj,name,run)
     def finish(self):
         out=[]
@@ -34,7 +38,9 @@ class Timeline:
             children=[r for r in self.events if r['parent']==i]
             assert all(c['thread']==e['thread'] and e['start']<=c['start']<=c['end']<=e['end'] for c in children)
             out.append({**e,'inclusive_seconds':e['end']-e['start'],
-                'self_seconds':e['end']-e['start']-sum(r['end']-r['start'] for r in children)})
+                'self_seconds':e['end']-e['start']-sum(r['end']-r['start'] for r in children),
+                'thread_cpu_seconds':e['cpu_end']-e['cpu_start'],
+                'self_thread_cpu_seconds':e['cpu_end']-e['cpu_start']-sum(r['cpu_end']-r['cpu_start'] for r in children)})
         return out
 
 @pytest.mark.parametrize('disk',[False,True])
@@ -635,3 +641,17 @@ def test_primary_reference_admission_marker_is_not_a_read_witness(tmp_path):
     with pytest.raises(AssertionError,match='did not authenticate its actual primary extent'):
         assert_primary_admission(root,storage,[(str(tmp_path/'sets'/(seal+'.records')),length+1,digest)])
     assert_primary_admission(root,storage,[(str(tmp_path/'sets'/(seal+'.records')),length,digest)])
+
+
+def test_timeline_cpu_is_thread_local_and_excludes_nested_work():
+    from unittest.mock import patch
+    t=Timeline()
+    with patch.object(time,'perf_counter',side_effect=[1.,2.,4.,8.]),patch.object(time,'thread_time',side_effect=[.1,.2,.5,.9]):
+        with t.span('worker'):
+            with t.span('native'):pass
+    parent,child=t.finish()
+    assert parent['inclusive_seconds']==7 and parent['self_seconds']==5
+    assert parent['thread_cpu_seconds']==pytest.approx(.8)
+    assert child['thread_cpu_seconds']==pytest.approx(.3)
+    assert parent['self_thread_cpu_seconds']==pytest.approx(.5)
+    assert child['parent']==0 and child['thread']==parent['thread']

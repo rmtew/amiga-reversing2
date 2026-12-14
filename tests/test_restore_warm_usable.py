@@ -23,11 +23,19 @@ def test_repeated_normal_save_to_both_current_views(tmp_path,disk,code,owners,re
     assert not failures,failures
 
 
-def test_one_light_phase_trace(tmp_path,record_property):
-    with fixture_case(tmp_path,True,extra_code=64) as (f,route),real_server() as origin:
-        result=asyncio.run(usable_session_case(origin,f,route,cycles=0,trace=True))
+@pytest.mark.parametrize('disk,code,authority',[(False,0,'pinned'),(True,64,'pinned'),(True,64,'mutable')],ids=['raw0-pinned','disk64-pinned','disk64-mutable'])
+def test_one_light_phase_trace(tmp_path,record_property,disk,code,authority):
+    with fixture_case(tmp_path,disk,extra_code=code) as (f,route),real_server() as origin:
+        result=asyncio.run(usable_session_case(origin,f,route,cycles=0,trace=True,trace_authority=authority,readback='composite'))
     record_property('light_trace',json.dumps(result,sort_keys=True))
-    assert result['trace']['events']
+    events=result['trace']['events']
+    assert events and not result['trace']['cprofile_enabled']
+    for name in ('worker_lifetime','semantic_worker','native_ffi','stage','publication','final_guard','file_barrier','server_request'):
+        assert any(e['name']==name for e in events),name
+    assert all(e['thread_cpu_seconds']>=0 and e['self_thread_cpu_seconds']>=-1e-6 for e in events)
+    assert all(e['synced_file_size']>0 for e in events if e['name']=='file_barrier')
+    assert result['trace']['observation']['request_count']==3
+    assert result['trace']['observation']['semantic_runs']==1
 
 
 @pytest.mark.parametrize('disk,code',[(False,0),(True,64)],ids=['raw0','disk-code64'])

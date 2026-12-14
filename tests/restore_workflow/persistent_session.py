@@ -885,7 +885,7 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
         'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}
 
 
-async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable"):
+async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False):
     """Uninstrumented real CLI stdio sessions; one separate trace operation.
 
     New spellings/notes force real before/after analysis and new immutable
@@ -929,7 +929,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             assert any(r['symbol']=='Pair_'+name and r['source_offset']==6 for r in refs['items'])
             row={'foreground_seconds':foreground,'durable_observed_seconds':observed,'source_usable_seconds':source_at,
                 'usable_seconds':usable,'source_read_seconds':source_at-observed,'reference_read_seconds':usable-source_at,
-                'parent_process_cpu_seconds':cpu,'request_count':len(requests)-begin,'requests':requests[begin:],
+                'parent_process_cpu_seconds':cpu,'cpu_clock_scope':'client_process_not_worker_or_native','request_count':len(requests)-begin,'requests':requests[begin:],
                 'semantic_runs':saved['semantic_analysis_runs'],'ordinary_work':ordinary,'commit_profile':saved['commit_profile']}
             return saved,row
         async def inverse(saved,base):
@@ -964,30 +964,73 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             from tests.restore_workflow.scope import measured,set_phase
             import cProfile,pstats,os,stat
             base=await mode_base(trace_authority,base);row=await call('inspect',source_offset=6,expected_revision=base,**route)
+            # Attribution is an ordinary warm operation, not the first edit
+            # after admission/import/setup. Retain its separate setup cost.
+            began=time.perf_counter();warm,_=await operation(base,row,'trace_warmup');await inverse(warm,base)
+            setup[-1]['trace_warmup_seconds']=time.perf_counter()-began
+            row=await call('inspect',source_offset=6,expected_revision=base,**route)
             timeline=Timeline();profile=cProfile.Profile();save=sem._save;sync=os.fsync
             def worker(*a,**kw):
-                profile.enable()
+                if trace_profile:profile.enable()
                 try:
                     with timeline.span('semantic_worker'):return save(*a,**kw)
-                finally:profile.disable()
+                finally:
+                    if trace_profile:profile.disable()
             def barrier(fd):
-                with timeline.span('directory_barrier' if stat.S_ISDIR(os.fstat(fd).st_mode) else 'file_barrier'):return sync(fd)
+                info=os.fstat(fd);directory=stat.S_ISDIR(info.st_mode)
+                try:
+                    location=Path(os.readlink('/proc/self/fd/'+str(fd)))
+                    area=location.parent.name if not directory else location.name
+                except OSError:area='unavailable'
+                with timeline.span('directory_barrier' if directory else 'file_barrier',synced_file_size=None if directory else info.st_size,durable_area=area):return sync(fd)
+            from amiga_reversing.tools import definition_revisions as revisions
+            from amiga_reversing.disasm import server
+            original_lock=revisions.RevisionStore._lock
+            @contextlib.contextmanager
+            def locked(store,*,exclusive):
+                with contextlib.ExitStack() as gate:
+                    with timeline.span('lock_acquire',exclusive=exclusive):gate.enter_context(original_lock(store,exclusive=exclusive))
+                    with timeline.span('lock_held',exclusive=exclusive):yield
+            original_submit=sem._workers.submit
+            def submitted(function,*a,**kw):
+                def execute(*args,**kwargs):
+                    with timeline.span('worker_lifetime'):return function(*args,**kwargs)
+                with timeline.span('job_submission'):return original_submit(execute,*a,**kw)
+            original_route=server.route_request
+            def routed(method,path,query,body=None):
+                with timeline.span('server_request',operation=body.get('operation') if isinstance(body,dict) else method,
+                    claim='job' if isinstance(body,dict) and body.get('state_scope')=='job' else 'current'):
+                    return original_route(method,path,query,body)
+            # Observe the actual C entry, including callback CPU on its worker
+            # thread. This proxy forwards ABI properties, never converts data.
+            class NativeCall:
+                def __init__(self,function,name):object.__setattr__(self,'function',function);object.__setattr__(self,'name',name)
+                def __getattr__(self,key):return getattr(self.function,key)
+                def __setattr__(self,key,value):setattr(self.function,key,value)
+                def __call__(self,*args):
+                    with timeline.span('native_ffi',function=self.name):return self.function(*args)
+            dll,_=scopes.routines._pin_decoder(c_backend.native_backend_identity(ROOT)['sha256'])
             targets=[(cc.ScopedComponentUpdate,'commit','publication'),(cc.ScopedComponentUpdate,'stage','stage'),
                 (scopes,'window','selected_native'),(scopes,'region_bundle','native_bundle'),
                 (resources,'before_publish','final_guard'),(resources.OperationFrame,'check','file_auth'),
                 (resources.ToolBinding,'check','tool_binding'),(c_backend,'_validate_loaded_native_identity','native_tool_auth'),
-                (cc,'_persist_manifest','root_staging'),(cc,'_put','record_construct'),(cc.ComponentView,'query','current_view')]
+                (cc,'_persist_manifest','root_staging'),(cc,'_put','record_construct'),(cc.ComponentView,'query','current_view'),
+                (resources,'freeze','immutable_result_freeze'),(resources,'retained_size','result_charge')]
             with contextlib.ExitStack() as stack:
                 stack.enter_context(patch.object(sem,'_save',worker));stack.enter_context(patch.object(os,'fsync',barrier))
-                for obj,name,label in targets:stack.enter_context(timeline.wrap(obj,name,label))
+                stack.enter_context(patch.object(sem._workers,'submit',submitted))
+                stack.enter_context(patch.object(revisions.RevisionStore,'_lock',locked))
+                stack.enter_context(patch.object(server,'route_request',routed))
+                stack.enter_context(patch.object(dll,'platform_file_region_source_bundle_v4',NativeCall(dll.platform_file_region_source_bundle_v4,'region_source_bundle_v4')))
+                for obj,name,label in targets:stack.enter_context(timeline.wrap(obj,name,label,outermost=name=='freeze'))
                 # CPU/IO trace is deliberately separate from expensive read-set
                 # instrumentation; v27 work qualification has its own witness.
                 work={}
                 saved,observation=await operation(base,row,'trace_only')
             stats=[]
-            for (path,line,name),(ccalls,calls,self_time,total,_) in pstats.Stats(profile).stats.items():
+            for (path,line,name),(ccalls,calls,self_time,total,_) in (pstats.Stats(profile).stats.items() if trace_profile else ()):
                 stats.append({'function':Path(path).name+':'+str(line)+':'+name,'calls':calls,'profile_self_seconds':self_time,'profile_inclusive_seconds':total})
-            traced={'mode':trace_authority,'instrumented':True,'observation':observation,'events':timeline.finish(),
+            traced={'mode':trace_authority,'instrumented':True,'cprofile_enabled':trace_profile,'observation':observation,'events':timeline.finish(),
                 'worker_profile':sorted(stats,key=lambda r:r['profile_self_seconds'],reverse=True)[:35],'work':work}
             await inverse(saved,base)
         final=await call('state',expected_revision=base,**route)
