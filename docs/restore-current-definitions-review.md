@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest decision brief: [primary transactional storage](#primary-storage-decision-after-fbe5acad). Design only: recommend an append-first direct primary representation for a kill test, not adoption. SQLite is the mature alternative but has unresolved authentication/locked-index requirements. Product/native, all budgets, legacy policy and defaults remain unchanged.
+Latest feasibility result: [disposable append/HEAD kill](#disposable-appendhead-kill-after-c7cb8ef3). Test-only result15 green/1 red: an external mutation after final validation can be acknowledged before HEAD replacement, then rejected by a cold reader. Stop pending an explicit custody invariant; no production writer/format or safety-policy change.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -14198,3 +14198,54 @@ or redefine first history. Cross-host export/re-admission and any later
 compaction must preserve those contracts. Legacy-history policy is unanswered
 and untouched. No implementation, benchmark, format adoption, migration,
 authority/default, targets/private media, F.O.F.T. or merge in this checkpoint.
+
+## Disposable append/HEAD kill after c7cb8ef3
+
+**Feasibility is red; stop.** [Pinned command and observations](validation/restore-disposable-append-head-kill-v1.json)
+cover source `32f10771`: **15 pass /1 red**, in a disposable test helper only.
+No normal Restore import, engine build, production writer or existing data is
+involved. The fixture contains two cells of existing public synthetic source
+bytes, direct authenticated offset/length/hash extents, at most three committed
+snapshot entries and one HEAD. It is not a keyed storage engine or format.
+
+The intact control publishes and independently cold-reads actual bytes. It
+checks the same logical revision under two distinct physical snapshots,
+first-committed logical selection after a later changed revision, and rejection
+of detached staged roots. Wrong offset/length/digest, truncated staged data and
+separate-process mmap changes of consumed/staged extents before the final check
+refuse. The test oracle compares payloads with literal fixture bytes and an
+independently computed expected logical hash, not builder declarations.
+
+Actual child processes exit at seven cuts: append, data sync, pending HEAD
+write/sync, final check, replace and directory sync. Fresh readers see complete
+old/new roots. Explicit truncation drops unsynced appended bytes at the first
+cut. A deliberately broken no-data-sync control acknowledges first, then fails
+cold authentication after simulated loss: the oracle detects missing durable
+children, not merely an exception. This is **not full power-loss or filesystem
+namespace-rollback qualification**; process death leaves the OS running.
+
+The decisive extra gate mutates a staged snapshot through another process's
+writable mmap **after the last extent validation and before HEAD replacement**.
+Publication returns success and HEAD names that pin; a new reader rejects its
+actual corrupted bytes. The red assertion tests that invalid acknowledgement,
+not just expected metadata. No second check, chmod, watcher or advisory lock is
+claimed to close an interval that an uncoordinated writable mapping can enter.
+
+This does not establish a regression in existing Restore or reinterpret its
+prior guard receipts. It exposes a requirement for the proposed new boundary:
+either enforce immutable backing or explicitly coordinate every mutation across
+validation/publication. Treating post-check external writes as outside the
+contract instead is a safety-policy decision. None is authorized here, so no
+candidate proceeds and no failing case is excluded or marked passing.
+
+Test-scope cost across three intact publications: **2,785 appended bytes +749
+HEAD bytes;3 data,3 HEAD-file and3 directory syncs**. Empty DATA bootstrap file/
+name durability is separate. Writer-instance reads total5,168 B and exclude
+other cold-reader/mutator instances. These are not end-to-end speed, actual
+hardware-write, memory, index-cap or250ms results.
+
+Normal integration, bounded routing/namespace proofs, concurrent allocation/
+rebase, selective undo, frozen media and migration remain unexecuted for this
+hypothesis. V40–42 product/native and all existing gates stay unchanged. No
+format adoption, legacy/default/authority, target/private media, F.O.F.T. or
+merge change.

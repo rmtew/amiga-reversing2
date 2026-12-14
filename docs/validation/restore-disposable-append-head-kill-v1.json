@@ -1,0 +1,133 @@
+{
+  "blocked_invariant": "The literal never-accept-mutated-data property needs enforced immutable backing or a defined coordination/custody invariant covering check through HEAD publication. A writable external mmap ignores ordinary publisher locks. Weakening that property to integrity only at last check would require an explicit contract decision; not assumed.",
+  "cases": [
+    {
+      "properties": {
+        "intact_cost": {
+          "bootstrap": "empty DATA file sync+directory sync excluded",
+          "cost": {
+            "append_bytes": 2785,
+            "data_syncs": 3,
+            "directory_syncs": 3,
+            "head_bytes": 749,
+            "head_syncs": 3,
+            "read_bytes": 5168
+          },
+          "pins": [
+            [
+              "369d188a0bd9b62b0ba82993c42e2496395323576af0da2d5fc9fbc4b10c4b3f",
+              "1ac08621cd92b0031592ccd23ecd145a717fc8b8195f167386b9a559371d3713"
+            ],
+            [
+              "369d188a0bd9b62b0ba82993c42e2496395323576af0da2d5fc9fbc4b10c4b3f",
+              "69d973d17aee32a2e1c0403d3e930a7d1ca55813429cec7db656086d8d86e35b"
+            ],
+            [
+              "b1582d830971602251c12cf2119b5ef3449d35e7d7622a7f3be00cc9969529ae",
+              "eab09920de0207d7d9f4ef60371ce034f7bddf666addc382e59693a2ae6b6e37"
+            ]
+          ],
+          "scope": "three tiny file transactions; not Restore/scale/latency"
+        }
+      },
+      "status": "green",
+      "test": "test_intact_exact_pins_and_detached_refusal"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_external_mutation_before_check_refuses[consumed]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_external_mutation_before_check_refuses[staged]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_external_mutation_before_check_refuses[truncated]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_process_crash_cuts_reopen_complete_roots[data_appended]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_process_crash_cuts_reopen_complete_roots[data_synced]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_process_crash_cuts_reopen_complete_roots[head_written]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_process_crash_cuts_reopen_complete_roots[head_synced]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_process_crash_cuts_reopen_complete_roots[checked]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_process_crash_cuts_reopen_complete_roots[replaced]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_process_crash_cuts_reopen_complete_roots[directory_synced]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_missing_data_sync_negative_is_detected_after_loss"
+    },
+    {
+      "failure": "AssertionError: publication acknowledged a root whose actual authenticated extents are corrupt\nassert None == {'a': b'changed synthetic bytes', 'b': b'$1000\\nfixture_entry:\\n le'}",
+      "properties": {
+        "after_check_counterexample": {
+          "cold_reader_refused_actual_corruption": true,
+          "head_names_bad_pin": true,
+          "refusal": null,
+          "scope": "mutable append-file check-to-replace race; not normal Restore qualification",
+          "writer_reported_success": true
+        }
+      },
+      "status": "red",
+      "test": "test_mutation_after_final_check_must_not_be_accepted"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_wrong_extent_binding_is_not_a_valid_exact_pin[offset]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_wrong_extent_binding_is_not_a_valid_exact_pin[size]"
+    },
+    {
+      "properties": {},
+      "status": "green",
+      "test": "test_wrong_extent_binding_is_not_a_valid_exact_pin[sha256]"
+    }
+  ],
+  "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_append_head_discriminator.py --junitxml=/tmp/restore-append-head-final.xml",
+  "crash_scope": "Real child os._exit at append/data-sync/pending-HEAD-write/HEAD-sync/final-check/replace/directory-sync. Explicit truncation simulates loss of unsynced appended bytes at pre-data-sync cut. Deliberately omitted data sync plus post-loss truncation is independently rejected. This is process-crash and controlled loss evidence, not device/power-loss/directory rollback qualification.",
+  "independent_checks": "Cold instances reopen real DATA/HEAD, pread selected extents and hash actual bytes; payloads compared with literal public fixture bytes and independently constructed expected logical hash. External mutation is a separate Python process with writable mmap+flush/fsync. Builder reference/digest declarations are not sufficient.",
+  "junit_sha256": "75f3159a1036a9365cc4db35e05da73d1d285ccf8cf5b6de64603abfeb21438d",
+  "limits": "No claim of a new production regression: existing normal guard tests cover their own admitted timing/lifetimes, not this disposable new property. No full keyed engine, concurrent reservation/rebase, unbounded archive/absence/index, selective inverse, normal-route resource/250ms, migration or frozen-media proof from this test.",
+  "observed_test_cost": "Across3 intact publications:2785 append bytes,749 HEAD bytes;3 data syncs,3 HEAD syncs,3 directory syncs. Writer-instance read count5168 bytes excludes separate cold-reader/mutator work. Bootstrap empty-DATA file+directory sync separate. These are tiny fixture costs, not Restore latency, scaling, index-budget or hardware-write measurements.",
+  "red": "External mutation after the final extent check but before HEAD replace produces a returned success pin and HEAD membership for corrupt staged data. Cold independent reader rejects actual bytes. No further check/perms/watch/lock fix attempted.",
+  "result": "15 passed,1 intended product-hypothesis red",
+  "schema": "restore-disposable-append-head-kill-v1",
+  "scope": "Disposable actual-file discriminator only:2 cells of existing public fixture bytes,3-entry maximum archive, direct offset/length/hash references and one HEAD. No production imports/writer, engine, normal Restore route, format adoption, legacy data or migration.",
+  "source": "32f10771",
+  "stop": "Feasibility is red; stop per assignment. Existing production/source authority/default and all old gates remain unchanged. No format, merge, private/FOFT/target or access change."
+}
