@@ -94,16 +94,12 @@ def open_current(directory,body,project_root,*,selection=None):
 
 
 def open_frozen(directory,project_root,*,selection=None):
-    """Existing full renderer/verifier receives the exact committed primary.
-
-    A single admitted disk owner cannot claim the other owners' accepted source;
-    input-plan coverage alone is not whole-media source authority.
-    """
+    """Existing consumers receive the exact committed project generation."""
     store=AppendStore(Path(directory)/'.restore-current')
     subject=store.get(store.resolve(selection),'@subject')
     if subject is None:raise ValueError('append frozen subject is absent')
-    if subject['kind']!='raw':
-        raise ValueError('append whole-media frozen export/verify requires accepted source for all canonical owners; no legacy fallback')
+    if subject['kind']!='raw' and not subject.get('owners'):
+        raise ValueError('append frozen project requires accepted canonical owners; no legacy fallback')
     return open_current(directory,{},project_root,selection=selection)
 
 

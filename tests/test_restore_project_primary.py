@@ -55,6 +55,14 @@ def test_normal_project_callable_cone_and_exact_inverse(tmp_path,monkeypatch):
         assert after['owners']['overlay']!=before['owners']['overlay']
         assert after['owners']['extra_0']==before['owners']['extra_0']
         assert 'Pair_second' not in str(c.call('inspect',member_id='main',source_offset=6))
+        from amiga_reversing.disasm.restoration_current import open_current
+        from tests.restore_workflow.fixture import ROOT
+        with resources.operation():
+            exact=read_current(f).root_binding
+            frozen=open_current(f['root'],project_root=ROOT,revision=exact)
+            assert frozen.root_binding==exact and frozen.store.project.revision==after['revision']
+            assert 'Pair_second' in str(open_current(f['root'],project_root=ROOT,
+                revision=before['revision']).document()['source_selections'])
         c.call('rollback',member_id='overlay',expected_revision=after['revision'],action_id=saved['action']['action_id'])
         assert c.call('state')['revision']==before['revision']
 
