@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [primary extent-reference contract](#primary-extent-reference-contract-after-5fa8015f--test-first) and [measured final-guard interface blocker](#layout-comparison-and-the-final-guard-interface-blocker). This is test-only; latest production code remains 5fa8015f. Storage adoption, strict total-work, allocation and replacement acceptance remain red.
+Latest focused checkpoint: [direct typed-state kernels and owned freeze/restore](#direct-typed-state-kernels-and-owned-freezerestore-after-9d29723a). Shared join/equality use borrowed spans; compact solver storage is not adopted. Normal entry resource and 250 ms gates remain open. Writer, migration, authority and defaults are unchanged.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -13420,3 +13420,104 @@ negative to actual semantic inequality and explicit-empty control. **Zero native
 backend rebuilds**, normal timing loops, snapshot benchmark repeats, integrated
 runs or new frozen media proofs. No writer/storage/packing/migration/default/
 authority/private-media/F.O.F.T./target/merge change.
+
+
+## Direct typed-state kernels and owned freeze/restore after 9d29723a
+
+Test-first `431ccbba` fails at the missing real span/ownership interface. Product
+`42752a48` replaces the existing dense-only join/equality bodies with one shared
+read-span/mutable-span implementation. Full and selected dense callers borrow
+these kernels without expansion. The new operation-owned values also call those
+same bodies directly; there is no alternate transfer interpreter. Receipt:
+[restore-direct-state-views-v36.json](validation/restore-direct-state-views-v36.json).
+
+### Ownership/layout ledger and tested cut
+
+| Storage / view | Owner, lifetime and work |
+| --- | --- |
+| `M68kTypedStateCore` | Same register/physical/alias/predicate/barrier fields, 6,040 bytes; unknown/escape survives zero cell counts. Dense prefix layout and state/node sizes remain unchanged. |
+| Three counted spans | Stack/base/field cells contiguous in one owned slab, individually bounded by existing 32-cell limits. No allocation per cell or join visit. Exact initial reserve; capacity can be retained on reuse. |
+| `M68kTypedOwnedState` | 120-byte nonmovable operation record, allocator plus counts/capacities/generation. Borrow/edit validity checks owner/generation/span positions. A copied owner record is rejected. This is native ownership discipline, not thread synchronization. |
+| Read/edit descriptors | Borrow core and spans directly. Granting an edit expires earlier read borrows; finish closes the edit. Join/equality contain the existing semantic logic, including alias meet and predicates, with no dense payload conversion. |
+| Freeze/restore | Freeze owns an independent slab and active values. Frozen destination cannot edit or overwrite. Replacement reserves before mutation and copies the source once; failed reserve preserves value, identity and prior borrow. Successful growth expires old borrows and preserves held snapshots. |
+
+The executable uses the actual kernels and frozen v35 semantic bodies as its
+oracle: 0/1/8/31/32 cells in each domain, four empty/unknown memory and escape
+combinations, poisoned tails, actual opaque effect application, join, equality,
+commit copy, held restore, shallow-alias refusal, forged span refusal, failed and
+successful reserve, and saturation. All 20 direct cases must agree with v35.
+Dense packet copy/clear counters are active during owned work and report zero;
+allocation attempts cannot increase during join. There is no scratch expansion
+in the implemented kernels. The counters cover the packet API, not arbitrary
+CPU stores or hardware bus traffic; source inspection establishes the absence of
+another conversion. The frozen oracle is test-only.
+
+For explicit-empty effects, four simultaneously held values (including 480
+bytes of owner records), measured before the separate successful-growth control:
+
+| Cells/domain | Direct live/peak owned bytes | Dense reservation | Logical operation movement, both direct and v35 |
+| --- | ---: | ---: | ---: |
+| 0 | 24,640 | 134,848 | 24,256 |
+| 1 | 28,096 | 134,848 | 27,712 |
+| 8 | 52,288 | 134,848 | 51,904 |
+| 31 | 131,776 | 134,848 | 131,392 |
+| 32 | 135,232 | 134,848 | 134,848 |
+
+No copy is omitted to obtain parity: initial imports are separate (12,128 to
+67,424 bytes), and the ordinary four-copy sequence includes the committed result
+and held restore. Four successful slab allocations coexist. Sparse rows also
+have one deliberately failed maximum reserve; attempted bytes include it while
+successful requested/live/peak bytes do not. The saturated direct representation
+has 384 bytes more control overhead than dense. It removes v35's 67,424-byte
+scratch and extra 25% movement, but does not reduce existing live-copy traffic.
+These are controlled payload/request counts, not allocator usable size, RSS,
+whole-solver peak or CPU cache measurements. No hardware cache or latency claim.
+
+### Retirement and next shared boundary
+
+**Removed:** dense-only semantic join/equality and cell-set join bodies. Alias
+meet and predicate clearing now share the same core implementations. Existing
+normal full/selected producers exercise the common kernels; wrappers lend the
+existing fields, they do not pack/expand or retain a competing semantic body.
+
+**Still required, not adoption:** `M68kRenderTypedState` dense ownership,
+`m68k_typed_state_packet.h`, transfer/entry constructors, guarded-call local
+values, `M68kLoopEntryState`, and incremental/SCC raw node snapshots. The new
+owned allocator/freeze API is exercised at the real kernel seam only. Dense
+normal callers therefore retain current reservation and allocation counts.
+
+The next coherent migration must give entry/transfer a reserved unique edit and
+incoming edges direct read borrows, then replace loop/SCC by-value retention
+with explicit frozen owners including node/lookup identity. Stable arena slots
+must keep owner addresses valid; node relocation cannot shallow-copy them.
+Slot creation must reserve before exposing mutable pointers. Only after these
+callers share the lifetime can dense storage/copy wrappers retire; no permanent
+adapter or second solver is authorized. Native identity changed, so fixtures
+are freshly admitted rather than relabelling old proof identities.
+
+Normal correctness/resource, exact-byte and process-accounting results are
+pinned in the receipt below. No new warm/cold timing qualification, full suite,
+storage/writer, legacy policy, default/authority, private media or pilot change.
+
+Final pinned engine: `7c333dbbce92876f3e65b03e193717c85a509e5b25c17d5ff0e18ad57ff4d280`.
+Focused normal/helper set: **27 passed**, 261.02s. Final strengthened direct
+contract: **1 passed**, 19.33s (20 value cases). Changed bytes/engine and late
+same-size consumed/new-object publication mutations: **5 passed**, 13.65s.
+Independent frozen media: **1 passed**, 5.38s; main/overlay/palette independently
+assembled and all media bytes exact. No normal compact-storage or speed credit.
+
+Unchanged historical tests: **4 literal reds**, 26.52s: raw/disk entry
+51>49 and470,930>466,630B; raw/disk region308!=350. Real normal worker counters
+remain field130/676,758B and call316/2,681,157B; region308/2,672,615B. The <=350
+budget passes while exact350 diagnostic stays red. No ceiling or assertion
+changed. v33 250ms tail, routing/total-work and other replacement gates are
+not closed or rerun by this focused seam.
+
+Process overhead: two actual source/header backend builds,27.05+28.69s (second
+cleans introduced warnings before final pin). C helper compilations~16–19s each;
+initial missing-interface red and two compile/fixture repairs are itemized in
+the receipt. Accounting was strengthened after the first green to include the
+commit copy, dense packet observers and failed allocation attempts. These are
+helper iterations, not repeated fixture/native rebuilds or claimed ordinary
+save time. Focused normal and historical observations ran independently; no
+integrated qualification, repeated timing loop or extra frozen build.
