@@ -69,19 +69,32 @@ def test_append_generation_refuses_missing_or_false_native_ownership(tmp_path,mo
     from amiga_reversing.tools import source_definition_records as source
     with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
         c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
-        capture=source.capture_source_definitions
+        from amiga_reversing.tools import definition_type_scopes as scopes
+        calls={"complete":0,"declaration":0}
+        capture=source.capture_source_definitions;declarations=scopes.region_bundle
         def broken(document,artifact,captured,**kwargs):
             result=capture(document,artifact,captured,**kwargs)
+            calls["complete"]+=1
             if damage=='missing':captured.pop('owned_body_output',None)
             else:
                 import copy
                 body=copy.deepcopy(captured['owned_body_output']);body['units'][0]['source_offset']+=1
                 captured['owned_body_output']=body
             return result
+        def broken_declarations(*args,**kwargs):
+            result=declarations(*args,**kwargs)
+            if result.get('schema')=='accepted-type-declarations-v1':
+                calls['declaration']+=1
+                # Empty is a complete owned output, never absence/unknown.
+                if damage=='missing':result.pop('code_contribution')
+                else:result['code_contribution']={'state':'unknown','count':0}
+            return result
         with monkeypatch.context() as patch:
             patch.setattr(source,'capture_source_definitions',broken)
-            with pytest.raises(OperationRefusal,match='body|owned'):
+            patch.setattr(scopes,'region_bundle',broken_declarations)
+            with pytest.raises(OperationRefusal,match='body|owned|ownership'):
                 edit(c,route,'target.custom_struct.add',{'name':'NewType','size':2,'fields':[{'name':'value','type':'WORD','size':2,'offset':0}]})
+        assert calls['declaration']>0,'negative missed the actual complete-empty native producer'
         assert c.call('state')['revision']==base
 
 

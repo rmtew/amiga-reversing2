@@ -384,7 +384,7 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
 
 def generation_records(document,owned_bodies,raw,*,require_nominal=False):
     from amiga_reversing.disasm.authored_subjects import require_policy
-    require_policy(document['policy'],document['member'])
+    require_policy(document['policy'],document['member'],required=True)
     from . import definition_type_scopes as scopes,source_definition_records as sr
     owner=document['member'];records={owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}}
     def add(name,value,mode=None,header=None,shape=None):

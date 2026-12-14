@@ -121,8 +121,8 @@ def resolve(types,subject,owner=None):
     return found[0]
 
 
-def require_policy(policy,owner):
+def require_policy(policy,owner,*,required=False):
     """An accepted producer may not infer missing authored reference bindings."""
     _auth()
-    if not any(row.get(SUBJECT) is not None for row in policy.get('custom_structs',[])):return
+    if not required and not any(row.get(SUBJECT) is not None for row in policy.get('custom_structs',[])):return
     if bind_policy(policy,owner)!=policy:raise ValueError('accepted policy lacks authored reference coverage')

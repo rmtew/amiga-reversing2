@@ -50,7 +50,10 @@
         "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff",
         "tests/test_restore_identity_lifecycle_pending.py::test_normal_rename_and_real_delete_recreate_are_distinct_pending_identity",
         "tests/test_restore_identity_lifecycle_pending.py::test_append_identity_lifecycle_requires_public_definition_read",
-        "tests/test_restore_authored_identity.py::test_normal_authored_type_identity_collision_and_inverse"
+        "tests/test_restore_authored_identity.py::test_normal_authored_type_identity_collision_and_inverse",
+        "tests/test_restore_authored_identity.py::test_delete_recreate_rejects_stale_subject_at_current_revision",
+        "tests/test_restore_authored_identity.py::test_normal_reused_name_has_distinct_live_reference_subject",
+        "tests/test_restore_authored_identity.py::test_normal_publisher_refuses_dropped_authored_subject"
       ],
       "falsifiers": [
         "rename presented as delete/create",
@@ -62,7 +65,8 @@
       ],
       "entry": "normal_restore",
       "new_primary_status": "red",
-      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification",
+      "qualified_subscope": "custom-type subject and reference semantics only; other authored producers and whole replacement remain unqualified"
     },
     {
       "id": "mixed_session",
@@ -445,6 +449,13 @@
       "creation": "fresh admitted or authored creation, retained in checkpoint; no replay or refresh of stale proofs",
       "inverse": "restores original subjects/references after exact consumed-dependency and name-absence checks",
       "layout": "no physical encoding chosen by this contract"
+    },
+    "implementation": {
+      "scope": "fresh opt-in raw and canonical-owner disk custom types; same reducer, full and selected accepted generation",
+      "definitions": "inline producer-qualified authored_subject; namespace keys are bindings, not identity",
+      "references": "inline authored_references; canonical nominal observations and declarations bind subject, checked native slot lowering",
+      "inverse": "occupied old name refuses; exact committed preimage restores original evidence state without proof refresh; moved-parent validation retained",
+      "status": "implemented; focused qualification, not whole-primary/work/latency adoption"
     }
   }
 }

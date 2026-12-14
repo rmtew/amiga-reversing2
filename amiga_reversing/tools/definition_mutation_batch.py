@@ -48,6 +48,11 @@ class GroupMutation:
     def prepare(cls,current,path,header,updates,removed,expected,records,payloads):
         if set(updates)&set(removed) or (set(updates)|set(removed))-set(expected):
             raise ValueError('missing or conflicting keyed claims')
+        if path=='policy/custom_structs' and getattr(current.store,'backend',None)=='append-first':
+            from amiga_reversing.disasm.authored_subjects import require
+            for pair in records.values():
+                for phase in ('before','after'):
+                    if pair[phase] is not None:require(pair[phase].get('authored_subject'),current.owner)
         return cls(owner(current),current.revision,current.root_binding,path,resources.current(),
             resources.freeze(header),resources.freeze(updates),frozenset(removed),
             resources.freeze(expected),resources.freeze(records),tuple(payloads.values.items()),
@@ -129,6 +134,9 @@ class MutationBatch:
         from . import source_definition_records as source
         source.require_owned_body_output(document,{'owned_body_output':owned_bodies})
         owners.validate(document)
+        if getattr(current.store,'backend',None)=='append-first':
+            from amiga_reversing.disasm.authored_subjects import require_policy
+            require_policy(document['policy'],current.owner,required=True)
         generation=resources.freeze({'document':document,'owned_bodies':owned_bodies,
             'ignored':sorted(ignored),'removed':sorted(removed),'coverage':'complete_owner'})
         return cls(owner(current),current.revision,current.root_binding,resources.current(),(),

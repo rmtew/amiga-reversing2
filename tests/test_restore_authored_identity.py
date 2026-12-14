@@ -213,3 +213,38 @@ def test_normal_reused_name_has_distinct_live_reference_subject(tmp_path,disk,re
         record_property('live_reference_identity',{'disk':disk,'original_subject':old_id,'new_subject':new_id,
             'current_source_and_outgoing_references':True,'canonical_observations_bound_to_distinct_subjects':True,
             'complete_native_oracle':True,'exact_inverse_revision':base})
+
+
+@pytest.mark.parametrize('scope',['selected','complete'])
+def test_normal_publisher_refuses_dropped_authored_subject(tmp_path,monkeypatch,scope):
+    from amiga_reversing.tools import definition_policy_records as records
+    from amiga_reversing.tools.definition_mutation_batch import MutationBatch
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        if scope=='selected':
+            prepare=records.prepare_replace;seen=[]
+            def missing(current,family,after,before,*args,**kwargs):
+                if family=='custom_structs':
+                    after=copy.deepcopy(after)
+                    for row in after:row.pop('authored_subject',None)
+                    seen.append(True)
+                return prepare(current,family,after,before,*args,**kwargs)
+            monkeypatch.setattr(records,'prepare_replace',missing)
+            with pytest.raises(OperationRefusal,match='authored type subject'):
+                change(client,start,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
+            assert seen
+        else:
+            # Exercise the actual full-generation handoff, not a serialized
+            # look-alike or a native result without its owned body.
+            with resources.operation():
+                current=read_current(fixture);document=current.document()
+                from amiga_reversing.tools import definition_owned_program as owned
+                bodies=owned.owned_body_proof(document)
+                assert MutationBatch.complete_generation(current,document,bodies).generation is not None
+                for row in document['policy']['custom_structs']:row.pop('authored_subject')
+                # The real native body can be valid while the typed authored
+                # input contract is incomplete. Reject at that latter boundary.
+                bodies=owned.owned_body_proof(document)
+                with pytest.raises(ValueError,match='authored type subject'):
+                    MutationBatch.complete_generation(current,document,bodies)
+        assert client.call('state')['revision']==base
