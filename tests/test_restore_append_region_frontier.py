@@ -354,3 +354,18 @@ def test_append_policy_claim_identity_refuses_substitution_and_rechecks_bytes(tm
         with resources.operation():
             c=policies.checked_selection(read_current(fixture),reads)
             assert c==a and c is not a
+
+
+def test_nonappend_mapping_keeps_existing_identity_fallback(monkeypatch):
+    """Default/unknown mappings must not load the POSIX opt-in backend."""
+    import builtins
+    from types import MappingProxyType
+    from amiga_reversing.tools import definition_components as components
+    load=builtins.__import__
+    def protected(name,*args,**kwargs):
+        if name.endswith('definition_append_current'):
+            raise AssertionError('unrelated mapping loaded append backend')
+        return load(name,*args,**kwargs)
+    monkeypatch.setattr(builtins,'__import__',protected)
+    with pytest.raises(TypeError,match='no immutable identity'):
+        components._publication_identity(MappingProxyType({'unknown':1}))

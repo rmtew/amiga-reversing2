@@ -1815,8 +1815,7 @@ def _publication_identity(value):
         if value.index.legacy is not None:raise TypeError('legacy index requires full verification')
         return ('metadata', str(value.root), str(value.index.root), value.groups,
                 _publication_identity(value.descriptor), value.index.domain, value.index.typed)
-    from collections.abc import Mapping
-    if isinstance(value,Mapping) and not isinstance(value,dict):
+    if type(value).__module__==__package__+'.definition_append_current':
         # The append view is an immutable primary root, not an unsupported
         # mutable manifest. Bind its physical generation and canonical owner;
         # logical equality cannot substitute a different committed packing.
