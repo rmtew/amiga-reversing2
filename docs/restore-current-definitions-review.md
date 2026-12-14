@@ -15851,3 +15851,73 @@ sharing the read set. No caps or native allocation ceilings are raised.
 
 Final source pin, actual work and blockers follow in the same receipt below;
 native 524 / 2,784,527 and 250 ms remain independent reds pending measurement.
+
+### Fixed-source result at 1bb0dd27
+
+Implementation `1bb0dd27` (following `f3dc5ed5`), instrumented native
+`71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a`.
+Receipt section `affected_generation_publication_v3` contains all measured
+phases, actual final fresh extent inputs, changed keys, test names and XML
+hashes. Eight lifecycle records include six cap cases and two explicitly
+uncapped functional controls; they are not eight cap passes.
+
+| Normal lifecycle | Nodes before → after | Point + range routes after | Total hash / parse / written B after | Locked index hash B after |
+|---|---:|---:|---:|---:|
+| raw base | 17,640 → 11,309 | 1,072 + 312 | 1,085,135 / 208,492 / 133,104 | 277,262 |
+| raw code64 | 18,961 → 11,855 | 1,072 + 312 | 1,204,274 / 246,064 / 140,101 | 301,005 |
+| raw storage64 | 17,654 → 11,324 | 1,072 + 312 | 1,137,166 / 225,930 / 136,001 | 285,539 |
+| disk base | 17,664 → 11,345 | 1,078 + 312 | 1,035,168 / 189,258 / 126,978 | 255,866 |
+| disk code64 | 18,985 → 11,891 | 1,078 + 312 | 1,151,493 / 225,695 / 133,947 | 279,121 |
+| disk owners64 | 17,670 → 11,345 | 1,078 + 312 | 1,347,225 / 189,257 / 127,058 | 255,945 |
+
+**All six original work gates remain red.** Node cap remains 8,704, routes
+1,024, phase hash 524,288 B and locked index hash 262,144 B. The new range
+observer tightens rather than expands the route accounting. Parse work slightly
+increases at base: 205,970 → 208,492 B raw and 187,032 → 189,258 B disk. No
+claim of an overall flat-work or latency pass follows from reduced node visits.
+Final lock still performs no index decode/write/traversal; actual fresh hash
+work remains counted, including independently consumed and newly produced
+proof extents. Original/tool checks and physical durability order are unchanged.
+
+**Correctness evidence:** 10 passes / six intended cap failures in 54.90 s at
+this source pin. Each cap case completes clean full semantic comparison,
+current source/references, cold reopen, rejoin and exact inverse before reaching
+its failing cap assertion. The same run passes both one-proof-owner publication
+discriminators, all five original incomplete-contribution refusals, and one
+independent frozen raw native+vasm byte proof. Ten additional final safety
+checks pass in 17.33 s: wrong member, unknown/missing proof or producer family,
+inserted metadata, changed retained r-value, exact selection lifetime/lazy
+values, deliberate over-budget range work, changed opaque closure and same-size
+consumed-byte corruption at publication. Two-client unrelated note composition
+versus genuine call-effect conflict and original refusals pass in a separate
+nine-test run (20.84 s) on the exact final source bytes before commit.
+
+**Concrete remaining boundary:** one generation removes independent template
+rederivation, but its complete semantic/policy/owned-metadata record is still
+55,161 B consumed and 53,986 B newly produced in the raw code64 discriminator
+(disk 55,055 / 53,853 B). Both are real fresh authentication obligations under
+the current record shape, not duplicate reads to suppress. Selected source and
+model leaves, producer coverage, exact membership, namespace and policy claims
+also remain. The same read set avoids repeated routing within its exact
+root/frame; total selected-policy/metadata/routing work still exceeds the
+operation budget. Further progress requires a coherent claim/value span boundary
+inside the same canonical generation, preserving complete coverage and final
+fresh byte checking; a scalar-certificate cache or excluded range accounting
+would not close it. This checkpoint does not introduce another layout or tune
+individual routes.
+
+**Resource and process limits:** actual whole-operation native counters remain
+524 requests / 2,784,527 B, red against the cited 350 / 2,768,552 reference. No
+native rebuild, integrated sweep, new warm/cold timing or peak/cache claim.
+Unchanged native field/call resource and unrelated-read/ordered-duplicate
+controls passed separately (six tests, 21.28 s at `f3dc5ed5`; before the final
+host staging/fault-codec correction). The first fixed-pin run took 71.40 s:
+17 pass, six intended cap failures and five low-level fault-adapter setup
+failures. Those five had expanded compact members beyond the existing 65,536 B
+extent bound; the corrected changed-subtree codec preserves deliberately stale
+claims without refreshing them, and the original tests now reach refusal.
+Earlier focused iteration also caught the source-prefix absence bug described
+above. No full build/render was used in the ordinary edit loop. Admission cost,
+Python retained peak, multi-owner disk, broader unsupported contexts, migration,
+250 ms and replacement readiness remain independently unqualified. Defaults,
+existing stores, authority, targets and private media remain untouched.
