@@ -24,7 +24,19 @@ def _auth():
     else:frame.read(LOADED_SOURCE.path,sha256=LOADED_SOURCE.sha256,category='tool-source')
 
 
-def keys(family,row,ordinal):
+def type_names(value):
+    """Typed schema fields, never a search for matching source spelling."""
+    if isinstance(value,dict):
+        result=set()
+        for key,item in value.items():
+            if key in {'struct_name','pointer_struct','struct','bound_type_id'} and isinstance(item,str):result.add(item)
+            else:result.update(type_names(item))
+        return result
+    if isinstance(value,(list,tuple)):return set().union(*(type_names(row) for row in value))
+    return set()
+
+
+def keys(family,row,ordinal,*,typed_consumers=False):
     if family=='custom_structs':
         from amiga_reversing.disasm.target_metadata import custom_type_references
         key=row['name'];aliases=['ref:'+name+':'+key for name in custom_type_references(row)]
@@ -35,13 +47,14 @@ def keys(family,row,ordinal):
         key='id:'+row['function_summary_id'];kind=row['callable_kind']
         offset=row['entry_offset'] if kind=='direct' else row['call_site'] if kind=='import' else row['table_offset']
         aliases=[f"{kind}:{row.get('hunk') or 0:08x}:{offset:08x}:"+row['function_summary_id']]
+        if typed_consumers:aliases.extend('type:'+name+':'+key for name in sorted(type_names(row)))
     else:
         key=f"{row.get('hunk') or 0:08x}:{row['addr']:08x}:{ordinal:08x}";aliases=[]
     return key,aliases
 
 
-def entry(family,row,ordinal,put):
-    key,aliases=keys(family,row,ordinal)
+def entry(family,row,ordinal,put,*,typed_consumers=False):
+    key,aliases=keys(family,row,ordinal,typed_consumers=typed_consumers)
     payload=[[ordinal,row]] if family in ('custom_structs','seeded_code_entrypoints') else [row]
     descriptor={**put(payload),'ordinal':ordinal,'count':1}
     if family=='custom_structs':
@@ -92,7 +105,7 @@ def row(current,family,key,*,group=None,fresh=False):
         raise ValueError('policy route does not identify its primary row')
     if hasattr(current,'logical_claim'):
         value=current.record(name,primary,descriptor=owner)
-        actual,aliases,_=entry(family,value,owner['ordinal'],lambda _: {})
+        actual,aliases,_=entry(family,value,owner['ordinal'],lambda _: {},typed_consumers=True)
         if actual!=primary or key not in (primary,*aliases):raise ValueError('logical policy alias owner differs')
         return value
     if fresh:
@@ -158,13 +171,13 @@ def prepare_replace(current,family,rows,before):
         if key in old:
             descriptor=group['chunks'].get(key)
             if descriptor is None or row(current,family,key)!=old[key]:raise ValueError('primary replacement base changed')
-            _,aliases,_=entry(family,old[key],descriptor['ordinal'],lambda _: {})
+            _,aliases,_=entry(family,old[key],descriptor['ordinal'],lambda _: {},typed_consumers=hasattr(current,'logical_claim'))
             removed.update((key,*aliases));rank=descriptor['ordinal']
         else:
             if group['chunks'].get(key) is not None:raise ValueError('primary policy definition collision: '+key)
             rank=next_rank;next_rank+=1
         if key in new:
-            primary,aliases,descriptor=entry(family,new[key],rank,payloads)
+            primary,aliases,descriptor=entry(family,new[key],rank,payloads,typed_consumers=hasattr(current,'logical_claim'))
             if any(group['chunks'].get(alias) is not None and alias not in removed for alias in aliases):
                 raise ValueError('primary policy alias collision')
             updates[primary]=descriptor

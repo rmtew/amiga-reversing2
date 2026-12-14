@@ -203,6 +203,15 @@ def capture(document,raw,*,canonical_output=False,entry_starts=None,source_sites
         incoming=[other for other,targets in references.items() if other!=name and name in targets]
         own_references=bool(references[name])
         record.update(binding=binding,lookup_consumers=sorted({r['consumer'] for r in uses}),incoming_types=incoming,eligible=covered and not physical and not incoming and not own_references)
+        from .definition_policy_records import type_names
+        consumers={family:[row for row in rows if name in type_names(row)] for family,rows in document['policy'].items() if isinstance(rows,list)}
+        consumers={family:rows for family,rows in consumers.items() if rows}
+        record['type_consumers']={'schema':'accepted-type-consumers-v1','owner':document['member'],
+            'state':'complete' if covered and not any(r.get('pointer_value_known') for r in uses) else 'unknown','policy':consumers,
+            'source_sites':sorted({r['consumer'] for r in uses}),
+            'regions':[(r['start'],r['end']) for r in record['roots']],
+            'outside_or_physical':physical or not covered or any(r.get('pointer_value_known') for r in uses)}
+
         if record['roots'] and covered and not physical and not incoming and not own_references:
             record.update(closed=True,reason='complete nominal scalar lookup coverage; native closed read-only owners')
         elif not covered:record['reason']='native type lookups escape the closed nominal owners'
@@ -729,6 +738,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     strict=dependencies(base.manifest['groups'],record=dependency_record)
     type_group=base.manifest['groups']['policy/custom_structs']
     expected_types={name:type_group['chunks'][name] for name in type_names}
+    callable_consumers={name:policies.selected(base,'function_summaries','type:'+name+':') for name in field_names} if hasattr(base,'logical_claim') else {}
     contexts={name:incoming_type_dependencies(base.manifest['groups'],name,current=base) for name in field_names}
     expected_seeds={(r['start'],r['end']):seed_rows(base,r['start'],r['end']) for r in roots}
     expected_units={(r['start'],r['end']):_source_cells(base,r['start'],r['end']) for r in roots}
@@ -761,6 +771,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
         if labels and not frontier:
             from .source_symbol_program import code_policy_binding
             code_policy_binding(live)
+        if any(policies.selected(live,'function_summaries','type:'+name+':')!=rows for name,rows in callable_consumers.items()):changed.append('typed callable consumer membership')
         actual=live.manifest['groups']['policy/custom_structs'].get('chunks',{})
         if any(actual.get(name)!=value for name,value in expected_types.items()):changed.append('routine type inputs')
         if any(incoming_type_dependencies(live.manifest['groups'],name,current=live)!=value for name,value in contexts.items()):changed.append('incoming type context')
@@ -776,7 +787,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     # the publisher may reuse this result only for the same immutable parent.
     check.publication_inputs=('scalar-dependency-guard-v1',strict,expected_types,contexts,
         expected_seeds,expected_units,memberships,proofs,comment_cells,entry_import,scoped,
-        [r.get('label_reads') for r in roots],dependency_record)
+        [r.get('label_reads') for r in roots],dependency_record,callable_consumers)
     check.strict_names=tuple(strict)
     check.primary_policy_reads=scoped
     check.primary_label_reads=labels
@@ -871,6 +882,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
     from amiga_reversing.tools import definition_components as cc
     began=time.perf_counter();groups=current.manifest['groups'];work=_Work()
+    objects.observe_rows=True
     from . import definition_policy_records as records
     if not all(records.present(groups.get('policy/'+family)) for family in ('custom_structs','entry_register_seeds')):
         raise WiderAnalysisRequired('selected policy inputs require explicit keyed admission')
@@ -880,7 +892,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             c=='target.function_summary.add' and p.get('callable_kind')=='import' for c,p in intents):
         raise WiderAnalysisRequired('canonical callable inputs use shared accepted-CFG reconciliation')
     if not intents:raise WiderAnalysisRequired('lexical-only batch needs its ordinary writer')
-    fields=all(c in TYPE_COMMANDS and c not in {'target.custom_struct.add','target.custom_struct.remove','target.custom_struct.rename'} for c,_ in intents)
+    rename=(getattr(current.store,'backend',None)=='append-first' and len(intents)==1 and intents[0][0]=='target.custom_struct.rename')
+    fields=rename or all(c in TYPE_COMMANDS and c not in {'target.custom_struct.add','target.custom_struct.remove','target.custom_struct.rename'} for c,_ in intents)
     nominal=all(c in {'target.code.register_seed.add','target.code.register_seed.remove'} for c,_ in intents)
     if nominal or all(c in {"target.function_summary.add","target.function_summary.remove"} for c,_ in intents):
         from . import definition_region_storage
@@ -888,16 +901,28 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         except WiderAnalysisRequired as error:pending['region_preflight_refusal']=str(error)
         finally:objects.observe_rows=False
     if not fields and not nominal:raise WiderAnalysisRequired('wider semantic dependency family')
+    dll,_=_pin_decoder(current.manifest['header']['backend_sha256'])
+    allocator_before=native_allocation_snapshot(dll)
     contextual='source_routine_inputs' in groups
     if any(name in groups for name in ('source_record_views','source_expression_ownership')) or contextual and not fields:
         raise WiderAnalysisRequired('explicit source-input views need wider reconciliation')
     roots={};field_names=set();authored=[];seed_changes={};type_names=set()
     if fields:
-        field_names={p.get('struct_name') if c.startswith('target.custom_struct_field.') else p.get('name') for c,p in intents}
+        field_names={intents[0][1]['previous_name']} if rename else {p.get('struct_name') if c.startswith('target.custom_struct_field.') else p.get('name') for c,p in intents}
+        if rename:
+            new_name=intents[0][1]['name']
+            if records.row(current,'custom_structs',new_name) is not None:raise ValueError('type namespace collision')
         for name in field_names:
             key=PREFIX+str(name)
             if key not in groups:raise WiderAnalysisRequired('no admitted scalar type owner')
             record=current._borrow_value(key)
+            if rename:
+                inventory=record.get('type_consumers',{})
+                if inventory.get('owner')!=current.manifest['header']['member'] or inventory.get('state')!='complete' or inventory.get('outside_or_physical') or set(inventory.get('policy',{}))-{'entry_register_seeds'}:
+                    raise WiderAnalysisRequired('complete type consumer ownership unavailable')
+                if inventory.get('source_sites')!=record.get('lookup_consumers') or inventory.get('regions')!=[[r['start'],r['end']] for r in record['roots']]:raise WiderAnalysisRequired('type source contribution inventory differs')
+                if inventory.get('policy',{}).get('entry_register_seeds',[])!=records.selected(current,'entry_register_seeds','type:'+name+':'):raise WiderAnalysisRequired('type entry consumer inventory changed')
+                if records.selected(current,'function_summaries','type:'+name+':'):raise WiderAnalysisRequired('callable type consumer requires reader propagation')
             if not (record.get('eligible',record.get('closed')) or record.get('source_name_only')) or not current_dependencies(record,current):
                 raise WiderAnalysisRequired('type owner dependencies changed or are not closed')
             if record.get('incoming_type_dependencies')!=incoming_type_dependencies(groups,name,current=current):
@@ -932,7 +957,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     old=[named_type(current,name) for name in sorted(type_names,key=lambda n:table['chunks'].get(n,{}).get('ordinal',-1))]
     policy=json.loads(dc.canonical(target_metadata_json_payload(TargetMetadata(target_type=current._borrow_value('policy/target_type'),entry_register_seeds=()))))
     policy['custom_structs']=work.copy(old)
-    if nominal:policy['entry_register_seeds']=work.copy([row for start,root in roots.items() for row in seed_rows(current,start,root['end'])])
+    if nominal or rename:policy['entry_register_seeds']=work.copy([row for start,root in roots.items() for row in seed_rows(current,start,root['end'])])
     for command,parameters in intents:
         if fields:
             _,intent=reduce_definition_type_intent(directory,TargetMetadata.from_dict(policy),command,parameters,binary_source=source,intent_identity='current_definition:'+current.revision)
@@ -967,10 +992,10 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         selected_field_preflight(current,intents,old,new,frontier=all(complete_frontier(r) for r in roots.values()))
     if any(custom_type_references(row) for row in old+new):
         raise WiderAnalysisRequired('referenced type inputs need wider reconciliation')
-    _check_type_scope({'custom_structs':old} if fields else {'custom_structs':[]},{'custom_structs':new})
-    after_roles=baseline_roles if fields else {start:nominal_inputs(policy['entry_register_seeds'],start) for start in roots}
+    _check_type_scope({'custom_structs':old} if fields else {'custom_structs':[]},{'custom_structs':new},equivalent_identities=tuple(field_names|{new_name}) if rename else ())
+    after_roles=baseline_roles if fields and not rename else {start:nominal_inputs(policy['entry_register_seeds'],start) for start in roots}
     guard=_dependency_guard(current,list(roots.values()),type_names,field_names,comments)
-    dll,_=_pin_decoder(current.manifest['header']['backend_sha256']);updates={};old_expr=[];new_expr=[]
+    updates={};old_expr=[];new_expr=[]
     old_declarations=new_declarations=None;nodes=visits=decodes=materializations=0;region_work=[];region_results=[]
     for start,root in sorted(roots.items()):
         from . import definition_region_storage as regions
@@ -1036,23 +1061,65 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             set_comment(rows,offset,text)
         return {'path':'policy/entry_comments','keys':tuple(source_claims),'before':before,'after':rows,'source_claims':source_claims}
 
+    declaration_order_blocks=[]
+    if hasattr(current,'logical_claim'):
+        from .definition_append_current import declaration_key
+        for owner in {r.get('nominal_type_name') for r in old_declarations if r.get('nominal_type_name')}:
+            after_owner=new_name if rename and owner in field_names else owner
+            declaration_order_blocks.append({'before':[declaration_key(r) for r in old_declarations if r.get('nominal_type_name')==owner], 'after':[declaration_key(r) for r in new_declarations if r.get('nominal_type_name')==after_owner]})
+    ordered_rekeys={}
+    if rename:
+        from .definition_append_current import declaration_key
+        by_field={r.get('nominal_field_plus_one',0):r for r in new_declarations if r.get('nominal_type_name')==new_name}
+        ordered_rekeys={'policy/custom_structs':{next(iter(field_names)):new_name},'source_globals/declarations':{declaration_key(r):declaration_key(by_field[r.get('nominal_field_plus_one',0)]) for r in old_declarations if r.get('nominal_type_name') in field_names}}
     batch=None
     if fields and primary.present(current):
         from .definition_mutation_batch import MutationBatch
         policy_delta=records.prepare_replace(current,'custom_structs',
-            [r for r in new if r['name'] in field_names],[r for r in old if r['name'] in field_names])
+            [r for r in new if r['name'] in (field_names|{new_name} if rename else field_names)],[r for r in old if r['name'] in field_names])
         source_delta,_=primary.prepare_replace(current,updates,old_expr,new_expr)
-        batch=MutationBatch.prepare(current,(policy_delta,source_delta),{
+        mutations=[policy_delta,source_delta]
+        if rename:
+            mutations.append(records.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],[r for start,root in roots.items() for r in seed_rows(current,start,root['end'])]))
+            from .definition_mutation_batch import proof_contribution,scalar_replacement
+            for name in field_names:
+                prior=current.value(PREFIX+name)
+                successor={**prior,'name':new_name,'lookup_consumers':sorted({r['consumer'] for result in region_results for r in result.native['candidate_dependencies'] if r['kind']==11 and new_name in (r.get('name'),r.get('result_name'))})}
+                successor['roots']=[{**r,'inputs':after_roles[r['start']]} for r in prior['roots']]
+                inventory=prior['type_consumers']
+                successor['type_consumers']={**inventory,'policy':{'entry_register_seeds':[r for r in policy['entry_register_seeds'] if r.get('struct_name')==new_name]},'source_sites':successor['lookup_consumers']}
+                selectors=records.region_selectors(0,0,[],[])
+                for start,root in roots.items():
+                    selected=records.region_selectors(start,root['end'],{r['struct_name'] for r in after_roles[start]},[])
+                    for family,kinds in selected.items():
+                        for kind,values in kinds.items():selectors[family][kind]=sorted(set(selectors[family][kind])|set(values))
+                successor['policy_selectors']=selectors
+                mutations.extend((proof_contribution(current,PREFIX+name,None),proof_contribution(current,PREFIX+new_name,successor)))
+            for start,root in roots.items():
+                successor={**root,'input_roles':after_roles[start],'policy_selectors':records.region_selectors(start,root['end'],{r['struct_name'] for r in after_roles[start]},[])}
+                mutations.append(proof_contribution(current,ROUTINES+f'{start:08x}',successor))
+            order=current.value('append_native_type_order')
+            mutations.append(scalar_replacement(current,'append_native_type_order',[new_name if n in field_names else n for n in order]))
+        if hasattr(current,'logical_claim'):
+            before_order=current.value('append_native_type_order')
+            after_order=[new_name if n in field_names else n for n in before_order] if rename else before_order
+            contributions=[(start,root['end'],primary.bind_observation_type_ids(r.native['baseline_dependencies'],old,before_order),primary.bind_observation_type_ids(r.native['candidate_dependencies'],new,after_order)) for (start,root),r in zip(sorted(roots.items()),region_results)]
+            try:observations,_=primary.prepare_observations(current,contributions,regions.MODEL)
+            except primary.ObservationBoundaryMismatch as error:
+                raise WiderAnalysisRequired('selected type entry lacks accepted address/value-origin imports') from error
+            if observations.records:mutations.append(observations)
+        batch=MutationBatch.prepare(current,mutations,{
             'positive_and_absence':getattr(guard,'publication_inputs',None),
             'strict_groups':strict,'namespace':namespace if all(complete_frontier(r) for r in roots.values()) else None},
             annotations=prepare_comments() if comments else None,
-            semantic={'declarations':{'before':old_declarations,'after':new_declarations},
-                'proof_keys':[PREFIX+name for name in type_names]+[ROUTINES+f'{start:08x}' for start in roots],
+            semantic={'declaration_order_blocks':declaration_order_blocks,'ordered_rekeys':ordered_rekeys,'declarations':{'before':old_declarations,'after':new_declarations},
+                'proof_keys':[PREFIX+name for name in ((type_names-field_names)|{new_name} if rename else type_names)]+[ROUTINES+f'{start:08x}' for start in roots],
                 'authored':authored},reconcile=guard,native_results=region_results)
 
     def publication_profile(source_descriptor_bytes):
+        allocator_after=native_allocation_snapshot(dll)
         return {'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','selected_source_descriptor_bytes':source_descriptor_bytes,
-            'ordinary_work':{'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
+            'ordinary_work':{'whole_owner_document_materialized':False,'native_allocation_instrumentation':bool(allocator_after.enabled),'native_allocation_calls':allocator_after.calls-allocator_before.calls,'native_allocation_requested_bytes':allocator_after.requested_bytes-allocator_before.requested_bytes,'materialized_definition_rows':materializations+sum(row['rows'] for (name,_),row in objects.row_reads.items() if name.startswith('definitions/') or name==primary.GROUP),'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
             'dependency_nodes_visited':visits,'definition_materializations':materializations,'source_selections_replanned':len(updates),'distinct_semantic_owners_reopened':1},
             'accepted_region_work':region_work,'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}
 

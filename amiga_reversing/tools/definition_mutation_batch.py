@@ -81,6 +81,15 @@ def scalar_replacement(current,path,after):
         {'$':{'before':before,'after':after}},payloads)
 
 
+def proof_contribution(current,path,after):
+    """Complete creation/retraction at the existing accepted-proof boundary."""
+    if not path.startswith(('source_type_inputs/','source_routine_boundaries/')):raise ValueError('not an accepted proof contribution')
+    group=current.manifest['groups'].get(path)
+    before=current.value(path) if group is not None else None
+    return GroupMutation.prepare(current,path,group or {'kind':'value'}, {},('$',) if after is None else (),{'$':None},
+        {'$':{'before':before,'after':after}},Payloads())
+
+
 @dataclass(frozen=True,slots=True)
 class MutationBatch:
     owner:tuple

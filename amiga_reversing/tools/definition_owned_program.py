@@ -306,6 +306,29 @@ def verify_sites(current,expected):
         raise cc.DefinitionDependencyConflict(['accepted source site'])
 
 
+def bind_observation_type_ids(rows,producer_types,accepted_order):
+    """Lower actual native input slots to the accepted observation ABI.
+
+    The persisted cold ABI vector is explicit provenance, not a type lookup by
+    spelling in emitted source. Unknown or changed producers must not borrow it.
+    """
+    names=[r['name'] for r in producer_types]
+    if len(accepted_order)!=len(set(accepted_order)):raise ValueError('ambiguous accepted native type slots')
+    positions={name:n for n,name in enumerate(accepted_order)};result=[]
+    for row in rows:
+        number=row.get('resolved_type',0)
+        if number>=32768:
+            index=number-32768
+            if index>=len(names) or names[index] not in positions:raise ValueError('unbound producer native type slot')
+            row={**row,'resolved_type':32768+positions[names[index]]}
+        result.append(row)
+    return result
+
+
+class ObservationBoundaryMismatch(ValueError):
+    """The selected entry does not reproduce its accepted model preimage."""
+
+
 def prepare_observations(current,contributions,kinds):
     require_current()
     group=current.manifest['groups'][PROOFS];require_header(group,PROOFS)
@@ -324,7 +347,7 @@ def prepare_observations(current,contributions,kinds):
                 raise ValueError('source dependency has unknown absence')
             expected[k]=descriptor;rows=observations(current,descriptor) if descriptor is not None else []
             if sorted((r for r in rows if r['kind'] in kinds),key=dc.canonical)!=sorted(old[k],key=dc.canonical):
-                raise ValueError('owned converged model differs from baseline')
+                raise ObservationBoundaryMismatch('owned converged model differs from baseline')
             candidate=[r for r in rows if r['kind'] not in kinds]+new[k]
             if sorted(rows,key=dc.canonical)!=sorted(candidate,key=dc.canonical):
                 value=[int(k[:8],16),int(k[9:],16),True,candidate]

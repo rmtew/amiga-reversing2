@@ -13,7 +13,7 @@ from . import definition_policy_records as policies,definition_owned_program as 
 
 _SOURCE=Path(__file__);_SOURCE_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
 SEP='\x1f'
-FAMILY_SCHEMA='append-keyed-family-v1'
+FAMILY_SCHEMA='append-keyed-family-v2'
 def rk(owner,group,key):return owner+SEP+'r'+SEP+group+SEP+key
 def mk(owner,group,key):return owner+SEP+'m'+SEP+group+SEP+key
 def sk(owner,group):return owner+SEP+'g'+SEP+group
@@ -74,7 +74,9 @@ class LogicalMap(MetadataMap):
 
 class Groups(Mapping):
     def __init__(self,current):self.current=current;self.cache={}
-    def __iter__(self):return iter(self.current.store.get(self.current.tree,self.current.owner+SEP+'groups'))
+    def __iter__(self):
+        base=self.current.owner+SEP+'g'+SEP
+        return (key[len(base):] for key in self.current.store.keys(self.current.tree,base))
     def __len__(self):return len(list(iter(self)))
     def selected_names(self,predicate):return [k for k in self if predicate(k)]
     def dependency_identity(self,name,**kw):
@@ -211,7 +213,7 @@ class AppendCurrent(cc.CurrentDefinitions):
         values_base=rk(self.owner,name,'')
         values={k[len(values_base):] for k in self.store.keys(self.tree,values_base)}
         if values!={k[len(base):] for k in metadata}:raise ValueError('cold primary/metadata ownership differs')
-        if len(metadata)!=spec['key_count'] or primaries!=set(cold['order']):raise ValueError('cold order omits or invents primary ownership')
+        if len(primaries)!=spec['primary_count'] or len(metadata)!=spec['key_count'] or primaries!=set(cold['order']):raise ValueError('cold order omits or invents primary ownership')
         return cold
 
     def _borrow_value(self,name,*,group=None):return self.value(name)
@@ -327,7 +329,7 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
                 for n in range(4):slots.setdefault('1:'+str(n),symbol_base+(len(order)-1)*4+n)
             m['source_symbol_rows']=slots
         if mode=='policy':
-            primary,aliases,desc=policies.entry(name.split('/')[1],row,0,lambda _: {})
+            primary,aliases,desc=policies.entry(name.split('/')[1],row,0,lambda _: {},typed_consumers=True)
             m.update({k:v for k,v in desc.items() if k not in ('ordinal','sha256','size')})
             for alias in aliases:
                 if rk(owner,name,alias) in result:raise ValueError('logical policy alias collision')
@@ -364,7 +366,7 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
             k=owned.key(row.get('source_section_index',row.get('section_index',0)),row.get('source_offset',row.get('offset',0)))
             n=counters.get(k,0);counters[k]=n+1;occurrences.append([k,n])
         cold['occurrences']=occurrences
-    spec={'schema':FAMILY_SCHEMA,'mode':mode,'header':h,'key_count':len(keys)}
+    spec={'schema':FAMILY_SCHEMA,'mode':mode,'header':h,'key_count':len(keys),'primary_count':len(order)}
     if mode!='scalar':
         spec['order_identity']=digest(cold);result[ok(owner,name)]=cold
     result[sk(owner,name)]=spec
@@ -373,9 +375,9 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
 
 def generation_records(document,owned_bodies,raw,*,require_nominal=False):
     from . import definition_type_scopes as scopes,source_definition_records as sr
-    owner=document['member'];records={owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}};names=[]
+    owner=document['member'];records={owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}}
     def add(name,value,mode=None,header=None,shape=None):
-        names.append(name);records.update(group_values(owner,name,value,mode,header,shape))
+        records.update(group_values(owner,name,value,mode,header,shape))
     for family in ('policy','definitions','source_globals'):
         for name,value in document[family].items():
             if family=='source_globals' and name=='expressions':continue
@@ -412,8 +414,6 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False):
     # tree is staged, never copy component identities into the primary.
     for name,record in inputs.items():add(scopes.PREFIX+name,record)
     for key,record in boundaries.items():add(scopes.ROUTINES+key,record)
-    if 'source_policy_inputs' not in names:names.append('source_policy_inputs')
-    records[owner+SEP+'groups']=names
     return records
 
 
@@ -458,7 +458,7 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
     return result
 
 
-def selected_replacement(current,name,before,after,*,mode=None):
+def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=()):
     """Replace keyed records; cold enumeration is touched only on membership/order changes."""
     spec=current.store.get(current.tree,sk(current.owner,name));mode=spec['mode'] if mode is None else mode
     if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required')
@@ -484,12 +484,31 @@ def selected_replacement(current,name,before,after,*,mode=None):
         result[key]=value
     oldorder=old[ok(current.owner,name)];neworder=new[ok(current.owner,name)]
     replacement={**spec,'header':{**spec['header'],'count':spec['header']['count']+len(after)-len(before)},
-        'key_count':spec['key_count']+new[sk(current.owner,name)]['key_count']-old[sk(current.owner,name)]['key_count']}
+        'key_count':spec['key_count']+new[sk(current.owner,name)]['key_count']-old[sk(current.owner,name)]['key_count'],
+        'primary_count':spec['primary_count']+new[sk(current.owner,name)]['primary_count']-old[sk(current.owner,name)]['primary_count']}
     if 'next_ordinal' in replacement['header']:replacement['header']['next_ordinal']=replacement['header']['count']
     if set(oldorder['order'])!=set(neworder['order']) or mode=='control_sites' and oldorder!=neworder:
-        cold=current.cold_order(name,spec)
-        order=[k for k in cold['order'] if k not in oldorder['order'] or k in neworder['order']]
-        order.extend(k for k in neworder['order'] if k not in order)
+        rekeys=order_rekeys or {}
+        if order_blocks:
+            oldkeys=[k for b in order_blocks for k in b['before']];newkeys=[k for b in order_blocks for k in b['after']]
+            if len(oldkeys)!=len(set(oldkeys)) or len(newkeys)!=len(set(newkeys)) or set(oldkeys)-set(oldorder['order']) or set(newkeys)-set(neworder['order']) or (set(oldorder['order'])-set(neworder['order']))-set(oldkeys) or (set(neworder['order'])-set(oldorder['order']))-set(newkeys):raise ValueError('incomplete ordered producer contribution')
+        if order_blocks or rekeys and set(rekeys)==set(oldorder['order'])-set(neworder['order']) and set(rekeys.values())==set(neworder['order'])-set(oldorder['order']):
+            # A checked bijection preserves the admitted complete key set.
+            # Authenticate the consumed order, not every unrelated row it orders.
+            cold=current.store.get(current.tree,ok(current.owner,name))
+            if digest(cold)!=spec['order_identity'] or len(cold['order'])!=spec['primary_count'] or len(set(cold['order']))!=spec['primary_count'] or not (set(oldkeys) if order_blocks else set(rekeys))<=set(cold['order']):raise ValueError('ordered rename preimage differs')
+        else:cold=current.cold_order(name,spec)
+        if set(rekeys)-set(oldorder['order']) or set(rekeys.values())-set(neworder['order']) or len(set(rekeys.values()))!=len(rekeys):raise ValueError('ordered producer identity replacement differs')
+        order=[rekeys.get(k,k) for k in cold['order'] if k in rekeys or k not in oldorder['order'] or k in neworder['order']]
+        if order_blocks:
+            order=list(cold['order'])
+            for block in order_blocks:
+                at=min(order.index(k) for k in block['before'])
+                order=[k for k in order if k not in block['before']]
+                order[at:at]=block['after']
+        else:order.extend(k for k in neworder['order'] if k not in order)
+        expected=(set(cold['order'])-set(oldorder['order']))|set(neworder['order'])
+        if len(order)!=replacement['primary_count'] or len(order)!=len(set(order)) or set(order)!=expected:raise ValueError('ordered producer coverage differs')
         if mode=='control_sites':raise ValueError('control occurrence topology needs complete native generation')
         cold={'order':order};result[ok(current.owner,name)]=cold;replacement['order_identity']=digest(cold)
     if replacement!=spec:result[sk(current.owner,name)]=replacement
@@ -552,13 +571,19 @@ def _publish_batch(self,batch):
                 changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],[p['after'] for p in pairs if p['after'] is not None]))
             elif group.path.startswith('policy/') and group.path.split('/')[1] in policies.FAMILIES:
                 changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],
-                    [p['after'] for p in pairs if p['after'] is not None]))
-            elif set(group.records)=={'$'} and self.store.get(self.tree,sk(self.owner,group.path))['mode']=='scalar':
-                changes.update(selected_replacement(live,group.path,pairs[0]['before'],pairs[0]['after']))
+                    [p['after'] for p in pairs if p['after'] is not None],order_rekeys=batch.semantic.get('ordered_rekeys',{}).get(group.path)))
+            elif set(group.records)=={'$'}:
+                spec=live.store.get(live.tree,sk(live.owner,group.path))
+                if spec is not None and spec['mode']!='scalar':raise ValueError('scalar contribution family differs')
+                if '$' in group.removed:
+                    if spec is None:raise ValueError('missing scalar contribution')
+                    changes.update({key:None for key in (sk(live.owner,group.path),rk(live.owner,group.path,'$'),mk(live.owner,group.path,'$'))})
+                elif spec is None:changes.update(group_values(live.owner,group.path,pairs[0]['after']))
+                else:changes.update(selected_replacement(live,group.path,pairs[0]['before'],pairs[0]['after']))
             else:raise ValueError('append batch family unsupported')
         declarations=batch.semantic['declarations']
         before,after=declarations['before'],declarations['after']
-        changes.update(selected_replacement(live,'source_globals/declarations',before,after))
+        changes.update(selected_replacement(live,'source_globals/declarations',before,after,order_rekeys=batch.semantic.get('ordered_rekeys',{}).get('source_globals/declarations'),order_blocks=batch.semantic.get('declaration_order_blocks',())))
         def names(rows):return _namespace({'source_globals':{'labels':[],'runtime_aliases':[],'declarations':rows}})
         oldnames,newnames=names(before),names(after)
         for name in oldnames.keys()|newnames.keys():
@@ -585,7 +610,7 @@ def _publish_batch(self,batch):
     changed.commit_profile={'scope':('append_complete_owned_generation' if batch.generation is not None else 'append_owned_annotation' if not batch.groups else 'append_owned_field_note'),'effective_parent_revision':live.revision,
         'reconciled_components':len(batch.groups),'work':dict(self.store.work),'logical_batch':batch.ledger(),
         'action_id':f'definition-append-semantic:{live.revision}:{live.root_binding.snapshot}:{pin.revision}:{pin.snapshot}'}
-    if batch.generation is not None:changed.commit_profile['generation_work']=generation_work
+    changed.commit_profile['generation_work']=(generation_work if batch.generation is not None else {'scope':'selected_owned_contributions','changed_records':len(changes)})
     changed.intent_details=batch.semantic['authored'] if batch.semantic is not None else []
     return changed
 
