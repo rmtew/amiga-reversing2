@@ -15708,7 +15708,7 @@ latency pass. The old exact-work and v27/resource ceilings remain unchanged.
 
 | Actual buffer / record | Owner and lifetime | Copy / retirement disposition |
 | --- | --- | --- |
-| Positive/negative/prefix policy claims | `AffectedPolicyInputs`, exact current object and request frame | Authenticate merged identical obligations once; lend each participant only its own frozen primary values. Conflicting overlapping evidence refuses. Retires independent preparation and type-guard selection for these participants; persisted per-routine proof rebinding remains open. |
+| Positive/negative/prefix policy claims | `AffectedRegionGeneration`, exact current object and request frame | Authenticate merged identical obligations once; lend each participant only its own frozen primary values. Conflicting overlapping evidence refuses. Retires independent preparation and type-guard selection for these participants; persisted per-routine proof rebinding remains open. |
 | Accepted source instruction/expression inputs | One `SelectedSourceInputs` for the affected output sites | Per-region checked slices borrow the common operation input. Native slots use one authenticated namespace order; portable owner/name identity and saved proof meaning do not change. No unrelated source hydration. |
 | Parsed native before/after policy tables | Stack-bound `platform_file_region_generation_v1` callback | Parse twice per generation. Exact regional seed/call views borrow common definitions and copy live ABI records to a short-lived arena; that unavoidable view traffic is reported separately. No combined superset is passed to a solver. |
 | Node capacity and graph scratch | Generation workspace; graph scratch resets after each solve | Node capacity survives four paired solves. Graph facts, typed slots and lookup/capture state remain region-owned; they are not reused as inferred results. This replaces four independently freed workspace capacities in this class. |
@@ -15729,3 +15729,13 @@ oracle, overlap/refusal/reopen/inverse and final raw frozen byte evidence must
 be attached at the implementation pin below. Keep repeated legacy proof
 rebinding, index ancestry, absolute resources, 250 ms and canonical multi-owner
 authority separate. No timing qualification until work gates pass.
+
+The first integrated generation candidate exposed duplicated host work: common
+native-table preparation collected call/source inputs that each solve then
+collected again. It is not retained as a cost win. The generation now owns the
+selected source spans and `PreparedRegionCalls` from the existing call resolver;
+the solver verifies and consumes those exact subject/unit/policy-bound inputs.
+Missing participants refuse. Policy collection also borrows already-derived
+exact proofs from the existing operation frame and derives only missing
+obligations in one authenticated pass. It adds no second cache or trust
+lifetime; a different current object/frame cannot consume the generation.

@@ -762,11 +762,14 @@ class AcceptedRegionInput:
         targets=()
         accepted_calls={};call_inputs=()
         if self.accepted_subject is not None:
-            from .definition_call_boundaries import accepted_region_policy,accepted_call_uses
+            from .definition_call_boundaries import PreparedRegionCalls
             from .definition_type_scopes import WiderAnalysisRequired
             try:
-                expected_calls=accepted_call_uses(self.accepted_subject,self.units)
-                self.before_policy,call_inputs=accepted_region_policy(self.accepted_subject,self.units,self.before_policy,uses=expected_calls)
+                generation=scopes._REGION_GENERATION.get()
+                prepared=None if generation is None else generation.prepared_calls.get((self.region['start'],self.region['end']))
+                if generation is not None and prepared is None:raise ValueError('missing affected generation call input')
+                if prepared is None:prepared=PreparedRegionCalls(self.accepted_subject,self.units,self.before_policy)
+                self.before_policy,call_inputs,expected_calls=prepared.require_input(self.accepted_subject,self.units,self.before_policy)
                 if {str(r.entry):r.identity for r in call_inputs}!=self.region.get('native_call_inputs',{}):
                     raise ValueError('region lacks its complete native callee input claims')
                 for imported in call_inputs:

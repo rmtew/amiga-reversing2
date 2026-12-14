@@ -573,3 +573,25 @@ def accepted_region_policy(subject, units, policy, *, uses=None):
             raise ValueError('accepted and authored call inputs overlap')
         result={**policy,'function_summaries':[*policy.get('function_summaries',[]),*merged.values()]}
     return result,tuple(imports.values())
+
+
+class PreparedRegionCalls:
+    """One operation's actual call-use claims and owned imported contracts.
+
+    Full and selected callers use the same resolver. A prepared value is only
+    reusable for its exact subject, source units and policy, never by digest or
+    across current snapshots. Publication still checks each imported identity.
+    """
+    def __init__(self,subject,units,policy):
+        from . import definition_resources as resources
+        self.subject=subject;self.frame=resources.current()
+        self.units=resources.freeze(units);self.before=resources.freeze(policy)
+        self.uses=resources.freeze(accepted_call_uses(subject,units))
+        value,self.imports=accepted_region_policy(subject,units,policy,uses=self.uses)
+        self.policy=resources.freeze(value)
+    def require_input(self,subject,units,policy):
+        from . import definition_resources as resources
+        if (subject is not self.subject or resources.current() is not self.frame or
+                units!=self.units or policy!=self.before):
+            raise ValueError('affected generation call input subject differs')
+        return self.policy,self.imports,self.uses

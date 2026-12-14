@@ -619,7 +619,11 @@ def test_active_type_generation_owns_shared_inputs(tmp_path,disk,boundary,monkey
     with case(tmp_path,disk,'code',64) as (fixture,start),real_server() as origin:
         client=Client(origin,fixture);base=admit(client)
         row=client.call('inspect',expected_revision=base,source_offset=start+44)
-        inputs=[];bundles=[];held=[];provide=regions.region_input;evaluate=regions.evaluate
+        inputs=[];bundles=[];held=[];call_preparations=[];provide=regions.region_input;evaluate=regions.evaluate
+        from amiga_reversing.tools.definition_call_boundaries import PreparedRegionCalls
+        prepare_calls=PreparedRegionCalls.__init__
+        def prepare(owner,*args,**kwargs):
+            call_preparations.append(True);prepare_calls(owner,*args,**kwargs)
         def provider(*args,**kwargs):
             result=provide(*args,**kwargs)
             inputs.append((result['start'],kwargs.get('generation') is not None))
@@ -634,6 +638,7 @@ def test_active_type_generation_owns_shared_inputs(tmp_path,disk,boundary,monkey
             return result
         with monkeypatch.context() as local:
             local.setattr(regions,'region_input',provider);local.setattr(regions,'evaluate',produce)
+            local.setattr(PreparedRegionCalls,'__init__',prepare)
             local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('affected generation cannot fall back to whole owner')))
             saved=client.complete(client.call('interpret',expected_revision=base,
                 command_id='target.custom_struct.rename',context={'kind':'target'},
@@ -641,6 +646,7 @@ def test_active_type_generation_owns_shared_inputs(tmp_path,disk,boundary,monkey
                 evidence={'reason':'One affected generation owns exact claims and native scratch.',
                     'evidence_refs':[row['locator']['row_key']]}))
         assert len(bundles)==4
+        assert len(call_preparations)==4,'call-use proof rederived between common table and solve'
         for site in (24,start+26,start+44,start+50):
             assert 'RenamedPair_second' in str(client.call('inspect',expected_revision=saved['revision'],
                 source_offset=site,include_outgoing_references=True))
@@ -669,14 +675,24 @@ def test_affected_policy_generation_authenticates_exact_claims_once(tmp_path,mon
             frontier=current.value(scopes.PREFIX+'Pair')['region_type_frontier']
             definitions=list((frontier['regions']|frontier['input_only']).values())
             expected=[regions.region_input(current,d) for d in definitions]
+            resources.current().policy_claims.clear() # cold-generation discriminator, no admitted byte/trust bypass
             derive=policies._derive_selection;claims=[]
             def once(*args,**kwargs):
                 claims.append(copy.deepcopy(args[1]));return derive(*args,**kwargs)
             with monkeypatch.context() as local:
                 local.setattr(policies,'_derive_selection',once)
-                generation=regions.AffectedPolicyInputs(current,definitions)
+                generation=regions.AffectedRegionGeneration(current,definitions)
                 assert [regions.region_input(current,d,generation=generation) for d in definitions]==expected
             assert len(claims)==1
+            with monkeypatch.context() as local:
+                local.setattr(policies,'_derive_selection',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('exact frame-owned proof derived twice')))
+                borrowed=regions.AffectedRegionGeneration(current,definitions)
+                assert [regions.region_input(current,d,generation=borrowed) for d in definitions]==expected
+            from amiga_reversing.tools.definition_call_boundaries import PreparedRegionCalls
+            units=regions.selected_units(current,start,frontier['regions'][f'{start:08x}']['end'])
+            calls=PreparedRegionCalls(current,units,expected[next(i for i,d in enumerate(definitions) if d['start']==start)]['policy'])
+            with pytest.raises(ValueError,match='subject'):
+                calls.require_input(read_current(fixture),units,calls.before)
             with pytest.raises(scopes.WiderAnalysisRequired,match='snapshot'):
                 regions.region_input(read_current(fixture),definitions[0],generation=generation)
             # Shared positive and negative obligations cannot disagree, even
@@ -684,7 +700,7 @@ def test_affected_policy_generation_authenticates_exact_claims_once(tmp_path,mon
             damaged=copy.deepcopy(definitions[0]);reads=damaged['policy_inputs']['reads']['families']['custom_structs']['keys']
             name=next(iter(reads));reads[name]=None if reads[name] is not None else {'forged':True}
             with pytest.raises(scopes.WiderAnalysisRequired,match='inconsistent|changed'):
-                regions.AffectedPolicyInputs(current,[*definitions,damaged])
+                regions.AffectedRegionGeneration(current,[*definitions,damaged])
 
 @pytest.mark.parametrize('stage',[1,4])
 def test_affected_generation_abort_releases_native_lifetime(tmp_path,stage,monkeypatch):

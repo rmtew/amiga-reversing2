@@ -60,7 +60,7 @@ def region_input(current,definition,*,generation=None):
     return {**definition,'policy':policy,'roles':scopes.nominal_inputs(selected['entry_register_seeds'],definition['start'])}
 
 
-class AffectedPolicyInputs:
+class AffectedRegionGeneration:
     """Operation-owned exact inputs; no superset is passed to any solver."""
     def __init__(self,current,definitions):
         from . import definition_policy_records as policies
@@ -81,12 +81,24 @@ class AffectedPolicyInputs:
         try:values=policies.checked_selections(current,claims)
         except ValueError as error:raise scopes.WiderAnalysisRequired(str(error)) from error
         self.selected=dict(zip(self.definitions,values,strict=True))
+        self.spans={(d['start'],d['end']) for d in self.definitions.values()}
+        if any(d['source_owner']!=current.owner for d in self.definitions.values()):
+            raise scopes.WiderAnalysisRequired('affected generation source owner differs')
+        self.source_units={}
     def values(self,current,definition):
         from . import definition_resources as resources
         if current is not self.current or resources.current() is not self.frame:
             raise scopes.WiderAnalysisRequired('affected policy snapshot or lifetime differs')
         try:return self.selected[dc.canonical(definition)]
         except KeyError as error:raise scopes.WiderAnalysisRequired('unowned affected region policy') from error
+
+    def units(self,start,end):
+        from . import definition_resources as resources
+        if resources.current() is not self.frame or (start,end) not in self.spans:
+            raise scopes.WiderAnalysisRequired('unowned affected generation source extent')
+        if (start,end) not in self.source_units:
+            self.source_units[start,end]=resources.freeze(selected_units(self.current,start,end))
+        return self.source_units[start,end]
 
 
 def bind_region(definition,groups):
@@ -1629,7 +1641,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     type_rows = []
     generation_definitions=[recipe['region'],*recipe['readers'].values()]
     if type_edit:generation_definitions.extend((type_frontier['regions']|type_frontier.get('input_only',{})).values())
-    policy_generation=AffectedPolicyInputs(current,generation_definitions)
+    policy_generation=AffectedRegionGeneration(current,generation_definitions)
     region=region_input(current,recipe['region'],generation=policy_generation)
     for name in recipe["namespace"]:
         descriptor = groups["policy/custom_structs"]["chunks"].get(name)
@@ -1641,7 +1653,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if type_rows != region['policy']['custom_structs']:
         raise scopes.WiderAnalysisRequired("nominal type definitions moved")
     end = region["end"]
-    units = selected_units(current, start, end)
+    units = policy_generation.units(start,end)
     before_seeds = scopes.seed_rows(current, start, end)
     # The provider owns this small DTO. Reducers replace top-level fields and
     # never mutate its borrowed immutable rows; only candidate keys diverge.
@@ -1719,7 +1731,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         selected={u['source_offset']:u for u in units}
         if type_edit:
             for participant in type_regions.values():
-                selected.update((u['source_offset'],u) for u in selected_units(current,participant['start'],participant['end']))
+                selected.update((u['source_offset'],u) for u in policy_generation.units(participant['start'],participant['end']))
         for view in context_views:
             selected.update((u['source_offset'],u) for u in selected_units(current,view['start'],view['end']))
         owned_units=list(selected.values())
@@ -1831,7 +1843,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                     raise scopes.WiderAnalysisRequired(
                         "reader entry inputs need fresh admission"
                     )
-                selected = selected_units(current, r["start"], r["end"])
+                selected = policy_generation.units(r["start"],r["end"])
                 reader_policy=(_policy({'policy':{**r['policy'],'custom_structs':type_policy['custom_structs'],
                     'entry_register_seeds':[{**s,'struct_name':new_type_name} if s.get('struct_name')==type_name else s for s in r['policy']['entry_register_seeds']]}},
                     r['start'],r['end'],type_policy['custom_structs'],r['calls']) if type_edit else r['policy'])
@@ -1852,7 +1864,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 if rk==type_frontier['writer'] or rk in recipe['readers']:continue
                 after_policy={**r['policy'],'custom_structs':type_policy['custom_structs'],
                     'entry_register_seeds':[{**s,'struct_name':new_type_name} if s.get('struct_name')==type_name else s for s in r['policy']['entry_register_seeds']]}
-                outputs.append(evaluate(current.manifest['header'],current.raw,r,selected_units(current,r['start'],r['end']),
+                outputs.append(evaluate(current.manifest['header'],current.raw,r,policy_generation.units(r['start'],r['end']),
                     r['policy'],after_policy,r['roles'],scopes.nominal_inputs(after_policy['entry_register_seeds'],r['start']),[],[],dll,
                     source_inputs=source_inputs,accepted_subject=current))
         return writer,native,producer_records,producer_descriptors,join_allocation_before,join_allocation_after,before_join,after_join,outputs,context_updates,reader_seeds,summary_changed
@@ -1863,12 +1875,14 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 for seed in r['policy']['entry_register_seeds']]} for r in type_regions.values()]
         # Inferred callable records come from the same authenticated provider,
         # before native table construction; no purity or missing effects inferred.
-        from .definition_call_boundaries import accepted_region_policy
+        from .definition_call_boundaries import PreparedRegionCalls
+        prepared_calls={}
         for index,r in enumerate(type_regions.values()):
-            admitted,calls=accepted_region_policy(current,selected_units(current,r['start'],r['end']),before_policies[index])
-            before_policies[index]=admitted
-            after_policies[index]={**after_policies[index],'function_summaries':admitted['function_summaries']}
-        generation_result=scopes.with_region_generation(before_policies,after_policies,dll,current.raw,subject_binding["context"]["load_address"],produce_generation)
+            prepared=PreparedRegionCalls(current,policy_generation.units(r['start'],r['end']),before_policies[index])
+            prepared_calls[(r['start'],r['end'])]=prepared
+            before_policies[index]=prepared.policy
+            after_policies[index]={**after_policies[index],'function_summaries':prepared.policy['function_summaries']}
+        generation_result=scopes.with_region_generation(before_policies,after_policies,dll,current.raw,subject_binding["context"]["load_address"],produce_generation,prepared_calls=prepared_calls)
     else:generation_result=produce_generation()
     writer,native,producer_records,producer_descriptors,join_allocation_before,join_allocation_after,before_join,after_join,outputs,context_updates,reader_seeds,summary_changed=generation_result
     for _, _, out in outputs[1:]:
@@ -2071,7 +2085,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 basis['policy'].update(selected)
                 basis['policy']['custom_structs']=type_policy['custom_structs']
                 basis['policy']['entry_register_seeds']=[{**s,'struct_name':new_type_name} if s.get('struct_name')==type_name else s for s in selected['entry_register_seeds']]
-                following['control_subject']=scopes.control_subject(basis,selected_units(current,r['start'],r['end']),following.get('calls',[]),native_call_inputs=following.get('native_call_inputs'))
+                following['control_subject']=scopes.control_subject(basis,policy_generation.units(r['start'],r['end']),following.get('calls',[]),native_call_inputs=following.get('native_call_inputs'))
             mutations.append(proof_contribution(current,scopes.ROUTINES+rk,following))
             producer_descriptors[scopes.ROUTINES+rk]=groups[scopes.ROUTINES+rk]
     # The ordinary control certificate follows the current input roles too.
@@ -2152,7 +2166,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             for name in (type_name,new_type_name):
                 if policies.selected(live,'custom_structs','ref:'+name+':') or policies.selected(live,'function_summaries','type:'+name+':'):
                     raise cc.DefinitionDependencyConflict(['type shared consumers'])
-            try:AffectedPolicyInputs(live,generation_definitions)
+            try:AffectedRegionGeneration(live,generation_definitions)
             except scopes.WiderAnalysisRequired as error:raise cc.DefinitionDependencyConflict(['type region input']) from error
             for definition in type_frontier.get('input_only',{}).values():
                 try:check_retained_type_outputs(live,definition)

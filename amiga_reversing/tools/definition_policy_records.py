@@ -528,7 +528,7 @@ def _derive_selection(current,reads,*,participants=None):
     return result if projections is None else projections
 
 
-def checked_selections(current,participants):
+def _merge_read_sets(participants):
     """Authenticate one affected generation's exact claims once.
 
     Each participant receives only its own primary values. Overlapping claims
@@ -556,8 +556,38 @@ def checked_selections(current,participants):
                     if key in combined[kind] and combined[kind][key]!=value:
                         raise ValueError('inconsistent policy dependency: '+family+':'+key)
                     combined[kind][key]=value
-    from .definition_resources import freeze
-    return freeze(_derive_selection(current,merged,participants=participants))
+    return merged
+
+
+def checked_selections(current,participants):
+    """One generation borrows exact frame-owned proofs and derives missing ones.
+
+    This uses the existing request proof owner, not a new cache/lifetime. Even
+    borrowed obligations are merged to reject conflicting positive/negative
+    evidence. Final consumed-byte integrity remains the publisher's obligation.
+    """
+    from . import definition_resources as resources
+    from .definition_components import _publication_identity
+    merged=_merge_read_sets(participants)
+    frame=resources.current();subject=None
+    if frame is not None:
+        _auth()
+        try:subject=(str(current.store.root),getattr(current.store,'owner',None),_publication_identity(current.manifest))
+        except TypeError:pass
+    values=[None]*len(participants);missing=[]
+    for i,reads in enumerate(participants):
+        closed=resources.freeze(reads)
+        proof=next((p for p in frame.policy_claims if p.subject==subject and p.reads==closed),None) if subject is not None else None
+        if proof is None:missing.append(i)
+        else:values[i]=proof.values
+    if missing:
+        unproved=[participants[i] for i in missing]
+        claims=merged if len(missing)==len(participants) else _merge_read_sets(unproved)
+        derived=resources.freeze(_derive_selection(current,claims,participants=unproved))
+        for i,value in zip(missing,derived,strict=True):
+            values[i]=value
+            if subject is not None:frame.policy_claims.append(_PolicyClaim(subject,resources.freeze(participants[i]),value))
+    return resources.freeze(values)
 
 
 def check_reads(current,reads):

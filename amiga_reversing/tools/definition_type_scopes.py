@@ -1270,9 +1270,9 @@ from contextvars import ContextVar
 _REGION_GENERATION=ContextVar('accepted_region_generation',default=None)
 
 class _NativeRegionGeneration:
-    def __init__(self,handle,common,dll,serialized):
+    def __init__(self,handle,common,dll,serialized,prepared_calls):
         self.handle,self.common,self.dll,self.serialized=handle,common,dll,serialized
-        self.used=0;self.active=True
+        self.used=0;self.active=True;self.prepared_calls=prepared_calls
     def invoke(self,policies,args):
         from . import definition_checkpoint as dc
         if not self.active:raise ValueError('affected generation native lifetime ended')
@@ -1292,7 +1292,7 @@ class _NativeRegionGeneration:
         self.used+=1
         return rc
 
-def with_region_generation(before,after,dll,raw,load,run):
+def with_region_generation(before,after,dll,raw,load,run,*,prepared_calls):
     """Parse one operation-owned policy table and lend exact regional views.
 
     Only keyed entry/call collections may differ between participants. Shared
@@ -1315,7 +1315,7 @@ def with_region_generation(before,after,dll,raw,load,run):
     serialized=sum(len(dc.canonical(p)) for p in common)
     @callback_type
     def callback(handle,_user):
-        generation=_NativeRegionGeneration(handle,common,dll,serialized)
+        generation=_NativeRegionGeneration(handle,common,dll,serialized,prepared_calls)
         token=_REGION_GENERATION.set(generation)
         try:result.append(run());return 0
         except BaseException as error:failures.append(error);return -1
