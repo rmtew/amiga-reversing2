@@ -227,22 +227,64 @@ def test_type_rename_never_reads_unrelated_source_payload(tmp_path,disk,monkeypa
 
 @pytest.mark.parametrize('disk',[False,True])
 def test_active_type_rename_requires_owned_outside_reader_frontier(tmp_path,disk,monkeypatch,record_property):
-    """Retained red for the actual caller/storage/outside-reader subsystem."""
-    from tests.test_restore_append_region_frontier import case,Client,admit
-    from tests.restore_workflow.cases import OperationRefusal
-    with case(tmp_path,disk) as (fixture,start),real_server() as origin:
+    _active_type_lifecycle(tmp_path,disk,'code',0,monkeypatch,record_property,check_budget=False)
+
+
+def _active_type_lifecycle(tmp_path,disk,axis,count,monkeypatch,record_property,*,check_budget=True):
+    from tests.test_restore_append_region_frontier import case,Client,admit,read_current,oracle
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.index_budget import violations
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    with case(tmp_path,disk,axis,count) as (fixture,start),real_server() as origin:
         client=Client(origin,fixture);base=admit(client)
+        with resources.operation():
+            current=read_current(fixture);before=current.document()
+            frontier=current.value(scopes.PREFIX+'Pair')['region_type_frontier']
+            assert frontier['state']=='complete' and len(frontier['regions'])==4
+            assert set(frontier['input_only'])=={'00000000'}
         row=client.call('inspect',expected_revision=base,source_offset=start+44,include_outgoing_references=True)
         assert 'Pair_second' in str(row)
         def no_owner(*a,**kw):raise AssertionError('TYPE OUTSIDE READER: accepted call/storage type frontier is not complete')
-        with monkeypatch.context() as local:
+        reads=[];read=AppendStore.value
+        allowed=[(r['start'],r['end']) for r in (frontier['regions']|frontier['input_only']).values()]
+        def selected(store,key,reference):
+            if primary.SEP+'r'+primary.SEP+'accepted_source_program'+primary.SEP in key:
+                offset=int(key.rsplit(':',1)[1],16);reads.append(offset)
+                assert any(lo<=offset<hi for lo,hi in allowed),'unrelated type-rename source payload'
+            return read(store,key,reference)
+        with monkeypatch.context() as local,measured(read_sets=True,allocation_counts=True) as work:
             local.setattr(primary.AppendCurrent,'document',no_owner)
-            try:
-                saved=client.complete(client.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Actual imported type in a dependent outside reader.','evidence_refs':[row['locator']['row_key']]}))
-                assert 'RenamedPair_second' in str(client.call('inspect',expected_revision=saved['revision'],source_offset=start+44))
-            except OperationRefusal as error:
-                assert client.call('state')['revision']==base
-                record_property('type_outside_blocker',str(error));raise
+            local.setattr(AppendStore,'value',selected)
+            set_phase('active_type_save')
+            saved=client.complete(client.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Actual imported type in a dependent outside reader.','evidence_refs':[row['locator']['row_key']]}))
+            set_phase('active_type_current')
+            for site in frontier['source_sites']:
+                view=client.call('inspect',expected_revision=saved['revision'],source_offset=site,include_outgoing_references=True)
+                assert 'RenamedPair_second' in str(view)
+                assert view['outgoing_references']['revision']==saved['revision']
+        assert reads
+        profile=saved['job']['reconciliation']
+        assert profile['ordinary_work']['whole_owner_document_materialized'] is False
+        with resources.operation():
+            actual=read_current(fixture).document()
+            assert not any(r.get('resolved_nominal',{}).get('name')=='Pair' for c in read_current(fixture).value('accepted_source_dependencies') for r in c[3])
+        # Independent complete generation is an untimed semantic oracle. Never
+        # invoke it from the ordinary edit or to manufacture the selected result.
+        proof=oracle(fixture)
+        assert actual['source_globals']!=before['source_globals']
+        with fresh_server() as (fresh,_):
+            cold=Client(fresh,fixture)
+            assert 'RenamedPair_second' in str(cold.call('inspect',source_offset=start+44,expected_revision=saved['revision'],include_outgoing_references=True))
+            with monkeypatch.context() as local:
+                local.setattr(primary.AppendCurrent,'document',no_owner)
+                rejoined=cold.complete(cold.call('interpret',expected_revision=saved['revision'],command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'RenamedPair','name':'Pair'},evidence={'reason':'Retract and replace the complete nominal output closure.','evidence_refs':[cold.call('inspect',source_offset=start+44)['locator']['row_key']]}))
+            with resources.operation():
+                restored=read_current(fixture).document()
+                for key in ('source_globals','source_selections'):assert restored[key]==before[key]
+            assert cold.call('rollback',expected_revision=rejoined['revision'],action_id=rejoined['action']['action_id'])['revision']==saved['revision']
+            assert cold.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base
+        record_property('active_type_frontier',json.dumps({'disk':disk,'axis':axis,'count':count,'work':work,'profile':profile,'source_reads':sorted(set(reads)),'oracle':proof,'violations':violations(work)}))
+        if check_budget:assert not violations(work),violations(work)
 
 @pytest.mark.parametrize('disk',[False,True])
 def test_selected_type_slots_are_bound_to_the_actual_producer_order(tmp_path,disk,monkeypatch):
@@ -403,3 +445,100 @@ def test_new_referenced_type_keeps_existing_wider_producer(tmp_path,monkeypatch)
             with pytest.raises(OperationRefusal,match='complete dependency producer'):
                 edit(client,route,'target.custom_struct.add',{'name':'Child','size':8,'base_struct':'Pair','base_offset':4,'fields':[]})
         assert client.call('state')['revision']==base
+
+@pytest.mark.parametrize('disk,axis,count',[(False,'code',0),(False,'code',64),(False,'storage',64),(True,'code',0),(True,'code',64),(True,'owners',64)])
+def test_active_type_frontier_unchanged_work_cap(tmp_path,disk,axis,count,monkeypatch,record_property):
+    _active_type_lifecycle(tmp_path,disk,axis,count,monkeypatch,record_property)
+
+
+@pytest.mark.parametrize('damage',['missing_region','unknown','missing_retained','wrong_owner','omitted_readers'])
+def test_active_type_frontier_refuses_incomplete_contributions(tmp_path,damage,monkeypatch):
+    from tests.test_restore_append_region_frontier import case,Client,admit,read_current
+    from tests.restore_workflow.cases import OperationRefusal
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);admit(client)
+        with resources.operation():
+            current=read_current(fixture);name=scopes.PREFIX+'Pair';old=current.value(name);after=json.loads(json.dumps(old));front=after['region_type_frontier']
+            if damage=='missing_region':front['regions'].pop(f'{start+40:08x}')
+            elif damage=='unknown':front['state']='unknown'
+            elif damage=='missing_retained':front['input_only']['00000000'].pop('retained_outputs')
+            elif damage=='wrong_owner':front['regions'][f'{start:08x}']['source_owner']='other-owner'
+            else:front['regions'][f'{start+40:08x}']['policy_inputs']['selectors']['custom_structs']['keys']=[]
+            pin=current.store.commit(primary.selected_replacement(current,name,old,after),expected=current.root_binding)
+        row=client.call('inspect',source_offset=start+44)
+        with monkeypatch.context() as local:
+            local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('unknown type ownership requires wider analysis')))
+            with pytest.raises(OperationRefusal,match='unknown|owner|coverage|wider|absent'):
+                client.complete(client.call('interpret',expected_revision=pin.revision,command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Refuse incomplete source ownership.','evidence_refs':[row['locator']['row_key']]}))
+        assert client.call('state')['revision']==pin.revision
+
+
+@pytest.mark.parametrize('shared',[False,True])
+def test_active_type_frontier_real_clients_compose_or_refuse(tmp_path,shared,monkeypatch,record_property):
+    import threading
+    from tests.test_restore_append_region_frontier import case,Client,admit,annotation,contract,withdrawn,read_current,oracle
+    from tests.test_restore_region_call_contracts import replace_contract
+    from amiga_reversing.tools import definition_region_storage as regions
+    from tests.restore_workflow.cases import OperationRefusal
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        first=Client(origin,fixture);second=Client(origin,fixture);base=admit(first)
+        entered,released=threading.Event(),threading.Event();evaluate=regions.evaluate;seen=[]
+        def gate(*a,**kw):
+            result=evaluate(*a,**kw)
+            if not seen:
+                seen.append(True);entered.set();assert released.wait(30)
+            return result
+        row=first.call('inspect',source_offset=start+44,expected_revision=base)
+        with monkeypatch.context() as local:
+            local.setattr(regions,'evaluate',gate)
+            local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('bounded rename cannot widen during overlap')))
+            pending=first.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Actual complete dependent type closure.','evidence_refs':[row['locator']['row_key']]})
+            assert entered.wait(15)
+            try:
+                browse=second.call('inspect',source_offset=start+44,expected_revision=base)
+                assert 'Pair_second' in str(browse)
+                other=(replace_contract(second,start,withdrawn(contract(second,start))) if shared else annotation(second,start+44,'Independent type-rename overlap.'))
+            finally:released.set()
+            if shared:
+                with pytest.raises(OperationRefusal,match='conflict|changed'):first.complete(pending)
+                assert second.call('state')['revision']==other['revision']
+            else:
+                saved=first.complete(pending)
+                assert saved['job']['discarded_work']==saved['job']['retried_work']==0
+                assert 'Independent type-rename overlap.' in str(second.call('inspect',source_offset=start+44))
+                inverse=second.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])
+                assert inverse['revision']==other['revision']
+        if not shared:oracle(fixture)
+        with fresh_server() as (fresh,_):
+            cold=Client(fresh,fixture)
+            assert cold.call('state')['revision']==other['revision']
+            assert ('Pair_second' in str(cold.call('inspect',source_offset=start+44))) is (not shared)
+        record_property('active_type_overlap',json.dumps({'shared':shared,'foreground_progress':True,'other_revision':other['revision'],'type_result':'conflict' if shared else 'composed_and_selectively_undone'}))
+
+
+def test_active_type_frontier_refuses_changed_opaque_closure(tmp_path,monkeypatch):
+    from tests.test_restore_append_region_frontier import case,Client,admit,contract
+    from tests.test_restore_region_call_contracts import replace_contract
+    from tests.restore_workflow.cases import OperationRefusal
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);admit(client)
+        value=contract(client,start);value['effects']['memory']={'state':'unknown'}
+        changed=replace_contract(client,start,value)
+        row=client.call('inspect',source_offset=start+44)
+        with monkeypatch.context() as local:
+            local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('opaque type closure requires wider analysis')))
+            with pytest.raises(OperationRefusal,match='opaque|wider'):
+                client.complete(client.call('interpret',expected_revision=changed['revision'],command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Unknown effect cannot claim a closed outside-reader result.','evidence_refs':[row['locator']['row_key']]}))
+        assert client.call('state')['revision']==changed['revision']
+
+
+def test_active_type_frontier_independent_frozen_raw_bytes(tmp_path,record_property):
+    from tests.test_restore_append_region_frontier import case,Client,admit
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        row=client.call('inspect',source_offset=start+44)
+        saved=client.complete(client.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Freeze the complete renamed caller/reader contribution.','evidence_refs':[row['locator']['row_key']]}))
+        proof=client.call('verify',expected_revision=saved['revision'],binary_assets=True)
+        assert proof['exact'] and proof['framework_exact']
+        assert proof['definition_root_pin']['revision']==saved['revision']
+        record_property('active_type_frozen_bytes',json.dumps(proof))

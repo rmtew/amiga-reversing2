@@ -969,6 +969,9 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         if command.endswith(('.add','.remove')) or current.value(PREFIX+name).get('schema')=='accepted-type-declarations-v1':
             return _declaration_save(current,directory,source,intents,pending=pending,objects=objects,comments=comments,restored_types=restored_types)
     rename=(getattr(current.store,'backend',None)=='append-first' and len(intents)==1 and intents[0][0]=='target.custom_struct.rename')
+    if rename and current.value(PREFIX+intents[0][1]['previous_name']).get('region_type_frontier'):
+        from . import definition_region_storage
+        return definition_region_storage.save(current,directory,source,intents,pending=pending,objects=objects,comments=comments)
     fields=rename or all(c in TYPE_COMMANDS and c not in {'target.custom_struct.add','target.custom_struct.remove','target.custom_struct.rename'} for c,_ in intents)
     nominal=all(c in {'target.code.register_seed.add','target.code.register_seed.remove'} for c,_ in intents)
     if nominal or all(c in {"target.function_summary.add","target.function_summary.remove"} for c,_ in intents):

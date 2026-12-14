@@ -1700,6 +1700,25 @@ def source_body_semantics(rows):
     return [{k:v for k,v in row.items() if k!='identifier_contribution'} for row in rows if row['kind']!='instruction']
 
 
+def nominal_use_ownership(document,dll,program,keep):
+    """Actual native declaration consumers; no spelling or source-text scan."""
+    captured=AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},program.globals,program.instructions,program.instruction_count,keep).capture(dll)
+    types=document['policy'].get('custom_structs',[]);declarations=captured['globals']['declarations'];owners={};uses={t['name']:[] for t in types}
+    for index,symbol in enumerate(captured['symbols']):
+        if symbol['origin']!=2:continue
+        row=declarations[symbol['declaration_ordinal']];slot=row.get('nominal_type_plus_one',0)
+        if slot:
+            if slot>len(types):raise ValueError('native declaration type owner unavailable')
+            owners[index]=(types[slot-1]['name'],symbol['declaration_ordinal'])
+    for use in captured['uses']:
+        owned=owners.get(use['symbol'])
+        if owned is None or use['kind']==2 and use['row']==owned[1]:continue
+        rows=(captured['instructions'] if use['kind']==4 else captured['globals'].get({1:'expressions',2:'declarations',3:'labels'}.get(use['kind'],''),[]))
+        if use['row']>=len(rows):raise ValueError('native declaration consumer row unavailable')
+        uses[owned[0]].append({'kind':use['kind'],'row':use['row'],'source_offset':rows[use['row']].get('source_offset',0)})
+    return uses
+
+
 def nominal_frontier_coverage(document):
     """Full producer class proof using the emitter's existing typed contract.
 
@@ -1729,20 +1748,7 @@ def nominal_frontier_coverage(document):
         work['numeric_body_checks']=sum(u['kind']=='bytes' for u in document['source_selections'])
         symbols.require_numeric_bodies(dll,program,document)
         symbols.require_source_bodies(document,numeric_bodies_proved=True)
-        captured=AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},program.globals,program.instructions,program.instruction_count,keep).capture(dll)
-        types=document['policy'].get('custom_structs',[]);declarations=captured['globals']['declarations'];owners={};uses={t['name']:[] for t in types}
-        for index,symbol in enumerate(captured['symbols']):
-            if symbol['origin']!=2:continue
-            row=declarations[symbol['declaration_ordinal']];slot=row.get('nominal_type_plus_one',0)
-            if slot:
-                if slot>len(types):raise ValueError('native declaration type owner unavailable')
-                owners[index]=(types[slot-1]['name'],symbol['declaration_ordinal'])
-        for use in captured['uses']:
-            owned=owners.get(use['symbol'])
-            if owned is None or use['kind']==2 and use['row']==owned[1]:continue
-            rows=(captured['instructions'] if use['kind']==4 else captured['globals'].get({1:'expressions',2:'declarations',3:'labels'}.get(use['kind'],''),[]))
-            if use['row']>=len(rows):raise ValueError('native declaration consumer row unavailable')
-            uses[owned[0]].append({'kind':use['kind'],'row':use['row'],'source_offset':rows[use['row']].get('source_offset')})
+        uses=nominal_use_ownership(document,dll,program,keep)
         work['nominal_uses']=uses
         record['state']='complete'
     except ValueError as error:record['reason']=str(error)

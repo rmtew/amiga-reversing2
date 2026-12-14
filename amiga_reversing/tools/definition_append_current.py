@@ -399,6 +399,8 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False):
     coverage,work=sr.nominal_frontier_coverage(document)
     add('append_coverage',coverage);add('append_policy_fields',sorted(document['policy']))
     inputs=scopes.capture(document,raw);boundaries=inputs.pop('__routines__',{})
+    from .definition_region_storage import capture_type_consumers
+    capture_type_consumers(document,raw,inputs,boundaries)
     if require_nominal and coverage.get('state')!='complete':
         # Nominal source-class coverage and a region's storage/reader closure
         # are different proofs. Unknown nominal coverage grants no permission.
@@ -444,6 +446,14 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
     for name in keys:
         record=current.value(name)
         if record.get('schema')=='accepted-type-declarations-v1':continue
+        if 'region_type_frontier' in record:
+            from .definition_region_storage import bind_region,retained_type_outputs,check_retained_type_outputs
+            frontier=record['region_type_frontier']
+            record={**record,'region_type_frontier':{**frontier,**{kind:{key:bind_region(value,current.manifest['groups']) for key,value in frontier.get(kind,{}).items()} for kind in ('regions','input_only')}}}
+            for definition in record['region_type_frontier']['input_only'].values():
+                if 'retained_outputs' in definition:check_retained_type_outputs(current,definition)
+                else:definition['retained_outputs']=retained_type_outputs(current,definition)
+            result.update(group_values(current.owner,name,record));continue
         inventory=record.get('type_consumers',{})
         if (name.startswith(scopes.PREFIX) and inventory.get('state')=='complete' and not record.get('roots') and
                 not inventory.get('policy') and not inventory.get('outside_or_physical') and

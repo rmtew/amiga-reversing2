@@ -521,7 +521,7 @@ class SelectedSourceInputs:
             for e in expressions:
                 if e.get('kind')!=1:raise WiderAnalysisRequired('non-instruction source expression needs wider ownership')
                 if e.get('has_target'):
-                    if e.get('source_section_index',0)!=0 or e.get('source_offset')!=u['source_offset']:
+                    if e.get('source_section_index',0)!=0 or e.get('source_offset',0)!=u['source_offset']:
                         raise ValueError('physical expression owner differs')
                     self.physical.append(e)
         names={e.get('target_symbol') for e in self.physical if e.get('target_symbol')}
@@ -585,7 +585,7 @@ class SelectedSourceInputs:
         if self.g is None:raise ValueError('selected transfer buffer lifetime ended')
         from . import source_definition_records as sr
         offsets={u['source_offset'] for u in units}
-        positions=[n for n,r in enumerate(self.physical) if r['source_offset'] in offsets]
+        positions=[n for n,r in enumerate(self.physical) if r.get('source_offset',0) in offsets]
         es=self._slice(self.keep[0],positions)
         if not self.canonical:
             g=sr.Globals();g.expressions=es;g.expression_count=len(es)

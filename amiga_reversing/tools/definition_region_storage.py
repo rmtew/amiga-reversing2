@@ -65,6 +65,17 @@ def bind_region(definition,groups):
     return {**definition,'policy_inputs':{**inputs,'reads':bind_reads(groups,inputs['selectors'])}}
 
 
+def retained_type_outputs(current,definition):
+    from . import definition_owned_program as owned
+    return {group:{key:(descriptor['sha256'] if (descriptor:=current.manifest['groups'][group]['chunks'].get(key)) is not None else None)
+            for key in definition['retained_sites']} for group in (owned.GROUP,owned.PROOFS)}
+
+
+def check_retained_type_outputs(current,definition):
+    if 'retained_outputs' not in definition or retained_type_outputs(current,definition)!=definition['retained_outputs']:
+        raise scopes.WiderAnalysisRequired('native negative type-use contribution changed or is absent')
+
+
 def _require_context_runtime(document):
     context=document['context'];policy=document['policy'];mappings=policy.get('execution_views',[])
     canonical=(0,document['input']['size'],context['load_address'])
@@ -999,6 +1010,81 @@ def capture(document, raw, boundaries):
     return _call_imports(document, result)
 
 
+def capture_type_consumers(document,raw,records,boundaries):
+    """Admission-owned type consumers across caller and joined-storage readers.
+
+    A source name list is not closure. Native uses, typed observations, authored
+    inputs and the existing storage producer/readers must all have one owner.
+    Numeric body proof excludes hidden nominal consumers in opaque source text.
+    """
+    if not any(r.get('region_storage') for r in boundaries.values()):return
+    from . import source_definition_records as sr,source_symbol_program as symbols
+    try:
+        _require_context_runtime(document)
+        if document['source_globals'].get('runtime_aliases'):return
+        permitted={'target_type','custom_structs','entry_register_seeds','seeded_code_labels',
+            'seeded_code_entrypoints','entry_comments','execution_views','function_summaries','absolute_storage_slots','seeded_entities'}
+        if any(v for k,v in document['policy'].items() if k not in permitted):return
+        if any(r.get('pointer_struct') or r.get('semantic_type') for r in document['policy'].get('absolute_storage_slots',[])):return
+        if any(r.get('struct_name') or r.get('pointer_struct') for r in document['policy'].get('seeded_entities',[])):return
+        dll,_=_pin_decoder(document['backend_sha256']);program,keep=sr.prepare_program(dll,document)
+        symbols.require_numeric_bodies(dll,program,document)
+        uses=sr.nominal_use_ownership(document,dll,program,keep)
+        types=document['policy']['custom_structs'];rows=document['source_dependencies']['rows']
+        def owner(site):
+            found=[(k,r) for k,r in boundaries.items() if r.get('closed') and r['start']<=site<r['end']]
+            if len(found)!=1:raise ValueError('type consumer source ownership is absent or overlapping')
+            return found[0]
+        for name,record in list(records.items()):
+            if any(scopes.custom_type_references(t) for t in types):continue
+            if any(name in (i.get('struct_name'),) for c in document['policy'].get('function_summaries',[]) for i in c.get('inputs',[])):continue
+            try:
+                slot=32768+next(i for i,t in enumerate(types) if t['name']==name)
+                sites={r['consumer'] for r in rows if name in (r.get('name'),r.get('result_name')) or r.get('resolved_type')==slot}
+                if any(u['kind'] not in (1,4) or type(u['source_offset']) is not int for u in uses[name]):continue
+                sites.update(u['source_offset'] for u in uses[name])
+                selected=dict(owner(site) for site in sites)
+                input_roots={}
+                for seed in document['policy']['entry_register_seeds']:
+                    if seed.get('struct_name')==name:
+                        key,root=owner(seed['entry_offset'])
+                        if root['start']!=seed['entry_offset']:raise ValueError('interior nominal entry requires wider closure')
+                        input_roots[key]=root
+                writers=[(k,r) for k,r in boundaries.items() if r.get('region_storage') and
+                    any(c.get('known_struct_name')==name for c in r['region_storage']['contribution']['cells'])]
+                if len(writers)!=1:continue
+                writer,root=writers[0];recipe=root['region_storage']
+                if recipe.get('entry_readers') or recipe['producers']!=[writer]:continue
+                selected[writer]=root
+                selected.update((k,boundaries[k]) for k in recipe['readers'])
+                definitions={};input_only={}
+                for key,r in (selected|input_roots).items():
+                    calls=[c['target'] for c in r.get('calls',[])]
+                    policy=_policy(document,r['start'],r['end'],types,calls)
+                    definition=region_definition({'start':r['start'],'end':r['end'],'source_owner':document['member'],
+                        'policy':policy,'calls':calls,'native_call_inputs':r.get('native_call_inputs',{})})
+                    if key in selected:definitions[key]=definition
+                    else:
+                        # No output is fabricated or discarded. The full native
+                        # nominal read/use relation is negative for this region;
+                        # alpha-renaming its unused authored input retains its
+                        # actual (possibly unknown) output unchanged.
+                        basis={'policy':control_policy(document,r),'source_globals':{'labels':[v for v in document['source_globals']['labels'] if r['start']<=v.get('source_offset',0)<r['end']]},
+                            'definitions':{family:[v for v in document['definitions'].get(family,[]) if
+                                (family!='facts' and r['start']<=v.get('offset',-1)<r['end']) or
+                                (family=='facts' and v.get('target_section_index')==0 and r['start']<v.get('target_offset',-1)<r['end'] and not r['start']<=v.get('offset',-1)<r['end'])]
+                                for family in ('labels','label_requests','facts')}}
+                        from .definition_policy_records import FAMILIES
+                        basis['policy']={k:v for k,v in basis['policy'].items() if k not in FAMILIES}
+                        input_only[key]={**definition,'control_document':basis,
+                            'retained_sites':[f"{u['section_index']:08x}:{u['source_offset']:08x}" for u in _units(document,r['start'],r['end'])]}
+                records[name]={'schema':'accepted-region-type-ownership-v1','name':name,'closed':False,'eligible':False,
+                    'region_type_frontier':{'schema':'accepted-region-type-frontier-v1','state':'complete','binding':binding(document),
+                        'writer':writer,'regions':definitions,'input_only':input_only,'source_sites':sorted(sites)}}
+            except (ValueError,KeyError):continue
+    except (ValueError,KeyError,scopes.WiderAnalysisRequired):return
+
+
 def _call_imports(document, boundaries):
     """Admission-only complete call ownership, from native closed CFG records.
 
@@ -1406,7 +1492,8 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         c in {"target.function_summary.add", "target.function_summary.remove"}
         for c, _ in intents
     )
-    if not intents or not (call_edit or all(
+    type_edit=(logical and len(intents)==1 and intents[0][0]=='target.custom_struct.rename')
+    if not intents or not (type_edit or call_edit or all(
         c in {"target.code.register_seed.add", "target.code.register_seed.remove"}
         for c, _ in intents
     )):
@@ -1425,6 +1512,16 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     starts = set()
     call_target = None
     call_record_descriptor = None
+    type_frontier=None;type_record=None;type_name=new_type_name=None
+    if type_edit:
+        type_name=intents[0][1]['previous_name'];new_type_name=intents[0][1]['name']
+        type_record=current.value(scopes.PREFIX+type_name)
+        type_frontier=type_record.get('region_type_frontier',{})
+        if (type_frontier.get('schema')!='accepted-region-type-frontier-v1' or type_frontier.get('state')!='complete'
+                or type_frontier.get('binding')!=binding(current.manifest['header'])):
+            raise scopes.WiderAnalysisRequired('type caller/reader ownership is unknown or absent')
+        if policies.row(current,'custom_structs',new_type_name) is not None:raise ValueError('type namespace collision')
+        starts.add(int(type_frontier['writer'],16))
     if call_edit:
         found=[]
         for command,p in intents:
@@ -1459,7 +1556,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         if certificate["target"] != call_target:
             raise scopes.WiderAnalysisRequired("call import target differs")
         starts.add(certificate["writer"])
-    for command, p in (() if call_edit else intents):
+    for command, p in (() if call_edit or type_edit else intents):
         if command.endswith(".add"):
             starts.add(p.get("addr"))
         else:
@@ -1519,7 +1616,31 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     old_policy['entry_register_seeds']=before_seeds
     policy = dict(old_policy)
     authored = []
-    for command, p in intents:
+    type_policy=None;type_seed_rows=[];type_regions={};type_inputs={};type_input_only={}
+    if type_edit:
+        if recipe.get('entry_readers'):raise scopes.WiderAnalysisRequired('explicit contextual entry generation requires its own complete output')
+        for name in (type_name,new_type_name):
+            if policies.selected(current,'custom_structs','ref:'+name+':') or policies.selected(current,'function_summaries','type:'+name+':'):
+                raise scopes.WiderAnalysisRequired('referenced/callable type requires wider consumer closure')
+        type_seed_rows=policies.selected(current,'entry_register_seeds','type:'+type_name+':')
+        for rk,definition in (type_frontier['regions']|type_frontier.get('input_only',{})).items():
+            if rk!=f"{definition['start']:08x}" or definition.get('source_owner')!=current.owner:
+                raise scopes.WiderAnalysisRequired('type consumer canonical owner differs')
+            (type_regions if rk in type_frontier['regions'] else type_input_only)[rk]=region_input(current,definition)
+            type_inputs[rk]=current.value(scopes.ROUTINES+rk)
+            if rk in type_frontier.get('input_only',{}):check_retained_type_outputs(current,definition)
+        if (type_frontier['writer'] not in type_regions or not set(recipe['readers'])<=set(type_regions)
+                or any(sum(r['start']<=site<r['end'] for r in type_regions.values())!=1 for site in type_frontier['source_sites'])
+                or any(f"{r['entry_offset']:08x}" not in type_inputs for r in type_seed_rows)):
+            raise scopes.WiderAnalysisRequired('type consumer closure is incomplete')
+        from amiga_reversing.disasm.effective_metadata import reduce_definition_type_intent
+        from amiga_reversing.disasm.target_metadata import TargetMetadata
+        before_type_policy={**old_policy,'entry_register_seeds':type_seed_rows}
+        _,detail=reduce_definition_type_intent(directory,TargetMetadata.from_dict(before_type_policy),intents[0][0],intents[0][1],binary_source=source,intent_identity='current_definition:'+current.revision)
+        type_policy={**before_type_policy,**json.loads(dc.canonical(detail['changed_definition_fields']))}
+        policy=_policy({'policy':type_policy},start,end,type_policy['custom_structs'],region['calls'])
+        authored.append(detail)
+    for command, p in (() if type_edit else intents):
         if not call_edit and command.endswith(".add") and p.get("struct_name") not in recipe["namespace"]:
             raise scopes.WiderAnalysisRequired("unadmitted nominal type")
         delta, detail = definitions.reduce(
@@ -1651,7 +1772,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 'output_sha256':_owned_context_output(bundle.native['canonical_programs'][1],next_roles)})
     reader_seeds = {}
     summary_changed = before_join != after_join
-    if summary_changed:
+    if summary_changed or type_edit:
         for definition in recipe["readers"].values():
             r=region_input(current,definition)
             span = (r["start"], r["end"])
@@ -1661,20 +1782,38 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                     "reader entry inputs need fresh admission"
                 )
             selected = selected_units(current, r["start"], r["end"])
+            reader_policy=(_policy({'policy':{**r['policy'],'custom_structs':type_policy['custom_structs'],
+                'entry_register_seeds':[{**s,'struct_name':new_type_name} if s.get('struct_name')==type_name else s for s in r['policy']['entry_register_seeds']]}},
+                r['start'],r['end'],type_policy['custom_structs'],r['calls']) if type_edit else r['policy'])
             outputs.append(
                     evaluate(
                         current.manifest["header"],current.raw,r,selected,
                         r["policy"],
-                        r["policy"],
+                        reader_policy,
                         r["roles"],
-                        r["roles"],
+                        scopes.nominal_inputs(reader_policy['entry_register_seeds'],r['start']),
                         _imports(before_join),
                         _imports(after_join),
                         dll,view=current if "source_globals/symbol_program" in groups else None,accepted_subject=current,
                     )
             )
+    if type_edit:
+        for rk,r in type_regions.items():
+            if rk==type_frontier['writer'] or rk in recipe['readers']:continue
+            after_policy={**r['policy'],'custom_structs':type_policy['custom_structs'],
+                'entry_register_seeds':[{**s,'struct_name':new_type_name} if s.get('struct_name')==type_name else s for s in r['policy']['entry_register_seeds']]}
+            outputs.append(evaluate(current.manifest['header'],current.raw,r,selected_units(current,r['start'],r['end']),
+                r['policy'],after_policy,r['roles'],scopes.nominal_inputs(after_policy['entry_register_seeds'],r['start']),[],[],dll,
+                accepted_subject=current))
     for _, _, out in outputs[1:]:
-        require_closed_queries(out, _imports(before_join) + _imports(after_join))
+        if not type_edit:require_closed_queries(out, _imports(before_join) + _imports(after_join))
+    if type_edit:
+        for output in outputs:
+            if output.effects.parts['before']!=output.effects.parts['after']:
+                raise scopes.WiderAnalysisRequired('type rename changed modeled effects or opaque barriers')
+            if not _equal([r for r in output.native['baseline_dependencies'] if r['kind']==15],
+                    [r for r in output.native['candidate_dependencies'] if r['kind']==15]):
+                raise scopes.WiderAnalysisRequired('type rename changed summary lookup closure')
     from . import source_symbol_program as symbols
     canonical=symbols.GROUP in groups
     bundles=outputs
@@ -1781,7 +1920,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                         **cc._put(current.store.root, work.copy(values)),
                     }
     changes = {}
-    if call_edit:
+    if type_edit:
+        mutations.append(policies.prepare_replace(current,'custom_structs',[r for r in type_policy['custom_structs'] if r['name']==new_type_name],[r for r in type_rows if r['name']==type_name]))
+        mutations.append(policies.prepare_replace(current,'entry_register_seeds',type_policy['entry_register_seeds'],type_seed_rows))
+    elif call_edit:
         # Preserve the existing declaration order, including unrelated contracts.
         replaced = [
             new_contract if r.get("entry_offset") == call_target else r
@@ -1838,6 +1980,34 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     new_record = work.copy(record)
     new_record["region_storage"]["contribution"] = semantic_storage(native["storage"])
     new_record["region_storage"]["effects"] = writer.effects.parts['after']
+    if type_edit:
+        def renamed_definition(definition):
+            from .definition_policy_records import region_selectors
+            return {**definition,'native_type_order':[new_type_name if n==type_name else n for n in recipe['namespace']],
+                'policy_inputs':{'schema':'accepted-region-policy-v1','selectors':region_selectors(definition['start'],definition['end'],
+                    [new_type_name if n==type_name else n for n in recipe['namespace']],definition['calls'])}}
+        new_record['region_storage']['namespace']=[new_type_name if n==type_name else n for n in recipe['namespace']]
+        new_record['region_storage']['region']=renamed_definition(recipe['region'])
+        new_record['region_storage']['readers']={k:renamed_definition(v) for k,v in recipe['readers'].items()}
+        from .definition_mutation_batch import proof_contribution
+        mutations.append(proof_contribution(current,scopes.PREFIX+type_name,None))
+        next_frontier={**type_frontier,**{kind:{k:renamed_definition(v) for k,v in type_frontier.get(kind,{}).items()} for kind in ('regions','input_only')}}
+        mutations.append(proof_contribution(current,scopes.PREFIX+new_type_name,{**type_record,'name':new_type_name,'region_type_frontier':next_frontier}))
+        for rk,r in (type_regions|type_input_only).items():
+            if rk==type_frontier['writer']:continue
+            previous=type_inputs[rk]
+            following={**previous,'input_roles':[{**s,'struct_name':new_type_name} if s.get('struct_name')==type_name else s for s in previous.get('input_roles',[])]}
+            definition=(type_frontier['regions']|type_frontier.get('input_only',{}))[rk]
+            if 'policy_selectors' in following:following['policy_selectors']=renamed_definition(definition)['policy_inputs']['selectors']
+            if rk in type_input_only and 'control_subject' in following:
+                basis=work.copy(definition['control_document'])
+                selected=policies.selection(current,definition['policy_inputs']['selectors'])
+                basis['policy'].update(selected)
+                basis['policy']['custom_structs']=type_policy['custom_structs']
+                basis['policy']['entry_register_seeds']=[{**s,'struct_name':new_type_name} if s.get('struct_name')==type_name else s for s in selected['entry_register_seeds']]
+                following['control_subject']=scopes.control_subject(basis,selected_units(current,r['start'],r['end']),following.get('calls',[]),native_call_inputs=following.get('native_call_inputs'))
+            mutations.append(proof_contribution(current,scopes.ROUTINES+rk,following))
+            producer_descriptors[scopes.ROUTINES+rk]=groups[scopes.ROUTINES+rk]
     # The ordinary control certificate follows the current input roles too.
     mini = work.copy(recipe["control_document"])
     # The legacy control certificate is a derived digest. Its DTO is request
@@ -1908,6 +2078,20 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     producer_claims={name:owned_record_claim(current,name,producer_inputs.get(name)) for name in producer_descriptors}
 
     def guard(_base, live):
+        if type_edit:
+            if live.value(scopes.PREFIX+type_name)!=type_record or policies.row(live,'custom_structs',new_type_name) is not None:
+                raise cc.DefinitionDependencyConflict(['type consumer ownership/namespace'])
+            if policies.selected(live,'entry_register_seeds','type:'+type_name+':')!=type_seed_rows:
+                raise cc.DefinitionDependencyConflict(['type input consumers'])
+            for name in (type_name,new_type_name):
+                if policies.selected(live,'custom_structs','ref:'+name+':') or policies.selected(live,'function_summaries','type:'+name+':'):
+                    raise cc.DefinitionDependencyConflict(['type shared consumers'])
+            for definition in (type_frontier['regions']|type_frontier.get('input_only',{})).values():
+                try:require_region_input(live,definition)
+                except scopes.WiderAnalysisRequired as error:raise cc.DefinitionDependencyConflict(['type region input']) from error
+            for definition in type_frontier.get('input_only',{}).values():
+                try:check_retained_type_outputs(live,definition)
+                except ValueError as error:raise cc.DefinitionDependencyConflict(['retained type output']) from error
         for output in outputs:
             source_input=getattr(output,'source_inputs',None)
             if source_input is not None and not source_input.canonical:
@@ -1978,7 +2162,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             ):
                 raise cc.DefinitionDependencyConflict(["region output cell"])
 
-    guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,observation_contract,
+    guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,observation_contract,type_record,type_seed_rows,
         before_seeds,reader_seeds,producer_descriptors,producer_claims,source_before,model_before,expression_before,
         groups[symbols.GROUP] if canonical else None,owned_control,call_key if call_edit else None,call_record_descriptor,
         groups.get('source_routine_inputs') if contextual else None,callable_name if call_edit else None,callable_name_before if call_edit else None,
@@ -2054,10 +2238,19 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if logical:
         from .definition_mutation_batch import MutationBatch
         guard.owned_region_outputs=tuple(outputs)
+        declarations={'before':[],'after':[]};declaration_blocks=[]
+        if type_edit:
+            from .definition_append_current import canonical_declaration,declaration_key
+            declarations={'before':[canonical_declaration(r,type_rows) for r in native['baseline_globals']['declarations'] if r.get('nominal_type_plus_one') and type_rows[r['nominal_type_plus_one']-1]['name']==type_name],
+                'after':[canonical_declaration(r,policy['custom_structs']) for r in native['candidate_globals']['declarations'] if r.get('nominal_type_plus_one') and policy['custom_structs'][r['nominal_type_plus_one']-1]['name']==new_type_name]}
+            declaration_blocks=[{k:[declaration_key(r) for r in v] for k,v in declarations.items()}]
+        proof_keys=([scopes.PREFIX+new_type_name]+[scopes.ROUTINES+rk for rk in type_inputs] if type_edit else [key])
         changed=current.publish_batch(MutationBatch.prepare(current,mutations,
             {'source':source_before,'observations':model_before,'inputs':guard.publication_inputs},
             reconcile=guard,native_results=outputs,
-            semantic={'declarations':{'before':[],'after':[]},'proof_keys':[key],'authored':authored}))
+            semantic={'declarations':declarations,'declaration_order_blocks':declaration_blocks,
+                'policy_order_blocks':{'policy/custom_structs':[{'before':[type_name],'after':[new_type_name]}]} if type_edit else {},
+                'proof_keys':proof_keys,'authored':authored}))
     else:
         changed = cc.ScopedComponentUpdate(current, changes, {}, objects=objects, inventory_ignored=None,
             reconcile=guard,_source_proof=certificate).commit()
