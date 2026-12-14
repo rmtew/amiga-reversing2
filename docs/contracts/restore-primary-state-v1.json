@@ -431,6 +431,20 @@
     "selected_rule": "preserve_on_rename",
     "decision_reference": "Sentinel_41ad95f32e10819180fb8f65b6eb4c1b",
     "conflicting_inverse": "occupied original name refuses without changing either subject",
-    "stale_edit": "must not alias a genuinely recreated subject"
+    "stale_edit": "must not alias a genuinely recreated subject",
+    "handoff": {
+      "subject_shape": {
+        "producer": {
+          "owner": "canonical owner",
+          "family": "custom_structs"
+        },
+        "id": "opaque authored identity; not spelling/layout/ordinal/revision"
+      },
+      "full_selected": "same typed subject and reference identities; native ordinals are only checked operation-local lowering",
+      "namespace": "name-to-subject binding belongs to the same primary generation; rename retracts old binding and adds new binding",
+      "creation": "fresh admitted or authored creation, retained in checkpoint; no replay or refresh of stale proofs",
+      "inverse": "restores original subjects/references after exact consumed-dependency and name-absence checks",
+      "layout": "no physical encoding chosen by this contract"
+    }
   }
 }

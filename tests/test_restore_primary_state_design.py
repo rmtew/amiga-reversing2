@@ -55,7 +55,9 @@ def test_whole_primary_type_identity_handoff(tmp_path,disk,monkeypatch,record_pr
         by_name={g.path:g for g in batch.groups}
         types=by_name['policy/custom_structs']
         changes=[{'key':key,'before':pair['before'].get('name') if pair['before'] else None,
-                  'after':pair['after'].get('name') if pair['after'] else None} for key,pair in types.records.items()]
+                  'after':pair['after'].get('name') if pair['after'] else None,
+                  'before_subject':pair['before'].get('authored_subject') if pair['before'] else None,
+                  'after_subject':pair['after'].get('authored_subject') if pair['after'] else None} for key,pair in types.records.items()]
         seen.append({'owner':current.owner,'type_changes':changes,
             'output_groups':{g.path:len(g.records) for g in batch.groups},
             'declaration_before':len(batch.semantic['declarations']['before']),
@@ -81,11 +83,12 @@ def test_whole_primary_type_identity_handoff(tmp_path,disk,monkeypatch,record_pr
         actual=seen[0]
         assert {'policy/custom_structs','accepted_source_program','accepted_source_dependencies'}<=set(actual['output_groups'])
         assert actual['declaration_before']==actual['declaration_after']==2 and actual['native_regions']==4
-        continuing=[c for c in actual['type_changes'] if c['before']=='Pair' and c['after']=='RenamedPair']
+        before=[c['before_subject'] for c in actual['type_changes'] if c['before']=='Pair']
+        after=[c['after_subject'] for c in actual['type_changes'] if c['after']=='RenamedPair']
         decision=json.loads(CONTRACT.read_text())['authored_identity_contract']
-        if decision['status']!='decided':
-            record_property('identity_decision_pending',json.dumps({'observed_continuing_subjects':len(continuing),
-                'qualification':'blocked; no identity rule selected'}))
-            return
-        assert decision['selected_rule']=='preserve_on_rename', 'install the selected lifecycle assertion before qualification'
-        assert len(continuing)==1,('WHOLE_PRIMARY_IDENTITY: selected continuing-subject rule missing',actual['type_changes'])
+        assert decision['status']=='decided' and decision['selected_rule']=='preserve_on_rename'
+        assert len(before)==len(after)==1
+        expected_producer={'owner':actual['owner'],'family':'custom_structs'}
+        assert isinstance(before[0],dict) and before[0].get('producer')==expected_producer and before[0].get('id'),(
+            'WHOLE_PRIMARY_IDENTITY: full/selected handoff lacks producer-qualified authored subject',actual['type_changes'])
+        assert after[0]==before[0],('WHOLE_PRIMARY_IDENTITY: rename replaced authored subject',actual['type_changes'])
