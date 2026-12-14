@@ -885,7 +885,7 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
         'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}
 
 
-async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False):
+async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False,trace_observer=None):
     """Uninstrumented real CLI stdio sessions; one separate trace operation.
 
     New spellings/notes force real before/after analysis and new immutable
@@ -1017,6 +1017,9 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
                 (cc,'_persist_manifest','root_staging'),(cc,'_put','record_construct'),(cc.ComponentView,'query','current_view'),
                 (resources,'freeze','immutable_result_freeze'),(resources,'retained_size','result_charge')]
             with contextlib.ExitStack() as stack:
+                if trace_observer is not None:
+                    stack.enter_context(trace_observer.capture())
+                    save=sem._save;original_route=server.route_request
                 stack.enter_context(patch.object(sem,'_save',worker));stack.enter_context(patch.object(os,'fsync',barrier))
                 stack.enter_context(patch.object(sem._workers,'submit',submitted))
                 stack.enter_context(patch.object(revisions.RevisionStore,'_lock',locked))

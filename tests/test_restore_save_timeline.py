@@ -668,3 +668,113 @@ def test_timeline_recursion_observer_does_not_multiply_outer_cost():
     negative=Timeline()
     with negative.wrap(subject,'call'):assert subject.call(3)==0
     assert len(negative.finish())==4
+
+class CanonicalWork:
+    """One operation's CPU/identity observer; never supplies application data."""
+    def __init__(self):
+        self.local=threading.local();self.rows=[];self.held=[];self.phase_calls=[]
+    @contextlib.contextmanager
+    def phase(self,name):
+        prior=getattr(self.local,'phase',None);self.local.phase=name;start=time.thread_time()
+        try:yield
+        finally:
+            self.phase_calls.append({'phase':name,'cpu_seconds':time.thread_time()-start})
+            self.local.phase=prior
+    def function(self,original,name,*,kind):
+        @functools.wraps(original)
+        def call(*args,**kwargs):
+            phase=getattr(self.local,'phase',None)
+            if phase is None:return original(*args,**kwargs)
+            # Nested JSON/resource parse observations are separate categories,
+            # not additional CPU attributed to their enclosing function.
+            start=time.thread_time();result=original(*args,**kwargs);cpu=time.thread_time()-start
+            import hashlib,sys
+            raw=result if kind=='encode' else args[0] if kind in ('parse','hash') else None
+            if isinstance(raw,str):raw=raw.encode()
+            frame=sys._getframe(1);caller=frame.f_code.co_filename.rsplit('/',1)[-1]+':'+frame.f_code.co_name
+            value=args[0] if args else None
+            row={'function':name,'phase':phase,'cpu_seconds':cpu,'caller':caller,
+                 'object_id':id(value),'result_id':id(result),'value_type':type(value).__name__,
+                 'closed':getattr(value,'_proof_frozen',False) is True,
+                 'bytes':len(raw) if isinstance(raw,bytes) else None,
+                 'content':hashlib.sha256(raw).hexdigest() if isinstance(raw,bytes) else None}
+            if kind in ('encode','parse'):self.held.append((value,result)) # Prevent id reuse in this diagnostic only.
+            self.rows.append(row)
+            return result
+        return call
+    @contextlib.contextmanager
+    def capture(self):
+        from amiga_reversing.tools import definition_components as cc,definition_checkpoint as dc,definition_resources as resources
+        from amiga_reversing.disasm import restoration_current_semantics as sem,server
+        import json
+        with contextlib.ExitStack() as stack:
+            save=sem._save
+            def worker(*a,**kw):
+                with self.phase('prepare'):return save(*a,**kw)
+            stack.enter_context(patch.object(sem,'_save',worker))
+            route=server.route_request
+            def request(method,path,query,body=None):
+                phase='current_read' if isinstance(body,dict) and body.get('operation')=='inspect' else 'acceptance'
+                with self.phase(phase):return route(method,path,query,body)
+            stack.enter_context(patch.object(server,'route_request',request))
+            def phase_wrapper(original,name):
+                @functools.wraps(original)
+                def run(*a,**kw):
+                    with self.phase(name):return original(*a,**kw)
+                return run
+            for obj,name,phase in [(cc.ScopedComponentUpdate,'stage','metadata_stage'),(cc._PublicationProof,'binding','exact_parent_proof'),
+                 (cc,'_persist_manifest','root_record'),(resources.OperationFrame,'check','fresh_integrity')]:
+                stack.enter_context(patch.object(obj,name,phase_wrapper(getattr(obj,name),phase)))
+            for obj,name,kind,label in [(dc,'canonical','encode','encode'),(dc,'sha','hash','derive_hash'),
+                 (resources,'content_hash','hash','file_hash'),(resources,'parse_object','parse','resource_parse'),(json,'loads','parse','json_parse')]:
+                stack.enter_context(patch.object(obj,name,self.function(getattr(obj,name),label,kind=kind)))
+            yield
+    def result(self):
+        import collections,hashlib,json
+        grouped=collections.defaultdict(lambda:{'calls':0,'bytes':0,'cpu_seconds':0.,'contents':set(),'objects':set()})
+        global_functions=collections.defaultdict(lambda:{'calls':0,'bytes':0,'cpu_seconds':0.,'contents':set(),'inputs':set(),'outputs':set()})
+        repeated=collections.defaultdict(list)
+        for r in self.rows:
+            f=global_functions[r['function']];f['calls']+=1;f['bytes']+=r['bytes'] or 0;f['cpu_seconds']+=r['cpu_seconds']
+            if r['content']:f['contents'].add(r['content'])
+            if r['function']=='encode':f['inputs'].add(r['object_id'])
+            if r['function'] in ('resource_parse','json_parse'):f['outputs'].add(r['result_id'])
+            g=grouped[(r['phase'],r['function'],r['caller'])];g['calls']+=1;g['bytes']+=r['bytes'] or 0;g['cpu_seconds']+=r['cpu_seconds']
+            if r['content']:g['contents'].add(r['content'])
+            g['objects'].add(r['object_id'])
+            if r['function']=='encode':repeated[(r['object_id'],r['content'])].append(r)
+        repeats=[{'calls':len(rs),'bytes':rs[0]['bytes'],'closed':rs[0]['closed'],'cpu_seconds':sum(r['cpu_seconds'] for r in rs[1:]),
+                  'path':[(r['phase'],r['caller']) for r in rs]} for rs in repeated.values() if len(rs)>1]
+        return {'functions':{name:{**{k:v for k,v in g.items() if k not in ('contents','inputs','outputs')},'distinct_byte_strings':len(g['contents']),'distinct_encoded_roots':len(g['inputs']) if name=='encode' else None,'distinct_parsed_roots':len(g['outputs']) if name in ('resource_parse','json_parse') else None} for name,g in global_functions.items()},'phase_calls':self.phase_calls,'groups':[{'phase':p,'function':f,'caller':c,**{k:v for k,v in g.items() if k not in ('contents','objects')},'distinct_contents':len(g['contents']),'distinct_objects':len(g['objects'])} for (p,f,c),g in grouped.items()],
+                'repeated_object_encodes':sorted(repeats,key=lambda r:r['cpu_seconds'],reverse=True),
+                'scope':'original function thread CPU excludes observer bookkeeping; resource_parse includes nested json_parse and is not additive; held encode values are diagnostic-only; fresh_integrity means actual late path reread, never credited as redundant derivation'}
+
+
+def test_disk64_canonical_publication_work(tmp_path,record_property):
+    import asyncio,json
+    from tests.restore_workflow.fixture import real_server
+    from tests.restore_workflow.persistent_session import fixture_case,usable_session_case
+    work=CanonicalWork()
+    with fixture_case(tmp_path,True,extra_code=64) as (fixture,route),real_server() as origin:
+        result=asyncio.run(usable_session_case(origin,fixture,route,cycles=0,trace=True,trace_authority='pinned',readback='composite',trace_observer=work))
+    observed=work.result()
+    record_property('canonical_publication_work',{'observed':observed,'trace':result['trace']})
+    assert any(g['function']=='encode' and g['calls'] for g in observed['groups'])
+    assert any(g['phase']=='fresh_integrity' and g['function']=='file_hash' and g['bytes'] for g in observed['groups'])
+    assert result['trace']['observation']['semantic_runs']==1
+    assert {'prepare','acceptance','current_read','exact_parent_proof','metadata_stage','root_record','fresh_integrity'} <= {g['phase'] for g in observed['phase_calls']}
+
+
+def test_canonical_observer_preserves_bytes_and_detects_changed_identity():
+    from amiga_reversing.tools import definition_checkpoint as dc,definition_resources as resources
+    work=CanonicalWork();closed=resources.freeze({'a':1});mutable={'a':1}
+    with work.capture(),work.phase('prepare'):
+        assert dc.canonical(closed)==dc.canonical(closed)==b'{"a":1}'
+        assert dc.canonical(mutable)==b'{"a":1}'
+        mutable['a']=2
+        assert dc.canonical(mutable)==b'{"a":2}'
+    result=work.result();encoded=result['functions']['encode']
+    assert encoded['calls']==4 and encoded['distinct_byte_strings']==2
+    assert encoded['distinct_encoded_roots']==2
+    assert len(result['repeated_object_encodes'])==1
+    assert result['repeated_object_encodes'][0]['closed']
