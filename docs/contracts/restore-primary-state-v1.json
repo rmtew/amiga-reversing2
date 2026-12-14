@@ -49,17 +49,20 @@
       "selectors": [
         "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff",
         "tests/test_restore_identity_lifecycle_pending.py::test_normal_rename_and_real_delete_recreate_are_distinct_pending_identity",
-        "tests/test_restore_identity_lifecycle_pending.py::test_append_identity_lifecycle_requires_public_definition_read"
+        "tests/test_restore_identity_lifecycle_pending.py::test_append_identity_lifecycle_requires_public_definition_read",
+        "tests/test_restore_authored_identity.py::test_normal_authored_type_identity_collision_and_inverse"
       ],
       "falsifiers": [
         "rename presented as delete/create",
         "missing observation or declaration producer",
-        "unaccounted owner"
+        "unaccounted owner",
+        "rename then another client recreates old name with identical layout",
+        "stale edit aliases recreated subject",
+        "inverse overwrites occupied name"
       ],
       "entry": "normal_restore",
-      "new_primary_status": "blocked",
-      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification",
-      "blocked_on": "Richard identity choice; no equal/different-subject assertion is active"
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
     },
     {
       "id": "mixed_session",
@@ -416,7 +419,7 @@
     }
   ],
   "authored_identity_contract": {
-    "status": "proposed_requires_review",
+    "status": "decided",
     "recommendation": "persistent producer-qualified authored subject independent of namespace spelling and transient native ordinals",
     "rename_move": "retain subject",
     "modify_value_layout": "retain subject; version changes",
@@ -424,6 +427,10 @@
     "recreate_same_name": "new subject",
     "exact_inverse": "restore original subject and references",
     "portable_checkpoint": "includes subject identities; no journal replay or global allocator counter",
-    "selection": "pending Richard; neither rule adopted"
+    "selection": "Richard: Keep identity through renames",
+    "selected_rule": "preserve_on_rename",
+    "decision_reference": "Sentinel_41ad95f32e10819180fb8f65b6eb4c1b",
+    "conflicting_inverse": "occupied original name refuses without changing either subject",
+    "stale_edit": "must not alias a genuinely recreated subject"
   }
 }

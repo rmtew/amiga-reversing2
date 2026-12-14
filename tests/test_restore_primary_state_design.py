@@ -23,7 +23,8 @@ def test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets():
     assert matrix['index_caps']=={'nodes':BUDGET.nodes,'routes':BUDGET.routes,
         'locked_hash_bytes':BUDGET.write_bytes,'total_hash_bytes':BUDGET.hash_bytes,
         'total_parse_bytes':BUDGET.parse_bytes,'written_bytes':BUDGET.write_bytes}
-    assert matrix['authored_identity_contract']['status']=='proposed_requires_review'
+    assert matrix['authored_identity_contract']['status']=='decided'
+    assert matrix['authored_identity_contract']['selected_rule']=='preserve_on_rename'
     assert matrix['usable_seconds']==0.25
     assert matrix['native_call_reference']=={'requests':350,'requested_bytes':2768552}
     domains={x for g in matrix['gates'] for x in g['domains']}
@@ -44,10 +45,10 @@ def test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets():
 
 @pytest.mark.parametrize('disk',[False,True])
 def test_whole_primary_type_identity_handoff(tmp_path,disk,monkeypatch,record_property):
-    """Capture the real handoff; leave its identity verdict pending Richard.
+    """Require the approved continuing-subject contract at the real handoff.
 
-    Output coverage and exact inverse are still checked. Neither candidate
-    identity rule is imposed, and no new format is used.
+    Output coverage and exact inverse are still checked. The approved rule must be carried by the existing producer; no new format
+    is used.
     """
     publish=primary.AppendCurrent.publish_batch;seen=[]
     def captured(current,batch):
