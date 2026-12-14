@@ -15062,3 +15062,86 @@ results are discarded, and the fixed-byte focused run above supersedes it.
 Early feedback was admission/codec or single lifecycle tests, not repeated full
 renders/media builds. No existing data, migration, default, authority, targets,
 private media, FOFT or merge changes.
+
+### Exact-root policy selection after 6f604d4b
+
+Implementation `41ac216b` (shared identity cut `8825a113`) and
+[receipt](validation/restore-append-exact-selection-v1.json). This is one shared
+read-set correction, not a new cache, producer, index or authority. The existing
+`definition_policy_records.checked_selection` could not identify append `Groups`:
+`_publication_identity` raised `TypeError`, so its existing operation-owned proof
+mechanism always re-derived. It now binds the concrete view to **data path,
+canonical owner and full physical root wire reference**. Prepared trees bind their
+owned object identity and live frame; equal logical revisions cannot substitute
+another packing/capability. Unknown/default mappings keep the previous fallback
+without importing the opt-in POSIX backend. No schema, store encoding or default
+changes.
+
+Red/green normal raw/disk witness: **17 derivations / 3 distinct obligations / max
+9 per obligation → 3 / 3 / max 1**. Repeated consumers borrow the same closed
+positive/absence proof and immutable typed values. Changed claims, owners,
+committed roots or prepared capabilities derive/refuse again. Closure/namespace
+coverage remains the region producer's responsibility; a reusable policy claim
+is not permission to omit an input or interpret unknown effects as empty.
+
+| Obligation / phase | Accounted work and disposition |
+| --- | --- |
+| Initial admission | Global native/source proofs and canonical input authentication remain explicit. Disk64 trace stays 2,684 point routes, including 2,184 family-identity requests. No cost shifted here. |
+| Dispatch vs worker | Separate safety lifetimes keep their own current-input checks. Within one exact worker root, duplicate policy derivation is removed across input construction, `entry_epoch_covered`, retained contribution checks and final semantic guard. |
+| Save, actual disk64 trace | **1,204 → 806** point calls; routed node calls inside them **9,535 → 6,353**. The same 227 frame/root/key combinations are selected. Metadata `LogicalMap.__getitem__` calls **568 → 248**, record calls **252 → 188**, group-header calls **90 → 76**: exactly 398 point calls removed. |
+| Proposed publication / rebase | Changed staged roots and moved HEADs retain independent proof derivations. Real two-client note composition and shared Pair refusal pass. No retry, fresh extent check or final HEAD compare is elided. |
+| Current readback | Both actual composed source+reference views remain independently current requests: **80 routes / 529 routed node calls**, unchanged. No protection shared across requests and no historical completion substituted. |
+| Final lock | Consumed and new extents plus actual original/tool guards remain freshly authenticated. Equal logical proof does not certify mutable bytes. Same-size consumed mutation refuses even after proof reuse; S1/S2 with equal logical revision derives independently, and current-read substitution still refuses. |
+
+The complete seven-cohort regional matrix still reaches and fails its original
+caps, after source/full-oracle/current-reference/retraction/rejoin/reopen/inverse
+and no-unrelated-payload assertions. Representative withdrawal:
+
+| Cohort | Node visits before → after (cap 8,704) | Point routes after (cap 1,024) |
+| --- | ---: | ---: |
+| raw base | 16,230 → 9,519 | 881 |
+| raw +64 code | 17,010 → 10,109 | 881 |
+| raw +64 storage | 16,230 → 9,519 | 881 |
+| disk base | 16,248 → 9,541 | 886 |
+| disk +64 code | 17,028 → 10,123 | 886 |
+| disk +64 other owners | 16,248 → 9,537 | 886 |
+| raw +64 committed history | 16,244 → 9,530 | 881 |
+
+Final guarded-dispatch snapshot reconfirms +64 code at 10,105 raw / 10,123 disk;
+small archive/placement differences are exposed, not padded. Locked hash work is
+still **301,752 / 289,472 bytes**, above **262,144**. The frame already shared
+byte authentication/decoding before this correction; eliminating logical
+re-derivation reduces routing CPU, not the union of consumed bytes. Raw base
+hash/parse/write is unchanged at **722,467 / 328,029 / 62,428**. Every measured
+regional variant remains 14 affected rows, zero unrelated source payload reads,
+290 native allocator requests / 1,882,640 requested bytes. No native memory or
+hardware locality improvement is inferred.
+
+Remaining structural cost is visible in real spans, not just counters. A local
+disk64 save consumes global group key/order headers: `definitions/spans` **38,489
+bytes**, `source_globals/declarations` **22,146**, `definitions/labels` **19,195**;
+source/program and observation headers are another **11,812 / 11,695**. The
+writer contribution itself is **27,520** bytes. Repeated value-access attempts
+are not repeated physical reads; final consumed-byte checks still must cover
+these whole extents. The next design decision is to isolate **cold global
+ordering** from hot keyed proof inputs in the one primary schema, while proving
+which declaration/use/ordinal semantics really require that ordering. A per-leaf
+memo or skipping final bytes cannot resolve this. No further layout experiment
+or latency loop is retained here.
+
+Frozen-source validation: seven-cohort run **2 pass / 7 original cap reds**;
+field/pin/mutation/crash/concurrency/lifecycle controls **36 pass**; unchanged
+broader type-rename and unrelated-payload negative **1 pass / 2 original reds**.
+After a discriminating portability correction, final raw/disk +64 and all five
+ordinary field cap controls plus identity safety are **9 pass / 2 cap reds**.
+Implementation bytes were unchanged during every run; there was no native
+rebuild, integrated suite or new assembly verification. The broader type-rename
+full-owner path remains separate and red. The 250 ms gate is unchanged: because
+the shared cap path is not green, matched broader-edit latency is deliberately
+not claimed. All cap definitions and observers remain untouched.
+
+The five unchanged focused scenarios also pass once at the final snapshot
+(66.6 s): type lifecycle, layout lifecycle, call/shared-storage lifecycle,
+independent semantic composition and real conflict. No additional cases are
+credited to the integrated inventory. Their ordinary exports/clean semantic
+oracles ran; no new frozen full-media assembly qualification was requested.
