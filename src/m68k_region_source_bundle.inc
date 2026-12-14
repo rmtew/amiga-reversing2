@@ -281,6 +281,10 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       report[1].slot_reservations,report[1].slot_reuses))goto done;
   if(json_builder_appendf(&result,",\"slot_arena_owned_bytes\":%zu,\"slot_arena_peak_capacity\":%zu",
       report[1].slot_arena_owned_bytes,report[1].slot_arena_peak_capacity))goto done;
+  if(json_builder_appendf(&result,",\"word_scratch_owned_bytes\":%zu,\"word_scratch_peak_bytes\":%zu,\"word_scratch_uses\":%zu",
+      report[0].word_scratch_owned_bytes>report[1].word_scratch_owned_bytes ? report[0].word_scratch_owned_bytes : report[1].word_scratch_owned_bytes,
+      report[0].word_scratch_peak_bytes>report[1].word_scratch_peak_bytes ? report[0].word_scratch_peak_bytes : report[1].word_scratch_peak_bytes,
+      report[0].word_scratch_uses+report[1].word_scratch_uses))goto done;
   /* Owned capacity and actual solve intervals, not arena used bytes or RSS. */
   if(json_builder_appendf(&result,",\"phase_solves\":2,\"node_workspace_allocations\":%zu,\"node_workspace_owned_bytes\":%zu,\"node_initialized_bytes\":%zu,\"solve_cpu_seconds\":[%.9f,%.9f],\"typed_state_clear_calls\":%zu,\"typed_state_clear_bytes\":%zu,\"typed_state_clear_capacity_bytes\":%zu,\"graph_retained_owned_bytes\":%zu,\"graph_peak_capacity_bytes\":%zu}",
       node_workspace.allocations,node_workspace.capacity*sizeof(*node_workspace.nodes),node_workspace.initialized_bytes,
@@ -288,8 +292,8 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       report[0].typed_state_clear_calls+report[1].typed_state_clear_calls,
       report[0].typed_state_clear_bytes+report[1].typed_state_clear_bytes,
       report[0].typed_state_clear_capacity_bytes+report[1].typed_state_clear_capacity_bytes,
-      node_workspace.capacity*sizeof(*node_workspace.nodes)+(report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes)+report[1].slot_arena_owned_bytes,
-      node_workspace.capacity*sizeof(*node_workspace.nodes)+node_workspace.peak_arena_capacity+(report[0].slot_arena_peak_capacity>report[1].slot_arena_peak_capacity ? report[0].slot_arena_peak_capacity : report[1].slot_arena_peak_capacity))) goto done;
+      node_workspace.capacity*sizeof(*node_workspace.nodes)+(report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes)+report[1].slot_arena_owned_bytes+(report[0].word_scratch_owned_bytes>report[1].word_scratch_owned_bytes ? report[0].word_scratch_owned_bytes : report[1].word_scratch_owned_bytes),
+      node_workspace.capacity*sizeof(*node_workspace.nodes)+node_workspace.peak_arena_capacity+(report[0].slot_arena_peak_capacity>report[1].slot_arena_peak_capacity ? report[0].slot_arena_peak_capacity : report[1].slot_arena_peak_capacity)+(report[0].word_scratch_peak_bytes>report[1].word_scratch_peak_bytes ? report[0].word_scratch_peak_bytes : report[1].word_scratch_peak_bytes))) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:
   m68k_region_effects_destroy(&effects[0]);m68k_region_effects_destroy(&effects[1]);

@@ -12469,6 +12469,16 @@ oom:
 typedef struct M68kLoopCellSummary M68kLoopCellSummary;
 typedef struct M68kLoopCellDependency { size_t entry, exit; } M68kLoopCellDependency;
 
+/* Capacity belongs to this graph, not to either independently recomputed
+ * WORD pass. No facts or pointers into a rewound solve arena survive use.
+ * One contiguous SoA reservation replaces ten separately reserved arrays. */
+typedef struct M68kWordSolveScratch {
+  size_t count,bytes;
+  unsigned borrowed;
+  max_align_t alignment;
+  unsigned char data[];
+} M68kWordSolveScratch;
+
 typedef struct M68kRenderTypedFlowGraph {
   M68kRenderTypedFlowNode *nodes;
   size_t node_count;
@@ -12485,6 +12495,8 @@ typedef struct M68kRenderTypedFlowGraph {
   size_t loop_cell_count, loop_cell_capacity;
   M68kLoopCellDependency *loop_cell_dependencies;
   size_t loop_cell_dependency_count;
+  M68kWordSolveScratch *word_scratch;
+  size_t word_scratch_peak_bytes,word_scratch_uses;
 } M68kRenderTypedFlowGraph;
 
 static void typed_flow_loop_cells_destroy(M68kRenderTypedFlowGraph *graph);
@@ -12590,9 +12602,15 @@ void m68k_analysis_render_lookup_release_source_flow(M68kRenderLookup *lookup) {
   lookup->pending_source_flow = NULL;
 }
 
+static void typed_flow_release_word_scratch(M68kRenderTypedFlowGraph *graph) {
+  if(!graph)return;
+  assert(!graph->word_scratch || !graph->word_scratch->borrowed);
+  free(graph->word_scratch);graph->word_scratch=NULL;
+}
 static void typed_flow_graph_destroy(M68kRenderTypedFlowGraph *graph) {
   if (graph == NULL) return;
   typed_flow_loop_cells_destroy(graph);
+  typed_flow_release_word_scratch(graph);
   memset(graph, 0, sizeof(*graph));
 }
 
@@ -13296,6 +13314,7 @@ static int hardware_relative_analyze_graph_body(M68kRenderLookup *lookup, const 
   ArenaMark mark;
   int result = -1;
   if (!lookup_uses_amiga_semantics(lookup) || graph->node_count == 0U) return 0;
+  if(graph->word_scratch && graph->word_scratch->borrowed)return -1;
   /* Reuse existing node storage, not a second retained scalar-state array.
    * Failed/incomplete solves leave unknown values, never a stale proof. */
   for (index = 0U; index < graph->node_count; ++index) {
@@ -13304,19 +13323,32 @@ static int hardware_relative_analyze_graph_body(M68kRenderLookup *lookup, const 
     memset(graph->nodes[index].platform_in.word_values, 0, sizeof(graph->nodes[index].platform_in.word_values));
     memset(graph->nodes[index].platform_out.word_values, 0, sizeof(graph->nodes[index].platform_out.word_values));
   }
+  /* Borrow only capacity. Clear every input, output, packet pointer, flag and
+   * queue on each solve; changed entry/effect inputs are always recomputed. */
+  size_t stride=2*sizeof(*inputs)+2*sizeof(*cell_inputs)+sizeof(*queue)+5;
+  if(graph->node_count>(SIZE_MAX-sizeof(M68kWordSolveScratch))/stride)return -1;
+  size_t scratch_bytes=sizeof(M68kWordSolveScratch)+graph->node_count*stride;
+  if(!graph->word_scratch || graph->word_scratch->count<graph->node_count) {
+    M68kWordSolveScratch *fresh=malloc(scratch_bytes);
+    if(!fresh)return -1;
+    *fresh=(M68kWordSolveScratch){.count=graph->node_count,.bytes=scratch_bytes};
+    free(graph->word_scratch);graph->word_scratch=fresh;
+    if(graph->word_scratch_peak_bytes<scratch_bytes)graph->word_scratch_peak_bytes=scratch_bytes;
+  }
+  M68kWordSolveScratch *scratch=graph->word_scratch;
+  scratch->borrowed=1;++graph->word_scratch_uses;
+  memset(scratch->data,0,scratch_bytes-sizeof(*scratch));
+  inputs=(M68kRenderPlatformState *)scratch->data;
+  outputs=inputs+graph->node_count;
+  cell_inputs=(M68kScalarWordPacket **)(outputs+graph->node_count);
+  cell_outputs=cell_inputs+graph->node_count;
+  queue=(size_t *)(cell_outputs+graph->node_count);
+  has_in=(uint8_t *)(queue+graph->node_count);
+  has_out=has_in+graph->node_count;queued=has_out+graph->node_count;
+  named_has_in=queued+graph->node_count;named_has_out=named_has_in+graph->node_count;
+  /* Sparse scalar packets remain invocation-owned and are invalid after this
+   * mark is rewound. The next borrow clears their directory before any use. */
   mark = arena_mark(arena);
-  inputs = arena_calloc(arena, graph->node_count, sizeof(*inputs));
-  outputs = arena_calloc(arena, graph->node_count, sizeof(*outputs));
-  cell_inputs=arena_calloc(arena,graph->node_count,sizeof(*cell_inputs));
-  cell_outputs=arena_calloc(arena,graph->node_count,sizeof(*cell_outputs));
-  has_in = arena_calloc(arena, graph->node_count, 1U);
-  has_out = arena_calloc(arena, graph->node_count, 1U);
-  queued = arena_calloc(arena, graph->node_count, 1U);
-  named_has_in = arena_calloc(arena, graph->node_count, 1U);
-  named_has_out = arena_calloc(arena, graph->node_count, 1U);
-  queue = arena_alloc(arena, graph->node_count * sizeof(*queue));
-  if (!named_has_in || !named_has_out || !cell_inputs || !cell_outputs || inputs == NULL || outputs == NULL || has_in == NULL || has_out == NULL || queued == NULL || queue == NULL)
-    goto done;
   for (index = 0U; index < graph->node_count; ++index) if (typed_flow_hardware_root(graph, index)) {
     has_in[index] = 1U;
     named_has_in[index] = graph->nodes[index].is_root;
@@ -13506,6 +13538,7 @@ done:
     fprintf(stderr,"word_cell_flow section=%zu visits=%zu pending=%zu sparse_packet_bytes=%zu max_live_cells=%zu pointer_index_bytes=%zu\n",
       section->section_index,visits,count,scalar_packet_bytes,scalar_max_cells,2U*graph->node_count*sizeof(void*));
   arena_rewind(arena, mark);
+  scratch->borrowed=0;
   return result;
 }
 static int hardware_relative_analyze_graph(M68kRenderLookup *lookup,const M68kDecodeSectionIR *section,M68kRenderTypedFlowGraph *graph,Arena *arena,int record_accesses) {
@@ -14133,6 +14166,12 @@ done:
     report->offset_index_bytes=flow.graphs[0].node_by_offset->owned_request_bytes;
   }
   report->presence_heap_bytes=section->selected_presence_token ? 0 : (size_t)section->size+1;
+  if(flow.graphs)for(size_t n=0;n<flow.section_count;++n) {
+    report->word_scratch_peak_bytes+=flow.graphs[n].word_scratch_peak_bytes;
+    report->word_scratch_uses+=flow.graphs[n].word_scratch_uses;
+    /* Only converged cells cross the solve/capture boundary, never scratch. */
+    typed_flow_release_word_scratch(flow.graphs+n);
+  }
   report->graph_arena_owned_bytes=arena_owned_requested_bytes(flow.arena);
   if(inputs->node_workspace) {
     size_t peak=arena_stats(flow.arena).peak_capacity;
@@ -20417,6 +20456,9 @@ int m68k_analysis_render_lookup_run_platform_passes(M68kRenderLookup *lookup, co
   /* Loop proof deliberately borrows node value storage after projection. */
   if (typed_flow_record_app_loop_ranges(lookup, decode, accepted_start, &typed_flow_workflow, 0) != 0) goto typed_flow_fail;
   if (typed_prune_resolved_indexed_diagnostics(lookup) != 0 || lookup->source_domain_error) goto typed_flow_fail;
+  /* Retained source readers own converged graph values, not solve workspace. */
+  for(size_t n=0;n<typed_flow_workflow.section_count;++n)
+    typed_flow_release_word_scratch(typed_flow_workflow.graphs+n);
   if (typed_flow_workflow.graphs && (lookup->retain_edit_flow || lookup->source_read_request_count || lookup->dispatch_request_count)) {
     lookup->pending_source_flow = arena_alloc(lookup->arena, sizeof(*lookup->pending_source_flow));
     if (!lookup->pending_source_flow) goto typed_flow_fail;

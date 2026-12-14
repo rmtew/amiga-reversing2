@@ -167,6 +167,10 @@ def test_normal_transaction_requires_primary_owned_lifetime(tmp_path,disk,operat
     record_property('normal_owned_lifetime_native',row['native_calls'])
     assert all(c['nodes']>0 and c['visits']>=c['nodes'] for c in calls)
     assert not row['preimage_mismatches'] and row['refusal'] is None
+    # Scratch capacity is invocation-owned: no retained result/reader inherits
+    # the WORD working arrays, and both independent solves still run.
+    assert all(c['word_scratch_owned_bytes']==0 and c['word_scratch_peak_bytes']>0
+               and c['word_scratch_uses']>=2 for c in calls)
     if operation=='field':return
     # No dense payload copies/expansion in this adopted lifetime. A compact
     # value still has nonzero active copy traffic and explicit owner overhead;

@@ -1039,6 +1039,7 @@ typedef struct M68kRoutineInputs {
 typedef struct M68kRoutineSolveReport {
   size_t nodes, visits, recorded_nodes, entry_reads;
   size_t node_bytes, offset_index_bytes, presence_heap_bytes, graph_arena_owned_bytes;
+  size_t word_scratch_owned_bytes, word_scratch_peak_bytes, word_scratch_uses;
   size_t node_state_capacity_bytes, node_state_live_bytes;
   size_t typed_state_copy_calls, typed_state_copy_bytes, typed_state_copy_capacity_bytes;
   size_t typed_state_clear_calls, typed_state_clear_bytes, typed_state_clear_capacity_bytes;
