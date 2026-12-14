@@ -897,6 +897,7 @@ def _declaration_save(current,directory,source,intents,*,pending,objects,comment
     from amiga_reversing.disasm.restoration_owner_composition import _namespace
     if comments or len(intents)!=1:raise WiderAnalysisRequired('declaration-only transaction requires one typed intent')
     command,parameters=intents[0];adding=command.endswith('.add')
+    if custom_type_references(parameters):raise WiderAnalysisRequired('referenced declaration requires complete dependency propagation')
     oldname=parameters.get('previous_name',parameters.get('name'))
     newname=parameters['name']
     before=[] if adding else [named_type(current,oldname)]

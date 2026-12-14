@@ -391,3 +391,15 @@ def test_declaration_only_generation_has_independent_frozen_bytes(tmp_path,disk,
         assert proof['framework_exact'] and proof['exact']
         assert proof['definition_root_pin']['revision']==saved['revision']
         record_property('declaration_frozen_bytes',json.dumps({'disk':disk,'proof':proof}))
+
+
+def test_new_referenced_type_keeps_existing_wider_producer(tmp_path,monkeypatch):
+    from tests.restore_workflow.cases import OperationRefusal
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        client=Session(origin,fixture);base=client.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
+        def wider(*a,**kw):raise AssertionError('referenced type needs the complete dependency producer')
+        with monkeypatch.context() as local:
+            local.setattr(primary.AppendCurrent,'document',wider)
+            with pytest.raises(OperationRefusal,match='complete dependency producer'):
+                edit(client,route,'target.custom_struct.add',{'name':'Child','size':8,'base_struct':'Pair','base_offset':4,'fields':[]})
+        assert client.call('state')['revision']==base
