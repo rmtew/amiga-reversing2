@@ -211,6 +211,12 @@ int main(int argc,char **argv) {
     M68kTypedSlotPool *slots=typed_lookup_slots(&isolated);
     M68kRenderTypedFlowNode live;M68kTypedNodeSnapshot frozen={0};assert(typed_flow_node_initialize(&live,slots));
     fill_value(live.typed_in,densities[d]);assert(!typed_slot_compact(live.typed_in));
+    M68K_TYPED_FIXED_LOCAL(dense_expected);
+    size_t saved_results=summary.result_count;summary.result_count=0;
+    TransferInput direct={.lookup=&isolated,.decode=&decode,.offsets=offsets,.before=live.typed_in,.summary=&summary};
+    assert(!transfer_actual(&dense_expected,&direct));
+    assert(!transfer_actual(live.typed_out,&direct));
+    assert(typed_state_equal(live.typed_out,&dense_expected));summary.result_count=saved_results;
     assert(typed_slot_payload_capacity(live.typed_in)==typed_state_live_bytes(live.typed_in));
     assert(!typed_flow_snapshot_node(&frozen,&live,slots));
     fill_value(live.typed_in,0);assert(frozen.node.typed_in->base_slot_count==densities[d]);

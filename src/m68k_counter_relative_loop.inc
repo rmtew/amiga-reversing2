@@ -122,7 +122,7 @@ static int loop_cell_root_matches(const M68kLoopEntryRoot *root, const M68kRende
   return 1;
 }
 
-static void typed_flow_refine_loop_cell_edge(const M68kRenderTypedFlowGraph *graph,
+static void typed_flow_refine_loop_cell_edge_body(const M68kRenderTypedFlowGraph *graph,
     const M68kRenderLookup *lookup, size_t tail, size_t next, M68kRenderTypedState *state) {
   const M68kLoopCellSummary *c = typed_flow_loop_cell_edge(graph, tail, next);
   M68K_TYPED_SLOT_LOCAL(entry,typed_lookup_slots(lookup));
@@ -153,6 +153,13 @@ static void typed_flow_refine_loop_cell_edge(const M68kRenderTypedFlowGraph *gra
     }
   }
 }
+static void typed_flow_refine_loop_cell_edge(const M68kRenderTypedFlowGraph *graph,
+    const M68kRenderLookup *lookup, size_t tail, size_t next, M68kRenderTypedState *state) {
+  M68kTypedSlotFrame frame;typed_slot_frame_begin(&frame,typed_lookup_slots(lookup));
+  typed_flow_refine_loop_cell_edge_body(graph,lookup,tail,next,state);
+  typed_slot_frame_end(&frame);
+}
+
 
 static int loop_cell_dependency_compare(const void *a, const void *b) {
   const M68kLoopCellDependency *x = a, *y = b;

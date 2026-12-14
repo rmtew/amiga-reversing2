@@ -14242,7 +14242,7 @@ static int typed_flow_solve_call_inputs(M68kRenderLookup *lookup, const M68kDeco
 /* One indexed lookup per existing access, not an instruction x reference
  * scan. Qualified fallbacks remain when the base is unknown; a proved
  * hardware/library/other-layout value contradicts an app interpretation. */
-static void typed_flow_filter_nonapp_fallbacks(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
+static void typed_flow_filter_nonapp_fallbacks_body(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
     const M68kRenderTypedFlowWorkflow *workflow) {
   if (!workflow->graphs || lookup->typed_flow_incomplete_count != 0U) return;
   size_t kept = 0U;
@@ -14290,6 +14290,15 @@ static void typed_flow_filter_nonapp_fallbacks(M68kRenderLookup *lookup, const M
   }
   lookup->app_slot_ref_count = kept;
 }
+static void typed_flow_filter_nonapp_fallbacks(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
+    const M68kRenderTypedFlowWorkflow *workflow) {
+  if(!workflow||!workflow->graphs){typed_flow_filter_nonapp_fallbacks_body(lookup,decode,workflow);return;}
+
+  M68kTypedSlotFrame frame;typed_slot_frame_begin(&frame,typed_lookup_slots(lookup));
+  typed_flow_filter_nonapp_fallbacks_body(lookup,decode,workflow);
+  typed_slot_frame_end(&frame);
+}
+
 
 #include "m68k_counter_relative_loop.inc"
 
@@ -14433,7 +14442,7 @@ done:
   return 0;
 }
 
-static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
+static int typed_flow_record_definition_dependencies_body(M68kRenderLookup *lookup,
     const M68kDecodeIR *decode, uint8_t **accepted, const M68kRenderTypedFlowWorkflow *flow) {
   if (!lookup->definition_dependencies) return 0;
   if(record_accepted_call_inputs(lookup,decode))return -1;
@@ -14587,8 +14596,17 @@ static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
   }
   return record_accepted_program_input(lookup,decode,flow);
 }
+static int typed_flow_record_definition_dependencies(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode, uint8_t **accepted, const M68kRenderTypedFlowWorkflow *flow) {
+  if(!flow||!flow->graphs){return typed_flow_record_definition_dependencies_body(lookup,decode,accepted,flow);}
 
-static int typed_flow_record_final_accesses(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
+  M68kTypedSlotFrame frame;typed_slot_frame_begin(&frame,typed_lookup_slots(lookup));
+  int rc=typed_flow_record_definition_dependencies_body(lookup,decode,accepted,flow);
+  typed_slot_frame_end(&frame);return rc;
+}
+
+
+static int typed_flow_record_final_accesses_body(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
     uint8_t **accepted_start, const M68kRenderTypedFlowWorkflow *workflow) {
   size_t section_index;
   if (lookup == NULL || decode == NULL || accepted_start == NULL || workflow == NULL) return -1;
@@ -14617,6 +14635,15 @@ static int typed_flow_record_final_accesses(M68kRenderLookup *lookup, const M68k
   }
   return 0;
 }
+static int typed_flow_record_final_accesses(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
+    uint8_t **accepted_start, const M68kRenderTypedFlowWorkflow *workflow) {
+  if(!workflow||!workflow->graphs){return typed_flow_record_final_accesses_body(lookup,decode,accepted_start,workflow);}
+
+  M68kTypedSlotFrame frame;typed_slot_frame_begin(&frame,typed_lookup_slots(lookup));
+  int rc=typed_flow_record_final_accesses_body(lookup,decode,accepted_start,workflow);
+  typed_slot_frame_end(&frame);return rc;
+}
+
 
 static int candidate_lea_app_base_address_to_address_reg(const M68kDecodeCandidate *candidate, uint8_t *out_reg,
   int16_t *out_displacement);

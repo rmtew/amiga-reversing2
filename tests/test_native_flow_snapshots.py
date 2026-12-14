@@ -270,3 +270,22 @@ def test_shared_primary_mutation_faults_and_actual_transfer(tmp_path,record_prop
     assert controls[0]['scratch_failed_draft'] and controls[0]['live_after_release']==0
     record_property('primary_mutation_contract',{'rows':rows,'controls':controls[0],
         'scope':'actual entry, decoded instruction/call/effect, caller-reserved pre-call scratch and commit/refusal seam; normal graph slots still fixed'})
+
+
+def test_retained_region_scc_cases_keep_clean_semantics(tmp_path,record_property):
+    """Run the existing native region/SCC assertions, not another solver model."""
+    import hashlib
+    source=ROOT/'tests/fixtures/native_snapshot/region_scc_lifetime.c'
+    binary=tmp_path/'region-scc-lifetime'
+    args=['cc','-std=c11','-D_POSIX_C_SOURCE=200809L','-O0','-ffunction-sections','-fdata-sections',
+          '-DM68K_TRACK_ALLOCATIONS','-include',str(ROOT/'src/util_allocation_scope.h'),
+          '-I',str(ROOT/'src'),str(source),str(ROOT/'src/m68k_c_unit_test.c'),
+          '-L',str(ROOT/'src/build'),'-lamiga_backend','-Wl,--gc-sections',
+          '-Wl,-rpath,'+str(ROOT/'src/build'),'-lm','-lcrypto','-o',str(binary)]
+    build=subprocess.run(args,cwd=ROOT,capture_output=True,text=True)
+    assert build.returncode==0,build.stderr
+    run=subprocess.run([str(binary)],capture_output=True,text=True)
+    assert run.returncode==0,run.stdout+run.stderr
+    assert run.stdout.splitlines()==[f'region_case {mode} 0' for mode in range(18)]
+    record_property('retained_region_scc',{'cases':18,'engine_sha256':hashlib.sha256((ROOT/'src/build/libamiga_backend.so').read_bytes()).hexdigest(),
+        'scope':'Existing test_typed_region_case assertions: add/retract/upstream, direct calls, changed/unknown memory/control, cycle withdrawal, shared store effect guard and clean native source. Functional control, not normal workflow or latency qualification.'})

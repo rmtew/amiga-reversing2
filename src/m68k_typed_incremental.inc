@@ -229,7 +229,7 @@ static void typed_incremental_frontier_json(const M68kRenderLookup *lookup,
   free(seen);free(queue);
 }
 
-int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
+static int m68k_analysis_render_lookup_update_record_inputs_body(M68kRenderLookup *lookup,
     const M68kDecodeIR *decode,uint8_t **accepted,uint32_t start,uint32_t end,
     M68kTypedIncrementalReport *report) {
   M68kRenderTypedFlowWorkflow *flow;
@@ -311,6 +311,7 @@ int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
    * dirty the next component. Opaque call summaries are never re-proved here;
    * unchanged conservative results remain conservative results. */
   for(size_t component=0;component<deps.component_count;++component) {
+    typed_slot_frame_clear(typed_lookup_slots(lookup));
     if(!dirty[component]) {++report->reused_components;continue;}
     memset(active,0,g->node_count);
     for(size_t k=offsets[component];k<offsets[component+1];++k) {
@@ -383,6 +384,16 @@ done:
   if(old)for(size_t n=0;n<largest;++n)typed_flow_discard_snapshot(old+n);
   free(dirty);free(active);free(old);free(members);free(offsets);free(cursor);direct_call_graph_destroy(&deps);return status;
 }
+int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *lookup,
+    const M68kDecodeIR *decode,uint8_t **accepted,uint32_t start,uint32_t end,
+    M68kTypedIncrementalReport *report) {
+  if(!lookup||!lookup->pending_source_flow)return m68k_analysis_render_lookup_update_record_inputs_body(lookup,decode,accepted,start,end,report);
+
+  M68kTypedSlotFrame frame;typed_slot_frame_begin(&frame,typed_lookup_slots(lookup));
+  int rc=m68k_analysis_render_lookup_update_record_inputs_body(lookup,decode,accepted,start,end,report);
+  typed_slot_frame_end(&frame);return rc;
+}
+
 
 /* Deliberately separate from edit latency. Rebuild recording products through
  * the existing final recording epoch, not patched declarations/expressions.
