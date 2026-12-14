@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [normal owned-state adoption red and exact transfer boundary](#normal-owned-state-adoption-after-971be9b3). This is test-only: v36 common join/equality remains the latest native implementation. Compact normal entry/transfer/loop ownership is not adopted. Writer, migration, authority, defaults and open allocation/250 ms gates are unchanged.
+Latest focused checkpoint: [fallible primary mutation and caller-owned scratch](#fallible-primary-mutation-and-caller-owned-scratch-after-70c31e36). Real entry/transfer/effects now share reserved storage and failure handling. Normal compact graph/loop/SCC ownership, original allocation/capacity and 250 ms gates remain red. Writer, migration, authority and defaults are unchanged.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -13607,3 +13607,110 @@ fallback. Final discriminator28.56s reaches only the intended3 reds. Three
 cheap native syntax-only compiles; no native backend, integrated, old-engine
 probe or ordinary timing reruns. Writer, unpacked format, migration/legacy
 policy, defaults/authority, private media, targets, pilot and merge untouched.
+
+## Fallible primary mutation and caller-owned scratch after 70c31e36
+
+Production `05f227b2` and `f7773acf` implement the prerequisite in the actual
+native setters, entry and instruction/call transfer. This closes the existing
+actual-symbol contract red; it **does not close normal compact ownership**.
+Exact commands, source/engine pins, observed counters and rejected intermediate
+results are in [v38](validation/restore-fallible-primary-mutation-v38.json).
+Final engine: `2607a01411f1d098204faff59a71453614686b4630ab3ead24da931d1e2148f9`.
+Native identity changed: saved inputs need reviewed re-admission, not digest refresh.
+
+One primary value now holds the semantic core, counted stack/base/field spans,
+reserved capacities and failure/write capability. Existing graph storage binds
+fixed backing; an owned reservation holds the **same header and spans** in one
+contiguous block. The existing semantic bodies consume either directly. The
+separate owned core/count/capacity codec is removed; there is no expansion into
+a dense scratch packet or second instruction/effect implementation.
+
+Reservation happens before writable borrows. The established 32-cell semantic
+saturation remains distinct from exhausted storage: the latter returns failure
+and poisons the draft. The shared transfer propagates failure and refuses the
+native generation. The owned transaction clones a reserved draft and commits
+only after callback/finish and source-generation checks; late setter/callback/
+commit allocation failure leaves the accepted value and held reads unchanged.
+A reentrant allocator that changes only a source epoch also refuses.
+
+Call transfer takes caller-reserved scratch. Guarded prefix execution and
+pre-call identity/effect input retention reuse its nonoverlapping lifetimes;
+no cell setter or instruction/effect transfer reallocates behind outstanding
+slot borrows. Private caller-save preservation keeps its original observation
+point. The scalar WORD solver copies its own active cells instead of a typed
+core; those bytes have a separate `scalar_word_copy_bytes` counter. Generic
+copy, fixed-copy, owned-copy and reserve-copy accounting remain visible.
+
+### Ownership and measured limits
+
+| Buffer | Owner/lifetime and remaining work |
+| --- | --- |
+| Primary value, 6,136 B header + independently reserved spans | Owned control is 72 B. One allocation, no per-cell heap objects. Views cannot outlive a generation or writable lease. Copy/reserve/commit moves core and active spans; saturation still reserves the established 32-cell maximum per domain. |
+| Existing graph `typed_in/out` + fixed backing | Normal graph lifetime. Each value still reserves 33,784 B; two per node. Deep SCC/loop copies rebind fixed spans. This is a caller of the shared contract, **not** compact node adoption. |
+| Normal call scratch | Caller stack storage, 33,784 B; one transfer lifetime. Replaces separate prefix/pre-call retention, not an allocation reduction claimed from heap-to-stack movement. Compact fault fixture supplies its own reserved owned scratch. Native stack/process peak was not measured. |
+| Private-save array, instruction/platform locals | Existing stack frames; small/by-value assignments are not all included in logical copy counters. No claim that helper counters equal hardware traffic. |
+| Policy/output identities in values | Borrowed from the existing lookup/policy generation; its lifetime must cover retained views. No new cache or authority. |
+
+Actual-kernel qualification covers 20 sparse/dense combinations (0/1/8/31/32
+cells, independent unknown memory/escape), real provided entry and four decoded
+instructions including a call, result identity with clobbered A0, all four real
+cell setters without reservation, failed caller scratch reservation, late
+callback and final assignment failure, readonly refusal, reentrant source epoch
+change, and moved/deep fixed graph snapshot isolation. Semantic parity uses the
+same actual kernels, UBSan and explicit fault allocator, not a model interpreter.
+Inactive tails remain unspecified; fixture active rows now initialize the
+same complete ABI payload as the prior full-zero fixture.
+
+Final focused controls: **14 pass / 77.71 s**. These include raw/disk physical
+source58 preimage and withdrawal/rejoin, independent full native source result,
+nominal disjoint composition, real callee-input conflict, unknown/escape broad
+fallback, original/engine identity refusal, four late same-size consumed/new
+object corruption guards, and one independently assembled exact frozen disk
+(main, overlay and palette). Final resource run: **2 field controls pass /
+7 reds / 73.74 s**. Both normal call-effect tests pass source/reference, fresh
+process and exact inverse checks before the unchanged adoption assertion.
+
+| Original gate, raw and disk | v37 baseline | Final v38 |
+| --- | ---: | ---: |
+| Field worker allocator requests / requested bytes | 130 / 676,758 | 130 / 677,223 |
+| Call worker allocator requests / requested bytes | 316 / 2,681,157 | 316 / 2,683,532 |
+| Producer + outside-reader active copy calls | 320 + 48 | 320 + 48 |
+| Producer + outside-reader active bytes copied | 1,971,488 + 296,784 | unchanged |
+| Producer / reader reserved value capacity | 741,664 / 202,272 | 743,248 / 202,704 |
+| Entry allocation limit | 51 > 49 | 51 > 49; requested 471,218 B > 466,630 B |
+| Historical exact-350 diagnostic | 308 != 350 | 308 != 350 (under ceiling, equality remains red) |
+| Original four-value helper capacity | comparison open | 135,136 > 134,848 B at saturation; 20 semantic/movement rows pass |
+
+Final normal resource/entry runs use the base raw/disk cohorts. The 64-routine
+withdrawal/rejoin controls ran on intermediate `05f227b2`, not as a final-engine
+scale qualification.
+
+These are project allocator requests, not simultaneous live capacity, process
+peak/RSS or CPU-cache measurements. Owned fault allocator records its own
+live/peak bytes separately. Normal graph capacity and logical copying are
+**not improved**; small capability bookkeeping costs are explicit. No inherited
+250 ms, cold/warm, cache-locality or whole-work pass.
+
+### Next connected change and retirement
+
+The narrow next code change is stable operation-owned value slots for
+`M68kRenderTypedFlowNode` input/output, with lifetimes independent of solve
+arena marks/rewinds. Entry, transfer, call scratch, retained counter-loop and
+SCC old generations must use those slots together. Replace deep raw node
+assignments with explicit frozen generations before removing fixed backing and
+rebind support. Existing normal adoption assertions remain executable red until
+that connected migration succeeds; migrating node fields alone would revive
+the rejected adapter or leave dangling rewound/relocated values. The existing
+normal graph caller remains intentional, not another semantic implementation.
+
+Process overhead is itemized in v38. The intermediate candidate introduced
+unnecessary scalar-core copies and two entry snapshots; the caller-scratch cut
+removes those regressions before final qualification. A later incremental build
+mistakenly omitted `TRACK_ALLOCATIONS=1` on five changed compilation units;
+its apparent 48-entry/292-call allocation result is **invalid and discarded**.
+Repair rebuilt only those generated objects with instrumentation, confirmed
+counted allocator symbols, and repeated the focused checks at the final engine.
+That avoidable repetition cost ~17 s kernel, ~75 s resource and ~63 s controls,
+plus the repair build. No integrated suite, unchanged-engine rebuild, ordinary
+latency loop, writer/storage experiment, legacy migration, authority/default,
+target/private-media, pilot or merge change.
