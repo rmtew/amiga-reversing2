@@ -474,7 +474,8 @@
       "component-only callable cone publication on append",
       "definitions-query refusal for accepted policy families",
       "append component payload encode/hash/retention and GroupMutation.materialize normal path",
-      "copied source metadata headers and duplicate source_values map in generation proof"
+      "copied source metadata headers and duplicate source_values map in generation proof",
+      "single-owner frozen reader refusal for newly admitted complete append projects"
     ],
     "preserved": "all v27 caps, absolute allocation and 250ms budgets; exact physical/logical pins, proof completeness and fresh integrity",
     "selectors": [
@@ -506,6 +507,9 @@
       "full broader requirement matrix not executed because cheap work sentinels remain red",
       "old/default implementation retained independently; no migration or default adoption",
       "transitive/recursive or unresolved cross-owner call closure remains conservative/unsupported"
-    ]
+    ],
+    "evidence": "docs/validation/restore-accepted-project-primary-v1.json",
+    "source": "c43c354ca3a8bc02f3920c1703f00b0df042204a",
+    "exact_reader_completion": "c3214f6bb96ab4b248f7523d3940bfd64a3c73b6"
   }
 }

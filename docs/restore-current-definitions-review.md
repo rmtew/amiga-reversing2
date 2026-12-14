@@ -16627,3 +16627,87 @@ The fixture assertions read subject IDs from actual accepted checkpoint records;
 mutation and source/reference readback use normal CLI/server operations. The
 existing append definitions query remains unsupported. This checkpoint does not
 claim a new public identity-inspection endpoint or hide that retained route gap.
+
+## Connected accepted project primary after 19ead614
+
+Product `c43c354c` replaces the persisted metadata/value split for **all**
+accepted families on fresh opt-in public stores. One typed entry owns its
+producer-qualified header and an independently authenticated direct body extent.
+Metadata selection skips the body. Source, policy, nominal observations and
+declarations use this entry in full admission, selected preparation, publication
+and current reads. Cold order is retained explicitly for enumeration. The existing
+native producer, semantic reducer, solver, emitter and atomic append publisher
+remain shared; there is no component-store fallback for these projects.
+
+One project root also owns the selected input-plan records, accepted canonical
+owners and callable relationships. Owner revision is the owner subtree's logical
+identity; an exact physical pin identifies the entire committed project. The
+callee and its actual dependent caller are prepared off-lock and published by
+one HEAD replacement. Lexical notes compose; an intervening caller-type change
+refuses. The existing independent complete native analysis checks the caller
+result. This qualifies the scene's declared one-hop call boundary, not recursive,
+transitive, arbitrary alias or unresolved memory propagation.
+
+The operation owns draft headers/bodies until sealing. Readers borrow immutable
+headers/selected references only within their exact root and operation frame.
+Both header and body extents remain in fresh consumed/new-byte verification.
+The generation proof now binds actual primary meanings and borrows actual
+headers instead of persisting copied headers plus a duplicate source-value map.
+Unused old component payload encoding/hash/retention is removed for append;
+`GroupMutation.materialize` refuses this backend. Existing default storage is
+unchanged. Read-only grouped DTO adapters and cold schema/order remain consumers,
+not independent writable metadata authorities. Coupled reconciliation still
+materializes the **affected owners**, an explicit remaining locality limit.
+
+`c3214f6b` completes the shared exact project reader: the former single-owner
+frozen refusal no longer blocks newly admitted complete projects. Its focused
+test checks current exact physical pin, prior logical generation and exact
+inverse through the same owner-qualified input. No stale proof is refreshed.
+
+### Scoped qualification, not integrated readiness
+
+[Receipt](validation/restore-accepted-project-primary-v1.json) pins source,
+unchanged engine `71d67ab1…2901a`, vasm `413e2840…30825`, XML hashes, exact commands
+via selectors, actual work and failures. Fixed checkout `c43c354c` produced **60
+passes / 1 launch failure / 108.53 s**. The failure was the detached checkout's
+missing local vasm link, before verification. With its identity verified, only
+the relevant follow-up ran: **3 passes / 2 product work failures / 33.68 s**.
+These overlap; they are not summed into an integrated score. The final shared
+frozen-reader control passed separately in 6.47 s.
+
+The real four-owner disk scene passes normal admission/definitions, two-owner
+atomic propagation, same-address isolation, concurrent note, real shared-type
+conflict, stale/omitted/wrong-owner certificate negatives, cold source, independent
+full native+vasm media bytes, all-member packaged source, selective inverse and
+historical export after inverse. A separate normal sentinel forbids unrelated
+`extra_0`/`palette` primary bodies while saving and reading both affected owners.
+The typed-entry controls exercise actual header/body mutation, forged locator,
+truncation and crash cuts; they retain the existing sole-intended-writer integrity
+contract, not the stronger after-last-check OS-custody diagnostic.
+
+| Active rename code64, parent → primary | Raw | Disk |
+|---|---:|---:|
+| Total authenticated index bytes | 1,184,351 → 921,031 | 1,131,399 → 914,130 |
+| Parsed index bytes | 245,794 → 238,119 | 225,520 → 248,831 |
+| Written index bytes | 136,923 → 103,408 | 130,590 → 99,055 |
+| Under-lock index hash bytes | 294,364 → 228,332 | 272,423 → 215,061 |
+| Routes (cap 1,024) | 1,379 → **1,348 red** | 1,385 → **1,478 red** |
+| Node visits (cap 8,704) | 11,802 → **10,479 red** | 11,840 → **11,529 red** |
+
+Header-only parse and point-route events are explicitly observed, rather than
+lost when bypassing the old value decoder. Disk parse/routes regress despite
+lower bytes; this is not presented as an overall work pass. The semantic job
+still dominates visits, and the selected read-set/preparation/verification
+traversals remain the next shared boundary. No trie/cap tuning was attempted.
+All five ordinary field+note base/code64/owner64 work-cap controls pass with exact
+undo/cold readback; this does not qualify the larger active-rename operation.
+
+Native active-rename work is unchanged on parent and candidate: **526 requests /
+2,800,915 requested bytes**, still red versus the unchanged cited reference.
+No native rebuild, allocator optimization, whole-process peak measurement,
+hardware-cache claim or paced 250 ms qualification occurred. The integrated
+sweep is **blocked/unexecuted** while these cheap work sentinels are red. Other
+semantic breadth, absolute entry-resource and latency requirements remain open;
+old implementation checks do not count as new-primary integrated coverage.
+Legacy history, existing-store migration, defaults, authority and private media
+remain untouched.
