@@ -1047,6 +1047,12 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 'proof_keys':[PREFIX+name for name in type_names]+[ROUTINES+f'{start:08x}' for start in roots],
                 'authored':authored},reconcile=guard,native_results=region_results)
 
+    def publication_profile(source_descriptor_bytes):
+        return {'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','selected_source_descriptor_bytes':source_descriptor_bytes,
+            'ordinary_work':{'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
+            'dependency_nodes_visited':visits,'definition_materializations':materializations,'source_selections_replanned':len(updates),'distinct_semantic_owners_reopened':1},
+            'accepted_region_work':region_work,'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}
+
     def materialize(batch,guard=guard):
         changes={}
         if fields:
@@ -1090,10 +1096,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 updated=records.bind_proof(record,proposed)
                 updated={**updated,'dependencies':dependencies(proposed,record=updated)}
                 changes[key]=cc._group(current.store.root,groups[key]['path'],updated)
-        profile={'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','selected_source_descriptor_bytes':source_descriptor_bytes,
-            'ordinary_work':{'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
-            'dependency_nodes_visited':visits,'definition_materializations':materializations,'source_selections_replanned':len(updates),'distinct_semantic_owners_reopened':1},
-            'accepted_region_work':region_work,'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}
+        profile=publication_profile(source_descriptor_bytes)
         pending.update(reconciliation=profile,scope=profile['scope'])
 
         # Header/control policy identities remain strict. Source cells and entry
@@ -1104,7 +1107,14 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         changed.intent_details=authored
         return changed
 
-    if batch is not None:return cc.ScopedComponentUpdate.publish_records(current,batch,materialize)
+    if batch is not None:
+        changed=cc.ScopedComponentUpdate.publish_records(current,batch,materialize)
+        if getattr(current.store,'backend',None)=='append-first':
+            descriptor_bytes=len(dc.canonical(batch.group(primary.GROUP).expected))
+            profile=publication_profile(descriptor_bytes)
+            pending.update(reconciliation=profile,scope=profile['scope'],outcome='accepted',result_revision=changed.revision,
+                reconciled_components=changed.commit_profile['reconciled_components'],seconds=profile['seconds'])
+        return changed
     return materialize(None)
 
 

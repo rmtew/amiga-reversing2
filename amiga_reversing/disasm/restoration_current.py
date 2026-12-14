@@ -114,7 +114,8 @@ def open_current(directory, *, project_root, revision=None):
 def _revision(current):
     return {'revision': current.revision, 'subject_revision': current.revision,
             'authority': 'current_definitions_review_v1',
-            'tool_authority':current.tool_authority or {'kind':'mutable'}}
+            'tool_authority':current.tool_authority or {'kind':'mutable'},
+            **({'input_authority':current.input_authority} if getattr(current,'input_authority',None) is not None else {})}
 
 
 def _require(current, expected):

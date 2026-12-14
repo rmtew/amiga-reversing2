@@ -201,14 +201,21 @@ class AppendStore:
             children=tuple((slot,self.seal(c)) for slot,c in tree.children)
             raw=b'R'+struct.pack('>H',len(tree.prefix))+tree.prefix+struct.pack('>H',len(children))+b''.join(struct.pack('>H',slot)+c.wire() for slot,c in children)
         result=self.put(raw,tree.meaning,tree.height);frame.append_sealed[tree]=result;return result
-    def get(self,tree,key,default=None):
+    def find(self,tree,key):
         target=key_bytes(key)
         while tree:
             kind,p,a,b=self.node(tree)
-            if kind=='leaf':return self.value(a,b) if a==key else default
-            if not target.startswith(p):return default
+            if kind=='leaf':return b if a==key else None
+            if not target.startswith(p):return None
             tree=child_at(a,digit(target,p))
-        return default
+        return None
+    def value_identity(self,tree,key):
+        ref=self.find(tree,key)
+        if ref is None:raise ValueError('missing primary record identity')
+        return ref.meaning.hex()
+    def get(self,tree,key,default=None):
+        ref=self.find(tree,key)
+        return self.value(key,ref) if ref is not None else default
     def subtree(self,tree,prefix):
         wanted=key_bytes(prefix)
         while tree:
@@ -375,7 +382,9 @@ class AppendStore:
             raise
 
     def authenticate_originals(self):
-        for path,expected,category in getattr(self,'original_claims',()):
+        proof=getattr(self,'input_lease',None)
+        if proof is not None:self._frame().hold_input_lease(proof)
+        for path,expected,category in (*getattr(self,'input_code_claims',()),*getattr(self,'original_claims',())):
             resources.read(path,sha256=expected,category=category)
 
     def resolve_head(self):

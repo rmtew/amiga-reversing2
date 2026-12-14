@@ -27,6 +27,19 @@ INDEXED_SCHEMAS = (SCHEMA, PINNED_MEDIA_SCHEMA, PINNED_TOOL_SCHEMA, PAGE_SCHEMA,
 _IMPLEMENTATION = dc.sha(Path(__file__).read_bytes())
 
 
+def immutable_input_plan(directory,inputs,project_root,*,authentication_identity=None):
+    """Shared immutable capability from authenticated portable input facts."""
+    resources.read(__file__,sha256=_IMPLEMENTATION,category='tool-source')
+    from types import MappingProxyType
+    value=DiskSet.from_input_definitions(directory,inputs,project_root=project_root)
+    record=resources.freeze(value.current_input_definitions)
+    value.current_input_definitions=record;value.manifest=record['manifest']
+    value._member_index=MappingProxyType({m['id']:m for m in value.manifest['members']})
+    value._restore_input_capability=(record,value.manifest,value._member_index)
+    if authentication_identity is not None:value.authentication_identity=authentication_identity
+    return value
+
+
 class ProjectDefinitions:
     def __init__(self, root, directory, project_root, manifest):
         self.store = RevisionStore(root)
@@ -71,23 +84,8 @@ class ProjectDefinitions:
                     resources.retained_size(inputs),
                     None,
                 )
-            value = DiskSet.from_input_definitions(
-                directory, inputs, project_root=project_root
-            )
-            from types import MappingProxyType
-
-            record = resources.freeze(value.current_input_definitions)
-            value.current_input_definitions = record
-            value.manifest = record["manifest"]
-            value._member_index = MappingProxyType(
-                {m["id"]: m for m in value.manifest["members"]}
-            )
-            value._restore_input_capability = (
-                value.current_input_definitions,
-                value.manifest,
-                value._member_index,
-            )
-            return value, resources.retained_size(record), None
+            value=immutable_input_plan(directory,inputs,project_root)
+            return value,resources.retained_size(value.current_input_definitions),None
 
         frame = resources.current()
         key = (

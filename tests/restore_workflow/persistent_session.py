@@ -887,7 +887,7 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
         'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}
 
 
-async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False,trace_observer=None):
+async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False,trace_observer=None,storage_backend=None,pause_seconds=0):
     """Uninstrumented real CLI stdio sessions; one separate trace operation.
 
     New spellings/notes force real before/after analysis and new immutable
@@ -899,7 +899,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
     if readback not in ('sequential','composite'):raise ValueError('unknown readback mode')
     if trace_authority not in ('mutable','pinned'):raise ValueError('unknown trace authority')
     cli=Session(origin,fixture);project=fixture['target'];samples=[];requests=[];setup=[]
-    start=time.perf_counter();initial=await asyncio.to_thread(cli.call,'state',**({'migrate_current_definitions':True} if admit else {}),**route)
+    start=time.perf_counter();initial=await asyncio.to_thread(cli.call,'state',**({'migrate_current_definitions':True,**({'storage_backend':storage_backend} if storage_backend else {})} if admit else {}),**route)
     admission=time.perf_counter()-start;base=initial['revision']
     start=time.perf_counter();await asyncio.to_thread(cli.call,'inspect',source_offset=6,**route)
     cold_cli=time.perf_counter()-start
@@ -954,6 +954,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             started=time.perf_counter();warm,_=await operation(base,row,prefix+mode+'_warm');await inverse(warm,base)
             setup[-1]['warmup_seconds']=time.perf_counter()-started
             for n in range(cycles):
+                if pause_seconds:await asyncio.sleep(pause_seconds)
                 row=await call('inspect',source_offset=6,expected_revision=base,**route)
                 saved,sample=await operation(base,row,prefix+mode+'_'+str(n).zfill(2))
                 sample.update(mode=mode,iteration=n,instrumented=False,undo_seconds=await inverse(saved,base))

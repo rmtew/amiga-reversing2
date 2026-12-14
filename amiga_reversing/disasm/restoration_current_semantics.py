@@ -180,7 +180,7 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
         'canonical_owner':getattr(current.store,'owner',None),
         'base_owner_revision':current.revision,
         'base_project_revision':project.revision if project is not None else current.revision,
-        'input_authority':project.record.get('input_authority',{'kind':'mutable'}) if project is not None else {'kind':'mutable'},
+        'input_authority':project.record.get('input_authority',{'kind':'mutable'}) if project is not None else (getattr(current,'input_authority',None) or {'kind':'mutable'}),
         'tool_authority':current.tool_authority or {'kind':'mutable'},
         'owner_identity':{k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')}})
     with _lock:
@@ -219,6 +219,8 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                       'authority': 'current_definitions_review_v1',
                       **({'action': action} if single else {'actions': [action]}),
                       'semantic_analysis_runs': 0 if changed.commit_profile.get('canonical_symbol_replacement') else 1, 'commit_profile': changed.commit_profile}
+            if getattr(changed,'input_authority',None) is not None:
+                result['input_authority']=changed.input_authority
             if changed.tool_authority is not None:
                 result['tool_authority']=changed.tool_authority
             project_revision=getattr(changed.store,'published_project_revision',None)

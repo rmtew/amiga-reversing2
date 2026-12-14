@@ -92,14 +92,20 @@ class AppendCurrent(cc.CurrentDefinitions):
     def __init__(self,store,tree,owner,source):
         resources.read(_SOURCE,sha256=_SOURCE_SHA,category='tool-source')
         self.store,self.tree,self.owner=store,tree,owner
+        self._authority=store.get(tree,'@authority') or {}
+        if getattr(store,'bound_authority',self._authority)!=self._authority:
+            raise cc.DefinitionDependencyConflict(['input/tool authority'])
+        if self.tool_authority is not None:resources.current().bind_tool_authority(self.tool_authority)
         self.cap=Capability(store,tree,owner);self.cap.current=self
         self.root_binding=store.binding(tree);self.revision=self.root_binding.revision
-        self.original=source.path;self.raw=source.data if hasattr(source,'data') else source.path.read_bytes()
+        self.original=source.path;self.raw=source.read_bytes()
         header=store.get(tree,owner+SEP+'header')
         if header is None:raise ValueError('append canonical owner was not admitted')
         expected=header.get('disk_owner_binding')
         if expected is not None and expected!={'input_revision':getattr(store,'input_revision',None),'owner':owner}:
             raise ValueError('append canonical disk input binding changed')
+        if header['context']['load_address']!=source.load_address or header['context']['entry_address']!=source.entrypoint:
+            raise ValueError('append source context changed')
         store.authenticate_originals()
         if hashlib.sha256(self.raw).hexdigest()!=header['input']['sha256']:raise ValueError('append original changed')
         dc.cb.native_backend_identity(dc.ROOT)
@@ -108,7 +114,9 @@ class AppendCurrent(cc.CurrentDefinitions):
         self.manifest={'schema':'append-logical-subject-v1','header':header,'groups':Groups(self),'revision':self.revision}
         self._loaded={};self._prepared_root=False
     @property
-    def tool_authority(self):return None
+    def tool_authority(self):return self._authority.get('tool_authority')
+    @property
+    def input_authority(self):return self._authority.get('input_authority')
     def publish_batch(self,batch):return _publish_batch(self,batch)
     def logical_namespace(self,name):return self.store.get(self.tree,self.owner+SEP+'namespace'+SEP+name)
     def authenticate_objects(self,*,definitions_only=False):

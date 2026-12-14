@@ -255,6 +255,7 @@ class OperationFrame:
         self.files = {}
         self.tools = {}
         self.policy_claims = []
+        self.input_leases = []
         self.tool_authority = None
         self.checking = False
         self.generation = 0
@@ -299,6 +300,11 @@ class OperationFrame:
         if previous is None:self.generation+=1
         self.files[key]=(raw,sha256,category)
 
+    def hold_input_lease(self,lease):
+        lease.check()
+        if all(existing is not lease for existing in self.input_leases):
+            self.input_leases.append(lease);self.generation+=1
+
     def bind_tool_authority(self, authority):
         from amiga_reversing.disasm.sealed_native import validate_descriptor
         validate_descriptor(authority)
@@ -323,6 +329,7 @@ class OperationFrame:
         if hasattr(self,'extents'):self.extents.clear()
         for name in ('append_bytes','append_nodes','append_values','append_sealed'):
             if hasattr(self,name):getattr(self,name).clear()
+        self.input_leases.clear()
         self.policy_claims.clear()
         self.tools.clear()
 
@@ -331,6 +338,7 @@ class OperationFrame:
             return
         self.checking = True
         try:
+            for lease in tuple(self.input_leases):lease.check()
             for (path,offset,size), (expected,category) in getattr(self,"extents",{}).items():
                 _extent_bytes(path,offset,size,expected,category)
             for path, (_, expected, category) in tuple(self.files.items()):

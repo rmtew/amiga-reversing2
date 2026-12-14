@@ -43,15 +43,60 @@ def inputs(directory,body,project_root):
     return source,owner,disk,values,tuple(claims)
 
 
+def _plan(store,tree,directory,project_root):
+    from amiga_reversing.tools import definition_projects as projects
+    from . import disk_set,disk_codecs
+    immutable_input_plan=projects.immutable_input_plan
+    record=store.get(tree,'@disk_inputs')
+    if record is None:raise ValueError('fresh admitted disk input plan required; no legacy fallback')
+    store.input_code_claims=((projects.__file__,projects._IMPLEMENTATION,'tool-source'),
+        (disk_set.__file__,record['tools']['disk_set'],'tool-source'),(disk_codecs.__file__,record['tools']['disk_codecs'],'tool-source'))
+    identity=store.value_identity(tree,'@disk_inputs')
+    def build():
+        value=immutable_input_plan(directory,record,project_root,authentication_identity=identity)
+        return value,resources.retained_size(record),None
+    key=('input-plan',str(Path(directory).absolute()),str(Path(project_root).absolute()),identity)
+    with resources.POOL.lease(key,build) as plan:return plan
+
+
 def open_current(directory,body,project_root,*,selection=None):
-    source,owner,disk,values,claims=inputs(directory,body,project_root)
-    store=AppendStore(Path(directory)/'.restore-current')
-    store.owner=owner if disk else None;store.logical_owner=owner
-    store.original_claims=claims;store.input_revision=disk.input_definitions()['revision'] if disk else None
-    store.target_directory=Path(directory);store.bound_source=source
-    store.job_identity=str(store.root.resolve())+(':'+owner if disk else '')
-    current=AppendCurrent(store,store.resolve(selection),owner,source)
-    return current
+    store=AppendStore(Path(directory)/'.restore-current');tree=store.resolve(selection)
+    subject=store.get(tree,'@subject')
+    if subject is None:raise ValueError('fresh append subject required; no existing-store conversion')
+    authority=store.get(tree,'@authority') or {};store.bound_authority=authority
+    if authority.get('tool_authority') is not None:resources.current().bind_tool_authority(authority['tool_authority'])
+    owner=subject['owner'];disk=subject['kind']=='disk'
+    store.logical_owner=owner;store.owner=owner if disk else None
+    store.target_directory=Path(directory);store.job_identity=str(store.root.resolve())+(':'+owner if disk else '')
+    store.original_claims=();store.input_revision=None
+    if disk:
+        from .restoration_current_disk import _paths
+        from .authenticated_media import recover
+        if body.get('member_id')!=owner:raise ValueError('append requires its exact admitted canonical owner')
+        plan=_plan(store,tree,directory,project_root);paths,_=_paths(directory,body,project_root)
+        media_authority=authority.get('input_authority')
+        if media_authority is None:
+            aliases=store.get(tree,'@input_aliases') or []
+            claims=[]
+            for relative,expected,category in aliases:
+                path=Path(directory)/relative;resources.read(path,sha256=expected,category=category)
+                claims.append((str(path.absolute()),expected,category))
+            claims.extend((str(Path(path).absolute()),m['sha256'],'original-input') for name,path in paths.items()
+                for m in plan.manifest['media'] if m['id']==name)
+            store.original_claims=tuple(claims)
+        if media_authority is None:
+            values,_,_=plan.recover(paths)
+        else:
+            proof=recover(plan,paths,authority=media_authority)
+            store.input_lease=proof;values=proof.values
+        store.plan=plan;store.media_paths=paths
+        source=plan._member_source(owner,values);store.input_revision=plan.revision
+    else:
+        from .restoration_current import _source
+        if body.get('member_id') is not None:raise ValueError('raw append subject has no member_id')
+        source=_source(Path(directory),project_root)
+    store.bound_source=source
+    return AppendCurrent(store,tree,owner,source)
 
 
 def admit(directory,body,project_root):
@@ -75,6 +120,11 @@ def admit(directory,body,project_root):
         **({'disk_owner_binding':{'input_revision':disk.input_definitions()['revision'],'owner':owner}} if disk else {}))
     try:records=admission_records(document,artifact._definition_owned_bodies,source.read_bytes())
     finally:artifact.close()
+    records['@subject']={'kind':'disk' if disk else 'raw','owner':owner}
+    records['@authority']={}
+    if disk:
+        records['@disk_inputs']=disk.input_definitions()
+        records['@input_aliases']=[[str(Path(path).relative_to(directory)),expected,category] for path,expected,category in claims if category=='input-manifest']
     store=AppendStore.create(root);store.logical_owner=owner;store.owner=owner if disk else None
     store.original_claims=claims;store.input_revision=disk.input_definitions()['revision'] if disk else None
     store.bound_source=source;store.target_directory=Path(directory)
@@ -87,13 +137,68 @@ def admit(directory,body,project_root):
             'fresh_fixture':True,'review_only':True,'work':dict(store.work)}
 
 
+def set_authority(directory,body,project_root):
+    """Existing sealed-image contract, one metadata-only append publication."""
+    import os
+    from . import c_backend
+    from .sealed_native import admit as admit_tool
+    from .authenticated_media import recover
+    allowed={'operation','expected_revision','input_authority','tool_authority','member_id','media_paths'}
+    if set(body)-allowed:raise ValueError('unsupported append authority options')
+    current=open_current(directory,body,project_root)
+    from .restoration_current import _require
+    _require(current,body.get('expected_revision'))
+    disk=current.store.owner is not None
+    key='input_authority' if disk else 'tool_authority'
+    if set(body)&{'input_authority','tool_authority'}!={key}:raise ValueError('authority selector does not match canonical subject')
+    kind=body[key]
+    valid=('mutable','sealed_media_v1','sealed_media_tool_v1') if disk else ('mutable','sealed_native_v1')
+    if kind not in valid:raise ValueError('unsupported existing sealed authority')
+    authority={};store=current.store
+    if disk and kind=='mutable':
+        for relative,expected,category in store.get(current.tree,'@input_aliases') or []:
+            resources.read(Path(directory)/relative,sha256=expected,category=category)
+    if disk:
+        # Explicit transition authenticates mutable originals even if an older
+        # pinned lease is still valid; ordinary pinned operations do not.
+        mutable=recover(store.plan,store.media_paths)
+        mutable.check();resources.current().hold_input_lease(mutable)
+        if kind!='mutable':
+            descriptor={'kind':'sealed_media_v1','input_revision':store.plan.revision,
+                'input_binding_sha256':store.plan.authentication_identity}
+            proof=recover(store.plan,store.media_paths,authority=descriptor)
+            resources.current().hold_input_lease(proof);authority['input_authority']=descriptor
+    if kind in ('sealed_native_v1','sealed_media_tool_v1'):
+        identity=c_backend.native_backend_identity(project_root);dll=c_backend._cached_platform_file_dll(project_root)
+        resources.read(identity['path'],sha256=identity['sha256'],force=True,category='native-admission')
+        if not getattr(dll,'_amiga_immutable_image',False) or getattr(dll,'_amiga_image_fd',None) is None:
+            raise ValueError('sealed native authority unavailable; keep mutable authority')
+        descriptor={'kind':'sealed_native_v1','sha256':identity['sha256'],'size':os.fstat(dll._amiga_image_fd).st_size}
+        if descriptor['sha256']!=current.manifest['header']['backend_sha256']:raise ValueError('native upgrade requires reviewed re-admission')
+        admit_tool(dll,descriptor);resources.current().bind_tool_authority(descriptor);authority['tool_authority']=descriptor
+    elif current.tool_authority is not None:
+        identity=c_backend.native_backend_identity(project_root)
+        resources.read(identity['path'],sha256=current.manifest['header']['backend_sha256'],force=True,category='native-admission')
+    pin=store.commit({'@authority':authority},expected=current.root_binding)
+    return {'revision':pin.revision,'prior_revision':current.revision,'authority_admission':kind,'semantic_analysis_runs':0}
+
+
 def execute(directory,target_id,body,*,project_root):
     from . import restoration_current as normal
     LOADED_SOURCE.require_current()
     operation=body.get('operation');receipt=None
     if body.get('storage_backend') not in (None,'append-first'):raise ValueError('unknown explicit storage backend')
-    if body.get('input_authority') or body.get('tool_authority') or body.get('source_routing'):
-        raise ValueError('append fixture authority transitions are unsupported')
+    if body.get('source_routing'):raise ValueError('append source routing transition unsupported')
+    if 'input_authority' in body or 'tool_authority' in body:
+        if operation!='state' or body.get('migrate_current_definitions'):raise ValueError('authority admission is an explicit state transition')
+        if 'input_authority' in body and 'member_id' not in body:
+            subject_store=AppendStore(Path(directory)/'.restore-current')
+            subject=subject_store.get(subject_store.resolve(),'@subject')
+            if subject is None or subject['kind']!='disk':raise ValueError('media authority requires canonical disk subject')
+            body={**body,'member_id':subject['owner']}
+        transition=set_authority(directory,body,project_root)
+        body={k:v for k,v in body.items() if k not in ('input_authority','tool_authority','expected_revision')}
+        receipt=transition
     if body.get('migrate_current_definitions'):
         if operation!='state' or body.get('storage_backend')!='append-first':raise ValueError('explicit fresh append admission required')
         receipt=admit(directory,body,project_root)

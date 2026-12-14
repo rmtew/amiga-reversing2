@@ -14681,3 +14681,86 @@ consumer/build primitives, not an implemented public append `export`/`verify`
 endpoint. Those endpoints, pinned-authority handoff and matched 250ms timing remain
 open. Verification here is Linux/POSIX only; power-loss and cross-platform
 qualification are not claimed.
+
+
+## Sealed-input append workflow after f03a7754
+
+[Exact receipt](validation/restore-append-sealed-inputs-v1.json) and
+[normal-entry tests](../tests/test_restore_append_authority.py).
+The original two normal `state` refusals are retained in the red receipt at
+f03a7754. Both now pass through the existing explicit selectors: raw
+`sealed_native_v1`, canonical disk `sealed_media_tool_v1`. This remains an
+opt-in **fresh public fixture field+note** workflow; no existing store conversion
+or default/authority change.
+
+The same primary root now owns the authority descriptor and disk input plan.
+Its actual authenticated value identity binds the existing immutable DiskSet
+capability and sealed-media lease; canonical member, input revision and source
+entry/load coordinates remain checked. The existing bounded resource pool reuses
+the derived immutable plan only after its primary record authenticates. It does
+not hide plan corruption. The shared plain-plan capability builder replaces the
+inline duplicate in ProjectDefinitions; indexed/default storage is retained.
+
+An operation/worker owns its media lease through final publication/current-read
+guards. Closing the lease or changing authority during a queued save refuses;
+idle pool eviction cannot invalidate a held reader. Released leases require fresh
+original authentication. Native execution uses the existing independently
+authenticated sealed image and exact descriptor. Explicit admission/unpinning
+reauthenticates mutable paths; ordinary pinned media permits changed original
+aliases during the active lease, while cold restart refuses wrong originals or
+tool bytes. Raw original bytes remain mutable even when its tool is pinned.
+Actual sealed FDs reject writes; tool path substitution and corrupt saved plans
+refuse. This preserves the chosen sole-coordinated-writer integrity contract,
+not OS custody against unrelated mmap writes after the last check. The stronger
+v44 after-check diagnostic is unchanged and unclaimed.
+
+The unchanged v27 caps pass at raw/disk base/+64 code and +64 disk owners in
+**both** authorities, including actual save and combined current source/outgoing
+references. Pinned hash/parse/write ranges are 324,963–553,004 /
+97,630–166,094 / 22,847–36,207 B. Lookups 5,419–5,700; under-lock hash
+77,988–138,297 B, with no index parsing/writing/lookups under lock. Two file
+barriers and one directory barrier remain. Pinned bulk media/native-tool bytes
+under lock are zero, with real sealed guard checks. Mutable controls still read
+103,134,192 native-tool B per measured operation, 14,733,456 under lock. Full
+saved input-plan record reads still grow with unrelated members and are charged;
+no flat-total or elimination-of-manifest-work claim.
+
+One isolated paced run used the actual CLI stdio session, five fresh semantic
+field+note edits per backend/mode/cohort, exact completion then composite current
+source+references, followed by exact inverse. No reused semantic result. Mode and
+backend order reverse between base and +64; all samples/tails are retained.
+Milliseconds below are **warm** medians, with usable min–max in parentheses:
+
+| Cohort | Default pinned usable | Append pinned foreground | Append pinned durable observed | Append pinned usable | Append mutable usable |
+|---|---:|---:|---:|---:|---:|
+| Raw base | 260.5 (227.9–263.9) | 13.3 | 51.7 | 64.4 (58.0–66.4) | 133.6 (130.0–134.0) |
+| Raw +64 code | 219.2 (208.6–245.6) | 33.4 | 58.1 | 69.2 (68.4–70.6) | 143.0 (133.2–179.1) |
+| Disk base | 282.3 (266.3–290.9) | 32.7 | 59.0 | 72.7 (71.1–75.4) | 149.8 (147.5–157.8) |
+| Disk +64 code | 263.1 (252.3–275.2) | 23.5 | 61.3 | 73.9 (72.0–92.6) | 164.6 (160.3–172.4) |
+| Disk +64 owners | 270.4 (262.4–281.5) | 18.1 | 56.3 | 70.5 (67.0–84.5) | 157.1 (154.9–162.0) |
+
+All 25 candidate pinned samples meet 250 ms; this is not a tail bound outside
+this sample. Initial admission is separate (append 188–842 ms, default
+732–7,018 ms), as are fresh one-shot inspect (106–142 ms across both), CLI
+session startup (715–884 ms), authority admission and warmup. These figures do
+not qualify a cold edit workflow. Composite references are real returned data;
+the tiny reference extraction timer is not a second authenticated read. The
+aggregate test/server CPU clock is not attributed native CPU.
+
+| Checklist / retirement | Current evidence and remaining scope |
+|---|---|
+| Pinned normal entry | **Green in stated lane:** admission, real background save, source+refs, new-process reopen, exact inverse. Replaces the old explicit unsupported-authority branch. |
+| Lease and negative identity | **Green:** real memfd seals, held/released media, tool mmap/restart/path substitution, raw input refusal, stale/queued closed lease, primary-plan corruption warm/cold. Unsupported sealing refuses on other hosts; no portable success claim. |
+| Concurrent current work | **Green:** four pinned raw/disk two-client controls preserve useful browse and independent accepted work, zero retry/discard, exact selective inverse; genuine shared definition conflict refuses. Mutable controls also retained. |
+| Exact frozen bytes | **Green:** one old exact pinned append snapshot after later HEAD, existing source emitter and independent native+vasm whole-media rebuild. Public append export/verify endpoints remain unsupported. |
+| Crash / data integrity | Existing 21 direct-reference/crash/absence/held-reader controls pass unchanged, plus real late consumed/original mutation, interruption and moved-authority refusal. Exception cuts are not simulated power loss. |
+| Resource / broad replacement | Actual unchanged instrumented field worker 114 allocations / 564,572 requested B. Entry/call ceilings and peak capacity are not requalified by this field-only slice. Wider semantic producers, default/mutable gates, cold edit, migration and cross-platform acceptance remain open. |
+| Old input intake / adapters | Per-request legacy DiskSet load removed for this primary; full manifest/package intake remains required at fresh admission. Full saved plan record parsing remains visible, old default/indexed readers remain necessary, no retirement/cutover claim. |
+
+Final focused accounting: safety 9/18.57s (includes the one media oracle), plan
+corruption 1/3.03s, work/default/mutation/current/concurrency controls 18/40.93s,
+pinned two-client 4/8.12s, unchanged extent controls 21, and discriminating
+unrelated-payload observer. Isolated matched timing 5/83.29s. Earlier timing
+accidentally overlapped the work observer for part of raw64; every preliminary
+clock is retained as confounded, followed by this one isolated run. No native
+build, full integrated suite, new media, migration, target or private/FOFT work.

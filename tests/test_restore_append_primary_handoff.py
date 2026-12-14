@@ -232,13 +232,16 @@ def test_append_current_read_refuses_same_logical_different_physical_head(tmp_pa
 
 @pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('conflict',[False,True])
-def test_append_normal_two_clients_rebase_or_refuse(tmp_path,monkeypatch,disk,conflict):
+def test_append_normal_two_clients_rebase_or_refuse(tmp_path,monkeypatch,disk,conflict,_pinned=False):
     import threading
     from amiga_reversing.tools import definition_region_storage as regions
     with fixture_case(tmp_path,disk,additional_entry_register_seeds=[
             {'entry_offset':12,'register':'A1','struct_name':'Other','hunk':0}]) as (fixture,route),real_server() as origin:
         first,second=Session(origin,fixture),Session(origin,fixture)
         base=first.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        if _pinned:
+            authority=({'input_authority':'sealed_media_tool_v1'} if disk else {'tool_authority':'sealed_native_v1'})
+            base=first.call('state',expected_revision=base,**authority,**route)['revision']
         row=first.call('inspect',expected_revision=base,source_offset=6,**route)
         other=second.call('inspect',expected_revision=base,source_offset=6 if conflict else 12,**route)
         entered,released=threading.Event(),threading.Event();evaluate=regions.evaluate
@@ -306,7 +309,7 @@ def test_append_unknown_other_boundary_stays_refused(tmp_path,disk):
         assert c.call('state',**route)['revision']==base
 
 
-def test_append_one_frozen_media_oracle(tmp_path,record_property):
+def test_append_one_frozen_media_oracle(tmp_path,record_property,_pinned=False):
     """One independent media build from the actual new primary generation."""
     import contextlib,hashlib
     from amiga_reversing.tools import definition_resources as resources,source_definition_records as sr
@@ -318,6 +321,7 @@ def test_append_one_frozen_media_oracle(tmp_path,record_property):
     with fixture_case(tmp_path,True) as (fixture,route),real_server() as origin:
         c=Session(origin,fixture)
         base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        if _pinned:base=c.call('state',expected_revision=base,input_authority='sealed_media_tool_v1',**route)['revision']
         row=c.call('inspect',expected_revision=base,source_offset=6,**route)
         saved=c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'frozen',comment='Frozen direct primary.'),**route),member_id='main')
         parts=saved['actions'][0]['action_id'].split(':');exact=RootPin(parts[3],parts[4])
@@ -389,19 +393,6 @@ def test_append_real_final_guard_refuses_mutated_inputs(tmp_path,monkeypatch,dis
                 with path.open('r+b') as f:f.seek(offset);f.write(raw)
         with fresh_server() as (fresh,_):
             assert Session(fresh,fixture).call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True,**route)==before
-
-
-@pytest.mark.parametrize('disk',[False,True])
-def test_append_pinned_latency_prerequisite_is_explicit(tmp_path,disk,record_property):
-    """Unsupported authority is a blocker, never a substituted timing cohort."""
-    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
-        c=Session(origin,fixture)
-        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
-        with pytest.raises(OperationRefusal,match='authority transitions are unsupported') as error:
-            c.call('state',expected_revision=base,**({'input_authority':'sealed_media_tool_v1'} if disk else {'tool_authority':'sealed_native_v1'}),**route)
-        assert c.call('state',**route)['revision']==base
-        record_property('append_pinned_latency_blocker',json.dumps({'disk':disk,'refusal':str(error.value),
-            'latency_measured':False,'unchanged_head':True,'scope':'No pinned authority was silently selected or simulated.'}))
 
 
 def test_append_unrelated_payload_observer_is_discriminating(tmp_path,monkeypatch,record_property):
