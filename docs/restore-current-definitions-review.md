@@ -14982,3 +14982,83 @@ marker, or vice versa. Full owner generation remains a correctness oracle and a
 conservative path for truly nonlocal/unknown work, not the certified local path.
 The existing raw/disk type-rename work reds and five correctness results remain
 separate from this cut.
+
+### Frontier checkpoint: 6441a19f
+
+[Executable evidence](validation/restore-append-region-frontier-v1.json) pins the
+unchanged `ddc6a2a2…eef6` instrumented engine and implementation
+`6441a19f81018417299f35bb8521048e8cd6cd6b`. The normal fresh-fixture append
+route now carries the existing loop/storage producer and outside reader through
+one logical batch: keyed function/register definitions, complete selected source
+cells and observation multisets, and the freshly derived cold region contribution.
+Only the existing append publisher seals the changed tree and installs HEAD.
+The same preparation functions feed the component backend's materializer; the
+append class no longer enters that materializer or whole-generation preparation.
+
+Admission had two genuine prerequisites. Control facts/requests are **site-owned
+occurrence multisets**, not digest-unique rows. `control_sites` stores their cold
+emission ordinal with each occurrence, preserving exact historical interchange
+order without using that ordinal as producer identity. A first grouping that
+lost this order broke independent composition; it was replaced, not blessed by
+loosening its guard. Initial body integrity remains separately checked against
+actual native owned output. A complete region certificate can admit its own
+class while the nominal coverage marker stays **unknown**; it does not certify
+nominal edits. Initial/native re-derivation binds the same regional selectors.
+Register edits additionally update a versioned epoch from the authoritative
+keyed seed subtree, invalidating older global proofs rather than leaving the
+old admission-list digest falsely current. Exact scoped claims can survive;
+unknown/unqualified global proofs do not gain refreshed permission.
+
+| Check | Actual result |
+| --- | --- |
+| Raw/disk, base/+64 code; raw +64 storage/history; disk +64 other owners | All seven admit and complete four real withdrawal/rejoin variants, actual source+outgoing references, full semantic/source/control-multiset oracle at withdrawal, cold reopen and exact inverse. No whole-owner preparation or unrelated source payload reads. **All seven remain red at the unchanged index caps.** |
+| Native affected work | Every measured variant: 14 analyzed/source rows, zero unrelated rows, **290 requests / 1,882,640 requested bytes**. The two native calls materialize 11 and 3 definitions; these are real worker counters. |
+| Copy/capacity | Writer/reader owned-state copy traffic is 1,971,488 / 296,784 bytes; graph peak capacity 391,711 / 133,687 bytes. These are per-native-call capacities, not process peak or hardware locality proof. Python copied-definition work is about 29 KB (serialized copy counter, not allocator count). |
+| Publication | Representative withdrawal: 21 typed before/after records, 25 claims, five groups; two file barriers / one directory barrier. Consumed/new extents and original/tool guards remain active. |
+| Real two-client progress | Both raw/disk: independent note and browse finish while native work is gated; original result composes without discard/retry; later note survives selective inverse. Accepted shared `Pair.second` edit causes explicit refusal of the stale result. No claim that every unrelated semantic edit composes. |
+| Missing/unknown | Missing outside-reader proof, changed cell destination and unknown memory effects cannot publish as a closed region. Entry-seed changes use the same output contract and keyed epoch; raw/disk exact inverse and clean source/reference parity pass. |
+| Retained checks | Main focused run: **21 pass / 7 cap reds**, 204.6 s. Includes all five previously qualified scenarios, five original narrow field+note cap cohorts, four original input/extent mutation controls and semantic-elision refusal. Separate unchanged safety/diagnostic run: **22 pass / 2 original broader-work reds**, 16.1 s. No integrated total change. |
+| Frozen bytes | One final ordinary raw `verify` passes independent native+vasm exact bytes at its authenticated root pin. Canonical multi-owner disk frozen-media authority remains unqualified. |
+
+The remaining cap failure is not native unrelated analysis. Withdrawal lookups
+are raw **16,230 → 17,010** and disk **16,248 → 17,028**, against **8,704**;
+point routes are **1,279 / 1,284**, against **1,024**. Raw index hash/parse/write
+bytes are **722,467/328,029/62,428 → 1,272,425/993,287/68,333** with +64 code;
+disk **699,456/357,832/60,413 → 1,247,194/1,022,252/66,236**. Locked hash work
+rises **172,158 → 301,752** raw and **160,258 → 289,472** disk, exceeding the
+unchanged 262,144-byte lock cap at scale. Other-owner/history growth is recorded
+separately in the receipt. Native/selected payload bounds do not erase this
+metadata/routing and cold proof-binding debt. The actual scope still carries
+fixed-family control tokens and group key/order metadata; removing that shared
+proof/materialization dependence is a remaining prerequisite, not a reason to
+round up budgets or call this replacement-ready.
+
+Retirement/disposition checklist:
+
+- **Removed for this certified normal class:** the append regional refusal and
+  subsequent whole-owner regeneration; physical policy/source/observation and
+  cold-recipe component writes. `prepare_observations`, keyed policy mutations
+  and scalar replacement feed the same batch/atomic publisher. Default physical
+  materialization stays downstream for its existing backend, not a hidden append
+  fallback.
+- **Keep conservative and unqualified:** contextual/canonical-symbol-program
+  producers, changed opaque/alias/escape or destination closure, cross-owner
+  propagation and mixed regional authored-comment batches. Wider generation is
+  required where their complete output frontier is not supplied. Raw/disk type
+  rename still materializes **33 → 609** rows and retains its original reds.
+- **Still open:** total authenticated routing/metadata, 250 ms usable clocks,
+  broader allocation qualifications and disk/project/tool/probe scope. The
+  instrumented CLI durations here are not latency qualification. Prepared
+  affected-record compatibility payload serialization also remains; it is not a
+  claimed zero-copy design or a completed adapter retirement.
+- **Measurements not available:** whole-server native+Python memory peak,
+  Python allocation counts and hardware cache misses. Per-call arena peaks and
+  cumulative native requests must not be substituted for these.
+
+Process accounting: no native rebuild or integrated run. Default regional
+oracle controls took 169.7 s once. A 110.8 s intermediate retained run overlapped
+a Python source correction and reported loaded-code mutation refusals; its late
+results are discarded, and the fixed-byte focused run above supersedes it.
+Early feedback was admission/codec or single lifecycle tests, not repeated full
+renders/media builds. No existing data, migration, default, authority, targets,
+private media, FOFT or merge changes.
