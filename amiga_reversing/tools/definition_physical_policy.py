@@ -109,7 +109,10 @@ def row(current,family,primary,*,group=None,fresh=False):
     if owned is None or 'alias_of' in owned:raise ValueError('missing physical primary')
     if hasattr(current,'logical_claim'):
         value=current.record(name,target)
-        actual=key(family,value);other=aliases(family,value,actual)
+        if family=='source_declarations':
+            from .definition_append_current import declaration_key,declaration_aliases
+            actual=declaration_key(value);other=declaration_aliases(value,actual)
+        else:actual=key(family,value);other=aliases(family,value,actual)
         if target!=actual or primary not in [actual,*other]:raise ValueError('logical physical row/route differs')
         for alias in other:
             if current.logical_claim(name,alias)!={'kind':'alias','target':target}:raise ValueError('logical physical alias missing')
@@ -757,9 +760,14 @@ def _declarations(current,spans,types):
     for t in types:
         d=table.get(t['name'])
         if d is None:raise ValueError('missing nominal declaration identity')
-        selected.update(v.get('alias_of',k) for k,v in group['chunks'].prefix_items(f"t:{d['ordinal']+1:08x}|"))
-    values=[(group['chunks'][k]['ordinal'],row(current,'source_declarations',k)) for k in selected]
-    return [v for _,v in sorted(values)]
+        prefix=('tn:'+t['name'].encode().hex()+'|') if hasattr(current,'logical_claim') else f"t:{d['ordinal']+1:08x}|"
+        selected.update(v.get('alias_of',k) for k,v in group['chunks'].prefix_items(prefix))
+    values=[(group['chunks'][k]['ordinal'],k,row(current,'source_declarations',k)) for k in selected]
+    rows=[v for _,_,v in sorted(values,key=lambda r:r[:2])]
+    if hasattr(current,'logical_claim'):
+        from .definition_append_current import native_declaration
+        rows=[native_declaration(r,types) for r in rows]
+    return rows
 
 
 class AcceptedPhysicalBinding:

@@ -50,6 +50,10 @@ def region_input(current,definition):
     """The shared register/call writer and outside-reader input provider."""
     inputs,selected=require_region_input(current,definition,selected=True)
     # Defaults and validation come from the same native-policy DTO as admission.
+    if 'native_type_order' in definition:
+        order=definition['native_type_order'];by_name={t['name']:t for t in selected['custom_structs']}
+        if len(order)!=len(set(order)) or set(order)!=set(by_name):raise scopes.WiderAnalysisRequired('native boundary type-order coverage differs')
+        selected={**selected,'custom_structs':[by_name[n] for n in order]}
     policy=_policy({'policy':selected},definition['start'],definition['end'],
         selected['custom_structs'],definition['calls'])
     return {**definition,'policy':policy,'roles':scopes.nominal_inputs(selected['entry_register_seeds'],definition['start'])}

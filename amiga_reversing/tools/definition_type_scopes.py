@@ -583,6 +583,9 @@ def canonical_layout_declarations(current,rows,types):
     is a subset, not the owner's ordinal space. Field IDs are byte offset+1,
     with zero for SIZEOF, and must not be rebased or inferred from spelling.
     """
+    if hasattr(current,'logical_claim'):
+        from .definition_append_current import canonical_declaration
+        return [canonical_declaration(row,types) for row in rows]
     table=current.manifest['groups']['policy/custom_structs']['chunks']
     identities={}
     for value in types:

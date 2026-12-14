@@ -126,11 +126,12 @@ def selected(current,family,prefix):
         # Historical inline metadata is read-only migration input. Its known
         # full traversal is never a bounded current-operation permission.
         items=((k,d) for k,d in sorted(chunks.items()) if k.startswith(prefix))
-    found=[(descriptor['ordinal'],row(current,family,key)) for key,descriptor in items]
-    return [value for _,value in sorted(found)]
+    found=[(descriptor['ordinal'],key,row(current,family,key)) for key,descriptor in items]
+    return [value for _,_,value in sorted(found,key=lambda r:r[:2])]
 
 
 def full(current,name,group,*,fresh=False):
+    if hasattr(current,'logical_claim'):return current.value(name)
     family=group['path'][1];result=[];seen=set();prior=-1
     primary=sorted((d['ordinal'],k) for k,d in group['chunks'].items() if 'alias_of' not in d)
     for ordinal,key in primary:
@@ -499,7 +500,7 @@ def _derive_selection(current,reads):
             expected_owner=owner if key==primary else {**owner,'count':0,'alias_of':primary}
             if actual!=primary or key not in (primary,*aliases) or descriptor!=expected_owner:
                 raise ValueError('policy alias omitted or mismatched')
-        result[family]=[values[key] for key in sorted(values,key=lambda k:chunks[k]['ordinal'])]
+        result[family]=[values[key] for key in sorted(values,key=lambda k:(chunks[k]['ordinal'],k))]
     return result
 
 
@@ -585,5 +586,5 @@ def selection(current,selectors,*,groups=None):
         keys=set(select['keys'])
         for prefix in select['prefixes']:keys.update(k for k,_ in group['chunks'].prefix_items(prefix))
         primaries={d.get('alias_of',key) for key in keys if (d:=group['chunks'].get(key)) is not None}
-        result[family]=[row(current,family,key,group=group) for key in sorted(primaries,key=lambda k:group['chunks'][k]['ordinal'])]
+        result[family]=[row(current,family,key,group=group) for key in sorted(primaries,key=lambda k:(group['chunks'][k]['ordinal'],k))]
     return result
