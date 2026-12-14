@@ -108,6 +108,8 @@ def row(current,family,primary,*,group=None,fresh=False):
     target=descriptor.get('alias_of',primary);owned=group['chunks'].get(target)
     if owned is None or 'alias_of' in owned:raise ValueError('missing physical primary')
     if hasattr(current,'logical_claim'):
+        from .definition_policy_records import require_primary_route
+        require_primary_route(descriptor,owned,target)
         value=current.record(name,target,descriptor=owned)
         if family=='source_declarations':
             from .definition_append_current import declaration_key,declaration_aliases
@@ -115,7 +117,9 @@ def row(current,family,primary,*,group=None,fresh=False):
         else:actual=key(family,value);other=aliases(family,value,actual)
         if target!=actual or primary not in [actual,*other]:raise ValueError('logical physical row/route differs')
         for alias in other:
-            if current.logical_claim(name,alias)!={'kind':'alias','target':target}:raise ValueError('logical physical alias missing')
+            route=group['chunks'].get(alias)
+            if route is None or route.get('alias_of')!=target:raise ValueError('logical physical alias missing')
+            require_primary_route(route,owned,target)
         return value
     if descriptor!={**owned,**({'count':0,'alias_of':target} if primary!=target else {})}:
         raise ValueError('physical alias differs from primary')
@@ -131,6 +135,24 @@ def row(current,family,primary,*,group=None,fresh=False):
 
 
 def full(current,name,group,*,fresh=False):
+    if hasattr(current,'logical_claim'):
+        # Enumeration belongs to the primary's checked cold order, not the
+        # legacy component ordinals (selected descriptors deliberately have 0).
+        cold=current.cold_order(name);values=[];seen=set()
+        family='source_declarations' if name=='source_globals/declarations' else name.split('/')[1]
+        for primary in cold['order']:
+            value=row(current,family,primary,group=group,fresh=fresh)
+            if family=='source_declarations':
+                from .definition_append_current import declaration_aliases
+                other=declaration_aliases(value,primary)
+            else:other=aliases(family,value,primary)
+            seen.update((primary,*other));values.append(value)
+        if seen!=set(group['chunks']):raise ValueError('physical policy inventory differs')
+        if family=='source_declarations':
+            from .definition_append_current import native_declaration
+            types=current.value('policy/custom_structs')
+            values=[native_declaration(value,types) for value in values]
+        return copy.deepcopy(values)
     family='source_declarations' if group['path']==['source_globals','declarations'] else group['path'][1];seen=set();values=[]
     for primary,descriptor in group['chunks'].items():
         if 'alias_of' in descriptor:continue

@@ -270,7 +270,15 @@ def reduce_definition_layout_intent(target_dir, metadata, command_id, parameters
     if projection.review_items:
         raise ValueError('current owner intent requires conflict resolution')
     inputs = replace(metadata, **independent_fields)
-    return _apply_manual_seed_projection(Path(target_dir), inputs, projection=projection, binary_source=binary_source)
+    candidate = _apply_manual_seed_projection(Path(target_dir), inputs, projection=projection, binary_source=binary_source)
+    # Layout elements and their projected physical definitions are authored
+    # type consumers too. Bind them at the shared reducer boundary, before
+    # native production, using the same subjects as ordinary type operations.
+    # Accepted readers must never repair missing bindings after publication.
+    from .authored_subjects import transition
+    candidate_payload=transition(target_metadata_json_payload(metadata),
+        target_metadata_json_payload(candidate),command_id,parameters)
+    return TargetMetadata.from_dict(candidate_payload)
 
 
 def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, *,

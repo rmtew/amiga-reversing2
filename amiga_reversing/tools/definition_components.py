@@ -1698,10 +1698,11 @@ class CurrentDefinitions:
                 changes[name]=_group(self.store.root,[name],document[name])
         for name, group in self.manifest['groups'].items():
             if name in {owned_program.GROUP,owned_program.PROOFS} or use_owned and name in owned_program.LEGACY:continue
-            # A namespace-only relation has no independent-storage DTO. The
-            # full producer below owns its replacement, including a first
-            # explicitly authored data layout; never fabricate old assertions.
-            if name=='source_policy_inputs' and group.get('namespace_only'):continue
+            # The keyed authority is produced below from accepted definitions.
+            # Its cold independent-assertion projection can disappear when the
+            # last layout is removed; that does not retract source ownership or
+            # make the projection another writable authority.
+            if name==physical.GROUP and physical.authority_present(group):continue
             if name in ignore_groups or name in remove_groups or name in retired_proofs:
                 continue
             if accepted_preimage is not None and (

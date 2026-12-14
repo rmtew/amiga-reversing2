@@ -175,6 +175,16 @@ class AcceptedPolicyInputs:
         return [self.row(family,key) for key,d in sorted(self.items(family,prefix),key=lambda pair:(pair[1]['ordinal'],pair[0]))]
 
 
+def require_primary_route(descriptor,owner,primary):
+    """A route borrows one primary's meaning; it never owns another value."""
+    if owner is None or 'alias_of' in owner or descriptor is None or (
+            descriptor.get('alias_of',primary)!=primary or
+            {k:v for k,v in descriptor.items() if k not in ('count','alias_of')}!=
+            {k:v for k,v in owner.items() if k!='count'} or
+            ('alias_of' in descriptor and descriptor.get('count')!=0)):
+        raise ValueError('policy route does not identify its primary row')
+
+
 def row(current,family,key,*,group=None,fresh=False,inputs=None):
     _auth();name='policy/'+family
     if group is None:group=current.manifest['groups'][name]
@@ -183,8 +193,7 @@ def row(current,family,key,*,group=None,fresh=False,inputs=None):
     descriptor=group['chunks'].get(key) if inputs is None else inputs.descriptor(family,key)
     if descriptor is None:return None
     primary=descriptor.get('alias_of',key);owner=group['chunks'].get(primary) if inputs is None else inputs.descriptor(family,primary)
-    if owner is None or 'alias_of' in owner or {k:v for k,v in descriptor.items() if k not in ('count','alias_of')}!={k:v for k,v in owner.items() if k!='count'}:
-        raise ValueError('policy route does not identify its primary row')
+    require_primary_route(descriptor,owner,primary)
     if hasattr(current,'logical_claim'):
         if inputs is not None and (family,primary) in inputs.values:value=inputs.values[family,primary]
         else:

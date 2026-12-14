@@ -72,6 +72,7 @@ def test_binding_retraction_preserves_independent_definitions_and_authored_comme
         client = Session(origin, fixture)
         client.call('state', migrate_current_definitions=True)
         before = source(client)
+        before_policy = restoration_current.open_current(fixture['root'], project_root=ROOT).document()['policy']
         with watch_ordinary_work() as work:
             changes = prepare_record(client, watch_binding=True)
             assert 'Pair_second(a0)' in source(client)
@@ -89,7 +90,13 @@ def test_binding_retraction_preserves_independent_definitions_and_authored_comme
             undo(client, change['action'])
         assert source(client) == before
         current = restoration_current.open_current(fixture['root'], project_root=ROOT)
-        assert owners.GROUP not in current.manifest['groups']
+        from amiga_reversing.tools import definition_physical_policy as physical
+        # The removed independent-storage projection is not the retained
+        # canonical source/namespace authority with the same historical name.
+        assert physical.require(current)['namespace_only'] is True
+        document=current.document()
+        assert owners.GROUP not in document
+        assert document['policy']==before_policy
 
 
 def test_owner_provenance_mismatch_and_code_overlap_refuse_without_commit():

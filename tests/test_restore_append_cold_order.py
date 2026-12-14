@@ -61,6 +61,7 @@ def test_keyed_declaration_proof_survives_cold_order_and_has_exact_inverse(tmp_p
             key=next(k for k,d in current.manifest['groups'][name]['chunks'].prefix_items('tn:'+b'Pair'.hex()+'|') if d.get('alias_of'))
             selected=physical.row(current,'source_declarations',key)
             assert selected['nominal_type_name']=='Pair' and 'nominal_type_plus_one' not in selected
+            assert physical.full(current,name,current.manifest['groups'][name])==native
             assert physical.row(current,'source_declarations','n:00|absent') is None
             identity=current.manifest['groups'][name]['chunks'].claim_descriptor(key)
             changed={**cold,'order':list(reversed(cold['order']))}
@@ -72,6 +73,7 @@ def test_keyed_declaration_proof_survives_cold_order_and_has_exact_inverse(tmp_p
             with resources.operation():
                 current=read_current(fixture)
                 assert current.value(name)==list(reversed(native))
+                assert physical.full(current,name,current.manifest['groups'][name])==list(reversed(native))
                 assert physical.row(current,'source_declarations',key)==selected
                 assert current.manifest['groups'][name]['chunks'].claim_descriptor(key)==identity
                 assert current.store.open_current(revision=initial).value(name)==native
@@ -180,16 +182,17 @@ def test_selected_declaration_cannot_substitute_another_type_owner(tmp_path):
         with resources.operation():
             current=read_current(fixture);name='source_globals/declarations'
             alias,d=next((k,d) for k,d in current.manifest['groups'][name]['chunks'].prefix_items('tn:'+b'Pair'.hex()+'|') if current.record(name,d.get('alias_of',k)).get('nominal_field_plus_one')==3)
-            key=d['alias_of'];before=current.record(name,key);after={**before,'nominal_type_name':'Other'}
-            wrapper={'kind':'record','value':after}
-            metadata=current.store.get(current.tree,primary.mk(current.owner,name,key))
-            current.store.commit({primary.rk(current.owner,name,key):wrapper,
-                primary.mk(current.owner,name,key):{**metadata,'logical_record_meaning':primary.digest(after),'record_bytes':len(primary.canonical(after))}},expected=current.root_binding)
+            key=d['alias_of'];before=current.record(name,key)
+            other=next(t for t in current.value('policy/custom_structs') if t['name']=='Other')
+            after={**before,'nominal_type_name':'Other','nominal_subject':other['authored_subject']}
+            record=current.logical_claim(name,key)
+            current.store.commit({primary.rk(current.owner,name,key):primary.PrimaryRecord(
+                {**record['header'],'logical_record_meaning':primary.digest(after),'record_bytes':len(primary.canonical(after))},after)},expected=current.root_binding)
         # Ordinary inspection can use an already owned instruction/expression
         # without consuming this declaration. The selected declaration proof
         # and a real field replacement must both refuse the forged owner.
         from amiga_reversing.tools import definition_physical_policy as physical
-        with resources.operation(),pytest.raises(ValueError,match='owner/key differs'):
+        with resources.operation(),pytest.raises(ValueError,match='owner/key differs|primary row'):
             physical.row(read_current(fixture),'source_declarations',alias)
         row=client.call('inspect',source_offset=start+44)
         pending=client.call('interpret',expected_revision=row['revision'],command_id='target.custom_struct_field.rename',
@@ -197,6 +200,24 @@ def test_selected_declaration_cannot_substitute_another_type_owner(tmp_path):
             evidence={'reason':'The real selected declaration preimage must be owned by Pair.', 'evidence_refs':[row['locator']['row_key']]})
         with pytest.raises(OperationRefusal,match='before-record|owner|declaration|namespace'):
             client.complete(pending)
+
+
+@pytest.mark.parametrize('damage',['missing','wrong_owner','wrong_meaning'])
+def test_physical_reader_authenticates_primary_alias_contract(tmp_path,damage):
+    from amiga_reversing.tools import definition_physical_policy as physical
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);admit(client)
+        with resources.operation():
+            current=read_current(fixture);name='source_globals/declarations'
+            alias,d=next((k,d) for k,d in current.manifest['groups'][name]['chunks'].prefix_items('tn:'+b'Pair'.hex()+'|') if d.get('alias_of'))
+            key=d['alias_of'];record=current.logical_claim(name,alias)
+            header=dict(record['header'])
+            if damage=='wrong_owner':header['alias_of']='absent-producer'
+            if damage=='wrong_meaning':header['logical_record_meaning']='0'*64
+            changed=None if damage=='missing' else primary.PrimaryRecord(header,None)
+            current.store.commit({primary.rk(current.owner,name,alias):changed},expected=current.root_binding)
+        with resources.operation(),pytest.raises(ValueError,match='alias|primary row'):
+            physical.row(read_current(fixture),'source_declarations',key)
 
 
 def test_append_real_extra_routing_is_still_over_budget_without_foreign_payload(tmp_path,monkeypatch):
@@ -242,11 +263,12 @@ def test_disposable_layout_has_no_old_array_adapter(tmp_path,damage):
         assert not (fixture['root']/'.restore-current'/'objects').exists()
 
 
-def test_cold_enumeration_rejects_unindexed_primary_occurrence(tmp_path):
+def test_cold_enumeration_rejects_unowned_primary_occurrence(tmp_path):
     with case(tmp_path,False) as (fixture,start),real_server() as origin:
         client=Client(origin,fixture);admit(client)
         with resources.operation():
             current=read_current(fixture);name='definitions/label_requests'
-            current.store.commit({primary.rk(current.owner,name,'unindexed'):{'kind':'record','value':[]}},expected=current.root_binding)
-        with resources.operation(),pytest.raises(ValueError,match='primary/metadata ownership differs'):
+            current.store.commit({primary.rk(current.owner,name,'unowned'):primary.PrimaryRecord(
+                {'logical_record_key':'unowned','logical_record_meaning':primary.digest([]),'record_bytes':2},[])},expected=current.root_binding)
+        with resources.operation(),pytest.raises(ValueError,match='cold order omits or invents primary ownership'):
             read_current(fixture).value(name)

@@ -217,6 +217,8 @@ def compose(document, directory, source):
     wire = target_metadata_json_payload(result)
     owned = {*FAMILIES, 'data_block_layouts'}
     policy = {**document['policy'], **json.loads(dc.canonical({key: wire[key] for key in owned}))}
+    from .authored_subjects import transition
+    policy=transition(document['policy'],policy,'owner.compose',{})
     output = {**document, 'policy': policy, GROUP: {**group, 'projected_sha256': fingerprint(policy)}}
     check_scope(output, source=source)
     return output
