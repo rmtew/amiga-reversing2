@@ -83,13 +83,13 @@ static int region_declaration_generation(const M68kAnalysisPolicy *before,const 
   *out=json_builder_build(&result);rc=*out?0:-1;
 done:json_builder_destroy(&result);return rc;
 }
-int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
+int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,
     const M68kAnalysisPolicy *before_policy,const M68kAnalysisPolicy *after_policy,
     uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before_entry,
     const M68kRoutineInputDefinition *after_entry,M68kRoutineDependencySink before_sink,void *before_user,
     M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,
-    const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out) {
+    const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out,M68kRoutineNodeWorkspace *shared_workspace) {
   if(!count) {
     if(!raw || !size || start || end || !before_policy || !after_policy || !out || source_imports ||
         nominal_count || accepted_call_count || !region_empty_entry(before_entry) || !region_empty_entry(after_entry))return -1;
@@ -104,7 +104,9 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
   M68kRenderLookup lookup={0},old={0};M68kRenderTypedAccess *old_accesses=NULL;
   M68kRegionStorage storage={0};M68kRegionEffects effects[2]={{0}};M68kRoutineSolveReport report[2]={{0}};
   JsonBuilder result={0};char *storage_json=NULL;
-  M68kRoutineNodeWorkspace node_workspace={0};
+  M68kRoutineNodeWorkspace local_workspace={0};
+  M68kRoutineNodeWorkspace *workspace=shared_workspace?shared_workspace:&local_workspace;
+  size_t initial_allocations=workspace->allocations,initial_initialized=workspace->initialized_bytes;
   M68kAcceptedInstructionDefinition *projected=NULL;size_t capture_bytes[2]={0};size_t materializations=0,lookup_bytes=0,lookup_extents=0;
   m68k_object_create(&object);object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
   m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
@@ -153,7 +155,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       if(!summary || !input->function_summary_id || strcmp(summary->function_summary_id,input->function_summary_id))goto done;
       for(size_t k=0;k<n;++k)if(accepted_calls[k].section==input->section && accepted_calls[k].entry==input->entry)goto done;
     }
-    M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage,.effect_output=&effects[phase],.effect_import=phase?&effects[0]:NULL,.node_workspace=&node_workspace,
+    M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage,.effect_output=&effects[phase],.effect_import=phase?&effects[0]:NULL,.node_workspace=workspace,
       .accepted_calls=accepted_calls,.accepted_call_count=accepted_call_count};
     lookup.definition_dependencies=region_bundle_record;lookup.definition_dependencies_user=&provider;
     if(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&report[phase]) ||
@@ -308,20 +310,33 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       report[0].word_scratch_peak_bytes>report[1].word_scratch_peak_bytes ? report[0].word_scratch_peak_bytes : report[1].word_scratch_peak_bytes,
       report[0].word_scratch_uses+report[1].word_scratch_uses))goto done;
   /* Owned capacity and actual solve intervals, not arena used bytes or RSS. */
-  if(json_builder_appendf(&result,",\"phase_solves\":2,\"node_workspace_allocations\":%zu,\"node_workspace_owned_bytes\":%zu,\"node_initialized_bytes\":%zu,\"solve_cpu_seconds\":[%.9f,%.9f],\"typed_state_clear_calls\":%zu,\"typed_state_clear_bytes\":%zu,\"typed_state_clear_capacity_bytes\":%zu,\"graph_retained_owned_bytes\":%zu,\"graph_peak_capacity_bytes\":%zu}",
-      node_workspace.allocations,node_workspace.capacity*sizeof(*node_workspace.nodes),node_workspace.initialized_bytes,
+  if(json_builder_appendf(&result,",\"phase_solves\":2,\"node_workspace_allocations\":%zu,\"node_workspace_owned_bytes\":%zu,\"node_initialized_bytes\":%zu,\"solve_cpu_seconds\":[%.9f,%.9f],\"typed_state_clear_calls\":%zu,\"typed_state_clear_bytes\":%zu,\"typed_state_clear_capacity_bytes\":%zu,\"graph_retained_owned_bytes\":%zu,\"graph_peak_capacity_bytes\":%zu,\"generation_policy_parse_passes\":%zu,\"policy_view_copy_bytes\":%zu}",
+      workspace->allocations-initial_allocations,workspace->capacity*sizeof(*workspace->nodes),workspace->initialized_bytes-initial_initialized,
       report[0].cpu_seconds,report[1].cpu_seconds,
       report[0].typed_state_clear_calls+report[1].typed_state_clear_calls,
       report[0].typed_state_clear_bytes+report[1].typed_state_clear_bytes,
       report[0].typed_state_clear_capacity_bytes+report[1].typed_state_clear_capacity_bytes,
-      node_workspace.capacity*sizeof(*node_workspace.nodes)+(report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes)+report[1].slot_arena_owned_bytes+(report[0].word_scratch_owned_bytes>report[1].word_scratch_owned_bytes ? report[0].word_scratch_owned_bytes : report[1].word_scratch_owned_bytes),
-      node_workspace.capacity*sizeof(*node_workspace.nodes)+node_workspace.peak_arena_capacity+(report[0].slot_arena_peak_capacity>report[1].slot_arena_peak_capacity ? report[0].slot_arena_peak_capacity : report[1].slot_arena_peak_capacity)+(report[0].word_scratch_peak_bytes>report[1].word_scratch_peak_bytes ? report[0].word_scratch_peak_bytes : report[1].word_scratch_peak_bytes))) goto done;
+      workspace->capacity*sizeof(*workspace->nodes)+(report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes)+report[1].slot_arena_owned_bytes+(report[0].word_scratch_owned_bytes>report[1].word_scratch_owned_bytes ? report[0].word_scratch_owned_bytes : report[1].word_scratch_owned_bytes),
+      workspace->capacity*sizeof(*workspace->nodes)+workspace->peak_arena_capacity+(report[0].slot_arena_peak_capacity>report[1].slot_arena_peak_capacity ? report[0].slot_arena_peak_capacity : report[1].slot_arena_peak_capacity)+(report[0].word_scratch_peak_bytes>report[1].word_scratch_peak_bytes ? report[0].word_scratch_peak_bytes : report[1].word_scratch_peak_bytes),shared_workspace?workspace->policy_parse_passes:2,workspace->policy_view_copy_bytes)) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:
   m68k_region_effects_destroy(&effects[0]);m68k_region_effects_destroy(&effects[1]);
-  assert(!node_workspace.borrowed);free(node_workspace.nodes);
+  assert(!workspace->borrowed);
+  if(!shared_workspace) {free(workspace->nodes);arena_destroy(workspace->solve_arena);}
   free(projected);free(old_accesses);free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
   m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);return rc;
+}
+
+int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,
+    const M68kAnalysisPolicy *before_policy,const M68kAnalysisPolicy *after_policy,
+    uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before_entry,
+    const M68kRoutineInputDefinition *after_entry,M68kRoutineDependencySink before_sink,void *before_user,
+    M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,
+    const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out) {
+  return m68k_render_region_bundle_shared(raw,size,definitions,count,before_policy,after_policy,load,start,end,
+    before_entry,after_entry,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,
+    accepted_calls,accepted_call_count,out,NULL);
 }
 
 static int region_program_selection(const M68kRenderSourceSelection *selection,void *user) {

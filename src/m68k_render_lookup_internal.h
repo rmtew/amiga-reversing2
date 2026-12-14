@@ -607,6 +607,9 @@ typedef struct M68kRoutineNodeWorkspace {
   M68kRenderTypedFlowNode *nodes;
   size_t capacity, allocations, initialized_bytes, peak_arena_capacity;
   uint8_t borrowed;
+  Arena *solve_arena; /* Operation-owned scratch; no facts survive a solve. */
+  uint8_t reuse_solve_arena;
+  size_t policy_parse_passes,policy_view_copy_bytes;
 } M68kRoutineNodeWorkspace;
 
 typedef struct M68kRenderTypedAccess {
@@ -1067,6 +1070,10 @@ int m68k_render_region_bundle(const uint8_t *,uint32_t,const M68kAcceptedInstruc
  const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,uint32_t,uint32_t,uint32_t,
  const M68kRoutineInputDefinition *,const M68kRoutineInputDefinition *,
  M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,const M68kAcceptedSourceGlobals *,const uint32_t *,size_t,const M68kRoutineAcceptedCall *,size_t,char **);
+int m68k_render_region_bundle_shared(const uint8_t *,uint32_t,const M68kAcceptedInstructionDefinition *,size_t,
+ const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,uint32_t,uint32_t,uint32_t,
+ const M68kRoutineInputDefinition *,const M68kRoutineInputDefinition *,
+ M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,const M68kAcceptedSourceGlobals *,const uint32_t *,size_t,const M68kRoutineAcceptedCall *,size_t,char **,M68kRoutineNodeWorkspace *);
 int m68k_render_routine_source_definitions(const uint8_t *,uint32_t,
   const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
   const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);

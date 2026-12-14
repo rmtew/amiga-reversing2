@@ -471,7 +471,7 @@ def checked_selection(current,reads):
     return values
 
 
-def _derive_selection(current,reads):
+def _derive_selection(current,reads,*,participants=None):
     """One authenticated selected policy handoff, including negative routes.
 
     Validate complete prefix/absence sets, then construct each PRIMARY value
@@ -482,6 +482,7 @@ def _derive_selection(current,reads):
             not isinstance(reads.get('families'),dict) or set(reads['families'])!=FAMILIES):
         raise ValueError('missing primary policy read-set')
     require(current);result={}
+    projections=None if participants is None else [{} for _ in participants]
     for family,expected in reads['families'].items():
         if (not isinstance(expected,dict) or set(expected) not in ({'keys','prefixes'},{'keys','prefixes','empty_object'}) or
                 any(not isinstance(expected[k],dict) for k in ('keys','prefixes')) or
@@ -492,7 +493,10 @@ def _derive_selection(current,reads):
             if (empty_definition(group)!=expected['empty_object'] or any(v is not None for v in expected['keys'].values())
                     or any(expected['prefixes'].values())):raise ValueError('empty policy dependency changed: '+family)
             if group is not None:current._chunk('policy/'+family,group['object'])
-            result[family]=[];continue
+            result[family]=[]
+            if projections is not None:
+                for projection in projections:projection[family]=[]
+            continue
         if not present(group):raise ValueError('policy read-set admission changed')
         chunks=group['chunks'];routes={}
         for key,before in expected['keys'].items():
@@ -513,8 +517,47 @@ def _derive_selection(current,reads):
             expected_owner=owner if key==primary else {**owner,'count':0,'alias_of':primary}
             if actual!=primary or key not in (primary,*aliases) or descriptor!=expected_owner:
                 raise ValueError('policy alias omitted or mismatched')
-        result[family]=[values[key] for key in sorted(values,key=lambda k:(chunks[k]['ordinal'],k))]
-    return result
+        ordered=sorted(values,key=lambda k:(chunks[k]['ordinal'],k))
+        result[family]=[values[key] for key in ordered]
+        if projections is not None:
+            for participant,projection in zip(participants,projections,strict=True):
+                wanted=participant['families'][family]
+                selected_keys=set(wanted['keys']) | {key for entries in wanted['prefixes'].values() for key in entries}
+                owners={routes[key].get('alias_of',key) for key in selected_keys if key in routes}
+                projection[family]=[values[key] for key in ordered if key in owners]
+    return result if projections is None else projections
+
+
+def checked_selections(current,participants):
+    """Authenticate one affected generation's exact claims once.
+
+    Each participant receives only its own primary values. Overlapping claims
+    must be identical; positive, negative and prefix obligations all survive.
+    This object is local to the operation and never refreshes portable proofs.
+    The final publisher independently authenticates consumed bytes as before.
+    """
+    merged={'schema':'accepted-policy-read-set-v1','families':{}}
+    for reads in participants:
+        if reads.get('schema')!=merged['schema'] or set(reads.get('families',{}))!=FAMILIES:
+            raise ValueError('missing primary policy read-set')
+        for family,claim in reads['families'].items():
+            if set(claim) not in ({'keys','prefixes'},{'keys','prefixes','empty_object'}):
+                raise ValueError('malformed primary policy read-set')
+            previous=family in merged['families']
+            combined=merged['families'].setdefault(family,{'keys':{},'prefixes':{}})
+            if previous and ('empty_object' in combined)!=('empty_object' in claim):
+                raise ValueError('inconsistent policy admission claims')
+            if 'empty_object' in claim:
+                if 'empty_object' in combined and combined['empty_object']!=claim['empty_object']:
+                    raise ValueError('inconsistent empty policy claim')
+                combined['empty_object']=claim['empty_object']
+            for kind in ('keys','prefixes'):
+                for key,value in claim[kind].items():
+                    if key in combined[kind] and combined[kind][key]!=value:
+                        raise ValueError('inconsistent policy dependency: '+family+':'+key)
+                    combined[kind][key]=value
+    from .definition_resources import freeze
+    return freeze(_derive_selection(current,merged,participants=participants))
 
 
 def check_reads(current,reads):

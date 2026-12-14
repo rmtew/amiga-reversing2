@@ -1265,6 +1265,77 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     return materialize(None)
 
 
+# A synchronous callback owns the C policies/scratch; no handle survives save.
+from contextvars import ContextVar
+_REGION_GENERATION=ContextVar('accepted_region_generation',default=None)
+
+class _NativeRegionGeneration:
+    def __init__(self,handle,common,dll,serialized):
+        self.handle,self.common,self.dll,self.serialized=handle,common,dll,serialized
+        self.used=0;self.active=True
+    def invoke(self,policies,args):
+        from . import definition_checkpoint as dc
+        if not self.active:raise ValueError('affected generation native lifetime ended')
+        selections=[]
+        for policy,common in zip(policies,self.common,strict=True):
+            if {k:v for k,v in policy.items() if k not in ('entry_register_seeds','function_summaries')}!={k:v for k,v in common.items() if k not in ('entry_register_seeds','function_summaries')}:
+                raise WiderAnalysisRequired('affected generation common policy changed')
+            for family in ('entry_register_seeds','function_summaries'):
+                ids={dc.canonical(r):i for i,r in enumerate(common[family])}
+                try:rows=(C.c_uint16*len(policy[family]))(*(ids[dc.canonical(r)] for r in policy[family]))
+                except KeyError as error:raise WiderAnalysisRequired('affected generation input was not claimed') from error
+                selections.extend((rows,len(rows)))
+        f=self.dll.platform_file_region_generation_bundle_v1
+        f.argtypes=[C.c_void_p,*([C.POINTER(C.c_uint16),C.c_size_t]*4),*self.bundle_args]
+        f.restype=C.c_int
+        rc=f(self.handle,*selections,*args)
+        self.used+=1
+        return rc
+
+def with_region_generation(before,after,dll,raw,load,run):
+    """Parse one operation-owned policy table and lend exact regional views.
+
+    Only keyed entry/call collections may differ between participants. Shared
+    definitions remain one parsed table; no solver receives a superset view.
+    Outputs are copied into their owned Python result before scratch reuse.
+    """
+    import tempfile
+    from pathlib import Path
+    from . import definition_checkpoint as dc
+    if _REGION_GENERATION.get() is not None:raise ValueError('nested region generation')
+    common=[]
+    for participants in (before,after):
+        base={k:v for k,v in participants[0].items() if k not in ('entry_register_seeds','function_summaries')}
+        if any({k:v for k,v in p.items() if k not in ('entry_register_seeds','function_summaries')}!=base for p in participants):
+            raise WiderAnalysisRequired('affected generation definitions are not shared')
+        common.append({**base,**{family:list({dc.canonical(r):r for p in participants for r in p[family]}.values())
+            for family in ('entry_register_seeds','function_summaries')}})
+    result=[];failures=[]
+    callback_type=C.CFUNCTYPE(C.c_int,C.c_void_p,C.c_void_p)
+    serialized=sum(len(dc.canonical(p)) for p in common)
+    @callback_type
+    def callback(handle,_user):
+        generation=_NativeRegionGeneration(handle,common,dll,serialized)
+        token=_REGION_GENERATION.set(generation)
+        try:result.append(run());return 0
+        except BaseException as error:failures.append(error);return -1
+        finally:generation.active=False;generation.handle=None;_REGION_GENERATION.reset(token)
+    function=dll.platform_file_region_generation_v1
+    function.argtypes=[C.c_void_p,C.c_uint32,C.c_uint32,C.c_char_p,C.c_char_p,callback_type,C.c_void_p,C.POINTER(C.c_void_p)]
+    function.restype=C.c_int
+    error=C.c_void_p()
+    try:
+        with tempfile.TemporaryDirectory(prefix='region-generation-') as folder:
+            paths=[Path(folder)/f'{i}.json' for i in (0,1)]
+            for path,policy in zip(paths,common,strict=True):path.write_bytes(dc.canonical(policy))
+            rc=function(C.c_char_p(raw),len(raw),load,*(str(path).encode() for path in paths),callback,None,C.byref(error))
+        if failures:raise failures[0]
+        if rc:raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'affected generation refused')
+        return result[0]
+    finally:
+        if error.value:dll.platform_file_free_text(error)
+
+
 def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None,nominal_type_ids=(),accepted_calls=()):
     """Complete selected source cells via the existing native projector."""
     import ctypes as C,json,tempfile
@@ -1297,22 +1368,31 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
         return sink
     sa,sb=sink_for(0),sink_for(1);output,error=C.c_void_p(),C.c_void_p()
     nominal_ids=None if nominal_type_ids is None else (C.c_uint32*len(nominal_type_ids))(*nominal_type_ids)
-    function=dll.platform_file_region_source_bundle_v4
-    function.argtypes=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,C.c_char_p,C.c_char_p,
+    bundle_args=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,
         C.c_uint32,C.c_uint32,C.c_uint32,C.POINTER(routines.EntryInput),C.POINTER(routines.EntryInput),
         dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(sr.Globals),C.POINTER(C.c_uint32),C.c_size_t,C.POINTER(routines.AcceptedCall),C.c_size_t,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
-    function.restype=C.c_int
+    generation=_REGION_GENERATION.get()
+    args=(C.c_char_p(raw),len(raw),defs,len(units),load,
+        units[0]['source_offset'] if units else 0,units[-1]['source_offset']+units[-1]['source_size'] if units else 0,
+        C.byref(a),C.byref(b),sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,
+        nominal_ids,0 if nominal_ids is None else len(nominal_ids),imported,len(imported),C.byref(output),C.byref(error))
     try:
-        with tempfile.TemporaryDirectory(prefix='region-bundle-') as folder:
-            paths=[Path(folder)/f'{i}.json' for i in (0,1)]
-            policy_serialized_bytes=0
-            for path,policy in zip(paths,(before_policy,after_policy),strict=True):
-                payload=dc.canonical(policy);policy_serialized_bytes+=len(payload);path.write_bytes(payload);del payload
-            allocation_before=native_allocation_snapshot(dll)
-            if function(C.c_char_p(raw),len(raw),defs,len(units),str(paths[0]).encode(),str(paths[1]).encode(),
-                load,units[0]['source_offset'] if units else 0,units[-1]['source_offset']+units[-1]['source_size'] if units else 0,C.byref(a),C.byref(b),
-                sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,nominal_ids,0 if nominal_ids is None else len(nominal_ids),imported,len(imported),C.byref(output),C.byref(error)):
-                raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
+        allocation_before=native_allocation_snapshot(dll)
+        if generation is not None:
+            generation.bundle_args=bundle_args
+            policy_serialized_bytes=generation.serialized if not generation.used else 0
+            rc=generation.invoke((before_policy,after_policy),args)
+        else:
+            function=dll.platform_file_region_source_bundle_v4
+            function.argtypes=bundle_args[:4]+[C.c_char_p,C.c_char_p]+bundle_args[4:]
+            function.restype=C.c_int
+            with tempfile.TemporaryDirectory(prefix='region-bundle-') as folder:
+                paths=[Path(folder)/f'{i}.json' for i in (0,1)]
+                policy_serialized_bytes=0
+                for path,policy in zip(paths,(before_policy,after_policy),strict=True):
+                    payload=dc.canonical(policy);policy_serialized_bytes+=len(payload);path.write_bytes(payload);del payload
+                rc=function(*args[:4],*(str(path).encode() for path in paths),*args[4:])
+        if rc:raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'region source projection refused')
         allocation_after=native_allocation_snapshot(dll)
         raw_result=C.string_at(output.value);result=json.loads(raw_result)
         source_import_ffi_bytes=(0 if source_imports is None else C.sizeof(sr.Globals)+source_imports.expression_count*C.sizeof(sr.Expression)+source_imports.declaration_count*C.sizeof(sr.Declaration)+source_imports.label_count*C.sizeof(sr.Label))

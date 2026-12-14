@@ -1,3 +1,4 @@
+#include <assert.h>
 #include "m68k_source_package.h"
 #include "m68k_platform_projection.h"
 #include "m68k_runtime_map.h"
@@ -14611,6 +14612,63 @@ int platform_file_region_source_bundle_v4(const void *raw,uint32_t size,
     rc=m68k_render_region_bundle(raw,size,definitions,count,&a,&b,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,out);
   m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
   return rc ? listing_artifact_set_error(error,&diagnostics,"region source bundle requires wider analysis") : 0;
+}
+
+/* Synchronous operation lifetime. A callback cannot retain this stack pin.
+ * Parsed common tables are owned here; each solve borrows an exact view. */
+typedef struct PlatformRegionGeneration {
+  const M68kAnalysisPolicy *policies[2];
+  const void *raw;uint32_t size,load;
+  M68kRoutineNodeWorkspace workspace;
+  uint8_t busy;
+} PlatformRegionGeneration;
+int platform_file_region_generation_v1(const void *raw,uint32_t size,uint32_t load,const char *before_metadata,const char *after_metadata,
+    int (*run)(void *,void *),void *user,char **error) {
+  if(!raw || !size || !run || !error)return -1;
+  *error=NULL;M68kDiagList diagnostics={0};M68kAnalysisPolicy a,b;int rc=-1;
+  m68k_analysis_policy_init_default(&a);m68k_analysis_policy_init_default(&b);
+  PlatformRegionGeneration generation={.policies={&a,&b},.raw=raw,.size=size,.load=load,
+    .workspace={.reuse_solve_arena=1,.policy_parse_passes=2}};
+  if(!configure_analysis_policy_for_alloc(&a,"amiga-raw",before_metadata,NULL,&diagnostics) &&
+     !configure_analysis_policy_for_alloc(&b,"amiga-raw",after_metadata,NULL,&diagnostics))rc=run(&generation,user);
+  assert(!generation.workspace.borrowed);
+  free(generation.workspace.nodes);arena_destroy(generation.workspace.solve_arena);
+  m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
+  return rc?listing_artifact_set_error(error,&diagnostics,"affected generation refused"):0;
+}
+/* Select only the participant's exact entry/call rows. The parsed superset is
+ * never handed to lookup/transfer. No policy owner bit crosses this borrow. */
+static int region_policy_view(const M68kAnalysisPolicy *base,const uint16_t *seeds,size_t nseeds,
+    const uint16_t *calls,size_t ncalls,M68kAnalysisPolicy *view,Arena *scratch) {
+  if((nseeds&&!seeds)||(ncalls&&!calls)||nseeds>base->register_seed_count||ncalls>base->function_summary_count)return -1;
+  *view=*base;
+  view->register_seeds=arena_alloc(scratch,(nseeds?nseeds:1)*sizeof(*view->register_seeds));
+  view->function_summaries=arena_alloc(scratch,(ncalls?ncalls:1)*sizeof(*view->function_summaries));
+  if(!view->register_seeds||!view->function_summaries)return -1;
+  for(size_t i=0;i<nseeds;++i) {if(seeds[i]>=base->register_seed_count)return -1;view->register_seeds[i]=base->register_seeds[seeds[i]];}
+  for(size_t i=0;i<ncalls;++i) {if(calls[i]>=base->function_summary_count)return -1;view->function_summaries[i]=base->function_summaries[calls[i]];}
+  view->register_seed_count=nseeds;view->function_summary_count=ncalls;
+  view->register_seeds_owner=0;view->function_summaries_owner=0;
+  return 0;
+}
+int platform_file_region_generation_bundle_v1(void *handle,
+ const uint16_t *seed0,size_t ns0,const uint16_t *call0,size_t nc0,
+ const uint16_t *seed1,size_t ns1,const uint16_t *call1,size_t nc1,
+ const void *raw,uint32_t size,const M68kAcceptedInstructionDefinition *definitions,size_t count,
+ uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before,const M68kRoutineInputDefinition *after,
+ M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,
+ const M68kAcceptedSourceGlobals *source_imports,const uint32_t *nominal_ids,size_t nominal_count,
+ const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out,char **error) {
+  PlatformRegionGeneration *g=handle;if(!g||g->busy||!out||!error||raw!=g->raw||size!=g->size||load!=g->load)return -1;
+  *out=NULL;*error=NULL;g->busy=1;int rc=-1;
+  M68kAnalysisPolicy a,b;Arena *views=arena_create(4096);
+  g->workspace.policy_view_copy_bytes=(ns0+ns1)*sizeof(M68kAnalysisRegisterSeed)+(nc0+nc1)*sizeof(M68kAnalysisFunctionSummary);
+  if(views&&!region_policy_view(g->policies[0],seed0,ns0,call0,nc0,&a,views)&&
+      !region_policy_view(g->policies[1],seed1,ns1,call1,nc1,&b,views))
+    rc=m68k_render_region_bundle_shared(raw,size,definitions,count,&a,&b,load,start,end,before,after,
+      before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,out,&g->workspace);
+  arena_destroy(views);g->busy=0;g->workspace.policy_parse_passes=0;
+  if(rc)*error=m68k_platform_dup_string("affected region view requires wider analysis");return rc;
 }
 
 /* ABI compatibility only: the v3 entry structure is unchanged. Both symbols

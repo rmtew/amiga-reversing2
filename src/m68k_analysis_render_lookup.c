@@ -12524,6 +12524,7 @@ typedef struct M68kRenderTypedFlowWorkflow {
   M68kRenderTypedFlowGraph *graphs;
   size_t section_count;
   uint8_t loop_cells_loaned;
+  uint8_t borrowed_arena;
 } M68kRenderTypedFlowWorkflow;
 
 static void accepted_call_summary_ir(const M68kRenderLookup *,const M68kRenderInferredFunctionSummary *,M68kFunctionSummaryIR *);
@@ -12588,7 +12589,7 @@ static void typed_flow_workflow_destroy(M68kRenderTypedFlowWorkflow *workflow) {
     for (section_index = 0U; section_index < workflow->section_count; ++section_index)
       typed_flow_graph_destroy(&workflow->graphs[section_index]);
   }
-  arena_destroy(workflow->arena);
+  if(workflow->borrowed_arena)arena_reset(workflow->arena);else arena_destroy(workflow->arena);
   if(workflow->values) {
     assert(workflow->values->flows);--workflow->values->flows;
     if(!workflow->values->flows)m68k_analysis_render_lookup_release_typed_values(workflow->value_owner);
@@ -13910,7 +13911,11 @@ static int typed_flow_workflow_prepare(M68kRenderTypedFlowWorkflow *workflow,
   workflow->values=typed_lookup_slots(lookup);workflow->value_owner=lookup;
   if(!workflow->values)return -1;
   ++workflow->values->flows;
-  workflow->arena = arena_create(4096U);
+  M68kRoutineNodeWorkspace *workspace=lookup->routine_inputs?lookup->routine_inputs->node_workspace:NULL;
+  if(workspace && workspace->reuse_solve_arena) {
+    if(!workspace->solve_arena)workspace->solve_arena=arena_create(4096U);
+    workflow->arena=workspace->solve_arena;workflow->borrowed_arena=1;
+  } else workflow->arena = arena_create(4096U);
   if (workflow->arena == NULL) goto fail;
   workflow->graphs = (M68kRenderTypedFlowGraph *)arena_calloc(workflow->arena,
     decode->section_count != 0U ? decode->section_count : 1U, sizeof(*workflow->graphs));

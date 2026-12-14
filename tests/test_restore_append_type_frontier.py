@@ -609,3 +609,105 @@ def test_active_type_unchanged_consumed_source_remains_fresh_at_publication(tmp_
             for path,offset,old in restores:
                 with path.open('r+b') as stream:stream.seek(offset);stream.write(old);stream.flush()
         assert restores and client.call('state')['revision']==base
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('boundary',['host','native'])
+def test_active_type_generation_owns_shared_inputs(tmp_path,disk,boundary,monkeypatch,record_property):
+    """Independent discriminators: exact host claims and native graph lifetime."""
+    from tests.test_restore_append_region_frontier import case,Client,admit
+    from amiga_reversing.tools import definition_region_storage as regions
+    with case(tmp_path,disk,'code',64) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        row=client.call('inspect',expected_revision=base,source_offset=start+44)
+        inputs=[];bundles=[];held=[];provide=regions.region_input;evaluate=regions.evaluate
+        def provider(*args,**kwargs):
+            result=provide(*args,**kwargs)
+            inputs.append((result['start'],kwargs.get('generation') is not None))
+            return result
+        def produce(*args,**kwargs):
+            try:result=evaluate(*args,**kwargs)
+            except scopes.WiderAnalysisRequired as error:raise AssertionError('affected native generation: '+str(error)) from error
+            import copy
+            if held:assert bundles[0]==held[0],'later scratch reset mutated an owned output'
+            bundles.append(result.native)
+            if not held:held.append(copy.deepcopy(result.native))
+            return result
+        with monkeypatch.context() as local:
+            local.setattr(regions,'region_input',provider);local.setattr(regions,'evaluate',produce)
+            local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('affected generation cannot fall back to whole owner')))
+            saved=client.complete(client.call('interpret',expected_revision=base,
+                command_id='target.custom_struct.rename',context={'kind':'target'},
+                parameters={'previous_name':'Pair','name':'RenamedPair'},
+                evidence={'reason':'One affected generation owns exact claims and native scratch.',
+                    'evidence_refs':[row['locator']['row_key']]}))
+        assert len(bundles)==4
+        for site in (24,start+26,start+44,start+50):
+            assert 'RenamedPair_second' in str(client.call('inspect',expected_revision=saved['revision'],
+                source_offset=site,include_outgoing_references=True))
+        ledger={'host_participants':inputs,'node_workspace_allocations':sum(b['node_workspace_allocations'] for b in bundles),
+            'native_calls':sum(b['native_allocator']['calls'] for b in bundles),
+            'native_requested_bytes':sum(b['native_allocator']['requested_bytes'] for b in bundles),
+            'ordinary_total':saved['job']['reconciliation']['ordinary_work'],
+            'native_policy_parse_passes':sum(b['generation_policy_parse_passes'] for b in bundles),
+            'policy_view_copy_bytes':sum(b['policy_view_copy_bytes'] for b in bundles)}
+        record_property('affected_generation',json.dumps(ledger))
+        if boundary=='host':assert all(owned for _,owned in inputs),'region policy rederived outside affected generation'
+        else:
+            assert ledger['node_workspace_allocations']==1,'paired solves replicate operation-owned node capacity'
+            assert ledger['native_policy_parse_passes']==2,'before/after policy reparsed per region'
+        assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base
+
+
+def test_affected_policy_generation_authenticates_exact_claims_once(tmp_path,monkeypatch):
+    import copy
+    from tests.test_restore_append_region_frontier import case,Client,admit,read_current
+    from amiga_reversing.tools import definition_region_storage as regions,definition_policy_records as policies
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);admit(client)
+        with resources.operation():
+            current=read_current(fixture)
+            frontier=current.value(scopes.PREFIX+'Pair')['region_type_frontier']
+            definitions=list((frontier['regions']|frontier['input_only']).values())
+            expected=[regions.region_input(current,d) for d in definitions]
+            derive=policies._derive_selection;claims=[]
+            def once(*args,**kwargs):
+                claims.append(copy.deepcopy(args[1]));return derive(*args,**kwargs)
+            with monkeypatch.context() as local:
+                local.setattr(policies,'_derive_selection',once)
+                generation=regions.AffectedPolicyInputs(current,definitions)
+                assert [regions.region_input(current,d,generation=generation) for d in definitions]==expected
+            assert len(claims)==1
+            with pytest.raises(scopes.WiderAnalysisRequired,match='snapshot'):
+                regions.region_input(read_current(fixture),definitions[0],generation=generation)
+            # Shared positive and negative obligations cannot disagree, even
+            # if either participant separately has a structurally valid shape.
+            damaged=copy.deepcopy(definitions[0]);reads=damaged['policy_inputs']['reads']['families']['custom_structs']['keys']
+            name=next(iter(reads));reads[name]=None if reads[name] is not None else {'forged':True}
+            with pytest.raises(scopes.WiderAnalysisRequired,match='inconsistent|changed'):
+                regions.AffectedPolicyInputs(current,[*definitions,damaged])
+
+@pytest.mark.parametrize('stage',[1,4])
+def test_affected_generation_abort_releases_native_lifetime(tmp_path,stage,monkeypatch):
+    from tests.test_restore_append_region_frontier import case,Client,admit
+    from tests.restore_workflow.cases import OperationRefusal
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        row=client.call('inspect',expected_revision=base,source_offset=start+44)
+        invoke=scopes._NativeRegionGeneration.invoke;owners=[];calls=[]
+        def fail(owner,*args):
+            result=invoke(owner,*args);calls.append(True)
+            if not owners:owners.append(owner)
+            if len(calls)==stage:raise ValueError('injected affected output failure')
+            return result
+        def request():return client.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',
+            context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},
+            evidence={'reason':'Atomic affected generation lifetime.','evidence_refs':[row['locator']['row_key']]})
+        with monkeypatch.context() as local:
+            local.setattr(scopes._NativeRegionGeneration,'invoke',fail)
+            with pytest.raises(OperationRefusal,match='injected affected output failure'):client.complete(request())
+        assert client.call('state')['revision']==base
+        assert owners and not owners[0].active and owners[0].handle is None
+        with pytest.raises(ValueError,match='lifetime ended'):invoke(owners[0],(),())
+        saved=client.complete(request())
+        assert 'RenamedPair_second' in str(client.call('inspect',source_offset=start+44,expected_revision=saved['revision'],include_outgoing_references=True))
+        assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base

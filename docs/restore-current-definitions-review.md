@@ -15697,3 +15697,35 @@ cache, Python allocator, whole-server high-water or 250 ms claim is made.
 These overlapping focused suites are not an integrated score. Instrumented
 elapsed times (some checks ran in parallel) are not latency samples. Exact-total
 diagnostics, v27 work, absolute resources and 250 ms remain independent gates.
+
+## Operation-owned affected generation (after de911e8e)
+
+**Scope:** the same explicit fresh raw/canonical-disk active nominal rename.
+No new edit class, authority, migration, multi-owner disk qualification or
+latency pass. The old exact-work and v27/resource ceilings remain unchanged.
+
+**Ownership/layout and retirement contract:**
+
+| Actual buffer / record | Owner and lifetime | Copy / retirement disposition |
+| --- | --- | --- |
+| Positive/negative/prefix policy claims | `AffectedPolicyInputs`, exact current object and request frame | Authenticate merged identical obligations once; lend each participant only its own frozen primary values. Conflicting overlapping evidence refuses. Retires independent preparation and type-guard selection for these participants; persisted per-routine proof rebinding remains open. |
+| Accepted source instruction/expression inputs | One `SelectedSourceInputs` for the affected output sites | Per-region checked slices borrow the common operation input. Native slots use one authenticated namespace order; portable owner/name identity and saved proof meaning do not change. No unrelated source hydration. |
+| Parsed native before/after policy tables | Stack-bound `platform_file_region_generation_v1` callback | Parse twice per generation. Exact regional seed/call views borrow common definitions and copy live ABI records to a short-lived arena; that unavoidable view traffic is reported separately. No combined superset is passed to a solver. |
+| Node capacity and graph scratch | Generation workspace; graph scratch resets after each solve | Node capacity survives four paired solves. Graph facts, typed slots and lookup/capture state remain region-owned; they are not reused as inferred results. This replaces four independently freed workspace capacities in this class. |
+| Owned native region results | Each `AcceptedRegionResult`, through publication | JSON/portable outputs own their data before scratch reset. Retained first-output comparison and first/fourth-output abort controls test lifetime and cleanup. No result points into reusable C scratch. |
+| Consumed bytes, current HEAD and publication | Existing operation frame and single append publisher | Final fresh integrity and mutable tool/original checks retained. Moved-parent guard reconstructs a fresh exact generation; no cross-request trust or historical-as-current substitution. |
+
+**Independent initial reds:** `test_active_type_generation_owns_shared_inputs`
+ran against de911e8e: all four raw/disk host/native controls failed at their
+intended assertions, with eight unowned region-policy handoffs and four node
+workspace allocations. Native paired-call subtotal was 518 requests / 3,192,857
+requested bytes; this excludes admission, joins and operation-level parsing.
+The source/output class still covers 18 instructions and seven retained
+input/control rows; output contribution ownership is not widened or inferred.
+
+**Open acceptance:** exact normal 0/64 work/caps, whole-generation allocation
+scope (including new common parse and ABI views), independent full semantic
+oracle, overlap/refusal/reopen/inverse and final raw frozen byte evidence must
+be attached at the implementation pin below. Keep repeated legacy proof
+rebinding, index ancestry, absolute resources, 250 ms and canonical multi-owner
+authority separate. No timing qualification until work gates pass.
