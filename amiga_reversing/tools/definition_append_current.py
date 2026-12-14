@@ -160,16 +160,18 @@ class AppendCurrent(cc.CurrentDefinitions):
             selection=descriptor.selection
         value=self.store.get(self.tree,rk(self.owner,name,key),selection=selection)
         if value is None:raise KeyError(key)
-        if value.get('kind')=='alias':return self.record(name,value['target'])
-        if descriptor is not None and digest(value['value'])!=descriptor['logical_record_meaning']:raise ValueError('selected proof/value meaning differs')
-        if name=='source_globals/declarations' and declaration_key(value['value'])!=key:raise ValueError('canonical declaration owner/key differs')
-        return value['value']
+        if value.get('kind')=='alias':result=self.record(name,value['target'])
+        else:
+            result=value['value']
+            if name=='source_globals/declarations' and declaration_key(result)!=key:raise ValueError('canonical declaration owner/key differs')
+        if descriptor is not None and digest(result)!=descriptor['logical_record_meaning']:raise ValueError('selected proof/value meaning differs')
+        return result
     def logical_claim(self,name,key):return self.store.get(self.tree,rk(self.owner,name,key))
     def _chunk(self,name,descriptor):
         if hasattr(descriptor,'cap') and descriptor.cap is not self.cap:return descriptor.cap.current._chunk(name,descriptor)
         key=descriptor.key if hasattr(descriptor,'key') else descriptor['logical_record_key']
         value=self.record(name,key,descriptor=descriptor if isinstance(descriptor,Descriptor) else None)
-        if digest(value)!=descriptor['logical_record_meaning']:raise ValueError('logical record meaning changed')
+        if not isinstance(descriptor,Descriptor) and digest(value)!=descriptor['logical_record_meaning']:raise ValueError('logical record meaning changed')
         mode=self.manifest['groups'][name]['logical_mode']
         cc.observe_component_rows(name,descriptor['logical_record_meaning'],value)
         if mode in ('scalar','cells','proofs','control_sites'):return value

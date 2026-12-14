@@ -16,11 +16,12 @@ def test_real_declaration_proof_and_value_share_authenticated_walk(tmp_path,disk
             current=read_current(fixture);name='source_globals/declarations'
             chunks=current.manifest['groups'][name]['chunks']
             key=next(d['alias_of'] for k,d in chunks.prefix_items('tn:'+b'Pair'.hex()+'|'))
-            nodes=[];values=[];node=AppendStore.node;value=AppendStore.value
+            nodes=[];values=[];hashes=[];node=AppendStore.node;value=AppendStore.value;digest=primary.digest
             def walked(store,ref):nodes.append(ref);return node(store,ref)
             def consumed(store,key,ref):values.append(key);return value(store,key,ref)
+            def hashed(value):hashes.append(value);return digest(value)
             with monkeypatch.context() as local:
-                local.setattr(AppendStore,'node',walked);local.setattr(AppendStore,'value',consumed)
+                local.setattr(AppendStore,'node',walked);local.setattr(AppendStore,'value',consumed);local.setattr(primary,'digest',hashed)
                 descriptor=chunks[key]
                 assert primary.rk(current.owner,name,key) not in values,'metadata selection loaded a typed payload'
                 selected=current._chunk(name,descriptor)
@@ -28,6 +29,7 @@ def test_real_declaration_proof_and_value_share_authenticated_walk(tmp_path,disk
             duplicates=sum(n-1 for n in collections.Counter(nodes).values())
             record_property('shared_declaration',json.dumps({'disk':disk,'count':count,'node_visits':len(nodes),'duplicate_visits':duplicates,'typed_payload_reads':values.count(primary.rk(current.owner,name,key))}))
             assert duplicates==0,'proof and typed value retraversed the same authenticated branch'
+            assert len(hashes)==1,'selected content meaning was derived twice at one consumption boundary'
 
 @pytest.mark.parametrize('damage',['before_value','after_value','other_root','expired'])
 def test_selected_frontier_preserves_fresh_bytes_exact_root_and_lifetime(tmp_path,damage):
@@ -110,3 +112,24 @@ def test_paced_pinned_regional_save_to_current_views(tmp_path,disk,count,record_
         result=asyncio.run(run(origin,fixture,start,old,base))
     record_property('paced_regional',json.dumps({'disk':disk,'count':count,'admission_seconds':admission,**result}))
     assert all(s['foreground_seconds']<=.25 and s['usable_seconds']<=.25 for s in result['samples']),result['summary']
+
+
+def test_selected_frontier_distinguishes_two_physical_pins_of_one_logical_revision(tmp_path):
+    from tests.test_restore_append_extent_integrity import admitted
+    store,first=admitted(tmp_path)
+    with resources.operation():
+        tree=store.resolve(first);keys=('owner/field','owner/absent')
+        selected=store.select(tree,keys)
+        assert store.get(tree,keys[0],selection=selected)=={'value':1}
+        rebuilt=None
+        for key,value in store.items(tree):rebuilt=store.changed(rebuilt,key,value)
+        second=store.commit({},expected=first,staged=rebuilt)
+        assert first.revision==second.revision and first.snapshot!=second.snapshot
+        other=store.resolve(second)
+        with pytest.raises(ValueError,match='root/operation'):
+            store.get(other,keys[0],selection=selected)
+        assert store.get(tree,keys[1],selection=selected) is None
+        current=store.select(other,keys)
+        assert store.get(other,keys[0],selection=current)=={'value':1}
+        assert store.get(other,keys[1],selection=current) is None
+        resources.before_publish()
