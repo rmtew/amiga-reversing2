@@ -15577,3 +15577,123 @@ new contract plumbing; no integrated run or native rebuild during qualification.
   remain explicit. No current warm/cold latency or peak-memory claim is inherited.
   Existing input authority, mutable-tool lock obligation, broad fallback,
   migration decision and all default/target restrictions remain unchanged.
+
+## Active nominal caller/storage/reader ownership (2026-12-14)
+
+**Correctness gate changed; work gate remains red.** From `bdae821b`, the two
+retained active raw/disk rename failures now use the ordinary selected producer
+and one atomic publisher. Implementation `e8a8362e`; common publication correction
+`627041eb`; full-oracle tests `c3686ff4`; observer-window repair `fde04a70`.
+[Focused receipt](validation/restore-append-active-type-frontier-v1.json).
+No storage encoding, input authority, default, migration or target changed.
+
+**Owned frontier:** `definition_region_storage.capture_type_consumers` uses the
+actual native declaration-use program, nominal observations and authored inputs
+at admission. The existing numeric-body proof excludes hidden type consumers in
+opaque source text. Positive/absent policy and namespace claims remain keyed at
+the existing primary roots. For the public subsystem this owns four output
+regions: the direct nominal helper, call/loop storage producer, outside reader
+and independent nominal routine. The same native solver produces their complete
+before/after source, expressions and observation contributions. The actual new
+writer summary is joined and supplied to the reader; old contributions are
+replaced/retracted, not rekeyed in place. Unchanged declarations remain owned.
+
+Offset zero is different: its authored type input has **no native nominal
+output/use** of that type. Its real source/model output, including unknown
+state, is retained, not marked empty. Exact source/model leaf meanings and
+current policy claims guard that negative relation. Its input/control proof is
+reconstructed from the canonical renamed definitions and authenticated control
+basis. No permission for an unclosed storage result was added to
+`AcceptedRegionResult`. Missing/unknown/overlapping ownership, typed callable
+consumers, changed opaque effects, alias/runtime ambiguity and explicit contextual
+source views still widen/refuse. This is nominal alpha-renaming with unchanged
+layout/effects; it does not solve general type-layout, physical-value-import or
+SCC propagation.
+
+**Real publication red/green:** the native closure consumes 18 source sites but
+changes four. `definition_owned_program.prepare_replace` previously put all 18
+pairs in `GroupMutation.records`, causing the logical publisher to rebuild and
+check unchanged projections. It now keeps all 18 in `expected/logical_expected`
+and emits only four replacements, matching the existing observation mutation
+contract. The normal-entry discriminator fails before this correction and
+passes afterward. Same-size corruption of an unchanged consumed RTS still
+refuses without advancing HEAD. All final original/tool/consumed/new-byte and
+HEAD checks remain. No content barrier was removed.
+
+**Qualified evidence:** at `627041eb`, active focused checks are **13 pass / six
+work-cap failures**, 63.21 s, including raw native+vasm frozen bytes. Fifteen
+retained ordinary field, regional code64, final mutation and field/call resource
+controls pass in 84.15 s. The stronger full-policy, **all definitions and all
+observation rows** oracle passes raw/disk in 8.20 s, and all six final scale cases
+complete that oracle, rename-back, cold reopen and exact inverses before their
+cap assertion fails. Two real clients demonstrate useful independent browsing
+and note composition with zero discard/retry; a post-native shared call-effect
+change refuses stale publication. The independently saved note survives exact
+selective inverse and cold reopen. Missing region/reader claims, unknown state,
+wrong owner, missing retained evidence and changed opaque closure refuse.
+The engine remains `173a6d06…434d`; no native build or integrated run occurred.
+
+**Observer correction, kept separate from product work:** pooled read/parser
+callbacks can outlive the test hook and mutate its result dictionary during the
+later independent oracle/inverse. The active harness now snapshots the completed
+ordinary save/current-view window and records subsequent events separately.
+For raw code64, 1,434,550 later parse bytes are diagnostic oracle/inverse events,
+not ordinary readback. The repaired six-case run takes 32.31 s and still fails
+**all six unchanged caps**. No events or thresholds were silently discarded.
+The wider pooled-observer lifetime remains an audit item for other harnesses.
+
+| Cohort | Total index nodes | Semantic-job nodes | Locked index hash B |
+|---|---:|---:|---:|
+| raw base | 17,871 | 16,632 | 298,064 |
+| raw code64 | 19,192 | 17,897 | 341,599 |
+| raw storage64 | 17,883 | 16,644 | 306,107 |
+| disk base | 17,893 | 16,624 | 275,836 |
+| disk code64 | 19,216 | 17,891 | 316,555 |
+| disk owners64 | 17,893 | 16,624 | 275,836 |
+
+The unchanged caps are 8,704 nodes, 1,024 point routes and 262,144 locked index
+hash bytes. Actual routes are 1,489 raw / 1,495 disk. The semantic job alone
+breaches the budgets, so the failures are not caused by the four current views
+or the observer issue. No locked index parse/write/node traversal; two file
+barriers with one under lock. Native work stays **18 instructions, 524 requests,
+3,201,257 requested B** on every axis. That is above the existing 350 / 2,768,552
+call reference, not a resource pass. All 25 actual source rows stay inside the
+authenticated frontier: 18 output rows plus seven input/control rows at zero.
+The old observer still reports those seven as `unrelated_definition_rows`; it
+is preserved verbatim, not relabelled green. No unrelated routine payload is
+read, but metadata/routing growth remains real.
+
+**Lifetime/layout ledger:** immutable original bytes and current accepted cells
+are borrowed through the existing request frame. Four synchronous region calls
+own and free their native arenas individually; their portable output pairs and
+FFI input owners survive through the one publication. No solver state or second
+source authority survives the request. The writer call reports 136,944 live and
+reserved node-state B and 391,711 graph peak-capacity B; these are scoped native
+structures, not process peak/RSS. Requested allocation, graph capacity and the
+existing JSON-equivalent copy charge are separate measurements. No hardware
+cache, Python allocator, whole-server high-water or 250 ms claim is made.
+
+**Retirement / next boundary:**
+
+- **Removed:** the old whole-owner type preparation for this certified class;
+  duplicated native nominal-use ownership walk; no-op source pairs in the normal
+  logical write set. Pure local and genuinely wider classes keep their existing
+  producer contracts, not a hidden fallback for a bounded pass.
+- **Still blocking:** legacy per-routine dependency templates and repeated
+  policy/proof derivation/publication across the participant records. Four
+  native calls also independently own policy/solve/capture lifetimes. A shared
+  superset/projection trial still exceeded caps with no demonstrated total
+  benefit and was removed before qualification. Do not retain another cache or
+  tune routing geometry. The next coherent contract must own the affected
+  generation's common exact claims and native working inputs once, while
+  preserving independent final fresh checks and per-region contributions.
+- **Separate seam:** `AppendCurrent._publish_batch` and native bindings are
+  owner-qualified to one `self.owner`/source. Full disk verification needs all
+  canonical owners' accepted generations at the same project root; this work
+  neither supplies that coverage nor adds a second route. Cross-owner typed
+  imports, explicit retained-entry contexts, multiple producer SCCs, legacy
+  migration and whole-media qualification remain unproved.
+
+These overlapping focused suites are not an integrated score. Instrumented
+elapsed times (some checks ran in parallel) are not latency samples. Exact-total
+diagnostics, v27 work, absolute resources and 250 ms remain independent gates.
