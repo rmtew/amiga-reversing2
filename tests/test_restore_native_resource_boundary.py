@@ -162,6 +162,9 @@ def test_normal_transaction_requires_primary_owned_lifetime(tmp_path,disk,operat
     summary['normal_view_and_inverse']=verified
     assert len(verified)==2
     record_property('normal_owned_lifetime',summary)
+    # Preserve every primary adoption assertion; record real owned movement and
+    # arena/control capacity alongside legacy fixed-packet counters.
+    record_property('normal_owned_lifetime_native',row['native_calls'])
     assert all(c['nodes']>0 and c['visits']>=c['nodes'] for c in calls)
     assert not row['preimage_mismatches'] and row['refusal'] is None
     if operation=='field':return
