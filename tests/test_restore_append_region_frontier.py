@@ -274,3 +274,83 @@ def test_append_frontier_entry_claims_share_keyed_epoch_and_outputs(tmp_path,dis
             assert after['primary_meaning']==subtree.meaning.hex()
         oracle(fixture)
         assert client.call('rollback',expected_revision=saved['revision'],action_id=saved.get('action',saved.get('actions',[None])[0])['action_id'])['revision']==base
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_append_frontier_derives_each_exact_policy_claim_once(tmp_path,disk,monkeypatch,record_property):
+    """The real producer, guard and publisher share one authenticated claim.
+
+    Different physical roots/claims/frames remain separate obligations. Final
+    extent authentication is independent and is checked by the integrity suite.
+    """
+    from collections import Counter
+    from amiga_reversing.tools import definition_policy_records as policies
+    derived=Counter();original=policies._derive_selection
+    def observe(current,reads):
+        tree=current.tree
+        root=(tree.offset,tree.size,tree.digest.hex()) if isinstance(tree,primary.Extent) else ('prepared',id(tree))
+        key=(id(resources.current()),str(current.store.data),root,current.owner,primary.digest(reads))
+        derived[key]+=1
+        return original(current,reads)
+    with case(tmp_path,disk) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);admit(client);old=contract(client,start)
+        with monkeypatch.context() as local:
+            local.setattr(policies,'_derive_selection',observe)
+            saved=replace_contract(client,start,withdrawn(old))
+            current=client.call('inspect',expected_revision=saved['revision'],source_offset=start+44,include_outgoing_references=True)
+        assert 'Pair_second(a2)' not in str(current)
+        record_property('exact_policy_derivations',json.dumps({'disk':disk,'derivations':sum(derived.values()),'distinct_obligations':len(derived),'max_per_obligation':max(derived.values())}))
+        assert derived and max(derived.values())==1,dict(derived)
+
+
+def test_append_policy_claim_identity_refuses_substitution_and_rechecks_bytes(tmp_path,monkeypatch):
+    from amiga_reversing.tools import definition_policy_records as policies
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    derived=[];derive=policies._derive_selection
+    def observed(current,reads):
+        derived.append((id(resources.current()),current.root_binding))
+        return derive(current,reads)
+    monkeypatch.setattr(policies,'_derive_selection',observed)
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);admit(client)
+        with resources.operation() as frame:
+            current=read_current(fixture)
+            reads=current.value(scopes.ROUTINES+f'{start:08x}')['region_storage']['region']['policy_inputs']['reads']
+            a=policies.checked_selection(current,reads);n=len(derived)
+            assert policies.checked_selection(read_current(fixture),reads) is a
+            assert len(derived)==n
+            # A forged/omitted positive claim cannot borrow a successful one.
+            bad=copy.deepcopy(reads);bad['families']['custom_structs']['keys']['Pair']=None
+            with pytest.raises(ValueError,match='dependency changed'):policies.checked_selection(current,bad)
+            assert len(derived)==n+1
+            # Independently rebuilt exact physical root, same logical revision.
+            tree=None
+            for key,value in current.store.items(current.tree):tree=current.store.changed(tree,key,value)
+            pin=current.store.commit({},expected=current.root_binding,staged=tree)
+            assert pin.revision==current.revision and pin!=current.root_binding
+            next_current=read_current(fixture)
+            b=policies.checked_selection(next_current,reads)
+            assert b==a and b is not a and len(derived)==n+2
+            # Genuinely changed policy on an owned prepared generation.
+            before=next_current.record('policy/custom_structs','Pair');after=copy.deepcopy(before)
+            after['size']+=2
+            changes=primary.selected_replacement(next_current,'policy/custom_structs',[before],[after])
+            staged=next_current.store.stage(changes,expected=next_current.root_binding)
+            proposed=primary.AppendCurrent(next_current.store,staged,next_current.owner,next_current.store.bound_source)
+            with pytest.raises(ValueError,match='dependency changed'):policies.checked_selection(proposed,reads)
+            assert len(derived)==n+3
+            # A successful proof is still subject to fresh consumed-byte checks.
+            ref=next_current.store.find(next_current.tree,primary.rk(next_current.owner,'policy/custom_structs','Pair'))
+            with next_current.store.data.open('r+b') as stream:
+                stream.seek(ref.offset+ref.size-1);old=stream.read(1)
+                stream.seek(ref.offset+ref.size-1);stream.write(bytes([old[0]^1]));stream.flush()
+            try:
+                assert policies.checked_selection(next_current,reads) is b
+                with pytest.raises(ValueError,match='digest|bytes|changed'):resources.before_publish()
+            finally:
+                with next_current.store.data.open('r+b') as stream:
+                    stream.seek(ref.offset+ref.size-1);stream.write(old);stream.flush()
+        assert frame.policy_claims==[]
+        with resources.operation():
+            c=policies.checked_selection(read_current(fixture),reads)
+            assert c==a and c is not a

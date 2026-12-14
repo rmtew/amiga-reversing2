@@ -1815,6 +1815,18 @@ def _publication_identity(value):
         if value.index.legacy is not None:raise TypeError('legacy index requires full verification')
         return ('metadata', str(value.root), str(value.index.root), value.groups,
                 _publication_identity(value.descriptor), value.index.domain, value.index.typed)
+    from collections.abc import Mapping
+    if isinstance(value,Mapping) and not isinstance(value,dict):
+        # The append view is an immutable primary root, not an unsupported
+        # mutable manifest. Bind its physical generation and canonical owner;
+        # logical equality cannot substitute a different committed packing.
+        from .definition_append_current import Groups,Extent
+        if type(value) is Groups:
+            current=value.current
+            current.store._owned(current.tree)
+            current.store._frame()
+            root=('extent',current.tree.wire().hex()) if isinstance(current.tree,Extent) else ('prepared',_ProofOwnerReference(current.tree))
+            return ('append-groups',str(current.store.data.absolute()),current.owner,root)
     if isinstance(value, dict):
         return ('dict', frozenset((_publication_identity(k), _publication_identity(v)) for k,v in value.items()))
     if isinstance(value, (list,tuple)):
