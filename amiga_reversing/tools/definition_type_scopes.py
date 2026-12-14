@@ -546,6 +546,11 @@ def dependencies(groups,*,record=None):
 
 
 def current_dependencies(record,current):
+    if 'proof_generation' in record:
+        from .definition_generation_proof import require
+        try:require(current,record['proof_generation'])
+        except ValueError:return False
+        return True
     if record.get('binding')!={k:current.manifest['header'][k] for k in ('input','backend_sha256','context')}:return False
     from . import definition_policy_records as policies
     if 'policy_reads' in record:

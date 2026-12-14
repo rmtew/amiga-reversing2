@@ -33,6 +33,10 @@ def require_region_input(current,definition,*,selected=False,values=None):
     """Validate imported positive/negative dependencies without making a DTO."""
     from . import definition_policy_records as policies
     inputs=definition.get('policy_inputs',{})
+    if 'proof_generation' in inputs:
+        from .definition_generation_proof import require
+        try:require(current,inputs['proof_generation'])
+        except ValueError as error:raise scopes.WiderAnalysisRequired(str(error)) from error
     if inputs.get('schema')!='accepted-region-policy-v1' or 'reads' not in inputs:
         raise scopes.WiderAnalysisRequired('region policy needs current-definition admission')
     selectors=inputs.get('selectors',{})
@@ -1506,6 +1510,9 @@ def owned_record_claim(current,name,definition=None):
     all other fields, contributions, labels and control dependencies stay exact.
     """
     record=current._borrow_value(name)
+    if 'proof_generation' in record:
+        from .definition_generation_proof import require
+        require(current,record['proof_generation']);return record
     recipe=record.get('region_storage')
     if definition is None:definition=recipe['region'] if recipe else record
     if (record.get('closed') is not True
@@ -1521,7 +1528,12 @@ def owned_record_claim(current,name,definition=None):
 def save(current, directory, source, intents, *, pending, objects, comments):
     """One native region/reader transaction on the shared atomic publisher."""
     logical=getattr(current.store,'backend',None)=='append-first'
-    mutations=[]
+    mutations=[];generation_replacements={}
+    def replace_proof(path,after):
+        if 'proof_generation' in record:generation_replacements[path]=after
+        else:
+            from .definition_mutation_batch import proof_contribution
+            mutations.append(proof_contribution(current,path,after))
     import time
 
     from amiga_reversing.disasm import restoration_definition_intents as definitions
@@ -1558,6 +1570,9 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if type_edit:
         type_name=intents[0][1]['previous_name'];new_type_name=intents[0][1]['name']
         type_record=current.value(scopes.PREFIX+type_name)
+        if 'proof_generation' in type_record:
+            from .definition_generation_proof import require
+            require(current,type_record['proof_generation'])
         type_frontier=type_record.get('region_type_frontier',{})
         if (type_frontier.get('schema')!='accepted-region-type-frontier-v1' or type_frontier.get('state')!='complete'
                 or type_frontier.get('binding')!=binding(current.manifest['header'])):
@@ -1618,6 +1633,9 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     if key not in groups:
         raise scopes.WiderAnalysisRequired("region ownership not admitted")
     record = current._borrow_value(key)
+    if 'proof_generation' in record:
+        from .definition_generation_proof import require
+        require(current,record['proof_generation'])
     recipe = record.get("region_storage")
     if not recipe or recipe.get("schema") != SCHEMA or "fixed" not in recipe:
         raise scopes.WiderAnalysisRequired("region storage output not admitted")
@@ -1628,7 +1646,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     context_views=current._borrow_value('source_routine_inputs') if contextual and 'source_routine_inputs' in groups else []
     if contextual and (not call_edit or [_entry_reader_identity(v) for v in context_views]!=recipe['entry_readers']):
         raise scopes.WiderAnalysisRequired('caller/entry reader ownership is absent or moved')
-    if any(token(groups.get(name)) != value for name, value in fixed_current(recipe,current).items()):
+    if 'proof_generation' not in record and any(token(groups.get(name)) != value for name, value in fixed_current(recipe,current).items()):
         raise scopes.WiderAnalysisRequired("region control or effect context moved")
     for name in (
         "source_record_views",
@@ -1661,6 +1679,10 @@ def save(current, directory, source, intents, *, pending, objects, comments):
     old_policy['entry_register_seeds']=before_seeds
     policy = dict(old_policy)
     authored = []
+    proof_owner=None
+    if 'proof_generation' in record:
+        from .definition_generation_proof import reader
+        proof_owner=reader(current,record['proof_generation']['name'])
     type_policy=None;type_seed_rows=[];type_regions={};type_inputs={};type_input_only={}
     if type_edit:
         if recipe.get('entry_readers'):raise scopes.WiderAnalysisRequired('explicit contextual entry generation requires its own complete output')
@@ -1672,7 +1694,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             if rk!=f"{definition['start']:08x}" or definition.get('source_owner')!=current.owner:
                 raise scopes.WiderAnalysisRequired('type consumer canonical owner differs')
             (type_regions if rk in type_frontier['regions'] else type_input_only)[rk]=region_input(current,definition,generation=policy_generation)
-            type_inputs[rk]=current.value(scopes.ROUTINES+rk)
+            type_inputs[rk]=(proof_owner.member(current,scopes.ROUTINES+rk) if proof_owner is not None else current.value(scopes.ROUTINES+rk))
             if rk in type_frontier.get('input_only',{}):check_retained_type_outputs(current,definition)
         if (type_frontier['writer'] not in type_regions or not set(recipe['readers'])<=set(type_regions)
                 or any(sum(r['start']<=site<r['end'] for r in type_regions.values())!=1 for site in type_frontier['source_sites'])
@@ -1762,7 +1784,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         for producer in recipe["producers"]:
             name = scopes.ROUTINES + producer
             producer_descriptors[name] = groups[name]
-            producer_records[producer] = current._borrow_value(name)
+            producer_records[producer] = proof_owner.member(current,name) if proof_owner is not None else current._borrow_value(name)
             retained = producer_records[producer]["region_storage"]
             require_bound_recipe(retained, subject_binding)
             if (
@@ -2070,9 +2092,9 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         new_record['region_storage']['region']=renamed_definition(recipe['region'])
         new_record['region_storage']['readers']={k:renamed_definition(v) for k,v in recipe['readers'].items()}
         from .definition_mutation_batch import proof_contribution
-        mutations.append(proof_contribution(current,scopes.PREFIX+type_name,None))
+        replace_proof(scopes.PREFIX+type_name,None)
         next_frontier={**type_frontier,**{kind:{k:renamed_definition(v) for k,v in type_frontier.get(kind,{}).items()} for kind in ('regions','input_only')}}
-        mutations.append(proof_contribution(current,scopes.PREFIX+new_type_name,{**type_record,'name':new_type_name,'region_type_frontier':next_frontier}))
+        replace_proof(scopes.PREFIX+new_type_name,{**type_record,'name':new_type_name,'region_type_frontier':next_frontier})
         for rk,r in (type_regions|type_input_only).items():
             if rk==type_frontier['writer']:continue
             previous=type_inputs[rk]
@@ -2086,63 +2108,67 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 basis['policy']['custom_structs']=type_policy['custom_structs']
                 basis['policy']['entry_register_seeds']=[{**s,'struct_name':new_type_name} if s.get('struct_name')==type_name else s for s in selected['entry_register_seeds']]
                 following['control_subject']=scopes.control_subject(basis,policy_generation.units(r['start'],r['end']),following.get('calls',[]),native_call_inputs=following.get('native_call_inputs'))
-            mutations.append(proof_contribution(current,scopes.ROUTINES+rk,following))
+            replace_proof(scopes.ROUTINES+rk,following)
             producer_descriptors[scopes.ROUTINES+rk]=groups[scopes.ROUTINES+rk]
-    # The ordinary control certificate follows the current input roles too.
-    mini = work.copy(recipe["control_document"])
-    # The legacy control certificate is a derived digest. Its DTO is request
-    # owned; authoritative definitions stay at their primary keyed roots.
-    mini['policy'].update({k:policy[k] for k in ('custom_structs','entry_register_seeds','function_summaries')})
-    from . import definition_policy_records as policy_records
-    selected=policy_records.selection(current,recipe['region']['policy_inputs']['selectors'])
-    mini['policy']['seeded_code_entrypoints']=selected['seeded_code_entrypoints']
-    # Proofs consume proposed PRIMARY records, not a proposed owner-root ID.
-    # Borrow the affected delta over the authenticated parent. Only the atomic
-    # publisher builds a durable root; persisting here creates unreachable
-    # intermediate roots and pulls their routing pages into the final read set.
-    effective=groups.proposed(changes) if not logical else None
-    # Consume the actual staged primary order, not a replacement-in-place DTO:
-    # a renamed author ID may receive a new ordinal at the same callable target.
-    selected_after=policy if logical else policy_records.selection(current,recipe['region']['policy_inputs']['selectors'],groups=effective)
-    mini['policy'].update(selected_after)
-    if contextual:
-        from .definition_policy_records import semantic_entry
-        for view in context_updates:
-            view['entry_definition']=bind_region(view['entry_definition'],effective)
-            reader_key=scopes.ROUTINES+f"{view['start']:08x}"
-            producer_descriptors[reader_key]=groups[reader_key]
-            before_reader=current._borrow_value(reader_key)
-            next_reader={**before_reader,'input_roles':view['inputs'],'entry_import':semantic_entry(context_updates)}
-            if 'policy_selectors' in next_reader:
-                next_reader=policy_records.bind_proof(next_reader,effective)
-            changes[reader_key]=cc._group(current.store.root,['source_routine_boundaries',f"{view['start']:08x}"],next_reader)
-        changes['source_routine_inputs']=cc._group(current.store.root,['source_routine_inputs'],context_updates)
-        effective=effective.proposed(changes)
-    if not logical:new_record['region_storage']['region']=bind_region(recipe['region'],effective)
-    if primary_source:
-        control_units=[primary.unit(primary.read(current,d)) for d in source_before.values()
-                       if start<=d['start']<end]
-        new_record['control_subject']=scopes.control_subject(mini,control_units,record['calls'],native_call_inputs=record.get('native_call_inputs'))
+    if 'proof_generation' not in record:
+        # The ordinary control certificate follows the current input roles too.
+        mini = work.copy(recipe["control_document"])
+        # The legacy control certificate is a derived digest. Its DTO is request
+        # owned; authoritative definitions stay at their primary keyed roots.
+        mini['policy'].update({k:policy[k] for k in ('custom_structs','entry_register_seeds','function_summaries')})
+        from . import definition_policy_records as policy_records
+        selected=policy_records.selection(current,recipe['region']['policy_inputs']['selectors'])
+        mini['policy']['seeded_code_entrypoints']=selected['seeded_code_entrypoints']
+        # Proofs consume proposed PRIMARY records, not a proposed owner-root ID.
+        # Borrow the affected delta over the authenticated parent. Only the atomic
+        # publisher builds a durable root; persisting here creates unreachable
+        # intermediate roots and pulls their routing pages into the final read set.
+        effective=groups.proposed(changes) if not logical else None
+        # Consume the actual staged primary order, not a replacement-in-place DTO:
+        # a renamed author ID may receive a new ordinal at the same callable target.
+        selected_after=policy if logical else policy_records.selection(current,recipe['region']['policy_inputs']['selectors'],groups=effective)
+        mini['policy'].update(selected_after)
+        if contextual:
+            from .definition_policy_records import semantic_entry
+            for view in context_updates:
+                view['entry_definition']=bind_region(view['entry_definition'],effective)
+                reader_key=scopes.ROUTINES+f"{view['start']:08x}"
+                producer_descriptors[reader_key]=groups[reader_key]
+                before_reader=current._borrow_value(reader_key)
+                next_reader={**before_reader,'input_roles':view['inputs'],'entry_import':semantic_entry(context_updates)}
+                if 'policy_selectors' in next_reader:
+                    next_reader=policy_records.bind_proof(next_reader,effective)
+                changes[reader_key]=cc._group(current.store.root,['source_routine_boundaries',f"{view['start']:08x}"],next_reader)
+            changes['source_routine_inputs']=cc._group(current.store.root,['source_routine_inputs'],context_updates)
+            effective=effective.proposed(changes)
+        if not logical:new_record['region_storage']['region']=bind_region(recipe['region'],effective)
+        if primary_source:
+            control_units=[primary.unit(primary.read(current,d)) for d in source_before.values()
+                           if start<=d['start']<end]
+            new_record['control_subject']=scopes.control_subject(mini,control_units,record['calls'],native_call_inputs=record.get('native_call_inputs'))
+        else:
+            new_record["control_subject"] = scopes.control_subject(
+                mini,
+                [
+                    v
+                    for _, v in sum(
+                        [
+                            current._chunk("source_selections", d)
+                            for d in source_before.values()
+                        ],
+                        [],
+                    )
+                    if start <= v["source_offset"] < end
+                ],
+                record["calls"],
+                native_call_inputs=record.get('native_call_inputs'),
+            )
+        new_record["input_roles"] = new_roles
+        if logical:mutations.append(scalar_replacement(current,key,new_record))
+        else:changes[key] = cc._group(current.store.root, ['source_routine_boundaries', f'{start:08x}'], new_record)
     else:
-        new_record["control_subject"] = scopes.control_subject(
-            mini,
-            [
-                v
-                for _, v in sum(
-                    [
-                        current._chunk("source_selections", d)
-                        for d in source_before.values()
-                    ],
-                    [],
-                )
-                if start <= v["source_offset"] < end
-            ],
-            record["calls"],
-            native_call_inputs=record.get('native_call_inputs'),
-        )
-    new_record["input_roles"] = new_roles
-    if logical:mutations.append(scalar_replacement(current,key,new_record))
-    else:changes[key] = cc._group(current.store.root, ['source_routine_boundaries', f'{start:08x}'], new_record)
+        new_record['input_roles']=new_roles
+        replace_proof(key,new_record)
     if logical and comments:raise scopes.WiderAnalysisRequired('mixed regional authored comments need keyed annotation claims')
     if comments:
         comment_rows = work.copy(current._borrow_value("policy/entry_comments"))
@@ -2155,9 +2181,25 @@ def save(current, directory, source, intents, *, pending, objects, comments):
         )
 
     producer_inputs={scopes.ROUTINES+f"{r['start']:08x}":r for r in recipe['readers'].values()}
-    producer_claims={name:owned_record_claim(current,name,producer_inputs.get(name)) for name in producer_descriptors}
+    producer_claims={} if 'proof_generation' in record else {name:owned_record_claim(current,name,producer_inputs.get(name)) for name in producer_descriptors}
 
     def guard(_base, live):
+        if 'proof_generation' in record:
+            from .definition_generation_proof import require
+            try:require(live,record['proof_generation'])
+            except ValueError as error:raise cc.DefinitionDependencyConflict(['affected generation input']) from error
+            # Canonical generation claims cover member ownership, all policy
+            # selectors/absence, metadata leaves and producer domains. External
+            # inferred callees retain their independently authenticated import.
+            imported_ids=set()
+            for output in outputs:
+                for imported in getattr(output,'call_inputs',()):
+                    identity=(imported.entry,imported.identity)
+                    if identity in imported_ids:continue
+                    imported_ids.add(identity)
+                    try:imported.require_current(live)
+                    except ValueError as error:raise cc.DefinitionDependencyConflict(['accepted native callee input']) from error
+            return
         if type_edit:
             if live.value(scopes.PREFIX+type_name)!=type_record or policies.row(live,'custom_structs',new_type_name) is not None:
                 raise cc.DefinitionDependencyConflict(['type consumer ownership/namespace'])
@@ -2198,7 +2240,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             if live.manifest['groups'][symbols.GROUP]!=groups[symbols.GROUP]:
                 raise cc.DefinitionDependencyConflict(['canonical source imports'])
             if primary_source:primary.verify_sites(live,expression_before)
-        moved = [n for n, v in fixed_current(recipe,live).items()
+        moved = [] if 'proof_generation' in record else [n for n, v in fixed_current(recipe,live).items()
                  if token(live.manifest["groups"].get(n)) != v]
         if moved:
             raise cc.DefinitionDependencyConflict(["region control/effects: " + ", ".join(moved)])
@@ -2223,7 +2265,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             try:require_region_input(live,definition)
             except scopes.WiderAnalysisRequired as error:
                 raise cc.DefinitionDependencyConflict(['region policy dependency']) from error
-        for n, d in producer_descriptors.items():
+        for n, d in (() if 'proof_generation' in record else producer_descriptors.items()):
             if n not in live.manifest["groups"] or owned_record_claim(live,n,producer_inputs.get(n))!=producer_claims[n]:
                 raise cc.DefinitionDependencyConflict(["storage contribution"])
         if scopes.seed_rows(live, start, end) != before_seeds:
@@ -2243,7 +2285,7 @@ def save(current, directory, source, intents, *, pending, objects, comments):
             ):
                 raise cc.DefinitionDependencyConflict(["region output cell"])
 
-    guard.publication_inputs=('owned-region-storage-v3',subject_binding,recipe,expected_types,observation_contract,type_record,type_seed_rows,
+    guard.publication_inputs=('accepted-generation-v1',record['proof_generation']) if 'proof_generation' in record else ('owned-region-storage-v3',subject_binding,recipe,expected_types,observation_contract,type_record,type_seed_rows,
         before_seeds,reader_seeds,producer_descriptors,producer_claims,source_before,model_before,expression_before,
         groups[symbols.GROUP] if canonical else None,owned_control,call_key if call_edit else None,call_record_descriptor,
         groups.get('source_routine_inputs') if contextual else None,callable_name if call_edit else None,callable_name_before if call_edit else None,
@@ -2326,9 +2368,13 @@ def save(current, directory, source, intents, *, pending, objects, comments):
                 'after':[canonical_declaration(r,policy['custom_structs']) for r in native['candidate_globals']['declarations'] if r.get('nominal_type_plus_one') and policy['custom_structs'][r['nominal_type_plus_one']-1]['name']==new_type_name]}
             declaration_blocks=[{k:[declaration_key(r) for r in v] for k,v in declarations.items()}]
         proof_keys=([scopes.PREFIX+new_type_name]+[scopes.ROUTINES+rk for rk in type_inputs] if type_edit else [key])
+        affected_proof=None
+        if generation_replacements:
+            from .definition_generation_proof import GenerationReplacement
+            affected_proof=GenerationReplacement(current,record['proof_generation'],generation_replacements,groups=mutations)
         changed=current.publish_batch(MutationBatch.prepare(current,mutations,
             {'source':source_before,'observations':model_before,'inputs':guard.publication_inputs},
-            reconcile=guard,native_results=outputs,
+            reconcile=guard,native_results=outputs,affected_proof=affected_proof,
             semantic={'declarations':declarations,'declaration_order_blocks':declaration_blocks,
                 'policy_order_blocks':{'policy/custom_structs':[{'before':[type_name],'after':[new_type_name]}]} if type_edit else {},
                 'proof_keys':proof_keys,'authored':authored}))

@@ -727,3 +727,149 @@ def test_affected_generation_abort_releases_native_lifetime(tmp_path,stage,monke
         saved=client.complete(request())
         assert 'RenamedPair_second' in str(client.call('inspect',source_offset=start+44,expected_revision=saved['revision'],include_outgoing_references=True))
         assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_active_generation_publication_has_one_proof_owner(tmp_path,disk,monkeypatch,record_property):
+    from tests.test_restore_append_region_frontier import case,Client,admit
+    from amiga_reversing.tools.definition_append_store import AppendStore,Extent
+    from amiga_reversing.tools import definition_resources as resources
+    with case(tmp_path,disk,'code',64) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        row=client.call('inspect',expected_revision=base,source_offset=start+44)
+        reads={};written={};fresh=[];rebinding=[]
+        from amiga_reversing.tools.definition_mutation_batch import GroupMutation
+        prepare=GroupMutation.prepare.__func__;scalar_proofs=[]
+        def count_prepare(cls,current,path,*args,**kwargs):
+            if path.startswith(('source_type_inputs/','source_routine_boundaries/')):scalar_proofs.append(path)
+            return prepare(cls,current,path,*args,**kwargs)
+        from amiga_reversing.tools import definition_region_storage as regions
+        save=regions.save
+        def selected_save(*args,**kwargs):
+            try:return save(*args,**kwargs)
+            except ValueError as error:raise AssertionError('generation publication: '+str(error)) from error
+        value=AppendStore.value;leaf=AppendStore.leaf;put=AppendStore.put;check=resources.before_publish;bind=primary.bind_captured_proofs
+        def capture_value(store,key,ref):
+            result=value(store,key,ref)
+            if isinstance(ref,Extent):reads[(str(store.data.absolute()),ref.offset,ref.size)]=key
+            return result
+        meanings={}
+        def capture_leaf(store,key,value_):
+            result=leaf(store,key,value_);meanings[result.value.meaning]=key;return result
+        def capture_put(store,raw,meaning,*args,**kwargs):
+            ref=put(store,raw,meaning,*args,**kwargs)
+            if meaning in meanings:written[(str(store.data.absolute()),ref.offset,ref.size)]=meanings[meaning]
+            return ref
+        def capture_check():
+            frame=resources.current()
+            for span,(identity,category) in frame.extents.items():
+                key=written.get(span,reads.get(span))
+                if key:fresh.append((key,span[2],identity,category))
+            return check()
+        def bind_once(current,keys,**kwargs):
+            rebinding.extend(keys);return bind(current,keys,**kwargs)
+        with monkeypatch.context() as local:
+            local.setattr(AppendStore,'value',capture_value);local.setattr(AppendStore,'leaf',capture_leaf)
+            local.setattr(AppendStore,'put',capture_put);local.setattr(resources,'before_publish',capture_check)
+            local.setattr(primary,'bind_captured_proofs',bind_once)
+            local.setattr(GroupMutation,'prepare',classmethod(count_prepare))
+            local.setattr(regions,'save',selected_save)
+            local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('no whole-owner generation fallback')))
+            saved=client.complete(client.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',
+                context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},
+                evidence={'reason':'A single generation owns exact publication claims.','evidence_refs':[row['locator']['row_key']]}))
+        record_property('generation_publication',json.dumps({'rebinding':rebinding,'fresh_extent_inputs':fresh,'changed_record_keys':list(written.values())}))
+        assert not rebinding,'ordinary publication rebinds persisted per-routine templates'
+        assert not scalar_proofs,'reducer still produces per-routine scalar certificates'
+        assert any('source_region_generation/' in key for key in written.values()),'no primary generation proof published'
+        assert any(primary.SEP+'accepted_source_program'+primary.SEP in key for key,_,_,_ in fresh),'fresh changed source omitted'
+        assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base
+
+@pytest.mark.parametrize('damage',['wrong_member','unknown','missing_policy','source_absence','missing_family','source_identity'])
+def test_generation_proof_refuses_unowned_or_unknown_current_claims(tmp_path,damage,monkeypatch):
+    from tests.test_restore_append_region_frontier import case,Client,admit,read_current
+    from amiga_reversing.tools import definition_generation_proof as generation,definition_owned_program as owned
+    from tests.restore_workflow.cases import OperationRefusal
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);admit(client)
+        with resources.operation():
+            current=read_current(fixture);name=scopes.PREFIX+'Pair';member=current.record(name,'$')
+            gid=member['generation'];before=current.value(gid);after=json.loads(json.dumps(before))
+            if damage=='wrong_member':
+                changes=primary.group_values(current.owner,name,{**member,'member':scopes.ROUTINES+f'{start:08x}'})
+            elif damage=='source_identity':
+                key=primary.rk(current.owner,owned.GROUP,owned.key(0,0))
+                value=json.loads(json.dumps(current.store.get(current.tree,key)))
+                value['value'][4]['target_cpu']=1 if value['value'][4]['target_cpu']==0 else 0
+                changes={key:value}
+            elif damage=='missing_family':
+                changes={primary.sk(current.owner,gid):None}
+            elif damage=='source_absence':
+                row=current.store.get(current.tree,primary.mk(current.owner,owned.GROUP,owned.key(0,start)))
+                changes={primary.mk(current.owner,owned.GROUP,owned.key(0,start+1)):row}
+            else:
+                if damage=='unknown':after['state']='unknown'
+                else:after['claims']['views'].pop(next(iter(after['claims']['views'])))
+                changes=primary.selected_replacement(current,gid,before,after)
+            pin=current.store.commit(changes,expected=current.root_binding)
+        row=client.call('inspect',source_offset=start+44,expected_revision=pin.revision)
+        with monkeypatch.context() as local:
+            local.setattr(primary.AppendCurrent,'document',lambda *a,**kw: (_ for _ in ()).throw(AssertionError('generation evidence cannot widen from missing claims')))
+            with pytest.raises(OperationRefusal,match='generation|claim|member|unknown'):
+                client.complete(client.call('interpret',expected_revision=pin.revision,command_id='target.custom_struct.rename',
+                    context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},
+                    evidence={'reason':'Refuse unowned generation evidence.','evidence_refs':[row['locator']['row_key']]}))
+        assert client.call('state')['revision']==pin.revision
+
+
+def test_generation_range_routes_remain_in_original_budget(tmp_path,monkeypatch):
+    from tests.test_restore_append_region_frontier import case,Client,admit
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.index_budget import BUDGET,violations
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        row=client.call('inspect',source_offset=start+44,expected_revision=base)
+        once=[]
+        with measured(allocation_counts=True) as work,monkeypatch.context() as local:
+            # Patch below the observer wrapper only for injected calls: each
+            # real invocation still crosses its registered measured boundary.
+            observer=AppendStore.select_ranges
+            def observed_excess(store,tree,prefixes):
+                if not once:
+                    once.append(True)
+                    for _ in range(BUDGET.routes+1):observer(store,tree,(primary.sk(store.logical_owner,'policy/custom_structs'),))
+                return observer(store,tree,prefixes)
+            local.setattr(AppendStore,'select_ranges',observed_excess)
+            set_phase('deliberate_generation_range_excess')
+            saved=client.complete(client.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',
+                context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},
+                evidence={'reason':'Keep batched range work visible.','evidence_refs':[row['locator']['row_key']]}))
+        assert saved['revision']!=base and once
+        assert any('budget_total_routes' in error for error in violations(work)),violations(work)
+
+
+def test_generation_range_frontier_keeps_exact_scope_and_lazy_values(tmp_path,monkeypatch):
+    from tests.test_restore_append_region_frontier import case,Client,admit,read_current
+    from amiga_reversing.tools import definition_owned_program as owned
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    with case(tmp_path,False,'code',64) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);admit(client)
+        with resources.operation():
+            current=read_current(fixture);key=primary.rk(current.owner,owned.GROUP,owned.key(0,start))
+            absent=primary.rk(current.owner,owned.GROUP,owned.key(0,start+1));reads=[];value=AppendStore.value
+            def read(store,name,ref):reads.append(name);return value(store,name,ref)
+            with monkeypatch.context() as local:
+                local.setattr(AppendStore,'value',read)
+                selected=current.store.select_ranges(current.tree,(key,absent))
+                assert not reads,'range routing fetched a value payload'
+                assert current.store.get(current.tree,absent,selection=selected) is None
+                assert not reads
+                assert current.store.get(current.tree,key,selection=selected)['value'][1]==start
+                assert reads==[key]
+            with pytest.raises(ValueError,match='outside'):
+                selected.find(current.store,current.tree,primary.rk(current.owner,owned.GROUP,owned.key(0,start+4)))
+            moved=current.store.changed_many(current.tree,{current.owner+primary.SEP+'test-only':{}})
+            with pytest.raises(ValueError,match='exact root'):
+                selected.find(current.store,moved,key)
+        with resources.operation(),pytest.raises(ValueError,match='lifetime'):
+            selected.find(current.store,current.tree,key)

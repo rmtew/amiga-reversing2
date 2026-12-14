@@ -1,0 +1,372 @@
+"""Primary region-generation evidence on the existing append authority.
+
+Participants own semantic contributions; one generation owns shared claims.
+Member routes are namespace/membership records, not independently rebound
+certificates. No history search, mutable cache or second store is involved.
+"""
+import copy,hashlib
+from pathlib import Path
+from . import definition_resources as resources,definition_policy_records as policies
+from . import definition_checkpoint as dc
+
+_SOURCE=Path(__file__);_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
+def _auth():resources.read(_SOURCE,sha256=_SHA,category='tool-source')
+
+SCHEMA='accepted-source-generation-v1'
+MEMBER='accepted-generation-member-v1'
+PREFIX='source_region_generation/'
+MARKER='proof_generation'
+
+
+def pointer(generation,name):return {'schema':MEMBER,'generation':generation,'member':name}
+def is_pointer(value):return isinstance(value,dict) and value.get('schema')==MEMBER
+
+
+def _project(reads,selectors):
+    families={}
+    for family,selection in selectors.items():
+        source=reads['families'][family]
+        families[family]={**({'empty_object':source['empty_object']} if 'empty_object' in source else {}),
+            'keys':{k:source['keys'][k] for k in selection['keys']},
+            'prefixes':{k:source['prefixes'][k] for k in selection['prefixes']}}
+    return {'schema':reads['schema'],'families':families}
+
+
+def _selectors(views):
+    return {family:{kind:sorted({key for view in views.values() for key in view[family][kind]})
+        for kind in ('keys','prefixes')} for family in policies.FAMILIES}
+
+
+def encode(current,records):
+    """Bind a complete owned replacement AFTER semantic output, once.
+
+    Source/model records remain separately addressable primary leaves. This
+    record binds their meanings, not copies of their payload or old templates.
+    """
+    _auth()
+    from . import definition_region_storage as regions,definition_owned_program as owned
+    from .definition_append_current import sk
+    views={};dependency_names=set();cells={};header=current.manifest['header']
+    binding=regions.binding(header)
+    def policy_view(selectors):
+        identity=dc.sha(dc.canonical(selectors))
+        if identity in views and views[identity]!=selectors:raise ValueError('ambiguous generation selector')
+        views[identity]=selectors;return identity
+    def compact(value):
+        if isinstance(value,list):return [compact(v) for v in value]
+        if not isinstance(value,dict):return value
+        result={}
+        for key,item in value.items():
+            if key in (MARKER,'control_subject','control_document'):continue
+            if key=='binding' and isinstance(item,dict):
+                if any(binding.get(k)!=v for k,v in item.items()):raise ValueError('generation participant binding differs')
+                result[key]={'generation_binding':sorted(item)}
+            elif key in ('dependencies','fixed') and isinstance(item,dict):
+                names=sorted(n for n in item if n not in {'policy/'+f for f in policies.FAMILIES} and n!='source_scope_epoch')
+                dependency_names.update(names);result[key]={'generation_dependencies':names}
+            elif key=='proof' and isinstance(item,dict):
+                # Actual consumers retain native counts; canonical owned facts
+                # are primary. The duplicated diagnostic dependency rows retire.
+                result[key]={k:v for k,v in item.items() if k!='dependencies'}
+            elif key=='policy_inputs':
+                if item.get('schema')!='accepted-region-policy-v1' or 'selectors' not in item:raise ValueError('unknown generation policy')
+                result[key]={'schema':item['schema'],'generation_policy':policy_view(item['selectors'])}
+            elif key=='policy_reads':continue
+            elif key=='policy_selectors':result['generation_policy']=policy_view(item)
+            else:result[key]=compact(item)
+        return result
+    members={name:compact(value) for name,value in records.items()}
+    type_members=[value for value in records.values() if 'region_type_frontier' in value]
+    if len(type_members)!=1:raise ValueError('generation needs one complete nominal consumer frontier')
+    frontier=type_members[0]['region_type_frontier']
+    # Type-consumer closure is an authenticated positive/negative namespace
+    # claim, not a per-save scan followed by a refreshed scalar fingerprint.
+    type_name=type_members[0]['name']
+    global_type={family:{'keys':[],'prefixes':[]} for family in policies.FAMILIES}
+    global_type['custom_structs']['prefixes']=['ref:'+type_name+':']
+    global_type['entry_register_seeds']['prefixes']=['type:'+type_name+':']
+    global_type['function_summaries']['prefixes']=['type:'+type_name+':']
+    policy_view(global_type)
+    if frontier.get('state')!='complete':raise ValueError('unknown generation consumer closure')
+    for key,definition in (frontier['regions']|frontier.get('input_only',{})).items():
+        name='source_routine_boundaries/'+key
+        if name not in records or definition['source_owner']!=current.owner:raise ValueError('omitted generation participant')
+        for group in (owned.GROUP,owned.PROOFS):
+            selected=cells.setdefault(group,{})
+            for prefix in policies.interval_prefixes(definition['start'],definition['end']):
+                selected['00000000:'+prefix.removesuffix(':')]={}
+    from .definition_append_current import rk,mk
+    prefixes=[route(current.owner,group,prefix) for group,spans in cells.items() for prefix in spans for route in (mk,rk)]
+    selected=current.store.select_ranges(current.tree,prefixes);source_values={}
+    for group,spans in cells.items():
+        for coordinate in spans:
+            base=mk(current.owner,group,coordinate);stem=mk(current.owner,group,'')
+            values={key[len(stem):]:current.store.get(current.tree,key,selection=selected) for key,ref in selected.items(current.store,current.tree,base)}
+            base_r=rk(current.owner,group,coordinate)
+            refs={key[len(rk(current.owner,group,'')):]:ref for key,ref in selected.items(current.store,current.tree,base_r)}
+            if set(refs)!=set(values):raise ValueError('generation owned value/metadata coverage differs')
+            spans[coordinate]=values
+            source_values.update({rk(current.owner,group,key)[len(current.owner):]:ref.meaning.hex() for key,ref in refs.items()})
+    # A shared claim is derived once by name; participant-specific key sets stay
+    # explicit in their owned view. No source payload or global order is copied.
+    # Metadata and value identities are separate primary claims. Reusing an
+    # unchanged leaf does not permit a different r-value behind unchanged m.
+    from .definition_append_current import rk
+    value_keys={rk(current.owner,group,key) for group,prefixes in cells.items() for rows in prefixes.values() for key in rows}
+    selected=current.store.select(current.tree,value_keys)
+    source_values={}
+    for key in sorted(value_keys):
+        ref=selected.find(current.store,current.tree,key)
+        if ref is None:raise ValueError('generation owned value missing')
+        source_values[key[len(current.owner):]]=ref.meaning.hex()
+    dependencies={name:current.manifest['groups'].dependency_identity(name) for name in sorted(dependency_names)}
+    reads=policies.bind_reads(current.manifest['groups'],_selectors(views))
+    return {'schema':SCHEMA,'state':'complete','binding':binding,'members':members,
+        'claims':{'policy':reads,'views':views,'dependencies':dependencies,'cells':cells,'source_values':source_values,
+            'observation_header':{k:current.manifest['groups'][owned.PROOFS].get(k) for k in ('schema','complete','scope')},
+            'producer_fields':current.record('append_policy_fields','$'),
+            'coverage':current.record('append_coverage','$'),
+            'absent_groups':{name:current.store.get(current.tree,sk(current.owner,name))
+                for name in ('source_record_views','source_routine_inputs','source_expression_ownership')}}}
+
+
+class GenerationReader:
+    """One exact-root/frame handle to the authoritative generation record."""
+    def __init__(self,current,name):
+        _auth()
+        from .definition_append_current import rk,sk,group_values
+        self.store,self.tree,self.owner,self.frame=current.store,current.tree,current.owner,resources.current()
+        self.name=name;key=rk(current.owner,name,'$')
+        self.selection=current.store.select(current.tree,(key,sk(current.owner,name)))
+        reference=self.selection.find(current.store,current.tree,key)
+        if reference is None:raise ValueError('generation record missing')
+        self.identity=reference.meaning.hex()
+        outer=current.store.get(current.tree,key,selection=self.selection)
+        if outer.get('kind')!='record':raise ValueError('generation primary value kind differs')
+        self.record=outer['value']
+        if current.store.get(current.tree,sk(current.owner,name),selection=self.selection)!=group_values(current.owner,name,{})[sk(current.owner,name)]:
+            raise ValueError('generation primary family missing/changed')
+        if (set(self.record)!={'schema','state','binding','members','claims'} or
+            self.record.get('schema')!=SCHEMA or self.record.get('state')!='complete' or
+            set(self.record['claims'])!={'policy','views','dependencies','cells','source_values','observation_header','producer_fields','coverage','absent_groups'}):
+            raise ValueError('unknown generation record')
+        self.checked=False
+    def _scope(self,current):
+        if (resources.current() is not self.frame or current.store is not self.store or current.tree!=self.tree or current.owner!=self.owner):
+            raise ValueError('generation exact root/lifetime differs')
+    @property
+    def marker(self):return {'name':self.name,'meaning':self.identity}
+    def member(self,current,name):
+        self._scope(current)
+        if name not in self.record['members']:raise ValueError('generation member absent')
+        claims=self.record['claims'];marker=self.marker
+        def expand(value):
+            if isinstance(value,list):return [expand(v) for v in value]
+            if not isinstance(value,dict):return value
+            if set(value)=={'generation_binding'}:return {k:self.record['binding'][k] for k in value['generation_binding']}
+            if set(value)=={'generation_dependencies'}:return {k:claims['dependencies'][k] for k in value['generation_dependencies']}
+            result={}
+            for key,item in value.items():
+                if key=='generation_policy':
+                    if item not in claims['views']:raise ValueError('missing generation policy view')
+                    selectors=claims['views'][item]
+                    result['policy_selectors']=selectors;result['policy_reads']=_project(claims['policy'],selectors)
+                elif key=='policy_inputs' and 'generation_policy' in item:
+                    if item['generation_policy'] not in claims['views']:raise ValueError('missing generation policy view')
+                    selectors=claims['views'][item['generation_policy']]
+                    result[key]={'schema':item['schema'],'selectors':selectors,'reads':_project(claims['policy'],selectors),MARKER:marker}
+                else:result[key]=expand(item)
+            return result
+        return {**expand(self.record['members'][name]),MARKER:marker}
+    def require(self,current,marker):
+        self._scope(current)
+        if marker!=self.marker:raise ValueError('generation evidence changed')
+        if self.checked:return
+        from .definition_region_storage import binding
+        from .definition_append_current import mk,sk,rk,group_values
+        from . import definition_owned_program as owned
+        if self.record['binding']!=binding(current.manifest['header']):raise ValueError('generation canonical owner changed')
+        claims=self.record['claims']
+        namespace={}
+        for name in self.record['members']:
+            expected=group_values(current.owner,name,pointer(self.name,name))
+            namespace.update({key:expected[key] for key in (sk(current.owner,name),rk(current.owner,name,'$'))})
+        namespace.update({sk(current.owner,name):value for name,value in claims['absent_groups'].items()})
+        selection=current.store.select(current.tree,namespace)
+        if any(current.store.get(current.tree,key,selection=selection)!=value for key,value in namespace.items()):
+            raise ValueError('generation membership/negative producer namespace changed')
+        if current.record('append_policy_fields','$')!=claims['producer_fields'] or current.record('append_coverage','$')!=claims['coverage']:
+            raise ValueError('generation producer coverage changed/unknown')
+        policies.checked_selections(current,[_project(claims['policy'],view) for view in claims['views'].values()])
+        for name,expected in claims['dependencies'].items():
+            if name not in current.manifest['groups'] or current.manifest['groups'].dependency_identity(name)!=expected:
+                raise ValueError('generation shared dependency changed: '+name)
+        prefixes=[route(current.owner,group,prefix) for group,spans in claims['cells'].items() for prefix in spans for route in (mk,rk)]
+        self.source_selection=current.store.select_ranges(current.tree,prefixes)
+        source_values={}
+        for group,spans in claims['cells'].items():
+            for prefix,expected in spans.items():
+                base=mk(current.owner,group,prefix);stem=mk(current.owner,group,'')
+                actual={key[len(stem):]:current.store.get(current.tree,key,selection=self.source_selection) for key,ref in self.source_selection.items(current.store,current.tree,base)}
+                if actual!=expected:raise ValueError('generation owned leaf/absence changed')
+                refs={key[len(rk(current.owner,group,'')):]:ref for key,ref in self.source_selection.items(current.store,current.tree,rk(current.owner,group,prefix))}
+                if set(refs)!=set(actual):raise ValueError('generation owned value/metadata coverage changed')
+                source_values.update({rk(current.owner,group,key)[len(current.owner):]:ref.meaning.hex() for key,ref in refs.items()})
+        if source_values!=claims['source_values']:raise ValueError('generation owned value identity changed')
+        if {k:current.manifest['groups'][owned.PROOFS].get(k) for k in ('schema','complete','scope')}!=claims['observation_header']:
+            raise ValueError('generation observation coverage unknown/changed')
+        self.checked=True
+
+
+def reader(current,name):
+    # Typed operation ownership, never a global cross-request cache. A reader
+    # owns exactly one generation and checks the exact root/frame on every use.
+    holders=getattr(current,'_generation_readers',None)
+    if holders is None:holders={};current._generation_readers=holders
+    if name not in holders:holders[name]=GenerationReader(current,name)
+    return holders[name]
+
+
+def resolve(current,value,*,name):
+    if not is_pointer(value):return value
+    if set(value)!={'schema','generation','member'} or value['member']!=name:raise ValueError('malformed/wrong generation member')
+    return reader(current,value['generation']).member(current,value['member'])
+
+
+def require(current,marker):reader(current,marker['name']).require(current,marker)
+
+
+def consolidate_admission(current,records):
+    """Fresh complete admission only. Existing data is neither scanned nor migrated."""
+    from .definition_append_current import group_values
+    result={};owned_members={}
+    for name,record in list(records.items()):
+        frontier=record.get('region_type_frontier')
+        if not frontier:continue
+        gid=PREFIX+frontier['writer']
+        names=[name,*('source_routine_boundaries/'+key for key in frontier['regions']|frontier.get('input_only',{}))]
+        if any(member in owned_members for member in names):raise ValueError('overlapping generation producer ownership')
+        owned_members.update({member:gid for member in names})
+        members={member:records[member] for member in names}
+        generation=encode(current,members)
+        result.update(group_values(current.owner,gid,generation))
+        for member in members:result.update(group_values(current.owner,member,pointer(gid,member)))
+    return result
+
+
+def update(current,changes,replacements):
+    """Replace members and shared claims once, after the one semantic reducer."""
+    from .definition_append_current import AppendCurrent,group_values,sk,rk,mk
+    by_generation={};remaining={}
+    for name,after in replacements.items():
+        spec=current.store.get(current.tree,sk(current.owner,name))
+        before=current.record(name,'$') if spec is not None else None
+        if is_pointer(before):by_generation.setdefault(before['generation'],{})[name]=after
+        elif after is not None and MARKER in after:by_generation.setdefault(after[MARKER]['name'],{})[name]=after
+        else:remaining[name]=after
+    result=dict(changes)
+    for gid,updated in by_generation.items():
+        owner=reader(current,gid);owner.require(current,owner.marker)
+        records={name:owner.member(current,name) for name in owner.record['members']}
+        for name,after in updated.items():
+            if after is None:
+                records.pop(name,None)
+                for key in (sk(current.owner,name),rk(current.owner,name,'$'),mk(current.owner,name,'$')):result[key]=None
+            else:
+                records[name]=after
+                if current.store.get(current.tree,sk(current.owner,name)) is None:
+                    result.update(group_values(current.owner,name,pointer(gid,name)))
+        # Only changed semantic leaves are staged, not obsolete proof scalars.
+        tree=current.store.stage(result,tree=current.tree)
+        proposed=AppendCurrent(current.store,tree,current.owner,current.store.bound_source)
+        result.update(group_values(current.owner,gid,encode(proposed,records)))
+    return result,remaining
+
+
+class GenerationReplacement:
+    """The reducer's complete participant delta and one authenticated parent.
+
+    Pointer membership and new-name absence are checked together. The owned
+    semantic generation replaces per-member GroupMutation certificates.
+    """
+    def __init__(self,current,marker,replacements,*,groups=()):
+        from .definition_append_current import rk,sk,group_values
+        self.frame=resources.current();self.marker=resources.freeze(marker)
+        self.replacements=resources.freeze(replacements)
+        self.owner=current.owner;self.store=current.store;self.base=current.root_binding
+        owner=reader(current,marker['name']);owner.require(current,marker)
+        self.members=set(owner.record['members'])
+        self.groups=tuple(group for group in groups if group.path in owner.record['claims']['cells'])
+        self.protected={id(group) for group in self.groups}
+        for name,value in replacements.items():
+            if name not in self.members and (value is None or value.get(MARKER)!=marker):raise ValueError('new participant lacks owning generation')
+        self.namespace={};self.validated_tree=None
+        for name in set(replacements)-self.members:
+            expected=group_values(current.owner,name,pointer(marker['name'],name)) if name in self.members else {}
+            self.namespace.update({key:expected.get(key) for key in (sk(current.owner,name),rk(current.owner,name,'$'))})
+    def require(self,current):
+        if resources.current() is not self.frame or current.owner!=self.owner or current.store.data!=self.store.data:
+            raise ValueError('generation replacement owner/lifetime differs')
+        if self.validated_tree is current.tree:return
+        owner=reader(current,self.marker['name']);owner.require(current,self.marker)
+        selection=current.store.select(current.tree,self.namespace)
+        for key,expected in self.namespace.items():
+            if current.store.get(current.tree,key,selection=selection)!=expected:
+                from .definition_components import DefinitionDependencyConflict
+                raise DefinitionDependencyConflict(['generation membership/absence'])
+        # Borrow the existing selected frontier. Every used r-value is still
+        # authenticated at the CURRENT physical ref; unchanged frame objects
+        # avoid routing/parse/serialization again. A moved/repacked ref reads
+        # and authenticates independently before old native output can compose.
+        from .definition_append_current import rk
+        for group in self.groups:
+            if group.frame is not self.frame or group.pin!=self.base or group.logical_expected is None:
+                raise ValueError('generation changed-leaf ownership differs')
+            wanted={rk(current.owner,group.path,key):expected for key,expected in group.logical_expected.items()}
+            for key,expected in wanted.items():
+                ref=owner.source_selection.find(current.store,current.tree,key)
+                actual=current.store.get(current.tree,key,selection=owner.source_selection) if ref is not None else None
+                if actual!=expected:raise ValueError('generation consumed before-value changed')
+                local=key.rsplit('\x1f',1)[1]
+                pair=group.records.get(local)
+                if pair is not None and pair['before']!=(actual.get('value') if actual is not None and actual.get('kind')=='record' else None):
+                    raise ValueError('generation typed before/absence differs')
+        self.validated_tree=current.tree
+    def protects(self,group):return id(group) in self.protected
+    def metadata(self,current,group,key):
+        self.require(current)
+        owner=reader(current,self.marker['name'])
+        for prefix,rows in owner.record['claims']['cells'][group].items():
+            if key.startswith(prefix):return rows.get(key)
+        raise ValueError('changed leaf outside generation metadata coverage')
+    def publish(self,current,changes):
+        self.require(current)
+        result,unowned=update(current,changes,self.replacements)
+        if unowned:raise ValueError('unowned generation replacement')
+        return result
+
+
+def unbound_member_replacement(current,name,before,after):
+    """Low-level typed replacement, preserving evidence instead of refreshing it.
+
+    Ordinary reducers use GenerationReplacement. Direct metadata/fault controls
+    must be able to write an invalid/stale contribution and observe refusal;
+    this codec never blesses it by rebinding shared claims.
+    """
+    from .definition_append_current import group_values,sk,rk,mk
+    raw=current.record(name,'$')
+    if not is_pointer(raw):raise ValueError('not a generation member')
+    owner=reader(current,raw['generation'])
+    if owner.member(current,name)!=before:raise ValueError('generation member preimage differs')
+    replacement=copy.deepcopy(owner.record)
+    def without_marker(value):
+        if isinstance(value,dict):return {k:without_marker(v) for k,v in value.items() if k!=MARKER}
+        if isinstance(value,list):return [without_marker(v) for v in value]
+        return value
+    result={}
+    if after is None:
+        replacement['members'].pop(name)
+        result.update({key:None for key in (sk(current.owner,name),rk(current.owner,name,'$'),mk(current.owner,name,'$'))})
+    else:replacement['members'][name]=without_marker(after)
+    result.update(group_values(current.owner,owner.name,replacement))
+    return result

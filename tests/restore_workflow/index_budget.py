@@ -64,6 +64,11 @@ def violations(work):
         # Up to eight exact binding decisions per request; <=512 wire bytes.
         'budget_head_parse_bytes':4*8*512,'budget_head_parse_bytes_under_lock':8*512,
         'budget_head_written_bytes':512}
+    # Preserve the existing point limit and additionally charge new range
+    # obligations against the SAME route budget; no expanded ceiling.
+    if total.get('budget_range_routes',0):
+        routes=total.get('budget_point_routes',0)+total['budget_range_routes']
+        if routes>BUDGET.routes:errors.append(f'budget_total_routes: {routes} > {BUDGET.routes}')
     for k,limit in limits.items():
         if total.get(k,0)>limit:errors.append(f'{k}: {total[k]} > {limit}')
     for k in ('budget_index_hash_bytes','budget_index_parse_bytes','budget_index_written_bytes','budget_point_routes','index_node_lookups'):

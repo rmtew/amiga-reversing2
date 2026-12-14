@@ -102,6 +102,33 @@ class SelectedRecords:
                 else:self.frontiers[i]=child_at(a,digit(self.targets[i],p))
         return self.resolved[index]
 
+class SelectedRanges:
+    """One exact-root authenticated positive/absence frontier; values stay lazy."""
+    def __init__(self,store,tree,prefixes):
+        self.store,self.root,self.frame=store,tree,store._frame()
+        self.prefixes=tuple(sorted({key_bytes(p) for p in prefixes}));self.references={}
+        def walk(node,wanted):
+            if node is None or not wanted:return
+            kind,p,a,b=store.node(node)
+            relevant=tuple(q for q in wanted if p.startswith(q) or q.startswith(p))
+            if not relevant:return
+            if kind=='leaf':
+                if any(p.startswith(q) for q in relevant):self.references[a]=b
+                return
+            covered=any(p.startswith(q) for q in relevant)
+            slots=None if covered else {digit(q,p) for q in relevant}
+            for slot,child in a:
+                if slots is None or slot in slots:walk(child,relevant)
+        walk(tree,self.prefixes)
+    def find(self,store,tree,key):
+        if store is not self.store or tree!=self.root or store._frame() is not self.frame:
+            raise ValueError('range frontier exact root/lifetime differs')
+        if not any(key_bytes(key).startswith(p) for p in self.prefixes):raise ValueError('key outside authenticated range frontier')
+        return self.references.get(key)
+    def items(self,store,tree,prefix):
+        self.find(store,tree,prefix) # also proves an empty prefix/absence scope
+        return ((key,ref) for key,ref in self.references.items() if key.startswith(prefix))
+
 class AppendStore:
     backend='append-first'
     def __init__(self,root):
@@ -244,6 +271,7 @@ class AppendStore:
         if ref is None:raise ValueError('missing primary record identity')
         return ref.meaning.hex()
     def select(self,tree,keys):return SelectedRecords(self,tree,keys)
+    def select_ranges(self,tree,prefixes):return SelectedRanges(self,tree,prefixes)
     def get(self,tree,key,default=None,*,selection=None):
         ref=self.find(tree,key) if selection is None else selection.find(self,tree,key)
         return self.value(key,ref) if ref is not None else default

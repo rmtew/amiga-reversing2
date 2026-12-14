@@ -187,7 +187,9 @@ class AppendCurrent(cc.CurrentDefinitions):
         spec=self.store.get(self.tree,sk(self.owner,name))
         if spec is None:raise KeyError(name)
         if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required; no layout adapter')
-        if spec['mode']=='scalar':return copy.deepcopy(self.record(name,'$'))
+        if spec['mode']=='scalar':
+            from .definition_generation_proof import resolve
+            return copy.deepcopy(resolve(self,self.record(name,'$'),name=name))
         cold=self.cold_order(name,spec)
         rows={k:self.record(name,k) for k in cold['order']}
         values=list(rows.values())
@@ -227,7 +229,7 @@ class AppendCurrent(cc.CurrentDefinitions):
     def document(self):
         d=dict(self.manifest['header']);d.update(policy={},definitions={},source_globals={})
         for name in self.manifest['groups']:
-            if name in ('source_policy_inputs',owned.GROUP,owned.PROOFS) or name.startswith(('append_','source_type_inputs/','source_routine_boundaries/')):continue
+            if name in ('source_policy_inputs',owned.GROUP,owned.PROOFS) or name.startswith(('append_','source_type_inputs/','source_routine_boundaries/','source_region_generation/')):continue
             parts=name.split('/');parent=d
             for k in parts[:-1]:parent=parent.setdefault(k,{})
             parent[parts[-1]]=self.value(name)
@@ -479,11 +481,14 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
     return result
 
 
-def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=()):
+def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=(),source_proof=None):
     """Replace keyed records; cold enumeration is touched only on membership/order changes."""
     spec=current.store.get(current.tree,sk(current.owner,name));mode=spec['mode'] if mode is None else mode
     if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required')
     if mode=='scalar':
+        from .definition_generation_proof import is_pointer,unbound_member_replacement
+        if name.startswith(('source_type_inputs/','source_routine_boundaries/')) and isinstance(before,dict) and 'proof_generation' in before:
+            return unbound_member_replacement(current,name,before,after)
         old=group_values(current.owner,name,before,mode)
         if current.logical_claim(name,'$')!=old[rk(current.owner,name,'$')]:raise ValueError('append scalar before-record differs: '+name)
         return {k:v for k,v in group_values(current.owner,name,after,mode).items() if current.store.get(current.tree,k)!=v}
@@ -491,17 +496,19 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
     # queried subset or in cold global enumeration.
     prior={}
     if mode=='cells':
-        for row in before:prior[owned.key(row[0],row[1])]=current.store.get(current.tree,mk(current.owner,name,owned.key(row[0],row[1])))
+        for row in before:
+            key=owned.key(row[0],row[1])
+            prior[key]=(source_proof.metadata(current,name,key) if source_proof is not None else current.store.get(current.tree,mk(current.owner,name,key)))
     old=group_values(current.owner,name,before,mode,metadata=prior)
     new=group_values(current.owner,name,after,mode,metadata=prior)
     result={};special={sk(current.owner,name),ok(current.owner,name)}
     for key,value in old.items():
         if key in special:continue
-        if current.store.get(current.tree,key)!=value:raise ValueError('append typed before-record or alias differs: '+name)
+        if source_proof is None and current.store.get(current.tree,key)!=value:raise ValueError('append typed before-record or alias differs: '+name)
         result[key]=None
     for key,value in new.items():
         if key in special:continue
-        if key not in old and current.store.get(current.tree,key) is not None:raise ValueError('append new record/namespace collision: '+name)
+        if source_proof is None and key not in old and current.store.get(current.tree,key) is not None:raise ValueError('append new record/namespace collision: '+name)
         result[key]=value
     oldorder=old[ok(current.owner,name)];neworder=new[ok(current.owner,name)]
     replacement={**spec,'header':{**spec['header'],'count':spec['header']['count']+len(after)-len(before)},
@@ -582,14 +589,24 @@ def _publish_batch(self,batch):
     if batch.generation is not None:
         changes,generation_work=generation_changes(live,batch)
     else:
-        changes={}
+        changes={};generation_members={}
+        from .definition_generation_proof import is_pointer,MARKER
         for group in batch.groups:
             if group.logical_expected is None:raise ValueError('append batch lacks logical input claims')
-            for key,before in group.logical_expected.items():
+            protected=batch.affected_proof is not None and batch.affected_proof.protects(group)
+            for key,before in (() if protected else group.logical_expected.items()):
                 if live.logical_claim(group.path,key)!=before:raise cc.DefinitionDependencyConflict([group.path+'/'+key])
             pairs=list(group.records.values())
+            if group.path.startswith(('source_type_inputs/','source_routine_boundaries/')) and set(group.records)=={'$'}:
+                pair=pairs[0]
+                raw=live.logical_claim(group.path,'$')
+                raw_value=None if raw is None else raw.get('value')
+                if is_pointer(raw_value) or isinstance(pair['after'],dict) and MARKER in pair['after']:
+                    actual=live.value(group.path) if raw_value is not None else None
+                    if actual!=pair['before']:raise cc.DefinitionDependencyConflict(['generation participant '+group.path])
+                    generation_members[group.path]=pair['after'];continue
             if group.path in (owned.GROUP,owned.PROOFS):
-                changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],[p['after'] for p in pairs if p['after'] is not None]))
+                changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],[p['after'] for p in pairs if p['after'] is not None],source_proof=batch.affected_proof if protected else None))
             elif group.path.startswith('policy/') and group.path.split('/')[1] in policies.FAMILIES:
                 changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],
                     [p['after'] for p in pairs if p['after'] is not None],order_rekeys=batch.semantic.get('ordered_rekeys',{}).get(group.path),order_blocks=batch.semantic.get('policy_order_blocks',{}).get(group.path,())))
@@ -620,6 +637,12 @@ def _publish_batch(self,batch):
                 if live.logical_claim(owned.GROUP,key)!=self.logical_claim(owned.GROUP,key):
                     raise cc.DefinitionDependencyConflict(['comment source '+key])
             changes.update(selected_replacement(live,note['path'],note['before'],note['after']))
+    if batch.affected_proof is not None:
+        changes=batch.affected_proof.publish(live,changes)
+    if batch.generation is None and generation_members:
+        from .definition_generation_proof import update
+        changes,unowned=update(live,changes,generation_members)
+        if unowned:raise ValueError('unowned generation participant replacement')
     tree=self.store.stage(changes,expected=live.root_binding)
     proposed=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
     from .source_definition_records import AcceptedDeclarationResult
@@ -627,7 +650,14 @@ def _publish_batch(self,batch):
     if batch.generation is None and batch.groups and not (declaration_only or getattr(batch.reconcile,'owned_region_outputs',None)==batch.native_results or physical.readonly_source_replacement(live,{owned.GROUP:proposed.manifest['groups'][owned.GROUP]},batch.native_results)):
         raise ValueError('append native contribution class is not closed; no fallback')
     proof_keys=([name for name in proposed.manifest['groups'] if name.startswith(('source_type_inputs/','source_routine_boundaries/'))] if batch.generation is not None else batch.semantic['proof_keys'])
+    from .definition_generation_proof import is_pointer
+    proof_keys=[name for name in proof_keys if not is_pointer(proposed.record(name,'$'))]
     proof_changes=bind_captured_proofs(proposed,proof_keys,entry_epoch=batch.generation is not None or any(g.path=='policy/entry_register_seeds' for g in batch.groups))
+    if batch.generation is not None:
+        from .definition_generation_proof import consolidate_admission
+        tree=self.store.stage(proof_changes,tree=tree)
+        bound=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
+        proof_changes=consolidate_admission(bound,{name:bound.value(name) for name in proof_keys})
     pin=self.store.commit(proof_changes,expected=live.root_binding,staged=tree)
     changed=AppendCurrent(self.store,self.store.resolve(pin),self.owner,self.store.bound_source)
     changed.commit_profile={'scope':('append_complete_owned_generation' if batch.generation is not None else 'append_owned_annotation' if not batch.groups else 'append_owned_field_note'),'effective_parent_revision':live.revision,

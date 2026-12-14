@@ -15800,3 +15800,54 @@ native objects were rebuilt with verified allocation flags/symbols; no engine
 was rebuilt while qualification used it. Public fixture setup/admission is
 included in test elapsed, not separately timed. No integrated sweep or warm/
 cold latency loop was run, and no stale-engine timing is inherited.
+
+## Canonical affected-generation publication (after 9bcf2502)
+
+**New fresh-fixture proof schema:** `accepted-source-generation-v1`. The existing
+append authority/root and native producer remain. One primary generation owns
+semantic participants, shared policy/namespace/absence and dependency claims,
+plus owned metadata and r-value identities. Public type/routine records now
+route to members of that generation; they no longer store individually rebound
+certificates. Source/model payloads remain independent leaves. No old store is
+migrated and no second catalogue or writer is created.
+
+**Operation lifecycle:** the existing reducer produces complete region outputs
+and one `GenerationReplacement`. It binds exact base/frame and member/new-name
+claims. Full and selected producers publish the same contribution format. On
+moved HEAD, the proof validates the same logical inputs at the new exact root;
+used before-values authenticate at their current physical extents. A different
+shared input, missing/unknown coverage, namespace collision or owned-range
+change refuses/reanalyses. Frozen readers retain their exact old root. The
+existing final consumed/new byte, original/tool, HEAD and durability guards
+remain; no semantic decoding is moved under the lock.
+
+**Ownership/work:** a typed generation reader owns only one exact root/frame.
+One batched authenticated M/R range traversal proves positive and absent owned
+leaves; values remain lazy, with actual consumed r-values read/authenticated
+through the existing store. Rebase and publication use this same proof instead
+of rederiving each routine template. New range obligations are additionally
+charged against the unchanged 1,024-route ceiling; node/hash/parse/write and
+under-lock counters retain their existing boundaries. Deliberate excess-range
+and unrelated-payload controls must still fail.
+
+**Retired for the certified class:** persisted per-routine dependency/policy
+copies, full native diagnostic dependency lists, control-subject/control-document
+adapters, per-participant scalar `GroupMutation` certificates and normal
+`bind_captured_proofs` rebinding. Actual diagnostic counts are retained for their
+caller. Admission may derive full evidence once; ordinary edits do not replay
+or regenerate the owner. Other/default producers retain their genuine old
+callers and checked compatibility, not an active-class fallback. Unsupported
+multi-owner, explicit contexts and broader scope are not newly qualified.
+
+**Discriminators:** `test_active_generation_publication_has_one_proof_owner`
+fails on 9bcf2502 at both real raw/disk publication assertions. It records actual
+physical fresh-hash inputs separately from changed keys and detects both legacy
+rebinding and scalar certificate production. Wrong member, missing family/view,
+unknown state, inserted metadata/orphan values and retained r-value changes
+refuse through the normal entry. A source-address trailing-colon coverage bug
+was caught by the new absence control and corrected before qualification. Typed
+before-value/absence and current physical authentication are preserved when
+sharing the read set. No caps or native allocation ceilings are raised.
+
+Final source pin, actual work and blockers follow in the same receipt below;
+native 524 / 2,784,527 and 250 ms remain independent reds pending measurement.

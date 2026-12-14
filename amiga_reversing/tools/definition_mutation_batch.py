@@ -103,14 +103,15 @@ class MutationBatch:
     reconcile:object
     native_results:tuple
     generation:object=None
+    affected_proof:object=None
 
     @classmethod
-    def prepare(cls,current,groups,claims,*,annotations=None,semantic=None,reconcile=None,native_results=()):
+    def prepare(cls,current,groups,claims,*,annotations=None,semantic=None,reconcile=None,native_results=(),affected_proof=None):
         _auth();groups=tuple(groups)
         if len({g.path for g in groups})!=len(groups):raise ValueError('duplicate mutation family')
         if (not groups and not annotations) or any(g.owner!=owner(current) or g.revision!=current.revision or g.pin!=current.root_binding for g in groups):
             raise ValueError('mixed prepared owners/revisions')
-        return cls(owner(current),current.revision,current.root_binding,resources.current(),groups,resources.freeze(claims),resources.freeze(annotations),resources.freeze(semantic),reconcile,tuple(native_results))
+        return cls(owner(current),current.revision,current.root_binding,resources.current(),groups,resources.freeze(claims),resources.freeze(annotations),resources.freeze(semantic),reconcile,tuple(native_results),affected_proof=affected_proof)
     @classmethod
     def complete_generation(cls,current,document,owned_bodies,*,ignored=(),removed=()):
         """Complete wider producer output, before any physical record encoding.
@@ -139,14 +140,16 @@ class MutationBatch:
         if self.frame is None or self.frame is not resources.current():raise ValueError('prepared operation lifetime ended')
         if owner(current)!=self.owner or current.revision!=self.revision or current.root_binding!=self.pin:
             raise ValueError('prepared batch owner/revision differs')
-        for group in self.groups:group.require(current)
+        for group in self.groups:
+            if self.affected_proof is None or not self.affected_proof.protects(group):group.require(current)
+        if self.affected_proof is not None:self.affected_proof.require(current)
     def consume(self,current,materializer):
         _auth();self.require(current)
         token=_MATERIALIZING.set(self)
         try:return materializer(self)
         finally:_MATERIALIZING.reset(token)
     def ledger(self):
-        return {'groups':len(self.groups),'records':sum(len(g.records) for g in self.groups),
+        return {'groups':len(self.groups),'generation_participants':len(self.affected_proof.replacements) if self.affected_proof is not None else 0,'records':sum(len(g.records) for g in self.groups),
                 'key_claims':sum(len(g.expected) for g in self.groups),
                 'payloads':sum(len(g.payloads) for g in self.groups),
                 'canonical_payload_bytes':sum(len(raw) for g in self.groups for _,raw in g.payloads),

@@ -591,6 +591,7 @@ def measured(*, read_sets=False, allocation_counts=False):
     # projection from the old object-file hooks.
     from amiga_reversing.tools.definition_append_store import AppendStore
     append_node,append_get,append_put,append_lock,append_value=AppendStore.node,AppendStore.get,AppendStore.put,AppendStore.lock,AppendStore.value
+    append_ranges=AppendStore.select_ranges
     def measured_append_node(store,ref):
         add('index_node_lookups',1)
         before=store.work['nodes'];value=append_node(store,ref)
@@ -608,6 +609,17 @@ def measured(*, read_sets=False, allocation_counts=False):
             row['budget_max_route_pages']=max(row.get('budget_max_route_pages',0),tree.height if tree else 0)
             row['budget_max_route_key_bytes']=max(row.get('budget_max_route_key_bytes',0),len(key.encode()))
         return append_get(store,tree,key,*args,**kwargs)
+    def measured_append_ranges(store,tree,prefixes):
+        prefixes=tuple(prefixes)
+        # New batched range obligations are additional charged routes, not
+        # excluded point work. Nodes/bytes remain observed at the real decoder.
+        add('budget_range_routes',len(set(prefixes)))
+        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+        with guard:
+            row=result.setdefault(phase,{})
+            row['budget_max_route_pages']=max(row.get('budget_max_route_pages',0),tree.height if tree else 0)
+            row['budget_max_route_key_bytes']=max(row.get('budget_max_route_key_bytes',0),max((len(key.encode()) for key in prefixes),default=0))
+        return append_ranges(store,tree,prefixes)
     def measured_append_put(store,raw,*args,**kwargs):
         value=append_put(store,raw,*args,**kwargs)
         # Charge all records, even hot bodies, as with ordinary object writes.
@@ -628,7 +640,7 @@ def measured(*, read_sets=False, allocation_counts=False):
 
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
-        for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock),('value',measured_append_value)):
+        for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock),('value',measured_append_value),('select_ranges',measured_append_ranges)):
             patches.enter_context(patch.object(AppendStore,name,observer))
         if allocation_counts:
             patches.enter_context(patch.object(json,'loads',measured_json_loads))
