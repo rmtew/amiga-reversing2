@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest implementation: [operation-owned affected generation](#operation-owned-affected-generation-after-de911e8e), pinned at `8e5a791c` / engine `71d67ab1…2901a`. The active raw/disk rename shares exact claims, source/native inputs and workspace lifetime; independent parity and retained resource controls pass. Six unchanged work-cap failures and the active generation's absolute resource/latency limits remain red. No readiness/default, authority or migration credit.
+Latest focused implementation: [authored custom-type subjects](#authored-custom-type-subjects--880f4edb), product `880f4edb` / unchanged engine `71d67ab1…2901a`; the extra stale-evidence regression is pinned at `e0a25c0c`. Raw/disk type identity, reference binding, name reuse and inverse semantics pass in the stated fresh opt-in scope. The prior six work-cap failures, active generation resource/latency limits, multi-owner append admission and whole replacement remain open. No readiness/default, authority or migration credit.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -16538,3 +16538,92 @@ allocation and 250 ms gates remain unchanged and unqualified here. Multi-owner
 append admission and definitions-reader reds from the independent checkpoint
 remain separate. No new full-byte rebuild, integrated suite, default change,
 migration, private media or target work occurred after the identity decision.
+
+
+## Authored custom-type subjects — 880f4edb
+
+The approved rule is now implemented through the shared reducer and accepted
+program handoff on fresh opt-in stores. Full admission creates one
+producer-qualified opaque subject per type, stored inline in that type record.
+The ordinary reducer retains it across rename and layout/field edits, creates a
+fresh UUID only for genuine creation, and validates an optional exact subject
+claim on the existing command. There is no global allocator counter, replay,
+subject catalogue, new command family or second writer.
+
+`TargetMetadata` carries inline authored reference bindings on typed fields,
+entry inputs, callable inputs and physical declarations. The same reducer
+updates actual typed spellings and preserves/checks those bindings. Full and
+selected accepted generations require complete identity/reference coverage;
+dropping every subject cannot downgrade an append generation to name-only
+semantics. Existing default codecs omit absent authored columns, and no existing
+store is converted.
+
+Canonical nominal observations bind the subject, and cold/native readers resolve
+that subject against authenticated definitions before lowering to an operation's
+numeric slots. Declarations own the same subject and use a stable subject/field
+identity; their emitted spelling must agree with the definition. Names remain
+namespace bindings and checked emitted presentation, not a way to rebind an old
+observation to a newly created object. Native decoder, transfer, joins, emitter,
+ABI and storage publisher remain the same. No physical format candidate is
+chosen by this semantic change.
+
+The real two-client raw/disk scene renames Pair, creates an identical-layout new
+Pair, and binds a separate existing reader to the new type. After a field edit,
+current source and outgoing references show `RenamedPair_second` for the old
+subject and `Pair_new_second` for the new subject. Actual persisted nominal
+observations bind their different IDs. Cold reopen and an independent complete
+native generation agree; selective inverse restores the exact original revision.
+A stale subject-targeted field edit at the **current** revision refuses after
+genuine delete/recreate, so the revision guard alone is not the proof.
+
+Inverse checks the old namespace before staging and specifically reports
+`occupied type name Pair`, leaving both objects and HEAD untouched. Removing the
+new subject then allows exact restoration of the original subject/references.
+Exact logical preimage restoration preserves the committed evidence state;
+it does not rederive or refresh proofs. The extra `e0a25c0c` normal control proves
+an already-stale unrelated proof is restored identically and still fails current
+dependency validation. Moved-parent inverses retain the original dependency
+validation/composition and final fresh consumed/new byte, input/tool and HEAD
+checks.
+
+### Focused evidence and limits
+
+The existing validation receipt's `authored_subject_implementation_v10` contains
+commands, exact pins, case properties and XML hashes. Do not sum overlapping runs.
+
+| Check | Observed result |
+|---|---|
+| Final identity, lifecycle, full/selected missing-subject/ownership negatives and independent raw frozen bytes at `880f4edb` | **17 pass / 46.27 s**. Normal raw verify reports native framework exact plus vasm full-file match at the exact physical pin. |
+| Stale evidence survives exact inverse at `e0a25c0c` | **1 pass / 3.32 s**, proof remains invalid for current selected work. |
+| Wider focused controls at `14e88b04` | **27 pass / 2 harness failures / 63.62 s**; includes cold prior pins/order, real two-client compose/refuse, before-check consumed/produced/truncation refusal, crash cuts before/after HEAD replacement, and default ordinal control. |
+| Matched parent for those 2 failures | Same **2 failures / 4.97 s** at unchanged `dcc9bdc8`: full-capture hook never entered for unused declaration add. |
+| Corrected ownership observer and base raw/disk layout-retraction controls | **4 pass / 9.52 s**. Corrupts the actual native complete-empty contribution, retains full-body fault injection if entered, and asserts the actual producer was reached. |
+| Retained direct default helper `[0-False]` | Same dependency-closure refusal before intended roundtrip assertions on candidate (1.36 s) and unchanged parent (2.30 s). Remains a pre-existing red; no default-workflow pass is claimed. |
+
+No native rebuild occurred; engine SHA-256 remains
+`71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a`.
+The frozen vasm output is `7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e`,
+matching the public original. Canonical multi-owner disk verification is not
+credited by this raw oracle.
+
+This adds real costs: a sampled raw Pair record grows from 367 to 509 serialized
+bytes; inline reference IDs, metadata normalization and checking add copies/work.
+The separate simple base layout controls measured 114 native requests / 564,728
+requested bytes on raw and disk, with 2,027 / 1,973 copied definition bytes.
+Those are not the four-region active allocation gate. No new whole-process peak,
+Python allocation, total 0/64 routing/auth/write/lock, hardware-cache or warm/cold
+latency qualification was performed. The original budgets and prior reds remain
+unchanged, with no inherited 250 ms or replacement readiness claim.
+
+Name-only portable nominal identity is retired for the exercised newly admitted
+append type generations. Existing name-key routing and cold emission projections
+remain checked consumers; other authored producer classes and the proposed
+whole-primary storage replacement are not qualified. The separate canonical
+multi-owner admission/definitions-reader reds, legacy policy, defaults and
+existing-store migration remain unchanged. No target, private-media or F.O.F.T.
+work occurred.
+
+The fixture assertions read subject IDs from actual accepted checkpoint records;
+mutation and source/reference readback use normal CLI/server operations. The
+existing append definitions query remains unsupported. This checkpoint does not
+claim a new public identity-inspection endpoint or hide that retained route gap.

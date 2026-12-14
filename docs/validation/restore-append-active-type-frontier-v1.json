@@ -14549,6 +14549,3431 @@
     "test_iteration_note": "Initial note-control offset was not an accepted instruction boundary; corrected to existing independent site 24 before pinned run. No native builds/full media rebuilds/integrated runs in this stage.",
     "unchanged_gates": "all index, integrity, native allocation, exact revision/pin, concurrency and 250ms requirements; no new-primary green"
   },
+  "authored_subject_implementation_v10": {
+    "broader_focused_control_run": {
+      "cases": [
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.287,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": false,
+              "generation_marker": {
+                "meaning": "e27327332aa9879e666a06a7365857b2ea0120bca5afbcc06e4afb9a192ecbc8",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "amiga_restore_contract_9yht3wst",
+              "type_changes": [
+                {
+                  "after": null,
+                  "after_subject": null,
+                  "before": "Pair",
+                  "before_subject": {
+                    "id": "8971c60fda8e40b0b85c2b19a3524a7d",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_9yht3wst"
+                    }
+                  },
+                  "key": "Pair"
+                },
+                {
+                  "after": "RenamedPair",
+                  "after_subject": {
+                    "id": "8971c60fda8e40b0b85c2b19a3524a7d",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_9yht3wst"
+                    }
+                  },
+                  "before": null,
+                  "before_subject": null,
+                  "key": "RenamedPair"
+                }
+              ]
+            }
+          },
+          "result": "passed",
+          "seconds": 1.84,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": true,
+              "generation_marker": {
+                "meaning": "1936393ff9530e9d365a28f87390b63a106a5f5563cfb0781996dc548948d96f",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "main",
+              "type_changes": [
+                {
+                  "after": null,
+                  "after_subject": null,
+                  "before": "Pair",
+                  "before_subject": {
+                    "id": "781c1ef5bc7640cf95fc1901dd66aa6f",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "key": "Pair"
+                },
+                {
+                  "after": "RenamedPair",
+                  "after_subject": {
+                    "id": "781c1ef5bc7640cf95fc1901dd66aa6f",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "before": null,
+                  "before_subject": null,
+                  "key": "RenamedPair"
+                }
+              ]
+            }
+          },
+          "result": "passed",
+          "seconds": 1.623,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[True]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "authored_subject": {
+                    "id": "17960378f4734d009df3e2f738f4e96b",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_uqpd1eo_"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "06aaa527df2b4472b4ea8bbdbc921d90",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_uqpd1eo_"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "a3bac15d668f4b38bb46f2c90c03795e",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_uqpd1eo_"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:83de0162727270f0b8fdec6ec906637867618eed0c8ba0e945267879df20ceed",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "cold_types": [
+                {
+                  "authored_subject": {
+                    "id": "17960378f4734d009df3e2f738f4e96b",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_uqpd1eo_"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "06aaa527df2b4472b4ea8bbdbc921d90",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_uqpd1eo_"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "a3bac15d668f4b38bb46f2c90c03795e",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_uqpd1eo_"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:83de0162727270f0b8fdec6ec906637867618eed0c8ba0e945267879df20ceed",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "disk": false,
+              "exact_final_revision": "16852f76255108086080f366c29a085a33f0b3a51c4753ebe5d96222f3bbd064",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": "rollback: dependency_conflict: current semantic definitions changed (occupied type name Pair); refresh and retry",
+              "original": {
+                "authored_subject": {
+                  "id": "17960378f4734d009df3e2f738f4e96b",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "amiga_restore_contract_uqpd1eo_"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "authored_subject": {
+                  "id": "17960378f4734d009df3e2f738f4e96b",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "amiga_restore_contract_uqpd1eo_"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "occupied_name"
+            }
+          },
+          "result": "passed",
+          "seconds": 4.982,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[occupied_name-False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "authored_subject": {
+                    "id": "8e594483317f4be9baa0506f2d3d8a6e",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "6350ce9d8d914394a2d45fda4d2346c3",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "d82bf1f92be44882814ef9cee97b31d3",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:a1520be68089ab677d3f3cd854559474f4c47792515eb2df0118483d0e5df2c6",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "cold_types": [
+                {
+                  "authored_subject": {
+                    "id": "8e594483317f4be9baa0506f2d3d8a6e",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "6350ce9d8d914394a2d45fda4d2346c3",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "d82bf1f92be44882814ef9cee97b31d3",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:a1520be68089ab677d3f3cd854559474f4c47792515eb2df0118483d0e5df2c6",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "disk": true,
+              "exact_final_revision": "6c1bfeae9aa0b112452f8dbe7d378c930e462a5108bbe9af8ad1ad9a6ad36a36",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": "rollback: dependency_conflict: current semantic definitions changed (occupied type name Pair); refresh and retry",
+              "original": {
+                "authored_subject": {
+                  "id": "8e594483317f4be9baa0506f2d3d8a6e",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "main"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "authored_subject": {
+                  "id": "8e594483317f4be9baa0506f2d3d8a6e",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "main"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "occupied_name"
+            }
+          },
+          "result": "passed",
+          "seconds": 5.154,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[occupied_name-True]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "authored_subject": {
+                    "id": "2b04bc8f42ba4233b2955d9b09ad0141",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_p2q97fbe"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "8fff22cd54484374a7c3c4ee40f92960",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_p2q97fbe"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "cold_types": [
+                {
+                  "authored_subject": {
+                    "id": "2b04bc8f42ba4233b2955d9b09ad0141",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_p2q97fbe"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "8fff22cd54484374a7c3c4ee40f92960",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_p2q97fbe"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "disk": false,
+              "exact_final_revision": "edbedeb0b4e1006ffc9edec5390809c51d5e807a40deb9b64105d2ad2b6b8773",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": null,
+              "original": {
+                "authored_subject": {
+                  "id": "2b04bc8f42ba4233b2955d9b09ad0141",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "amiga_restore_contract_p2q97fbe"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "authored_subject": {
+                  "id": "2b04bc8f42ba4233b2955d9b09ad0141",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "amiga_restore_contract_p2q97fbe"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "unrelated_note"
+            }
+          },
+          "result": "passed",
+          "seconds": 4.841,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[unrelated_note-False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "authored_subject": {
+                    "id": "50fc0361f9bf4fb9bd4f66821ae2d697",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "69377c095e244d468f0343cd5fc66cee",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "cold_types": [
+                {
+                  "authored_subject": {
+                    "id": "50fc0361f9bf4fb9bd4f66821ae2d697",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "69377c095e244d468f0343cd5fc66cee",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "disk": true,
+              "exact_final_revision": "d07d6e6845b6664efd3cf5cf1881069167b976292f4626b9e26ffa569ef19e2c",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": null,
+              "original": {
+                "authored_subject": {
+                  "id": "50fc0361f9bf4fb9bd4f66821ae2d697",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "main"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "authored_subject": {
+                  "id": "50fc0361f9bf4fb9bd4f66821ae2d697",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "main"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "unrelated_note"
+            }
+          },
+          "result": "passed",
+          "seconds": 4.662,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[unrelated_note-True]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "subject_targeted_recreate": {
+              "disk": false,
+              "exact_inverse": true,
+              "new_subject": {
+                "id": "34a97f1bdbbe4ee59349d0715f608ae2",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "amiga_restore_contract_2rgv8m3z"
+                }
+              },
+              "old_subject": {
+                "id": "8c9005f7b59c4a30948a6556dd0d11d4",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "amiga_restore_contract_2rgv8m3z"
+                }
+              },
+              "stale_current_revision_edit_refused": true
+            }
+          },
+          "result": "passed",
+          "seconds": 3.018,
+          "test": "tests.test_restore_authored_identity::test_delete_recreate_rejects_stale_subject_at_current_revision[False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "subject_targeted_recreate": {
+              "disk": true,
+              "exact_inverse": true,
+              "new_subject": {
+                "id": "1e4b4262e4f3401f95c4909e15b42fc8",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "main"
+                }
+              },
+              "old_subject": {
+                "id": "7ba49633959d4840ac8b449a92e54d24",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "main"
+                }
+              },
+              "stale_current_revision_edit_refused": true
+            }
+          },
+          "result": "passed",
+          "seconds": 3.003,
+          "test": "tests.test_restore_authored_identity::test_delete_recreate_rejects_stale_subject_at_current_revision[True]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.001,
+          "test": "tests.test_restore_authored_identity::test_native_nominal_lowering_cannot_alias_recreated_name"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "live_reference_identity": {
+              "canonical_observations_bound_to_distinct_subjects": true,
+              "complete_native_oracle": true,
+              "current_source_and_outgoing_references": true,
+              "disk": false,
+              "exact_inverse_revision": "6a7d3b55703d1cf9beae290bf4ead65214cd498154cdbbe3892e8135df928e0a",
+              "new_subject": {
+                "id": "d936c13bc57b47238bee167264549ea4",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "amiga_restore_contract_60a_2lr1"
+                }
+              },
+              "original_subject": {
+                "id": "4eaa2943388a4275836c387edc95a85f",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "amiga_restore_contract_60a_2lr1"
+                }
+              }
+            }
+          },
+          "result": "passed",
+          "seconds": 4.767,
+          "test": "tests.test_restore_authored_identity::test_normal_reused_name_has_distinct_live_reference_subject[False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "live_reference_identity": {
+              "canonical_observations_bound_to_distinct_subjects": true,
+              "complete_native_oracle": true,
+              "current_source_and_outgoing_references": true,
+              "disk": true,
+              "exact_inverse_revision": "8de68d80629bf10a51f5da36f185c2feb4dc9fea3dd6deb1b24401eb4bf39afa",
+              "new_subject": {
+                "id": "fda220262e384126ac05715242c88b80",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "main"
+                }
+              },
+              "original_subject": {
+                "id": "2eefab4d28104522a3e94a520ea69884",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "main"
+                }
+              }
+            }
+          },
+          "result": "passed",
+          "seconds": 4.867,
+          "test": "tests.test_restore_authored_identity::test_normal_reused_name_has_distinct_live_reference_subject[True]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "append_complete_generation": {
+              "cold_reopen": true,
+              "disk": false,
+              "exact_inverse": "9b712a7da641ded3e9304033caf06aa52f86747830fd90ab1786665e5145e087",
+              "profile": {
+                "action_id": "definition-append-semantic:9b712a7da641ded3e9304033caf06aa52f86747830fd90ab1786665e5145e087:87a4fdf2033f73d96cea0c1acb3ea9933498b5bf065abf69150baeab720cf844:891fb340eac5095ad8c394c8da94ccd2caf9ab2338ff953928b7fe3708f2359e:1a30a43ebffd73a6aa740ebed44ec5a8a43a37af40f030f60477584e42ad02aa",
+                "effective_parent_revision": "9b712a7da641ded3e9304033caf06aa52f86747830fd90ab1786665e5145e087",
+                "generation_work": {
+                  "changed_records": 50,
+                  "scope": "selected_owned_contributions"
+                },
+                "logical_batch": {
+                  "annotation_records": 0,
+                  "canonical_payload_bytes": 8555,
+                  "generation_participants": 0,
+                  "groups": 7,
+                  "key_claims": 12,
+                  "payloads": 4,
+                  "records": 8
+                },
+                "reconciled_components": 7,
+                "scope": "append_owned_field_note",
+                "work": {
+                  "abandoned_bytes": 0,
+                  "data_syncs": 1,
+                  "directory_syncs": 1,
+                  "head_syncs": 1,
+                  "nodes": 278,
+                  "publication_locks": 1,
+                  "read_bytes": 111181,
+                  "reservation_locks": 132,
+                  "reservations": 132,
+                  "reserved_bytes": 54745,
+                  "retries": 0,
+                  "value_parse_bytes": 16671,
+                  "written_bytes": 54745
+                }
+              }
+            }
+          },
+          "result": "passed",
+          "seconds": 2.577,
+          "test": "tests.test_restore_append_semantic_generation::test_append_complete_generation_raw_disk_pinned_reopen_inverse[False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "append_complete_generation": {
+              "cold_reopen": true,
+              "disk": true,
+              "exact_inverse": "51ac0ef02ee53f846dee9d8875eda9b227e3511501205e3f4aaa262910e8fc37",
+              "profile": {
+                "action_id": "definition-append-semantic:51ac0ef02ee53f846dee9d8875eda9b227e3511501205e3f4aaa262910e8fc37:479bb4f262fa3e219d81c73a870cb5b97f954221c4f0735babb88e3c37ca1f02:11bd9bb8d19972b9cf9b5cffaf345b455031999f724a0fae24516ab4947ca0cd:6c2d3eeb26970bed75818bc3c16d43c539279712554ddcdf49a739c2cd4fe0a8",
+                "effective_parent_revision": "51ac0ef02ee53f846dee9d8875eda9b227e3511501205e3f4aaa262910e8fc37",
+                "generation_work": {
+                  "changed_records": 50,
+                  "scope": "selected_owned_contributions"
+                },
+                "logical_batch": {
+                  "annotation_records": 0,
+                  "canonical_payload_bytes": 8552,
+                  "generation_participants": 0,
+                  "groups": 7,
+                  "key_claims": 12,
+                  "payloads": 4,
+                  "records": 8
+                },
+                "reconciled_components": 7,
+                "scope": "append_owned_field_note",
+                "work": {
+                  "abandoned_bytes": 0,
+                  "data_syncs": 1,
+                  "directory_syncs": 1,
+                  "head_syncs": 1,
+                  "nodes": 278,
+                  "publication_locks": 1,
+                  "read_bytes": 105235,
+                  "reservation_locks": 131,
+                  "reservations": 131,
+                  "reserved_bytes": 51225,
+                  "retries": 0,
+                  "value_parse_bytes": 20280,
+                  "written_bytes": 51225
+                }
+              }
+            }
+          },
+          "result": "passed",
+          "seconds": 2.568,
+          "test": "tests.test_restore_append_semantic_generation::test_append_complete_generation_raw_disk_pinned_reopen_inverse[True]"
+        },
+        {
+          "failure": "Failed: DID NOT RAISE <class 'tests.restore_workflow.cases.OperationRefusal'>",
+          "properties": {},
+          "result": "failed",
+          "seconds": 1.144,
+          "test": "tests.test_restore_append_semantic_generation::test_append_generation_refuses_missing_or_false_native_ownership[missing]"
+        },
+        {
+          "failure": "Failed: DID NOT RAISE <class 'tests.restore_workflow.cases.OperationRefusal'>",
+          "properties": {},
+          "result": "failed",
+          "seconds": 1.128,
+          "test": "tests.test_restore_append_semantic_generation::test_append_generation_refuses_missing_or_false_native_ownership[wrong_payload]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "active_type_overlap": {
+              "foreground_progress": true,
+              "other_revision": "345dcb9d9cac23417ada6602efe6da84fc9a6904305c4831f9df7db6b64fe197",
+              "shared": false,
+              "type_result": "composed_and_selectively_undone"
+            }
+          },
+          "result": "passed",
+          "seconds": 3.108,
+          "test": "tests.test_restore_append_type_frontier::test_active_type_frontier_real_clients_compose_or_refuse[False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "active_type_overlap": {
+              "foreground_progress": true,
+              "other_revision": "df88c20a361b1d338c525ef879c6c387bcf78b6ba2426a82132617ea0624e834",
+              "shared": true,
+              "type_result": "conflict"
+            }
+          },
+          "result": "passed",
+          "seconds": 3.016,
+          "test": "tests.test_restore_append_type_frontier::test_active_type_frontier_real_clients_compose_or_refuse[True]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 2.409,
+          "test": "tests.test_restore_append_cold_order::test_normal_cold_occurrences_prior_pin_and_inverse[False]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 2.456,
+          "test": "tests.test_restore_append_cold_order::test_normal_cold_occurrences_prior_pin_and_inverse[True]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 2.393,
+          "test": "tests.test_restore_append_cold_order::test_keyed_declaration_proof_survives_cold_order_and_has_exact_inverse[False]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 2.447,
+          "test": "tests.test_restore_append_cold_order::test_keyed_declaration_proof_survives_cold_order_and_has_exact_inverse[True]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.008,
+          "test": "tests.test_restore_append_extent_integrity::test_real_primary_before_check_mutation_refuses_head[consumed]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.007,
+          "test": "tests.test_restore_append_extent_integrity::test_real_primary_before_check_mutation_refuses_head[produced]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.007,
+          "test": "tests.test_restore_append_extent_integrity::test_real_primary_before_check_mutation_refuses_head[truncated]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.008,
+          "test": "tests.test_restore_append_extent_integrity::test_real_primary_interruption_selects_one_committed_root[checked]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.008,
+          "test": "tests.test_restore_append_extent_integrity::test_real_primary_interruption_selects_one_committed_root[replaced]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.019,
+          "test": "tests.test_restore_append_extent_integrity::test_real_primary_exact_pin_history_and_absence"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.001,
+          "test": "tests.test_definition_type_scopes::test_nominal_declaration_identity_uses_named_type_not_window_order"
+        }
+      ],
+      "elapsed_seconds": 63.622,
+      "failures": 2,
+      "junit_sha256": "6d0edf149acebf00643d805fb9aed5ac014d9b8051cbb84fe81d6f6ba3d5937c",
+      "source_commit": "14e88b04",
+      "tests": 29
+    },
+    "classification": {
+      "exact_inverse": "Original committed logical preimage restored without rederiving or refreshing evidence. Stale preimage evidence remains byte/logically identical and still fails current dependency proof. Moved-parent inverses retain current checks.",
+      "frozen_bytes": "One normal raw verify at exact pin; full native and vasm oracle output hash matches original. No canonical multi-owner disk frozen-byte qualification.",
+      "original_identity_reds": "Closed for tested raw/disk custom-type lane. Actual reducer, accepted definitions, canonical nominal observations/declarations and full/selected publication carry producer-qualified subject.",
+      "parent_native_ownership_failures": "Both failures reproduce unchanged at dcc9bdc8: unused declaration no longer calls patched full capture. Corrected tests corrupt real native complete-empty output and retain full capture injection if entered; no guard softened."
+    },
+    "corrected_harness_and_layout_controls": {
+      "cases": [
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 1.359,
+          "test": "tests.test_restore_append_semantic_generation::test_append_generation_refuses_missing_or_false_native_ownership[missing]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 1.092,
+          "test": "tests.test_restore_append_semantic_generation::test_append_generation_refuses_missing_or_false_native_ownership[wrong_payload]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "type_consumer_inventory": {
+              "count": 0,
+              "disk": false,
+              "entry_consumers": [
+                6
+              ],
+              "incoming_types": [],
+              "owner": "amiga_restore_contract_3udod1n2",
+              "proof": {
+                "binding": {
+                  "backend_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+                  "context": {
+                    "entry_address": 4096,
+                    "load_address": 4096,
+                    "platform": "amiga-raw"
+                  },
+                  "input": {
+                    "sha256": "81b5f238809c9fdc443aeaf51932609695d6d2511ca3bb1766f08959c447caef",
+                    "size": 20
+                  }
+                },
+                "closed": true,
+                "dependencies": {
+                  "policy/absolute_code_labels": "d8aa16394fc5b0123bb9cbf6c5a0c1efcdc8e64908e5f12ab7266082ce5a7548",
+                  "policy/absolute_storage_slots": "a6899aee26ce4c5176d2bb4a5de0a98d83aafc8c0f58f129d0709116dac0b000",
+                  "policy/abstract_regions": "2dbff2cdeb3b821592d203986bc10d11e9a535ef0534e308836e5586dc3b1369",
+                  "policy/bootblock": "a9f25d0fc1d3161f55e16f49252ea0fd2186adad5af2b39dcee34171a2fa9880",
+                  "policy/data_block_layouts": "826181f0993fc848de0881d43fbc3c3e554fc87b3952e1503968099b06888edf",
+                  "policy/execution_views": "a3e059c249a13cd249f85588b48d5fbcf14ff973e61f6f639705857e129d58ab",
+                  "policy/library": "7783225e1ca11f6d1e170208880270b0fb3e1f522eab0a3ecb799fe2598576bc",
+                  "policy/manual_data_references": "b254ba9d88583448dcd6f4c163a7490d57e9530457cd415100d048c9fd45ed42",
+                  "policy/manual_representations": "b148dee149a1a3e71e777cb25419abcfc0b5bbddd1b52c2dc94b267e0b26bbfc",
+                  "policy/manual_runtime_address_refs": "60403f3aa50e3196d021088b221a4273a93f67d8567804d95bc5028fbfcda073",
+                  "policy/resident": "7b3e1381f08e50009295562a313f7406d3263415c375dc2b346db96cb1e58206",
+                  "policy/rsset_layout_regions": "332f24bab71ce0d4c34cf438e358aeebc7e196358570c4ca86e7cb0ec35f161d",
+                  "policy/rsset_use_site_bindings": "72a01e0c4711c1e4aa4f139551152095a2481712b31e8854f625b7ecf65f0db0",
+                  "policy/seeded_entities": "35256bc2d35a93722e0a6a60c6f0c4fd5aac5875f37a0206dbad9d304097075b",
+                  "policy/suppressed_seeded_items": "17d7b40b9e19e12a9d9b9fb9d5b479900b08a1bac33bdcb0c0f14a652ef03723",
+                  "policy/target_equates": "1ef1aadb61936a73d8fe48d02a43e620712a11262cd9024568f56a80da84f1ca",
+                  "policy/target_type": "08e2b5a9c6feade6b9d3a1c4e94838b0338e141844334c44502394f971fc426a",
+                  "source_globals/runtime_aliases": "ce3286088b8285cfe74187151efbff86727a6590d77c35b91bda1e42d9f7250c",
+                  "source_presentation": "a4467dd2e285086fcb7b43e3ce49a84b91fc0d2ba79a7bfb70c30523c66ecec7"
+                },
+                "dependency_semantics": "native-owned-source-labels-v1",
+                "eligible": true,
+                "frontier_candidate": "native-owned-source-labels-v1",
+                "incoming_type_dependencies": [],
+                "incoming_types": [],
+                "input_frontier": {
+                  "namespace": "source-global",
+                  "owner": "self",
+                  "schema": "accepted-region-input-frontier-v1",
+                  "semantics": "nominal-readonly",
+                  "state": "complete"
+                },
+                "label_reads": {
+                  "namespace": "source-global",
+                  "owner": "self",
+                  "ranges": [
+                    [
+                      6,
+                      12
+                    ]
+                  ],
+                  "routes": {
+                    "00000000:00000006": {
+                      "end": 7,
+                      "logical_record_key": "00000000:00000006",
+                      "logical_record_meaning": "62e21a0862e775e886d92c0caa91d90bce0ff8a73333720e1b6efc4a570379be",
+                      "scope_key": "00000000:00000006",
+                      "start": 6
+                    }
+                  },
+                  "schema": "accepted-canonical-label-boundaries-v1"
+                },
+                "lookup_consumers": [
+                  6
+                ],
+                "name": "Pair",
+                "policy_reads": {
+                  "families": {
+                    "custom_structs": {
+                      "keys": {
+                        "Pair": {
+                          "logical_record_key": "Pair",
+                          "meaning_sha256": "da6f9b4843149260e1c2b5e33d39ff26e1da5ee9e3a1ad590742267a36bc1ac1",
+                          "references": []
+                        }
+                      },
+                      "prefixes": {}
+                    },
+                    "entry_register_seeds": {
+                      "keys": {},
+                      "prefixes": {
+                        "00000000:00000006:": {
+                          "00000000:00000006:A0": {
+                            "assertion_id": "catalog-code-register-seed-h0-00000006-A0",
+                            "bucket": "00000000:00000006:A0",
+                            "count": 1,
+                            "end": 7,
+                            "logical_record_key": "00000000:00000006:A0",
+                            "logical_record_meaning": "f24bbda99495e92b536faa2c61bf302235c6fac3cc6774d9d3b0ae8fb0cc339e",
+                            "start": 6,
+                            "types": [
+                              "Pair"
+                            ]
+                          }
+                        },
+                        "00000000:00000007:": {},
+                        "00000000:00000008:": {},
+                        "00000000:00000009:": {},
+                        "00000000:0000000a:": {},
+                        "00000000:0000000b:": {}
+                      }
+                    },
+                    "function_summaries": {
+                      "keys": {},
+                      "prefixes": {
+                        "direct:00000000:00000006:": {},
+                        "direct:00000000:00000007:": {},
+                        "direct:00000000:00000008:": {},
+                        "direct:00000000:00000009:": {},
+                        "direct:00000000:0000000a:": {},
+                        "direct:00000000:0000000b:": {},
+                        "import:00000000:00000006:": {},
+                        "import:00000000:00000007:": {},
+                        "import:00000000:00000008:": {},
+                        "import:00000000:00000009:": {},
+                        "import:00000000:0000000a:": {},
+                        "import:00000000:0000000b:": {}
+                      }
+                    },
+                    "seeded_code_entrypoints": {
+                      "keys": {},
+                      "prefixes": {
+                        "00000000:00000006:": {},
+                        "00000000:00000007:": {},
+                        "00000000:00000008:": {},
+                        "00000000:00000009:": {},
+                        "00000000:0000000a:": {},
+                        "00000000:0000000b:": {}
+                      }
+                    }
+                  },
+                  "schema": "accepted-policy-read-set-v1"
+                },
+                "policy_selectors": {
+                  "custom_structs": {
+                    "keys": [
+                      "Pair"
+                    ],
+                    "prefixes": []
+                  },
+                  "entry_register_seeds": {
+                    "keys": [],
+                    "prefixes": [
+                      "00000000:00000006:",
+                      "00000000:00000007:",
+                      "00000000:00000008:",
+                      "00000000:00000009:",
+                      "00000000:0000000a:",
+                      "00000000:0000000b:"
+                    ]
+                  },
+                  "function_summaries": {
+                    "keys": [],
+                    "prefixes": [
+                      "direct:00000000:00000006:",
+                      "direct:00000000:00000007:",
+                      "direct:00000000:00000008:",
+                      "direct:00000000:00000009:",
+                      "direct:00000000:0000000a:",
+                      "direct:00000000:0000000b:",
+                      "import:00000000:00000006:",
+                      "import:00000000:00000007:",
+                      "import:00000000:00000008:",
+                      "import:00000000:00000009:",
+                      "import:00000000:0000000a:",
+                      "import:00000000:0000000b:"
+                    ]
+                  },
+                  "seeded_code_entrypoints": {
+                    "keys": [],
+                    "prefixes": [
+                      "00000000:00000006:",
+                      "00000000:00000007:",
+                      "00000000:00000008:",
+                      "00000000:00000009:",
+                      "00000000:0000000a:",
+                      "00000000:0000000b:"
+                    ]
+                  }
+                },
+                "reason": "complete nominal scalar lookup coverage; native closed read-only owners",
+                "roots": [
+                  {
+                    "end": 12,
+                    "inputs": [
+                      {
+                        "register": "A0",
+                        "struct_name": "Pair"
+                      }
+                    ],
+                    "start": 6
+                  }
+                ],
+                "schema": "accepted-scalar-type-inputs-v1",
+                "type_consumers": {
+                  "declaration_uses": [
+                    {
+                      "kind": 1,
+                      "row": 1,
+                      "source_offset": 6
+                    },
+                    {
+                      "kind": 4,
+                      "row": 2,
+                      "source_offset": 6
+                    },
+                    {
+                      "kind": 4,
+                      "row": 2,
+                      "source_offset": 6
+                    },
+                    {
+                      "kind": 4,
+                      "row": 2,
+                      "source_offset": 6
+                    }
+                  ],
+                  "outside_or_physical": false,
+                  "owner": "amiga_restore_contract_3udod1n2",
+                  "policy": {
+                    "entry_register_seeds": [
+                      {
+                        "authored_references": {
+                          "struct_name": {
+                            "id": "bc0434b439b443a4b93d2ee9204770da",
+                            "producer": {
+                              "family": "custom_structs",
+                              "owner": "amiga_restore_contract_3udod1n2"
+                            }
+                          }
+                        },
+                        "context_name": null,
+                        "entry_offset": 6,
+                        "kind": "struct_ptr",
+                        "library_name": null,
+                        "note": "Public nominal routine input.",
+                        "register": "A0",
+                        "struct_name": "Pair"
+                      }
+                    ]
+                  },
+                  "regions": [
+                    [
+                      6,
+                      12
+                    ]
+                  ],
+                  "schema": "accepted-type-consumers-v1",
+                  "source_sites": [
+                    6
+                  ],
+                  "state": "complete"
+                }
+              }
+            },
+            "type_native_resources": {
+              "copied_definition_bytes": 2027,
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 2,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 5,
+              "native_allocation_calls": 114,
+              "native_allocation_instrumentation": true,
+              "native_allocation_requested_bytes": 564728,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            }
+          },
+          "result": "passed",
+          "seconds": 2.952,
+          "test": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "type_consumer_inventory": {
+              "count": 0,
+              "disk": true,
+              "entry_consumers": [
+                6
+              ],
+              "incoming_types": [],
+              "owner": "main",
+              "proof": {
+                "binding": {
+                  "backend_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+                  "context": {
+                    "entry_address": 4096,
+                    "load_address": 4096,
+                    "platform": "amiga-raw"
+                  },
+                  "input": {
+                    "sha256": "81b5f238809c9fdc443aeaf51932609695d6d2511ca3bb1766f08959c447caef",
+                    "size": 20
+                  }
+                },
+                "closed": true,
+                "dependencies": {
+                  "policy/absolute_code_labels": "d56cf5b70b6a2077c92120b2fee88043d709fbc0df4c6aa63c7d43d8b2accfff",
+                  "policy/absolute_storage_slots": "2580c3a48881f0560330c24449a4e4a163da92683dee18ce299e86a1ef4a206d",
+                  "policy/abstract_regions": "72bffb6854c69515b5aa4b21ba333bb8d64ad097216f7a8339610af0a21e73ad",
+                  "policy/bootblock": "ab857a540628c95f43bf2eb53866f07e866df772054df69206ddc632a2b5f68e",
+                  "policy/data_block_layouts": "826181f0993fc848de0881d43fbc3c3e554fc87b3952e1503968099b06888edf",
+                  "policy/execution_views": "05ee248443ca01dd12affeac9914786651a79e5a21d90f40c045fc9f12e68012",
+                  "policy/library": "92dfa52c2228610540a156e0fb0ac9a2f19248dd4b06eb63aafedeeb2787d410",
+                  "policy/manual_data_references": "e283c73d223f225c3af9db9d93e3a55a81fe95879a2a1cdd9865c330dab7d432",
+                  "policy/manual_representations": "f7e3ccc80ef643ded25c0badeb427aae4b26ada1617705506049014551307656",
+                  "policy/manual_runtime_address_refs": "a2853c5a4f244765f71440150435d3e663fe4bf710e26f07195ff23a8cab72f1",
+                  "policy/resident": "fa7e99080d75eebb6ad4abcbbb24b50185ae263a10f46c7950b0a4693f296172",
+                  "policy/rsset_layout_regions": "832697cc26548359586bd6d1fd5c4c8c9b092998388c8497283deae361d9c634",
+                  "policy/rsset_use_site_bindings": "298893b716cfb4b0a288c5162c9d735f6bead1a905313bc8c00bf6da4662b1f0",
+                  "policy/seeded_entities": "35256bc2d35a93722e0a6a60c6f0c4fd5aac5875f37a0206dbad9d304097075b",
+                  "policy/suppressed_seeded_items": "7e137d3a3ebc42eb5e2977332da2d970eeb83b9c6320baa549ee4a5cd4100d83",
+                  "policy/target_equates": "6e68ed991095c963e5627d4218933d66fccfef368d3c6afda31c677facce96f3",
+                  "policy/target_type": "dca275b6ce4db10ccc445eaee956064193ecda4d9ab9270a4e35a78fa99a5979",
+                  "source_globals/runtime_aliases": "a4afc90b0627277aa12e15c78fbd2fbca16c5488c6caa271841a12ef1a4a7025",
+                  "source_presentation": "e3b9b1d18a83f538b8321b6dc74522a75ac2c113745c573842b760534a829979"
+                },
+                "dependency_semantics": "native-owned-source-labels-v1",
+                "eligible": true,
+                "frontier_candidate": "native-owned-source-labels-v1",
+                "incoming_type_dependencies": [],
+                "incoming_types": [],
+                "input_frontier": {
+                  "namespace": "source-global",
+                  "owner": "self",
+                  "schema": "accepted-region-input-frontier-v1",
+                  "semantics": "nominal-readonly",
+                  "state": "complete"
+                },
+                "label_reads": {
+                  "namespace": "source-global",
+                  "owner": "self",
+                  "ranges": [
+                    [
+                      6,
+                      12
+                    ]
+                  ],
+                  "routes": {
+                    "00000000:00000006": {
+                      "end": 7,
+                      "logical_record_key": "00000000:00000006",
+                      "logical_record_meaning": "62e21a0862e775e886d92c0caa91d90bce0ff8a73333720e1b6efc4a570379be",
+                      "scope_key": "00000000:00000006",
+                      "start": 6
+                    }
+                  },
+                  "schema": "accepted-canonical-label-boundaries-v1"
+                },
+                "lookup_consumers": [
+                  6
+                ],
+                "name": "Pair",
+                "policy_reads": {
+                  "families": {
+                    "custom_structs": {
+                      "keys": {
+                        "Pair": {
+                          "logical_record_key": "Pair",
+                          "meaning_sha256": "5e0a62231b7155aa866256d96aec6acb23ea10755d4099592f658e49c6de4d29",
+                          "references": []
+                        }
+                      },
+                      "prefixes": {}
+                    },
+                    "entry_register_seeds": {
+                      "keys": {},
+                      "prefixes": {
+                        "00000000:00000006:": {
+                          "00000000:00000006:A0": {
+                            "assertion_id": "catalog-code-register-seed-h0-00000006-A0",
+                            "bucket": "00000000:00000006:A0",
+                            "count": 1,
+                            "end": 7,
+                            "logical_record_key": "00000000:00000006:A0",
+                            "logical_record_meaning": "9b3a53627802920bc4d6c6144d37f586eb25e876272acc14d5bf087697a0bf60",
+                            "start": 6,
+                            "types": [
+                              "Pair"
+                            ]
+                          }
+                        },
+                        "00000000:00000007:": {},
+                        "00000000:00000008:": {},
+                        "00000000:00000009:": {},
+                        "00000000:0000000a:": {},
+                        "00000000:0000000b:": {}
+                      }
+                    },
+                    "function_summaries": {
+                      "keys": {},
+                      "prefixes": {
+                        "direct:00000000:00000006:": {},
+                        "direct:00000000:00000007:": {},
+                        "direct:00000000:00000008:": {},
+                        "direct:00000000:00000009:": {},
+                        "direct:00000000:0000000a:": {},
+                        "direct:00000000:0000000b:": {},
+                        "import:00000000:00000006:": {},
+                        "import:00000000:00000007:": {},
+                        "import:00000000:00000008:": {},
+                        "import:00000000:00000009:": {},
+                        "import:00000000:0000000a:": {},
+                        "import:00000000:0000000b:": {}
+                      }
+                    },
+                    "seeded_code_entrypoints": {
+                      "keys": {},
+                      "prefixes": {
+                        "00000000:00000006:": {},
+                        "00000000:00000007:": {},
+                        "00000000:00000008:": {},
+                        "00000000:00000009:": {},
+                        "00000000:0000000a:": {},
+                        "00000000:0000000b:": {}
+                      }
+                    }
+                  },
+                  "schema": "accepted-policy-read-set-v1"
+                },
+                "policy_selectors": {
+                  "custom_structs": {
+                    "keys": [
+                      "Pair"
+                    ],
+                    "prefixes": []
+                  },
+                  "entry_register_seeds": {
+                    "keys": [],
+                    "prefixes": [
+                      "00000000:00000006:",
+                      "00000000:00000007:",
+                      "00000000:00000008:",
+                      "00000000:00000009:",
+                      "00000000:0000000a:",
+                      "00000000:0000000b:"
+                    ]
+                  },
+                  "function_summaries": {
+                    "keys": [],
+                    "prefixes": [
+                      "direct:00000000:00000006:",
+                      "direct:00000000:00000007:",
+                      "direct:00000000:00000008:",
+                      "direct:00000000:00000009:",
+                      "direct:00000000:0000000a:",
+                      "direct:00000000:0000000b:",
+                      "import:00000000:00000006:",
+                      "import:00000000:00000007:",
+                      "import:00000000:00000008:",
+                      "import:00000000:00000009:",
+                      "import:00000000:0000000a:",
+                      "import:00000000:0000000b:"
+                    ]
+                  },
+                  "seeded_code_entrypoints": {
+                    "keys": [],
+                    "prefixes": [
+                      "00000000:00000006:",
+                      "00000000:00000007:",
+                      "00000000:00000008:",
+                      "00000000:00000009:",
+                      "00000000:0000000a:",
+                      "00000000:0000000b:"
+                    ]
+                  }
+                },
+                "reason": "complete nominal scalar lookup coverage; native closed read-only owners",
+                "roots": [
+                  {
+                    "end": 12,
+                    "inputs": [
+                      {
+                        "register": "A0",
+                        "struct_name": "Pair"
+                      }
+                    ],
+                    "start": 6
+                  }
+                ],
+                "schema": "accepted-scalar-type-inputs-v1",
+                "type_consumers": {
+                  "declaration_uses": [
+                    {
+                      "kind": 1,
+                      "row": 1,
+                      "source_offset": 6
+                    },
+                    {
+                      "kind": 4,
+                      "row": 2,
+                      "source_offset": 6
+                    },
+                    {
+                      "kind": 4,
+                      "row": 2,
+                      "source_offset": 6
+                    },
+                    {
+                      "kind": 4,
+                      "row": 2,
+                      "source_offset": 6
+                    }
+                  ],
+                  "outside_or_physical": false,
+                  "owner": "main",
+                  "policy": {
+                    "entry_register_seeds": [
+                      {
+                        "authored_references": {
+                          "struct_name": {
+                            "id": "21f069fbb8424c32865870c66cef57ff",
+                            "producer": {
+                              "family": "custom_structs",
+                              "owner": "main"
+                            }
+                          }
+                        },
+                        "context_name": null,
+                        "entry_offset": 6,
+                        "kind": "struct_ptr",
+                        "library_name": null,
+                        "note": "Public nominal routine input.",
+                        "register": "A0",
+                        "struct_name": "Pair"
+                      }
+                    ]
+                  },
+                  "regions": [
+                    [
+                      6,
+                      12
+                    ]
+                  ],
+                  "schema": "accepted-type-consumers-v1",
+                  "source_sites": [
+                    6
+                  ],
+                  "state": "complete"
+                }
+              }
+            },
+            "type_native_resources": {
+              "copied_definition_bytes": 1973,
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 2,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 5,
+              "native_allocation_calls": 114,
+              "native_allocation_instrumentation": true,
+              "native_allocation_requested_bytes": 564728,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            }
+          },
+          "result": "passed",
+          "seconds": 2.982,
+          "test": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-True]"
+        }
+      ],
+      "elapsed_seconds": 9.517,
+      "failures": 0,
+      "junit_sha256": "14b37ba99c5db84ffb022609d7b851048800dd9960a8a5dc3fe6a52c2c4bf16c",
+      "source_commit": "14e88b04 with test-only ownership observer correction",
+      "tests": 4
+    },
+    "decision": "Keep identity through renames; Sentinel_41ad95f32e10819180fb8f65b6eb4c1b",
+    "engine_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+    "final_qualification": {
+      "cases": [
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.333,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": false,
+              "generation_marker": {
+                "meaning": "0fce007e85f9ac6e1191032bf503e1400c1e4984ac9aa5cfa8a572b915bae566",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "amiga_restore_contract_zodhhqwa",
+              "type_changes": [
+                {
+                  "after": null,
+                  "after_subject": null,
+                  "before": "Pair",
+                  "before_subject": {
+                    "id": "aaccbfeda5bf4093a6f2d9f7616fda75",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_zodhhqwa"
+                    }
+                  },
+                  "key": "Pair"
+                },
+                {
+                  "after": "RenamedPair",
+                  "after_subject": {
+                    "id": "aaccbfeda5bf4093a6f2d9f7616fda75",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_zodhhqwa"
+                    }
+                  },
+                  "before": null,
+                  "before_subject": null,
+                  "key": "RenamedPair"
+                }
+              ]
+            }
+          },
+          "result": "passed",
+          "seconds": 1.823,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": true,
+              "generation_marker": {
+                "meaning": "179ce54edd755f50a55f6b674719a2c675ccd67a7328db940f04764f3eb777f3",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "main",
+              "type_changes": [
+                {
+                  "after": null,
+                  "after_subject": null,
+                  "before": "Pair",
+                  "before_subject": {
+                    "id": "f99c30e8ec44438faebfcaf82ee9d1b3",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "key": "Pair"
+                },
+                {
+                  "after": "RenamedPair",
+                  "after_subject": {
+                    "id": "f99c30e8ec44438faebfcaf82ee9d1b3",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "before": null,
+                  "before_subject": null,
+                  "key": "RenamedPair"
+                }
+              ]
+            }
+          },
+          "result": "passed",
+          "seconds": 1.673,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[True]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "authored_subject": {
+                    "id": "33d23c026bc84e87b9a3abcc934347a7",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_6w85i1_k"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "2c7c932d1a8846eb86a19c1e33dd1264",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_6w85i1_k"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "4f75e6da020d485ea5d2d1391323b0cd",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_6w85i1_k"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:a4bb67d09b9f126382952dd209d821b57c5e4518c21c0a8d2ac14e00df2b941b",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "cold_types": [
+                {
+                  "authored_subject": {
+                    "id": "33d23c026bc84e87b9a3abcc934347a7",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_6w85i1_k"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "2c7c932d1a8846eb86a19c1e33dd1264",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_6w85i1_k"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "4f75e6da020d485ea5d2d1391323b0cd",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_6w85i1_k"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:a4bb67d09b9f126382952dd209d821b57c5e4518c21c0a8d2ac14e00df2b941b",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "disk": false,
+              "exact_final_revision": "97f0ec39f586d10ad4916a556361dfac112fc4c48460df8b3b79af34edd61305",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": "rollback: dependency_conflict: current semantic definitions changed (occupied type name Pair); refresh and retry",
+              "original": {
+                "authored_subject": {
+                  "id": "33d23c026bc84e87b9a3abcc934347a7",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "amiga_restore_contract_6w85i1_k"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "authored_subject": {
+                  "id": "33d23c026bc84e87b9a3abcc934347a7",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "amiga_restore_contract_6w85i1_k"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "occupied_name"
+            }
+          },
+          "result": "passed",
+          "seconds": 4.554,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[occupied_name-False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "authored_subject": {
+                    "id": "5b2e3a11014045dab09788ce74ce7fbf",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "58a450579708450fbd2ffb0809ba332e",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "68c0b798d5ff4003a0a002b00cf08df5",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:8c8e86049eae837903919446ebfd7105c3f14b61101941ef1b2dd4269b905f80",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "cold_types": [
+                {
+                  "authored_subject": {
+                    "id": "5b2e3a11014045dab09788ce74ce7fbf",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "58a450579708450fbd2ffb0809ba332e",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "68c0b798d5ff4003a0a002b00cf08df5",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:8c8e86049eae837903919446ebfd7105c3f14b61101941ef1b2dd4269b905f80",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "disk": true,
+              "exact_final_revision": "dad42dee600d36da525509194c66458504425eac8b2bc09321a579b7a9051912",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": "rollback: dependency_conflict: current semantic definitions changed (occupied type name Pair); refresh and retry",
+              "original": {
+                "authored_subject": {
+                  "id": "5b2e3a11014045dab09788ce74ce7fbf",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "main"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "authored_subject": {
+                  "id": "5b2e3a11014045dab09788ce74ce7fbf",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "main"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "occupied_name"
+            }
+          },
+          "result": "passed",
+          "seconds": 4.732,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[occupied_name-True]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "authored_subject": {
+                    "id": "c0cde99e132b48a18da2d8ba3d6db353",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_kfqj_3f7"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "5bf638e7e20e4b1ea375fd8ba14d5bbf",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_kfqj_3f7"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "cold_types": [
+                {
+                  "authored_subject": {
+                    "id": "c0cde99e132b48a18da2d8ba3d6db353",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_kfqj_3f7"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "5bf638e7e20e4b1ea375fd8ba14d5bbf",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_kfqj_3f7"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "disk": false,
+              "exact_final_revision": "563f4d0136800145f4d26c41b3c06ee89f4b0de3d0c1f62d0079bbefa20cd740",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": null,
+              "original": {
+                "authored_subject": {
+                  "id": "c0cde99e132b48a18da2d8ba3d6db353",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "amiga_restore_contract_kfqj_3f7"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "authored_subject": {
+                  "id": "c0cde99e132b48a18da2d8ba3d6db353",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "amiga_restore_contract_kfqj_3f7"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "unrelated_note"
+            }
+          },
+          "result": "passed",
+          "seconds": 4.114,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[unrelated_note-False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "authored_subject": {
+                    "id": "79a2e45f62a74eb3b00806b604c0e2a4",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "abbc943b5f88406ab44a894859aff325",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "cold_types": [
+                {
+                  "authored_subject": {
+                    "id": "79a2e45f62a74eb3b00806b604c0e2a4",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "authored_subject": {
+                    "id": "abbc943b5f88406ab44a894859aff325",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "disk": true,
+              "exact_final_revision": "5b1a873cd3715ede005ab4ba9bf21d60f0a9ae443306cbe2a416d20d236d028a",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": null,
+              "original": {
+                "authored_subject": {
+                  "id": "79a2e45f62a74eb3b00806b604c0e2a4",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "main"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "authored_subject": {
+                  "id": "79a2e45f62a74eb3b00806b604c0e2a4",
+                  "producer": {
+                    "family": "custom_structs",
+                    "owner": "main"
+                  }
+                },
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "unrelated_note"
+            }
+          },
+          "result": "passed",
+          "seconds": 4.112,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[unrelated_note-True]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "subject_targeted_recreate": {
+              "disk": false,
+              "exact_inverse": true,
+              "new_subject": {
+                "id": "fd36898b68be4b748e044f2285f424a4",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "amiga_restore_contract_xnbw_9m3"
+                }
+              },
+              "old_subject": {
+                "id": "f6a8707c591a44a69f4e87275b38c53e",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "amiga_restore_contract_xnbw_9m3"
+                }
+              },
+              "stale_current_revision_edit_refused": true
+            }
+          },
+          "result": "passed",
+          "seconds": 2.947,
+          "test": "tests.test_restore_authored_identity::test_delete_recreate_rejects_stale_subject_at_current_revision[False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "subject_targeted_recreate": {
+              "disk": true,
+              "exact_inverse": true,
+              "new_subject": {
+                "id": "7cfde7f722d747038212899627b033f9",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "main"
+                }
+              },
+              "old_subject": {
+                "id": "41a90e7ded334be5acce5b637fb20086",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "main"
+                }
+              },
+              "stale_current_revision_edit_refused": true
+            }
+          },
+          "result": "passed",
+          "seconds": 3.541,
+          "test": "tests.test_restore_authored_identity::test_delete_recreate_rejects_stale_subject_at_current_revision[True]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 0.001,
+          "test": "tests.test_restore_authored_identity::test_native_nominal_lowering_cannot_alias_recreated_name"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "live_reference_identity": {
+              "canonical_observations_bound_to_distinct_subjects": true,
+              "complete_native_oracle": true,
+              "current_source_and_outgoing_references": true,
+              "disk": false,
+              "exact_inverse_revision": "e11630e54666cf48a46df7226539231cf3b6d51a947e8bc4f5c7f2bfc9c589f8",
+              "new_subject": {
+                "id": "a1ef492d25be4fa09c104e3a8d048164",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "amiga_restore_contract_gdf5mvxf"
+                }
+              },
+              "original_subject": {
+                "id": "52975b0fa7c74481a8c226b937d18932",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "amiga_restore_contract_gdf5mvxf"
+                }
+              }
+            }
+          },
+          "result": "passed",
+          "seconds": 4.839,
+          "test": "tests.test_restore_authored_identity::test_normal_reused_name_has_distinct_live_reference_subject[False]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "live_reference_identity": {
+              "canonical_observations_bound_to_distinct_subjects": true,
+              "complete_native_oracle": true,
+              "current_source_and_outgoing_references": true,
+              "disk": true,
+              "exact_inverse_revision": "0ac4a5739002050239a15f91a3ce36329cdf9c347e19fba15c10095cbd979c6d",
+              "new_subject": {
+                "id": "52906aa9ffc74e589b77f528e2c09d00",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "main"
+                }
+              },
+              "original_subject": {
+                "id": "71270bbad4654aba955fc353c465168a",
+                "producer": {
+                  "family": "custom_structs",
+                  "owner": "main"
+                }
+              }
+            }
+          },
+          "result": "passed",
+          "seconds": 5.576,
+          "test": "tests.test_restore_authored_identity::test_normal_reused_name_has_distinct_live_reference_subject[True]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 1.817,
+          "test": "tests.test_restore_authored_identity::test_normal_publisher_refuses_dropped_authored_subject[selected]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 1.151,
+          "test": "tests.test_restore_authored_identity::test_normal_publisher_refuses_dropped_authored_subject[complete]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 1.11,
+          "test": "tests.test_restore_append_semantic_generation::test_append_generation_refuses_missing_or_false_native_ownership[missing]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 1.068,
+          "test": "tests.test_restore_append_semantic_generation::test_append_generation_refuses_missing_or_false_native_ownership[wrong_payload]"
+        },
+        {
+          "failure": null,
+          "properties": {
+            "active_type_frozen_bytes": {
+              "authority": "current_definitions_review_v1",
+              "current_definition_identity": {
+                "backend_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+                "context": {
+                  "entry_address": 4096,
+                  "load_address": 4096,
+                  "platform": "amiga-raw"
+                },
+                "input": {
+                  "sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+                  "size": 114
+                },
+                "member": "amiga_restore_contract__0j39ary",
+                "schema": "restore-current-definitions-review-v1",
+                "tool_authority": {
+                  "kind": "sealed_native_v1",
+                  "sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+                  "size": 14745400
+                }
+              },
+              "definition_root_pin": {
+                "revision": "957212439dd235e7bb369620e46a383419c581f03af3055721388850d8389d3e",
+                "snapshot": "c3ee9977a2b40d3d9202e4b0d552c14d3e863d26a703f36bb9b2453d1143ba5d"
+              },
+              "exact": true,
+              "failure_kinds": [],
+              "framework_exact": true,
+              "framework_status": "exact",
+              "frozen_revision": "957212439dd235e7bb369620e46a383419c581f03af3055721388850d8389d3e",
+              "kind": "verification",
+              "message": "",
+              "oracle": {
+                "assembler_status": "accepted",
+                "comparison_level": "oracle.full_file_match",
+                "message": "oracle output matched original bytes",
+                "oracle_id": "vasm",
+                "output_sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e"
+              },
+              "original_sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+              "original_size": 114,
+              "output_sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+              "rebuilt_path": "/workspace/amiga-flat-checkpoint/.runtime-state/restoration/ff891df2a6b0108c83d501f59ba10d8beac227c034d8132c12d5db25bb6e0c90/7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e.bin",
+              "receipt_id": "c95d217a401dba73c29284c452be68683845a7e243c61032a99529d8269211ac",
+              "revision": "957212439dd235e7bb369620e46a383419c581f03af3055721388850d8389d3e",
+              "source_package_sha256": "1f77b926f2b70daad4fc08ad9b9c332f49f20461a665dc660bf56b6b62a18962",
+              "source_path": "/workspace/amiga-flat-checkpoint/.runtime-state/restoration/ff891df2a6b0108c83d501f59ba10d8beac227c034d8132c12d5db25bb6e0c90/source-packages/1f77b926f2b70daad4fc08ad9b9c332f49f20461a665dc660bf56b6b62a18962/amiga_restore_contract__0j39ary-vasm.s",
+              "source_sha256": "d5b9e12442902ced0eb549babec6ace997d62a38d4e5486d622928f48e44c0ff",
+              "status": "exact",
+              "subject_revision": "957212439dd235e7bb369620e46a383419c581f03af3055721388850d8389d3e",
+              "target_id": "amiga_restore_contract__0j39ary",
+              "tool_authority": {
+                "kind": "sealed_native_v1",
+                "sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+                "size": 14745400
+              }
+            }
+          },
+          "result": "passed",
+          "seconds": 1.458,
+          "test": "tests.test_restore_append_type_frontier::test_active_type_frontier_independent_frozen_raw_bytes"
+        }
+      ],
+      "elapsed_seconds": 46.271,
+      "failures": 0,
+      "junit_sha256": "c205c12a147009ab98356bfc48a93bc5e7704f4f3f59a3bb9c745c176ee93228",
+      "source_commit": "880f4edb",
+      "tests": 17
+    },
+    "interface_limit": "Identity assertions inspect actual accepted checkpoint records in fixtures; source/reference mutations and readback run through normal CLI/server. Existing append definitions query remains unsupported; no new identity inspection endpoint is claimed.",
+    "iteration_note": "Early implementation fixed immutable page normalization. New full negative initially failed at its body-binding precondition; corrected to positive real body plus actual native capture under intentionally incomplete identity. Final guard rejects missing subject specifically. No integrated suite or native rebuild.",
+    "matrix_sha256": "3012d3c5ff1cb549c2848298dbd44149c7e4e2091b34960b0d2dee3d67850a9e",
+    "native_rebuilt": false,
+    "ownership_layout": {
+      "authority": "Subject stored inline in owning accepted type record; typed references store subject tokens inline in their owning records. No ID catalogue, replay/global counter, separate writer or new physical layout.",
+      "copies": "Selected metadata normalization/copy and inline reference token serialization are added real costs, not a zero-copy claim. Full generation remains broad when actually required.",
+      "creation": "UUID generated once by fresh admission or genuine shared reducer creation; names/layout/native slots never regenerate continuing subject.",
+      "lifetimes": "Metadata values and operation-owned mutation/generation batch; native slots are checked lowering of authenticated types. Existing frame freezes and final consumed/new-byte guards retained.",
+      "native_narrow_layout_controls": "114 allocations / 564728 requested bytes raw and disk; copied definition bytes 2027/1973. This is the separate simple layout lane, not the active four-region resource gate.",
+      "serialized_definition_sample": {
+        "added_bytes": 142,
+        "scope": "one actual raw Pair definition from final lifecycle; not total write/authentication work",
+        "with_authored_columns_bytes": 509,
+        "without_authored_columns_bytes": 367
+      },
+      "unmeasured": "No new Python allocation/peak, total 0/64 routing/auth/write/lock cap, hardware cache, cold/warm 250ms or whole-process measurements."
+    },
+    "product_commits": [
+      "14e88b04",
+      "880f4edb"
+    ],
+    "qualification_command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_primary_state_design.py tests/test_restore_authored_identity.py tests/test_restore_append_semantic_generation.py::test_append_generation_refuses_missing_or_false_native_ownership tests/test_restore_append_type_frontier.py::test_active_type_frontier_independent_frozen_raw_bytes",
+    "required_identity_controls": {
+      "cases": [
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 1.684,
+          "test": "tests.test_restore_authored_identity::test_normal_publisher_refuses_dropped_authored_subject[selected]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 1.142,
+          "test": "tests.test_restore_authored_identity::test_normal_publisher_refuses_dropped_authored_subject[complete]"
+        }
+      ],
+      "elapsed_seconds": 3.972,
+      "failures": 0,
+      "junit_sha256": "3fac099fa4c7998c898095a904c885ee152966b102a620508f9e81b24ad946fb",
+      "source_commit": "880f4edb working tree before commit",
+      "tests": 2
+    },
+    "retained_default_helper_control": {
+      "candidate": {
+        "elapsed_seconds": 1.358,
+        "failure": "amiga_reversing.tools.definition_type_scopes.WiderAnalysisRequired: type owner dependencies changed or are not closed",
+        "junit_sha256": "9177af942f466aec0678ea9335fa9662e0e70257104bbdc6f38f2d97f2b37298",
+        "result": "failed",
+        "source_commit": "e0a25c0c",
+        "test": "tests.test_definition_type_scopes::test_save_reopen_clean_equality_and_inverse_preserve_comment[0-False]"
+      },
+      "classification": "Same pre-existing direct helper refusal before intended save/oracle assertions: type owner dependencies changed or are not closed. No default-workflow pass or closure claimed; not altered to make this checkpoint green.",
+      "parent": {
+        "elapsed_seconds": 2.295,
+        "failure": "amiga_reversing.tools.definition_type_scopes.WiderAnalysisRequired: type owner dependencies changed or are not closed",
+        "junit_sha256": "2d5fbf55f6af6378a3b57239b08a800d4db5f49c41df278e002520a15d210cf3",
+        "result": "failed",
+        "source_commit": "dcc9bdc8",
+        "test": "tests.test_definition_type_scopes::test_save_reopen_clean_equality_and_inverse_preserve_comment[0-False]"
+      }
+    },
+    "retirement": "Name-only portable nominal identity is no longer accepted for these newly admitted append type generations; default/mutable codec omits absent authored columns. Name/ordinal lowering and cold projections remain checked consumers. No legacy access changed.",
+    "scope": "Fresh explicit opt-in public raw and canonical-owner disk custom-type subject semantics; no whole-primary replacement or multi-owner admission claim.",
+    "stale_evidence_control": {
+      "cases": [
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed",
+          "seconds": 2.203,
+          "test": "tests.test_restore_authored_identity::test_exact_inverse_restores_stale_preimage_evidence_without_refresh"
+        }
+      ],
+      "elapsed_seconds": 3.315,
+      "failures": 0,
+      "junit_sha256": "de5d7fe505a676af3283149a35730a490df5ba2d996b2e7599f8cac387a0b70d",
+      "source_commit": "e0a25c0c",
+      "tests": 1
+    },
+    "stale_harness_parent_comparison": {
+      "cases": [
+        {
+          "failure": "Failed: DID NOT RAISE <class 'tests.restore_workflow.cases.OperationRefusal'>",
+          "properties": {},
+          "result": "failed",
+          "seconds": 1.74,
+          "test": "tests.test_restore_append_semantic_generation::test_append_generation_refuses_missing_or_false_native_ownership[missing]"
+        },
+        {
+          "failure": "Failed: DID NOT RAISE <class 'tests.restore_workflow.cases.OperationRefusal'>",
+          "properties": {},
+          "result": "failed",
+          "seconds": 1.004,
+          "test": "tests.test_restore_append_semantic_generation::test_append_generation_refuses_missing_or_false_native_ownership[wrong_payload]"
+        }
+      ],
+      "elapsed_seconds": 4.973,
+      "failures": 2,
+      "junit_sha256": "44c16234eb96f0af41ea20f605131cb733708caeeab92f71d76eae5a55e67418",
+      "source_commit": "dcc9bdc8",
+      "tests": 2
+    },
+    "still_open": [
+      "Canonical multi-owner append admission and normal definitions query",
+      "Whole accepted-program primary across other authored producer classes and elimination of old metadata projections",
+      "Unchanged strict work/index caps, active native resource budgets and 250ms gate; no inherited medians",
+      "Existing-store migration policy and any default/authority/adoption decision",
+      "Private media/FOFT/targets never used"
+    ],
+    "test_checkpoint": "e0a25c0c"
+  },
   "base": "bdae821ba6af02f3d73316cc521fc1f711315c05",
   "baseline": {
     "reason": "whole-owner document required; old type certificate lacks caller/storage/outside-reader ownership",
