@@ -267,6 +267,12 @@ def _active_type_lifecycle(tmp_path,disk,axis,count,monkeypatch,record_property,
                 view=client.call('inspect',expected_revision=saved['revision'],source_offset=site,include_outgoing_references=True)
                 assert 'RenamedPair_second' in str(view)
                 assert view['outgoing_references']['revision']==saved['revision']
+        # Pooled parser/read callbacks can outlive the temporary observer hook.
+        # Seal the completed normal window before the independent test oracle,
+        # restart and inverse. Keep their late events as a separate diagnostic.
+        import copy
+        raw_work=work;work=copy.deepcopy(work)
+        set_phase('active_type_oracle_and_inverse')
         assert reads
         profile=saved['job']['reconciliation']
         assert profile['ordinary_work']['whole_owner_document_materialized'] is False
@@ -289,7 +295,12 @@ def _active_type_lifecycle(tmp_path,disk,axis,count,monkeypatch,record_property,
                 for key in ('source_globals','source_selections'):assert restored[key]==before[key]
             assert cold.call('rollback',expected_revision=rejoined['revision'],action_id=rejoined['action']['action_id'])['revision']==saved['revision']
             assert cold.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base
-        record_property('active_type_frontier',json.dumps({'disk':disk,'axis':axis,'count':count,'work':work,'profile':profile,'source_reads':sorted(set(reads)),'oracle':proof,'violations':violations(work)}))
+        late={}
+        for phase,row in raw_work.items():
+            if phase.startswith('__'):continue
+            delta={k:v-work.get(phase,{}).get(k,0) for k,v in row.items() if type(v) in (int,float) and v!=work.get(phase,{}).get(k,0)}
+            if delta:late[phase]=delta
+        record_property('active_type_frontier',json.dumps({'disk':disk,'axis':axis,'count':count,'work':work,'post_window_observer_events':late,'profile':profile,'source_reads':sorted(set(reads)),'oracle':proof,'violations':violations(work)}))
         if check_budget:assert not violations(work),violations(work)
 
 @pytest.mark.parametrize('disk',[False,True])
