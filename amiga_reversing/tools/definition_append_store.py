@@ -72,6 +72,36 @@ class Extent:
         if not 0<value.size<=65536 or value.offset>2**63-1-value.size or value.height>16:raise ValueError('append extent bounds')
         return value
 
+class SelectedRecords:
+    """Lazy, operation-owned authenticated frontier for related point reads.
+
+    Only routing is shared. Each value remains an independently authenticated
+    extent and is read only on request. No frontier survives its exact root or
+    operation, and pending routes never enumerate siblings or read payloads.
+    """
+    def __init__(self,store,tree,keys):
+        self.store,self.root,self.frame=store,tree,store._frame()
+        self.keys=tuple(keys);self.targets=tuple(key_bytes(k) for k in keys)
+        if len(self.keys)!=len(set(self.keys)):raise ValueError('duplicate selected key')
+        self.frontiers=[tree for _ in self.keys];self.resolved={}
+    def find(self,store,tree,key):
+        if store is not self.store or tree!=self.root or store._frame() is not self.frame:
+            raise ValueError('selected routing root/operation differs')
+        try:index=self.keys.index(key)
+        except ValueError:raise ValueError('key outside selected routing frontier') from None
+        while index not in self.resolved:
+            current=self.frontiers[index]
+            if current is None:self.resolved[index]=None;break
+            kind,p,a,b=store.node(current)
+            # Advance every still-shared route through this authenticated node.
+            # Diverged routes stay untouched until their consumer asks for them.
+            for i,ref in enumerate(self.frontiers):
+                if i in self.resolved or ref!=current:continue
+                if kind=='leaf':self.resolved[i]=b if a==self.keys[i] else None
+                elif not self.targets[i].startswith(p):self.resolved[i]=None
+                else:self.frontiers[i]=child_at(a,digit(self.targets[i],p))
+        return self.resolved[index]
+
 class AppendStore:
     backend='append-first'
     def __init__(self,root):
@@ -213,8 +243,9 @@ class AppendStore:
         ref=self.find(tree,key)
         if ref is None:raise ValueError('missing primary record identity')
         return ref.meaning.hex()
-    def get(self,tree,key,default=None):
-        ref=self.find(tree,key)
+    def select(self,tree,keys):return SelectedRecords(self,tree,keys)
+    def get(self,tree,key,default=None,*,selection=None):
+        ref=self.find(tree,key) if selection is None else selection.find(self,tree,key)
         return self.value(key,ref) if ref is not None else default
     def subtree(self,tree,prefix):
         wanted=key_bytes(prefix)

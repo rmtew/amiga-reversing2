@@ -108,7 +108,7 @@ def row(current,family,primary,*,group=None,fresh=False):
     target=descriptor.get('alias_of',primary);owned=group['chunks'].get(target)
     if owned is None or 'alias_of' in owned:raise ValueError('missing physical primary')
     if hasattr(current,'logical_claim'):
-        value=current.record(name,target)
+        value=current.record(name,target,descriptor=owned)
         if family=='source_declarations':
             from .definition_append_current import declaration_key,declaration_aliases
             actual=declaration_key(value);other=declaration_aliases(value,actual)

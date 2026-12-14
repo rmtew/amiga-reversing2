@@ -91,7 +91,7 @@ def row(current,family,key,*,group=None,fresh=False):
     if owner is None or 'alias_of' in owner or {k:v for k,v in descriptor.items() if k not in ('count','alias_of')}!={k:v for k,v in owner.items() if k!='count'}:
         raise ValueError('policy route does not identify its primary row')
     if hasattr(current,'logical_claim'):
-        value=current.record(name,primary)
+        value=current.record(name,primary,descriptor=owner)
         actual,aliases,_=entry(family,value,owner['ordinal'],lambda _: {})
         if actual!=primary or key not in (primary,*aliases):raise ValueError('logical policy alias owner differs')
         return value

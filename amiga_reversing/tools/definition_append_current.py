@@ -43,11 +43,13 @@ class LogicalMap(MetadataMap):
         return (k[len(base):] for k in self.current.store.keys(self.current.tree,base))
     def __len__(self):return self.spec['key_count']
     def __getitem__(self,key):
-        m=self.current.store.get(self.current.tree,mk(self.current.owner,self.name,key))
+        selection=self.current.store.select(self.current.tree,(mk(self.current.owner,self.name,key),rk(self.current.owner,self.name,key)))
+        m=self.current.store.get(self.current.tree,mk(self.current.owner,self.name,key),selection=selection)
         if m is None:raise KeyError(key)
         result=Descriptor({**m,'ordinal':0,'sha256':m['logical_record_meaning'],'size':m['record_bytes']})
         if self.name=='policy/seeded_code_entrypoints':result['ordinal']=int(m.get('alias_of',key).rsplit(':',1)[1],16)
         result.cap=self.current.cap;result.group=self.name;result.key=key
+        result.selection=selection
         if 'scope_key' in result:
             target=result.pop('scope_key');result['scope']=[target,0] if target else None
         if self.spec['mode']=='cells':result['program_order_identity']=self.spec['order_identity']
@@ -151,17 +153,22 @@ class AppendCurrent(cc.CurrentDefinitions):
     def authenticate_objects(self,*,definitions_only=False):
         # Explicit full/frozen validation only. Ordinary consumers select spans.
         return sum(len(canonical(value)) for _,value in self.store.items(self.tree,self.owner+SEP))
-    def record(self,name,key):
-        value=self.store.get(self.tree,rk(self.owner,name,key))
+    def record(self,name,key,*,descriptor=None):
+        selection=None
+        if descriptor is not None:
+            if descriptor.cap is not self.cap or descriptor.group!=name or descriptor.key!=key:raise ValueError('selected record owner/root differs')
+            selection=descriptor.selection
+        value=self.store.get(self.tree,rk(self.owner,name,key),selection=selection)
         if value is None:raise KeyError(key)
         if value.get('kind')=='alias':return self.record(name,value['target'])
+        if descriptor is not None and digest(value['value'])!=descriptor['logical_record_meaning']:raise ValueError('selected proof/value meaning differs')
         if name=='source_globals/declarations' and declaration_key(value['value'])!=key:raise ValueError('canonical declaration owner/key differs')
         return value['value']
     def logical_claim(self,name,key):return self.store.get(self.tree,rk(self.owner,name,key))
     def _chunk(self,name,descriptor):
         if hasattr(descriptor,'cap') and descriptor.cap is not self.cap:return descriptor.cap.current._chunk(name,descriptor)
         key=descriptor.key if hasattr(descriptor,'key') else descriptor['logical_record_key']
-        value=self.record(name,key)
+        value=self.record(name,key,descriptor=descriptor if isinstance(descriptor,Descriptor) else None)
         if digest(value)!=descriptor['logical_record_meaning']:raise ValueError('logical record meaning changed')
         mode=self.manifest['groups'][name]['logical_mode']
         cc.observe_component_rows(name,descriptor['logical_record_meaning'],value)
