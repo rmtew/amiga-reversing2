@@ -177,14 +177,22 @@ def views(parent,*,observation=False):
         text=source(session)
         check('ContractPair_second(a0)' in text,
               'admitted pointer-address view did not reach its exact displaced reader')
+        def current_field_reference():
+            refs=session.call('query',kind='references',source_offset=6,direction='outgoing')['items']
+            return any(r['symbol']=='ContractPair_second' and r['provenance']=='typed_operand' for r in refs)
+        check(current_field_reference(),'view source has no corresponding accepted operand reference')
+        named=session.call('query',kind='references',symbol='ContractPair_second',direction='both')['items']
+        check(any(r['source_offset']==6 for r in named),'complete selected-name reference enumeration lost the reader')
         actions=[added['action']]
         if not observation:
             changed=act(session,'target.execution_view.edit',{**args,'base_addr':0x4000});actions.append(changed['action'])
             check('ContractPair_second(a0)' not in source(session),'changing view left stale pointer interpretation')
+            check(not current_field_reference(),'changing view left a stale accepted operand reference')
         current_view=definition(session,family,{'execution_view_id':'contract_view'})
         removed=act(session,'target.'+stem+'.remove',{k:current_view[k] for k in ('execution_view_id','source_start','source_end','base_addr')});actions.append(removed['action'])
         check(not any(v.get('execution_view_id')=='contract_view' for v in session.call('query',kind='definitions',path='policy/'+family)['items']),
               'view removal did not withdraw current definition')
+        check(not current_field_reference(),'view removal retained an accepted operand reference')
         for action in reversed(actions):undo(session,action)
         for value in (bound,owner,record):undo(session,value['action'])
         check(source(session)==before,'view exact inverse failed')

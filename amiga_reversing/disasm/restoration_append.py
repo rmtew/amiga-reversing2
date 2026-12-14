@@ -215,6 +215,23 @@ def set_authority(directory,body,project_root):
     return {'revision':pin.revision,'prior_revision':current.revision,'authority_admission':kind,'semantic_analysis_runs':0}
 
 
+def _selection_target(current,target_id):
+    return target_id+':'+current.owner if current.store.owner is not None else target_id
+
+
+def catalog(directory,target_id,parameters,*,project_root):
+    """The normal catalog consumes the same owner-bound current selection."""
+    from . import restoration_current as normal
+    LOADED_SOURCE.require_current()
+    if set(parameters)-{'context','locator','locators','member_id'}:raise ValueError('unsupported accepted catalog parameters')
+    current=open_current(directory,parameters,project_root)
+    result=normal._catalog(current,_selection_target(current,target_id),parameters)
+    normal._check_current_inspect(current)
+    if current.store.owner is not None:
+        result.update(member_id=current.owner,canonical_owner=current.owner,owner_revision=current.owner_revision)
+    return result
+
+
 def execute(directory,target_id,body,*,project_root):
     from . import restoration_current as normal
     LOADED_SOURCE.require_current()
@@ -235,6 +252,7 @@ def execute(directory,target_id,body,*,project_root):
         if operation!='state' or body.get('storage_backend')!='append-first':raise ValueError('explicit fresh append admission required')
         receipt=admit(directory,body,project_root)
     current=open_current(directory,body,project_root)
+    selection_target=_selection_target(current,target_id)
     if 'expected_revision' in body:normal._require(current,body['expected_revision'])
     if operation=='state':
         from .restoration_current_semantics import job
@@ -242,7 +260,7 @@ def execute(directory,target_id,body,*,project_root):
                 'admission':receipt,'semantic_analysis_runs':0,'storage_backend':'append-first',
                 **({'owners':dict(current.store.project.manifest['owners'])} if getattr(current.store,'project',None) is not None else {})}
     if operation=='inspect':
-        result=normal._inspect(current,target_id,body)
+        result=normal._inspect(current,selection_target,body)
         if getattr(current.store,'project',None) is not None:
             result.update(target_context={'kind':'target','canonical_owner':current.owner,'owner_revision':current.owner_revision},
                 comment=normal._comment(current,body['source_offset']),owner_revision=current.owner_revision)
@@ -255,15 +273,9 @@ def execute(directory,target_id,body,*,project_root):
         before=open_current(directory,body,project_root,selection=body['base_revision'])
         after=open_current(directory,body,project_root,selection=body['revision'])
         return compare(before,after)
-    if operation=='query' and body.get('kind')=='definitions':
-        result=normal._definitions(current,{k:v for k,v in body.items() if k not in ('member_id','media_paths','storage_backend')})
+    if operation=='query':
+        result=normal._query(current,{k:v for k,v in body.items() if k not in ('member_id','media_paths','storage_backend')})
         normal._check_current_inspect(current);return result
-    if operation=='query' and body.get('kind')=='instruction_inputs':
-        result=normal._observed_inputs(current,body);normal._check_current_inspect(current);return result
-    if operation=='query' and body.get('kind')=='references':
-        if body.get('direction')!='outgoing' or type(body.get('source_offset')) is not int:
-            raise ValueError('append fixture requires selected outgoing references; no storage fallback')
-        result=normal._references(current,body);normal._check_current_inspect(current);return result
     if operation=='verify':
         if current.store.owner is not None:
             from . import restoration_current_disk as disk_current
@@ -293,16 +305,16 @@ def execute(directory,target_id,body,*,project_root):
             normalized.append(entry)
         body=normalized[0] if operation=='interpret' else {**body,'entries':normalized}
     if operation=='interpret':
-        if body.get('command_id')=='comment.edit':return normal._interpret(current,target_id,body)
+        if body.get('command_id')=='comment.edit':return normal._interpret(current,selection_target,body)
         from . import restoration_current_semantics as semantics
         if body.get('command_id') not in semantics.COMMANDS|set(normal.SCOPED_OWNERS)|normal.SCOPED_SEEDS|{'label.rename'}:
             raise ValueError('append intent has no owned semantic generation; no storage fallback')
-        return normal._semantic_interpret(current,target_id,body)
+        return normal._semantic_interpret(current,selection_target,body)
     if operation=='interpret_batch':
         normal._require(current,body.get('expected_revision'))
         entries=body.get('entries',[])
         from . import restoration_current_semantics as semantics
         if not entries or any(e.get('command_id') not in semantics.COMMANDS|set(normal.SCOPED_OWNERS)|normal.SCOPED_SEEDS|{'label.rename','comment.edit'} for e in entries):
             raise ValueError('append fixture operation unsupported; no storage fallback')
-        return normal._semantic_batch(current,target_id,body)
+        return normal._semantic_batch(current,selection_target,body)
     raise ValueError('append fixture operation unsupported; no storage fallback: '+str(operation))

@@ -9,6 +9,7 @@ from collections import defaultdict
 from pathlib import Path
 import hashlib
 import ctypes as C
+from dataclasses import dataclass
 
 _SOURCE=Path(__file__)
 _SOURCE_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
@@ -167,6 +168,60 @@ def at(current,offset):
     return key(value[0],value[1]),descriptor,value
 
 
+@dataclass(frozen=True,slots=True)
+class SourceRead:
+    """Borrow typed cells from one owner and exact physical generation.
+
+    This is operation-owned selection, not a cache or a current-evidence claim.
+    Current endpoints finish with their HEAD/input guard; frozen consumers keep
+    their committed pin and finish with the existing frozen-input guard.
+    Bodies remain owned by the immutable reader, with no DTO repacking here.
+    """
+    current:object
+    frame:object
+    owner:str
+    revision:str
+    pin:object
+
+    @classmethod
+    def open(cls,current):
+        from .definition_resources import current as frame
+        require_current();require_header(current.manifest['groups'][GROUP],GROUP)
+        return cls(current,frame(),current.manifest['header']['member'],current.revision,current.root_binding)
+
+    def require(self):
+        from .definition_resources import current as frame
+        if frame() is not self.frame:raise ValueError('accepted source read lifetime ended')
+        if (self.owner!=self.current.manifest['header']['member'] or self.revision!=self.current.revision or
+                self.pin!=self.current.root_binding):raise ValueError('accepted source read owner/generation changed')
+
+    def point(self,offset):
+        self.require()
+        if type(offset) is not int or not 0<=offset<len(self.current.raw):raise ValueError('accepted source coordinate outside owner')
+        result=at(self.current,offset)
+        if result[2][1]+result[2][2]>len(self.current.raw):raise ValueError('accepted source extent outside owner')
+        return result
+
+    def range(self,start,end,*,exact_start=False):
+        self.require()
+        if type(start) is not int or type(end) is not int or not 0<=start<end<=len(self.current.raw):
+            raise ValueError('accepted source requires an owner-local half-open range')
+        offset=start;first=True
+        while offset<end:
+            selected=self.point(offset);value=selected[2]
+            if value[1]!=offset and (not first or exact_start):raise ValueError('selected accepted source boundary differs')
+            yield selected
+            offset=value[1]+value[2];first=False
+
+    def records(self):
+        """Explicit complete/frozen enumeration, not an ordinary point read."""
+        self.require()
+        for name,descriptor in self.current.manifest['groups'][GROUP]['chunks'].items():
+            self.require();value=read(self.current,descriptor)
+            if name!=key(value[0],value[1]):raise ValueError('accepted source key/owner differs')
+            yield name,descriptor,value
+
+
 def window(current,start,end):
     """Actual span walk; holes and non-head starts refuse, never invent empty."""
     rows=[];offset=start
@@ -179,11 +234,15 @@ def window(current,start,end):
 
 def interchange(current,group=None):
     """Full frozen emitter/old interchange only; no ordinary selected caller."""
+    proposed=group is not None
     group=current.manifest['groups'][GROUP] if group is None else group
     require_header(group,GROUP)
     selections=[];expressions=[]
-    for _,descriptor in group['chunks'].items():
-        value=read(current,descriptor);selections.append(unit(value));expressions.extend(value[5])
+    # Explicit producer validation may supply its proposed group. It is not a
+    # committed/current read and must not silently substitute the old cells.
+    records=((None,d,read(current,d)) for d in group['chunks'].values()) if proposed else SourceRead.open(current).records()
+    for _,_,value in records:
+        selections.append(unit(value));expressions.extend(value[5])
     selections.sort(key=lambda r:(r['section_index'],r['source_offset']))
     expressions.sort(key=expression_order)
     from .source_definition_records import OwnedOutputReplacement

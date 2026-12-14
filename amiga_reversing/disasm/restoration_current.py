@@ -116,7 +116,8 @@ def open_current(directory, *, project_root, revision=None):
 
 def _revision(current):
     return {'revision': current.revision, 'subject_revision': current.revision,
-            **({'owner_revision':current.owner_revision} if getattr(current.store,'project',None) is not None and hasattr(current,'owner_revision') else {}),
+            **({'owner_revision':current.owner_revision,'canonical_owner':current.manifest['header']['member']}
+               if getattr(current.store,'project',None) is not None and hasattr(current,'owner_revision') else {}),
             'authority': 'current_definitions_review_v1',
             'tool_authority':current.tool_authority or {'kind':'mutable'},
             **({'input_authority':current.input_authority} if getattr(current,'input_authority',None) is not None else {})}
@@ -572,7 +573,11 @@ def _row(current, target_id, body):
             row['source_label_comment_ambiguous'] = True
         instructions = []
     elif kind == 'data':
-        if 'source_globals/symbol_program' in current.manifest['groups']:
+        from amiga_reversing.tools import definition_owned_program as primary
+        if primary.present(current):
+            _,_,value=primary.SourceRead.open(current).point(offset)
+            units=[primary.unit(value)]
+        elif 'source_globals/symbol_program' in current.manifest['groups']:
             from amiga_reversing.tools.source_symbol_program import source_unit_at
             _,_,_,(_,selected)=source_unit_at(current,offset);units=[selected]
         else:
@@ -691,8 +696,11 @@ def _check_current_inspect(current):
         before_publish()
 
 
+@resource_scoped
 def catalog(directory, target_id, parameters, *, project_root):
     LOADED_SOURCE.require_current()
+    from . import restoration_append as append
+    if append.installed(directory):return append.catalog(directory,target_id,parameters,project_root=project_root)
     from amiga_reversing.disasm import restoration_current_disk as disk
     if disk.is_current(directory):
         return disk.catalog(directory,target_id,parameters,project_root=project_root)
@@ -876,7 +884,7 @@ def _source_references(current, *, outgoing_source=None):
         refs_group=current.manifest['groups'].get('policy/manual_runtime_address_refs')
         if refs_group is None or refs_group['kind']=='value' and current._chunk('policy/manual_runtime_address_refs',refs_group['object']) in (None,[]):
             physical.require(current)
-            _,_,value=primary.at(current,outgoing_source)
+            _,_,value=primary.SourceRead.open(current).point(outgoing_source)
             unit=primary.unit(value)
             layouts=physical.intersect(current,'data_block_layouts',0,outgoing_source,outgoing_source+1)
             yield from _source_reference_records(current,[unit],value[5],layout_rows=layouts,runtime_rows=[])
@@ -941,8 +949,15 @@ def _source_references(current, *, outgoing_source=None):
             def _iter_rows(self,name):return iter(self.value(name))
         yield from _source_references(Resolved())
         return
-    yield from _source_reference_records(current,current._iter_rows('source_selections'),
-        current._iter_rows('source_globals/expressions'))
+    if primary.present(current):
+        # Incoming/unanchored enumeration is explicitly broad. It reads the
+        # same complete owned cells as frozen emission, never retired families
+        # or a reconstructed policy/source document. Keep native use ordering.
+        units,expressions=primary.interchange(current)
+        yield from _source_reference_records(current,units,expressions)
+    else:
+        yield from _source_reference_records(current,current._iter_rows('source_selections'),
+            current._iter_rows('source_globals/expressions'))
 
 
 def _source_reference_records(current,units,expressions,*,layout_rows=None,runtime_rows=None):
@@ -1041,7 +1056,7 @@ def _memory_regions(current,body):
     from amiga_reversing.disasm.restoration import _envelope,_page,_pagination
     if set(body)-{'operation','kind','expected_revision','limit','cursor','offset'}:
         raise ValueError('memory regions support only revision-pinned pagination')
-    filters={'kind':'memory_regions'}
+    filters=_read_scope(current,{'kind':'memory_regions'})
     offset,limit=_pagination(body,current.revision,filters)
     policy={g['path'][1]:current.value(name) for name,g in current.manifest['groups'].items()
             if g['path'][0]=='policy' and g['path'][1]!='entry_comments'}
@@ -1150,7 +1165,7 @@ def _references(current, body):
     keys = {'kind', 'section_index', 'source_offset', 'symbol', 'direction'}
     if set(body)-keys-{'operation', 'expected_revision', 'limit', 'cursor', 'offset'}:
         raise ValueError('unsupported current-definition reference filter')
-    filters = {key: value for key, value in body.items() if key in keys}
+    filters = _read_scope(current,{key: value for key, value in body.items() if key in keys})
     page_offset, limit = _pagination(body, current.revision, filters)
     section, offset = body.get('section_index', 0), body.get('source_offset')
     symbol, direction = body.get('symbol'), body.get('direction', 'both')
@@ -1179,6 +1194,42 @@ def _references(current, body):
                           ['Only accepted source operands, pointer expressions and explicit owner runtime references are included.',
                            'Missing inbound references do not prove dead or unexecuted code.']),
                      _revision(current), filters)
+
+
+def _read_scope(current,filters):
+    """Opaque pagination binds the same owner and pin as the actual reader."""
+    pin=current.root_binding
+    return {'query':filters,'owner':current.manifest['header']['member'],
+            'pin':pin.record() if pin is not None else None}
+
+
+def _query(current,body):
+    """Canonical read dispatch shared by retained and accepted-primary stores."""
+    kind=body.get('kind')
+    readers={'definitions':_definitions,'references':_references,
+             'memory_regions':_memory_regions,'instruction_inputs':_observed_inputs}
+    if kind in readers:return readers[kind](current,body)
+    if kind=='instructions':return _instructions(current,body)
+    raise ValueError('current-definition query not yet implemented: '+str(kind))
+
+
+def _instructions(current,body):
+    if set(body)-{'operation','kind','expected_revision','section_index','source_offset','end_offset'}:
+        raise ValueError('unsupported current instruction filter')
+    start,end=body.get('source_offset',0),body.get('end_offset',len(current.raw))
+    if (body.get('section_index',0)!=0 or type(start) is not int or type(end) is not int
+            or not 0<=start<end<=len(current.raw)):
+        raise ValueError('instructions require a valid current-member half-open range')
+    from amiga_reversing.tools import definition_owned_program as primary
+    if primary.present(current):
+        units=(primary.unit(value) for _,_,value in primary.SourceRead.open(current).range(start,end))
+    else:units=current._iter_rows('source_selections')
+    offsets=[]
+    for unit in units:
+        if unit['kind']=='instruction' and start<=unit['source_offset']<end:
+            offsets.append(unit['source_offset'])
+            if len(offsets)>512:raise ValueError('instruction query exceeds bounded view; select at most 512 accepted instructions')
+    return {**_revision(current),'items':[_instruction(current,offset) for offset in offsets]}
 
 
 def _review_identity(current):
@@ -1343,22 +1394,5 @@ def execute(directory, target_id, body, *, project_root):
     if operation == 'query' and body.get('kind') == 'review_notes':
         from .restoration_current_notes import query
         return query(current,body)
-    if operation == 'query' and body.get('kind') == 'definitions':
-        return _definitions(current,body)
-    if operation == 'query' and body.get('kind') == 'references':
-        return _references(current, body)
-    if operation == 'query' and body.get('kind') == 'memory_regions':
-        return _memory_regions(current, body)
-    if operation == 'query' and body.get('kind') == 'instruction_inputs':
-        return _observed_inputs(current, body)
-    if operation == 'query' and body.get('kind') == 'instructions':
-        start, end = body.get('source_offset', 0), body.get('end_offset', len(current.raw))
-        if (body.get('section_index', 0) != 0 or type(start) is not int or type(end) is not int
-                or not 0 <= start < end <= len(current.raw)):
-            raise ValueError('instructions require a valid current-member half-open range')
-        offsets = [r['source_offset'] for r in current._iter_rows('source_selections')
-                   if r['kind'] == 'instruction' and start <= r['source_offset'] < end]
-        if len(offsets) > 512:
-            raise ValueError('instruction query exceeds bounded view; select at most 512 accepted instructions')
-        return {**_revision(current), 'items': [_instruction(current, offset) for offset in offsets]}
+    if operation == 'query':return _query(current,body)
     raise ValueError(f'current-definition normal operation not yet implemented: {operation}')

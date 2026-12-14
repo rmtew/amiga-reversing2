@@ -93,7 +93,7 @@ def disk_route(parent):
         raw,_=assemble_platform_source_text_with_c_backend('amiga-raw',ASM,project_root=ROOT)
         _,root,paths,_=fixture(Path(folder),main_data=raw,main_text=ASM,return_offset=10,main_metadata={**target_metadata_json_payload(TargetMetadata(target_type='raw_binary',entry_register_seeds=())),**FIELDS},project_root=ROOT,target_name=root.name)
         try:
-            c=type(parent)(parent.origin,{'root':root,'target':root.name});c.requests=parent.requests;c.call('state',migrate_current_definitions=True,media_paths=paths)
+            c=type(parent)(parent.origin,{'root':root,'target':root.name});c.requests=parent.requests;c.call('state',migrate_current_definitions=True,member_id='main',media_paths=paths)
             base=c.ready()['revision'];before=c.call('export',revision=base)['package'];files=validate_source_package(before)
             args=selected(c,'row',member='main');refuse(c,{**args,'member_id':'overlay'},'same-address overlay redirection')
             saved=c.complete(c.call('interpret',**args),member_id='main');current=c.call('export',revision=c.ready()['revision'])['package'];after=validate_source_package(current)

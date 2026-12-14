@@ -2214,7 +2214,7 @@ class ComponentView(ImmutableDefinitionView):
             raise ValueError("source offset outside authenticated member")
         from . import definition_owned_program as owned_program
         if owned_program.present(self.current):
-            _,_,cell=owned_program.at(self.current,offset)
+            _,_,cell=owned_program.SourceRead.open(self.current).point(offset)
             units=[owned_program.unit(cell)]
         else:
             group = self.current.manifest["groups"]["source_selections"]
