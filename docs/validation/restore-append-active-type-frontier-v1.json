@@ -15357,6 +15357,779 @@
     "new scope snapshot repair is local to active harness; audit broader pooled-observer lifetime before trusting post-context mutable counter dictionaries",
     "normal first-save window includes four actual current source/reference views; later rename-back/inverse and independent complete-generation oracle have separate diagnostic events"
   ],
+  "multi_owner_identity_v8": {
+    "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q 'tests/test_current_component_composition.py::test_one_callee_edit_retracts_foreign_caller_and_previous_certificate[caller_note]' 'tests/test_current_component_composition.py::test_one_callee_edit_retracts_foreign_caller_and_previous_certificate[caller_type]' tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow tests/test_restore_identity_lifecycle_pending.py tests/test_restore_primary_state_design.py tests/test_current_component_composition.py::test_coupled_publication_observer_detects_real_partial_head_attempt",
+    "engine_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+    "first_blockers": [
+      "Append admits main only; selecting overlay refuses exact admitted canonical owner and explicit owner admission refuses fresh-only restriction; HEAD unchanged.",
+      "Append normal definitions query unsupported; rename/delete lifecycle unexecuted on append."
+    ],
+    "harness_repairs": [
+      "Indexed authenticated HEAD selection reader replaces stale filename observer; real partial-HEAD negative still refuses.",
+      "Independent full semantic oracle binds canonical disk owner; fact/request multisets compare all fields and multiplicity without discovery-order assumptions.",
+      "Inverse sequence preserves unrelated same-address owner edit, then separately undoes it to the exact pre-import revision. Earlier suspected product inverse failure was a fixture baseline error."
+    ],
+    "identity_decision": "Pending Richard. Neither rule adopted; no equal/different subject or final-revision assertion between rename-return and delete-recreate. Exact per-action inverse remains required.",
+    "iteration_accounting": {
+      "focused_corrected_inverse_seconds": 11.82,
+      "note": "Several adapter/fixture failures preceded intended assertions; not product passes. Final positive includes one independent full-media verify and frozen historical export. No integrated suite or native build.",
+      "pre_final_run_seconds": [
+        7.2,
+        8.55,
+        30.75,
+        24.74,
+        14.07,
+        32.31
+      ]
+    },
+    "matrix": {
+      "all_new_primary_gates": "red or blocked; retained controls do not qualify replacement",
+      "path": "docs/contracts/restore-primary-state-v1.json",
+      "sha256": "cb38449d5dae2836ee8bb0bf6a98531fa13329abc19790be335188796386e1f8"
+    },
+    "run": {
+      "cases": [
+        {
+          "properties": {
+            "callable_import_durable_seconds": 0.6235687550069997,
+            "foreground_completed_before_release_seconds": 0.3342624090000754,
+            "independent_full_oracle_seconds": 0.4125144629942952,
+            "multi_owner_completed_before_inverse": {
+              "affected_owners": [
+                "main",
+                "overlay"
+              ],
+              "atomic_roots": 1,
+              "backend": "components",
+              "cold_source_and_reference_readback": true,
+              "frozen_full_oracle": {
+                "analysis_scope": "canonical_owner_local",
+                "authority": "current_definitions_review_v1",
+                "coverage": {
+                  "complete": true,
+                  "direct_placements": [
+                    {
+                      "assembly_owner": "main",
+                      "file": "RUN",
+                      "media": "dos",
+                      "member": "main",
+                      "sha256": "c670ddfc8b801dccd5f4daec68f20ae304b9e76af874e2fa98001f7015d313fb",
+                      "size": 12,
+                      "source_offset_bias": 0,
+                      "spans": [
+                        {
+                          "length": 12,
+                          "source_offset": 0,
+                          "storage": {
+                            "offset": 465920
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "assembly_owner": "overlay",
+                      "file": "overlay.bin",
+                      "media": "custom",
+                      "member": "overlay",
+                      "sha256": "ad85bc351d01b27d5f06f9056a698fb3d563580fdc5bdcffe84afd5411f7d6a2",
+                      "size": 6,
+                      "source_offset_bias": 0,
+                      "spans": [
+                        {
+                          "length": 6,
+                          "source_offset": 0,
+                          "storage": {
+                            "offset": 256
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "assembly_owner": "palette",
+                      "file": "palette.bin",
+                      "media": "custom",
+                      "member": "palette",
+                      "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+                      "size": 4,
+                      "source_offset_bias": 0,
+                      "spans": [
+                        {
+                          "length": 4,
+                          "source_offset": 0,
+                          "storage": {
+                            "offset": 512
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "assembly_owner": "extra_0",
+                      "file": "extra_0.bin",
+                      "media": "custom",
+                      "member": "extra_0",
+                      "sha256": "ad85bc351d01b27d5f06f9056a698fb3d563580fdc5bdcffe84afd5411f7d6a2",
+                      "size": 6,
+                      "source_offset_bias": 0,
+                      "spans": [
+                        {
+                          "length": 6,
+                          "source_offset": 0,
+                          "storage": {
+                            "offset": 1024
+                          }
+                        }
+                      ]
+                    }
+                  ],
+                  "embedded_placements": [
+                    {
+                      "assembly_owner": "main",
+                      "media": "dos",
+                      "member": "return_view",
+                      "owner_source_offset": 10,
+                      "sha256": "1ceeabf0c6a5a30bad12cdac0e3ab015a7188a42e6aebb556aad00bb9cd693ad",
+                      "size": 2,
+                      "spans": [
+                        {
+                          "length": 2,
+                          "source_offset": 0,
+                          "storage": {
+                            "offset": 465930
+                          }
+                        }
+                      ],
+                      "within_file": "RUN"
+                    }
+                  ],
+                  "independent_redecode": true
+                },
+                "cross_owner_semantic_completeness": "not_verified",
+                "current_owner_revisions": {
+                  "extra_0": "2b81d56eafcedea9fe74817ec96589383b64f3539054a32c29adadf3be976944",
+                  "main": "391fd7c1230bfa47819eead18d622bd8d6c862123e4bce7ab5f329b54b322e36",
+                  "overlay": "2a50b31acb02305da0d9842bc2c889665aa4ba7ff0770b8847d4fe1d3de9ac08",
+                  "palette": "1d9b0b810cd238067c86870b8c9056aea0d58f40facaca9c3fa55c44275af9e6"
+                },
+                "definition_root_pin": {
+                  "revision": "1e64b9361b384497c59c792d00e62f41932aaba024d1f5a72886c186a4bae396",
+                  "snapshot": "61c1dd6feb651c1b3d2cb342ebf482d71a69afd9d49d4d75282582a462e673fd"
+                },
+                "exact": true,
+                "frozen_revision": "1e64b9361b384497c59c792d00e62f41932aaba024d1f5a72886c186a4bae396",
+                "input_authority": {
+                  "kind": "mutable"
+                },
+                "kind": "current_definition_disk_build",
+                "media": {
+                  "custom": {
+                    "codec_receipt": {
+                      "kind": "exact_byte_range_rebuild",
+                      "redecoded": true,
+                      "replaced_bytes": 16,
+                      "untouched_bytes_preserved": true,
+                      "write_coverage": [
+                        {
+                          "file": "overlay.bin",
+                          "sha256": "ad85bc351d01b27d5f06f9056a698fb3d563580fdc5bdcffe84afd5411f7d6a2",
+                          "size": 6,
+                          "spans": [
+                            {
+                              "length": 6,
+                              "source_offset": 0,
+                              "storage": {
+                                "offset": 256
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "file": "palette.bin",
+                          "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+                          "size": 4,
+                          "spans": [
+                            {
+                              "length": 4,
+                              "source_offset": 0,
+                              "storage": {
+                                "offset": 512
+                              }
+                            }
+                          ]
+                        },
+                        {
+                          "file": "extra_0.bin",
+                          "sha256": "ad85bc351d01b27d5f06f9056a698fb3d563580fdc5bdcffe84afd5411f7d6a2",
+                          "size": 6,
+                          "spans": [
+                            {
+                              "length": 6,
+                              "source_offset": 0,
+                              "storage": {
+                                "offset": 1024
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "sha256": "d8adeddbe4d425a94e6fe1c80c56a550883b436fcbd76a05f682bfc9886f6e88",
+                    "whole_file_exact": true
+                  },
+                  "dos": {
+                    "codec_receipt": {
+                      "kind": "exact_byte_range_rebuild",
+                      "redecoded": true,
+                      "replaced_bytes": 12,
+                      "untouched_bytes_preserved": true,
+                      "write_coverage": [
+                        {
+                          "file": "RUN",
+                          "sha256": "c670ddfc8b801dccd5f4daec68f20ae304b9e76af874e2fa98001f7015d313fb",
+                          "size": 12,
+                          "spans": [
+                            {
+                              "length": 12,
+                              "source_offset": 0,
+                              "storage": {
+                                "offset": 465920
+                              }
+                            }
+                          ]
+                        }
+                      ]
+                    },
+                    "sha256": "3250f2d79ab4cb5df7221b3d866e7aa95de976af4fd6bb3fa61c27d43632f3fe",
+                    "whole_file_exact": true
+                  }
+                },
+                "members": {
+                  "extra_0": {
+                    "assembly_inputs": {
+                      "source": "extra_0.s",
+                      "source_package_sha256": "5494f5bffe7d9f5b8f7855ef537551fa36bbd36130a7d3e9ef3894baba9f23f5"
+                    },
+                    "assembly_tools": {
+                      "native_backend_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+                      "native_target_cpu": "68000",
+                      "vasm": {
+                        "authority": "captured_executable_v1",
+                        "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                        "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                        "size": 1079704
+                      },
+                      "vasm_arguments": [
+                        "-m68000",
+                        "-Fbin",
+                        "-quiet",
+                        "-no-opt",
+                        "-nosym"
+                      ]
+                    },
+                    "bytes": 6,
+                    "kind": "independent_assembly",
+                    "native_exact": true,
+                    "sha256": "ad85bc351d01b27d5f06f9056a698fb3d563580fdc5bdcffe84afd5411f7d6a2",
+                    "source": "extra_0.s",
+                    "vasm_exact": true
+                  },
+                  "main": {
+                    "assembly_inputs": {
+                      "source": "main.s",
+                      "source_package_sha256": "5494f5bffe7d9f5b8f7855ef537551fa36bbd36130a7d3e9ef3894baba9f23f5"
+                    },
+                    "assembly_tools": {
+                      "native_backend_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+                      "native_target_cpu": "68000",
+                      "vasm": {
+                        "authority": "captured_executable_v1",
+                        "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                        "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                        "size": 1079704
+                      },
+                      "vasm_arguments": [
+                        "-m68000",
+                        "-Fbin",
+                        "-quiet",
+                        "-no-opt",
+                        "-nosym"
+                      ]
+                    },
+                    "bytes": 12,
+                    "kind": "independent_assembly",
+                    "native_exact": true,
+                    "sha256": "c670ddfc8b801dccd5f4daec68f20ae304b9e76af874e2fa98001f7015d313fb",
+                    "source": "main.s",
+                    "vasm_exact": true
+                  },
+                  "overlay": {
+                    "assembly_inputs": {
+                      "source": "overlay.s",
+                      "source_package_sha256": "5494f5bffe7d9f5b8f7855ef537551fa36bbd36130a7d3e9ef3894baba9f23f5"
+                    },
+                    "assembly_tools": {
+                      "native_backend_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+                      "native_target_cpu": "68000",
+                      "vasm": {
+                        "authority": "captured_executable_v1",
+                        "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                        "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                        "size": 1079704
+                      },
+                      "vasm_arguments": [
+                        "-m68000",
+                        "-Fbin",
+                        "-quiet",
+                        "-no-opt",
+                        "-nosym"
+                      ]
+                    },
+                    "bytes": 6,
+                    "kind": "independent_assembly",
+                    "native_exact": true,
+                    "sha256": "ad85bc351d01b27d5f06f9056a698fb3d563580fdc5bdcffe84afd5411f7d6a2",
+                    "source": "overlay.s",
+                    "vasm_exact": true
+                  },
+                  "palette": {
+                    "assembly_inputs": {
+                      "source": "palette.s",
+                      "source_package_sha256": "5494f5bffe7d9f5b8f7855ef537551fa36bbd36130a7d3e9ef3894baba9f23f5"
+                    },
+                    "assembly_tools": {
+                      "native_backend_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+                      "native_target_cpu": "68000",
+                      "vasm": {
+                        "authority": "captured_executable_v1",
+                        "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                        "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                        "size": 1079704
+                      },
+                      "vasm_arguments": [
+                        "-m68000",
+                        "-Fbin",
+                        "-quiet",
+                        "-no-opt",
+                        "-nosym"
+                      ]
+                    },
+                    "bytes": 4,
+                    "kind": "independent_assembly",
+                    "native_exact": true,
+                    "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+                    "source": "palette.s",
+                    "vasm_exact": true
+                  },
+                  "return_view": {
+                    "bytes": 2,
+                    "kind": "assembled_owner_slice",
+                    "offset": 10,
+                    "owner": "main",
+                    "separate_analysis_owner": false,
+                    "sha256": "1ceeabf0c6a5a30bad12cdac0e3ab015a7188a42e6aebb556aad00bb9cd693ad"
+                  }
+                },
+                "receipt_id": "78d9c897289c9599c116d98242ba5ba7b66bdb0e21a94895da1ab081f1dd9cf7",
+                "revision": "1e64b9361b384497c59c792d00e62f41932aaba024d1f5a72886c186a4bae396",
+                "runtime": "not tested",
+                "source_package_sha256": "5494f5bffe7d9f5b8f7855ef537551fa36bbd36130a7d3e9ef3894baba9f23f5",
+                "subject_revision": "1e64b9361b384497c59c792d00e62f41932aaba024d1f5a72886c186a4bae396",
+                "target": "component_external_call_q0hix2hf",
+                "target_id": "component_external_call_q0hix2hf",
+                "tool_authority": {
+                  "kind": "mutable"
+                }
+              },
+              "frozen_package_sha256": "5494f5bffe7d9f5b8f7855ef537551fa36bbd36130a7d3e9ef3894baba9f23f5",
+              "stale_wrong_omitted_evidence_refused": true,
+              "unrelated_owner_unchanged": true
+            },
+            "multi_owner_fixture": {
+              "backend": "components",
+              "call_site": 0,
+              "callee": "overlay",
+              "caller": "main",
+              "consumer_site": 6,
+              "fixture": "public synthetic independently assembled DOS/NDOS inputs",
+              "identity_rule": "not selected or tested by this scene",
+              "isolated_same_address": "extra_0",
+              "unrelated_data": "palette"
+            },
+            "multi_owner_positive_checks": {
+              "actual_coupled_roots": 1,
+              "affected_owners": [
+                "main",
+                "overlay"
+              ],
+              "backend": "components",
+              "distinct_accepted_owners": [
+                "main",
+                "overlay",
+                "extra_0",
+                "palette"
+              ],
+              "frozen_media_exact": true,
+              "historical_export_after_inverse": true,
+              "identity_rule": "pending; not asserted",
+              "selective_inverse_preserved_unrelated_owner": true,
+              "unrelated_owner_unchanged": true
+            },
+            "required_callable_import": {
+              "call_site": 0,
+              "callable_kind": "import",
+              "callee": {
+                "canonical_owner": "overlay",
+                "entry_offset": 0,
+                "function_summary_id": "catalog-function-summary-entry-h0-00000000"
+              },
+              "hunk": 0
+            }
+          },
+          "result": "passed_control",
+          "seconds": 13.087,
+          "test": "tests.test_current_component_composition::test_one_callee_edit_retracts_foreign_caller_and_previous_certificate[caller_note]"
+        },
+        {
+          "properties": {
+            "callable_import_durable_seconds": 0.6133465720049571,
+            "foreground_completed_before_release_seconds": 0.7501786680077203,
+            "multi_owner_fixture": {
+              "backend": "components",
+              "call_site": 0,
+              "callee": "overlay",
+              "caller": "main",
+              "consumer_site": 6,
+              "fixture": "public synthetic independently assembled DOS/NDOS inputs",
+              "identity_rule": "not selected or tested by this scene",
+              "isolated_same_address": "extra_0",
+              "unrelated_data": "palette"
+            },
+            "required_callable_import": {
+              "call_site": 0,
+              "callable_kind": "import",
+              "callee": {
+                "canonical_owner": "overlay",
+                "entry_offset": 0,
+                "function_summary_id": "catalog-function-summary-entry-h0-00000000"
+              },
+              "hunk": 0
+            }
+          },
+          "result": "passed_control",
+          "seconds": 8.498,
+          "test": "tests.test_current_component_composition::test_one_callee_edit_retracts_foreign_caller_and_previous_certificate[caller_type]"
+        },
+        {
+          "properties": {
+            "multi_owner_first_blocker": {
+              "accepted_before_refusal": [
+                "main"
+              ],
+              "error": "state: append storage requires a fresh fixture; no migration or fallback",
+              "head_unchanged": true,
+              "owner": "overlay",
+              "selected_owner_read_error": "state: append requires its exact admitted canonical owner",
+              "stage": "canonical owner admission",
+              "unexecuted": [
+                "actual imported caller change",
+                "atomic coupled root",
+                "unrelated owner control",
+                "stale/wrong/omitted component evidence",
+                "two-client overlap and conflict",
+                "cold reopen and selective inverse",
+                "exact historical export and independent full media bytes"
+              ]
+            }
+          },
+          "result": "required_red",
+          "seconds": 0.945,
+          "test": "tests.test_restore_primary_multi_owner::test_append_positive_multi_owner_workflow"
+        },
+        {
+          "properties": {
+            "pending_identity_lifecycle": {
+              "base_revision": "ca7da3d45e7acc72ac38c882ae80b7e05a04ed62b274f037918e89df6ed43c88",
+              "exact_inverse_revision": "ca7da3d45e7acc72ac38c882ae80b7e05a04ed62b274f037918e89df6ed43c88",
+              "final_visible_revision": "ca7da3d45e7acc72ac38c882ae80b7e05a04ed62b274f037918e89df6ed43c88",
+              "first_action": "definition-semantic:ca7da3d45e7acc72ac38c882ae80b7e05a04ed62b274f037918e89df6ed43c88:c40ff8441714237545a8b55ac214af8f76bc898efa01bd5ce565098507736b5d",
+              "first_command": [
+                [
+                  "target.custom_struct.rename"
+                ]
+              ],
+              "identity_expectation": "pending Richard; no equality/inequality assertion on logical or subject identity",
+              "initial": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "extra",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Other",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "path": "rename_return",
+              "recreated_or_returned": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "extra",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Other",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "restart_without_replay": true,
+              "second_action": "definition-semantic:c40ff8441714237545a8b55ac214af8f76bc898efa01bd5ce565098507736b5d:ca7da3d45e7acc72ac38c882ae80b7e05a04ed62b274f037918e89df6ed43c88",
+              "second_command": [
+                [
+                  "target.custom_struct.rename"
+                ]
+              ]
+            }
+          },
+          "result": "passed_control",
+          "seconds": 7.574,
+          "test": "tests.test_restore_identity_lifecycle_pending::test_normal_rename_and_real_delete_recreate_are_distinct_pending_identity[rename_return]"
+        },
+        {
+          "properties": {
+            "pending_identity_lifecycle": {
+              "base_revision": "5ce7408ca52d8341f3a411831c64b02cf326a1a9edd1a979b1b6b8555965c803",
+              "exact_inverse_revision": "5ce7408ca52d8341f3a411831c64b02cf326a1a9edd1a979b1b6b8555965c803",
+              "final_visible_revision": "c7af7dd9b76c6df91657da0a13863b377d621518a87e72054424a5d1061e72d1",
+              "first_action": "definition-semantic:5ce7408ca52d8341f3a411831c64b02cf326a1a9edd1a979b1b6b8555965c803:31ca8f242f7ca255f0f1f45d8a80d2dfa97f8b44b251f0cce335be1545315ea8",
+              "first_command": [
+                [
+                  "target.custom_struct.remove"
+                ]
+              ],
+              "identity_expectation": "pending Richard; no equality/inequality assertion on logical or subject identity",
+              "initial": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "extra",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Other",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "path": "delete_recreate",
+              "recreated_or_returned": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "current_definition:31ca8f242f7ca255f0f1f45d8a80d2dfa97f8b44b251f0cce335be1545315ea8",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "extra",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Other",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "current_definition"
+              },
+              "restart_without_replay": true,
+              "second_action": "definition-semantic:31ca8f242f7ca255f0f1f45d8a80d2dfa97f8b44b251f0cce335be1545315ea8:c7af7dd9b76c6df91657da0a13863b377d621518a87e72054424a5d1061e72d1",
+              "second_command": [
+                [
+                  "target.custom_struct.add"
+                ]
+              ]
+            }
+          },
+          "result": "passed_control",
+          "seconds": 7.812,
+          "test": "tests.test_restore_identity_lifecycle_pending::test_normal_rename_and_real_delete_recreate_are_distinct_pending_identity[delete_recreate]"
+        },
+        {
+          "properties": {
+            "append_identity_read_blocker": {
+              "error": "query: append fixture operation unsupported; no storage fallback: query",
+              "head_unchanged": true,
+              "stage": "normal definitions query",
+              "unexecuted": [
+                "rename-return versus delete-recreate lifecycle",
+                "identity comparison pending Richard"
+              ]
+            }
+          },
+          "result": "required_red",
+          "seconds": 0.862,
+          "test": "tests.test_restore_identity_lifecycle_pending::test_append_identity_lifecycle_requires_public_definition_read"
+        },
+        {
+          "properties": {},
+          "result": "passed_control",
+          "seconds": 0.19,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets"
+        },
+        {
+          "properties": {
+            "identity_decision_pending": {
+              "observed_continuing_subjects": 0,
+              "qualification": "blocked; no identity rule selected"
+            },
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": false,
+              "generation_marker": {
+                "meaning": "202cd550768fd3567c630912cfb5209c55cb9885f099f45c2dbbe27530a94062",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "amiga_restore_contract_bgshblqh",
+              "type_changes": [
+                {
+                  "after": null,
+                  "before": "Pair",
+                  "key": "Pair"
+                },
+                {
+                  "after": "RenamedPair",
+                  "before": null,
+                  "key": "RenamedPair"
+                }
+              ]
+            }
+          },
+          "result": "passed_control",
+          "seconds": 1.508,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[False]"
+        },
+        {
+          "properties": {
+            "identity_decision_pending": {
+              "observed_continuing_subjects": 0,
+              "qualification": "blocked; no identity rule selected"
+            },
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": true,
+              "generation_marker": {
+                "meaning": "175778d0c7344e9788c6ff30b900e21ca0fc517d967bed8e6913c4765412d09e",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "main",
+              "type_changes": [
+                {
+                  "after": null,
+                  "before": "Pair",
+                  "key": "Pair"
+                },
+                {
+                  "after": "RenamedPair",
+                  "before": null,
+                  "key": "RenamedPair"
+                }
+              ]
+            }
+          },
+          "result": "passed_control",
+          "seconds": 1.698,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[True]"
+        },
+        {
+          "properties": {},
+          "result": "passed_control",
+          "seconds": 3.784,
+          "test": "tests.test_current_component_composition::test_coupled_publication_observer_detects_real_partial_head_attempt"
+        }
+      ],
+      "elapsed_seconds": 47.64,
+      "junit_sha256": "e406db7e29b3fa99314d215facb964884f86c51e015c9fa0fdcf1dece5918fb4",
+      "passes": 8,
+      "required_reds": 2,
+      "tests": 10
+    },
+    "scope": "Tests only; fresh public synthetic canonical disk and identity-neutral raw lifecycle controls. No production code, identity choice or backend changes.",
+    "source_commit": "fb146c611a9cbfb14545abd5f12897658e55fc86",
+    "unexecuted": [
+      "Append actual cross-owner semantic/atomic/publication/readback/frozen/inverse checks blocked at second owner admission",
+      "Append identity lifecycle blocked at normal definitions query",
+      "New-primary caps, allocation and latency not measured or credited",
+      "Identity policy selection, existing-store migration, default adoption and private media"
+    ]
+  },
   "native_rebuilds": 0,
   "native_sha256": "173a6d06ef3173f0210a842b156b4c0749f60c27eb197e00bbe61fbad3b4434d",
   "ownership": {

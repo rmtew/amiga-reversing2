@@ -16436,3 +16436,53 @@ no family is qualified alone. One frozen native+vasm oracle and matched warm/
 cold clocks follow a coherent passing candidate; the integrated suite follows
 once. No rejection screen, source-family trial, renderer or native build was
 repeated for this design checkpoint.
+
+
+## Public multi-owner fixture and pending identity lifecycle — fb146c61
+
+The missing positive scene is now executable in
+`tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow`,
+sharing the existing normal-session scenario in
+`tests/test_current_component_composition.py::test_one_callee_edit_retracts_foreign_caller_and_previous_certificate`.
+This is a test-only checkpoint; the proposed identity choice and primary replacement
+are not implemented. Richard's rename/delete decision remains pending.
+
+The public independently assembled canonical disk has a real `main` caller of
+`overlay`, an isolated `extra_0` owner at the same address, unrelated `palette`
+data, and a linked view which is not counted as another canonical owner. A callee
+summary withdrawal changes the actual untouched caller field observation. The
+retained component control proves one coupled project publication, exact clean
+semantic agreement, stale/omitted/wrong-owner proof refusal, current source/diff,
+cold reopen, independent native+vasm whole-media exactness, the exact frozen source
+package, historical export after inverse, and selective inverse preserving the
+unrelated owner edit. A real dependent caller type edit refuses the stale job;
+an independent caller note composes. The original partial-publication negative
+still rejects an invalid callee-only root.
+
+Pinned source `fb146c61`, native SHA-256
+`71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a`:
+**8 passed / 2 required reds / 47.64 s**. Exact commands, case properties, full-byte
+receipt, matrix hash and iteration accounting are in
+`docs/validation/restore-append-active-type-frontier-v1.json:multi_owner_identity_v8`.
+These counts include retained and contract controls, not new-primary qualifications.
+
+| Requirement | Actual result |
+|---|---|
+| Normal append multi-owner scene | RED at second canonical owner admission: `main` accepted, selecting `overlay` requires its exact admitted owner; explicit owner admission refuses fresh-only restriction. HEAD unchanged. No semantic/atomic/frozen append credit. |
+| Rename-return versus delete/recreate | Two normal retained-writer lifecycle controls pass, with real absence after delete, restart at intermediate states and exact action inverse. No subject or final-revision equality/inequality between the paths is asserted. |
+| Same lifecycle on append | RED at normal definitions query: unsupported, no storage fallback, HEAD unchanged. Downstream lifecycle unexecuted. |
+| Whole accepted-program replacement | All 18 gates remain red/blocked. Existing caps, allocation and 250 ms goals unchanged; no new measurements or readiness claim. |
+
+Test adapters now read the actual authenticated indexed HEAD envelope and bind the
+canonical disk owner in the independent full semantic oracle. Fact/request
+multisets retain every field and multiplicity; source/presentation order remains
+exact. The first inverse suspicion was a fixture chronology error: the expected
+baseline preceded a deliberately unrelated owner edit. The corrected test first
+proves that edit survives selective inverse, then undoes it separately and requires
+the exact old project revision. This is not a product inverse defect.
+
+No production writer, encoding, identity rule, authority, default or legacy access
+changed. No native rebuild or integrated suite ran. The next append prerequisite
+is genuine multi-owner admission/source authority and the normal definitions
+reader; the fixture remains red until the complete downstream scenario runs.
+Neither is implemented while the identity decision is pending in this checkpoint.
