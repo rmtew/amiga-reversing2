@@ -7522,9 +7522,9 @@ static int render_call_source_context(const uint8_t *raw,uint32_t size,
     if(json_builder_appendf(&result,"%s{\"register\":\"A%u\",\"struct_name\":",emitted++?",":"",r) ||
         json_builder_append_json_string(&result,d->result_name) || json_builder_append(&result,"}")) goto done;
   }
-  if(json_builder_appendf(&result,"],\"original_copy_bytes\":0,\"object_arena_owned_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"dependencies\":[",
+  if(json_builder_appendf(&result,"],\"original_copy_bytes\":0,\"object_arena_owned_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"slot_arena_owned_bytes\":%zu,\"slot_arena_peak_capacity\":%zu,\"owned_state_copy_calls\":%zu,\"owned_state_copy_bytes\":%zu,\"owned_state_reserve_copy_bytes\":%zu,\"dependencies\":[",
       arena_owned_requested_bytes(object.arena),arena_owned_requested_bytes(decode.arena),
-      arena_owned_requested_bytes(lookup.arena),report.graph_arena_owned_bytes) || json_builder_append_builder(&result,&values.dependencies) ||
+      arena_owned_requested_bytes(lookup.arena),report.graph_arena_owned_bytes,report.slot_arena_owned_bytes,report.slot_arena_peak_capacity,report.owned_state_copy_calls,report.owned_state_copy_bytes,report.owned_state_reserve_copy_bytes) || json_builder_append_builder(&result,&values.dependencies) ||
       json_builder_append(&result,"]}")) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:
