@@ -873,3 +873,58 @@ def test_generation_range_frontier_keeps_exact_scope_and_lazy_values(tmp_path,mo
                 selected.find(current.store,moved,key)
         with resources.operation(),pytest.raises(ValueError,match='lifetime'):
             selected.find(current.store,current.tree,key)
+
+
+@pytest.mark.parametrize('disk,count',[(False,0),(False,64),(True,0),(True,64)])
+def test_generation_section_only_layout_fails_cost_screen(tmp_path,disk,count,record_property):
+    """Reject a layout, not a product gate: no cheaper authority is installed.
+
+    Independently addressable hot/cold sections leave the same semantic key
+    obligations. Give the candidate zero header/selection cost and let it omit
+    EVERY member byte from the new index extent, even though normal analysis
+    actually consumes those members. If that cannot close the original bounds,
+    do not commit the layout or claim a cold split is a work improvement.
+    """
+    import copy
+    from tests.test_restore_append_region_frontier import case,Client,admit,read_current
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.index_budget import BUDGET
+    from amiga_reversing.tools import definition_generation_proof as generation
+    from amiga_reversing.tools.definition_append_store import canonical
+    with case(tmp_path,disk,'code',count) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        row=client.call('inspect',source_offset=start+44,expected_revision=base)
+        with measured(read_sets=True,allocation_counts=True) as observed:
+            set_phase('generation_layout_save')
+            saved=client.complete(client.call('interpret',expected_revision=base,
+                command_id='target.custom_struct.rename',context={'kind':'target'},
+                parameters={'previous_name':'Pair','name':'RenamedPair'},
+                evidence={'reason':'Screen hot/cold sections against unchanged operation bounds.',
+                          'evidence_refs':[row['locator']['row_key']]}))
+            set_phase('generation_layout_current')
+            for site in (start-34,start+26,start+44,start+50):
+                view=client.call('inspect',source_offset=site,expected_revision=saved['revision'],include_outgoing_references=True)
+                assert 'RenamedPair_second' in str(view)
+        work=copy.deepcopy(observed)
+        total={}
+        for phase,values in work.items():
+            if not phase.startswith('__'):
+                for key,value in values.items():
+                    if type(value) in (int,float):total[key]=total.get(key,0)+value
+        with resources.operation():
+            current=read_current(fixture);record=current.value(generation.PREFIX+f'{start:08x}')
+            member_bytes=len(canonical(record['members']))
+            # Old proof payload is category definition; the new sealed record
+            # is category index. Do not subtract old bytes from the index cap.
+            removable_new_bytes=len(canonical({'members':record['members']}))
+            sizes={key:len(canonical(value)) for key,value in record['claims'].items()}
+        lower={'nodes':total['index_node_lookups'],
+            'routes':total['budget_point_routes']+total.get('budget_range_routes',0),
+            'locked_index_hash_bytes':total['budget_index_hash_bytes_under_lock']-removable_new_bytes}
+        record_property('generation_section_cost_screen',json.dumps({'disk':disk,'count':count,
+            'actual':total,'claim_bytes':sizes,'member_bytes':member_bytes,
+            'candidate':'direct hot/cold sections; same canonical key obligations; ideal zero overhead',
+            'optimistic_lower_bound':lower,'status':'rejected before production layout change'}))
+        assert lower['nodes']>BUDGET.nodes and lower['routes']>BUDGET.routes
+        if count==64:assert lower['locked_index_hash_bytes']>BUDGET.write_bytes
+        assert client.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base

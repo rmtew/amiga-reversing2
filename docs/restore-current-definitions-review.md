@@ -15921,3 +15921,97 @@ above. No full build/render was used in the ordinary edit loop. Admission cost,
 Python retained peak, multi-owner disk, broader unsupported contexts, migration,
 250 ms and replacement readiness remain independently unqualified. Defaults,
 existing stores, authority, targets and private media remain untouched.
+
+### Generation hot/cold layout screen (after 4e3d5284)
+
+**Decision:** no production layout committed. A hot/cold section split cannot
+plausibly clear all three unchanged active-rename bounds by itself. The new
+`test_generation_section_only_layout_fails_cost_screen` makes that rejection
+executable through real raw/disk base and code64 saves, all current source and
+outgoing views, and exact inverse. Its passing result means **candidate
+rejected**, never a product-cap pass. Existing active-rename cap reds stay red.
+Production source, native engine and writer remain at the preceding pin.
+
+**Actual obligations, not presumed cold bytes:** the admitted raw code64 record
+has 13,845 B of members and 40,824 B of claims. Claims comprise 14,075 B of
+source/model metadata and complete absent coordinate coverage, 6,576 B of
+r-value identities, 9,125 B of policy positives/negatives, 7,207 B of participant
+selectors, 2,631 B of common dependencies and 1,078 B of coverage/header fields (plus JSON field-name overhead).
+These are canonical JSON sizes before the edit, not native allocations or
+whole-process retained memory. The five source extents (including input-only
+root zero) cover 25 source/model rows per family; 39 coordinate prefixes per
+family distinguish present cells and gaps. Both m and r coverage must match.
+Eight policy views bind the per-producer inputs plus the type-consumer negative
+namespace. The rename actually uses the participant records, including caller
+imports, type order and unknown root evidence. Treating *all* members as cold is
+therefore only an optimistic rejection bound. Global whole-order enumeration
+already resides separately in the existing o records; it is not the 40 KB
+claim payload.
+
+| Stage | Required authenticated evidence |
+|---|---|
+| Prepare edit | canonical owner/binding, exact participant membership, positive and absent policy/name/type/call claims, ordered native inputs, owned source/model values and covered gaps |
+| Exact-parent/rebase | validate those same claims at the actual new root; independently authored notes may compose, shared type/call/name/extent or coverage changes refuse/reanalyse |
+| Final fresh guard | actual consumed routing, metadata, source/model, proof, original/tool and newly produced bytes; no substitution of digest equality for a fresh byte check |
+| Current views | each requested current frame authenticates its own exact root and selected source/reference bytes; no borrowing protection across requests |
+| Cold enumeration | authenticate complete order/occurrence/owner coverage against primary records, including duplicates and absence; preserve old exact pin and logical inverse |
+
+**One traced operation:** raw code64 performs 1,072 point plus 312 range
+obligations and 11,855 node calls. The semantic job includes 351 LogicalMap/group
+gets, 132 record gets, 97 logical claims, 79 generation checks, 79 selected
+replacement gets and 56 dependency identities. Across the whole operation,
+LogicalMap/group access accounts for 314 m gets and 110 g gets. Nodes include
+6,040 semantic-job find calls and 3,023 subtree calls; explicit generation range
+walks account for 156 prepare plus 156 validation prefix obligations. The trace
+has 445 distinct (phase, logical-root, key) tuples, **not** 445 safely reusable
+reads: that aggregation combines separate current frames and does not prove
+safe borrowing. Rebase, current-read and final integrity lifetimes remain
+separate. The first observer accidentally attributed calls to its wrapper;
+that observer was corrected and the small trace repeated once. No native build,
+full suite, render loop or latency measurement was performed.
+
+**Compared layouts/cost screen:**
+
+| Option | Route/node and fresh-byte consequence | Decision |
+|---|---|---|
+| More routed member/claim leaves | current semantic key obligations remain; extra selected leaves/headers add traversal and fresh bytes | Reject before implementation |
+| One generation header with direct authenticated hot/cold sections, unchanged claim encoding/consumers | even zero header cost and removing every newly written member byte cannot remove existing key obligations; cannot meet all three caps | Rejected reversible design; no production codec or second store created |
+| One canonical selected claim/value handoff replacing separate primary m/g projection consumption | must remove at least 360 route obligations and 3,151 node calls in raw code64, plus at least 38,861 locked index bytes; eliminating all 314 LogicalMap m gets alone still leaves 1,070 routes | Real ownership prerequisite, not yet a qualified candidate |
+
+The second option's *optimistic* measured lower bounds are:
+
+| Cohort | Nodes | Point + range obligations | Locked index hash B after ideal member omission |
+|---|---:|---:|---:|
+| raw base | 11,311 | 1,384 | 263,260 |
+| raw code64 | 11,855 | 1,384 | 286,766 |
+| disk base | 11,345 | 1,390 | 241,934 |
+| disk code64 | 11,891 | 1,390 | 265,107 |
+
+Caps remain 8,704 nodes, 1,024 routes, 262,144 locked index B. Cold-section
+headers, direct physical selection and rebase overhead were optimistically
+charged zero, not excluded from an implemented result. In particular, old
+consumed proof is categorized definition and new sealed proof index by the
+existing implementation: the rejection subtracts only new member bytes from
+the index cap, never old definition bytes. A compressed claim codec might reduce
+bytes but leaves node/route failure; no codec experiment was launched.
+
+**Precise next ownership boundary:** m/g remain independently writable primary
+records. A generation certificate cannot replace their current read/absence
+checks with its saved copy: the existing inserted-m and changed-r falsifiers
+prove that would certify stale state. A direct selected handoff must be emitted
+and updated by the actual shared source/policy writers and read directly by
+LogicalMap/dependency consumers, with an authenticated changed-root frontier;
+it cannot be another directory of copies behind the generation. This spans the
+primary metadata producer and consumers, not a 55 KB record split. No such
+unproved replacement is installed at this checkpoint.
+
+**Validation:** four rejection controls plus five unchanged ordinary field
+cap/readback/cold-reopen/inverse controls pass (62.71 s; ordinary field also
+compares the default baseline). Fifteen retained selected/cold-order integrity
+controls pass (24.29 s): wrong/missing/unknown/inserted claims, same-size selected
+mutation, omitted/duplicate/order/owner/native-order changes, final fresh cold
+mutation, and raw/disk prior exact pin/reopen/inverse. These prove current
+behavior, not a new layout. The v3 independent native+vasm frozen-byte receipt
+remains tied to unchanged production/engine; it was not rerun. Native 524 /
+2,784,527 and broad 250 ms remain independent reds. No claim of new raw/disk
+scale coverage, multi-owner authority, migration, default adoption or readiness.

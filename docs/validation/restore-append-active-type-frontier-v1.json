@@ -14166,6 +14166,779 @@
     "retained_field_call_and_entry_resource_gates": "pass at stated separate pins",
     "v27_work_caps": "six reproduced product failures; not fixture failures or passes"
   },
+  "generation_layout_screen_v4": {
+    "candidate_cost_screens": [
+      {
+        "actual": {
+          "accepted_policy_row_loads": 28,
+          "append_publication_lock_held_seconds": 0.033258651004871354,
+          "append_publication_lock_wait_seconds": 2.0749997929669917e-05,
+          "append_publication_locks": 1,
+          "append_publication_locks_under_lock": 1,
+          "append_reservation_lock_held_seconds": 0.0023260429879883304,
+          "append_reservation_lock_wait_seconds": 0.002573167977971025,
+          "append_reservation_locks": 226,
+          "append_reserved_bytes": 133112,
+          "budget_head_parse_bytes": 10488,
+          "budget_head_written_bytes": 437,
+          "budget_head_written_bytes_under_lock": 437,
+          "budget_index_hash_bytes": 1084885,
+          "budget_index_hash_bytes_under_lock": 277418,
+          "budget_index_parse_bytes": 255878,
+          "budget_index_written_bytes": 133112,
+          "budget_max_route_key_bytes": 286,
+          "budget_max_route_pages": 30,
+          "budget_point_routes": 1072,
+          "budget_range_routes": 312,
+          "canonical_serialization_calls": 233,
+          "canonical_serialized_bytes": 231872,
+          "component_view_constructions": 5,
+          "current_subject_requests": 6,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "filesystem_fsync_seconds": 0.002476961992215365,
+          "filesystem_fsync_seconds_under_lock": 0.0014224939950508997,
+          "historical_job_requests": 3,
+          "image_read_bytes": 0,
+          "implementation_auth_calls": 51,
+          "implementation_auth_calls_under_lock": 1,
+          "implementation_auth_hash_bytes": 1983952,
+          "implementation_auth_hash_bytes_under_lock": 187574,
+          "implementation_auth_hash_calls": 58,
+          "implementation_auth_hash_calls_under_lock": 6,
+          "implementation_auth_read_bytes": 3597229,
+          "implementation_auth_read_bytes_under_lock": 192760,
+          "implementation_auth_seconds": 0.0076428620086517185,
+          "implementation_auth_seconds_under_lock": 5.198099825065583e-05,
+          "index_node_lookups": 11311,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 524,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 2784527,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "original_input_auth_bytes": 1482,
+          "original_input_auth_bytes_under_lock": 114,
+          "phase_entries": 17,
+          "protocol_only_requests": 8,
+          "root_selection_head_read_bytes": 10925,
+          "root_selection_head_read_bytes_under_lock": 437,
+          "root_selection_head_read_calls": 25,
+          "root_selection_head_read_calls_under_lock": 1,
+          "route_elapsed_seconds": 0.4044314599887002,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 33,
+          "sealed_native_guard_checks_under_lock": 1,
+          "stdlib_json_parse_bytes": 547678,
+          "stdlib_json_parse_calls": 405,
+          "stdlib_json_serialization_calls": 649,
+          "stdlib_json_serialized_bytes": 947658,
+          "tool_binding_check_seconds": 0.00907917198492214,
+          "tool_binding_check_seconds_under_lock": 0.0001928229903569445,
+          "tool_binding_checks": 7,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "candidate": "direct hot/cold sections; same canonical key obligations; ideal zero overhead",
+        "claim_bytes": {
+          "absent_groups": 92,
+          "cells": 14075,
+          "coverage": 448,
+          "dependencies": 2631,
+          "observation_header": 69,
+          "policy": 9265,
+          "producer_fields": 469,
+          "source_values": 6576,
+          "views": 5561
+        },
+        "count": 0,
+        "disk": false,
+        "member_bytes": 14146,
+        "optimistic_lower_bound": {
+          "locked_index_hash_bytes": 263260,
+          "nodes": 11311,
+          "routes": 1384
+        },
+        "status": "rejected before production layout change",
+        "test": "test_generation_section_only_layout_fails_cost_screen[False-0]"
+      },
+      {
+        "actual": {
+          "accepted_policy_row_loads": 28,
+          "append_publication_lock_held_seconds": 0.025974939999287017,
+          "append_publication_lock_wait_seconds": 2.1375992218963802e-05,
+          "append_publication_locks": 1,
+          "append_publication_locks_under_lock": 1,
+          "append_reservation_lock_held_seconds": 0.0026501240499783307,
+          "append_reservation_lock_wait_seconds": 0.002841980051016435,
+          "append_reservation_locks": 229,
+          "append_reserved_bytes": 140021,
+          "budget_head_parse_bytes": 10488,
+          "budget_head_written_bytes": 437,
+          "budget_head_written_bytes_under_lock": 437,
+          "budget_index_hash_bytes": 1203324,
+          "budget_index_hash_bytes_under_lock": 300927,
+          "budget_index_parse_bytes": 296434,
+          "budget_index_written_bytes": 140021,
+          "budget_max_route_key_bytes": 286,
+          "budget_max_route_pages": 39,
+          "budget_point_routes": 1072,
+          "budget_range_routes": 312,
+          "canonical_serialization_calls": 233,
+          "canonical_serialized_bytes": 231873,
+          "component_view_constructions": 5,
+          "current_subject_requests": 6,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "filesystem_fsync_seconds": 0.002420681994408369,
+          "filesystem_fsync_seconds_under_lock": 0.0014448300062213093,
+          "historical_job_requests": 3,
+          "image_read_bytes": 0,
+          "implementation_auth_calls": 51,
+          "implementation_auth_calls_under_lock": 1,
+          "implementation_auth_hash_bytes": 1983952,
+          "implementation_auth_hash_bytes_under_lock": 187574,
+          "implementation_auth_hash_calls": 58,
+          "implementation_auth_hash_calls_under_lock": 6,
+          "implementation_auth_read_bytes": 3597229,
+          "implementation_auth_read_bytes_under_lock": 192760,
+          "implementation_auth_seconds": 0.00502813296043314,
+          "implementation_auth_seconds_under_lock": 4.985999839846045e-05,
+          "index_node_lookups": 11855,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 524,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 2784527,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "original_input_auth_bytes": 9802,
+          "original_input_auth_bytes_under_lock": 754,
+          "phase_entries": 17,
+          "protocol_only_requests": 8,
+          "root_selection_head_read_bytes": 10925,
+          "root_selection_head_read_bytes_under_lock": 437,
+          "root_selection_head_read_calls": 25,
+          "root_selection_head_read_calls_under_lock": 1,
+          "route_elapsed_seconds": 0.34770368196768686,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 33,
+          "sealed_native_guard_checks_under_lock": 1,
+          "stdlib_json_parse_bytes": 550811,
+          "stdlib_json_parse_calls": 405,
+          "stdlib_json_serialization_calls": 649,
+          "stdlib_json_serialized_bytes": 956902,
+          "tool_binding_check_seconds": 0.0009630449785618111,
+          "tool_binding_check_seconds_under_lock": 0.00012826899182982743,
+          "tool_binding_checks": 7,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "candidate": "direct hot/cold sections; same canonical key obligations; ideal zero overhead",
+        "claim_bytes": {
+          "absent_groups": 92,
+          "cells": 14075,
+          "coverage": 448,
+          "dependencies": 2631,
+          "observation_header": 69,
+          "policy": 9265,
+          "producer_fields": 469,
+          "source_values": 6576,
+          "views": 5561
+        },
+        "count": 64,
+        "disk": false,
+        "member_bytes": 14149,
+        "optimistic_lower_bound": {
+          "locked_index_hash_bytes": 286766,
+          "nodes": 11855,
+          "routes": 1384
+        },
+        "status": "rejected before production layout change",
+        "test": "test_generation_section_only_layout_fails_cost_screen[False-64]"
+      },
+      {
+        "actual": {
+          "accepted_policy_row_loads": 28,
+          "append_publication_lock_held_seconds": 0.022864456012030132,
+          "append_publication_lock_wait_seconds": 2.568299532867968e-05,
+          "append_publication_locks": 1,
+          "append_publication_locks_under_lock": 1,
+          "append_reservation_lock_held_seconds": 0.005590201995801181,
+          "append_reservation_lock_wait_seconds": 0.004331882868427783,
+          "append_reservation_locks": 225,
+          "append_reserved_bytes": 127058,
+          "budget_head_parse_bytes": 10488,
+          "budget_head_written_bytes": 437,
+          "budget_head_written_bytes_under_lock": 437,
+          "budget_index_hash_bytes": 1035405,
+          "budget_index_hash_bytes_under_lock": 255945,
+          "budget_index_parse_bytes": 253516,
+          "budget_index_written_bytes": 127058,
+          "budget_max_route_key_bytes": 241,
+          "budget_max_route_pages": 30,
+          "budget_point_routes": 1078,
+          "budget_range_routes": 312,
+          "canonical_serialization_calls": 233,
+          "canonical_serialized_bytes": 230941,
+          "component_view_constructions": 5,
+          "current_subject_requests": 6,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "filesystem_fsync_seconds": 0.002289860014570877,
+          "filesystem_fsync_seconds_under_lock": 0.0012397470127325505,
+          "historical_job_requests": 4,
+          "image_read_bytes": 0,
+          "implementation_auth_calls": 78,
+          "implementation_auth_calls_under_lock": 2,
+          "implementation_auth_hash_bytes": 3341763,
+          "implementation_auth_hash_bytes_under_lock": 292021,
+          "implementation_auth_hash_calls": 97,
+          "implementation_auth_hash_calls_under_lock": 9,
+          "implementation_auth_read_bytes": 5125530,
+          "implementation_auth_read_bytes_under_lock": 303642,
+          "implementation_auth_seconds": 0.008067572969594039,
+          "implementation_auth_seconds_under_lock": 0.00013750199286732823,
+          "index_node_lookups": 11345,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 524,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 2784527,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "original_input_auth_bytes": 1482,
+          "original_input_auth_bytes_under_lock": 114,
+          "phase_entries": 19,
+          "protocol_only_requests": 9,
+          "resource_evictions": 0,
+          "root_selection_head_read_bytes": 10925,
+          "root_selection_head_read_bytes_under_lock": 437,
+          "root_selection_head_read_calls": 25,
+          "root_selection_head_read_calls_under_lock": 1,
+          "route_elapsed_seconds": 0.48560837397235446,
+          "sealed_media_guard_checks": 44,
+          "sealed_media_guard_checks_under_lock": 2,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 33,
+          "sealed_native_guard_checks_under_lock": 1,
+          "stdlib_json_parse_bytes": 573161,
+          "stdlib_json_parse_calls": 409,
+          "stdlib_json_serialization_calls": 653,
+          "stdlib_json_serialized_bytes": 956012,
+          "tool_binding_check_seconds": 0.0008918520179577172,
+          "tool_binding_check_seconds_under_lock": 0.00012496700219344348,
+          "tool_binding_checks": 7,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "candidate": "direct hot/cold sections; same canonical key obligations; ideal zero overhead",
+        "claim_bytes": {
+          "absent_groups": 92,
+          "cells": 14075,
+          "coverage": 421,
+          "dependencies": 2631,
+          "observation_header": 69,
+          "policy": 9265,
+          "producer_fields": 469,
+          "source_values": 6576,
+          "views": 5561
+        },
+        "count": 0,
+        "disk": true,
+        "member_bytes": 13999,
+        "optimistic_lower_bound": {
+          "locked_index_hash_bytes": 241934,
+          "nodes": 11345,
+          "routes": 1390
+        },
+        "status": "rejected before production layout change",
+        "test": "test_generation_section_only_layout_fails_cost_screen[True-0]"
+      },
+      {
+        "actual": {
+          "accepted_policy_row_loads": 28,
+          "append_publication_lock_held_seconds": 0.03575837299285922,
+          "append_publication_lock_wait_seconds": 2.171700180042535e-05,
+          "append_publication_locks": 1,
+          "append_publication_locks_under_lock": 1,
+          "append_reservation_lock_held_seconds": 0.0011742758651962504,
+          "append_reservation_lock_wait_seconds": 0.0016735180979594588,
+          "append_reservation_locks": 229,
+          "append_reserved_bytes": 133947,
+          "budget_head_parse_bytes": 10488,
+          "budget_head_written_bytes": 437,
+          "budget_head_written_bytes_under_lock": 437,
+          "budget_index_hash_bytes": 1151493,
+          "budget_index_hash_bytes_under_lock": 279121,
+          "budget_index_parse_bytes": 293083,
+          "budget_index_written_bytes": 133947,
+          "budget_max_route_key_bytes": 241,
+          "budget_max_route_pages": 39,
+          "budget_point_routes": 1078,
+          "budget_range_routes": 312,
+          "canonical_serialization_calls": 233,
+          "canonical_serialized_bytes": 230942,
+          "component_view_constructions": 5,
+          "current_subject_requests": 6,
+          "filesystem_directory_syncs": 1,
+          "filesystem_directory_syncs_under_lock": 1,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "filesystem_fsync_seconds": 0.0022562329977517948,
+          "filesystem_fsync_seconds_under_lock": 0.0013530819996958598,
+          "historical_job_requests": 3,
+          "image_read_bytes": 0,
+          "implementation_auth_calls": 78,
+          "implementation_auth_calls_under_lock": 2,
+          "implementation_auth_hash_bytes": 3341763,
+          "implementation_auth_hash_bytes_under_lock": 292021,
+          "implementation_auth_hash_calls": 97,
+          "implementation_auth_hash_calls_under_lock": 9,
+          "implementation_auth_read_bytes": 5125530,
+          "implementation_auth_read_bytes_under_lock": 303642,
+          "implementation_auth_seconds": 0.005847624037414789,
+          "implementation_auth_seconds_under_lock": 0.00012049400538671762,
+          "index_node_lookups": 11891,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 524,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 2784527,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "original_input_auth_bytes": 9802,
+          "original_input_auth_bytes_under_lock": 754,
+          "phase_entries": 17,
+          "protocol_only_requests": 8,
+          "resource_evictions": 0,
+          "root_selection_head_read_bytes": 10925,
+          "root_selection_head_read_bytes_under_lock": 437,
+          "root_selection_head_read_calls": 25,
+          "root_selection_head_read_calls_under_lock": 1,
+          "route_elapsed_seconds": 0.31623502598085906,
+          "sealed_media_guard_checks": 44,
+          "sealed_media_guard_checks_under_lock": 2,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 33,
+          "sealed_native_guard_checks_under_lock": 1,
+          "stdlib_json_parse_bytes": 572686,
+          "stdlib_json_parse_calls": 406,
+          "stdlib_json_serialization_calls": 649,
+          "stdlib_json_serialized_bytes": 961374,
+          "tool_binding_check_seconds": 0.0010010580153902993,
+          "tool_binding_check_seconds_under_lock": 0.00013677300012204796,
+          "tool_binding_checks": 7,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "candidate": "direct hot/cold sections; same canonical key obligations; ideal zero overhead",
+        "claim_bytes": {
+          "absent_groups": 92,
+          "cells": 14075,
+          "coverage": 421,
+          "dependencies": 2631,
+          "observation_header": 69,
+          "policy": 9265,
+          "producer_fields": 469,
+          "source_values": 6576,
+          "views": 5561
+        },
+        "count": 64,
+        "disk": true,
+        "member_bytes": 14002,
+        "optimistic_lower_bound": {
+          "locked_index_hash_bytes": 265107,
+          "nodes": 11891,
+          "routes": 1390
+        },
+        "status": "rejected before production layout change",
+        "test": "test_generation_section_only_layout_fails_cost_screen[True-64]"
+      }
+    ],
+    "decision": "Reject hot/cold section-only design before committing a layout. No production implementation or authority change. Cost-screen passes are candidate rejection, not work-cap passes.",
+    "inventory": {
+      "before_claim_canonical_bytes": {
+        "absent_groups": 92,
+        "cells": 14075,
+        "coverage": 448,
+        "dependencies": 2631,
+        "observation_header": 69,
+        "policy": 9125,
+        "producer_fields": 469,
+        "source_values": 6576,
+        "views": 7207
+      },
+      "before_top_level_canonical_bytes": {
+        "binding": 301,
+        "claims": 40824,
+        "members": 13845,
+        "schema": 31,
+        "state": 10
+      },
+      "cold_global_order": "Already independent o records; not the shared proof claim payload.",
+      "members_canonical_bytes": {
+        "source_routine_boundaries/00000000": 1988,
+        "source_routine_boundaries/00000018": 1125,
+        "source_routine_boundaries/0000003a": 4571,
+        "source_routine_boundaries/00000062": 1719,
+        "source_routine_boundaries/0000006c": 1127,
+        "source_type_inputs/Pair": 3097
+      }
+    },
+    "iteration_accounting": {
+      "independent_renders": 0,
+      "integrated_sweeps": 0,
+      "integrity_seconds": 24.29,
+      "inventory_fixture_runs": 1,
+      "native_builds": 0,
+      "normal_screen_seconds": 62.71,
+      "small_trace_runs": 2,
+      "trace_repetition_reason": "First stack attribution captured observer wrapper; corrected observer once. No code/format candidate benchmark loop."
+    },
+    "native_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+    "next_boundary": "Replace primary metadata producer/consumer ownership, not saved proof copies: actual independently writable m/g records still need changed-root positive/negative/order validation. Shared direct claim/value handoff must be emitted/updated by existing policy/source writers and consumed directly by LogicalMap/dependency users; no second catalogue. Removing 314 m get obligations alone still leaves 1070 routes vs1024.",
+    "ordinary_field_controls": [
+      {
+        "cohorts": [
+          {
+            "backend": "components",
+            "unrelated_source_payloads": [],
+            "violations": []
+          },
+          {
+            "backend": "append-first",
+            "unrelated_source_payloads": [],
+            "violations": []
+          }
+        ],
+        "test": "test_real_append_primary_work_cap[False-0-code]"
+      },
+      {
+        "cohorts": [
+          {
+            "backend": "components",
+            "unrelated_source_payloads": [],
+            "violations": []
+          },
+          {
+            "backend": "append-first",
+            "unrelated_source_payloads": [],
+            "violations": []
+          }
+        ],
+        "test": "test_real_append_primary_work_cap[True-0-code]"
+      },
+      {
+        "cohorts": [
+          {
+            "backend": "components",
+            "unrelated_source_payloads": [],
+            "violations": []
+          },
+          {
+            "backend": "append-first",
+            "unrelated_source_payloads": [],
+            "violations": []
+          }
+        ],
+        "test": "test_real_append_primary_work_cap[False-64-code]"
+      },
+      {
+        "cohorts": [
+          {
+            "backend": "components",
+            "unrelated_source_payloads": [],
+            "violations": []
+          },
+          {
+            "backend": "append-first",
+            "unrelated_source_payloads": [],
+            "violations": []
+          }
+        ],
+        "test": "test_real_append_primary_work_cap[True-64-code]"
+      },
+      {
+        "cohorts": [
+          {
+            "backend": "components",
+            "unrelated_source_payloads": [],
+            "violations": []
+          },
+          {
+            "backend": "append-first",
+            "unrelated_source_payloads": [],
+            "violations": []
+          }
+        ],
+        "test": "test_real_append_primary_work_cap[True-64-owners]"
+      }
+    ],
+    "production_implementation": "4e3d52842ffc91e0197862292ceb61451ca3fa04",
+    "restrictions": [
+      "fresh disposable public fixtures",
+      "no existing stores or migration",
+      "no default or authority change",
+      "no FOFT/private media/targets",
+      "no merge"
+    ],
+    "scope": "normal raw/disk active rename base/code64 and existing ordinary field controls; no production layout adoption or migration",
+    "suites": {
+      "normal_layout_screen_and_field_controls": {
+        "errors": 0,
+        "failures": 0,
+        "junit_sha256": "a6b3c19a5c5a7c0d654bcd9844c3e398ae44001bf26dd1fb731469f7914d1039",
+        "seconds": 62.711,
+        "tests": 9,
+        "tests_and_outcomes": [
+          {
+            "outcome": "passed",
+            "test": "test_generation_section_only_layout_fails_cost_screen[False-0]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_generation_section_only_layout_fails_cost_screen[False-64]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_generation_section_only_layout_fails_cost_screen[True-0]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_generation_section_only_layout_fails_cost_screen[True-64]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_real_append_primary_work_cap[False-0-code]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_real_append_primary_work_cap[True-0-code]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_real_append_primary_work_cap[False-64-code]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_real_append_primary_work_cap[True-64-code]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_real_append_primary_work_cap[True-64-owners]"
+          }
+        ]
+      },
+      "selected_and_cold_integrity": {
+        "errors": 0,
+        "failures": 0,
+        "junit_sha256": "81ef39feab6f5927f2135b30cc13ca93bb323b6f6d5726d267865edeeb69f0ca",
+        "seconds": 24.284,
+        "tests": 15,
+        "tests_and_outcomes": [
+          {
+            "outcome": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[wrong_member]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[unknown]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[missing_policy]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[source_absence]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[missing_family]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_generation_proof_refuses_unowned_or_unknown_current_claims[source_identity]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_active_type_unchanged_consumed_source_remains_fresh_at_publication"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_cold_and_selected_proofs_reject_false_ownership_or_order[omitted_occurrence]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_cold_and_selected_proofs_reject_false_ownership_or_order[duplicate_occurrence]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_cold_and_selected_proofs_reject_false_ownership_or_order[local_order]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_cold_and_selected_proofs_reject_false_ownership_or_order[wrong_owner]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_cold_and_selected_proofs_reject_false_ownership_or_order[changed_native_order]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_explicitly_consumed_cold_order_stays_in_final_fresh_guard"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_normal_cold_occurrences_prior_pin_and_inverse[False]"
+          },
+          {
+            "outcome": "passed",
+            "test": "test_normal_cold_occurrences_prior_pin_and_inverse[True]"
+          }
+        ]
+      }
+    },
+    "trace": {
+      "distinct_phase_logical_root_key_tuples": 445,
+      "node_calls": 11855,
+      "nodes_by_phase_and_caller": [
+        {
+          "caller": "definition_append_store.py:find",
+          "calls": 111,
+          "phase": "active_type_save:interpret"
+        },
+        {
+          "caller": "definition_append_store.py:floor",
+          "calls": 17,
+          "phase": "active_type_save:interpret"
+        },
+        {
+          "caller": "definition_append_store.py:last",
+          "calls": 19,
+          "phase": "active_type_save:interpret"
+        },
+        {
+          "caller": "definition_append_store.py:find",
+          "calls": 6040,
+          "phase": "active_type_save:semantic_job"
+        },
+        {
+          "caller": "definition_append_store.py:subtree",
+          "calls": 3023,
+          "phase": "active_type_save:semantic_job"
+        },
+        {
+          "caller": "definition_append_store.py:walk",
+          "calls": 334,
+          "phase": "active_type_save:semantic_job"
+        },
+        {
+          "caller": "definition_append_store.py:floor",
+          "calls": 486,
+          "phase": "active_type_save:semantic_job"
+        },
+        {
+          "caller": "definition_append_store.py:last",
+          "calls": 477,
+          "phase": "active_type_save:semantic_job"
+        },
+        {
+          "caller": "definition_append_store.py:apply",
+          "calls": 195,
+          "phase": "active_type_save:semantic_job"
+        },
+        {
+          "caller": "definition_append_store.py:find",
+          "calls": 793,
+          "phase": "active_type_current:inspect"
+        },
+        {
+          "caller": "definition_append_store.py:floor",
+          "calls": 106,
+          "phase": "active_type_current:inspect"
+        },
+        {
+          "caller": "definition_append_store.py:last",
+          "calls": 110,
+          "phase": "active_type_current:inspect"
+        },
+        {
+          "caller": "definition_append_store.py:subtree",
+          "calls": 144,
+          "phase": "active_type_current:inspect"
+        }
+      ],
+      "point_callers": {
+        "definition_append_current.py:__contains__": 2,
+        "definition_append_current.py:__getitem__": 424,
+        "definition_append_current.py:__init__": 27,
+        "definition_append_current.py:_publish_batch": 1,
+        "definition_append_current.py:authority": 8,
+        "definition_append_current.py:dependency_identity": 56,
+        "definition_append_current.py:logical_claim": 97,
+        "definition_append_current.py:logical_namespace": 14,
+        "definition_append_current.py:record": 171,
+        "definition_append_current.py:selected_replacement": 79,
+        "definition_append_current.py:value": 13,
+        "definition_append_store.py:commit": 1,
+        "definition_append_store.py:resolve": 7,
+        "definition_generation_proof.py:<genexpr>": 15,
+        "definition_generation_proof.py:__init__": 2,
+        "definition_generation_proof.py:encode": 53,
+        "definition_generation_proof.py:require": 79,
+        "definition_generation_proof.py:update": 13,
+        "restoration_append.py:open_current": 10
+      },
+      "point_calls": 1072,
+      "provided_selection": {
+        "False": 486,
+        "True": 586
+      },
+      "range_prefix_obligations": 312,
+      "raw_trace_sha256": "d995cf552513fee15d613ce5a44b025514b7d52784322800c551be75a2334a8c",
+      "reuse_caveat": "This tuple aggregation crosses distinct request frames; it is not evidence of 627 removable safe reads. No global or cross-request cache implemented."
+    },
+    "unchanged_reds": {
+      "active_rename_work_caps": 6,
+      "broad_usable_latency": "250ms open; not retimed",
+      "native_reference_bytes": 2768552,
+      "native_reference_requests": 350,
+      "native_requested_bytes": 2784527,
+      "native_requests": 524
+    },
+    "unexecuted": "No alternative codec/current reader adopted, so new-layout mutation/pin/frozen/latency qualification is unexecuted. Existing production integrity controls pass; v3 frozen-byte proof unchanged, not rerun."
+  },
   "measurement_limits": [
     "suites overlap and are not an integrated total",
     "four real current source+outgoing-reference reads are measured; semantic job alone exceeds node/route/locked-hash caps",
