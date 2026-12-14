@@ -590,10 +590,16 @@ def measured(*, read_sets=False, allocation_counts=False):
     # Observe actual work at its decoder/reservation boundary, with no zero
     # projection from the old object-file hooks.
     from amiga_reversing.tools.definition_append_store import AppendStore
-    append_node,append_get,append_put,append_lock=AppendStore.node,AppendStore.get,AppendStore.put,AppendStore.lock
+    append_node,append_get,append_put,append_lock,append_value=AppendStore.node,AppendStore.get,AppendStore.put,AppendStore.lock,AppendStore.value
     def measured_append_node(store,ref):
-        add('index_node_lookups',1);add('budget_index_parse_bytes',ref.size)
-        return append_node(store,ref)
+        add('index_node_lookups',1)
+        before=store.work['nodes'];value=append_node(store,ref)
+        if store.work['nodes']>before:add('budget_index_parse_bytes',ref.size)
+        return value
+    def measured_append_value(store,key,ref):
+        before=store.work['value_parse_bytes'];value=append_value(store,key,ref)
+        add('budget_index_parse_bytes',store.work['value_parse_bytes']-before)
+        return value
     def measured_append_get(store,tree,key,*args,**kwargs):
         add('budget_point_routes',1)
         phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
@@ -622,7 +628,7 @@ def measured(*, read_sets=False, allocation_counts=False):
 
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
-        for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock)):
+        for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock),('value',measured_append_value)):
             patches.enter_context(patch.object(AppendStore,name,observer))
         if allocation_counts:
             patches.enter_context(patch.object(json,'loads',measured_json_loads))

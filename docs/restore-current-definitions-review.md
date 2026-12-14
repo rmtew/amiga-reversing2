@@ -14577,3 +14577,107 @@ private media and FOFT are unchanged. No integrated suite or native rebuild ran.
 The first matched observer attempt omitted its yielded lock file handle and was
 repaired; its failures are harness failures, not cap evidence. The repeated +64
 run only preserves the previously lost admission-refusal/baseline receipt.
+
+## Final changed-tree publication after 0de04db3
+
+[Versioned receipt](validation/restore-final-changed-tree-v1.json),
+[normal entry gates](../tests/test_restore_append_primary_handoff.py),
+[extent/traversal controls](../tests/test_restore_append_extent_integrity.py).
+The opt-in public-fixture primary now passes the original v27 caps at base/+64
+raw code, disk code and independent disk owners, plus 64 actual raw saves and
+inverses in retained history. The earlier exact-equality observations and rejected
+v1 receipt remain diagnostic evidence; this is bounded index work, not flat total
+work or a replacement-readiness/250ms pass.
+
+The replacement is one transaction/traversal boundary. `changed_many` partitions
+changed keys through compressed **byte** prefixes and constructs operation-owned
+`DraftTree`/`DraftValue` records. Both source and proof preparation read that same
+unsealed tree; they write no intermediate DATA roots or paths. `seal` writes the
+final reachable changed records and ancestors once, followed by the same batched
+L/S committed-root preparation and atomic HEAD protocol. Sorted terminal/byte
+slots preserve ordering, absence and namespace coverage with the unchanged
+16-level, 512-byte-key, 65,536-byte-record and 512-byte-HEAD limits. This explicitly
+versioned disposable v2 codec replaces binary bit splitting; it does not raise a
+limit, convert a prior store, wrap old component indexes or introduce a locator
+map. Prior disposable v1 encoding refuses rather than falling back; no existing
+production/legacy dataset is migrated or changed.
+
+One `OperationFrame` owns authenticated raw spans, decoded nodes and frozen values.
+Point reads binary-search the sorted child tuples without per-query dictionary
+or list copies. They are reused by exact physical identity only within that operation and cleared
+at close. Final publication still freshly reads/hashes consumed and produced
+spans plus original/tool inputs; this is no cross-request cache or path-currency
+shortcut. An unsealed tree has a distinct typed binding and cannot supply a
+physical pin or outlive its frame. Native transfer/capture and the semantic
+reducer are unchanged. New physical child slots form contiguous binary records;
+no hardware-cache or whole-stack peak-memory claim follows from that layout.
+
+`diff` now aligns compressed prefixes, skips equal authenticated subtree meanings
+and enumerates only keys in genuinely unmatched subtrees. It never materializes
+payload to compare shape changes. The red insert/delete control at the previous
+implementation read unchanged `source/alpha`; it now reads no source payload.
+The same comparison serves real save guards and inverse. The one-key physical
+writer and mismatched-prefix `items()` payload fallback are removed.
+
+| Normal cohort | Hash B | Parse B | Written B | Lookup visits | Content barriers | Reservation locks |
+|---|---:|---:|---:|---:|---:|---:|
+| Raw base | 333,226 | 82,988 | 24,199 | 4,580 | 2 | 81 |
+| Raw +64 code | 544,230 | 127,934 | 35,642 | 4,836 | 2 | 83 |
+| Disk base | 299,517 | 74,600 | 22,201 | 4,590 | 2 | 81 |
+| Disk +64 code | 508,220 | 118,707 | 33,589 | 4,846 | 2 | 83 |
+| Disk +64 owners | 299,517 | 74,600 | 22,201 | 4,590 | 2 | 81 |
+
+All rows include actual durable save and combined current source/outgoing
+references. Same-fixture default rows are retained in the receipt: base raw
+366,863/216,602 authenticated hash/parse B and 112 barriers; base disk 440,030/243,847 B and 122
+barriers. At +64 code, candidate hash work remains **higher** than the default
+400,669 raw / 482,058 disk B; parse/write work is lower and every unchanged cap
+passes. No zero-growth claim. Under-lock index hashes are 75,874–136,723 B,
+parse/write/lookup work zero, one file and directory barrier. Mutable-tool and
+media authentication remains required and separately counted. Input-manifest
+construction and legacy disk intake traversal remain visible outside these
+index claims; accepted-source payload locality does not prove their retirement.
+
+The frozen-byte gate is now real: one exact append snapshot supplies the native
+source emitter, then the existing DiskSet frozen builder independently assembles
+with native+vasm, re-decodes and compares both public media. Main, overlay and
+palette, including linked return-view placement, are exact. It is a separate
+full validation, never ordinary edit confirmation. Native engine `ddc6a2a2…` was
+reused; actual field workers count 114 requests/564,552 requested B against paired
+default 118/568,859. Call/entry ceilings, total peak capacity and hardware cache
+metrics are not newly qualified here.
+
+| Gate / actionable finding | Disposition and proof |
+|---|---|
+| Intermediate physical ancestors / +64 depth refusal | **Replaced**: operation-owned final byte-route tree; two old red discriminators green; five real paired work rows green with inverse/reopen. |
+| Prefix-change payload scan | **Removed** from `AppendStore.diff`; structural add/remove and actual unrelated-payload injection discriminate locality. Ordered/multikey diff agrees with a key oracle. |
+| Concurrent save/root selection | **Green in admitted scope**: raw/disk two normal clients, off-lock native barrier, useful browse, independently declared typed input composes with zero discard/retry and selective inverse; real shared Pair change refuses. Original absent A1 context remains unknown/refused. |
+| Worker media guard lost at dispatch | **Fixed** after a real failing normal mutation control: exact media + manifest/recipe claims cross into the worker frame; header binds canonical input-plan revision. Current/final checks authenticate these actual paths. No authority relaxation. |
+| Crash/pins/orphans | **Focused controls green**: final guards, old/exact roots, direct ref corruption, missing/truncated data, seven process-exception cuts, held readers and two staged writers. Losing writer's actual abandoned bytes/locks are charged. These are not a power-loss simulator. Stronger after-check custody diagnostic is still separately red/unclaimed. |
+| Pinned latency | **Blocked, not measured**: normal append `state` explicitly refuses `sealed_native_v1` / `sealed_media_tool_v1`; unchanged HEAD is tested. Need the existing admitted-input/lease contract at this primary's admission/worker/restart/current-read boundary. Do not inject a test frame pin, silently select authority or borrow default timings. |
+| Default/migration retirement | Default component paths remain necessary; four unchanged seam controls pass. No defaults, legacy history policy, authority, targets, private media or FOFT change. No integrated run or native rebuild. |
+
+Process evidence: final work/history subset 6 passes/84.72s, including five
+same-fixture default/append comparisons and 64 real saves/inverses. Final safety
+subset 37 passes/25.77s includes the 21 extent controls, real two-client/mutation
+cases, the independent media oracle and two explicit pinning blockers. Earlier
+four unchanged default seam controls also passed in the focused work/default
+subset. No integrated suite or engine rebuild.
+The first overlap test used a no-op name and an unseeded context; corrected the
+real conflict, authored the independent input before admission, and kept the
+original unknown refusal. An incomplete seed DTO initially failed fixture
+validation and was corrected without loosening guards. A prior byte oracle was
+rerun only after the substantive worker-media binding repair. Ordinary iterations
+used focused checks, no repeated broad suite or unchanged engine compilation.
+
+The extended cold-history test caught and fixed an additional exact-pin defect:
+a copied root with identical bytes had reused a snapshot ID and redirected its
+old pin to the new root offset. Snapshot identity now authenticates the complete
+root extent reference, including locator, size and digests. The final work/history
+and safety runs above include that correction. The frozen media oracle selects
+an older exact root after a **later real edit** advances HEAD; source still names
+the old field and full media bytes match. This proves the shared frozen
+consumer/build primitives, not an implemented public append `export`/`verify`
+endpoint. Those endpoints, pinned-authority handoff and matched 250ms timing remain
+open. Verification here is Linux/POSIX only; power-loss and cross-platform
+qualification are not claimed.

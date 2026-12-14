@@ -66,5 +66,124 @@ def test_real_primary_exact_pin_history_and_absence(tmp_path):
         assert store.resolve(restored)!=prior
         with pytest.raises(ValueError,match='exact root mismatch'):
             store.resolve(RootPin(first.revision,second.snapshot))
-        detached=store.stage({'owner/new':4},expected=restored)
+        later=store.commit({'owner/final':9},expected=restored)
+        cold=AppendStore(store.root)
+        assert cold.resolve(first.revision)==prior and cold.resolve(first)==prior
+        assert cold.pin(cold.resolve(restored))==restored
+        assert cold.get(cold.resolve(later),'owner/final')==9
+        detached=store.stage({'owner/new':4},expected=later)
+        with pytest.raises(ValueError,match='no physical pin'):store.pin(detached)
+        detached=store.seal(detached)
         with pytest.raises(ValueError,match='never committed'):store.resolve(store.pin(detached))
+
+
+def test_preparation_builds_only_final_reachable_tree(tmp_path):
+    store,old=admitted(tmp_path)
+    with resources.operation():
+        before=store.data.stat().st_size;reservations=store.work['reservations']
+        first=store.stage({'owner/field':{'value':2}},expected=old)
+        final=store.stage({'owner/field':{'value':3},'owner/new':4},expected=old,tree=first)
+        assert store.data.stat().st_size==before,'preparation wrote an intermediate root/path'
+        assert store.work['reservations']==reservations
+        pin=store.commit({},expected=old,staged=final)
+        assert store.get(store.resolve(pin),'owner/field')=={'value':3}
+
+
+def test_structural_prefix_diff_never_reads_unchanged_payload(tmp_path,monkeypatch):
+    store,old=admitted(tmp_path)
+    with resources.operation():
+        initial=store.commit({'source/alpha':{'opaque':'a'*3000},'source/alpine':{'opaque':'b'*3000}},expected=old)
+    with resources.operation():
+        a=store.resolve(initial);b=store.stage({'source/beta':{'opaque':'new'}},expected=initial)
+        value=store.value;read=[]
+        def observe(key,ref):
+            read.append(key)
+            assert not key.startswith('source/'),'diff materialized source rather than comparing authenticated leaf meaning'
+            return value(key,ref)
+        monkeypatch.setattr(store,'value',observe)
+        assert store.diff(a,b,'source/')==['source/beta']
+        assert store.diff(b,a,'source/')==['source/beta']
+        assert not read
+
+
+def test_two_staged_writers_charge_orphans_and_refuse_moved_root(tmp_path):
+    import threading
+    store,old=admitted(tmp_path);ready=threading.Barrier(2);release=threading.Event();outcomes={}
+    def writer(name,wait):
+        local=AppendStore(store.root)
+        try:
+            with resources.operation():
+                draft=local.stage({'owner/'+name:name},expected=old)
+                def gate(at):
+                    if at=='data_synced':
+                        ready.wait(5)
+                        if wait:assert release.wait(5)
+                outcomes[name]=local.commit({},expected=old,staged=draft,gate=gate)
+        except ValueError as error:outcomes[name]=str(error)
+        finally:
+            outcomes[name+'_work']=dict(local.work)
+            if not wait:release.set()
+    a=threading.Thread(target=writer,args=('a',False));b=threading.Thread(target=writer,args=('b',True))
+    a.start();b.start();a.join(10);b.join(10)
+    assert not a.is_alive() and not b.is_alive()
+    assert 'HEAD moved' in outcomes['b']
+    assert outcomes['b_work']['abandoned_bytes']==outcomes['b_work']['written_bytes']>0
+    assert outcomes['a_work']['abandoned_bytes']==0
+    with resources.operation():
+        cold=AppendStore(store.root);tree=cold.resolve()
+        assert cold.get(tree,'owner/a')=='a' and cold.get(tree,'owner/b') is None
+        assert cold.get(cold.resolve(old),'owner/a') is None
+
+
+def test_shared_readset_still_rechecks_actual_bytes_and_expires(tmp_path):
+    store,pin=admitted(tmp_path)
+    with pytest.raises(ValueError,match='extent bytes differ'),resources.operation():
+        tree=store.resolve(pin);store.get(tree,'owner/field');nodes=store.work['nodes']
+        store.get(tree,'owner/field');assert store.work['nodes']==nodes
+        with store.data.open('r+b') as f:
+            f.seek(tree.offset);raw=f.read(1);f.seek(tree.offset);f.write(bytes([raw[0]^1]))
+        # A borrow within this operation is not evidence of path currency.
+        assert store.get(tree,'owner/field')=={'value':1}
+    with pytest.raises(ValueError,match='extent bytes differ'),resources.operation():store.get(tree,'owner/field')
+
+
+def test_ordered_routes_batch_and_diff_match_key_oracle(tmp_path):
+    import random
+    store,old=admitted(tmp_path);expected={'owner/field':{'value':1},'owner/namespace/name':{'owner':'owner'}}
+    keys=['a','aa','a/b','a/b/c','α/one','α/two','名/key']+['x/'+str(n) for n in range(35)]
+    rng=random.Random(41)
+    with resources.operation():
+        tree=store.resolve(old)
+        for n in range(40):
+            changes={rng.choice(keys):(None if rng.randrange(4)==0 else {'n':n}) for _ in range(5)}
+            prior=tree;before=dict(expected);tree=store.changed_many(tree,changes)
+            expected.update({k:v for k,v in changes.items() if v is not None})
+            for key,v in changes.items():
+                if v is None:expected.pop(key,None)
+            assert dict(store.items(tree))==dict(sorted(expected.items()))
+            assert store.diff(prior,tree,'a')==[k for k in sorted(before.keys()|expected.keys()) if k.startswith('a') and before.get(k)!=expected.get(k)]
+            for key in keys:
+                assert store.get(tree,key)==expected.get(key)
+                assert store.floor(tree,key)==max((k for k in expected if k<=key),default=None)
+        pin=store.commit({},expected=old,staged=tree)
+    with resources.operation():assert dict(store.items(store.resolve(pin)))==expected
+
+
+def test_prepared_tree_cannot_escape_or_masquerade_as_physical_pin(tmp_path):
+    store,old=admitted(tmp_path)
+    with resources.operation():
+        draft=store.stage({'owner/new':2},expected=old)
+        with pytest.raises(ValueError,match='no physical pin'):store.pin(draft)
+    before=store.data.stat().st_size
+    with resources.operation(),pytest.raises(ValueError,match='lifetime ended'):store.seal(draft)
+    assert store.data.stat().st_size==before
+
+
+@pytest.mark.parametrize('part',['offset','size','digest','meaning'])
+def test_direct_ref_fields_are_independently_checked(tmp_path,part):
+    from dataclasses import replace
+    store,old=admitted(tmp_path)
+    with resources.operation():tree=store.resolve(old)
+    replacement={'offset':tree.offset+1,'size':tree.size-1,'digest':bytes(32),'meaning':bytes(32)}[part]
+    wrong=replace(tree,**{part:replacement})
+    with pytest.raises(ValueError),resources.operation():store.get(wrong,'owner/field')

@@ -160,15 +160,15 @@ def test_next_append_publisher_handoff_is_explicit_without_legacy_fallback(tmp_p
             'scope':'fresh fixture field+note correctness; no cap or latency qualification'}))
 
 
-@pytest.mark.parametrize('disk,count',[(False,0),(True,0),(False,64),(True,64)])
-def test_real_append_primary_work_cap(tmp_path,disk,count,record_property):
+@pytest.mark.parametrize('disk,count,axis',[(False,0,'code'),(True,0,'code'),(False,64,'code'),(True,64,'code'),(True,64,'owners')])
+def test_real_append_primary_work_cap(tmp_path,disk,count,axis,record_property,monkeypatch):
     """Unchanged v27 limits applied to actual ack plus both current views."""
     from tests.restore_workflow.scope import measured,set_phase
     from tests.restore_workflow.index_budget import violations
     samples=[]
     for backend in ('components','append-first'):
         folder=tmp_path/backend;folder.mkdir()
-        with fixture_case(folder,disk,extra_code=count) as (fixture,route),real_server() as origin:
+        with fixture_case(folder,disk,**{'extra_'+axis:count}) as (fixture,route),real_server() as origin:
             c=Session(origin,fixture)
             try:
                 base=c.call('state',migrate_current_definitions=True,
@@ -179,7 +179,15 @@ def test_real_append_primary_work_cap(tmp_path,disk,count,record_property):
                     'violations':['normal admission blocked before intended work assertion']})
                 break
             row=c.call('inspect',expected_revision=base,source_offset=6,**route)
-            with measured(allocation_counts=True) as work:
+            from amiga_reversing.tools.definition_append_store import AppendStore
+            value=AppendStore.value;foreign=[]
+            def selected_value(store,key,ref):
+                if '\x1fr\x1faccepted_source_program\x1f' in key:
+                    offset=int(key.rsplit(':',1)[1],16)
+                    if not 6<=offset<12:foreign.append(offset)
+                return value(store,key,ref)
+            with monkeypatch.context() as patch,measured(allocation_counts=True) as work:
+                patch.setattr(AppendStore,'value',selected_value)
                 set_phase('ordinary_save')
                 saved=c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'cost',comment='Same actual transaction.'),**route),
                     **({'member_id':route['member_id']} if disk else {}))
@@ -187,7 +195,14 @@ def test_real_append_primary_work_cap(tmp_path,disk,count,record_property):
                 seen=c.call('inspect',expected_revision=saved['revision'],source_offset=6,include_outgoing_references=True,**route)
             assert 'Pair_cost' in seen['instructions']['items'][0]['text']
             assert seen['outgoing_references']['items'][0]['symbol']=='Pair_cost'
-            samples.append({'backend':backend,'disk':disk,'unrelated':count,'work':work,'violations':violations(work)})
+            samples.append({'backend':backend,'disk':disk,'axis':axis,'unrelated':count,'work':work,
+                'unrelated_source_payloads':foreign,'violations':violations(work)})
+            assert not foreign,foreign
+            # Same ordinary operation includes durable exact inverse and cold readback.
+            undone=c.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)
+            assert undone['revision']==base
+            with fresh_server() as (fresh,_):
+                assert 'Pair_second' in str(Session(fresh,fixture).call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True,**route))
     record_property('real_append_primary_work',json.dumps(samples))
     assert not samples[1]['violations'],samples[1]['violations']
 
@@ -213,3 +228,189 @@ def test_append_current_read_refuses_same_logical_different_physical_head(tmp_pa
             c.call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True)
         assert once
         assert 'Pair_second' in str(c.call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True))
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('conflict',[False,True])
+def test_append_normal_two_clients_rebase_or_refuse(tmp_path,monkeypatch,disk,conflict):
+    import threading
+    from amiga_reversing.tools import definition_region_storage as regions
+    with fixture_case(tmp_path,disk,additional_entry_register_seeds=[
+            {'entry_offset':12,'register':'A1','struct_name':'Other','hunk':0}]) as (fixture,route),real_server() as origin:
+        first,second=Session(origin,fixture),Session(origin,fixture)
+        base=first.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        row=first.call('inspect',expected_revision=base,source_offset=6,**route)
+        other=second.call('inspect',expected_revision=base,source_offset=6 if conflict else 12,**route)
+        entered,released=threading.Event(),threading.Event();evaluate=regions.evaluate
+        def gated(*a,**kw):
+            if not entered.is_set():
+                entered.set()
+                assert released.wait(20),'normal native gate watchdog'
+            return evaluate(*a,**kw)
+        monkeypatch.setattr(regions,'evaluate',gated)
+        pending=first.call('interpret_batch',expected_revision=base,entries=field_batch(row,'first',comment='Preserve atomic note.'),**route)
+        assert entered.wait(15)
+        try:
+            assert second.call('inspect',expected_revision=base,source_offset=12,**route)['revision']==base
+            edit=field_batch(other,'competing')
+            if not conflict:edit[0]['parameters']['struct_name']='Other'
+            unrelated=second.complete(second.call('interpret_batch',expected_revision=base,entries=edit,**route),
+                **({'member_id':route['member_id']} if disk else {}))
+        finally:released.set()
+        if conflict:
+            with pytest.raises(OperationRefusal,match='dependency_conflict'):
+                first.complete(pending,**({'member_id':route['member_id']} if disk else {}))
+            assert first.call('state',**route)['revision']==unrelated['revision']
+        else:
+            saved=first.complete(pending,**({'member_id':route['member_id']} if disk else {}))
+            assert saved['job']['discarded_work']==saved['job']['retried_work']==0
+            assert 'Other_competing' in str(first.call('inspect',expected_revision=saved['revision'],source_offset=12,**route))
+            inverse=first.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'],**route)
+            assert inverse['revision']==unrelated['revision']
+            assert 'Other_competing' in str(second.call('inspect',expected_revision=inverse['revision'],source_offset=12,**route))
+
+
+def test_append_normal_history_growth_keeps_work_cap(tmp_path,record_property):
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow.index_budget import violations
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
+        before=c.call('inspect',expected_revision=base,source_offset=6)
+        for n in range(64):
+            saved=c.complete(c.call('interpret_batch',expected_revision=base,
+                entries=field_batch(before,'history_'+str(n))))
+            assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['actions'][0]['action_id'])['revision']==base
+        with measured(allocation_counts=True) as work:
+            set_phase('history64_save')
+            saved=c.complete(c.call('interpret_batch',expected_revision=base,
+                entries=field_batch(before,'after_history',comment='Measured after real history growth.')))
+            set_phase('history64_current')
+            actual=c.call('inspect',expected_revision=saved['revision'],source_offset=6,include_outgoing_references=True)
+        assert actual['outgoing_references']['items'][0]['symbol']=='Pair_after_history'
+        errors=violations(work)
+        record_property('append_history64',json.dumps({'real_saves':64,'real_inverses':64,'work':work,'violations':errors}))
+        assert not errors,errors
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_append_unknown_other_boundary_stays_refused(tmp_path,disk):
+    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        row=c.call('inspect',expected_revision=base,source_offset=12,**route)
+        edit=field_batch(row,'unproved');edit[0]['parameters']['struct_name']='Other'
+        with pytest.raises(OperationRefusal,match='coverage is unknown'):
+            c.complete(c.call('interpret_batch',expected_revision=base,entries=edit,**route),
+                **({'member_id':route['member_id']} if disk else {}))
+        assert c.call('state',**route)['revision']==base
+
+
+def test_append_one_frozen_media_oracle(tmp_path,record_property):
+    """One independent media build from the actual new primary generation."""
+    import contextlib,hashlib
+    from amiga_reversing.tools import definition_resources as resources,source_definition_records as sr
+    from amiga_reversing.disasm import restoration_append as append
+    from amiga_reversing.disasm.disk_set import DiskSet,compose_source_package
+    from amiga_reversing.disasm.source_package import build_source_package,validate_source_package
+    from amiga_reversing.disasm.source_export import _attach_native_source_package
+    from amiga_reversing.tools.definition_root_selection import RootPin
+    with fixture_case(tmp_path,True) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        row=c.call('inspect',expected_revision=base,source_offset=6,**route)
+        saved=c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'frozen',comment='Frozen direct primary.'),**route),member_id='main')
+        parts=saved['actions'][0]['action_id'].split(':');exact=RootPin(parts[3],parts[4])
+        current_row=c.call('inspect',expected_revision=saved['revision'],source_offset=6,**route)
+        later=c.complete(c.call('interpret_batch',expected_revision=saved['revision'],entries=field_batch(current_row,'later'),**route),member_id='main')
+        assert later['revision']!=saved['revision']
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT,selection=exact)
+            assert current.root_binding==exact
+            with contextlib.closing(sr._create_source_artifact(current,current.original)) as artifact:
+                native=artifact.source_package_payload(256)
+                text=native['source_text'] if native is not None else artifact.inline_source_text_with_profile()[0]
+            assert 'Pair_frozen' in text and 'Frozen direct primary.' in text
+            legacy=DiskSet.load(fixture['root'],project_root=ROOT)
+            original_files=validate_source_package(legacy.package);packages={}
+            values,_,_=legacy.recover(route['media_paths'])
+            for name,member in legacy.members.items():
+                if member['source'] is None:continue
+                source_text=text if name=='main' else original_files[member['source']].decode()
+                payload={'source_text':source_text,'filename':member['source'],'target':name,'assembler_profile':'vasm',
+                    'metadata_hash':hashlib.sha256(source_text.encode()).hexdigest(),'target_identity_sha256':hashlib.sha256(values[name]).hexdigest(),'header':''}
+                if name=='main' and native is not None:
+                    _attach_native_source_package(payload,native,minimum_asset_size=256,include_root=ROOT/'ext/amiga_includes/ndk_2.0/include')
+                    packages[name]=payload['package']
+                else:packages[name]=build_source_package(payload,[],256)
+            plan=DiskSet.from_input_definitions(fixture['root'],legacy.input_definitions(),project_root=ROOT)
+            package=compose_source_package(plan.manifest,packages)
+            proof=plan.build_snapshot(tmp_path/'frozen-output',route['media_paths'],package,
+                frozen_revision=current.revision,validate_subject=lambda:current.authenticate_objects(),vasm=ROOT/'tools/vasmm68k_mot.exe')
+            assert proof['coverage']['complete']
+            assert all(m['native_exact'] and m['vasm_exact'] for m in proof['members'].values() if m['kind']=='independent_assembly')
+            assert {k:v['sha256'] for k,v in proof['media'].items()}=={k:hashlib.sha256(Path(p).read_bytes()).hexdigest() for k,p in route['media_paths'].items()}
+            record_property('append_frozen_oracle',json.dumps({'root':exact.record(),'later_head_revision':later['revision'],'proof':proof,'engine_sha256':current.manifest['header']['backend_sha256'],
+                'vasm_sha256':hashlib.sha256((ROOT/'tools/vasmm68k_mot.exe').read_bytes()).hexdigest()}))
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('damage',['consumed_extent','original'])
+def test_append_real_final_guard_refuses_mutated_inputs(tmp_path,monkeypatch,disk,damage):
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    from amiga_reversing.tools import definition_resources as resources
+    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        before=c.call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True,**route)
+        head=(fixture['root']/'.restore-current/HEAD').read_bytes();commit=AppendStore.commit;held=[]
+        def checked(store,*a,**kw):
+            def gate(at):
+                if at!='head_synced':return
+                if damage=='consumed_extent':
+                    entries=resources.current().extents
+                    (path,offset,size),_=next((key,v) for key,v in entries.items() if key[0]==str(store.data.absolute()) and v[1]=='definition')
+                    path=Path(path)
+                else:
+                    path=Path(next(iter(route['media_paths'].values()))) if disk else store.bound_source.path
+                    offset=0;size=1
+                with path.open('r+b') as f:
+                    f.seek(offset);raw=f.read(size);held.append((path,offset,raw))
+                    f.seek(offset);f.write(bytes([raw[0]^1])+raw[1:])
+            return commit(store,*a,**kw,gate=gate)
+        monkeypatch.setattr(AppendStore,'commit',checked)
+        try:
+            with pytest.raises(OperationRefusal,match='changed|differ'):
+                c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(before,'mutated',comment='Must not publish.'),**route),
+                    **({'member_id':route['member_id']} if disk else {}))
+            assert held and (fixture['root']/'.restore-current/HEAD').read_bytes()==head
+        finally:
+            for path,offset,raw in held:
+                with path.open('r+b') as f:f.seek(offset);f.write(raw)
+        with fresh_server() as (fresh,_):
+            assert Session(fresh,fixture).call('inspect',expected_revision=base,source_offset=6,include_outgoing_references=True,**route)==before
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_append_pinned_latency_prerequisite_is_explicit(tmp_path,disk,record_property):
+    """Unsupported authority is a blocker, never a substituted timing cohort."""
+    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        with pytest.raises(OperationRefusal,match='authority transitions are unsupported') as error:
+            c.call('state',expected_revision=base,**({'input_authority':'sealed_media_tool_v1'} if disk else {'tool_authority':'sealed_native_v1'}),**route)
+        assert c.call('state',**route)['revision']==base
+        record_property('append_pinned_latency_blocker',json.dumps({'disk':disk,'refusal':str(error.value),
+            'latency_measured':False,'unchanged_head':True,'scope':'No pinned authority was silently selected or simulated.'}))
+
+
+def test_append_unrelated_payload_observer_is_discriminating(tmp_path,monkeypatch,record_property):
+    from amiga_reversing.tools import definition_physical_policy as physical,definition_owned_program as primary
+    check=physical.readonly_source_replacement
+    def consume_unrelated(base,*a,**kw):
+        result=check(base,*a,**kw)
+        if getattr(base.store,'backend',None)=='append-first':primary.at(base,12)
+        return result
+    monkeypatch.setattr(physical,'readonly_source_replacement',consume_unrelated)
+    with pytest.raises(AssertionError,match='12'):
+        test_real_append_primary_work_cap(tmp_path,False,0,'code',record_property,monkeypatch)

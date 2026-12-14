@@ -15,31 +15,39 @@ from amiga_reversing.tools.definition_append_current import AppendCurrent,admiss
 def installed(directory):
     head=Path(directory)/'.restore-current'/'HEAD'
     if not head.exists():return False
-    try:return json.loads(head.read_bytes()).get('schema')==SCHEMA
+    try:return str(json.loads(head.read_bytes()).get('schema','')).startswith('restore-append-primary-')
     except (ValueError,UnicodeError):return False
 
 
 def inputs(directory,body,project_root):
     from .disk_set import is_disk_set,DiskSet
     from .restoration_current import _source
-    if not is_disk_set(directory):return _source(directory,project_root),Path(directory).name,None,None
+    if not is_disk_set(directory):return _source(directory,project_root),Path(directory).name,None,None,()
     from .restoration_current_disk import _paths
     paths,_=_paths(directory,body,project_root)
+    manifest_path=Path(directory)/'manifest.json'
+    manifest_raw=resources.read(manifest_path,category='input-manifest')
     disk=DiskSet.load(directory,project_root=project_root)
     owner=body.get('member_id')
     if owner not in disk.members or disk.members[owner]['source'] is None:
         raise ValueError('append fixture requires an exact canonical member_id')
     # Bind every actual original, including same-size changes, to this request.
-    for path in paths.values():resources.read(path,category='original')
+    claims=[(str(manifest_path.absolute()),hashlib.sha256(manifest_raw).hexdigest(),'input-manifest')]
+    for media in disk.manifest['media']:
+        recipe=media['recipe'];path=Path(directory)/recipe['path']
+        resources.read(path,sha256=recipe['sha256'],category='input-manifest')
+        claims.append((str(path.absolute()),recipe['sha256'],'input-manifest'))
+    claims.extend((str(Path(path).absolute()),hashlib.sha256(resources.read(path,category='original-input')).hexdigest(),'original-input') for path in paths.values())
     values,_,_=disk.recover(paths)
     source=disk._member_source(owner,values)
-    return source,owner,disk,values
+    return source,owner,disk,values,tuple(claims)
 
 
 def open_current(directory,body,project_root,*,selection=None):
-    source,owner,disk,values=inputs(directory,body,project_root)
+    source,owner,disk,values,claims=inputs(directory,body,project_root)
     store=AppendStore(Path(directory)/'.restore-current')
     store.owner=owner if disk else None;store.logical_owner=owner
+    store.original_claims=claims;store.input_revision=disk.input_definitions()['revision'] if disk else None
     store.target_directory=Path(directory);store.bound_source=source
     store.job_identity=str(store.root.resolve())+(':'+owner if disk else '')
     current=AppendCurrent(store,store.resolve(selection),owner,source)
@@ -48,7 +56,7 @@ def open_current(directory,body,project_root,*,selection=None):
 
 def admit(directory,body,project_root):
     from .effective_metadata import effective_metadata_text
-    source,owner,disk,values=inputs(directory,body,project_root)
+    source,owner,disk,values,claims=inputs(directory,body,project_root)
     root=Path(directory)/'.restore-current'
     if root.exists():raise ValueError('append storage requires a fresh fixture; no migration or fallback')
     if disk:
@@ -63,10 +71,12 @@ def admit(directory,body,project_root):
     policy=json.loads(text) if text else {}
     document,artifact,elapsed=dc.migrate(source.path,policy,member=owner,
         source_revision=hashlib.sha256(text.encode()).hexdigest(),load_address=source.load_address,
-        entry_address=source.entrypoint,capture_source_definitions=True)
+        entry_address=source.entrypoint,capture_source_definitions=True,
+        **({'disk_owner_binding':{'input_revision':disk.input_definitions()['revision'],'owner':owner}} if disk else {}))
     try:records=admission_records(document,artifact._definition_owned_bodies,source.read_bytes())
     finally:artifact.close()
     store=AppendStore.create(root);store.logical_owner=owner;store.owner=owner if disk else None
+    store.original_claims=claims;store.input_revision=disk.input_definitions()['revision'] if disk else None
     store.bound_source=source;store.target_directory=Path(directory)
     tree=store.stage(records)
     current=AppendCurrent(store,tree,owner,source)

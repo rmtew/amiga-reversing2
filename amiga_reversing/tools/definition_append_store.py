@@ -6,25 +6,55 @@ owner/family/site identities. Logical hashes omit placement; physical pins do no
 import contextlib,fcntl,hashlib,json,os,struct,tempfile,base64
 from pathlib import Path
 from dataclasses import dataclass
+from bisect import bisect_left
 from . import definition_resources as resources
 from .definition_root_selection import RootPin
 
-SCHEMA='restore-append-primary-v1'
+SCHEMA='restore-append-primary-v2'
 _REF=struct.Struct('>QI32s32sH')
 _SOURCE=Path(__file__);_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
 def auth():resources.read(_SOURCE,sha256=_SHA,category='tool-source')
 def sha(raw):return hashlib.sha256(raw).digest()
 def canonical(value):return json.dumps(value,sort_keys=True,separators=(',',':')).encode()
-def bits(key):
-    raw=key.encode()
+def key_bytes(key):
+    raw=key.encode('utf-8')
     if not raw or len(raw)>512:raise ValueError('append key bound')
-    return ''.join('1'+format(n,'08b') for n in raw)+'0'
-def prefix_bits(key):return bits(key)[:-1]
-def pack_bits(p):return struct.pack('>H',len(p))+int(p+'0'*((-len(p))%8) or '0',2).to_bytes((len(p)+7)//8,'big')
-def unpack_bits(raw):
-    size=struct.unpack('>H',raw[:2])[0];n=(size+7)//8
-    if size>4609 or len(raw)<2+n:raise ValueError('append prefix bound')
-    return ''.join(format(v,'08b') for v in raw[2:2+n])[:size],2+n
+    return raw
+
+def digit(key,prefix):return key[len(prefix)]+1 if len(key)>len(prefix) else 0
+
+def child_at(children,slot):
+    at=bisect_left(children,(slot,))
+    return children[at][1] if at<len(children) and children[at][0]==slot else None
+
+def common(a,b):
+    n=next((n for n,(x,y) in enumerate(zip(a,b)) if x!=y),min(len(a),len(b)))
+    return a[:n]
+
+@dataclass(frozen=True,slots=True,eq=False)
+class DraftValue:
+    key:str
+    raw:bytes
+    value:object
+    meaning:bytes
+    frame:object
+
+@dataclass(frozen=True,slots=True,eq=False)
+class DraftTree:
+    kind:str
+    prefix:bytes
+    key:object
+    value:object
+    children:tuple
+    meaning:bytes
+    height:int
+    frame:object
+
+@dataclass(frozen=True,slots=True)
+class PreparedBinding:
+    # Internal typed lifetime, deliberately not an authenticated physical pin.
+    revision:str
+    frame:object
 
 @dataclass(frozen=True,slots=True)
 class Extent:
@@ -47,7 +77,7 @@ class AppendStore:
     def __init__(self,root):
         auth();self.root=Path(root);self.data=self.root/'DATA';self.head=self.root/'HEAD'
         self.work=dict(reservations=0,reserved_bytes=0,written_bytes=0,read_bytes=0,nodes=0,
-            data_syncs=0,head_syncs=0,directory_syncs=0,reservation_locks=0,publication_locks=0,
+            data_syncs=0,head_syncs=0,directory_syncs=0,reservation_locks=0,publication_locks=0,value_parse_bytes=0,
             retries=0,abandoned_bytes=0)
         self.written=[];self.locked=False
     @classmethod
@@ -88,103 +118,197 @@ class AppendStore:
         if resources.current() is None:raise ValueError('append staging requires an operation-owned final guard')
         resources.read_extent(self.data,ref.offset,ref.size,ref.digest.hex(),category='index')
         return ref
+    def _frame(self):
+        frame=resources.current()
+        if frame is None:raise ValueError('append operation-owned access requires a frame')
+        return frame
+    def _owned(self,ref):
+        if isinstance(ref,(DraftTree,DraftValue)) and ref.frame is not self._frame():
+            raise ValueError('append prepared lifetime ended')
     def read(self,ref,*,category="index"):
         if self.locked:raise ValueError('append decode under publication lock')
-        raw=resources.read_extent(self.data,ref.offset,ref.size,ref.digest.hex(),category=category)
-        self.work['read_bytes']+=len(raw);return raw
+        frame=self._frame()
+        if not hasattr(frame,'append_bytes'):frame.append_bytes={}
+        key=(str(self.data),ref.offset,ref.size,ref.digest)
+        if key not in frame.append_bytes:
+            raw=resources.read_extent(self.data,ref.offset,ref.size,ref.digest.hex(),category=category)
+            self.work['read_bytes']+=len(raw);frame.append_bytes[key]=raw
+        return frame.append_bytes[key]
     def node(self,ref):
+        self._owned(ref)
+        if isinstance(ref,DraftTree):
+            return ('leaf',ref.prefix,ref.key,ref.value) if ref.kind=='leaf' else ('branch',ref.prefix,ref.children,None)
+        frame=self._frame()
+        if not hasattr(frame,'append_nodes'):frame.append_nodes={}
+        key=(str(self.data),ref)
+        if key in frame.append_nodes:return frame.append_nodes[key]
         self.work['nodes']+=1;raw=self.read(ref)
         if raw[:1]==b'K':
-            n=struct.unpack('>H',raw[1:3])[0];key=raw[3:3+n].decode();value=Extent.read(raw[3+n:])
-            if ref.height!=0 or ref.meaning!=sha(b'K'+key.encode()+value.meaning):raise ValueError('append leaf meaning')
-            return 'leaf',bits(key),key,value
-        if raw[:1]==b'B':
-            p,n=unpack_bits(raw[1:]);a=Extent.read(raw[1+n:1+n+_REF.size]);b=Extent.read(raw[1+n+_REF.size:])
-            if ref.height!=1+max(a.height,b.height) or ref.meaning!=sha(b'B'+pack_bits(p)+a.meaning+b.meaning):raise ValueError('append branch meaning')
-            return 'branch',p,a,b
-        raise ValueError('append node tag')
+            n=struct.unpack('>H',raw[1:3])[0];name=raw[3:3+n].decode();value=Extent.read(raw[3+n:])
+            if (key_bytes(name)!=raw[3:3+n] or ref.height!=0 or
+                    ref.meaning!=sha(b'K'+name.encode()+value.meaning)):raise ValueError('append leaf meaning')
+            decoded=('leaf',name.encode(),name,value)
+        elif raw[:1]==b'R':
+            n=struct.unpack('>H',raw[1:3])[0];prefix=raw[3:3+n]
+            count=struct.unpack('>H',raw[3+n:5+n])[0];at=5+n
+            if n>512 or not 2<=count<=257 or len(raw)!=at+count*(2+_REF.size):raise ValueError('append route shape')
+            children=tuple((struct.unpack('>H',raw[i:i+2])[0],Extent.read(raw[i+2:i+2+_REF.size])) for i in range(at,len(raw),2+_REF.size))
+            if ([slot for slot,_ in children]!=sorted(set(slot for slot,_ in children)) or
+                    children[-1][0]>256 or ref.height!=1+max(c.height for _,c in children) or
+                    ref.meaning!=self.branch_meaning(prefix,children)):raise ValueError('append route meaning')
+            decoded=('branch',prefix,children,None)
+        else:raise ValueError('append node tag')
+        frame.append_nodes[key]=decoded;return decoded
     def value(self,key,ref):
+        self._owned(ref)
+        if isinstance(ref,DraftValue):
+            if ref.key!=key:raise ValueError('append draft value owner/key')
+            return ref.value
+        frame=self._frame()
+        if not hasattr(frame,'append_values'):frame.append_values={}
+        identity=(str(self.data),key,ref)
+        if identity in frame.append_values:return frame.append_values[identity]
         raw=self.read(ref,category="definition" if "\x1fr\x1f" in key else "index");n=struct.unpack('>H',raw[1:3])[0]
         if raw[:1]!=b'V' or raw[3:3+n].decode()!=key or sha(raw)!=ref.meaning:raise ValueError('append value owner/key')
-        return resources.freeze(json.loads(raw[3+n:]))
+        if '\x1fr\x1f' not in key:self.work['value_parse_bytes']+=len(raw)-3-n
+        result=resources.freeze(json.loads(raw[3+n:]));frame.append_values[identity]=result;return result
     def leaf(self,key,value):
-        k=key.encode();raw=b'V'+struct.pack('>H',len(k))+k+canonical(value)
-        value_ref=self.put(raw,sha(raw));raw=b'K'+struct.pack('>H',len(k))+k+value_ref.wire()
-        return self.put(raw,sha(b'K'+k+value_ref.meaning))
-    def branch(self,p,a,b):
-        height=1+max(a.height,b.height)
+        k=key_bytes(key);raw=b'V'+struct.pack('>H',len(k))+k+canonical(value)
+        if len(raw)>65536:raise ValueError('append record bound')
+        v=DraftValue(key,raw,resources.freeze(value),sha(raw),self._frame())
+        return DraftTree('leaf',k,key,v,(),sha(b'K'+k+v.meaning),0,self._frame())
+    @staticmethod
+    def branch_meaning(prefix,children):
+        return sha(b'R'+struct.pack('>H',len(prefix))+prefix+b''.join(struct.pack('>H',slot)+child.meaning for slot,child in children))
+    def branch(self,p,children):
+        children=tuple(sorted(children))
+        if not children:return None
+        if len(children)==1:return children[0][1]
+        height=1+max(c.height for _,c in children)
         if height>16:raise ValueError('append route depth unsupported')
-        raw=b'B'+pack_bits(p)+a.wire()+b.wire()
-        return self.put(raw,sha(b'B'+pack_bits(p)+a.meaning+b.meaning),height)
+        return DraftTree('branch',p,None,None,children,self.branch_meaning(p,children),height,self._frame())
+    def seal(self,tree):
+        self._owned(tree)
+        if isinstance(tree,Extent):return tree
+        if isinstance(tree,DraftValue):return self.put(tree.raw,tree.meaning)
+        frame=self._frame()
+        if not hasattr(frame,'append_sealed'):frame.append_sealed={}
+        # Operation identity only; no digest-to-locator authority or root scan.
+        if tree in frame.append_sealed:return frame.append_sealed[tree]
+        if tree.kind=='leaf':
+            value=self.seal(tree.value);name=tree.key.encode();raw=b'K'+struct.pack('>H',len(name))+name+value.wire()
+        else:
+            children=tuple((slot,self.seal(c)) for slot,c in tree.children)
+            raw=b'R'+struct.pack('>H',len(tree.prefix))+tree.prefix+struct.pack('>H',len(children))+b''.join(struct.pack('>H',slot)+c.wire() for slot,c in children)
+        result=self.put(raw,tree.meaning,tree.height);frame.append_sealed[tree]=result;return result
     def get(self,tree,key,default=None):
-        target=bits(key)
+        target=key_bytes(key)
         while tree:
             kind,p,a,b=self.node(tree)
             if kind=='leaf':return self.value(a,b) if a==key else default
             if not target.startswith(p):return default
-            tree=b if target[len(p)]=='1' else a
+            tree=child_at(a,digit(target,p))
         return default
     def subtree(self,tree,prefix):
-        wanted=prefix_bits(prefix)
+        wanted=key_bytes(prefix)
         while tree:
             kind,p,a,b=self.node(tree)
             if p.startswith(wanted):return tree
-            if not wanted.startswith(p) or kind=='leaf':return None
-            tree=b if wanted[len(p)]=='1' else a
+            if kind=='leaf' or not wanted.startswith(p):return None
+            tree=child_at(a,digit(wanted,p))
         return None
-    def items(self,tree,prefix=''):
+    def keys(self,tree,prefix=''):
         tree=self.subtree(tree,prefix) if prefix else tree
-        if tree is None:return
-        kind,p,a,b=self.node(tree)
-        if kind=='leaf':
-            if a.startswith(prefix):yield a,self.value(a,b)
-        else:
-            yield from self.items(a,prefix);yield from self.items(b,prefix)
+        def walk(node):
+            if node is None:return
+            kind,p,a,b=self.node(node)
+            if kind=='leaf':
+                if a.startswith(prefix):yield a
+            else:
+                for _,child in a:yield from walk(child)
+        yield from walk(tree)
+    def items(self,tree,prefix=''):
+        selected=self.subtree(tree,prefix) if prefix else tree
+        def walk(node):
+            if node is None:return
+            kind,p,a,b=self.node(node)
+            if kind=='leaf':
+                if a.startswith(prefix):yield a,self.value(a,b)
+            else:
+                for _,child in a:yield from walk(child)
+        yield from walk(selected)
     def floor(self,tree,key):
-        target=bits(key);candidate=None
+        target=key_bytes(key);candidate=None
         def last(node):
             while node:
                 kind,p,a,b=self.node(node)
                 if kind=='leaf':return a
-                node=b
+                node=a[-1][1]
         while tree:
             kind,p,a,b=self.node(tree)
-            if kind=='leaf':return a if a<=key else candidate
+            if kind=='leaf':return a if p<=target else candidate
             if not target.startswith(p):return last(tree) if p<target else candidate
-            if target[len(p)]=='1':candidate=last(a);tree=b
-            else:tree=a
+            slot=digit(target,p);at=bisect_left(a,(slot,))
+            if at:candidate=last(a[at-1][1])
+            tree=a[at][1] if at<len(a) and a[at][0]==slot else None
         return candidate
     def diff(self,a,b,prefix):
         a=self.subtree(a,prefix);b=self.subtree(b,prefix)
         def walk(a,b):
             if a is not None and b is not None and a.meaning==b.meaning:return
             if a is None or b is None:
-                yield from (k for k,_ in self.items(a or b,prefix));return
+                yield from self.keys(a or b,prefix);return
             ka,pa,aa,ab=self.node(a);kb,pb,ba,bb=self.node(b)
             if ka==kb=='leaf' and aa==ba:
                 yield aa;return
-            if ka==kb=='branch' and pa==pb:
-                yield from walk(aa,ba);yield from walk(ab,bb);return
-            left=dict(self.items(a,prefix));right=dict(self.items(b,prefix))
-            yield from (k for k in left.keys()|right.keys() if left.get(k)!=right.get(k))
+            # Align compressed prefixes; matched unchanged subtrees are skipped
+            # by authenticated meaning even after insertion/removal shifts a root.
+            p=common(pa,pb)
+            if ka=='branch' and pa==p:
+                left=dict(aa)
+            else:left={digit(pa,p):a}
+            if kb=='branch' and pb==p:
+                right=dict(ba)
+            else:right={digit(pb,p):b}
+            for slot in sorted(left.keys()|right.keys()):
+                yield from walk(left.get(slot),right.get(slot))
         return list(walk(a,b))
-    def changed(self,tree,key,value):
-        target=bits(key)
-        if tree is None:return None if value is None else self.leaf(key,value)
-        kind,p,a,b=self.node(tree)
-        n=next((i for i,(x,y) in enumerate(zip(p,target)) if x!=y),min(len(p),len(target)))
-        if n<len(p):
-            if value is None:return tree
-            leaf=self.leaf(key,value)
-            return self.branch(p[:n],leaf,tree) if target[n]=='0' else self.branch(p[:n],tree,leaf)
-        if kind=='leaf':
-            if value is None:return None
-            return tree if self.value(a,b)==value else self.leaf(key,value)
-        if target[len(p)]=='0':
-            child=self.changed(a,key,value)
-            return b if child is None else self.branch(p,child,b)
-        child=self.changed(b,key,value)
-        return a if child is None else self.branch(p,a,child)
+    def changed_many(self,tree,changes):
+        updates={key_bytes(k):(k,v) for k,v in changes.items()}
+        def apply(node,updates):
+            if not updates:return node
+            if node is None:
+                entries={k:v for k,v in updates.items() if v[1] is not None}
+                if not entries:return None
+                if len(entries)==1:
+                    name,value=next(iter(entries.values()));return self.leaf(name,value)
+                ordered=sorted(entries);p=common(ordered[0],ordered[-1]);children={}
+            else:
+                kind,p,a,b=self.node(node)
+                # An absent deletion outside this compressed subtree is a no-op.
+                updates={k:v for k,v in updates.items() if v[1] is not None or k.startswith(p)}
+                if not updates:return node
+                if kind=='leaf' and set(updates)=={p}:
+                    name,value=updates[p]
+                    if value is None:return None
+                    replacement=self.leaf(name,value)
+                    return node if replacement.meaning==node.meaning else replacement
+                first,last=min(updates),max(updates);shared=common(p,common(first,last))
+                if shared==p and kind=='branch':children=dict(a)
+                else:children={digit(p,shared):node}
+                p=shared;entries=updates
+            partitions={}
+            for target,pair in entries.items():partitions.setdefault(digit(target,p),{})[target]=pair
+            changed=False
+            for slot,subset in partitions.items():
+                previous=children.get(slot);child=apply(previous,subset)
+                if child is not previous:changed=True
+                if child is None:children.pop(slot,None)
+                else:children[slot]=child
+            if node is not None and not changed and kind=='branch' and shared==p:return node
+            return self.branch(p,children.items())
+        return apply(tree,updates)
+    def changed(self,tree,key,value):return self.changed_many(tree,{key:value})
     def head_bytes(self):return self.head.read_bytes() if self.head.exists() else None
     def state(self,raw=None):
         raw=self.head_bytes() if raw is None else raw
@@ -192,9 +316,14 @@ class AppendStore:
         row=json.loads(raw)
         if row.get('schema')!=SCHEMA:raise ValueError('not an append primary store')
         tree,history=Extent.read(row['tree']),Extent.read(row['history'])
-        if row['current']!={'revision':tree.meaning.hex(),'snapshot':tree.digest.hex()}:raise ValueError('append current binding')
+        if row['current']!=self.pin(tree).record():raise ValueError('append current binding')
         return tree,history
-    def pin(self,tree):return RootPin(tree.meaning.hex(),tree.digest.hex())
+    def pin(self,tree):
+        if not isinstance(tree,Extent):raise ValueError('unsealed append tree has no physical pin')
+        return RootPin(tree.meaning.hex(),sha(tree.wire()).hex())
+    def binding(self,tree):
+        self._owned(tree)
+        return self.pin(tree) if isinstance(tree,Extent) else PreparedBinding(tree.meaning.hex(),self._frame())
     def resolve(self,selection=None):
         tree,history=self.state()
         if tree is None:raise ValueError('append store uncommitted')
@@ -210,32 +339,44 @@ class AppendStore:
         tree=base if tree is None else tree
         if expected is not None and (base is None or self.pin(base)!=expected):raise ValueError('append stale exact parent')
         validate(base)
-        for key,value in sorted(changes.items()):tree=self.changed(tree,key,value)
+        tree=self.changed_many(tree,changes)
         if tree is None:raise ValueError('append empty primary')
         return tree
     def commit(self,changes,*,expected=None,validate=lambda tree:None,gate=lambda phase:None,staged=None):
-        before=self.head_bytes();_,history=self.state(before)
-        tree=self.stage(changes,expected=expected,validate=validate,tree=staged)
-        pin=self.pin(tree);entry={'pin':pin.record(),'tree':tree.row()}
-        if self.get(history,'L/'+pin.revision) is None:history=self.changed(history,'L/'+pin.revision,entry)
-        history=self.changed(history,'S/'+pin.snapshot,entry)
-        gate('data_appended')
-        with self.data.open('rb') as f:os.fsync(f.fileno())
-        self.work['data_syncs']+=1;gate('data_synced')
-        raw=canonical({'schema':SCHEMA,'current':pin.record(),'tree':tree.row(),'history':history.row()})
-        if len(raw)>512:raise ValueError('append HEAD bound')
-        with self.lock(publication=True):
-            if self.head_bytes()!=before:raise ValueError('append HEAD moved; retry required')
-            fd,name=tempfile.mkstemp(prefix='.HEAD-',dir=self.root)
-            try:
-                with os.fdopen(fd,'wb') as f:f.write(raw);f.flush();gate('head_written');os.fsync(f.fileno())
-                self.work['head_syncs']+=1;gate('head_synced')
-                # Preserve normal originals/tool checks, plus every consumed
-                # and newly produced selected span. No JSON/routing in lock.
-                resources.before_publish();gate('checked')
-                os.replace(name,self.head);gate('replaced');self.directory_sync();gate('directory_synced')
-            finally:Path(name).unlink(missing_ok=True)
-        return pin
+        start=len(self.written);published=False
+        try:
+            before=self.head_bytes();_,history=self.state(before)
+            tree=self.stage(changes,expected=expected,validate=validate,tree=staged)
+            tree=self.seal(tree)
+            pin=self.pin(tree);entry={'pin':pin.record(),'tree':tree.row()}
+            archive={'S/'+pin.snapshot:entry}
+            if self.get(history,'L/'+pin.revision) is None:archive['L/'+pin.revision]=entry
+            history=self.seal(self.changed_many(history,archive))
+            gate('data_appended')
+            with self.data.open('rb') as f:os.fsync(f.fileno())
+            self.work['data_syncs']+=1;gate('data_synced')
+            raw=canonical({'schema':SCHEMA,'current':pin.record(),'tree':tree.row(),'history':history.row()})
+            if len(raw)>512:raise ValueError('append HEAD bound')
+            with self.lock(publication=True):
+                if self.head_bytes()!=before:raise ValueError('append HEAD moved; retry required')
+                fd,name=tempfile.mkstemp(prefix='.HEAD-',dir=self.root)
+                try:
+                    with os.fdopen(fd,'wb') as f:f.write(raw);f.flush();gate('head_written');os.fsync(f.fileno())
+                    self.work['head_syncs']+=1;gate('head_synced')
+                    # Preserve normal originals/tool checks, plus every consumed
+                    # and newly produced selected span. No JSON/routing in lock.
+                    resources.before_publish();gate('checked')
+                    os.replace(name,self.head);published=True;gate('replaced');self.directory_sync();gate('directory_synced')
+                finally:Path(name).unlink(missing_ok=True)
+            return pin
+
+        except BaseException:
+            if not published:self.work['abandoned_bytes']+=sum(ref.size for ref in self.written[start:])
+            raise
+
+    def authenticate_originals(self):
+        for path,expected,category in getattr(self,'original_claims',()):
+            resources.read(path,sha256=expected,category=category)
 
     def resolve_head(self):
         tree,_=self.state()

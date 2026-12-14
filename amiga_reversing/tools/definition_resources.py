@@ -321,6 +321,8 @@ class OperationFrame:
         owned=getattr(self,'generated_roots',None)
         if owned is not None:owned.clear()
         if hasattr(self,'extents'):self.extents.clear()
+        for name in ('append_bytes','append_nodes','append_values','append_sealed'):
+            if hasattr(self,name):getattr(self,name).clear()
         self.policy_claims.clear()
         self.tools.clear()
 

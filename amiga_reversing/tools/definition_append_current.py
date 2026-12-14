@@ -23,7 +23,7 @@ class Descriptor(dict):pass
 
 class Capability:
     def __init__(self,store,tree,owner):self.store,self.tree,self.owner=store,tree,owner
-    def __str__(self):return str(self.store.root)+':'+self.owner+':'+self.tree.digest.hex()
+    def __str__(self):return str(self.store.root)+':'+self.owner+':'+(str(self.tree.offset)+':'+self.tree.digest.hex() if isinstance(self.tree,Extent) else 'prepared:'+str(id(self.tree)))
     def read_logical(self,descriptor):return descriptor.cap.current._chunk(descriptor.group,descriptor)
 
 class LogicalMap(MetadataMap):
@@ -93,14 +93,18 @@ class AppendCurrent(cc.CurrentDefinitions):
         resources.read(_SOURCE,sha256=_SOURCE_SHA,category='tool-source')
         self.store,self.tree,self.owner=store,tree,owner
         self.cap=Capability(store,tree,owner);self.cap.current=self
-        self.root_binding=store.pin(tree);self.revision=self.root_binding.revision
+        self.root_binding=store.binding(tree);self.revision=self.root_binding.revision
         self.original=source.path;self.raw=source.data if hasattr(source,'data') else source.path.read_bytes()
         header=store.get(tree,owner+SEP+'header')
         if header is None:raise ValueError('append canonical owner was not admitted')
+        expected=header.get('disk_owner_binding')
+        if expected is not None and expected!={'input_revision':getattr(store,'input_revision',None),'owner':owner}:
+            raise ValueError('append canonical disk input binding changed')
+        store.authenticate_originals()
         if hashlib.sha256(self.raw).hexdigest()!=header['input']['sha256']:raise ValueError('append original changed')
         dc.cb.native_backend_identity(dc.ROOT)
         if dc.cb.native_backend_identity(dc.ROOT)['sha256']!=header['backend_sha256']:raise ValueError('append tool changed')
-        resources.read(self.original,sha256=header['input']['sha256'],category='original')
+        resources.read(self.original,sha256=header['input']['sha256'],category='original-input')
         self.manifest={'schema':'append-logical-subject-v1','header':header,'groups':Groups(self),'revision':self.revision}
         self._loaded={};self._prepared_root=False
     @property
@@ -156,7 +160,8 @@ class AppendCurrent(cc.CurrentDefinitions):
         d['source_definition_admission_sha256']=dc.sha(dc.canonical({k:d[k] for k in ('source_globals','source_selections','source_presentation')}))
         return dc.seal(d)
     def _fresh_export_subject(self,original):
-        resources.read(original,sha256=self.manifest['header']['input']['sha256'],category='original');return self.raw
+        self.store.authenticate_originals()
+        resources.read(original,sha256=self.manifest['header']['input']['sha256'],category='original-input');return self.raw
     def _source_snapshot(self,original):return self.document(),self._fresh_export_subject(original)
 
 
@@ -227,7 +232,7 @@ def group_values(owner,name,value,mode=None,header=None,shape=None):
 
 def admission_records(document,owned_bodies,raw):
     from . import definition_type_scopes as scopes,source_definition_records as sr
-    owner=document['member'];records={owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context')}};names=[]
+    owner=document['member'];records={owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}};names=[]
     def add(name,value,mode=None,header=None,shape=None):
         names.append(name);records.update(group_values(owner,name,value,mode,header,shape))
     for family in ('policy','definitions','source_globals'):
