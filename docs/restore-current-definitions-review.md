@@ -16112,3 +16112,85 @@ is retained against unchanged production, not rerun or added to totals. All six
 active work gates, native 524 / 2,784,527 versus cited 350 / 2,768,552 and broad
 250 ms remain red. No existing stores, migration, defaults, authority, private
 media, FOFT, targets or merge.
+
+### Typed-primary source-family implementation trial (after b6fa7cd8)
+
+**Implemented and exercised, then rejected for adoption:** one real primary
+source family (`accepted_source_program`), not a JSON proof wrapper. The full
+admission writer and selected native-output publisher produced one family
+header, one keyed entry tree and separately addressed cold order. Each entry
+owned retained slot metadata plus a direct body reference. No global source
+m/r/o projections were persisted. Normal logical/dependency/source readers used
+that entry; generation claims bound its complete selected entry identities and
+absent prefixes instead of duplicating source m/r tables. Other families stayed
+on their current authority. Native solver and atomic root/HEAD publisher stayed.
+
+The new binary F/E codec separated logical identity from physical locators.
+Sealing recursively owned new entry/body/order children, registering their real
+extents in the existing final byte guard. Metadata selection skipped the body;
+body keys remained producer-qualified so wrong-key detection and the real
+unrelated-source observer continued to apply. Header equality included owned
+logical child identity, not just schema fields; inverse rebuilt the same logical
+revision at a distinct physical snapshot. An old cached family handle could not
+silently cross frames: Groups re-opened the exact physical family in the new
+operation, while held entry capabilities still expired. Retired source
+projection insertion was explicitly refused. These changes were implemented
+in the actual existing writer/reader/store, not a synthetic normal-save stand-in.
+
+**Fixed representative normal route:** all four active rename cases completed
+actual save and four source/outgoing views, independent complete native semantic
+oracle, cold reopen, rejoin and exact inverse. They then failed their unchanged
+work assertions. The same run passed both ordinary field controls including
+actual readback, cold reopen and inverse (default baseline compared separately).
+Six tests: four product-cap failures, two passes, 33.08 s.
+
+| Cohort | Nodes | Point + range routes | Total hash / parse / written B | Locked index hash B |
+|---|---:|---:|---:|---:|
+| raw base | 10,286 | 1,079 + 234 | 1,017,064 / 192,805 / 122,781 | 257,747 |
+| raw code64 | 10,700 | 1,079 + 234 | 1,096,859 / 213,722 / 128,846 | 277,400 |
+| disk base | 10,324 | 1,085 + 234 | 979,806 / 176,793 / 117,309 | 239,688 |
+| disk code64 | 10,736 | 1,085 + 234 | 1,057,308 / 196,998 / 123,232 | 258,756 |
+
+Caps remain nodes 8,704, routes 1,024, locked index 262,144 B. Raw code64
+improves from 11,855 / 1,384 / 301,005 B, but still fails all three; disk code64
+clears only the locked-byte cap. Point obligations actually increase by seven;
+selected source entries are now local but callers still independently request
+family headers and other family inputs. Typed JSON metadata decoding was added
+to the existing parse observer; no hidden child read, category exemption or
+budget increase was used. Native counters stay **524 / 2,784,527 B** and red.
+
+**Safety scope:** codec controls demonstrate metadata-only skip, unknown versus
+complete-empty values, exact inverse across new physical copies, held old pin,
+seven crash cuts and fresh new-child mutation refusal before HEAD. Two real
+clients compose an independent note and refuse the actual shared call change.
+The safety run had ten passes and one test-cleanup error: the expected child
+refusal was caught inside the resource frame, then frame exit correctly refused
+again. Reversing the exception-context order made that single test pass in a
+focused rerun. This was a test cleanup error, not an ignored integrity failure.
+Earlier focused feedback also repaired expired cached-family ownership and a
+body-key observer mismatch before the measured candidate. No unchanged native
+build, integrated sweep or matched timing loop was run.
+
+**Why not retain it:** source-family ownership alone does not replace the keyed
+policy/observation/declaration and dependency-root paths. Observation m/r range
+proofs and policy/fixed-family identity derivation remain; repeated family
+acquisition remains. The connected source-family implementation is therefore
+functional partial coverage, not a complete shared claim/value replacement or
+an all-cap pass. Source membership/topology changes are explicitly refused by
+this selected path; only the full producer can rebuild that family. General
+alias/absence/order mutation, all historical allocation controls, independent
+vasm/frozen media bytes and new warm/cold 250 ms timing were not qualified for
+this candidate. Do not infer those from source/native semantic parity. No new
+format is adopted based on a partial saving, and no next codec alternative is
+started here.
+
+**Reversible evidence:** implementation and codec tests are preserved outside
+the repository as `/workspace/restore-typed-primary-source-v1.patch` plus a full
+source tar and SHA manifest. Base is `b6fa7cd8`; patch SHA256
+`2e448e1035217947e31bb0b8033060990e80b6e9c18c396e317c440915644b71`.
+`git apply --check` succeeds against the restored base. Production files are
+restored; the unsupported format is not committed. Receipt v6 pins each source
+file, tests and actual work. Previously qualified working format, exact frozen
+proof, ordinary field behavior and all six work/allocation/250 ms reds remain
+as before. No existing stores, migration, authority/defaults, targets, private
+media, FOFT or merge were touched.
