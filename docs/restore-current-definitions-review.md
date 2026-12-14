@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [direct typed-state kernels and owned freeze/restore](#direct-typed-state-kernels-and-owned-freezerestore-after-9d29723a). Shared join/equality use borrowed spans; compact solver storage is not adopted. Normal entry resource and 250 ms gates remain open. Writer, migration, authority and defaults are unchanged.
+Latest focused checkpoint: [normal owned-state adoption red and exact transfer boundary](#normal-owned-state-adoption-after-971be9b3). This is test-only: v36 common join/equality remains the latest native implementation. Compact normal entry/transfer/loop ownership is not adopted. Writer, migration, authority, defaults and open allocation/250 ms gates are unchanged.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -13521,3 +13521,89 @@ commit copy, dense packet observers and failed allocation attempts. These are
 helper iterations, not repeated fixture/native rebuilds or claimed ordinary
 save time. Focused normal and historical observations ran independently; no
 integrated qualification, repeated timing loop or extra frozen build.
+
+
+## Normal owned-state adoption after 971be9b3
+
+Test-first `98dbe741` adds an actual normal-operation discriminator using the
+existing resource witness and public raw/canonical-disk fixtures. It does not
+add a solver, writer, application route, adapter or native representation.
+Receipt and exact reproduce command:
+[restore-normal-owned-lifetime-v37.json](validation/restore-normal-owned-lifetime-v37.json).
+
+**Result: 2 field controls green, 2 call-effect adoption reds, 1 actual native
+entry/transfer/effect type-contract red**,28.56s. The call-effect failures happen
+*after* durable A0-effect withdrawal, source/outgoing-reference current reads,
+independent full native source comparison, exact fresh-process readback and
+exact inverse/reopen. They fail on dense packet copy/reservation, not missing
+instrumentation or a source ownership refusal. Required counters cannot default
+to zero. The existing resource test shares its body with the new test; its
+350/2,768,552 limits and all original assertions remain unchanged.
+
+| Both raw and disk, same v36 engine | Producer | Outside reader |
+| --- | ---: | ---: |
+| Nodes / visits | 11 / 54 | 3 / 6 |
+| Dense packet copies | 320 | 48 |
+| Actual active payload copied | 1,971,488 B | 296,784 B |
+| Capacity-equivalent movement (not actual copies) | 10,787,840 B | 1,618,176 B |
+| Reported retained value capacity | 741,664 B | 202,272 B |
+| Active value payload | 133,680 B | 36,384 B |
+
+Worker allocation remains316 requests /2,681,157B in both modes. Field control
+remains130 /676,758B,32 packet copies /194,048 active bytes,134,848 reserved
+versus24,256 active value bytes. Endpoint capacities are not simultaneous
+whole-operation peak or RSS. No cache, memory reduction or latency claim.
+
+### Actual source boundary; no partial runtime adopted
+
+The three compile assertions use the **existing native symbols**:
+`typed_flow_instruction_input`, `typed_flow_process_node_impl`, and
+`typed_region_apply_call_memory`. They reject the direct edit interface.
+Join/equality are shared, but entry and transfer still require dense mutable
+state. This is a representation/lifetime prerequisite, not a data-authority or
+storage blocker.
+
+1. **Growth/reservation:** `typed_state_update_after_instruction` and stack/base/
+   memory/field setters grow spans through void fixed-array APIs. v36 join can
+   only shrink existing spans. Passing a compact core as Dense is invalid, and
+   a reserve failure cannot be interpreted as ordinary empty/saturation. Shared
+   direct mutation needs sound pre-mutation reservation and failure propagation
+   through the ordinary producer, without a second semantic body.
+2. **Pre-call retention:** process-node copies `call_input_state` before
+   destructive effects, then summary-results consumes that exact old value.
+   Aliasing the mutable output destroys the meaning needed for identity results.
+3. **Retained graph generations:** incremental SCC uses
+   `old[k-offsets[component]]=g->nodes[n]`; counter loops embed Dense in
+   `M68kLoopEntrySnapshot` and copy output into it. A shallow owner replacement
+   aliases payload or moves v36's nonmovable self-bound owner. Stable value slots
+   and explicit frozen old generations must replace those assignments together.
+4. **Scratch vs value lifetime:** solve marks the flow arena at13430 and rewinds
+   it at13561; scalar analysis also rewinds scratch. Current inline values were
+   allocated before these marks. New node payload allocated during transfer in
+   the same scratch lifetime would die on return. Retained operation-owned slots
+   need a lifetime independent of solve scratch; owner generation checks cannot
+   resurrect rewound storage. Node/ID routing may move, value owners may not.
+
+**Blocked, not waived:** normal reserve-failure injection, held/rewound/relocated
+owned graph isolation, dense saturation and unknown/escape through the adopted
+normal lifetime. The cyclic fixture executes a real fixed point; it is not proof
+that retained SCC/loop snapshots have migrated. v36 helper tests cover their
+existing narrow cases only. The connected transfer/mutator/value-owner/snapshot
+replacement above must land before these normal tests can go green; a node-only
+conversion would install the rejected dense adapter. No partial runtime change
+or permanent second representation was shipped.
+
+No changed native inputs, so **zero backend rebuilds** and no new frozen-media
+build. v36's exact-engine correctness/concurrency/mutation/frozen-byte receipt
+is preserved, not counted as a fresh pass. Native7c333dbb remains unchanged.
+No warm timing until normal adoption. Entry51/49, exact350-at308,250ms and all
+other open work gates retain their status.
+
+Process accounting: initial normal red13.57s; strengthening current/restart/
+clean-source oracles28.52s exposed a **fixture adapter** failure (field disk
+fixture lacks call-case's `original` key). It now reads the authenticated owner
+and uses the existing composed-view full native comparator; no missing-data
+fallback. Final discriminator28.56s reaches only the intended3 reds. Three
+cheap native syntax-only compiles; no native backend, integrated, old-engine
+probe or ordinary timing reruns. Writer, unpacked format, migration/legacy
+policy, defaults/authority, private media, targets, pilot and merge untouched.
