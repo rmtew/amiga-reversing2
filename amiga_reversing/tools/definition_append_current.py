@@ -637,14 +637,18 @@ def _publish_batch(self,batch):
                 if live.logical_claim(owned.GROUP,key)!=self.logical_claim(owned.GROUP,key):
                     raise cc.DefinitionDependencyConflict(['comment source '+key])
             changes.update(selected_replacement(live,note['path'],note['before'],note['after']))
+    proposed=None;generation_proofs={}
     if batch.affected_proof is not None:
-        changes=batch.affected_proof.publish(live,changes)
+        proposed,generation_proofs=batch.affected_proof.publish(live,changes)
     if batch.generation is None and generation_members:
+        if proposed is not None:raise ValueError('mixed generation mutation interfaces')
         from .definition_generation_proof import update
-        changes,unowned=update(live,changes,generation_members)
+        proposed,generation_proofs,unowned=update(live,changes,generation_members)
         if unowned:raise ValueError('unowned generation participant replacement')
-    tree=self.store.stage(changes,expected=live.root_binding)
-    proposed=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
+    if proposed is None:
+        tree=self.store.stage(changes,expected=live.root_binding)
+        proposed=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
+    else:tree=proposed.tree
     from .source_definition_records import AcceptedDeclarationResult
     declaration_only=(len(batch.native_results)==1 and type(batch.native_results[0]) is AcceptedDeclarationResult and batch.native_results[0].require(live,batch))
     if batch.generation is None and batch.groups and not (declaration_only or getattr(batch.reconcile,'owned_region_outputs',None)==batch.native_results or physical.readonly_source_replacement(live,{owned.GROUP:proposed.manifest['groups'][owned.GROUP]},batch.native_results)):
@@ -652,7 +656,7 @@ def _publish_batch(self,batch):
     proof_keys=([name for name in proposed.manifest['groups'] if name.startswith(('source_type_inputs/','source_routine_boundaries/'))] if batch.generation is not None else batch.semantic['proof_keys'])
     from .definition_generation_proof import is_pointer
     proof_keys=[name for name in proof_keys if not is_pointer(proposed.record(name,'$'))]
-    proof_changes=bind_captured_proofs(proposed,proof_keys,entry_epoch=batch.generation is not None or any(g.path=='policy/entry_register_seeds' for g in batch.groups))
+    proof_changes={**generation_proofs,**bind_captured_proofs(proposed,proof_keys,entry_epoch=batch.generation is not None or any(g.path=='policy/entry_register_seeds' for g in batch.groups))}
     if batch.generation is not None:
         from .definition_generation_proof import consolidate_admission
         tree=self.store.stage(proof_changes,tree=tree)

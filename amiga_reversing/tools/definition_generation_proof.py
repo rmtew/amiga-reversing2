@@ -264,7 +264,7 @@ def update(current,changes,replacements):
         if is_pointer(before):by_generation.setdefault(before['generation'],{})[name]=after
         elif after is not None and MARKER in after:by_generation.setdefault(after[MARKER]['name'],{})[name]=after
         else:remaining[name]=after
-    result=dict(changes)
+    result=dict(changes);records_by_generation={}
     for gid,updated in by_generation.items():
         owner=reader(current,gid);owner.require(current,owner.marker)
         records={name:owner.member(current,name) for name in owner.record['members']}
@@ -276,11 +276,15 @@ def update(current,changes,replacements):
                 records[name]=after
                 if current.store.get(current.tree,sk(current.owner,name)) is None:
                     result.update(group_values(current.owner,name,pointer(gid,name)))
-        # Only changed semantic leaves are staged, not obsolete proof scalars.
-        tree=current.store.stage(result,tree=current.tree)
-        proposed=AppendCurrent(current.store,tree,current.owner,current.store.bound_source)
-        result.update(group_values(current.owner,gid,encode(proposed,records)))
-    return result,remaining
+        records_by_generation[gid]=records
+    # One affected semantic tree is shared by binding and final publication.
+    # Reapplying all leaf updates would rebuild the same paths a second time.
+    tree=current.store.stage(result,tree=current.tree)
+    proposed=AppendCurrent(current.store,tree,current.owner,current.store.bound_source)
+    proofs={}
+    for gid,records in records_by_generation.items():proofs.update(group_values(current.owner,gid,encode(proposed,records)))
+    return proposed,proofs,remaining
+
 
 
 class GenerationReplacement:
@@ -341,9 +345,9 @@ class GenerationReplacement:
         raise ValueError('changed leaf outside generation metadata coverage')
     def publish(self,current,changes):
         self.require(current)
-        result,unowned=update(current,changes,self.replacements)
+        proposed,proofs,unowned=update(current,changes,self.replacements)
         if unowned:raise ValueError('unowned generation replacement')
-        return result
+        return proposed,proofs
 
 
 def unbound_member_replacement(current,name,before,after):
@@ -367,6 +371,15 @@ def unbound_member_replacement(current,name,before,after):
     if after is None:
         replacement['members'].pop(name)
         result.update({key:None for key in (sk(current.owner,name),rk(current.owner,name,'$'),mk(current.owner,name,'$'))})
-    else:replacement['members'][name]=without_marker(after)
+    else:
+        def changed_only(old,new,stored):
+            if old==new:return stored
+            if isinstance(old,dict) and isinstance(new,dict) and isinstance(stored,dict):
+                if any(key in stored for key in ('generation_binding','generation_dependencies','generation_policy')):
+                    return without_marker(new) # keep changed/stale evidence literal; never rebind
+                return {key:(changed_only(old[key],value,stored.get(key)) if key in old else without_marker(value))
+                    for key,value in new.items() if key!=MARKER}
+            return without_marker(new)
+        replacement['members'][name]=changed_only(before,after,replacement['members'][name])
     result.update(group_values(current.owner,owner.name,replacement))
     return result
