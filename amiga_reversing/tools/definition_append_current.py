@@ -511,7 +511,7 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
     return result
 
 
-def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=(),source_proof=None):
+def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=(),source_proof=None,record_proof=None):
     """Replace keyed records; cold enumeration is touched only on membership/order changes."""
     spec=current.store.get(current.tree,sk(current.owner,name));mode=spec['mode'] if mode is None else mode
     if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required')
@@ -532,13 +532,14 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
     old=group_values(current.owner,name,before,mode,metadata=prior)
     new=group_values(current.owner,name,after,mode,metadata=prior)
     result={};special={sk(current.owner,name),ok(current.owner,name)}
+    if record_proof is not None:record_proof.check_records(current,name,old,new)
     for key,value in old.items():
         if key in special:continue
-        if source_proof is None and current.store.get(current.tree,key)!=value:raise ValueError('append typed before-record or alias differs: '+name)
+        if source_proof is None and record_proof is None and current.store.get(current.tree,key)!=value:raise ValueError('append typed before-record or alias differs: '+name)
         result[key]=None
     for key,value in new.items():
         if key in special:continue
-        if source_proof is None and key not in old and current.store.get(current.tree,key) is not None:raise ValueError('append new record/namespace collision: '+name)
+        if source_proof is None and record_proof is None and key not in old and current.store.get(current.tree,key) is not None:raise ValueError('append new record/namespace collision: '+name)
         result[key]=value
     oldorder=old[ok(current.owner,name)];neworder=new[ok(current.owner,name)]
     replacement={**spec,'header':{**spec['header'],'count':spec['header']['count']+len(after)-len(before)},
@@ -649,7 +650,7 @@ def _publish_batch(self,batch,*,publish=True,live=None):
                 changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],[p['after'] for p in pairs if p['after'] is not None],source_proof=batch.affected_proof if protected else None))
             elif group.path.startswith('policy/') and group.path.split('/')[1] in policies.FAMILIES:
                 changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],
-                    [p['after'] for p in pairs if p['after'] is not None],order_rekeys=batch.semantic.get('ordered_rekeys',{}).get(group.path),order_blocks=batch.semantic.get('policy_order_blocks',{}).get(group.path,())))
+                    [p['after'] for p in pairs if p['after'] is not None],order_rekeys=batch.semantic.get('ordered_rekeys',{}).get(group.path),order_blocks=batch.semantic.get('policy_order_blocks',{}).get(group.path,()),record_proof=batch.affected_proof if protected else None))
             elif set(group.records)=={'$'}:
                 spec=live.store.get(live.tree,sk(live.owner,group.path))
                 if spec is not None and spec['mode']!='scalar':raise ValueError('scalar contribution family differs')

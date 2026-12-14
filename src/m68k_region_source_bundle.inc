@@ -236,7 +236,10 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
     size_t owned=arena_owned_requested_bytes(lookup.arena);if(owned>lookup_bytes) lookup_bytes=owned;
     if(!phase) {
       size_t bytes=lookup.typed_access_count*sizeof(*old_accesses);
-      old_accesses=malloc(bytes ? bytes : 1);if(!old_accesses) goto done;
+      /* The before-access view and projected after definitions live only until
+       * this region's owned JSON has detached. Decode storage is operation-owned
+       * and is not reset while either phase/capture borrows these records. */
+      old_accesses=arena_alloc(pipeline->decode,bytes ? bytes : 1);if(!old_accesses) goto done;
       if(bytes) memcpy(old_accesses,lookup.typed_accesses,bytes);
       old.policy=before_policy;old.typed_accesses=old_accesses;old.typed_access_count=lookup.typed_access_count;
     }
@@ -275,7 +278,7 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
      * common capture owns its temporary canonical copies, never this buffer. */
     if(source_imports->runtime_alias_count ||
         count>SIZE_MAX/sizeof(*projected)) goto done;
-    projected=malloc(count*sizeof(*projected));if(!projected) goto done;
+    projected=arena_alloc(pipeline->decode,count*sizeof(*projected));if(!projected) goto done;
     for(size_t n=0;n<count;++n) {
       M68kRenderPlannedInstruction planned;M68kRenderPolicy policy;M68kDiagList diagnostics;
       if(routine_source_plan(&decode.sections[0],definitions+n,&old,&lookup,1,&materializations,&planned)) goto done;
@@ -404,7 +407,7 @@ done:
   m68k_region_effects_destroy(&effects[0]);m68k_region_effects_destroy(&effects[1]);
   assert(!workspace->borrowed);
 
-  free(projected);free(old_accesses);free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
+  free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
   m68k_render_lookup_destroy(&lookup);m68k_decode_ir_destroy(&decode);
   if(!shared_workspace)m68k_routine_workspace_destroy(workspace);return rc;
 }

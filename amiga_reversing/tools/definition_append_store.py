@@ -90,6 +90,56 @@ class Extent:
         if not 0<value.size<=65536 or value.offset>2**63-1-value.size or value.height>16:raise ValueError('append extent bounds')
         return value
 
+@dataclass(frozen=True,slots=True)
+class StagedUpdate:
+    """Exact updater-owned parent, complete delta and resulting primary refs."""
+    store:object
+    parent:object
+    tree:object
+    changes:object
+    references:object
+    frame:object
+    def require(self,store,tree):
+        if store is not self.store or store._frame() is not self.frame or tree is not self.tree:
+            raise ValueError('changed frontier exact root/operation differs')
+    def points(self,keys,before=None):
+        self.require(self.store,self.tree);keys=tuple(keys)
+        if before is not None and (before.store is not self.store or before.root is not self.parent or before.frame is not self.frame):
+            raise ValueError('changed point parent/operation differs')
+        missing=[k for k in keys if before is None or k not in before.keys]
+        extra=self.store.select(self.parent,missing)
+        result=object.__new__(SelectedRecords)
+        result.store=self.store;result.root=self.tree;result.frame=self.frame
+        result.keys=keys;result.targets=tuple(key_bytes(k) for k in keys)
+        result.frontiers=[None]*len(keys);result.resolved={}
+        for i,key in enumerate(keys):
+            if key in self.changes:ref=self.references[key]
+            else:
+                selected=extra if key in missing else before
+                ref=selected.find(self.store,self.parent,key)
+            result.resolved[i]=ref
+        return result
+    def ranges(self,prefixes,before=None,*,closed=False):
+        self.require(self.store,self.tree);prefixes=tuple(prefixes)
+        old=() if before is None else before.prefixes
+        missing=[p for p in prefixes if not any(key_bytes(p).startswith(q) for q in old)]
+        extra=self.store.select_ranges(self.parent,missing) if missing else None
+        if closed and extra is not None and any(key not in self.changes for key in extra.references):
+            raise ValueError('new range consumer has no owned replacement; wider closure required')
+        result=object.__new__(SelectedRanges)
+        result.store=self.store;result.root=self.tree;result.frame=self.frame
+        result.prefixes=tuple(sorted({key_bytes(p) for p in prefixes}));result.references={}
+        if before is not None:
+            if before.store is not self.store or before.root is not self.parent or before.frame is not self.frame:
+                raise ValueError('changed range parent/operation differs')
+            result.references.update({k:v for k,v in before.references.items() if any(key_bytes(k).startswith(p) for p in result.prefixes)})
+        if extra is not None:result.references.update(extra.references)
+        for key in self.changes:
+            if any(key_bytes(key).startswith(p) for p in result.prefixes):
+                if self.references[key] is None:result.references.pop(key,None)
+                else:result.references[key]=self.references[key]
+        return result
+
 class SelectedRecords:
     """Lazy, operation-owned authenticated frontier for related point reads.
 
@@ -402,15 +452,20 @@ class AppendStore:
             for slot in sorted(left.keys()|right.keys()):
                 yield from walk(left.get(slot),right.get(slot))
         return list(walk(a,b))
-    def changed_many(self,tree,changes):
+    def changed_many(self,tree,changes,*,capture=None):
         updates={key_bytes(k):(k,v) for k,v in changes.items()}
+        if capture is not None:capture.update({key:None for key in changes})
+        def replacement(name,value):
+            result=self.leaf(name,value)
+            if capture is not None:capture[name]=result.value
+            return result
         def apply(node,updates):
             if not updates:return node
             if node is None:
                 entries={k:v for k,v in updates.items() if v[1] is not None}
                 if not entries:return None
                 if len(entries)==1:
-                    name,value=next(iter(entries.values()));return self.leaf(name,value)
+                    name,value=next(iter(entries.values()));return replacement(name,value)
                 ordered=sorted(entries);p=common(ordered[0],ordered[-1]);children={}
             else:
                 kind,p,a,b=self.node(node)
@@ -420,8 +475,11 @@ class AppendStore:
                 if kind=='leaf' and set(updates)=={p}:
                     name,value=updates[p]
                     if value is None:return None
-                    replacement=self.leaf(name,value)
-                    return node if replacement.meaning==node.meaning else replacement
+                    candidate=replacement(name,value)
+                    if candidate.meaning==node.meaning:
+                        if capture is not None:capture[name]=b
+                        return node
+                    return candidate
                 first,last=min(updates),max(updates);shared=common(p,common(first,last))
                 if shared==p and kind=='branch':children=dict(a)
                 else:children={digit(p,shared):node}
@@ -463,14 +521,15 @@ class AppendStore:
         actual=RootPin.read(row['pin']);ref=Extent.read(row['tree'])
         if self.pin(ref)!=actual or (actual.revision!=selection if isinstance(selection,str) else actual!=selection):raise ValueError('append exact root mismatch')
         return ref
-    def stage(self,changes,*,expected=None,validate=lambda tree:None,tree=None):
+    def stage(self,changes,*,expected=None,validate=lambda tree:None,tree=None,with_witness=False):
         before=self.head_bytes();base,history=self.state(before)
         tree=base if tree is None else tree
         if expected is not None and (base is None or self.pin(base)!=expected):raise ValueError('append stale exact parent')
         validate(base)
-        tree=self.changed_many(tree,changes)
+        parent=tree;references={} if with_witness else None
+        tree=self.changed_many(tree,changes,capture=references) if with_witness else self.changed_many(tree,changes)
         if tree is None:raise ValueError('append empty primary')
-        return tree
+        return StagedUpdate(self,parent,tree,resources.freeze(changes),resources.freeze(references),self._frame()) if with_witness else tree
     def commit(self,changes,*,expected=None,validate=lambda tree:None,gate=lambda phase:None,staged=None):
         start=len(self.written);published=False
         try:

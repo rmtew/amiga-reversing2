@@ -102,7 +102,7 @@ class AcceptedPolicyInputs:
     headers and values. Values never authorize another owner, root or frame.
     Rebase creates another handoff; late byte integrity remains independent.
     """
-    def __init__(self,current,selectors):
+    def __init__(self,current,selectors,*,update=None,before=None):
         from . import definition_resources as resources
         from .definition_append_current import rk
         if (set(selectors)!=FAMILIES or any(set(v)!={'keys','prefixes'} or
@@ -113,9 +113,10 @@ class AcceptedPolicyInputs:
         self.selectors=resources.freeze(selectors);self.descriptors={};self.values={}
         self.groups={family:current.manifest['groups'].get('policy/'+family) for family in FAMILIES}
         prefixes=[rk(current.owner,'policy/'+f,p) for f,v in selectors.items() for p in v['prefixes']]
-        self.ranges=current.store.select_ranges(current.tree,prefixes) if prefixes else None
+        if update is not None:update.require(current.store,current.tree)
+        self.ranges=(update.ranges(prefixes,None if before is None else before.ranges,closed=True) if update is not None else current.store.select_ranges(current.tree,prefixes)) if prefixes else None
         points=[rk(current.owner,'policy/'+f,k) for f,v in selectors.items() for k in v['keys']]
-        self.points=current.store.select(current.tree,points)
+        self.points=update.points(points,None if before is None else before.points) if update is not None else current.store.select(current.tree,points)
         self.work={'headers':0,'primary_values':0,'prefixes':len(prefixes),'keys':len(points)}
         # Resolve every claimed header, then acquire otherwise unselected alias
         # owners together. No family enumeration or second payload authority.
@@ -127,7 +128,7 @@ class AcceptedPolicyInputs:
         for (family,key),d in list(self.descriptors.items()):
             if d is not None and (family,d.get('alias_of',key)) not in self.descriptors:
                 owners[family,d.get('alias_of',key)]=rk(current.owner,'policy/'+family,d.get('alias_of',key))
-        selected=current.store.select(current.tree,owners.values())
+        selected=update.points(owners.values()) if update is not None else current.store.select(current.tree,owners.values())
         for (family,key),full in owners.items():self._descriptor(family,key,full,selected)
         self.frame.policy_inputs.append(self)
     def close(self):
@@ -505,8 +506,8 @@ def _dependency(family,descriptor):
     return descriptor
 
 
-def bind_reads(groups,selectors):
-    inputs=AcceptedPolicyInputs(groups.current,selectors) if hasattr(groups,'current') else None
+def bind_reads(groups,selectors,*,inputs=None):
+    if inputs is None and hasattr(groups,'current'):inputs=AcceptedPolicyInputs(groups.current,selectors)
     result={}
     for family,select in selectors.items():
         group=groups.get('policy/'+family)

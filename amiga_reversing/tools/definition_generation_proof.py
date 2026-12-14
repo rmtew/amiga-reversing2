@@ -37,7 +37,7 @@ def _selectors(views):
         for kind in ('keys','prefixes')} for family in policies.FAMILIES}
 
 
-def encode(current,records):
+def encode(current,records,*,update=None,before=None):
     """Bind a complete owned replacement AFTER semantic output, once.
 
     Source/model records remain separately addressable primary leaves. This
@@ -97,7 +97,7 @@ def encode(current,records):
                 selected['00000000:'+prefix.removesuffix(':')]={}
     from .definition_append_current import rk
     prefixes=[rk(current.owner,group,prefix) for group,spans in cells.items() for prefix in spans]
-    selected=current.store.select_ranges(current.tree,prefixes)
+    selected=update.ranges(prefixes,before.source_selection,closed=True) if update is not None else current.store.select_ranges(current.tree,prefixes)
     for group,spans in cells.items():
         stem=rk(current.owner,group,'')
         for coordinate in spans:
@@ -107,7 +107,8 @@ def encode(current,records):
                 found[key[len(stem):]]=ref.meaning.hex()
             spans[coordinate]=found
     dependencies={name:current.manifest['groups'].dependency_identity(name) for name in sorted(dependency_names)}
-    reads=policies.bind_reads(current.manifest['groups'],_selectors(views))
+    inputs=policies.AcceptedPolicyInputs(current,_selectors(views),update=update,before=None if before is None else before.policy_inputs)
+    reads=policies.bind_reads(current.manifest['groups'],_selectors(views),inputs=inputs)
     return {'schema':SCHEMA,'state':'complete','binding':binding,'members':members,
         'claims':{'policy':reads,'views':views,'dependencies':dependencies,'cells':cells,
             'observation_header':{k:current.manifest['groups'][owned.PROOFS].get(k) for k in ('schema','complete','scope')},
@@ -267,10 +268,12 @@ def update(current,changes,replacements):
         records_by_generation[gid]=records
     # One affected semantic tree is shared by binding and final publication.
     # Reapplying all leaf updates would rebuild the same paths a second time.
-    tree=current.store.stage(result,tree=current.tree)
+    staged=current.store.stage(result,tree=current.tree,with_witness=True)
+    tree=staged.tree
     proposed=AppendCurrent(current.store,tree,current.owner,current.store.bound_source)
     proofs={}
-    for gid,records in records_by_generation.items():proofs.update(group_values(current.owner,gid,encode(proposed,records)))
+    for gid,records in records_by_generation.items():
+        proofs.update(group_values(current.owner,gid,encode(proposed,records,update=staged,before=reader(current,gid))))
     return proposed,proofs,remaining
 
 
@@ -288,7 +291,8 @@ class GenerationReplacement:
         self.owner=current.owner;self.store=current.store;self.base=current.root_binding
         owner=reader(current,marker['name']);owner.require(current,marker)
         self.members=set(owner.record['members'])
-        self.groups=tuple(group for group in groups if group.path in owner.record['claims']['cells'])
+        self.groups=tuple(groups)
+        self.actual_records={}
         self.protected={id(group) for group in self.groups}
         for name,value in replacements.items():
             if name not in self.members and (value is None or value.get(MARKER)!=marker):raise ValueError('new participant lacks owning generation')
@@ -315,16 +319,33 @@ class GenerationReplacement:
             if group.frame is not self.frame or group.pin!=self.base or group.logical_expected is None:
                 raise ValueError('generation changed-leaf ownership differs')
             wanted={rk(current.owner,group.path,key):expected for key,expected in group.logical_expected.items()}
+            source=group.path in owner.record['claims']['cells']
+            selection=owner.source_selection if source else current.store.select(current.tree,wanted)
+            actual_records={}
             for key,expected in wanted.items():
-                ref=owner.source_selection.find(current.store,current.tree,key)
-                actual=current.store.get(current.tree,key,selection=owner.source_selection) if ref is not None else None
+                ref=selection.find(current.store,current.tree,key)
+                actual=current.store.get(current.tree,key,selection=selection) if ref is not None else None
+                actual_records[key]=actual
                 if actual!=expected:raise ValueError('generation consumed before-value changed')
                 local=key.rsplit('\x1f',1)[1]
                 pair=group.records.get(local)
                 if pair is not None and pair['before']!=(actual.get('body') if actual is not None and 'alias_of' not in actual['header'] else None):
                     raise ValueError('generation typed before/absence differs')
+            self.actual_records[group.path]=actual_records
         self.validated_tree=current.tree
     def protects(self,group):return id(group) in self.protected
+    def check_records(self,current,name,old,new):
+        """The same exact parent values authorize encoding, not a second walk."""
+        self.require(current)
+        from .definition_append_current import sk,ok
+        if name not in self.actual_records:raise ValueError('unowned replacement family')
+        actual=self.actual_records[name];special={sk(current.owner,name),ok(current.owner,name)}
+        for key,value in old.items():
+            if key not in special and (key not in actual or actual[key]!=value):
+                raise ValueError('generation typed before-record or alias differs')
+        for key in new.keys()-old.keys():
+            if key not in special and (key not in actual or actual[key] is not None):
+                raise ValueError('generation new record/namespace collision')
     def metadata(self,current,group,key):
         self.require(current)
         owner=reader(current,self.marker['name'])
