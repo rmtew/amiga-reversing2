@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused checkpoint: [WORD scratch lifetime](#word-scratch-lifetime-after-0fb06e84). The unchanged normal raw/disk entry count/byte gate now passes at0/64, with graph adoption and exact inverse/reopen preserved. Call requests and requested bytes fall; actual copy traffic and dense slot slack remain. The250ms and helper-capacity gates stay red; writer, legacy policy, authority and defaults are unchanged.
+Latest focused checkpoint: [warm critical-path attribution](#warm-critical-path-after-67315403). Product and native engine stay at67315403. The original entry/call allocation ceilings remain qualified; native field work is not the measured latency bottleneck. Ordinary usable tails remain red; no writer, guard, authority/default or legacy change is justified by this attribution.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -13892,3 +13892,86 @@ qualified by this native-resource slice. Broad replacement, cold/work/250ms,
 mutable custody and unanswered legacy migration/cutover gates remain separate.
 No writer/storage, authority/default, target, private media, F.O.F.T. or merge
 change.
+
+## Warm critical path after 67315403
+
+[v41 executable observations](validation/restore-warm-critical-path-v41.json)
+pin unchanged product `67315403` / engine `ddc6a2a2…`, observer source
+`18d9c512`, commands, complete JUnit/trace digests, nested thread clocks and
+actual small raw/disk authority pairs. **No production optimization is adopted.**
+The source/native, entry49/call350 ceilings, sparse ownership, exact inverse,
+concurrency/corruption and independent frozen bytes stay at the v40 qualification;
+none is replaced by a helper/trace pass or rerun unnecessarily.
+
+The legacy `parent_process_cpu_seconds` is not solver CPU. In this in-process
+fixture it includes test-driver/server threads, excludes the separate CLI
+process, and cannot attribute their individual work. Actual `thread_time`
+spans now isolate worker and native FFI (including its Python callbacks).
+The trace includes the complete worker/result-finalization lifetime and the
+server job acknowledgement; nested inclusive wall/CPU is never summed as
+serial work. A controlled clock test checks exclusive CPU, and a recursive
+observer negative shows why outer freeze calls must be recorded once.
+
+One unobserved edit/inverse warms each trace after authority selection. The
+first smoke lacked that edit and recursively observed freeze; its apparent
+107ms foreground is **not warm evidence**. Corrected traces disable cProfile
+and expensive read-set instrumentation. Native ABI properties are forwarded
+unchanged by a test-only FFI observer. Synced file lengths are distinct from
+unique/new bytes written; directory barriers have separate counts.
+
+| Separately warmed field+note trace | raw0 pinned | disk64 pinned | disk64 mutable |
+| --- | ---: | ---: | ---: |
+| Worker lifetime wall / thread CPU, ms |198 /145 |251 /145 |227 /168 |
+| Actual native FFI wall / thread CPU, ms |0.53 /0.53 |0.59 /0.59 |0.48 /0.48 |
+| Publication inclusive wall / CPU, ms |96 /70 |127 /69 |117 /84 |
+| Stage inclusive wall / CPU, ms (inside publication) |81 /56 |73 /39 |58 /40 |
+| File barriers / summed wall, ms (nested across preparation/publication) |111 /57 |128 /108 |128 /65 |
+| Object-area content barriers / summed synced file lengths |109 /50,121 B |125 /57,838 B |125 /57,365 B |
+| Directory barriers |4 |6 |6 |
+| Late publication guard / later current-read guard, ms |3.9 /1.3 |4.7 /1.6 |15.3 /12.8 |
+| Job wait server-thread CPU, ms |0.25 |0.34 |0.25 |
+
+These are **overlapping/nested trace intervals**, not additive stopwatch slices
+or latency passes. Worker non-CPU time roughly tracks barrier non-CPU time;
+this does not distinguish device wait from scheduling. Payload counters55–57
+do not include all separately durable index metadata. Staging has one attempt,
+logical proof derivation1/reuses3, no discarded/retried analysis. Actual job
+finalization after save is0.32–0.82ms and its server wait ends about0.1ms after
+the worker. There is one wait and three real user requests, not polling churn.
+
+Both late guards are kept: the worker's exclusive publication check and the
+subsequent shared current-view check bind different safety lifetimes. No
+historical receipt is substituted for current evidence. Source and outgoing
+references are returned together, with their actual revision checked.
+
+The separate uninstrumented pair is five edits per mode/cohort,20 total;
+admission/startup/warmup/inverse are separate. Pinned durable/usable medians
+are177/193ms raw0 and214/234ms disk64; usable ranges189–241ms and207–368ms.
+Mutable medians are206/245ms and239/286ms. **Both whole-cohort tests remain red
+against the unchanged250ms gate.** In this small run2/20 were already at250ms
+before readback, versus historical v39's38/40; there is no intervening product
+change or speed credit explaining that difference. No repeated retiming.
+
+### Decision and open boundary
+
+Keep the current writer, persistence barriers and actual late guards. The
+measured field FFI is under1ms; eliminating it cannot materially solve these
+field-save tails. Call copy accounting remains368 copies:2,231,552 core/count
+bytes and36,720 live span bytes. That is a different operation; the core has
+not been proved redundant and those figures do not explain field timing.
+Dense helper slack and exact-count diagnostics are not this pass's target.
+
+The remaining large boundary is primary record/proof preparation and durable
+payload+metadata publication: about75–84ms worker CPU outside publication and
+69–84ms inside it, plus content-barrier wait. This trace does **not** discriminate
+a redundant set that can safely be removed. Deleting syncs, weakening current
+input checks, another acknowledgement/read wrapper, or reviving packed formats
+would not be an evidenced fix. A material future cut needs a complete reachable
+write-set/CPU proof over payload **and** metadata under the one existing root,
+with crash and conflict negatives; that design is not implemented or assumed
+safe here. This is not a claim that250ms is impossible.
+
+Process: ordinary pair21.19s; corrected three traces plus clock control29.08s;
+observer arithmetic/recursion controls0.30s. No native rebuild, old-engine swap,
+full qualification, new byte rebuild, storage format/legacy policy, authority/
+default, private media, targets, F.O.F.T. or merge change.
