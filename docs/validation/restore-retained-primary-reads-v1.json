@@ -1,0 +1,811 @@
+{
+  "accounting": {
+    "controlled_timing_runs": 0,
+    "final_workflow_scene_count": 4,
+    "final_workflow_verify_calls": 3,
+    "integrated_runs": 0,
+    "native_builds": 0,
+    "new_primary_totals_promoted": false,
+    "qualification_total_changed": false
+  },
+  "authority_contract": {
+    "absence": "Complete owned data with no instruction heads is an accepted-source inventory, not proof of unexecuted code. Missing/overlapping ownership refuses; nominal field symbols do not invent physical targets.",
+    "cost_scope": "Point/range source reads only selected cells. Incoming/unanchored references explicitly enumerate this owner for completeness, not a bounded reverse index. No normal reader reconstructs retired persistent source families.",
+    "current": "Same normal query/catalog/inspect consumers, then existing fresh consumed/new bytes, original/tool and logical/physical HEAD guard. No current result after movement.",
+    "frozen": "Existing committed-root export and exact held ComponentView retain their actual physical pin; exact revision required; new operation protection must be established on later request",
+    "ordering": "Native source and expression occurrence semantics retained. Complete enumeration goes through canonical cells; explicit proposed-group producer validation still reads the supplied group.",
+    "owner_binding": "Disk row/range locators use the existing project:canonical-owner identity in both reader and authorizer; cursor digest includes canonical owner and exact physical pin",
+    "selection": "SourceRead borrows current object, operation frame, canonical member, logical revision and exact RootPin; cells keep original owner and coordinates"
+  },
+  "baseline": "0600988ee9e03654ba4d1703759f66b74bcd3c3f",
+  "classification": [
+    {
+      "boundary": "instructions / incoming and unanchored references",
+      "classification": "product unsupported path",
+      "fix": "same common query dispatcher and primary cell reader as existing current operations"
+    },
+    {
+      "boundary": "data/source selections",
+      "classification": "product retired projection",
+      "fix": "current data inspect consumes actual owned containing cell, retaining array-boundary geometry proof"
+    },
+    {
+      "boundary": "public command catalog",
+      "classification": "product old HEAD parser and entry lifetime",
+      "fix": "select backend before old disk probe; normal public entry owns resources frame, shared accepted catalog and final current guard"
+    },
+    {
+      "boundary": "canonical disk admission in existing code-selection fixture",
+      "classification": "fixture before intended assertion",
+      "fix": "explicit member_id main, same actual canonical owner; no product authority fallback"
+    },
+    {
+      "boundary": "held comparison initially included query/freshness seconds",
+      "classification": "new test observer",
+      "fix": "all actual response fields compared; only measurement clocks excluded"
+    },
+    {
+      "boundary": "same-address selection and cursor reuse",
+      "classification": "actual cross-owner identity defects",
+      "fix": "owner-qualified existing locators and trusted cursor filter scope"
+    }
+  ],
+  "engine_sha256": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+  "entry_resources": [
+    {
+      "native_allocation_calls": 46,
+      "native_allocation_instrumentation": true,
+      "native_allocation_requested_bytes": 350035,
+      "test": "test_active_admission_owns_complete_source_sites[False-0]"
+    },
+    {
+      "native_allocation_calls": 46,
+      "native_allocation_instrumentation": true,
+      "native_allocation_requested_bytes": 350035,
+      "test": "test_active_admission_owns_complete_source_sites[True-0]"
+    },
+    {
+      "native_allocation_calls": 46,
+      "native_allocation_instrumentation": true,
+      "native_allocation_requested_bytes": 350035,
+      "test": "test_active_admission_owns_complete_source_sites[False-64]"
+    },
+    {
+      "native_allocation_calls": 46,
+      "native_allocation_instrumentation": true,
+      "native_allocation_requested_bytes": 350035,
+      "test": "test_active_admission_owns_complete_source_sites[True-64]"
+    }
+  ],
+  "final_controls": {
+    "command": "python -m pytest -q tests/test_restore_retained_primary_reads.py tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites tests/test_restore_append_primary_handoff.py::test_append_normal_two_clients_rebase_or_refuse tests/test_current_selection_seeds.py::test_code_entry_catalog_matches_current_source_boundaries",
+    "covered": [
+      "normal raw/disk selected instruction/data and incoming/outgoing/unanchored references",
+      "current stale/moved HEAD refusal after actual render",
+      "same-size selected DATA mutation before and after actual read",
+      "missing cell cannot become empty known instruction set",
+      "operation protection does not survive frame end",
+      "exact held/frozen selection and cold reopen/undo",
+      "same-address identical-byte wrong owner refusal",
+      "opaque cursor correct positive plus wrong canonical owner refusal",
+      "actual foreground queries and note save while native analysis waits",
+      "all six ordinary work axes and unchanged native ceilings",
+      "real disjoint versus true conflicting clients",
+      "original default compatibility code-entry test now reaches and passes assertions"
+    ],
+    "result": {
+      "errors": "0",
+      "failures": "0",
+      "skipped": "0",
+      "tests": "33",
+      "time": "125.285"
+    },
+    "source": "9a9fb5cb7f8a81e48855176c5a5014fbb822a906"
+  },
+  "implementation": "9a9fb5cb7f8a81e48855176c5a5014fbb822a906",
+  "ownership_layout": [
+    {
+      "buffer": "SourceRead",
+      "layout": "frozen slots holding five references; no payload or native arena owned",
+      "lifetime": "same resources frame and exact owner/generation",
+      "measured": "No Python allocation count/peak or cache-miss measurement; layout is source evidence, not locality/timing proof",
+      "owner": "one operation/read"
+    },
+    {
+      "buffer": "accepted cells and expressions",
+      "copies": "point/range adds no source-body repack; native rendering retains existing ABI conversion",
+      "lifetime": "exact committed pin; operation borrows typed values",
+      "owner": "existing immutable primary/current reader"
+    },
+    {
+      "bound": "at most512 accepted instructions; half-open filter preserves existing instruction-start semantics",
+      "buffer": "selected instruction offsets",
+      "lifetime": "response construction",
+      "owner": "one query"
+    },
+    {
+      "buffer": "cold source/expressions",
+      "cost": "existing interchange arrays and native ordering retained; broad incoming/unanchored lookup charged as broad, never claimed point-local",
+      "lifetime": "one request",
+      "owner": "explicit full/frozen enumeration"
+    }
+  ],
+  "red_controls": [
+    {
+      "elapsed_seconds": 3.38,
+      "failure": "actual query instruction endpoint unsupported",
+      "source": "0600988e",
+      "test": "test_normal_retained_query_source_and_exact_frozen_read[False/True]"
+    },
+    {
+      "elapsed_seconds": 2.63,
+      "failure": "normal comment accepted with another canonical owner locator at identical bytes/address",
+      "green": "owner-qualified normal reader/authorizer",
+      "test": "test_normal_disk_selection_cannot_alias_identical_other_owner"
+    },
+    {
+      "elapsed_seconds": 2.53,
+      "failure": "real main cursor accepted by overlay at the same global revision",
+      "green": "trusted owner and exact physical pin enter cursor scope",
+      "test": "test_normal_reference_cursor_cannot_cross_canonical_owner"
+    }
+  ],
+  "remaining": [
+    "Original integrated7/52 and compatibility155/159 stay pinned; focused reader passes are not added arithmetically.",
+    "Prior slower candidate medians and disk64 usable251.1ms >250 remain red; routine/cold timing not requalified here.",
+    "Static-expression producer ownership, plain-label physical staging and mixed semantic/comment project inverse remain separate product gates.",
+    "Other HEAD filename/member/frame observers, machine inputs, general query/whole-disk alias coverage and memory/diagnostic contracts not exercised here remain unqualified.",
+    "No historical browse API was added. Linked views are included in existing frozen media proof; new current disk selections require admitted canonical owners.",
+    "No existing stores, legacy migration/history choice, defaults, input authority, private media/FOFT, targets, Pandora or merge changes."
+  ],
+  "retained": "Nonprimary/default legacy readers still have real callers. Explicit proposed-group producer validation is not replaced by a committed/current read. No second store, cache, producer, publisher, commands or wire protocol.",
+  "retired": [
+    "append query dispatcher copies and outgoing-only pseudo-support guard",
+    "normal primary data-row scan of retired source_selections",
+    "normal primary incoming/full reference traversal of retired source families",
+    "old-store HEAD probing before append catalog selection",
+    "unqualified project-only disk locator and cursor identity"
+  ],
+  "runs": [
+    {
+      "engine_stable": true,
+      "head": "0600988ee9e03654ba4d1703759f66b74bcd3c3f",
+      "inputs_stable": true,
+      "not_selected": 48,
+      "overall_status": "fail; unexecuted cases not qualification evidence",
+      "receipt": "restore-retained-read-before.json",
+      "selected": [
+        {
+          "case": "retained_execution_views",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: query: append fixture operation unsupported; no storage fallback: query",
+          "scenario_latency_status": "not_qualified",
+          "seconds": 8.139024574003997,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_observation_views",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: query: append fixture operation unsupported; no storage fallback: query",
+          "scenario_latency_status": "not_qualified",
+          "seconds": 6.977263199005392,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_scoped_routes",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: inspect: 'source_selections'",
+          "scenario_latency_status": "not_qualified",
+          "seconds": 2.1397832999937236,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_code_selections",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: query: append fixture operation unsupported; no storage fallback: query",
+          "scenario_latency_status": "not_qualified",
+          "seconds": 1.4514854940061923,
+          "verification_calls": []
+        }
+      ],
+      "timing_limit": "Scenario clocks retain existing thresholds; not matched latency/250ms save-to-usable qualification",
+      "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "engine_stable": true,
+      "head": "0600988ee9e03654ba4d1703759f66b74bcd3c3f",
+      "inputs_stable": true,
+      "not_selected": 48,
+      "overall_status": "fail; unexecuted cases not qualification evidence",
+      "receipt": "restore-retained-read-after.json",
+      "selected": [
+        {
+          "case": "retained_execution_views",
+          "correctness": "pass",
+          "evidence": {
+            "consumer_and_retraction": true,
+            "control_authority": {
+              "actual_static_call_target": true,
+              "observed_pointer_evidence_does_not_admit_code": false
+            },
+            "exact_inverse": true,
+            "view_persistence": true
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 9.435618023999268,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_observation_views",
+          "correctness": "pass",
+          "evidence": {
+            "consumer_and_retraction": true,
+            "control_authority": {
+              "actual_static_call_target": false,
+              "observed_pointer_evidence_does_not_admit_code": true
+            },
+            "exact_inverse": true,
+            "view_persistence": true
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 7.791587808998884,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_scoped_routes",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "RestorationClientError: invalid root selection HEAD",
+          "scenario_latency_status": "not_qualified",
+          "seconds": 3.3960862529929727,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_code_selections",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "RestorationClientError: invalid root selection HEAD",
+          "scenario_latency_status": "not_qualified",
+          "seconds": 8.72502562100999,
+          "verification_calls": [
+            {
+              "exit_code": 0,
+              "response_revision": "0ea64e1e7207664b30aebebc1289a3f5ebc7dcb391e4624b196281a06f246008",
+              "seconds": 0.21695979000651278
+            }
+          ]
+        }
+      ],
+      "timing_limit": "Scenario clocks retain existing thresholds; not matched latency/250ms save-to-usable qualification",
+      "tracked_diff_sha256": "a9584ef7659c383417539dc9076822776650f7737e090810e73d61d8bd7f0507"
+    },
+    {
+      "engine_stable": true,
+      "head": "0600988ee9e03654ba4d1703759f66b74bcd3c3f",
+      "inputs_stable": true,
+      "not_selected": 50,
+      "overall_status": "fail; unexecuted cases not qualification evidence",
+      "receipt": "restore-retained-catalog-after.json",
+      "selected": [
+        {
+          "case": "retained_scoped_routes",
+          "correctness": "pass",
+          "evidence": {
+            "exact_inverse": true,
+            "routes": [
+              "row.data_block.element.set",
+              "range.data_block.element.set"
+            ],
+            "same_reducer_actual_effect": true,
+            "stale_scope_refused": true
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 6.585122507007327,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_code_selections",
+          "correctness": "fail",
+          "evidence": null,
+          "reason": "OperationRefusal: state: append fixture requires an exact canonical member_id",
+          "scenario_latency_status": "not_qualified",
+          "seconds": 18.100467090000166,
+          "verification_calls": [
+            {
+              "exit_code": 0,
+              "response_revision": "ee84740eb2f6b7d72fbef4bbc23c0fe5ac3d0bc1f8af043fde70609f7207cce8",
+              "seconds": 0.15831721799622755
+            },
+            {
+              "exit_code": 0,
+              "response_revision": "c3f536cd4ca670a430cf3f01b91541b2bc45177fd3d9f1d8cac6d0bc5a7520db",
+              "seconds": 0.16578081199259032
+            }
+          ]
+        }
+      ],
+      "timing_limit": "Scenario clocks retain existing thresholds; not matched latency/250ms save-to-usable qualification",
+      "tracked_diff_sha256": "461638edea56a451fb17c29e740dc500949ea0e73bf23e02d9c5c9f25be8b4f7"
+    },
+    {
+      "engine_stable": true,
+      "head": "0600988ee9e03654ba4d1703759f66b74bcd3c3f",
+      "inputs_stable": true,
+      "not_selected": 51,
+      "overall_status": "fail; unexecuted cases not qualification evidence",
+      "receipt": "restore-retained-code-after.json",
+      "selected": [
+        {
+          "case": "retained_code_selections",
+          "correctness": "pass",
+          "evidence": {
+            "accepted_code": true,
+            "actual_references": true,
+            "disk_route": true,
+            "explicit_refusals": true,
+            "fresh_inverse": true,
+            "independent_rebuild": true,
+            "owner_isolation": true,
+            "scope": "An entry assertion invokes ordinary native reachability; a range does not assert that all its bytes are instructions. No runtime execution claimed."
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 23.766911586004426,
+          "verification_calls": [
+            {
+              "exit_code": 0,
+              "response_revision": "69e39ac10c13af648d01e4392cfc443a2cbd6e9356ed3262e36c00422dacf285",
+              "seconds": 0.22028656500333454
+            },
+            {
+              "exit_code": 0,
+              "response_revision": "77390471b2d2000a551bbe727332a4b2183cc75bda43f06b1c978ea452e945cd",
+              "seconds": 0.17728708000504412
+            },
+            {
+              "exit_code": 0,
+              "response_revision": "59188ef37c220e9902d92e4863492b9643db4a2e84c55eaa2304804670897c62",
+              "seconds": 0.25579990199184977
+            }
+          ]
+        }
+      ],
+      "timing_limit": "Scenario clocks retain existing thresholds; not matched latency/250ms save-to-usable qualification",
+      "tracked_diff_sha256": "bb9f73ff2aacce46eb88ca64e4cfc2400bce55d5718eddc7d0b09b049f1d596f"
+    },
+    {
+      "engine_stable": true,
+      "head": "0600988ee9e03654ba4d1703759f66b74bcd3c3f",
+      "inputs_stable": true,
+      "not_selected": 50,
+      "overall_status": "fail; unexecuted cases not qualification evidence",
+      "receipt": "restore-retained-reference-views.json",
+      "selected": [
+        {
+          "case": "retained_execution_views",
+          "correctness": "pass",
+          "evidence": {
+            "consumer_and_retraction": true,
+            "control_authority": {
+              "actual_static_call_target": true,
+              "observed_pointer_evidence_does_not_admit_code": false
+            },
+            "exact_inverse": true,
+            "view_persistence": true
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 9.931029058003332,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_observation_views",
+          "correctness": "pass",
+          "evidence": {
+            "consumer_and_retraction": true,
+            "control_authority": {
+              "actual_static_call_target": false,
+              "observed_pointer_evidence_does_not_admit_code": true
+            },
+            "exact_inverse": true,
+            "view_persistence": true
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 8.199487396006589,
+          "verification_calls": []
+        }
+      ],
+      "timing_limit": "Scenario clocks retain existing thresholds; not matched latency/250ms save-to-usable qualification",
+      "tracked_diff_sha256": "fb6d39b31e59814a63b8c891a2661843da74c023a6aa62b9cc6bbfba32960297"
+    },
+    {
+      "engine_stable": true,
+      "head": "9a9fb5cb7f8a81e48855176c5a5014fbb822a906",
+      "inputs_stable": true,
+      "not_selected": 48,
+      "overall_status": "fail; unexecuted cases not qualification evidence",
+      "receipt": "restore-retained-final-workflows.json",
+      "selected": [
+        {
+          "case": "retained_execution_views",
+          "correctness": "pass",
+          "evidence": {
+            "consumer_and_retraction": true,
+            "control_authority": {
+              "actual_static_call_target": true,
+              "observed_pointer_evidence_does_not_admit_code": false
+            },
+            "exact_inverse": true,
+            "view_persistence": true
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 9.747918332999689,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_observation_views",
+          "correctness": "pass",
+          "evidence": {
+            "consumer_and_retraction": true,
+            "control_authority": {
+              "actual_static_call_target": false,
+              "observed_pointer_evidence_does_not_admit_code": true
+            },
+            "exact_inverse": true,
+            "view_persistence": true
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 7.9015124879952054,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_scoped_routes",
+          "correctness": "pass",
+          "evidence": {
+            "exact_inverse": true,
+            "routes": [
+              "row.data_block.element.set",
+              "range.data_block.element.set"
+            ],
+            "same_reducer_actual_effect": true,
+            "stale_scope_refused": true
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 5.421630360986455,
+          "verification_calls": []
+        },
+        {
+          "case": "retained_code_selections",
+          "correctness": "pass",
+          "evidence": {
+            "accepted_code": true,
+            "actual_references": true,
+            "disk_route": true,
+            "explicit_refusals": true,
+            "fresh_inverse": true,
+            "independent_rebuild": true,
+            "owner_isolation": true,
+            "scope": "An entry assertion invokes ordinary native reachability; a range does not assert that all its bytes are instructions. No runtime execution claimed."
+          },
+          "reason": null,
+          "scenario_latency_status": "pass",
+          "seconds": 21.42312727299577,
+          "verification_calls": [
+            {
+              "exit_code": 0,
+              "response_revision": "551a5166385be36ee1fd19ee4f503c975f59a80fa124ea68e1472805c45f82cc",
+              "seconds": 0.1718661949998932
+            },
+            {
+              "exit_code": 0,
+              "response_revision": "f2f8f3f0a802512783c37fb2670e713d0e1db2578216fbb99d5680c444e4ece2",
+              "seconds": 0.17220138999982737
+            },
+            {
+              "exit_code": 0,
+              "response_revision": "753ba4ba0c9f6d7e2768124e6e6117e1ecc1d5b4dd1f8d73ca2be324dbee47ef",
+              "seconds": 0.2487898069957737
+            }
+          ]
+        }
+      ],
+      "timing_limit": "Scenario clocks retain existing thresholds; not matched latency/250ms save-to-usable qualification",
+      "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "schema": "restore-retained-primary-reads-v1",
+  "scope": "Fresh disposable public raw and accepted canonical-disk owners, existing CLI/server only. No new historical query endpoint.",
+  "selected_payload_reads": [
+    {
+      "actual_payload_reads": [
+        [
+          0,
+          6,
+          4
+        ],
+        [
+          0,
+          10,
+          2
+        ],
+        [
+          0,
+          6,
+          4
+        ],
+        [
+          0,
+          10,
+          2
+        ]
+      ],
+      "disk": false,
+      "test": "test_normal_selected_instruction_read_has_no_unrelated_source_payload[0-False]",
+      "unrelated_code": 0
+    },
+    {
+      "actual_payload_reads": [
+        [
+          0,
+          6,
+          4
+        ],
+        [
+          0,
+          10,
+          2
+        ],
+        [
+          0,
+          6,
+          4
+        ],
+        [
+          0,
+          10,
+          2
+        ]
+      ],
+      "disk": true,
+      "test": "test_normal_selected_instruction_read_has_no_unrelated_source_payload[0-True]",
+      "unrelated_code": 0
+    },
+    {
+      "actual_payload_reads": [
+        [
+          0,
+          6,
+          4
+        ],
+        [
+          0,
+          10,
+          2
+        ],
+        [
+          0,
+          6,
+          4
+        ],
+        [
+          0,
+          10,
+          2
+        ]
+      ],
+      "disk": false,
+      "test": "test_normal_selected_instruction_read_has_no_unrelated_source_payload[64-False]",
+      "unrelated_code": 64
+    },
+    {
+      "actual_payload_reads": [
+        [
+          0,
+          6,
+          4
+        ],
+        [
+          0,
+          10,
+          2
+        ],
+        [
+          0,
+          6,
+          4
+        ],
+        [
+          0,
+          10,
+          2
+        ]
+      ],
+      "disk": true,
+      "test": "test_normal_selected_instruction_read_has_no_unrelated_source_payload[64-True]",
+      "unrelated_code": 64
+    }
+  ],
+  "source_files": {
+    "amiga_reversing/disasm/restoration_append.py": "3a907f1ae77cb5735dad94410860246829aad41abd5f55ca241597832851a9ae",
+    "amiga_reversing/disasm/restoration_current.py": "52b843351c7cf28f13c7a08635104a130ba34ca12c81639fc3e6c91d2b11cdac",
+    "amiga_reversing/tools/definition_components.py": "4bc6fd2ebc92c35ad521e3ee6719acd62e81fb3470a471516ac76030e6c33043",
+    "amiga_reversing/tools/definition_owned_program.py": "a9d32c675416ca3a34b4eb2afa208b1991c048e3e8f5a5b0f6c588460d5aaa8a",
+    "tests/restore_workflow/code_selections.py": "ea213a7508702ba71b99a2140f78490afa8125d321d2a18b4d08bccf41c3a66a",
+    "tests/restore_workflow/families.py": "8d2ea68939d8f4a4b2efb7a9ac939924f16788e331d95228b0b450b54eaee265",
+    "tests/test_restore_retained_primary_reads.py": "f0ece09627d7013119ed55901936227dc981521bbdae470bc1931482b140f5f8"
+  },
+  "unchanged_caps": {
+    "entry_requested_bytes": 466630,
+    "entry_requests": 49,
+    "index_nodes": 8704,
+    "locked_index_hash_bytes": 262144,
+    "native_requested_bytes": 2768552,
+    "native_requests": 350,
+    "total_routes": 1024,
+    "usable_seconds": 0.25
+  },
+  "vasm_sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+  "work": [
+    {
+      "axis": "code",
+      "count": 0,
+      "disk": false,
+      "native_requested_bytes": 1778742,
+      "native_requests": 350,
+      "violations": [],
+      "work": {
+        "budget_index_hash_bytes": 856627,
+        "budget_index_hash_bytes_under_lock": 216458,
+        "budget_index_parse_bytes": 213900,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 101318,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 585,
+        "budget_range_routes": 280,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 4163,
+        "index_node_lookups_under_lock": 0,
+        "total_routes": 865
+      }
+    },
+    {
+      "axis": "code",
+      "count": 64,
+      "disk": false,
+      "native_requested_bytes": 1778742,
+      "native_requests": 350,
+      "violations": [],
+      "work": {
+        "budget_index_hash_bytes": 912793,
+        "budget_index_hash_bytes_under_lock": 225583,
+        "budget_index_parse_bytes": 235374,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 103409,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 585,
+        "budget_range_routes": 280,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 4292,
+        "index_node_lookups_under_lock": 0,
+        "total_routes": 865
+      }
+    },
+    {
+      "axis": "storage",
+      "count": 64,
+      "disk": false,
+      "native_requested_bytes": 1778742,
+      "native_requests": 350,
+      "violations": [],
+      "work": {
+        "budget_index_hash_bytes": 879842,
+        "budget_index_hash_bytes_under_lock": 219663,
+        "budget_index_parse_bytes": 223185,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 102038,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 585,
+        "budget_range_routes": 280,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 4164,
+        "index_node_lookups_under_lock": 0,
+        "total_routes": 865
+      }
+    },
+    {
+      "axis": "code",
+      "count": 0,
+      "disk": true,
+      "native_requested_bytes": 1778742,
+      "native_requests": 350,
+      "violations": [],
+      "work": {
+        "budget_index_hash_bytes": 854385,
+        "budget_index_hash_bytes_under_lock": 204206,
+        "budget_index_parse_bytes": 226129,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 97312,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 705,
+        "budget_range_routes": 290,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 5222,
+        "index_node_lookups_under_lock": 0,
+        "total_routes": 995
+      }
+    },
+    {
+      "axis": "code",
+      "count": 64,
+      "disk": true,
+      "native_requested_bytes": 1778742,
+      "native_requests": 350,
+      "violations": [],
+      "work": {
+        "budget_index_hash_bytes": 907032,
+        "budget_index_hash_bytes_under_lock": 212695,
+        "budget_index_parse_bytes": 246385,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 99135,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 705,
+        "budget_range_routes": 290,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 5342,
+        "index_node_lookups_under_lock": 0,
+        "total_routes": 995
+      }
+    },
+    {
+      "axis": "owners",
+      "count": 64,
+      "disk": true,
+      "native_requested_bytes": 1778742,
+      "native_requests": 350,
+      "violations": [],
+      "work": {
+        "budget_index_hash_bytes": 903217,
+        "budget_index_hash_bytes_under_lock": 204890,
+        "budget_index_parse_bytes": 250288,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 97267,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 705,
+        "budget_range_routes": 290,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 5261,
+        "index_node_lookups_under_lock": 0,
+        "total_routes": 995
+      }
+    }
+  ]
+}

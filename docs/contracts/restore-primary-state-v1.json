@@ -244,7 +244,11 @@
       ],
       "selectors": [
         "tests/test_restore_append_shared_selection.py::test_selected_frontier_preserves_fresh_bytes_exact_root_and_lifetime",
-        "tests/test_restore_append_cold_order.py::test_explicitly_consumed_cold_order_stays_in_final_fresh_guard"
+        "tests/test_restore_append_cold_order.py::test_explicitly_consumed_cold_order_stays_in_final_fresh_guard",
+        "tests/test_restore_retained_primary_reads.py::test_normal_query_moved_head_refuses_after_actual_read",
+        "tests/test_restore_retained_primary_reads.py::test_normal_query_authenticates_actual_selected_extent",
+        "tests/test_restore_retained_primary_reads.py::test_normal_disk_selection_cannot_alias_identical_other_owner",
+        "tests/test_restore_retained_primary_reads.py::test_normal_reference_cursor_cannot_cross_canonical_owner"
       ],
       "falsifiers": [
         "same-size mutation",
@@ -683,7 +687,75 @@
       ],
       "prior_integrated_and_runtime_pins_unchanged": true,
       "initial_source": "95a35f3c",
-      "preimage_guard": "Complete accepted binding mandatory; newly authored after-state consumers only. Normal acceptance red then refusal green."
+      "preimage_guard": "Complete accepted binding mandatory; newly authored after-state consumers only. Normal acceptance red then refusal green.",
+      "read_followup": "retained_read_contract closes the four named normal read scenes at its separate pin; original remaining observations stay historical"
+    },
+    "retained_read_contract": {
+      "source": "9a9fb5cb7f8a81e48855176c5a5014fbb822a906",
+      "receipt": "docs/validation/restore-retained-primary-reads-v1.json",
+      "status": "focused normal read/source-selection/execution-observation correctness pass; whole matrix and timing remain independently red",
+      "typed_selection": [
+        "canonical owner",
+        "logical revision",
+        "exact physical RootPin",
+        "operation frame",
+        "actual primary source cells"
+      ],
+      "current": "normal common query/catalog/inspect finishes with existing fresh bytes/input/tool and logical+physical HEAD guard",
+      "frozen": "existing committed exact pin / held immutable view, never relabelled as current; fresh protection per operation",
+      "qualified_scenes": [
+        "retained_execution_views",
+        "retained_observation_views",
+        "retained_scoped_routes",
+        "retained_code_selections"
+      ],
+      "sentinels": {
+        "fixed_source_checks": 33,
+        "failed": 0,
+        "normal_retained_scenes": 4,
+        "unexecuted_scenes": 48,
+        "source_payload_reads_for_two_instruction_range": 4,
+        "distinct_source_cells": 2,
+        "unrelated_payload_reads": 0,
+        "raw_disk_code_axes": [
+          0,
+          64
+        ],
+        "native_builds": 0,
+        "integrated_runs": 0,
+        "controlled_timing_runs": 0,
+        "normal_verify_calls": 3
+      },
+      "true_product_negatives": [
+        "identical-byte same-address other-owner locator refused",
+        "real reference cursor cannot cross owner",
+        "after-read moved HEAD refuses",
+        "before/after-read same-size selected extent corruption refuses",
+        "missing owned cell refuses, not complete-empty",
+        "expired operation protection refuses",
+        "disjoint foreground note while native propagation proceeds; true shared conflicts retained"
+      ],
+      "fixture_corrections": [
+        "existing disk code-selection admission now explicitly selects canonical main",
+        "held result comparison excludes measurement clocks only"
+      ],
+      "retired": [
+        "append duplicate reader dispatch and outgoing-only pseudo-support restriction",
+        "primary data/source_selections scan",
+        "primary incoming/full references through retired persistent source families",
+        "old HEAD probe before append catalog and missing catalog frame",
+        "project-only disk row/range and cursor binding"
+      ],
+      "broad_read_boundary": "incoming and unanchored references explicitly enumerate owner cells; no bounded reverse index or general 250ms promise",
+      "remaining": [
+        "static-expression producer ownership",
+        "plain-label physical staging",
+        "mixed semantic/comment inverse",
+        "other setup/observer and machine prerequisites",
+        "broader query/canonical-symbol/linked-current-view coverage",
+        "unchanged 250ms regression/tail and integrated7/52 /compatibility155/159 baseline"
+      ],
+      "no_default_migration_or_authority_change": true
     }
   }
 }

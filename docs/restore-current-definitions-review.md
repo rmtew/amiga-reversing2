@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest checkpoint: [physical-owner reader/writer contract](#physical-owner-readerwriter-contract--95a35f3c), implementation `aab41d29` (initial repair `95a35f3c`), unchanged engine `50da6aab…ef409`. Normal raw/disk binding, retraction/rejoin, declaration-order, reopen/inverse and frozen native/vasm controls pass. The six-axis scoped work/resource caps remain green. [Focused evidence](validation/restore-physical-owner-contract-v1.json) does **not** change the [7/52 integrated / 155/159 compatibility baseline](validation/restore-publication-integrated-f186ff78.json) or the measured [251.1 ms tail and median regressions](validation/restore-publication-runtime-pairs-v1.json). No new timing claim or cutover.
+Latest checkpoint: [owner-bound retained primary reads](#owner-bound-retained-primary-reads--9a9fb5cb), source `9a9fb5cb`, unchanged engine `50da6aab…ef409`. Four normal retained execution/observation, scoped-route and code-selection scenes pass, with 33 focused integrity/resource/concurrency controls. [Exact receipt](validation/restore-retained-primary-reads-v1.json). This does **not** update the [7/52 /155/159 integrated baseline](validation/restore-publication-integrated-f186ff78.json) or qualify the prior [slower medians and251.1ms tail](validation/restore-publication-runtime-pairs-v1.json). No default, migration, authority or replacement-readiness credit.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -17197,3 +17197,97 @@ shared-positive candidate, with the two code64 cases and actual 350-request nati
 counters rechecked after the host-only refusal guard. No timing, native rebuild or
 integrated rerun follows this safety change. Broader inverse, endpoint, fixture,
 latency and replacement gates remain red as listed above.
+
+
+## Owner-bound retained primary reads —9a9fb5cb
+
+The normal read contract is the existing accepted primary plus one operation's
+`SourceRead`: canonical owner, logical revision, exact physical `RootPin`, frame
+and borrowed source cells. Its frozen slots hold references, not body copies or
+another store. A selected half-open range reads only owned cells overlapping the
+range; instruction inventory filters their actual starts, including interior
+request boundaries. Missing coverage and expired operation protection refuse.
+This is an inventory of accepted definitions, not proof that other bytes cannot
+execute. The existing native emitter and operand/pointer predicates retain their
+meaning, including unknown physical targets and source-only reference direction.
+
+Current query, inspect and catalog responses finish with the existing fresh
+consumed-byte/original/tool and logical+physical HEAD guard. A moved HEAD after
+actual rendering refuses. Exact held views and committed frozen export retain
+their old physical pin and exact revision; their existence never makes historical
+job data current. A later request establishes its own authentication lifetime.
+No new historical query route was introduced. Cold producer validation with an
+explicit proposed group still consumes that proposed group, not substituted old
+committed cells.
+
+The shared normal query dispatcher now serves append as well as retained current
+readers. Primary data selection reads its containing owned cell and keeps the
+existing strict record/array boundary proof. Incoming/unanchored references use
+actual complete owner cells with native expression ordering; they are explicitly
+broad enumeration, **not** a new bounded reverse index. The old primary source
+family lookup/scan and outgoing-only pseudo-support restriction are removed.
+Explicit nonprimary legacy readers keep their real callers; no append request
+falls back to them.
+
+Two real identity falsifiers were red before the correction. Identical bytes and
+local addresses let an overlay's locator authorize a comment in another owner
+(2.63s), and a real main reference cursor could be reused by overlay at the same
+global revision (2.53s). Both now refuse. Disk row/range contexts use the existing
+`project:canonical-owner` identity on both reader and authorizer; opaque cursor
+scope includes trusted owner and exact pin. The normal public catalog now selects
+append before probing an old component HEAD, owns a resources frame, consumes
+these same exact selections and performs the final current guard. This is a
+product dispatch/lifetime repair, not a test caller supplying a hidden frame.
+
+Baseline: all four named retained scenes failed before their intended assertions:
+execution/observation/code selection stopped at unsupported query, and scoped
+routes at retired `source_selections`. Once real reads and catalog worked, the
+code scene reached a separate fixture admission error: it omitted canonical
+`member_id`. Adding explicit `main` preserves the same public owner and does not
+change product admission. A new held-result test also initially compared volatile
+query/freshness clocks; only those measurements are excluded from exact response
+comparison. No source/reference field was dropped from the check.
+
+Fixed-source qualification:
+
+- **Four existing normal scenes pass:** execution and observation view
+  persistence, actual field reference creation/retraction and named enumeration,
+  observation-vs-control reachability; row/range source selection, actual code and
+  data references, exact stale/wrong-owner/hidden-parameter refusals, cold reopen
+  and exact inverse. Code selection uses normal CLI native/vasm verification twice
+  on raw and once on the complete synthetic disk, with linked/isolated/data owners
+  and actual media hashes/opaque bytes. Scene times9.75/7.90/5.42/21.42s include
+  setup, CLI and oracles; they are not save-to-usable benchmarks.
+- **33 focused controls pass /125.29s:** current/frozen readback and restart,
+  same-size selected DATA corruption before and after real read, actual moved
+  HEAD, missing ownership, frame expiry, owner/cursor falsifiers, useful query and
+  note progress during native analysis, exact inverse and real shared conflict.
+  All six original work-axis caps and native/entry resource ceilings pass. The
+  formerly blocked default code-entry compatibility reader also passes, separately
+  from new-primary coverage.
+- A normal two-instruction viewport at raw/disk code0/64 performs four actual
+  payload reads of two distinct cells (6 and10) at every point, zero unrelated
+  source payloads. Counts include repeated visits; they are not deduplicated to
+  claim two reads. A real injected full cold traversal trips the same observer.
+  No Python heap/peak or CPU-cache measurement is claimed.
+- Final code64 total point+range routes are865 raw /995 disk against1024;
+  nodes4292 /5342 against8704; locked index hash225,583 /212,695 bytes against
+  262,144. Native call requests350 /1,778,742 requested bytes and entry46 /350,035
+  remain within original350/2,768,552 and49/466,630 limits. Growth is bounded,
+  not flat; the old exact-equality diagnostics are unchanged.
+
+The receipt records every selected run and failure transition. Inputs and engine
+are stable at the final pin. Native builds0; controlled timing runs0; full
+integrated runs0. The focused runner's48 unexecuted cases are not new product
+failures or passes, and four focused greens are not added to the old7/52 tally.
+Its scenario latency checks provide no matched or general250ms qualification;
+prior slower medians and disk64 maximum251.1ms stay red.
+
+Static-expression producer ownership was not needed to close these read scenes
+and remains a separate red, alongside plain-label physical staging and mixed
+semantic/comment inverse. Other HEAD/member/frame observers, memory/diagnostic or
+canonical-symbol variants, general linked current views and unavailable machine
+inputs remain unqualified. Existing frozen all-member linked behavior is retained;
+new current disk selection remains canonical-owner qualified. No existing store,
+legacy history/migration decision, default/input authority, targets, private
+media/FOFT, Pandora specialist tool or merge changed.
