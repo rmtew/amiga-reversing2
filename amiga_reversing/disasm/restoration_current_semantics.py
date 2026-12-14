@@ -194,41 +194,43 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
         _jobs.setdefault(key, {})[pending['job_id']] = pending
     def worker():
         try:
-            changed = _save(current, directory, source, intents, comments, pending)
-            tag = 'definition-semantic-with-comments' if comments else 'definition-semantic'
-            parent = changed.commit_profile.get('effective_parent_revision', current.revision)
-            coupled=changed.commit_profile.get('coupled_project')
-            action_id=(f"definition-project-semantic:{coupled['before']}:{coupled['after']}" if coupled else f'{tag}:{parent}:{changed.revision}')
-            action_id=changed.commit_profile.get('action_id',action_id)
-            action = {'action_id': action_id,
-                      'kind': 'current_semantic', 'atomic_entries': entry_count}
-            if single and getattr(changed, 'intent_details', None):
-                action.update(changed.intent_details[0])
-            if single and intents[0][0] in owners.COMMANDS:
-                parameters = intents[0][1]
-                owner_id = parameters.get('layout_id')
-                if owner_id is None:
-                    ids = {row['layout_id'] for row in parameters.get('renames', [])}
-                    owner_id = next(iter(ids)) if len(ids) == 1 else None
-                from amiga_reversing.tools import definition_physical_policy as physical
-                group=changed.manifest['groups'].get('policy/data_block_layouts')
-                action['data_block_layout'] = (physical.owner(changed,owner_id) if physical.present(group) and owner_id is not None else
-                    next((row for row in changed.value('policy/data_block_layouts') if row['layout_id']==owner_id),None))
-            result = {'revision': changed.revision, 'subject_revision': changed.revision,
-                      'current_evidence':False,'evidence_scope':'published_revision',
-                      'authority': 'current_definitions_review_v1',
-                      **({'action': action} if single else {'actions': [action]}),
-                      'semantic_analysis_runs': 0 if changed.commit_profile.get('canonical_symbol_replacement') else 1, 'commit_profile': changed.commit_profile}
-            if getattr(changed,'input_authority',None) is not None:
-                result['input_authority']=changed.input_authority
-            if changed.tool_authority is not None:
-                result['tool_authority']=changed.tool_authority
-            project_revision=getattr(changed.store,'published_project_revision',None)
-            if project_revision is not None:
-                project=changed.store.project
-                result.update(owner_revision=changed.revision,revision=project_revision,subject_revision=project_revision,
-                    input_authority=project.record.get('input_authority',{'kind':'mutable'}),
-                    tool_authority=project.record.get('tool_authority',{'kind':'mutable'}))
+            from amiga_reversing.tools.definition_resources import operation
+            with operation():
+                changed = _save(current, directory, source, intents, comments, pending)
+                tag = 'definition-semantic-with-comments' if comments else 'definition-semantic'
+                parent = changed.commit_profile.get('effective_parent_revision', current.revision)
+                coupled=changed.commit_profile.get('coupled_project')
+                action_id=(f"definition-project-semantic:{coupled['before']}:{coupled['after']}" if coupled else f'{tag}:{parent}:{changed.revision}')
+                action_id=changed.commit_profile.get('action_id',action_id)
+                action = {'action_id': action_id,
+                          'kind': 'current_semantic', 'atomic_entries': entry_count}
+                if single and getattr(changed, 'intent_details', None):
+                    action.update(changed.intent_details[0])
+                if single and intents[0][0] in owners.COMMANDS:
+                    parameters = intents[0][1]
+                    owner_id = parameters.get('layout_id')
+                    if owner_id is None:
+                        ids = {row['layout_id'] for row in parameters.get('renames', [])}
+                        owner_id = next(iter(ids)) if len(ids) == 1 else None
+                    from amiga_reversing.tools import definition_physical_policy as physical
+                    group=changed.manifest['groups'].get('policy/data_block_layouts')
+                    action['data_block_layout'] = (physical.owner(changed,owner_id) if physical.present(group) and owner_id is not None else
+                        next((row for row in changed.value('policy/data_block_layouts') if row['layout_id']==owner_id),None))
+                result = {'revision': changed.revision, 'subject_revision': changed.revision,
+                          'current_evidence':False,'evidence_scope':'published_revision',
+                          'authority': 'current_definitions_review_v1',
+                          **({'action': action} if single else {'actions': [action]}),
+                          'semantic_analysis_runs': 0 if changed.commit_profile.get('canonical_symbol_replacement') else 1, 'commit_profile': changed.commit_profile}
+                if getattr(changed,'input_authority',None) is not None:
+                    result['input_authority']=changed.input_authority
+                if changed.tool_authority is not None:
+                    result['tool_authority']=changed.tool_authority
+                project_revision=getattr(changed.store,'published_project_revision',None)
+                if project_revision is not None:
+                    project=changed.store.project
+                    result.update(owner_revision=changed.revision,revision=project_revision,subject_revision=project_revision,
+                        input_authority=project.record.get('input_authority',{'kind':'mutable'}),
+                        tool_authority=project.record.get('tool_authority',{'kind':'mutable'}))
             with _lock:
                 pending.update(_terminal='completed', result=result)
         except BaseException as exc:
@@ -295,11 +297,11 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         intents=callable_inputs.resolve_intents(current,intents)
         from amiga_reversing.tools import definition_physical_policy as physical
         from amiga_reversing.tools.definition_type_scopes import WiderAnalysisRequired
-        if not prepare_only and len(intents)==1 and intents[0][0]=='target.data_block.element.set':
+        if getattr(current.store,'backend',None)!='append-first' and not prepare_only and len(intents)==1 and intents[0][0]=='target.data_block.element.set':
             try:return physical.save(current,directory,source,intents,comments,pending)
             except WiderAnalysisRequired as refusal:pending['keyed_physical_refusal']=str(refusal)
         from amiga_reversing.tools import definition_type_scopes
-        if not prepare_only and len(intents)==1 and intents[0][0] in {'target.code.seed','target.seed.remove'}:
+        if getattr(current.store,'backend',None)!='append-first' and not prepare_only and len(intents)==1 and intents[0][0] in {'target.code.seed','target.seed.remove'}:
             from amiga_reversing.tools import definition_control_regions
             try:return definition_control_regions.save(current,directory,source,intents,comments,pending)
             except definition_type_scopes.WiderAnalysisRequired as refusal:
@@ -311,7 +313,7 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         except definition_type_scopes.WiderAnalysisRequired as refusal:
             pending['bounded_preflight_refusal'] = str(refusal)
         if getattr(current.store,'backend',None)=='append-first':
-            raise ValueError('append selected producer refused; no whole-owner storage fallback: '+pending.get('bounded_preflight_refusal','unknown'))
+            pending['publication_contract']='complete native owner generation required: '+pending.get('bounded_preflight_refusal','unknown')
         materialized_at=time.perf_counter()
         baseline = current.document()
         if canonical:

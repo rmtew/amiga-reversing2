@@ -345,7 +345,7 @@ def _interpret(current, target_id, body):
     if 'replace_imported_comment' in body.get('parameters', {}):
         raise ValueError('explicit imported-comment replacement needs its owner binding; unsupported here')
     changed = _save_comment(current, locator['start_offset'], comment['text'])
-    token = f'definition-comment:{current.revision}:{changed.revision}:{locator["start_offset"]}'
+    token = changed.commit_profile.get('action_id',f'definition-comment:{current.revision}:{changed.revision}:{locator["start_offset"]}')
     return {**_revision(changed), 'action': {'action_id': token, 'kind': 'current_comment'},
             'semantic_analysis_runs': 0, 'commit_profile': changed.commit_profile}
 
@@ -1093,8 +1093,8 @@ def _observed_inputs(current, body):
     elif group.get('component_bound'):
         policy_matches=group.get('scope_epoch_identity')==dc.sha(dc.canonical(current.manifest['groups'].get('source_scope_epoch')))
     else:
-        policy = {g['path'][1]: current.value(name) for name,g in current.manifest['groups'].items()
-                  if g['path'][0]=='policy' and g['path'][1]!='entry_comments'}
+        policy = {name.removeprefix('policy/'): current.value(name) for name in current.manifest['groups']
+                  if name.startswith('policy/') and name!='policy/entry_comments'}
         policy_matches=group.get('policy_sha256')==dc.sha(dc.canonical(policy))
     if (group.get('schema')!='restore-source-dependencies-v1' or
             group.get('input')!=current.manifest['header']['input'] or

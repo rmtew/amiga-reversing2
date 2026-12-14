@@ -118,6 +118,31 @@ class AppendCurrent(cc.CurrentDefinitions):
     @property
     def input_authority(self):return self._authority.get('input_authority')
     def publish_batch(self,batch):return _publish_batch(self,batch)
+    def prepare_update(self,document,*,ignore_groups=(),remove_groups=(),compose_groups=(),objects=None,owned_bodies=None,accepted_preimage=None):
+        from .definition_mutation_batch import MutationBatch
+        if objects is not None:raise ValueError('append generation cannot consume physical object staging')
+        if set(compose_groups)-{'policy/entry_comments'}:raise ValueError('unsupported generation composition')
+        batch=MutationBatch.complete_generation(self,document,owned_bodies,ignored=ignore_groups,removed=remove_groups)
+        return PreparedGeneration(self,batch)
+
+    def _comment_update(self,offset,text,expected_revision,*,mode):
+        if expected_revision!=self.revision:raise ValueError('stale_revision')
+        from .definition_mutation_batch import MutationBatch
+        from .definition_comment_edit import set_comment
+        before=self.value('policy/entry_comments')
+        present=any(row['addr']==offset for row in before)
+        if present!=(mode!='add'):raise ValueError('comment presence changed')
+        cell=owned.at(self,offset)[2]
+        if cell[1]!=offset:raise ValueError('comment source boundary changed')
+        after=copy.deepcopy(before);set_comment(after,offset,text)
+        key=owned.key(cell[0],cell[1])
+        batch=MutationBatch.prepare(self,(),{'source':[key]},
+            annotations={'path':'policy/entry_comments','keys':[key],'before':before,'after':after,'source_claims':{key:None}},
+            semantic={'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[]})
+        return self.publish_batch(batch)
+    def add_comment(self,*,offset,text,expected_revision):return self._comment_update(offset,text,expected_revision,mode='add')
+    def replace_comment(self,*,offset,text,expected_revision):return self._comment_update(offset,text,expected_revision,mode='replace')
+    def remove_comment(self,*,offset,expected_revision):return self._comment_update(offset,None,expected_revision,mode='remove')
     def logical_namespace(self,name):return self.store.get(self.tree,self.owner+SEP+'namespace'+SEP+name)
     def authenticate_objects(self,*,definitions_only=False):
         # Explicit full/frozen validation only. Ordinary consumers select spans.
@@ -139,7 +164,9 @@ class AppendCurrent(cc.CurrentDefinitions):
         if mode=='policy' and name.split('/')[-1] not in ('custom_structs','seeded_code_entrypoints'):return rows
         return [[rank+i,r] for i,r in enumerate(rows)]
     def value(self,name):
-        if name=='source_policy_inputs':return self.authority()
+        if name=='source_policy_inputs':
+            spec=self.store.get(self.tree,sk(self.owner,name))
+            return copy.deepcopy(self.record(name,'$')) if spec is not None else self.authority()
         spec=self.store.get(self.tree,sk(self.owner,name))
         if spec is None:raise KeyError(name)
         if spec['mode']=='scalar':return copy.deepcopy(self.record(name,'$'))
@@ -152,7 +179,7 @@ class AppendCurrent(cc.CurrentDefinitions):
         marker=self.record('append_coverage','$')
         from . import definition_physical_policy as physical
         return {'owner_policy_schema':physical.SCHEMA,'binding':{k:self.manifest['header'][k] for k in ('input','backend_sha256','context')},
-            'namespace_complete':True,'nominal_coverage':marker,'policy_fields':self.record('append_policy_fields','$'),
+            'namespace_complete':self.store.get(self.tree,sk(self.owner,'source_globals/symbol_program')) is None,'nominal_coverage':marker,'policy_fields':self.record('append_policy_fields','$'),
             'source_authority':{owned.GROUP:{},owned.PROOFS:{}},'projection':{},'namespace_sources':{},'dependency_source':{}}
     def document(self):
         d=dict(self.manifest['header']);d.update(policy={},definitions={},source_globals={})
@@ -161,6 +188,8 @@ class AppendCurrent(cc.CurrentDefinitions):
             parts=name.split('/');parent=d
             for k in parts[:-1]:parent=parent.setdefault(k,{})
             parent[parts[-1]]=self.value(name)
+        if self.store.get(self.tree,sk(self.owner,'source_policy_inputs')) is not None:
+            d['source_policy_inputs']=self.record('source_policy_inputs','$')
         cells=self.value(owned.GROUP);d['source_selections']=[owned.unit(c) for c in cells]
         d['source_globals']['expressions']=[e for c in cells for e in c[5]]
         d['source_dependencies']={**d.get('source_dependencies',{}),'rows':[r for c in self.value(owned.PROOFS) for r in c[3]]}
@@ -238,7 +267,7 @@ def group_values(owner,name,value,mode=None,header=None,shape=None):
     return result
 
 
-def admission_records(document,owned_bodies,raw):
+def generation_records(document,owned_bodies,raw,*,require_nominal=False):
     from . import definition_type_scopes as scopes,source_definition_records as sr
     owner=document['member'];records={owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}};names=[]
     def add(name,value,mode=None,header=None,shape=None):
@@ -249,6 +278,8 @@ def admission_records(document,owned_bodies,raw):
             mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'site_rows' if (family,name)==('source_globals','labels') else None
             add(family+'/'+name,value,mode)
     for name in ('source_presentation',):add(name,document[name])
+    for name in ('source_record_views','source_routine_inputs','source_expression_ownership','record_projection_inputs','source_policy_inputs'):
+        if name in document:add(name,document[name])
     for name in ('review_notes',):
         if name in document:add(name,document[name])
     add('source_scope_epoch',{'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
@@ -262,15 +293,20 @@ def admission_records(document,owned_bodies,raw):
     add(owned.PROOFS,[values[d['sha256']] for d in cold['chunks'].values()],'proofs',shape=[0,len(raw)])
     add('source_dependencies',{k:v for k,v in document.get('source_dependencies',{}).items() if k!='rows'})
     coverage,work=sr.nominal_frontier_coverage(document)
-    if coverage.get('state')!='complete':raise ValueError('append fixture lacks complete native nominal coverage')
+    if require_nominal and coverage.get('state')!='complete':raise ValueError('append fixture lacks complete native nominal coverage')
     add('append_coverage',coverage);add('append_policy_fields',sorted(document['policy']))
     inputs=scopes.capture(document,raw);boundaries=inputs.pop('__routines__',{})
     # Store genuine native certificates; bind logical read sets after the initial
     # tree is staged, never copy component identities into the primary.
     for name,record in inputs.items():add(scopes.PREFIX+name,record)
     for key,record in boundaries.items():add(scopes.ROUTINES+key,record)
-    names.append('source_policy_inputs');records[owner+SEP+'groups']=names
+    if 'source_policy_inputs' not in names:names.append('source_policy_inputs')
+    records[owner+SEP+'groups']=names
     return records
+
+
+def admission_records(document,owned_bodies,raw):
+    return generation_records(document,owned_bodies,raw,require_nominal=True)
 
 
 def bind_captured_proofs(current,keys):
@@ -315,6 +351,37 @@ def selected_replacement(current,name,before,after,*,mode=None):
     return result
 
 
+class PreparedGeneration:
+    def __init__(self,current,batch):
+        self.current,self.batch=current,batch
+        self.owned_proof_work={'scope':'complete native owned generation','logical_batch':batch.ledger()}
+        self.changes={}
+    def commit(self):return self.current.publish_batch(self.batch)
+
+
+def generation_changes(current,batch):
+    generation=batch.generation
+    if generation['coverage']!='complete_owner':raise ValueError('unknown output generation')
+    document=generation['document']
+    # The full producer, not old component descriptors, supplies these records.
+    dc.validate(document,current.original)
+    after=generation_records(document,generation['owned_bodies'],current.raw)
+    if any(sk(current.owner,name) in after for name in generation['removed']):
+        raise ValueError('complete generation retains an explicitly withdrawn family')
+    before=dict(current.store.items(current.tree,current.owner+SEP))
+    # Lexical records are independent only when the producer did not author them.
+    for name in generation['ignored']:
+        prefix=(rk(current.owner,name,''),mk(current.owner,name,''))
+        keys={key for key in before|after if key==sk(current.owner,name) or key.startswith(prefix)}
+        for key in keys:
+            if key in before:after[key]=before[key]
+            else:after.pop(key,None)
+    changes={key:after.get(key) for key in before.keys()|after.keys() if before.get(key)!=after.get(key)}
+    return changes,{'scope':'complete_owner','before_records_read':len(before),'after_records_constructed':len(after),
+        'changed_records':len(changes),'absence_claims':len(after.keys()-before.keys()),
+        'retractions':len(before.keys()-after.keys()),'source_units':len(document['source_selections'])}
+
+
 def _publish_batch(self,batch):
     """One typed semantic generation, one direct-extent root, no materializer."""
     from . import definition_physical_policy as physical
@@ -327,47 +394,52 @@ def _publish_batch(self,batch):
         if batch.reconcile is None:raise cc.DefinitionDependencyConflict(['exact parent'])
         batch.reconcile(self,live)
     else:live=self
-    changes={}
-    for group in batch.groups:
-        if group.logical_expected is None:raise ValueError('append batch lacks logical input claims')
-        for key,before in group.logical_expected.items():
-            if live.logical_claim(group.path,key)!=before:raise cc.DefinitionDependencyConflict([group.path+'/'+key])
-        pairs=list(group.records.values())
-        if group.path==owned.GROUP:
-            changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs],[p['after'] for p in pairs]))
-        elif group.path=='policy/custom_structs':
-            changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],
-                [p['after'] for p in pairs if p['after'] is not None]))
-        else:raise ValueError('append batch family unsupported')
-    declarations=batch.semantic['declarations']
-    before,after=declarations['before'],declarations['after']
-    changes.update(selected_replacement(live,'source_globals/declarations',before,after))
-    def names(rows):return _namespace({'source_globals':{'labels':[],'runtime_aliases':[],'declarations':rows}})
-    oldnames,newnames=names(before),names(after)
-    for name in oldnames.keys()|newnames.keys():
-        key=live.owner+SEP+'namespace'+SEP+name
-        actual=live.logical_namespace(name)
-        expected=resources.freeze(oldnames.get(name))
-        if canonical(actual)!=canonical(expected):raise cc.DefinitionDependencyConflict(['nominal namespace '+name])
-        changes[key]=newnames.get(name)
-    if batch.annotations:
-        note=batch.annotations
-        # Require exact selected authoring source; notes may not drift to a new body.
-        for key,descriptor in note['source_claims'].items():
-            if live.logical_claim(owned.GROUP,key)!=self.logical_claim(owned.GROUP,key):
-                raise cc.DefinitionDependencyConflict(['comment source '+key])
-        changes.update(selected_replacement(live,note['path'],note['before'],note['after']))
+    if batch.generation is not None:
+        changes,generation_work=generation_changes(live,batch)
+    else:
+        changes={}
+        for group in batch.groups:
+            if group.logical_expected is None:raise ValueError('append batch lacks logical input claims')
+            for key,before in group.logical_expected.items():
+                if live.logical_claim(group.path,key)!=before:raise cc.DefinitionDependencyConflict([group.path+'/'+key])
+            pairs=list(group.records.values())
+            if group.path==owned.GROUP:
+                changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs],[p['after'] for p in pairs]))
+            elif group.path=='policy/custom_structs':
+                changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],
+                    [p['after'] for p in pairs if p['after'] is not None]))
+            else:raise ValueError('append batch family unsupported')
+        declarations=batch.semantic['declarations']
+        before,after=declarations['before'],declarations['after']
+        changes.update(selected_replacement(live,'source_globals/declarations',before,after))
+        def names(rows):return _namespace({'source_globals':{'labels':[],'runtime_aliases':[],'declarations':rows}})
+        oldnames,newnames=names(before),names(after)
+        for name in oldnames.keys()|newnames.keys():
+            key=live.owner+SEP+'namespace'+SEP+name
+            actual=live.logical_namespace(name)
+            expected=resources.freeze(oldnames.get(name))
+            if canonical(actual)!=canonical(expected):raise cc.DefinitionDependencyConflict(['nominal namespace '+name])
+            changes[key]=newnames.get(name)
+        if batch.annotations:
+            note=batch.annotations
+            # Require exact selected authoring source; notes may not drift to a new body.
+            for key,descriptor in note['source_claims'].items():
+                if live.logical_claim(owned.GROUP,key)!=self.logical_claim(owned.GROUP,key):
+                    raise cc.DefinitionDependencyConflict(['comment source '+key])
+            changes.update(selected_replacement(live,note['path'],note['before'],note['after']))
     tree=self.store.stage(changes,expected=live.root_binding)
     proposed=AppendCurrent(self.store,tree,self.owner,self.store.bound_source)
-    if not physical.readonly_source_replacement(live,{owned.GROUP:proposed.manifest['groups'][owned.GROUP]},batch.native_results):
+    if batch.generation is None and batch.groups and not physical.readonly_source_replacement(live,{owned.GROUP:proposed.manifest['groups'][owned.GROUP]},batch.native_results):
         raise ValueError('append native contribution class is not closed; no fallback')
-    proof_changes=bind_captured_proofs(proposed,batch.semantic['proof_keys'])
+    proof_keys=([name for name in proposed.manifest['groups'] if name.startswith(('source_type_inputs/','source_routine_boundaries/'))] if batch.generation is not None else batch.semantic['proof_keys'])
+    proof_changes=bind_captured_proofs(proposed,proof_keys)
     pin=self.store.commit(proof_changes,expected=live.root_binding,staged=tree)
     changed=AppendCurrent(self.store,self.store.resolve(pin),self.owner,self.store.bound_source)
-    changed.commit_profile={'scope':'append_owned_field_note','effective_parent_revision':live.revision,
+    changed.commit_profile={'scope':('append_complete_owned_generation' if batch.generation is not None else 'append_owned_annotation' if not batch.groups else 'append_owned_field_note'),'effective_parent_revision':live.revision,
         'reconciled_components':len(batch.groups),'work':dict(self.store.work),'logical_batch':batch.ledger(),
         'action_id':f'definition-append-semantic:{live.revision}:{live.root_binding.snapshot}:{pin.revision}:{pin.snapshot}'}
-    changed.intent_details=batch.semantic['authored']
+    if batch.generation is not None:changed.commit_profile['generation_work']=generation_work
+    changed.intent_details=batch.semantic['authored'] if batch.semantic is not None else []
     return changed
 
 
@@ -380,17 +452,39 @@ def inverse(current,action_id):
     if len(parts)!=5 or parts[0]!='definition-append-semantic':raise ValueError('append inverse needs its exact committed action')
     before_pin=RootPin(parts[1],parts[2]);after_pin=RootPin(parts[3],parts[4])
     before=current.store.resolve(before_pin);after=current.store.resolve(after_pin)
-    changes={}
+    changes={};conflicts=[]
     for key in current.store.diff(before,after,current.owner+SEP):
         old=current.store.get(before,key);saved=current.store.get(after,key)
-        if current.store.get(current.tree,key)!=saved:raise cc.DefinitionDependencyConflict(['inverse '+key])
+        if current.store.get(current.tree,key)!=saved:conflicts.append(key)
         changes[key]=old
+    def composed_inverse():
+        prior=current.store.open_current(revision=before_pin)
+        saved=current.store.open_current(revision=after_pin)
+        # Authored lexical replacement cannot be silently preserved as if undone.
+        if prior.value('policy/entry_comments')!=saved.value('policy/entry_comments'):
+            raise cc.DefinitionDependencyConflict(['inverse '+key for key in conflicts])
+        from amiga_reversing.disasm.restoration_owner_composition import compose
+        document,profile=compose(saved.document(),prior.document(),current.document(),
+            current.store.target_directory,current.store.bound_source)
+        # Same proven accepted-output composition as forward publication. No
+        # metadata-only counter merge and no refreshed stale native certificate.
+        bodies=owned.owned_body_proof(document)
+        changed=current.prepare_update(document,ignore_groups={'policy/entry_comments','review_notes'},owned_bodies=bodies).commit()
+        changed.commit_profile['dependency_composition']=profile
+        return changed
+    if conflicts:return composed_inverse()
     if not changes:raise ValueError('append inverse has no committed delta')
     tree=current.store.stage(changes,expected=current.root_binding)
     proposed=AppendCurrent(current.store,tree,current.owner,current.store.bound_source)
     proof_keys={key.split(SEP,3)[2] for key in changes if key.startswith(current.owner+SEP+'r'+SEP) and key.split(SEP,3)[2].startswith((scopes.PREFIX,scopes.ROUTINES))}
     for name in proof_keys:
+        if name not in proposed.manifest['groups']:continue
         record=proposed.value(name)
-        if not scopes.current_dependencies(record,proposed):raise cc.DefinitionDependencyConflict(['inverse proof '+name])
+        # An explicit unqualified record carries no permission to run selected
+        # analysis. Preserve that unknown state; do not demand or invent a proof.
+        if record.get('closed') is False and not record.get('eligible',False):continue
+        if not scopes.current_dependencies(record,proposed):
+            if current.revision!=after_pin.revision:return composed_inverse()
+            raise cc.DefinitionDependencyConflict(['inverse proof '+name])
     pin=current.store.commit({},expected=current.root_binding,staged=tree)
     return AppendCurrent(current.store,current.store.resolve(pin),current.owner,current.store.bound_source)

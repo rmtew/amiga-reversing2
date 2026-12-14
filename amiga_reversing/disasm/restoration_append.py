@@ -223,11 +223,12 @@ def execute(directory,target_id,body,*,project_root):
         return {**normal._revision(current),'ready':True,'job':job(current,body.get('job_id')),
                 'admission':receipt,'semantic_analysis_runs':0,'storage_backend':'append-first'}
     if operation=='inspect':
-        if body.get('row_kind','instruction')!='instruction':raise ValueError('append fixture inspect producer unsupported; no storage fallback')
         result=normal._inspect(current,target_id,body)
         if body.get('include_outgoing_references'):normal._require(current,body.get('expected_revision'))
         normal._check_current_inspect(current)
         return result
+    if operation=='query' and body.get('kind')=='instruction_inputs':
+        result=normal._observed_inputs(current,body);normal._check_current_inspect(current);return result
     if operation=='query' and body.get('kind')=='references':
         if body.get('direction')!='outgoing' or type(body.get('source_offset')) is not int:
             raise ValueError('append fixture requires selected outgoing references; no storage fallback')
@@ -242,10 +243,17 @@ def execute(directory,target_id,body,*,project_root):
         from amiga_reversing.tools.definition_append_current import inverse
         changed=inverse(current,body.get('action_id'))
         return {**normal._revision(changed),'saved':True,'storage_backend':'append-first','semantic_analysis_runs':0}
+    if operation=='interpret':
+        if body.get('command_id')=='comment.edit':return normal._interpret(current,target_id,body)
+        from . import restoration_current_semantics as semantics
+        if body.get('command_id') not in semantics.COMMANDS|set(normal.SCOPED_OWNERS)|normal.SCOPED_SEEDS|{'label.rename'}:
+            raise ValueError('append intent has no owned semantic generation; no storage fallback')
+        return normal._semantic_interpret(current,target_id,body)
     if operation=='interpret_batch':
         normal._require(current,body.get('expected_revision'))
         entries=body.get('entries',[])
-        if not entries or any(e.get('command_id') not in {'target.custom_struct_field.rename','comment.edit'} for e in entries):
+        from . import restoration_current_semantics as semantics
+        if not entries or any(e.get('command_id') not in semantics.COMMANDS|set(normal.SCOPED_OWNERS)|normal.SCOPED_SEEDS|{'label.rename','comment.edit'} for e in entries):
             raise ValueError('append fixture operation unsupported; no storage fallback')
         return normal._semantic_batch(current,target_id,body)
     raise ValueError('append fixture operation unsupported; no storage fallback: '+str(operation))

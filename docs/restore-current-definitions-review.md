@@ -14841,3 +14841,113 @@ frozen overlap 1/2.78 s, cap cohort 5/13.85 s, default/extent controls 23/1.25 s
 coverage-credit/specialist-scope unit controls also pass separately.
 No full compatibility suite, repeated warm loop, media build, unchanged native
 compile, migration, production/default switch, targets, private media or FOFT.
+
+## Complete semantic generations after 0b0a9646
+
+[Updated 52-row matrix, exact receipts and remaining reds](validation/restore-append-semantic-generation-v1.json).
+This is a publication **correctness** cut on fresh public append stores, not
+bounded broader analysis or replacement readiness. No full inventory rerun:
+the last integrated baseline stays pinned at 31a4481f (0/52 then); the five
+focused scenarios below now pass without granting credit to the other 47.
+
+The shared reducer's wider native result now crosses `MutationBatch` as one
+complete owner generation before physical encoding. It binds immutable subject,
+canonical owner and exact parent, actual owned body payload, complete semantic
+outputs and explicit removals/lexical ignores. The exact owner root is a coarse
+positive/absence/namespace claim; it is **not** a selected dependency frontier.
+The existing canonical primary encoder serves both admission and generations.
+It emits typed record replacements, retractions and namespace records, then the
+same append stage/commit/final byte guard publishes them. Selected mutations,
+annotations and complete generations share that publisher and exact-pin action.
+No old indexes/components, second authority or replay are used.
+
+Initial admission keeps its existing class guard. A wider native generation may
+invalidate the narrow nominal-consumer certificate: that marker remains unknown
+and selected analysis widens/refuses. An unqualified `closed=false` type record
+is not a certificate and grants no permission; inverse preserves it as unknown.
+Qualified stale certificates are still checked. Full capture must provide exact
+complete owned body payload/binding, and semantic dependencies cannot be ignored.
+
+Independent data-owner assertions were previously lost behind the virtual
+`source_policy_inputs` physical-policy facade. They are now actual primary
+records reconstructed in the producer document; the capability remains derived.
+The worker operation frame spans native work through action metadata and final
+result checks, retiring access through expired logical capabilities. Producers
+that still need physical component preparation explicitly widen on append until
+they emit the logical contract. Default storage remains necessary and its
+encoding/authority is unchanged.
+
+Forward and inverse independent composition use the existing accepted-output
+composer. No metadata-only merge or stale digest refresh was added. An authored
+comment cannot be silently preserved while claiming it was undone. The normal
+comment API now emits a source-bound annotation batch through the same writer,
+allowing useful foreground annotation while a semantic result is held.
+
+| Existing focused scenario | Actual result |
+|---|---|
+| `types_create_change_remove` | **Correctness pass**: add/edit/field withdrawal/type rename/removal, real helper operand changes, exact inverse, fresh reopen and clean oracle. |
+| `layouts_create_change_remove` | **Correctness pass**: create/rename/resize/remove, exact owned source and inverse. |
+| `callers_shared_storage` | **Correctness pass**: actual input/effect replacement/retraction/rejoin and storage consumers; declared pointer role never becomes an invented physical pointee. |
+| `concurrent_semantic_independent` | **Correctness pass**: two real native jobs, independent source + foreground note preserved with zero discard/retry, non-LIFO selective undo and actual later overlap refusal. |
+| `concurrent_conflict` | **Correctness pass**: accepted overlapping result preserved and stale background publication refused; explicit refresh succeeds. |
+
+The final focused run also checks **all definition families**, exact fact/label/
+request occurrence multisets, spans/dispatch/ownership, full structured source
+and converged-input observations against independent clean native analysis.
+The old adapter had relied on a component `row_identity` flag not present on
+this primary; it no longer skips these assertions. An earlier guarded run of the
+same five scenarios forbids real component `_put_bytes` on append roots. Original
+case timing assertions pass in the final run; that is not paced warm 250 ms or
+broad-scale qualification.
+
+Additional real-route controls pass: pinned raw and single canonical-disk type
+rename reaches dependent source/references, cold process readback and exact
+inverse; missing/wrong owned native payload refuses; semantic elision refuses;
+actual original/new extent mutation after HEAD sync but before final checking
+refuses without advancing HEAD. A first job held **after** native completion
+refuses after another client genuinely commits a shared Pair definition change.
+One normal structured-storage binding is independently verified byte-exact with
+native+vasm from its exact physical root. No media builder or private input.
+
+**Work/resource gate remains red.** Full generations still load the owner and
+construct its entire canonical record set. Only changed records/ancestors are
+persisted, but this does not make preparation or final authentication bounded.
+The strict raw/disk 0/64 tests finish, read back and undo correctly, then fail the
+unchanged v27 caps and no-unrelated-payload requirement:
+
+| Pinned type rename | Materialized rows | Primary records read/constructed | Index hash/parse/write B | Lookups | Under-lock index hash B | Native allocation requests / requested B |
+|---|---:|---:|---:|---:|---:|---:|
+| Raw base | 33 | 255 / 255 | 697,221 / 174,421 / 64,553 | 4,654 | 192,408 | 449 / 3,753,059 |
+| Raw +64 code | 609 | 2,559 / 2,559 | 5,141,623 / 1,207,914 / 409,571 | 52,469 | 1,646,402 | 6,090 / 47,645,973 |
+| Disk base | 33 | 255 / 255 | 651,576 / 169,579 / 60,703 | 4,673 | 173,734 | 449 / 3,753,059 |
+| Disk +64 code | 609 | 2,559 / 2,559 | 4,736,520 / 1,123,802 / 398,073 | 52,496 | 1,508,026 | 6,088 / 47,580,421 |
+
+Changed records grow 59→251; native source units 7→135. File/directory barriers
+stay 2/1. Requested bytes are allocator request traffic, not live/peak/RSS;
+Python document + body freezing and canonical record construction also remain
+full-owner work. A new stats-only full-generation JSON serialization was removed
+rather than charge an ordinary edit for serializing its input twice just to
+count it. No memory-capacity, hardware-cache or 250 ms improvement is claimed.
+The old 49-entry/350-call limits remain unchanged, not qualified by these different
+broader operations. Narrow field+note still passes all five original v27 cohorts.
+
+Next shared dependency is a precise producer-owned frontier: selected typed
+inputs, complete output contributions and cold proof replacements must enter
+this same batch without full `document()`/scope recapture or global record
+compilation. This is an upstream ownership/preparation boundary, not a reason to
+tune index geometry. Cross-canonical-owner callable outputs and whole disk
+project/source authority remain separate blockers. Materialized physical type
+shape changes and unproved alias/escape classes retain conservative refusals;
+no new default or general operation coverage is inferred.
+
+Process receipts include every focused iteration and failure. Final strong
+five-case run: 71.86 s; guarded five-case/fault stage: 71.63 s, with two pinned
+setup failures caused by missing required expected revision (fixed without
+relaxing the guard). Final seven pinned/ownership/mutation controls: 11.48 s;
+last three pinned/semantic-elision supplements: 7.11 s; frozen bytes/shared-type
+post-native conflict: 2/7.16 s; strict work: two intentional reds/11.76 s; preserved
+caps: 5/14.06 s; unchanged extent/resource controls: 46/6.91 s. A temporary
+first-mismatch probe had a multiprocessing bootstrap error and gets no pass
+credit; the final normal runner proves the actual fix. Native ddc6a2a2… reused,
+zero builds, zero integrated sweeps or paced timing loops. Legacy policy,
+existing stores, defaults/authority, targets, private media and FOFT unchanged.

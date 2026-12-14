@@ -88,6 +88,10 @@ def assert_control_definition_equivalence(saved, clean):
             check(saved[family]==clean[family], 'saved '+family+' differs from clean analysis')
 
 
+from amiga_reversing.tools.definition_resources import scoped as _resource_scoped
+
+
+@_resource_scoped
 def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None, control_occurrences=False):
     """Independent full-analysis oracle, off the timed authoring path."""
     import contextlib
@@ -115,7 +119,7 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None, con
             observe(document, clean, artifact)
     check(expected.replace('\r\n', '\n').endswith(text), 'saved source differs from independent clean analysis')
     if current:
-        if control_occurrences or owner.manifest['groups']['definitions/facts'].get('row_identity') == cc.CONTROL_SITES:
+        if control_occurrences or getattr(owner.store,'backend',None)=='append-first' or owner.manifest['groups']['definitions/facts'].get('row_identity') == cc.CONTROL_SITES:
             assert_control_definition_equivalence(document['definitions'],clean['definitions'])
         from amiga_reversing.tools import source_symbol_program
         if source_symbol_program.present(document):

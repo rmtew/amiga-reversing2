@@ -1383,6 +1383,8 @@ def owned_record_claim(current,name,definition=None):
 
 def save(current, directory, source, intents, *, pending, objects, comments):
     """One native region/reader transaction on the shared atomic publisher."""
+    if getattr(current.store,'backend',None)=='append-first':
+        raise scopes.WiderAnalysisRequired('regional producer requires complete logical publication output')
     import time
 
     from amiga_reversing.disasm import restoration_definition_intents as definitions

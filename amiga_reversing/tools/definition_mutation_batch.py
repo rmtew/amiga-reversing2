@@ -84,14 +84,38 @@ class MutationBatch:
     semantic:object
     reconcile:object
     native_results:tuple
+    generation:object=None
 
     @classmethod
     def prepare(cls,current,groups,claims,*,annotations=None,semantic=None,reconcile=None,native_results=()):
         _auth();groups=tuple(groups)
         if len({g.path for g in groups})!=len(groups):raise ValueError('duplicate mutation family')
-        if not groups or any(g.owner!=owner(current) or g.revision!=current.revision or g.pin!=current.root_binding for g in groups):
+        if (not groups and not annotations) or any(g.owner!=owner(current) or g.revision!=current.revision or g.pin!=current.root_binding for g in groups):
             raise ValueError('mixed prepared owners/revisions')
         return cls(owner(current),current.revision,current.root_binding,resources.current(),groups,resources.freeze(claims),resources.freeze(annotations),resources.freeze(semantic),reconcile,tuple(native_results))
+    @classmethod
+    def complete_generation(cls,current,document,owned_bodies,*,ignored=(),removed=()):
+        """Complete wider producer output, before any physical record encoding.
+
+        Scope is the full accepted owner, not an inferred regional read set.
+        A moved parent must compose through the existing semantic reconciler.
+        """
+        _auth()
+        if set(ignored)-{'policy/entry_comments','review_notes'}:
+            raise ValueError('complete generation cannot ignore semantic dependencies')
+        if owned_bodies is None:raise ValueError('complete generation needs native owned body output')
+        for key,value in current.manifest['header'].items():
+            if document.get(key)!=value:raise ValueError('generation changed immutable subject: '+key)
+        from amiga_reversing.disasm import restoration_owner_definitions as owners
+        from . import source_definition_records as source
+        source.require_owned_body_output(document,{'owned_body_output':owned_bodies})
+        owners.validate(document)
+        generation=resources.freeze({'document':document,'owned_bodies':owned_bodies,
+            'ignored':sorted(ignored),'removed':sorted(removed),'coverage':'complete_owner'})
+        return cls(owner(current),current.revision,current.root_binding,resources.current(),(),
+            resources.freeze({'parent':current.revision,'scope':'complete_owner','namespace':'complete_owner'}),
+            None,None,None,(),generation)
+
     def group(self,path):return next(g for g in self.groups if g.path==path)
     def require(self,current):
         if self.frame is None or self.frame is not resources.current():raise ValueError('prepared operation lifetime ended')
@@ -108,4 +132,6 @@ class MutationBatch:
                 'key_claims':sum(len(g.expected) for g in self.groups),
                 'payloads':sum(len(g.payloads) for g in self.groups),
                 'canonical_payload_bytes':sum(len(raw) for g in self.groups for _,raw in g.payloads),
-                'annotation_records':len(self.annotations['keys']) if self.annotations else 0}
+                'annotation_records':len(self.annotations['keys']) if self.annotations else 0,
+                **({'generation_units':len(self.generation['document']['source_selections']),
+                    'owned_body_units':len(self.generation['owned_bodies']['units']),'scope':'complete_owner'} if self.generation is not None else {})}

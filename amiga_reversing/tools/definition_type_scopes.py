@@ -1115,6 +1115,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             pending.update(reconciliation=profile,scope=profile['scope'],outcome='accepted',result_revision=changed.revision,
                 reconciled_components=changed.commit_profile['reconciled_components'],seconds=profile['seconds'])
         return changed
+    if getattr(current.store,'backend',None)=='append-first':
+        raise WiderAnalysisRequired('selected producer requires a complete logical output batch')
     return materialize(None)
 
 
