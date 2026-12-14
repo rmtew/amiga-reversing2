@@ -16486,3 +16486,55 @@ changed. No native rebuild or integrated suite ran. The next append prerequisite
 is genuine multi-owner admission/source authority and the normal definitions
 reader; the fixture remains red until the complete downstream scenario runs.
 Neither is implemented while the identity decision is pending in this checkpoint.
+
+
+## Approved authored identity — a0f0ae63
+
+Richard selected **Keep identity through renames**
+(`Sentinel_41ad95f32e10819180fb8f65b6eb4c1b`). This supersedes the pending
+choice above: a producer-qualified subject survives rename/move and layout
+changes, genuine delete/recreate gets a fresh subject, and conflict-free exact
+inverse restores the old subject and its references. An occupied original name
+must refuse without modifying either subject. Stale edits must not alias a
+recreated same-name subject. The existing whole-primary contract records this
+rule; no physical encoding, legacy policy or format adoption follows from it.
+
+The shared full/selected handoff must carry an `authored_subject` with canonical
+owner/family producer and opaque subject ID. Namespace spelling is a binding
+within that same generation; it is not the subject. A rename may therefore have
+two changed namespace keys while preserving subject identity. Native numeric
+slots remain checked operation-local translation, not the portable subject.
+No ID is fabricated from a new digest or refreshed proof to make the tests pass.
+
+`tests/test_restore_authored_identity.py` drives two normal clients on fresh
+opt-in raw/disk stores. Client one renames Pair, client two attempts a stale edit
+and creates a new identical-layout Pair or an unrelated note. Cold source and
+stored type observations, occupied-name refusal, exact inverse and restart are
+executable. The required authored subject/reference checks stay red. The normal
+seven-case run at `a459a050` has **1 control pass / 6 required reds**; the corrected
+namespace-independent handoff selector at `a0f0ae63` has **1 control pass / 2 reds
+in 4.70 s**. These overlap and are not added into an integrated total. Exact case
+properties and failures are in receipt `approved_authored_identity_v9`.
+
+| Tested boundary | Result |
+|---|---|
+| Raw/disk unrelated note | Rename and source survive cold reopen; stale request refuses; inverse preserves note, then note inverse returns exact old revision. Required subject assertion fails: type records have no authored identity. |
+| Raw/disk recreated Pair | New Pair and RenamedPair coexist after cold reopen; stale old-revision request refuses. Rename inverse leaves HEAD/types unchanged but reports `missing independent owner definitions`, not occupied Pair. Undo of the new Pair then refuses on `source_routine_boundaries/0000002e`. Remaining identity/exact cleanup assertions are unexecuted. |
+| Full/selected producer handoff | Actual accepted records lack producer-qualified subject on both sides. Equality is checked across before/after records independently of namespace key; no same-key requirement is imposed. |
+
+The next code boundary is concrete: `CustomStructMetadata` and its shared
+reducer have no authored subject; full admission and selected producers cannot
+preserve one. `canonical_observation_types` / `native_observation_types` still
+bind nominal references by owner/name, and selected declarations lower through
+ordinal+1. The same accepted-program generation must own the type subject,
+namespace binding and nominal references before full/selected outputs can carry
+and retract them soundly. Merely attaching an ID to a batch, rekeying names or
+retaining an independent ID map would leave those consumers unchanged and does
+not satisfy the approved contract. This checkpoint pins the failing boundary;
+it does not implement that producer replacement or select storage.
+
+No production code or native engine changed. Existing integrity, caps,
+allocation and 250 ms gates remain unchanged and unqualified here. Multi-owner
+append admission and definitions-reader reds from the independent checkpoint
+remain separate. No new full-byte rebuild, integrated suite, default change,
+migration, private media or target work occurred after the identity decision.

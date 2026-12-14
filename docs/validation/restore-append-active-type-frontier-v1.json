@@ -13699,6 +13699,856 @@
       }
     ]
   },
+  "approved_authored_identity_v9": {
+    "classification": {
+      "full_selected_handoff": "Before and after policy records carry no authored_subject. Rename has separate namespace-key replacement/retraction; key change itself is not an identity error. Required producer-qualified subject equality fails.",
+      "raw_disk_note": "Cold renamed source, stale-revision refusal, independent note preservation and exact final inverse succeed, then required authored-subject assertion fails. Identity remains unqualified.",
+      "raw_disk_occupied_name": "Normal rename and identical-layout new Pair creation succeed; renamed source survives cold reopen. Old rename inverse refuses with missing independent owner definitions, unchanged HEAD. New Pair creation inverse then refuses source_routine_boundaries/0000002e; no exact cleanup qualification.",
+      "reference_identity": "Visible names/source are checked but no original/new subject or reference identity claim can be made until full and selected producer handoff exists."
+    },
+    "commands": [
+      "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_authored_identity.py tests/test_restore_primary_state_design.py",
+      "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_primary_state_design.py"
+    ],
+    "concrete_boundary": [
+      "CustomStructMetadata has no authored subject; reducer chooses owners by name and reconstruction omits authored identity.",
+      "canonical_observation_types/native_observation_types bind resolved_nominal by owner/name; selected declaration imports lower through ordinal+1. Neither represents continuing authored subject.",
+      "MutationBatch semantic records and full generation carry values but no shared producer-qualified authored-definition/reference contract.",
+      "Implement subject ownership in the shared accepted-program generation and reducer before selecting physical encoding; cannot qualify by adding a name digest or refreshing proofs."
+    ],
+    "decision": {
+      "reference": "Sentinel_41ad95f32e10819180fb8f65b6eb4c1b",
+      "rules": [
+        "producer-qualified subject stable on rename/move/layout edit",
+        "genuine delete/recreate creates new subject",
+        "conflict-free exact inverse restores original subject and references",
+        "occupied old name refuses without modifying either subject",
+        "stale edits must not alias a recreated subject"
+      ],
+      "selection": "Keep identity through renames"
+    },
+    "engine_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+    "matrix_sha256": "7eb10021eb1ca485a77d9c6d1619adde9e9214d3b5173c7e537608fa789bdf70",
+    "namespace_independent_handoff_run": {
+      "cases": [
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed_control",
+          "seconds": 0.277,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets"
+        },
+        {
+          "failure": "AssertionError: ('WHOLE_PRIMARY_IDENTITY: full/selected handoff lacks producer-qualified authored subject', [{'after': 'RenamedPair', ..., 'before_subject': None, ...}, {'after': None, 'after_subject': None, 'before': 'Pair', 'before_subject': None, ...}])\nassert (False)\n +  where False = isinstance(None, dict)",
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": false,
+              "generation_marker": {
+                "meaning": "f4ed88934f6365a13caca129ed2d305e729f36519375e2c7765dee8e5684a95a",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "amiga_restore_contract_4z7ls_pg",
+              "type_changes": [
+                {
+                  "after": "RenamedPair",
+                  "after_subject": null,
+                  "before": null,
+                  "before_subject": null,
+                  "key": "RenamedPair"
+                },
+                {
+                  "after": null,
+                  "after_subject": null,
+                  "before": "Pair",
+                  "before_subject": null,
+                  "key": "Pair"
+                }
+              ]
+            }
+          },
+          "result": "required_red",
+          "seconds": 1.728,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[False]"
+        },
+        {
+          "failure": "AssertionError: ('WHOLE_PRIMARY_IDENTITY: full/selected handoff lacks producer-qualified authored subject', [{'after': 'RenamedPair', ..., 'before_subject': None, ...}, {'after': None, 'after_subject': None, 'before': 'Pair', 'before_subject': None, ...}])\nassert (False)\n +  where False = isinstance(None, dict)",
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": true,
+              "generation_marker": {
+                "meaning": "95a07c1f4e186c2202e77e33d9831a7104cbc55529d819a172998ad046ce2133",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "main",
+              "type_changes": [
+                {
+                  "after": "RenamedPair",
+                  "after_subject": null,
+                  "before": null,
+                  "before_subject": null,
+                  "key": "RenamedPair"
+                },
+                {
+                  "after": null,
+                  "after_subject": null,
+                  "before": "Pair",
+                  "before_subject": null,
+                  "key": "Pair"
+                }
+              ]
+            }
+          },
+          "result": "required_red",
+          "seconds": 1.662,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[True]"
+        }
+      ],
+      "elapsed_seconds": 4.7,
+      "junit_sha256": "49294a00af0ac55354cb2fb83b41499fe9d762e28a0ed57814fb36df0aaa27b3",
+      "source_commit": "a0f0ae63"
+    },
+    "normal_lifecycle_run": {
+      "cases": [
+        {
+          "failure": "Failed: AUTHORED_IDENTITY_INVERSE: rollback: dependency_conflict: current semantic definitions changed (inverse proof source_routine_boundaries/00000060); refresh and retry",
+          "properties": {
+            "authored_identity_first_blocker": {
+              "cold_types": [
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:6812674169c51d0e8300ac75a41c2e0d381117b018fcbae7271c6faa4576b38d",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "disk": false,
+              "error": "rollback: dependency_conflict: current semantic definitions changed (inverse proof source_routine_boundaries/00000060); refresh and retry",
+              "head_unchanged": true,
+              "occupied_inverse_refusal": "rollback: dependency_conflict: missing independent owner definitions",
+              "original": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "stage": "inverse new same-name subject",
+              "unexecuted": [
+                "restore original subject after freeing name",
+                "authored subject/reference identity qualification"
+              ]
+            }
+          },
+          "result": "required_red",
+          "seconds": 5.783,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[occupied_name-False]"
+        },
+        {
+          "failure": "Failed: AUTHORED_IDENTITY_INVERSE: rollback: dependency_conflict: current semantic definitions changed (inverse proof source_routine_boundaries/00000060); refresh and retry",
+          "properties": {
+            "authored_identity_first_blocker": {
+              "cold_types": [
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "current_definition:e1718d2de811223892099314054beb3fc5b6e5eb99ead028be932f1920c66abe",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "current_definition"
+                }
+              ],
+              "disk": true,
+              "error": "rollback: dependency_conflict: current semantic definitions changed (inverse proof source_routine_boundaries/00000060); refresh and retry",
+              "head_unchanged": true,
+              "occupied_inverse_refusal": "rollback: dependency_conflict: missing independent owner definitions",
+              "original": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "stage": "inverse new same-name subject",
+              "unexecuted": [
+                "restore original subject after freeing name",
+                "authored subject/reference identity qualification"
+              ]
+            }
+          },
+          "result": "required_red",
+          "seconds": 5.089,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[occupied_name-True]"
+        },
+        {
+          "failure": "AssertionError: ('AUTHORED_IDENTITY: full admission and selected producer lack producer-qualified subject', {'after_inverse_types': [{......}], 'disk': False, 'exact_final_revision': 'e7c9c61f452c2e30a345614e4e3e5e229745a6a394a704ba6636e999090a85ad', ...})\nassert (None is not None)",
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "cold_types": [
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "disk": false,
+              "exact_final_revision": "e7c9c61f452c2e30a345614e4e3e5e229745a6a394a704ba6636e999090a85ad",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": null,
+              "original": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "unrelated_note"
+            }
+          },
+          "result": "required_red",
+          "seconds": 3.962,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[unrelated_note-False]"
+        },
+        {
+          "failure": "AssertionError: ('AUTHORED_IDENTITY: full admission and selected producer lack producer-qualified subject', {'after_inverse_types': [{... ...}], 'disk': True, 'exact_final_revision': '78ab16424cf26a7af90fd67121a27621188d9b6b2389195c1f68f0e367940027', ...})\nassert (None is not None)",
+          "properties": {
+            "approved_identity_lifecycle": {
+              "after_inverse_types": [
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Pair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "cold_types": [
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "second",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "RenamedPair",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                },
+                {
+                  "available_since": "1.0",
+                  "base_offset": 0,
+                  "base_struct": null,
+                  "citation": "Public record contract.",
+                  "fields": [
+                    {
+                      "available_since": "1.0",
+                      "name": "other",
+                      "named_base": null,
+                      "offset": 2,
+                      "pointer_struct": null,
+                      "size": 2,
+                      "struct": null,
+                      "type": "WORD",
+                      "value_kind": "scalar"
+                    }
+                  ],
+                  "name": "Other",
+                  "review_status": "seeded",
+                  "seed_origin": "manual_analysis",
+                  "size": 4,
+                  "source": "target_metadata"
+                }
+              ],
+              "disk": true,
+              "exact_final_revision": "78ab16424cf26a7af90fd67121a27621188d9b6b2389195c1f68f0e367940027",
+              "identity_source": "existing accepted policy rows; no manufactured subject",
+              "occupied_refusal": null,
+              "original": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "Pair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "renamed": {
+                "available_since": "1.0",
+                "base_offset": 0,
+                "base_struct": null,
+                "citation": "Public record contract.",
+                "fields": [
+                  {
+                    "available_since": "1.0",
+                    "name": "second",
+                    "named_base": null,
+                    "offset": 2,
+                    "pointer_struct": null,
+                    "size": 2,
+                    "struct": null,
+                    "type": "WORD",
+                    "value_kind": "scalar"
+                  }
+                ],
+                "name": "RenamedPair",
+                "review_status": "seeded",
+                "seed_origin": "manual_analysis",
+                "size": 4,
+                "source": "target_metadata"
+              },
+              "rival": "unrelated_note"
+            }
+          },
+          "result": "required_red",
+          "seconds": 4.221,
+          "test": "tests.test_restore_authored_identity::test_normal_authored_type_identity_collision_and_inverse[unrelated_note-True]"
+        },
+        {
+          "failure": null,
+          "properties": {},
+          "result": "passed_control",
+          "seconds": 0.189,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets"
+        },
+        {
+          "failure": "AssertionError: ('WHOLE_PRIMARY_IDENTITY: selected continuing-subject rule missing', [{'after': 'RenamedPair', 'before': None, 'key': 'RenamedPair'}, {'after': None, 'before': 'Pair', 'key': 'Pair'}])\nassert 0 == 1\n +  where 0 = len([])",
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": false,
+              "generation_marker": {
+                "meaning": "04040d537eb7338d7a8b494ab7f61881154c7222114af5e32c49c4cde6929810",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "amiga_restore_contract_64ng4a7_",
+              "type_changes": [
+                {
+                  "after": "RenamedPair",
+                  "before": null,
+                  "key": "RenamedPair"
+                },
+                {
+                  "after": null,
+                  "before": "Pair",
+                  "key": "Pair"
+                }
+              ]
+            }
+          },
+          "result": "required_red",
+          "seconds": 1.531,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[False]"
+        },
+        {
+          "failure": "AssertionError: ('WHOLE_PRIMARY_IDENTITY: selected continuing-subject rule missing', [{'after': 'RenamedPair', 'before': None, 'key': 'RenamedPair'}, {'after': None, 'before': 'Pair', 'key': 'Pair'}])\nassert 0 == 1\n +  where 0 = len([])",
+          "properties": {
+            "whole_primary_handoff": {
+              "claims": [
+                "inputs",
+                "observations",
+                "source"
+              ],
+              "declaration_after": 2,
+              "declaration_before": 2,
+              "disk": true,
+              "generation_marker": {
+                "meaning": "f8693227b1c93895047b73ed5ee10c6bf27699b5da283229219191740e120651",
+                "name": "source_region_generation/0000003a"
+              },
+              "native_regions": 4,
+              "output_groups": {
+                "accepted_source_dependencies": 4,
+                "accepted_source_program": 4,
+                "policy/custom_structs": 2,
+                "policy/entry_register_seeds": 5,
+                "source_dependencies": 1
+              },
+              "owner": "main",
+              "type_changes": [
+                {
+                  "after": "RenamedPair",
+                  "before": null,
+                  "key": "RenamedPair"
+                },
+                {
+                  "after": null,
+                  "before": "Pair",
+                  "key": "Pair"
+                }
+              ]
+            }
+          },
+          "result": "required_red",
+          "seconds": 1.681,
+          "test": "tests.test_restore_primary_state_design::test_whole_primary_type_identity_handoff[True]"
+        }
+      ],
+      "elapsed_seconds": 23.826,
+      "junit_sha256": "fa0fdeae7f02a59d0bc2b39ef55463708346c8430f65e4422427ffe7bc1bfcc8",
+      "source_commit": "a459a050"
+    },
+    "scope": "Contract and executable raw/disk normal-path reds only. No production implementation or format adoption.",
+    "test_iteration_note": "Initial note-control offset was not an accepted instruction boundary; corrected to existing independent site 24 before pinned run. No native builds/full media rebuilds/integrated runs in this stage.",
+    "unchanged_gates": "all index, integrity, native allocation, exact revision/pin, concurrency and 250ms requirements; no new-primary green"
+  },
   "base": "bdae821ba6af02f3d73316cc521fc1f711315c05",
   "baseline": {
     "reason": "whole-owner document required; old type certificate lacks caller/storage/outside-reader ownership",
