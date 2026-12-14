@@ -289,7 +289,12 @@ def _durable_directory(directory):
 
 
 def _put(root, value, *, category="definition"):
-    raw = dc.canonical(value)
+    return _put_bytes(root,dc.canonical(value),category=category)
+
+
+def _put_bytes(root,raw,*,category="definition"):
+    """Existing durable writer for one operation-owned canonical byte string."""
+    if type(raw) is not bytes:raise ValueError("prepared record bytes required")
     digest = dc.sha(raw)
     directory = root / "objects"
     directory.mkdir(mode=0o700, exist_ok=True)
@@ -1957,6 +1962,12 @@ class ScopedComponentUpdate:
         validate_changes(base,changes,self.removed,restore_prior=_restore_prior)
         from .source_symbol_program import validate_changes as validate_symbol_changes
         validate_symbol_changes(base,changes,self.removed,restore_prior=_restore_prior,proof=_source_proof,protection=(expected,reconcile))
+
+    @staticmethod
+    def publish_records(current,batch,materializer,*,backend="components"):
+        """One logical handoff; default physical encoding remains downstream."""
+        if backend!="components":raise ValueError("append primary publisher is not installed; no storage fallback")
+        return batch.consume(current,materializer)
 
     @classmethod
     def restore(cls, current, prior, expected, *, ignored=()):

@@ -1,0 +1,694 @@
+{
+  "schema": "restore-keyed-preparation-batch-v1",
+  "base_source": "dcabfa12a815efa98bdfc5fc46fa9ba6a4130e94",
+  "files_sha256": {
+    "amiga_reversing/tools/definition_mutation_batch.py": "740951d7c2737a46c0d25b9844a0ec58ba99c0e5404ca2157a17ebaff1c0fd9d",
+    "amiga_reversing/tools/definition_components.py": "2592f555b4fb159f7f68a87ff7ed8b4865590ee6030b753667a6ac6eff6869fb",
+    "amiga_reversing/tools/definition_policy_records.py": "2403feeca9cd26a25aa497bcb492a50515589372334e2d292d631d586321e770",
+    "amiga_reversing/tools/definition_owned_program.py": "ea3bea4949350c7fe4d7b2bb3ab44be8f89eb3f65a6d5bc9239e236367911956",
+    "amiga_reversing/tools/definition_type_scopes.py": "25d4ca5dc6404cfd20d521741b5c15225babed9e86be1181f2326c0822c5fe9e",
+    "tests/test_restore_append_primary_handoff.py": "87b99394f230ce0bfbb86c1a1319ffb3339458865e2bf247f5bb17287092980a",
+    "tests/test_restore_native_resource_boundary.py": "b70d6482c112b0e8854eb9f6f9bff321c1af384addf108250217d70bb4aa25c6"
+  },
+  "engine": {
+    "sha256": "ddc6a2a2b167bcebfd88051aa8b7b0fa57a3e8db33b2c9c824e0f5d75c79eef6",
+    "reused_reviewed_instrumented_v40_pin": true,
+    "rebuilt": false
+  },
+  "before": "dcabfa12 pinned real-save prerequisite: raw/disk baselines pass, strict no-index-before-handoff checks red at policy replacement. See restore-real-append-primary-handoff-v1.json; no repeated native setup needed for that established red.",
+  "implementation": {
+    "representation": "Frozen operation-owned keyed GroupMutation records + exact owner/revision/physical pin/lifetime + positive/absence alias/site expectations, namespace/native dependency claims, and prepared before/after annotation records. Policy and owned-source prepare once without persistence.",
+    "default_publication": "ScopedComponentUpdate.publish_records consumes the batch; existing default reducer/codec continuation materializes payloads/indexes and uses unchanged final authentication, exact parent/rebase/conflict, durability and HEAD writer. Same physical encoding, no alternate semantic solver.",
+    "scope": "Closed nominal field+note lane with admitted owned source, raw/canonical disk. Canonical-symbol and broader callers are not claimed as unified batch adopters.",
+    "retirement": "Original policy/source replace semantic loops moved to prepare_replace; replace wrappers delegate to the same implementation for real remaining callers (e.g. definition_region_storage.py:1795). Eligible field preparation no longer calls physical index change. Existing physical codecs stay downstream.",
+    "remaining": "Append primary publisher/admission/readers are not implemented. Selecting append-first at this internal handoff refuses explicitly before default materializer; next raw/disk assertions remain red. Cold proof/header format binding still belongs to the default materializer, not a complete append-adopted transaction."
+  },
+  "seam": {
+    "tests": 6,
+    "failures": 2,
+    "seconds": 19.989,
+    "properties": [
+      {
+        "test": "test_normal_field_note_primary_handoff[False-False]",
+        "name": "primary_handoff",
+        "value": {
+          "disk": false,
+          "strict": false,
+          "native_completed": true,
+          "first_nested_dependency": {
+            "shape": [
+              "next",
+              "run"
+            ],
+            "child_identity_kind": "digest-only",
+            "consumer_stack": [
+              {
+                "function": "_put",
+                "path": "amiga_reversing/tools/definition_project_index.py",
+                "line": 73
+              },
+              {
+                "function": "changed",
+                "path": "amiga_reversing/tools/definition_project_index.py",
+                "line": 626
+              },
+              {
+                "function": "changed",
+                "path": "amiga_reversing/tools/definition_group_index.py",
+                "line": 184
+              },
+              {
+                "function": "materialize",
+                "path": "amiga_reversing/tools/definition_mutation_batch.py",
+                "line": 67
+              },
+              {
+                "function": "materialize",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 1049
+              },
+              {
+                "function": "consume",
+                "path": "amiga_reversing/tools/definition_mutation_batch.py",
+                "line": 96
+              },
+              {
+                "function": "publish_records",
+                "path": "amiga_reversing/tools/definition_components.py",
+                "line": 1970
+              },
+              {
+                "function": "handoff",
+                "path": "tests/test_restore_append_primary_handoff.py",
+                "line": 60
+              },
+              {
+                "function": "_save",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 1103
+              },
+              {
+                "function": "save",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 859
+              },
+              {
+                "function": "_save_impl",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 307
+              },
+              {
+                "function": "_save",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 276
+              },
+              {
+                "function": "call",
+                "path": "amiga_reversing/tools/definition_resources.py",
+                "line": 412
+              },
+              {
+                "function": "worker",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 197
+              }
+            ]
+          },
+          "saved": true,
+          "refusal": null,
+          "source_unchanged_on_refusal": false,
+          "batches": [
+            {
+              "owner": [
+                "/workspace/amiga-flat-checkpoint/targets/amiga_restore_contract_y10dezat/.restore-current",
+                null
+              ],
+              "revision": "c58cf1e28ecf71b3d8e4ef3e11d27c9b8920f37b6411bc3d965a2e65ea607b24",
+              "ledger": {
+                "groups": 2,
+                "records": 3,
+                "key_claims": 3,
+                "payloads": 2,
+                "canonical_payload_bytes": 1173,
+                "annotation_records": 1
+              }
+            }
+          ],
+          "backend_implemented": false,
+          "scope": "normal field+note preparation seam; not append backend qualification"
+        }
+      },
+      {
+        "test": "test_normal_field_note_primary_handoff[False-True]",
+        "name": "primary_handoff",
+        "value": {
+          "disk": true,
+          "strict": false,
+          "native_completed": true,
+          "first_nested_dependency": {
+            "shape": [
+              "next",
+              "run"
+            ],
+            "child_identity_kind": "digest-only",
+            "consumer_stack": [
+              {
+                "function": "_put",
+                "path": "amiga_reversing/tools/definition_project_index.py",
+                "line": 73
+              },
+              {
+                "function": "changed",
+                "path": "amiga_reversing/tools/definition_project_index.py",
+                "line": 626
+              },
+              {
+                "function": "changed",
+                "path": "amiga_reversing/tools/definition_group_index.py",
+                "line": 184
+              },
+              {
+                "function": "materialize",
+                "path": "amiga_reversing/tools/definition_mutation_batch.py",
+                "line": 67
+              },
+              {
+                "function": "materialize",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 1049
+              },
+              {
+                "function": "consume",
+                "path": "amiga_reversing/tools/definition_mutation_batch.py",
+                "line": 96
+              },
+              {
+                "function": "publish_records",
+                "path": "amiga_reversing/tools/definition_components.py",
+                "line": 1970
+              },
+              {
+                "function": "handoff",
+                "path": "tests/test_restore_append_primary_handoff.py",
+                "line": 60
+              },
+              {
+                "function": "_save",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 1103
+              },
+              {
+                "function": "save",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 859
+              },
+              {
+                "function": "_save_impl",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 307
+              },
+              {
+                "function": "_save",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 276
+              },
+              {
+                "function": "call",
+                "path": "amiga_reversing/tools/definition_resources.py",
+                "line": 412
+              },
+              {
+                "function": "worker",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 197
+              }
+            ]
+          },
+          "saved": true,
+          "refusal": null,
+          "source_unchanged_on_refusal": false,
+          "batches": [
+            {
+              "owner": [
+                "/workspace/amiga-flat-checkpoint/targets/persistent_session_6s0dp_3l/.restore-current",
+                "main"
+              ],
+              "revision": "4835493b18521fccb4249e78d366d9242330ba3881cfdae9e21013b2513ef95e",
+              "ledger": {
+                "groups": 2,
+                "records": 3,
+                "key_claims": 3,
+                "payloads": 2,
+                "canonical_payload_bytes": 1173,
+                "annotation_records": 1
+              }
+            }
+          ],
+          "backend_implemented": false,
+          "scope": "normal field+note preparation seam; not append backend qualification"
+        }
+      },
+      {
+        "test": "test_normal_field_note_primary_handoff[True-False]",
+        "name": "primary_handoff",
+        "value": {
+          "disk": false,
+          "strict": true,
+          "native_completed": true,
+          "first_nested_dependency": {
+            "shape": [
+              "next",
+              "run"
+            ],
+            "child_identity_kind": "digest-only",
+            "consumer_stack": [
+              {
+                "function": "_put",
+                "path": "amiga_reversing/tools/definition_project_index.py",
+                "line": 73
+              },
+              {
+                "function": "changed",
+                "path": "amiga_reversing/tools/definition_project_index.py",
+                "line": 626
+              },
+              {
+                "function": "changed",
+                "path": "amiga_reversing/tools/definition_group_index.py",
+                "line": 184
+              },
+              {
+                "function": "materialize",
+                "path": "amiga_reversing/tools/definition_mutation_batch.py",
+                "line": 67
+              },
+              {
+                "function": "materialize",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 1049
+              },
+              {
+                "function": "consume",
+                "path": "amiga_reversing/tools/definition_mutation_batch.py",
+                "line": 96
+              },
+              {
+                "function": "publish_records",
+                "path": "amiga_reversing/tools/definition_components.py",
+                "line": 1970
+              },
+              {
+                "function": "handoff",
+                "path": "tests/test_restore_append_primary_handoff.py",
+                "line": 60
+              },
+              {
+                "function": "_save",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 1103
+              },
+              {
+                "function": "save",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 859
+              },
+              {
+                "function": "_save_impl",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 307
+              },
+              {
+                "function": "_save",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 276
+              },
+              {
+                "function": "call",
+                "path": "amiga_reversing/tools/definition_resources.py",
+                "line": 412
+              },
+              {
+                "function": "worker",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 197
+              }
+            ]
+          },
+          "saved": true,
+          "refusal": null,
+          "source_unchanged_on_refusal": false,
+          "batches": [
+            {
+              "owner": [
+                "/workspace/amiga-flat-checkpoint/targets/amiga_restore_contract_imzhn75y/.restore-current",
+                null
+              ],
+              "revision": "b40542f5b4185f47a1b8d9408c21ae64be456c5876aab2a4462eabcd9b46130f",
+              "ledger": {
+                "groups": 2,
+                "records": 3,
+                "key_claims": 3,
+                "payloads": 2,
+                "canonical_payload_bytes": 1173,
+                "annotation_records": 1
+              }
+            }
+          ],
+          "backend_implemented": false,
+          "scope": "normal field+note preparation seam; not append backend qualification"
+        }
+      },
+      {
+        "test": "test_normal_field_note_primary_handoff[True-True]",
+        "name": "primary_handoff",
+        "value": {
+          "disk": true,
+          "strict": true,
+          "native_completed": true,
+          "first_nested_dependency": {
+            "shape": [
+              "next",
+              "run"
+            ],
+            "child_identity_kind": "digest-only",
+            "consumer_stack": [
+              {
+                "function": "_put",
+                "path": "amiga_reversing/tools/definition_project_index.py",
+                "line": 73
+              },
+              {
+                "function": "changed",
+                "path": "amiga_reversing/tools/definition_project_index.py",
+                "line": 626
+              },
+              {
+                "function": "changed",
+                "path": "amiga_reversing/tools/definition_group_index.py",
+                "line": 184
+              },
+              {
+                "function": "materialize",
+                "path": "amiga_reversing/tools/definition_mutation_batch.py",
+                "line": 67
+              },
+              {
+                "function": "materialize",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 1049
+              },
+              {
+                "function": "consume",
+                "path": "amiga_reversing/tools/definition_mutation_batch.py",
+                "line": 96
+              },
+              {
+                "function": "publish_records",
+                "path": "amiga_reversing/tools/definition_components.py",
+                "line": 1970
+              },
+              {
+                "function": "handoff",
+                "path": "tests/test_restore_append_primary_handoff.py",
+                "line": 60
+              },
+              {
+                "function": "_save",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 1103
+              },
+              {
+                "function": "save",
+                "path": "amiga_reversing/tools/definition_type_scopes.py",
+                "line": 859
+              },
+              {
+                "function": "_save_impl",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 307
+              },
+              {
+                "function": "_save",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 276
+              },
+              {
+                "function": "call",
+                "path": "amiga_reversing/tools/definition_resources.py",
+                "line": 412
+              },
+              {
+                "function": "worker",
+                "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+                "line": 197
+              }
+            ]
+          },
+          "saved": true,
+          "refusal": null,
+          "source_unchanged_on_refusal": false,
+          "batches": [
+            {
+              "owner": [
+                "/workspace/amiga-flat-checkpoint/targets/persistent_session_0qc6kbme/.restore-current",
+                "main"
+              ],
+              "revision": "8c76e5a9eade350d0dd42d9d3d3122fd97c8cc316e62588d63674aaab74c3391",
+              "ledger": {
+                "groups": 2,
+                "records": 3,
+                "key_claims": 3,
+                "payloads": 2,
+                "canonical_payload_bytes": 1173,
+                "annotation_records": 1
+              }
+            }
+          ],
+          "backend_implemented": false,
+          "scope": "normal field+note preparation seam; not append backend qualification"
+        }
+      },
+      {
+        "test": "test_next_append_publisher_handoff_is_explicit_without_legacy_fallback[False]",
+        "name": "append_handoff",
+        "value": {
+          "disk": false,
+          "batch": {
+            "groups": 2,
+            "records": 3,
+            "key_claims": 3,
+            "payloads": 2,
+            "canonical_payload_bytes": 1178,
+            "annotation_records": 1
+          },
+          "legacy_materializer_called": false,
+          "saved": false,
+          "error": "semantic propagation: append primary publisher is not installed; no storage fallback",
+          "scope": "publisher selection on the shared batch; append admission/storage remains unimplemented"
+        }
+      },
+      {
+        "test": "test_next_append_publisher_handoff_is_explicit_without_legacy_fallback[True]",
+        "name": "append_handoff",
+        "value": {
+          "disk": true,
+          "batch": {
+            "groups": 2,
+            "records": 3,
+            "key_claims": 3,
+            "payloads": 2,
+            "canonical_payload_bytes": 1178,
+            "annotation_records": 1
+          },
+          "legacy_materializer_called": false,
+          "saved": false,
+          "error": "semantic propagation: append primary publisher is not installed; no storage fallback",
+          "scope": "publisher selection on the shared batch; append admission/storage remains unimplemented"
+        }
+      }
+    ],
+    "failed_checks": [
+      {
+        "test": "test_next_append_publisher_handoff_is_explicit_without_legacy_fallback[False]",
+        "message": "AssertionError: append primary publisher remains the next executable handoff\nassert None is not None"
+      },
+      {
+        "test": "test_next_append_publisher_handoff_is_explicit_without_legacy_fallback[True]",
+        "message": "AssertionError: append primary publisher remains the next executable handoff\nassert None is not None"
+      }
+    ]
+  },
+  "focused_controls": {
+    "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_scoped_publication_proof.py::test_restored_publication_observer_gates_real_native_disjoint_and_conflict tests/test_scoped_publication_proof.py::test_publication_final_guard_rejects_late_same_size_object_mutation tests/test_restore_index_cap.py::test_normal_edit_current_views_obey_index_cap_and_payload_locality -o junit_family=legacy --junitxml=/tmp/restore-batch-controls.xml",
+    "tests": 9,
+    "failures": 0,
+    "seconds": 97.53,
+    "gates": [
+      "native-gated real disjoint foreground note vs real dependency conflict",
+      "late same-size consumed/produced object corruption raw/disk",
+      "unchanged v27 overall/under-lock caps, raw-code/disk-code/disk-owner/history 0/64 plus no unrelated payload"
+    ]
+  },
+  "resource": {
+    "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff -o junit_family=legacy --junitxml=/tmp/restore-batch-resource.xml",
+    "tests": 4,
+    "failures": 0,
+    "seconds": 18.382,
+    "rows": [
+      {
+        "disk": false,
+        "operation": "field",
+        "worker_allocator": {
+          "native_allocation_calls": 118,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 568879
+        },
+        "preimage_mismatches": [],
+        "refusal": null
+      },
+      {
+        "disk": true,
+        "operation": "field",
+        "worker_allocator": {
+          "native_allocation_calls": 118,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 568879
+        },
+        "preimage_mismatches": [],
+        "refusal": null
+      },
+      {
+        "disk": false,
+        "operation": "call_effect",
+        "worker_allocator": {
+          "native_allocation_calls": 298,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 1891182
+        },
+        "preimage_mismatches": [],
+        "refusal": null
+      },
+      {
+        "disk": true,
+        "operation": "call_effect",
+        "worker_allocator": {
+          "native_allocation_calls": 298,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 1891182
+        },
+        "preimage_mismatches": [],
+        "refusal": null
+      }
+    ],
+    "observer_repair": "Bind the existing preimage observer to prepare_replace, now the single shared semantic producer. No assertions/ceilings changed."
+  },
+  "entry": {
+    "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites -o junit_family=legacy --junitxml=/tmp/restore-batch-entry.xml",
+    "tests": 4,
+    "failures": 0,
+    "seconds": 57.355,
+    "rows": [
+      {
+        "producer_rows": 3,
+        "portable_input_deepcopy_count": 1,
+        "native_state_retained": false,
+        "native_allocation_instrumentation": true,
+        "native_allocation_calls": 46,
+        "native_allocation_requested_bytes": 350035
+      },
+      {
+        "producer_rows": 3,
+        "portable_input_deepcopy_count": 1,
+        "native_state_retained": false,
+        "native_allocation_instrumentation": true,
+        "native_allocation_calls": 46,
+        "native_allocation_requested_bytes": 350035
+      },
+      {
+        "producer_rows": 3,
+        "portable_input_deepcopy_count": 1,
+        "native_state_retained": false,
+        "native_allocation_instrumentation": true,
+        "native_allocation_calls": 46,
+        "native_allocation_requested_bytes": 350035
+      },
+      {
+        "producer_rows": 3,
+        "portable_input_deepcopy_count": 1,
+        "native_state_retained": false,
+        "native_allocation_instrumentation": true,
+        "native_allocation_calls": 46,
+        "native_allocation_requested_bytes": 350035
+      }
+    ]
+  },
+  "frozen": {
+    "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q 'tests/test_restore_append_primary_handoff.py::test_normal_field_note_primary_handoff[True-True]' -o junit_family=legacy --junitxml=/tmp/restore-batch-field-frozen.xml",
+    "tests": 1,
+    "failures": 0,
+    "seconds": 5.373,
+    "proofs": [
+      {
+        "exact": true,
+        "subject_revision": "7334c0c0a03b87c9a88a02fbffd2fc511e2f737d5d48acbb47b72a95afdebb61",
+        "media": {
+          "custom": "24044f158f241c7c48e57dd03572035730898d22e79d146d13b36985641f7d21",
+          "dos": "750b3f49003c3b7de03e638aebdc0398a45a7c212609268dadc0e108267ab64e"
+        },
+        "owners": {
+          "main": {
+            "native_exact": true,
+            "vasm_exact": true
+          },
+          "overlay": {
+            "native_exact": true,
+            "vasm_exact": true
+          },
+          "palette": {
+            "native_exact": true,
+            "vasm_exact": true
+          }
+        }
+      }
+    ],
+    "scope": "Actual batched field+note current disk revision, existing native+vasm whole-media verifier once; not append backend qualification."
+  },
+  "commands": {
+    "seam": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_append_primary_handoff.py -o junit_family=legacy --junitxml=/tmp/restore-batch-seam.xml",
+    "seam_exit_expected": 1,
+    "seam_note": "Four real default-handoff/readback/reopen/inverse passes; two intentional next-append publisher reds. Final added frozen proof branch separately pinned/executed once."
+  },
+  "separate_fixture_issue": {
+    "candidate": [
+      {
+        "test": "test_disk_owned_code_data_replacement_concurrent_and_frozen",
+        "message": "ValueError: canonical publication requires its owned parent"
+      }
+    ],
+    "candidate_seconds": 28.152,
+    "parent": [
+      {
+        "test": "test_disk_owned_code_data_replacement_concurrent_and_frozen",
+        "message": "ValueError: canonical publication requires its owned parent"
+      }
+    ],
+    "parent_seconds": 22.425,
+    "classification": "Pre-existing broad test fixture direct disk migrate_source_routing lacks publication_parent; fails before body/oracle on candidate AND dcabfa12. No byte credit. Parent reused same native binary via symlink, no build. Initial isolated-parent missing targets directory repaired before matched check. No product/access/migration fix folded in."
+  },
+  "process_accounting": {
+    "compilation_seconds": 0,
+    "focused_controls_seconds": 97.53,
+    "resource_seconds": 18.382,
+    "entry_seconds": 57.355,
+    "frozen_field_seconds": 5.373,
+    "broad_failed_fixture_candidate_parent_seconds": 50.577,
+    "parallel_checks": "Independent process checks overlapped where possible; do not sum as wall time. No integrated run.",
+    "observer_repairs": "Added undo initially used single-action key; corrected to batch actions[0] and limited preparation guard to its intended save phase. No product success claimed from that failed observer run."
+  },
+  "limits": [
+    "No timing improvement/250ms claim: this extracts the interface. Batch ledger counts records/owned canonical bytes, not allocator requests/peak.",
+    "No append fixture admission/storage/consumer, no live or existing-data migration, no input authority/default switch.",
+    "No native or tool rebuild, private media/FOFT, target publication, full integrated suite or merge.",
+    "Stronger after-check OS-custody diagnostic and all prior storage/latency/coverage gaps remain separately retained."
+  ]
+}

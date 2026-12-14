@@ -140,11 +140,12 @@ def full(current,name,group,*,fresh=False):
     return result
 
 
-def replace(current,family,rows,before):
+def prepare_replace(current,family,rows,before):
     """Replace an exact selected set without reordering untouched definitions."""
-    from . import definition_components as cc
+    from .definition_mutation_batch import Payloads,GroupMutation
+    payloads=Payloads()
     group=current.manifest['groups']['policy/'+family]
-    if not present(group):return cc._group(current.store.root,['policy',family],rows)
+    if not present(group):raise ValueError('prepared policy needs keyed admission')
     old={keys(family,r,0)[0]:r for r in before};new={keys(family,r,0)[0]:r for r in rows}
     updates={};removed=set();next_rank=group['next_ordinal']
     for key in old.keys()|new.keys():
@@ -157,13 +158,24 @@ def replace(current,family,rows,before):
             if group['chunks'].get(key) is not None:raise ValueError('primary policy definition collision: '+key)
             rank=next_rank;next_rank+=1
         if key in new:
-            primary,aliases,descriptor=entry(family,new[key],rank,lambda value:cc._put(current.store.root,value))
+            primary,aliases,descriptor=entry(family,new[key],rank,payloads)
             if any(group['chunks'].get(alias) is not None and alias not in removed for alias in aliases):
                 raise ValueError('primary policy alias collision')
             updates[primary]=descriptor
             updates.update({alias:{**descriptor,'count':0,'alias_of':primary} for alias in aliases})
-    return {**group,'count':group['count']+len(new)-len(old),'next_ordinal':next_rank,
-        'chunks':group['chunks'].changed(updates,removed-updates.keys())}
+    touched=removed|updates.keys()
+    expected={key:group['chunks'].get(key) for key in touched}
+    records={key:{'before':old.get(key),'after':new.get(key)} for key in old.keys()|new.keys()}
+    header={k:v for k,v in group.items() if k!='chunks'}
+    header.update(count=group['count']+len(new)-len(old),next_ordinal=next_rank)
+    return GroupMutation.prepare(current,'policy/'+family,header,updates,removed-updates.keys(),expected,records,payloads)
+
+
+def replace(current,family,rows,before):
+    if not present(current.manifest['groups']['policy/'+family]):
+        from . import definition_components as cc
+        return cc._group(current.store.root,['policy',family],rows)
+    return prepare_replace(current,family,rows,before).materialize(current)
 
 
 def bind_header(header,groups):

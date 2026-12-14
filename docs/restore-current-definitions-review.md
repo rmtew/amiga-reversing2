@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest real-route prerequisite: [append-primary handoff blocker](#real-append-primary-handoff-after-58569bf1). Normal raw/disk field+note baselines pass; strict storage-neutral handoff is red after native solving. First old route write is policy replacement, before publication. Stopped before implementing/benchmarking an append backend; no candidate, adoption, default or250ms credit.
+Latest implementation: [keyed preparation/publisher seam](#keyed-preparation-batch-after-dcabfa12). The real raw/disk preparation reds are green: typed policy/source/note records reach the publisher before old index writes; default readback/reopen/inverse and one native+vasm media proof pass. Actual append publisher remains two explicit reds with no fallback. No timing, format/default/authority or migration credit.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -14464,3 +14464,61 @@ occurred.** Candidate timing, v27/v40, overlap/crash/inverse/held-reader and
 native+vasm media qualification remain **unexecuted** until a real backend exists.
 Prior disposable proofs and all old gates are unchanged; no normal250ms credit,
 legacy/migration/default/authority/target/private-media/FOFT change or merge.
+
+
+## Keyed preparation batch after dcabfa12
+
+**Implemented, not just diagnosed:** `definition_mutation_batch.py` owns immutable
+keyed before/after records, payload bytes, positive/absent alias/site claims,
+canonical owner+revision+physical pin, namespace/native claims and annotations.
+`definition_policy_records.prepare_replace` and
+`definition_owned_program.prepare_replace` share the original semantic loops;
+neither writes payloads or creates physical indexes. The admitted closed nominal
+field+note path emits one batch to `ScopedComponentUpdate.publish_records`.
+Only downstream does the existing materializer build its unchanged payload/index
+encoding and invoke the existing atomic publisher/authentication/rebase guards.
+There is no new store, producer, solver, source renderer or authority.
+
+[Executable normal route](../tests/test_restore_append_primary_handoff.py) /
+[pinned receipt and exact commands](validation/restore-keyed-preparation-batch-v1.json):
+all **four raw/disk baseline+strict seam checks pass**, including composite current
+source/outgoing references, fresh-process exact readback and exact inverse. The
+same checks reject omitted key claims, wrong owner, mutation of frozen records
+and use after operation lifetime. Each batch has2 groups,3 semantic records,
+3 keyed claims,2 canonical payload buffers totalling1,173 bytes and1 authored
+annotation. These are ownership/work counts, **not allocator counts or peak**.
+Namespace claims retain explicit unknown versus known input; existing conservative
+widening and late verification are not bypassed or identities refreshed.
+
+**Safety/qualification:**9 focused controls pass (all v27 0/64 axes, actual
+native-gated disjoint progress vs shared conflict, late consumed/new corruption).
+Original native resource rows pass: field118 calls/568,879 requested bytes;
+call298/1,891,182 against unchanged350/2,768,552 limits; retained entry46/350,035
+against unchanged49 ceiling. The old resource observer was rebound from the
+replaced `replace` wrapper to the shared `prepare_replace`; assertions unchanged.
+One real batched field+note disk revision passes independent native+vasm for
+main/overlay/palette and exact complete media hashes, followed by reopen/inverse.
+Engine `ddc6a2a2…` is unchanged; no build or timing credit.
+
+**Next executable red:** both raw/disk append publisher selections now reach the
+logical batch but explicitly refuse `append primary publisher is not installed;
+no storage fallback`. The legacy materializer is not invoked. This internal
+handoff test does **not** qualify append admission, a frontend storage option or
+any append read/write workflow. Default cold-proof/header binding remains in its
+physical materializer. A real append primary reader/publisher still needs the
+approved fresh-fixture opt-in; no old nested graph was packed to claim success.
+
+**Retirement/disposition:** the duplicate immediate-preparation loops are removed;
+policy/source `replace` wrappers remain as delegates for actual broader callers
+(e.g. `definition_region_storage.py:1795`), until their common-batch parity is
+proved. Canonical-symbol/broader transactions are not claimed as batch adopters.
+Physical format codecs stay downstream. No legacy read/access/migration change.
+
+**Separate open fixture:** the older broad disk frozen test still calls direct
+owner `migrate_source_routing` without its owned publication parent. It fails
+before its oracle on both candidate and detached `dcabfa12`; that test gives no
+byte credit and is not a new product regression. The field-save byte proof above
+uses the normal route and passes. Receipt separates97.53s focused controls,
+18.38s resource checks,57.36s entry checks,5.37s field byte proof, and28.15+22.42s
+failed-fixture comparison; independent processes overlapped. No integrated loop,
+private media, FOFT, target/default/authority changes or merge.

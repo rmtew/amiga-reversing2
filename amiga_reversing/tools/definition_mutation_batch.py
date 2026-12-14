@@ -1,0 +1,103 @@
+"""Operation-owned logical replacements before any physical index construction.
+
+No persistence, admission or independent authority lives here. Existing producers
+own semantics; the existing publisher owns materialization and final checks.
+"""
+from dataclasses import dataclass
+from contextvars import ContextVar
+from pathlib import Path
+import hashlib
+from . import definition_checkpoint as dc,definition_resources as resources
+
+_SOURCE=Path(__file__);_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
+def _auth():resources.read(_SOURCE,sha256=_SHA,category='tool-source')
+
+_MATERIALIZING=ContextVar('definition_batch_materializing',default=None)
+
+
+def publishing():return _MATERIALIZING.get()
+def owner(current):return (str(current.store.root),getattr(current.store,'owner',None))
+
+
+class Payloads:
+    def __init__(self):
+        _auth();self.values={}
+    def __call__(self,value):
+        raw=dc.canonical(value);identity=dc.sha(raw)
+        prior=self.values.setdefault(identity,raw)
+        if prior!=raw:raise ValueError('ambiguous prepared record')
+        return {'sha256':identity,'size':len(raw)}
+
+
+@dataclass(frozen=True,slots=True)
+class GroupMutation:
+    owner:tuple
+    revision:str
+    pin:object
+    path:str
+    frame:object
+    header:object
+    updates:object
+    removed:frozenset
+    expected:object
+    records:object
+    payloads:tuple
+
+    @classmethod
+    def prepare(cls,current,path,header,updates,removed,expected,records,payloads):
+        if set(updates)&set(removed) or (set(updates)|set(removed))-set(expected):
+            raise ValueError('missing or conflicting keyed claims')
+        return cls(owner(current),current.revision,current.root_binding,path,resources.current(),
+            resources.freeze(header),resources.freeze(updates),frozenset(removed),
+            resources.freeze(expected),resources.freeze(records),tuple(payloads.values.items()))
+    def require(self,current):
+        if self.frame is not resources.current():raise ValueError('prepared record lifetime ended')
+        if owner(current)!=self.owner or current.revision!=self.revision or current.root_binding!=self.pin:
+            raise ValueError('prepared record owner/revision differs')
+        group=current.manifest['groups'][self.path]
+        for key,before in self.expected.items():
+            if group['chunks'].get(key)!=before:raise ValueError('prepared positive/absence claim changed: '+key)
+    def materialize(self,current):
+        self.require(current)
+        from . import definition_components as cc
+        for identity,raw in self.payloads:
+            actual=cc._put_bytes(current.store.root,raw)
+            if actual!={'sha256':identity,'size':len(raw)}:raise ValueError('prepared record identity differs')
+        group=current.manifest['groups'][self.path]
+        return {**self.header,'chunks':group['chunks'].changed(self.updates,self.removed)}
+
+
+@dataclass(frozen=True,slots=True)
+class MutationBatch:
+    owner:tuple
+    revision:str
+    pin:object
+    frame:object
+    groups:tuple
+    claims:object
+    annotations:object
+
+    @classmethod
+    def prepare(cls,current,groups,claims,*,annotations=None):
+        _auth();groups=tuple(groups)
+        if len({g.path for g in groups})!=len(groups):raise ValueError('duplicate mutation family')
+        if not groups or any(g.owner!=owner(current) or g.revision!=current.revision or g.pin!=current.root_binding for g in groups):
+            raise ValueError('mixed prepared owners/revisions')
+        return cls(owner(current),current.revision,current.root_binding,resources.current(),groups,resources.freeze(claims),resources.freeze(annotations))
+    def group(self,path):return next(g for g in self.groups if g.path==path)
+    def require(self,current):
+        if self.frame is None or self.frame is not resources.current():raise ValueError('prepared operation lifetime ended')
+        if owner(current)!=self.owner or current.revision!=self.revision or current.root_binding!=self.pin:
+            raise ValueError('prepared batch owner/revision differs')
+        for group in self.groups:group.require(current)
+    def consume(self,current,materializer):
+        _auth();self.require(current)
+        token=_MATERIALIZING.set(self)
+        try:return materializer(self)
+        finally:_MATERIALIZING.reset(token)
+    def ledger(self):
+        return {'groups':len(self.groups),'records':sum(len(g.records) for g in self.groups),
+                'key_claims':sum(len(g.expected) for g in self.groups),
+                'payloads':sum(len(g.payloads) for g in self.groups),
+                'canonical_payload_bytes':sum(len(raw) for g in self.groups for _,raw in g.payloads),
+                'annotation_records':len(self.annotations['keys']) if self.annotations else 0}

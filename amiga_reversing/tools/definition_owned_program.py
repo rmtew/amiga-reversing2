@@ -228,9 +228,11 @@ def observations(current,descriptor,*,fresh=False,name=PROOFS,group=None):
     return value[3]
 
 
-def replace(current,updates,before_expressions,after_expressions):
+def prepare_replace(current,updates,before_expressions,after_expressions):
     """Complete replacement of each affected site's native source contribution."""
     require_current()
+    from .definition_mutation_batch import Payloads,GroupMutation
+    payloads=Payloads();records={}
     group=current.manifest['groups'][GROUP];cells={};expected={};old=defaultdict(list);new=defaultdict(list)
     for rows,target in ((before_expressions,old),(after_expressions,new)):
         for r in rows:target[key(r.get('source_section_index',0),r.get('source_offset',0))].append(r)
@@ -241,9 +243,17 @@ def replace(current,updates,before_expressions,after_expressions):
         if sorted(value[5],key=dc.canonical)!=sorted(old.pop(k,[]),key=dc.canonical):
             raise ValueError('owned expression preimage differs')
         replacement=cell(row,new.pop(k,[]));expected[k]=desc
-        if replacement!=value:cells[k]={**desc,**cc._put(current.store.root,replacement)}
+        records[k]={'before':value,'after':replacement}
+        if replacement!=value:cells[k]={**desc,**payloads(replacement)}
     if old or new:raise ValueError('expression output escapes affected source')
-    return {**group,'chunks':group['chunks'].changed(cells)},expected
+    header={k:v for k,v in group.items() if k!='chunks'}
+    return GroupMutation.prepare(current,GROUP,header,cells,(),expected,records,payloads),expected
+
+
+
+def replace(current,updates,before_expressions,after_expressions):
+    prepared,expected=prepare_replace(current,updates,before_expressions,after_expressions)
+    return prepared.materialize(current),expected
 
 
 def owned_body_proof(document):

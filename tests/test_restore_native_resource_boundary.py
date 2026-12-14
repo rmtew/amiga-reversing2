@@ -57,7 +57,7 @@ def _normal_native_resource_handoff(tmp_path,disk,operation,record_property,veri
         if disk and route:f={**f,'media_paths':route['media_paths']}
         client=MemberSession(origin,f)
         client.call('state',migrate_current_definitions=True,**route,**({'media_paths':f['media_paths']} if disk and operation=='call_effect' else {}))
-        base=client.ready()['revision'];outputs=[];mismatches=[];evaluate=region.evaluate;replace=primary.replace
+        base=client.ready()['revision'];outputs=[];mismatches=[];evaluate=region.evaluate;replace=primary.prepare_replace
         def captured(*args,**kw):
             value=evaluate(*args,**kw)
             outputs.append({**{k:v for k,v in value.native.items() if k not in ('instructions','canonical_programs','baseline_globals','candidate_globals','baseline_dependencies','candidate_dependencies')},
@@ -76,7 +76,7 @@ def _normal_native_resource_handoff(tmp_path,disk,operation,record_property,veri
                 if effect['location']['register']=='A0':effect['effect']='clobbered'
         row=client.call('inspect',source_offset=6,**route) if operation=='field' else None
         saved=None;refusal=None;began=time.perf_counter()
-        with measured(read_sets=True,allocation_counts=True) as work,patch.object(region,'evaluate',captured),patch.object(primary,'replace',preimage):
+        with measured(read_sets=True,allocation_counts=True) as work,patch.object(region,'evaluate',captured),patch.object(primary,'prepare_replace',preimage):
             set_phase('native_resource')
             try:
                 saved=(client.complete(client.call('interpret_batch',expected_revision=base,entries=field_batch(row,'resource',comment='Actual native lifetime audit.'),**route)) if operation=='field' else replace_contract(client,route_or_start,contract))

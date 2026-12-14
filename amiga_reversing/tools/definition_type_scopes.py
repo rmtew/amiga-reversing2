@@ -1001,59 +1001,6 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             guard,objects,pending,comments,nodes,visits,decodes,materializations,began)
         pending['reconciliation']['accepted_region_work']=region_work
         return changed
-    changes={}
-    if fields:
-        changes['policy/custom_structs']=records.replace(current,'custom_structs',
-            [r for r in new if r['name'] in field_names],[r for r in old if r['name'] in field_names])
-        changes['source_globals/declarations']=_replace_layouts(current,old_declarations,new_declarations,work)
-    else:
-        changes['policy/entry_register_seeds']=records.replace(current,'entry_register_seeds',policy['entry_register_seeds'],
-            [row for start,root in roots.items() for row in seed_rows(current,start,root['end'])])
-    owned_source=primary.present(current)
-    if owned_source:
-        changes[primary.GROUP],_=primary.replace(current,updates,old_expr,new_expr)
-    else:changes['source_globals/expressions']=_replace_expressions(current,old_expr,new_expr,work)
-    selected=groups[primary.GROUP] if owned_source else groups['source_selections'];cell_changes={}
-    cells={key:desc for root in roots.values() for key,desc in _source_cells(current,root['start'],root['end'])}
-    source_descriptor_bytes=len(dc.canonical(cells))
-    if not owned_source:
-        for key,desc in cells.items():
-            rows=current._chunk('source_selections',desc)
-            if any(row['source_offset'] not in updates for _,row in rows):raise WiderAnalysisRequired('mixed source owner cell')
-            rows=work.copy(rows)
-            for row in rows:row[1]=updates[row[1]['source_offset']]
-            cell_changes[key]={**desc,**cc._put(current.store.root,rows)}
-        chunks=selected['chunks']
-        changes['source_selections']={**selected,'chunks':chunks.changed(cell_changes) if hasattr(chunks,'changed') else {**chunks,**cell_changes}}
-    if nominal:changes.update(_diagnostic_withdrawal(current,list(roots.values()),work))
-    if comments:
-        rows=work.copy(current._borrow_value('policy/entry_comments'))
-        for offset,text in comments:
-            # Reconsume the exact authoring boundary inside this transaction.
-            cells=[d for _,d in _source_cells(current,offset,offset+1) if d['start']<=offset<d['end']]
-            if len(cells)!=1 or not (primary.at(current,offset)[2][1]==offset if owned_source else any(r['source_offset']==offset for _,r in current._chunk('source_selections',cells[0]))):
-                raise ValueError('comment source boundary changed')
-            from .definition_comment_edit import set_comment
-            set_comment(rows,offset,text)
-        changes['policy/entry_comments']=cc._group(current.store.root,['policy','entry_comments'],rows)
-    if fields and any(records.meaning(a)!=records.meaning(b) for a,b in zip(old,new,strict=True)):
-        proposed=groups.proposed(changes)
-        proof_keys=[PREFIX+name for name in type_names]
-        proof_keys.extend(ROUTINES+f'{start:08x}' for start in roots)
-        for key in proof_keys:
-            record=current._borrow_value(key)
-            if not complete_frontier(record):continue
-            # No custom reference/control/entry transition is admitted above;
-            # the same native region producer proved both states closed. This
-            # is new analyzed evidence, not refreshing an old failed digest.
-            updated=records.bind_proof(record,proposed)
-            updated={**updated,'dependencies':dependencies(proposed,record=updated)}
-            changes[key]=cc._group(current.store.root,groups[key]['path'],updated)
-    profile={'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','selected_source_descriptor_bytes':source_descriptor_bytes,
-        'ordinary_work':{'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
-        'dependency_nodes_visited':visits,'definition_materializations':materializations,'source_selections_replanned':len(updates),'distinct_semantic_owners_reopened':1},
-        'accepted_region_work':region_work,'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}
-    pending.update(reconciliation=profile,scope=profile['scope'])
     strict={name:groups[name] for name in guard.strict_names}
     if all(complete_frontier(r) for r in roots.values()):
         from . import definition_physical_policy as physical
@@ -1072,13 +1019,89 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         checked_namespace.publication_inputs=('nominal-frontier-v1',previous_guard.publication_inputs,namespace)
         guard=checked_namespace
 
-    # Header/control policy identities remain strict. Source cells and entry
-    # roles are admitted by the exact dependency guard and merge above.
-    changed=cc.ScopedComponentUpdate(current,changes,strict,objects=objects,inventory_ignored={'policy/entry_comments','review_notes'},reconcile=guard,_source_results=region_results).commit()
-    profile['seconds']=time.perf_counter()-began
-    pending.update(outcome='accepted',result_revision=changed.revision,reconciled_components=changed.commit_profile['reconciled_components'],seconds=profile['seconds'])
-    changed.intent_details=authored
-    return changed
+    def prepare_comments():
+        before=current._borrow_value('policy/entry_comments')
+        rows=work.copy(before);source_claims={}
+        for offset,text in comments:
+            # Reconsume the exact authoring boundary inside this transaction.
+            cells=[d for _,d in _source_cells(current,offset,offset+1) if d['start']<=offset<d['end']]
+            if len(cells)!=1 or not (primary.at(current,offset)[2][1]==offset if primary.present(current) else any(r['source_offset']==offset for _,r in current._chunk('source_selections',cells[0]))):
+                raise ValueError('comment source boundary changed')
+            source_claims[f'00000000:{offset:08x}']=cells[0]
+            from .definition_comment_edit import set_comment
+            set_comment(rows,offset,text)
+        return {'path':'policy/entry_comments','keys':tuple(source_claims),'before':before,'after':rows,'source_claims':source_claims}
+
+    batch=None
+    if fields and primary.present(current):
+        from .definition_mutation_batch import MutationBatch
+        policy_delta=records.prepare_replace(current,'custom_structs',
+            [r for r in new if r['name'] in field_names],[r for r in old if r['name'] in field_names])
+        source_delta,_=primary.prepare_replace(current,updates,old_expr,new_expr)
+        batch=MutationBatch.prepare(current,(policy_delta,source_delta),{
+            'positive_and_absence':getattr(guard,'publication_inputs',None),
+            'strict_groups':strict,'namespace':namespace if all(complete_frontier(r) for r in roots.values()) else None},
+            annotations=prepare_comments() if comments else None)
+
+    def materialize(batch,guard=guard):
+        changes={}
+        if fields:
+            changes['policy/custom_structs']=(batch.group('policy/custom_structs').materialize(current) if batch is not None else
+                records.replace(current,'custom_structs',[r for r in new if r['name'] in field_names],[r for r in old if r['name'] in field_names]))
+            changes['source_globals/declarations']=_replace_layouts(current,old_declarations,new_declarations,work)
+        else:
+            changes['policy/entry_register_seeds']=records.replace(current,'entry_register_seeds',policy['entry_register_seeds'],
+                [row for start,root in roots.items() for row in seed_rows(current,start,root['end'])])
+        owned_source=primary.present(current)
+        if owned_source:
+            if batch is not None:changes[primary.GROUP]=batch.group(primary.GROUP).materialize(current)
+            else:changes[primary.GROUP],_=primary.replace(current,updates,old_expr,new_expr)
+        else:changes['source_globals/expressions']=_replace_expressions(current,old_expr,new_expr,work)
+        selected=groups[primary.GROUP] if owned_source else groups['source_selections'];cell_changes={}
+        cells={key:desc for root in roots.values() for key,desc in _source_cells(current,root['start'],root['end'])}
+        source_descriptor_bytes=len(dc.canonical(cells))
+        if not owned_source:
+            for key,desc in cells.items():
+                rows=current._chunk('source_selections',desc)
+                if any(row['source_offset'] not in updates for _,row in rows):raise WiderAnalysisRequired('mixed source owner cell')
+                rows=work.copy(rows)
+                for row in rows:row[1]=updates[row[1]['source_offset']]
+                cell_changes[key]={**desc,**cc._put(current.store.root,rows)}
+            chunks=selected['chunks']
+            changes['source_selections']={**selected,'chunks':chunks.changed(cell_changes) if hasattr(chunks,'changed') else {**chunks,**cell_changes}}
+        if nominal:changes.update(_diagnostic_withdrawal(current,list(roots.values()),work))
+        if comments:
+            note=batch.annotations if batch is not None else prepare_comments()
+            changes['policy/entry_comments']=cc._group(current.store.root,['policy','entry_comments'],note['after'])
+        if fields and any(records.meaning(a)!=records.meaning(b) for a,b in zip(old,new,strict=True)):
+            proposed=groups.proposed(changes)
+            proof_keys=[PREFIX+name for name in type_names]
+            proof_keys.extend(ROUTINES+f'{start:08x}' for start in roots)
+            for key in proof_keys:
+                record=current._borrow_value(key)
+                if not complete_frontier(record):continue
+                # No custom reference/control/entry transition is admitted above;
+                # the same native region producer proved both states closed. This
+                # is new analyzed evidence, not refreshing an old failed digest.
+                updated=records.bind_proof(record,proposed)
+                updated={**updated,'dependencies':dependencies(proposed,record=updated)}
+                changes[key]=cc._group(current.store.root,groups[key]['path'],updated)
+        profile={'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','selected_source_descriptor_bytes':source_descriptor_bytes,
+            'ordinary_work':{'whole_owner_document_materialized':False,'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
+            'dependency_nodes_visited':visits,'definition_materializations':materializations,'source_selections_replanned':len(updates),'distinct_semantic_owners_reopened':1},
+            'accepted_region_work':region_work,'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}
+        pending.update(reconciliation=profile,scope=profile['scope'])
+
+        # Header/control policy identities remain strict. Source cells and entry
+        # roles are admitted by the exact dependency guard and merge above.
+        changed=cc.ScopedComponentUpdate(current,changes,strict,objects=objects,inventory_ignored={'policy/entry_comments','review_notes'},reconcile=guard,_source_results=region_results).commit()
+        profile['seconds']=time.perf_counter()-began
+        pending.update(outcome='accepted',result_revision=changed.revision,reconciled_components=changed.commit_profile['reconciled_components'],seconds=profile['seconds'])
+        changed.intent_details=authored
+        return changed
+
+    if batch is not None:return cc.ScopedComponentUpdate.publish_records(current,batch,materialize)
+    return materialize(None)
 
 
 def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None,nominal_type_ids=(),accepted_calls=()):
