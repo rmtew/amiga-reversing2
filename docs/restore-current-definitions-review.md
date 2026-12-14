@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest test-only checkpoint: [off-lock extent publication](#disposable-off-lock-publication-after-b466b943). The four original under-lock cap reds now pass across all four cell/history rows, including reservation locking. Deterministic overlapping writers compose or refuse correctly, with abandoned bytes/retries charged.42 pass/1 unchanged stronger diagnostic red. No production integration, format/admission/default/authority change or250ms credit.
+Latest real-route prerequisite: [append-primary handoff blocker](#real-append-primary-handoff-after-58569bf1). Normal raw/disk field+note baselines pass; strict storage-neutral handoff is red after native solving. First old route write is policy replacement, before publication. Stopped before implementing/benchmarking an append backend; no candidate, adoption, default or250ms credit.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -14424,3 +14424,43 @@ Successful construction may leave intermediate path extents (all charged);
 reclamation and arbitrary power-loss recovery are not implemented/proved here.
 The supported integrity contract and stronger diagnostic stay as recorded above.
 No existing-data access/migration, format, authority/default, target or FOFT change.
+
+
+## Real append-primary handoff after 58569bf1
+
+Richard authorized opt-in **real Restore saves**, not wrapping the old object
+layout. [Normal-route executable prerequisite](../tests/test_restore_append_primary_handoff.py)
+and [receipt](validation/restore-real-append-primary-handoff-v1.json): **2 baseline
+passes /2 intended handoff reds in9.24s**. Both fresh public raw and canonical
+disk fixtures run the real field+note and selected native solver. Baselines
+acknowledge durable save and return matching source/outgoing references through
+normal CLI/server composite inspect. The strict observer rejects an old physical
+route write and proves exact prior current source/references remain unchanged.
+
+**First actual blocker:** after solving, `definition_type_scopes._save:1006` →
+`definition_policy_records.replace:166` → `MetadataMap.changed:184` →
+`OwnerIndex.changed:626` → `definition_project_index._put:73` persists a
+`{run,next}` node with digest-only children. This occurs during semantic result
+preparation, before a new primary backend can consume a portable changed-record
+batch. The existing reader opens `objects/<digest>.json`. This is earlier than
+the similar owned-source replacement call; the traced policy path is the actual
+first failure. An observer initially restricted to `ProposedGroups` missed it;
+that observer was repaired and baseline-proved, not counted as a product result.
+
+**Stopped here:** no append backend is implemented or qualified by this check.
+This is a missing producer/storage interface, not a measured append candidate
+rejection. A put/read shim would pack the forbidden old nested graph; cloning
+the reducer would duplicate semantics. The smallest exit is one shared keyed
+logical replacement/retraction/claim batch for policy and owned source, with
+physical index construction delegated to the selected primary publisher and
+current reader. The same strict real field+note must then acknowledge/read back
+without those old run/page writes. No new store, shim or production API was
+installed to conceal this dependency.
+
+Engine `ddc6a2a2…` matches the reviewed v40 pin; runtime allocation instrumentation
+reports enabled, selected existing objects reference counted allocators, and the
+TRACK_ALLOCATIONS=1 dry build command has the required flags. **No native build
+occurred.** Candidate timing, v27/v40, overlap/crash/inverse/held-reader and
+native+vasm media qualification remain **unexecuted** until a real backend exists.
+Prior disposable proofs and all old gates are unchanged; no normal250ms credit,
+legacy/migration/default/authority/target/private-media/FOFT change or merge.
