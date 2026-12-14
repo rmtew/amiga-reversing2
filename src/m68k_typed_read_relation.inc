@@ -4,10 +4,12 @@
  * Original bytes are usable only before the existing absolute-write barrier.
  * Writable inputs require an explicit layout contract and retain their base
  * type; guarded field views disappear when their read correlation is killed. */
-static void typed_read_clear_predicate(M68kRenderTypedState *state) {
+static void typed_read_clear_predicate_core(M68kTypedStateCore *state) {
   state->zero_read_relation = 0U;
   state->zero_read_compare_value = 0U;
 }
+static void typed_read_clear_predicate(M68kRenderTypedState *s) {typed_read_clear_predicate_core(&s->core);}
+
 
 static size_t typed_read_hash(const M68kRenderScalarReadRelation *read, size_t capacity) {
   const unsigned char *bytes = (const unsigned char *)read;

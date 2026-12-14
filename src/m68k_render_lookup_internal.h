@@ -518,24 +518,30 @@ typedef struct M68kRenderTypedFieldSlot {
 #define M68K_TYPED_SOURCE_CONTEXT_IMAGE 1U
 #define M68K_TYPED_SOURCE_CONTEXT_INITIAL_PREFIX 2U
 
-typedef struct M68kRenderTypedState {
-  M68kRenderTypedRegValue data_regs[8];
-  M68kRenderTypedRegValue addr_regs[8];
-  M68kRenderTypedAppAddressValue data_app_addr_regs[8];
-  M68kRenderTypedAppAddressValue app_addr_regs[8];
-  M68kRenderTypedMemoryBaseValue data_memory_base_regs[8];
-  M68kRenderTypedMemoryBaseValue memory_base_regs[8];
-  M68kRenderIoRequestSetup io_request_setups[8];
-  /* Full-register relative values: packed least-member roots and modular deltas. */
-  uint32_t register_alias_known;
-  uint8_t register_alias_sources[8];
-  uint32_t register_alias_offsets[16];
-  /* A local write/call prevents resurrecting a global writer-summary value.
-   * Exact local reaching stores may still supply their own value. */
-  uint8_t memory_write_barriers;
-  uint8_t source_snapshot_entry; /* Must-context flags above; INITIAL_PREFIX ends at calls/hardware. */
-  uint16_t zero_read_relation; /* CCR.Z tests this scalar projection against the WORD below. */
+/* Full-register aliases retain packed roots and modular deltas. Memory-write
+ * barriers prevent resurrecting global summaries after local writes/calls.
+ * source_snapshot_entry is a must-context flag; CCR.Z retains a scalar relation
+ * and WORD comparison value even when there are no live cell spans. */
+#define M68K_TYPED_STATE_CORE_FIELDS \
+  M68kRenderTypedRegValue data_regs[8]; \
+  M68kRenderTypedRegValue addr_regs[8]; \
+  M68kRenderTypedAppAddressValue data_app_addr_regs[8]; \
+  M68kRenderTypedAppAddressValue app_addr_regs[8]; \
+  M68kRenderTypedMemoryBaseValue data_memory_base_regs[8]; \
+  M68kRenderTypedMemoryBaseValue memory_base_regs[8]; \
+  M68kRenderIoRequestSetup io_request_setups[8]; \
+  uint32_t register_alias_known; \
+  uint8_t register_alias_sources[8]; \
+  uint32_t register_alias_offsets[16]; \
+  uint8_t memory_write_barriers; \
+  uint8_t source_snapshot_entry; \
+  uint16_t zero_read_relation; \
   uint16_t zero_read_compare_value;
+typedef struct M68kTypedStateCore { M68K_TYPED_STATE_CORE_FIELDS } M68kTypedStateCore;
+typedef struct M68kRenderTypedState {
+  /* Common initial sequence preserves existing dense field access and ABI.
+   * New read/edit kernels borrow this core without a payload conversion. */
+  union { M68kTypedStateCore core; struct { M68K_TYPED_STATE_CORE_FIELDS }; };
   M68kRenderTypedStackSlot stack_slots[M68K_RENDER_TYPED_STACK_SLOT_LIMIT];
   size_t stack_slot_count;
   M68kRenderTypedBaseSlot base_slots[M68K_RENDER_TYPED_BASE_SLOT_LIMIT];
@@ -543,6 +549,9 @@ typedef struct M68kRenderTypedState {
   M68kRenderTypedFieldSlot field_slots[M68K_RENDER_TYPED_FIELD_SLOT_LIMIT];
   size_t field_slot_count;
 } M68kRenderTypedState;
+#undef M68K_TYPED_STATE_CORE_FIELDS
+_Static_assert(offsetof(M68kRenderTypedState,stack_slots)==sizeof(M68kTypedStateCore),"dense core prefix changed");
+
 
 typedef struct M68kAcceptedCallUse {
   const char *identity; /* Borrowed from a durable-in-this-solve policy/summary. */

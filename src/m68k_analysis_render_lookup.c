@@ -9,6 +9,7 @@
 #include <time.h>
 
 #include "m68k_typed_state_packet.h"
+#include "m68k_typed_state_views.h"
 #include "m68k_affine_entry_value.inc"
 
 /* Record fields are CPU data-flow facts; OS/hardware identities remain
@@ -4236,14 +4237,9 @@ static const M68kRenderTypedStackSlot *typed_state_stack_slot_for_abi_location(
 
 static const M68kRenderTypedBaseSlot *typed_state_base_slot_entry(const M68kRenderTypedState *state,
     uint8_t base_reg, int16_t displacement) {
-  size_t index;
-  if (state == NULL || base_reg >= 8U) return NULL;
-  for (index = 0U; index < state->base_slot_count; ++index) {
-    const M68kRenderTypedBaseSlot *slot = &state->base_slots[index];
-    if (slot->known != 0U && slot->base_reg == base_reg && slot->displacement == displacement)
-      return slot;
-  }
-  return NULL;
+  if(!state)return NULL;
+  M68kTypedStateRead view=typed_dense_read(state);
+  return typed_view_base(&view,base_reg,displacement);
 }
 
 static M68kRenderTypedBaseSlot *typed_state_mutable_base_slot_entry(M68kRenderTypedState *state,
@@ -4315,14 +4311,9 @@ static const M68kRenderTypedStoredValue *typed_state_base_slot_value(const M68kR
 
 static const M68kRenderTypedFieldSlot *typed_state_field_slot_entry(const M68kRenderTypedState *state,
     uint8_t base_reg, uint16_t struct_id, int32_t displacement) {
-  size_t index;
-  if (state == NULL || base_reg >= 8U || struct_id == AMIGA_OS_STRUCT_ID_NONE) return NULL;
-  for (index = 0U; index < state->field_slot_count; ++index) {
-    const M68kRenderTypedFieldSlot *slot = &state->field_slots[index];
-    if (slot->known != 0U && slot->base_reg == base_reg && slot->struct_id == struct_id &&
-        slot->displacement == displacement) return slot;
-  }
-  return NULL;
+  if(!state)return NULL;
+  M68kTypedStateRead view=typed_dense_read(state);
+  return typed_view_field(&view,base_reg,struct_id,displacement);
 }
 
 static void typed_state_set_field_slot(M68kRenderTypedState *state, uint8_t base_reg, uint16_t struct_id,
@@ -4549,12 +4540,9 @@ static uint32_t typed_absolute_storage_id(const M68kRenderLookup *lookup, size_t
 }
 
 static const M68kRenderTypedBaseSlot *typed_state_memory_cell(const M68kRenderTypedState *state, uint32_t id) {
-  size_t index;
-  if (id == 0U) return NULL;
-  for (index = 0U; index < state->base_slot_count; ++index)
-    if (state->base_slots[index].known && state->base_slots[index].storage_id == id)
-      return &state->base_slots[index];
-  return NULL;
+  if(!state)return NULL;
+  M68kTypedStateRead view=typed_dense_read(state);
+  return typed_view_memory(&view,id);
 }
 
 /* Reads inspect only the existing bounded sparse state. The canonical owner
@@ -9368,6 +9356,7 @@ static uint16_t typed_read_capture(M68kRenderLookup *, M68kRenderTypedState *,
     const M68kInstructionIR *, uint8_t, size_t, uint32_t);
 static void typed_read_predicate_after(M68kRenderTypedState *, const M68kInstructionIR *, uint16_t);
 static void typed_read_clear_predicate(M68kRenderTypedState *);
+static void typed_read_clear_predicate_core(M68kTypedStateCore *);
 static void typed_tag_note_store(M68kRenderLookup *, M68kRenderTypedState *,
     const M68kRenderPlatformState *, const M68kInstructionIR *, size_t, uint32_t);
 
@@ -10293,25 +10282,25 @@ static int typed_base_slots_equal(const M68kRenderTypedBaseSlot *left,
     typed_stored_values_equal(&left->value, &right->value);
 }
 
-static int typed_base_slot_sets_equal(const M68kRenderTypedState *left, const M68kRenderTypedState *right) {
+static int typed_view_base_slot_sets_equal(const M68kTypedStateRead *left, const M68kTypedStateRead *right) {
   size_t index;
   if (left == NULL || right == NULL || left->base_slot_count != right->base_slot_count) return 0;
   for (index = 0U; index < left->base_slot_count; ++index) {
     const M68kRenderTypedBaseSlot *left_slot = &left->base_slots[index];
     const M68kRenderTypedBaseSlot *right_slot = left_slot->storage_id != 0U ?
-      typed_state_memory_cell(right, left_slot->storage_id) :
-      typed_state_base_slot_entry(right, left_slot->base_reg, left_slot->displacement);
+      typed_view_memory(right, left_slot->storage_id) :
+      typed_view_base(right, left_slot->base_reg, left_slot->displacement);
     if (!typed_base_slots_equal(left_slot, right_slot)) return 0;
   }
   return 1;
 }
 
-static int typed_field_slot_sets_equal(const M68kRenderTypedState *left, const M68kRenderTypedState *right) {
+static int typed_view_field_slot_sets_equal(const M68kTypedStateRead *left, const M68kTypedStateRead *right) {
   size_t index;
   if (left == NULL || right == NULL || left->field_slot_count != right->field_slot_count) return 0;
   for (index = 0U; index < left->field_slot_count; ++index) {
     const M68kRenderTypedFieldSlot *left_slot = &left->field_slots[index];
-    const M68kRenderTypedFieldSlot *right_slot = typed_state_field_slot_entry(right, left_slot->base_reg,
+    const M68kRenderTypedFieldSlot *right_slot = typed_view_field(right, left_slot->base_reg,
       left_slot->struct_id, left_slot->displacement);
     if (right_slot == NULL || right_slot->known != left_slot->known ||
         !typed_stored_values_equal(&left_slot->value, &right_slot->value)) return 0;
@@ -10319,39 +10308,44 @@ static int typed_field_slot_sets_equal(const M68kRenderTypedState *left, const M
   return 1;
 }
 
-static int typed_state_equal(const M68kRenderTypedState *left, const M68kRenderTypedState *right) {
+static int typed_state_equal_views(const M68kTypedStateRead *left, const M68kTypedStateRead *right) {
   size_t index;
+  if(!typed_state_read_valid(left)||!typed_state_read_valid(right))return 0;
   if (left == NULL || right == NULL || left->stack_slot_count != right->stack_slot_count ||
       left->base_slot_count != right->base_slot_count || left->field_slot_count != right->field_slot_count ||
-      left->memory_write_barriers != right->memory_write_barriers ||
-      left->zero_read_relation != right->zero_read_relation ||
-      left->zero_read_compare_value != right->zero_read_compare_value ||
-      left->source_snapshot_entry != right->source_snapshot_entry) {
+      left->core->memory_write_barriers != right->core->memory_write_barriers ||
+      left->core->zero_read_relation != right->core->zero_read_relation ||
+      left->core->zero_read_compare_value != right->core->zero_read_compare_value ||
+      left->core->source_snapshot_entry != right->core->source_snapshot_entry) {
     return 0;
   }
   for (index = 0U; index < 8U; ++index) {
-    if (!typed_reg_values_equal(&left->data_regs[index], &right->data_regs[index])) return 0;
-    if (!typed_reg_values_equal(&left->addr_regs[index], &right->addr_regs[index])) return 0;
-    if (!typed_app_addresses_equal(&left->data_app_addr_regs[index], &right->data_app_addr_regs[index])) return 0;
-    if (!typed_app_addresses_equal(&left->app_addr_regs[index], &right->app_addr_regs[index])) return 0;
-    if (!typed_memory_bases_equal(&left->data_memory_base_regs[index], &right->data_memory_base_regs[index]))
+    if (!typed_reg_values_equal(&left->core->data_regs[index], &right->core->data_regs[index])) return 0;
+    if (!typed_reg_values_equal(&left->core->addr_regs[index], &right->core->addr_regs[index])) return 0;
+    if (!typed_app_addresses_equal(&left->core->data_app_addr_regs[index], &right->core->data_app_addr_regs[index])) return 0;
+    if (!typed_app_addresses_equal(&left->core->app_addr_regs[index], &right->core->app_addr_regs[index])) return 0;
+    if (!typed_memory_bases_equal(&left->core->data_memory_base_regs[index], &right->core->data_memory_base_regs[index]))
       return 0;
-    if (!typed_memory_bases_equal(&left->memory_base_regs[index], &right->memory_base_regs[index])) return 0;
-    if (!typed_io_request_setups_equal(&left->io_request_setups[index], &right->io_request_setups[index])) return 0;
+    if (!typed_memory_bases_equal(&left->core->memory_base_regs[index], &right->core->memory_base_regs[index])) return 0;
+    if (!typed_io_request_setups_equal(&left->core->io_request_setups[index], &right->core->io_request_setups[index])) return 0;
 
   }
-  if (left->register_alias_known != right->register_alias_known ||
-      memcmp(left->register_alias_sources, right->register_alias_sources,
-        sizeof(left->register_alias_sources)) != 0 ||
-      memcmp(left->register_alias_offsets, right->register_alias_offsets,
-        sizeof(left->register_alias_offsets)) != 0) return 0;
+  if (left->core->register_alias_known != right->core->register_alias_known ||
+      memcmp(left->core->register_alias_sources, right->core->register_alias_sources,
+        sizeof(left->core->register_alias_sources)) != 0 ||
+      memcmp(left->core->register_alias_offsets, right->core->register_alias_offsets,
+        sizeof(left->core->register_alias_offsets)) != 0) return 0;
   for (index = 0U; index < left->stack_slot_count; ++index) {
     if (!typed_stack_slots_equal(&left->stack_slots[index], &right->stack_slots[index])) return 0;
   }
-  if (!typed_base_slot_sets_equal(left, right)) return 0;
-  if (!typed_field_slot_sets_equal(left, right)) return 0;
+  if (!typed_view_base_slot_sets_equal(left, right)) return 0;
+  if (!typed_view_field_slot_sets_equal(left, right)) return 0;
   return 1;
 }
+static int typed_state_equal(const M68kRenderTypedState *left,const M68kRenderTypedState *right) {
+  M68kTypedStateRead a=typed_dense_read(left),b=typed_dense_read(right);return typed_state_equal_views(&a,&b);
+}
+
 
 static int platform_states_equal(const M68kRenderPlatformState *left, const M68kRenderPlatformState *right) {
   if (left == NULL || right == NULL) return 0;
@@ -10720,12 +10714,12 @@ static int typed_stored_value_merge(M68kRenderTypedStoredValue *dest,
 
 #undef TYPED_FORGET_CURRENT_SOURCE_POINTER
 
-static int typed_state_merge_stack_slots(M68kRenderTypedState *dest,
-    const M68kRenderTypedState *source, const M68kAnalysisPolicy *policy) {
+static int typed_view_merge_stack_slots(M68kTypedStateEdit *dest,
+    const M68kTypedStateRead *source, const M68kAnalysisPolicy *policy) {
   size_t dest_index;
   int changed = 0;
   if (dest == NULL || source == NULL) return 0;
-  for (dest_index = 0U; dest_index < dest->stack_slot_count;) {
+  for (dest_index = 0U; dest_index < (*dest->stack_slot_count);) {
     M68kRenderTypedStackSlot *dest_slot = &dest->stack_slots[dest_index];
     const M68kRenderTypedStackSlot *source_slot = NULL;
     size_t source_index;
@@ -10744,8 +10738,8 @@ static int typed_state_merge_stack_slots(M68kRenderTypedState *dest,
          dest_slot->memory_base.pointer_table_known == 0U)) {
       if (source_slot == NULL || (!typed_stored_value_has_useful_info(&dest_slot->value) &&
           dest_slot->memory_base.known == 0U && dest_slot->memory_base.pointer_table_known == 0U)) {
-        dest->stack_slots[dest_index] = dest->stack_slots[dest->stack_slot_count - 1U];
-        --dest->stack_slot_count;
+        dest->stack_slots[dest_index] = dest->stack_slots[(*dest->stack_slot_count) - 1U];
+        --(*dest->stack_slot_count);
         changed = 1;
         continue;
       }
@@ -10756,16 +10750,16 @@ static int typed_state_merge_stack_slots(M68kRenderTypedState *dest,
   return changed;
 }
 
-static int typed_state_merge_base_slots(M68kRenderTypedState *dest,
-    const M68kRenderTypedState *source, const M68kAnalysisPolicy *policy) {
+static int typed_view_merge_base_slots(M68kTypedStateEdit *dest,
+    const M68kTypedStateRead *source, const M68kAnalysisPolicy *policy) {
   size_t dest_index;
   int changed = 0;
   if (dest == NULL || source == NULL) return 0;
-  for (dest_index = 0U; dest_index < dest->base_slot_count;) {
+  for (dest_index = 0U; dest_index < (*dest->base_slot_count);) {
     M68kRenderTypedBaseSlot *dest_slot = &dest->base_slots[dest_index];
     const M68kRenderTypedBaseSlot *source_slot = dest_slot->storage_id != 0U ?
-      typed_state_memory_cell(source, dest_slot->storage_id) :
-      typed_state_base_slot_entry(source, dest_slot->base_reg, dest_slot->displacement);
+      typed_view_memory(source, dest_slot->storage_id) :
+      typed_view_base(source, dest_slot->base_reg, dest_slot->displacement);
     uint16_t mask=source_slot ? (uint16_t)(dest_slot->scalar_word_mask & source_slot->scalar_word_mask &
       (uint16_t)~(dest_slot->scalar_word_value^source_slot->scalar_word_value)) : 0U;
     uint16_t value=dest_slot->scalar_word_value&mask;
@@ -10774,8 +10768,8 @@ static int typed_state_merge_base_slots(M68kRenderTypedState *dest,
     if (source_slot == NULL || typed_stored_value_merge(&dest_slot->value, &source_slot->value, policy) ||
         (!typed_stored_value_has_useful_info(&dest_slot->value) && !dest_slot->scalar_word_mask)) {
       if (source_slot == NULL || (!typed_stored_value_has_useful_info(&dest_slot->value) && !dest_slot->scalar_word_mask)) {
-        dest->base_slots[dest_index] = dest->base_slots[dest->base_slot_count - 1U];
-        --dest->base_slot_count;
+        dest->base_slots[dest_index] = dest->base_slots[(*dest->base_slot_count) - 1U];
+        --(*dest->base_slot_count);
         changed = 1;
         continue;
       }
@@ -10786,20 +10780,20 @@ static int typed_state_merge_base_slots(M68kRenderTypedState *dest,
   return changed;
 }
 
-static int typed_state_merge_field_slots(M68kRenderTypedState *dest,
-    const M68kRenderTypedState *source, const M68kAnalysisPolicy *policy) {
+static int typed_view_merge_field_slots(M68kTypedStateEdit *dest,
+    const M68kTypedStateRead *source, const M68kAnalysisPolicy *policy) {
   size_t dest_index;
   int changed = 0;
   if (dest == NULL || source == NULL) return 0;
-  for (dest_index = 0U; dest_index < dest->field_slot_count;) {
+  for (dest_index = 0U; dest_index < (*dest->field_slot_count);) {
     M68kRenderTypedFieldSlot *dest_slot = &dest->field_slots[dest_index];
-    const M68kRenderTypedFieldSlot *source_slot = typed_state_field_slot_entry(source, dest_slot->base_reg,
+    const M68kRenderTypedFieldSlot *source_slot = typed_view_field(source, dest_slot->base_reg,
       dest_slot->struct_id, dest_slot->displacement);
     if (source_slot == NULL || typed_stored_value_merge(&dest_slot->value, &source_slot->value, policy) ||
         !typed_stored_value_has_useful_info(&dest_slot->value)) {
       if (source_slot == NULL || !typed_stored_value_has_useful_info(&dest_slot->value)) {
-        dest->field_slots[dest_index] = dest->field_slots[dest->field_slot_count - 1U];
-        --dest->field_slot_count;
+        dest->field_slots[dest_index] = dest->field_slots[(*dest->field_slot_count) - 1U];
+        --(*dest->field_slot_count);
         changed = 1;
         continue;
       }
@@ -10811,109 +10805,121 @@ static int typed_state_merge_field_slots(M68kRenderTypedState *dest,
 }
 
 
-static int typed_state_merge_into(M68kRenderTypedState *dest,
-    const M68kRenderTypedState *source, const M68kAnalysisPolicy *policy) {
+static int typed_state_merge_views(M68kTypedStateEdit *dest,
+    const M68kTypedStateRead *source, const M68kAnalysisPolicy *policy) {
   size_t index;
+  if(!typed_state_edit_valid(dest)||!typed_state_read_valid(source))return -1;
   int changed = 0;
   if (dest == NULL || source == NULL) return 0;
-  if ((source->memory_write_barriers | dest->memory_write_barriers) != dest->memory_write_barriers) {
-    dest->memory_write_barriers |= source->memory_write_barriers; changed = 1;
+  if ((source->core->memory_write_barriers | dest->core->memory_write_barriers) != dest->core->memory_write_barriers) {
+    dest->core->memory_write_barriers |= source->core->memory_write_barriers; changed = 1;
   }
-  if ((dest->source_snapshot_entry & source->source_snapshot_entry) != dest->source_snapshot_entry) {
-    dest->source_snapshot_entry &= source->source_snapshot_entry; changed = 1;
+  if ((dest->core->source_snapshot_entry & source->core->source_snapshot_entry) != dest->core->source_snapshot_entry) {
+    dest->core->source_snapshot_entry &= source->core->source_snapshot_entry; changed = 1;
   }
-  if ((dest->zero_read_relation != source->zero_read_relation ||
-       dest->zero_read_compare_value != source->zero_read_compare_value) && dest->zero_read_relation) {
-    typed_read_clear_predicate(dest); changed = 1;
+  if ((dest->core->zero_read_relation != source->core->zero_read_relation ||
+       dest->core->zero_read_compare_value != source->core->zero_read_compare_value) && dest->core->zero_read_relation) {
+    typed_read_clear_predicate_core(dest->core); changed = 1;
   }
   for (index = 0U; index < 8U; ++index) {
-    M68kRenderTypedAppAddressValue old_data_app = dest->data_app_addr_regs[index];
-    M68kRenderTypedAppAddressValue old_app = dest->app_addr_regs[index];
-    M68kRenderTypedMemoryBaseValue old_data_memory_base = dest->data_memory_base_regs[index];
-    M68kRenderTypedMemoryBaseValue old_memory_base = dest->memory_base_regs[index];
-    M68kRenderIoRequestSetup old_io_request_setup = dest->io_request_setups[index];
-    changed |= typed_reg_merge(&dest->data_regs[index], &source->data_regs[index], policy);
-    changed |= typed_reg_merge(&dest->addr_regs[index], &source->addr_regs[index], policy);
-    if (dest->data_app_addr_regs[index].known == 0U || source->data_app_addr_regs[index].known == 0U ||
-        dest->data_app_addr_regs[index].displacement != source->data_app_addr_regs[index].displacement) {
-      dest->data_app_addr_regs[index].known = 0U;
-      dest->data_app_addr_regs[index].displacement = 0;
-      dest->data_app_addr_regs[index].base_evidence_kind = M68K_APP_SLOT_BASE_UNSPECIFIED;
-    } else dest->data_app_addr_regs[index].base_evidence_kind = typed_app_base_evidence_meet(
-      dest->data_app_addr_regs[index].base_evidence_kind,source->data_app_addr_regs[index].base_evidence_kind);
-    if (!typed_app_addresses_equal(&old_data_app, &dest->data_app_addr_regs[index])) changed = 1;
-    if (dest->app_addr_regs[index].known == 0U || source->app_addr_regs[index].known == 0U ||
-        dest->app_addr_regs[index].displacement != source->app_addr_regs[index].displacement) {
-      dest->app_addr_regs[index].known = 0U;
-      dest->app_addr_regs[index].displacement = 0;
-      dest->app_addr_regs[index].base_evidence_kind = M68K_APP_SLOT_BASE_UNSPECIFIED;
-    } else dest->app_addr_regs[index].base_evidence_kind = typed_app_base_evidence_meet(
-      dest->app_addr_regs[index].base_evidence_kind,source->app_addr_regs[index].base_evidence_kind);
-    if (!typed_app_addresses_equal(&old_app, &dest->app_addr_regs[index])) changed = 1;
-    if (dest->data_memory_base_regs[index].known == 0U || source->data_memory_base_regs[index].known == 0U ||
-        dest->data_memory_base_regs[index].section_index != source->data_memory_base_regs[index].section_index ||
-        dest->data_memory_base_regs[index].offset != source->data_memory_base_regs[index].offset) {
-      dest->data_memory_base_regs[index].known = 0U;
-      dest->data_memory_base_regs[index].section_index = 0U;
-      dest->data_memory_base_regs[index].offset = 0U;
-      dest->data_memory_base_regs[index].affine_known = 0U;
-      dest->data_memory_base_regs[index].affine_origin_section_index = 0U;
-      dest->data_memory_base_regs[index].affine_origin_offset = 0U;
-      dest->data_memory_base_regs[index].affine_signed_addend = 0;
+    M68kRenderTypedAppAddressValue old_data_app = dest->core->data_app_addr_regs[index];
+    M68kRenderTypedAppAddressValue old_app = dest->core->app_addr_regs[index];
+    M68kRenderTypedMemoryBaseValue old_data_memory_base = dest->core->data_memory_base_regs[index];
+    M68kRenderTypedMemoryBaseValue old_memory_base = dest->core->memory_base_regs[index];
+    M68kRenderIoRequestSetup old_io_request_setup = dest->core->io_request_setups[index];
+    changed |= typed_reg_merge(&dest->core->data_regs[index], &source->core->data_regs[index], policy);
+    changed |= typed_reg_merge(&dest->core->addr_regs[index], &source->core->addr_regs[index], policy);
+    if (dest->core->data_app_addr_regs[index].known == 0U || source->core->data_app_addr_regs[index].known == 0U ||
+        dest->core->data_app_addr_regs[index].displacement != source->core->data_app_addr_regs[index].displacement) {
+      dest->core->data_app_addr_regs[index].known = 0U;
+      dest->core->data_app_addr_regs[index].displacement = 0;
+      dest->core->data_app_addr_regs[index].base_evidence_kind = M68K_APP_SLOT_BASE_UNSPECIFIED;
+    } else dest->core->data_app_addr_regs[index].base_evidence_kind = typed_app_base_evidence_meet(
+      dest->core->data_app_addr_regs[index].base_evidence_kind,source->core->data_app_addr_regs[index].base_evidence_kind);
+    if (!typed_app_addresses_equal(&old_data_app, &dest->core->data_app_addr_regs[index])) changed = 1;
+    if (dest->core->app_addr_regs[index].known == 0U || source->core->app_addr_regs[index].known == 0U ||
+        dest->core->app_addr_regs[index].displacement != source->core->app_addr_regs[index].displacement) {
+      dest->core->app_addr_regs[index].known = 0U;
+      dest->core->app_addr_regs[index].displacement = 0;
+      dest->core->app_addr_regs[index].base_evidence_kind = M68K_APP_SLOT_BASE_UNSPECIFIED;
+    } else dest->core->app_addr_regs[index].base_evidence_kind = typed_app_base_evidence_meet(
+      dest->core->app_addr_regs[index].base_evidence_kind,source->core->app_addr_regs[index].base_evidence_kind);
+    if (!typed_app_addresses_equal(&old_app, &dest->core->app_addr_regs[index])) changed = 1;
+    if (dest->core->data_memory_base_regs[index].known == 0U || source->core->data_memory_base_regs[index].known == 0U ||
+        dest->core->data_memory_base_regs[index].section_index != source->core->data_memory_base_regs[index].section_index ||
+        dest->core->data_memory_base_regs[index].offset != source->core->data_memory_base_regs[index].offset) {
+      dest->core->data_memory_base_regs[index].known = 0U;
+      dest->core->data_memory_base_regs[index].section_index = 0U;
+      dest->core->data_memory_base_regs[index].offset = 0U;
+      dest->core->data_memory_base_regs[index].affine_known = 0U;
+      dest->core->data_memory_base_regs[index].affine_origin_section_index = 0U;
+      dest->core->data_memory_base_regs[index].affine_origin_offset = 0U;
+      dest->core->data_memory_base_regs[index].affine_signed_addend = 0;
     }
-    if (dest->data_memory_base_regs[index].pointer_table_known == 0U ||
-        source->data_memory_base_regs[index].pointer_table_known == 0U ||
-        dest->data_memory_base_regs[index].pointer_table_struct_id !=
-          source->data_memory_base_regs[index].pointer_table_struct_id ||
-        dest->data_memory_base_regs[index].pointer_table_section_index !=
-          source->data_memory_base_regs[index].pointer_table_section_index ||
-        dest->data_memory_base_regs[index].pointer_table_offset !=
-          source->data_memory_base_regs[index].pointer_table_offset ||
-        dest->data_memory_base_regs[index].pointer_table_size !=
-          source->data_memory_base_regs[index].pointer_table_size) {
-      dest->data_memory_base_regs[index].pointer_table_known = 0U;
-      dest->data_memory_base_regs[index].pointer_table_struct_id = AMIGA_OS_STRUCT_ID_NONE;
-      dest->data_memory_base_regs[index].pointer_table_section_index = 0U;
-      dest->data_memory_base_regs[index].pointer_table_offset = 0U;
-      dest->data_memory_base_regs[index].pointer_table_size = 0U;
+    if (dest->core->data_memory_base_regs[index].pointer_table_known == 0U ||
+        source->core->data_memory_base_regs[index].pointer_table_known == 0U ||
+        dest->core->data_memory_base_regs[index].pointer_table_struct_id !=
+          source->core->data_memory_base_regs[index].pointer_table_struct_id ||
+        dest->core->data_memory_base_regs[index].pointer_table_section_index !=
+          source->core->data_memory_base_regs[index].pointer_table_section_index ||
+        dest->core->data_memory_base_regs[index].pointer_table_offset !=
+          source->core->data_memory_base_regs[index].pointer_table_offset ||
+        dest->core->data_memory_base_regs[index].pointer_table_size !=
+          source->core->data_memory_base_regs[index].pointer_table_size) {
+      dest->core->data_memory_base_regs[index].pointer_table_known = 0U;
+      dest->core->data_memory_base_regs[index].pointer_table_struct_id = AMIGA_OS_STRUCT_ID_NONE;
+      dest->core->data_memory_base_regs[index].pointer_table_section_index = 0U;
+      dest->core->data_memory_base_regs[index].pointer_table_offset = 0U;
+      dest->core->data_memory_base_regs[index].pointer_table_size = 0U;
     }
-    if (!typed_memory_bases_equal(&old_data_memory_base, &dest->data_memory_base_regs[index])) changed = 1;
-    if (dest->memory_base_regs[index].known == 0U || source->memory_base_regs[index].known == 0U ||
-        dest->memory_base_regs[index].section_index != source->memory_base_regs[index].section_index ||
-        dest->memory_base_regs[index].offset != source->memory_base_regs[index].offset) {
-      dest->memory_base_regs[index].known = 0U;
-      dest->memory_base_regs[index].section_index = 0U;
-      dest->memory_base_regs[index].offset = 0U;
-      dest->memory_base_regs[index].affine_known = 0U;
-      dest->memory_base_regs[index].affine_origin_section_index = 0U;
-      dest->memory_base_regs[index].affine_origin_offset = 0U;
-      dest->memory_base_regs[index].affine_signed_addend = 0;
+    if (!typed_memory_bases_equal(&old_data_memory_base, &dest->core->data_memory_base_regs[index])) changed = 1;
+    if (dest->core->memory_base_regs[index].known == 0U || source->core->memory_base_regs[index].known == 0U ||
+        dest->core->memory_base_regs[index].section_index != source->core->memory_base_regs[index].section_index ||
+        dest->core->memory_base_regs[index].offset != source->core->memory_base_regs[index].offset) {
+      dest->core->memory_base_regs[index].known = 0U;
+      dest->core->memory_base_regs[index].section_index = 0U;
+      dest->core->memory_base_regs[index].offset = 0U;
+      dest->core->memory_base_regs[index].affine_known = 0U;
+      dest->core->memory_base_regs[index].affine_origin_section_index = 0U;
+      dest->core->memory_base_regs[index].affine_origin_offset = 0U;
+      dest->core->memory_base_regs[index].affine_signed_addend = 0;
     }
-    if (dest->memory_base_regs[index].pointer_table_known == 0U ||
-        source->memory_base_regs[index].pointer_table_known == 0U ||
-        dest->memory_base_regs[index].pointer_table_struct_id != source->memory_base_regs[index].pointer_table_struct_id ||
-        dest->memory_base_regs[index].pointer_table_section_index !=
-          source->memory_base_regs[index].pointer_table_section_index ||
-        dest->memory_base_regs[index].pointer_table_offset != source->memory_base_regs[index].pointer_table_offset ||
-        dest->memory_base_regs[index].pointer_table_size != source->memory_base_regs[index].pointer_table_size) {
-      dest->memory_base_regs[index].pointer_table_known = 0U;
-      dest->memory_base_regs[index].pointer_table_struct_id = AMIGA_OS_STRUCT_ID_NONE;
-      dest->memory_base_regs[index].pointer_table_section_index = 0U;
-      dest->memory_base_regs[index].pointer_table_offset = 0U;
-      dest->memory_base_regs[index].pointer_table_size = 0U;
+    if (dest->core->memory_base_regs[index].pointer_table_known == 0U ||
+        source->core->memory_base_regs[index].pointer_table_known == 0U ||
+        dest->core->memory_base_regs[index].pointer_table_struct_id != source->core->memory_base_regs[index].pointer_table_struct_id ||
+        dest->core->memory_base_regs[index].pointer_table_section_index !=
+          source->core->memory_base_regs[index].pointer_table_section_index ||
+        dest->core->memory_base_regs[index].pointer_table_offset != source->core->memory_base_regs[index].pointer_table_offset ||
+        dest->core->memory_base_regs[index].pointer_table_size != source->core->memory_base_regs[index].pointer_table_size) {
+      dest->core->memory_base_regs[index].pointer_table_known = 0U;
+      dest->core->memory_base_regs[index].pointer_table_struct_id = AMIGA_OS_STRUCT_ID_NONE;
+      dest->core->memory_base_regs[index].pointer_table_section_index = 0U;
+      dest->core->memory_base_regs[index].pointer_table_offset = 0U;
+      dest->core->memory_base_regs[index].pointer_table_size = 0U;
     }
-    if (!typed_memory_bases_equal(&old_memory_base, &dest->memory_base_regs[index])) changed = 1;
-    if (!typed_io_request_setups_equal(&dest->io_request_setups[index], &source->io_request_setups[index])) {
-      memset(&dest->io_request_setups[index], 0, sizeof(dest->io_request_setups[index]));
+    if (!typed_memory_bases_equal(&old_memory_base, &dest->core->memory_base_regs[index])) changed = 1;
+    if (!typed_io_request_setups_equal(&dest->core->io_request_setups[index], &source->core->io_request_setups[index])) {
+      memset(&dest->core->io_request_setups[index], 0, sizeof(dest->core->io_request_setups[index]));
     }
-    if (!typed_io_request_setups_equal(&old_io_request_setup, &dest->io_request_setups[index])) changed = 1;
+    if (!typed_io_request_setups_equal(&old_io_request_setup, &dest->core->io_request_setups[index])) changed = 1;
   }
-  changed |= typed_register_alias_meet(dest, source);
-  if (typed_state_merge_stack_slots(dest, source, policy)) changed = 1;
-  if (typed_state_merge_base_slots(dest, source, policy)) changed = 1;
-  if (typed_state_merge_field_slots(dest, source, policy)) changed = 1;
+  changed |= typed_register_alias_meet_core(dest->core, source->core);
+  if (typed_view_merge_stack_slots(dest, source, policy)) changed = 1;
+  if (typed_view_merge_base_slots(dest, source, policy)) changed = 1;
+  if (typed_view_merge_field_slots(dest, source, policy)) changed = 1;
   return changed;
 }
+static int typed_state_merge_base_slots(M68kRenderTypedState *dest,const M68kRenderTypedState *source,const M68kAnalysisPolicy *policy) {
+  if(!dest||!source)return 0;
+  M68kTypedStateEdit a=typed_dense_edit(dest);M68kTypedStateRead b=typed_dense_read(source);
+  return typed_view_merge_base_slots(&a,&b,policy);
+}
+static int typed_state_merge_into(M68kRenderTypedState *dest,const M68kRenderTypedState *source,const M68kAnalysisPolicy *policy) {
+  if(!dest||!source)return 0;
+  M68kTypedStateEdit a=typed_dense_edit(dest);M68kTypedStateRead b=typed_dense_read(source);
+  return typed_state_merge_views(&a,&b,policy);
+}
+
 
 static void platform_state_merge_register_name(uint32_t *dest_known, uint8_t reg_index, char *dest_name,
     size_t dest_name_size, uint32_t source_known, const char *source_name, int *io_changed) {

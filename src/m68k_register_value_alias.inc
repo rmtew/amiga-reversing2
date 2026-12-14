@@ -7,7 +7,7 @@ typedef struct M68kRegisterAliasSnapshot {
   uint32_t offsets[16];
 } M68kRegisterAliasSnapshot;
 
-static uint8_t typed_register_relative_root(const M68kRenderTypedState *state, uint8_t reg,
+static uint8_t typed_register_relative_root_core(const M68kTypedStateCore *state, uint8_t reg,
     uint32_t *offset) {
   uint8_t at = reg;
   uint32_t seen = 0U, delta = 0U;
@@ -22,6 +22,10 @@ static uint8_t typed_register_relative_root(const M68kRenderTypedState *state, u
   *offset = delta;
   return at;
 }
+static uint8_t typed_register_relative_root(const M68kRenderTypedState *s,uint8_t reg,uint32_t *offset) {
+  return typed_register_relative_root_core(&s->core,reg,offset);
+}
+
 
 static int typed_register_relative_difference(const M68kRenderTypedState *state,
     uint8_t left, uint8_t right, uint32_t *difference) {
@@ -47,12 +51,16 @@ static int typed_state_addr_alias_equal(const M68kRenderTypedState *state, uint8
     typed_register_relative_difference(state, left + 8U, right + 8U, &difference) && !difference;
 }
 
-static void typed_register_alias_snapshot(const M68kRenderTypedState *state, M68kRegisterAliasSnapshot *snapshot) {
+static void typed_register_alias_snapshot_core(const M68kTypedStateCore *state, M68kRegisterAliasSnapshot *snapshot) {
   for (uint8_t i = 0U; i < 16U; ++i)
-    snapshot->roots[i] = typed_register_relative_root(state, i, &snapshot->offsets[i]);
+    snapshot->roots[i] = typed_register_relative_root_core(state, i, &snapshot->offsets[i]);
+}
+static void typed_register_alias_snapshot(const M68kRenderTypedState *s,M68kRegisterAliasSnapshot *out) {
+  typed_register_alias_snapshot_core(&s->core,out);
 }
 
-static void typed_register_alias_store(M68kRenderTypedState *state, const M68kRegisterAliasSnapshot *snapshot) {
+
+static void typed_register_alias_store_core(M68kTypedStateCore *state, const M68kRegisterAliasSnapshot *snapshot) {
   state->register_alias_known = 0U;
   memset(state->register_alias_sources, 0, sizeof(state->register_alias_sources));
   memset(state->register_alias_offsets, 0, sizeof(state->register_alias_offsets));
@@ -64,6 +72,10 @@ static void typed_register_alias_store(M68kRenderTypedState *state, const M68kRe
       break;
     }
 }
+static void typed_register_alias_store(M68kRenderTypedState *s,const M68kRegisterAliasSnapshot *v) {
+  typed_register_alias_store_core(&s->core,v);
+}
+
 
 static void typed_state_clear_register_alias(M68kRenderTypedState *state, uint8_t reg) {
   M68kRegisterAliasSnapshot snapshot;
@@ -78,13 +90,13 @@ static void typed_state_clear_addr_alias_for_reg(M68kRenderTypedState *state, ui
   if (reg < 8U) typed_state_clear_register_alias(state, reg + 8U);
 }
 
-static int typed_register_alias_meet(M68kRenderTypedState *dest, const M68kRenderTypedState *source) {
+static int typed_register_alias_meet_core(M68kTypedStateCore *dest, const M68kTypedStateCore *source) {
   M68kRegisterAliasSnapshot left, right, result;
   uint8_t before[8]; uint32_t offsets[16], before_known = dest->register_alias_known;
   memcpy(before, dest->register_alias_sources, sizeof(before));
   memcpy(offsets, dest->register_alias_offsets, sizeof(offsets));
-  typed_register_alias_snapshot(dest, &left);
-  typed_register_alias_snapshot(source, &right);
+  typed_register_alias_snapshot_core(dest, &left);
+  typed_register_alias_snapshot_core(source, &right);
   for (uint8_t i = 0U; i < 16U; ++i) {
     result.roots[i] = i; result.offsets[i] = 0U;
     for (uint8_t j = 0U; j < i; ++j)
@@ -95,7 +107,7 @@ static int typed_register_alias_meet(M68kRenderTypedState *dest, const M68kRende
         break;
       }
   }
-  typed_register_alias_store(dest, &result);
+  typed_register_alias_store_core(dest, &result);
   return before_known != dest->register_alias_known ||
     memcmp(before, dest->register_alias_sources, sizeof(before)) != 0 ||
     memcmp(offsets, dest->register_alias_offsets, sizeof(offsets)) != 0;

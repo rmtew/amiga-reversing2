@@ -34,6 +34,10 @@ int main(void) {
       assert(typed_state_read_valid(&old));assert(typed_state_equal_views(&old,&held));
     }
     allocations.fail=0;
+    size_t oversized[]={33,0,0},calls_before=allocations.calls;
+    assert(typed_owned_reserve(&out,oversized));assert(allocations.calls==calls_before);
+    M68kTypedStateRead forged=held;forged.base_slots=(const M68kRenderTypedBaseSlot *)out.storage;
+    assert(!typed_state_read_valid(&forged));
     M68kTypedStateEdit edit;assert(!typed_owned_edit(&out,&edit));
     assert(!typed_state_read_valid(&old)); /* Granting mutation expires old borrows. */
     M68kTypedStateRead source=typed_owned_read(&right);
@@ -44,8 +48,10 @@ int main(void) {
     int expected=baseline_typed_state_merge_into(dense+2,dense+1,NULL);assert(changed==expected);
     M68kTypedStateRead result=typed_owned_read(&out),oracle=typed_dense_read(dense+2);
     assert(typed_state_equal_views(&result,&oracle));assert(typed_state_equal_views(&held,&a));
+    assert(!typed_owned_assign(&left,&result)); /* Same committed output as v35, no omitted copy. */
+    M68kTypedStateRead committed=typed_owned_read(&left);assert(typed_state_equal_views(&committed,&oracle));
     /* Freeze owns a different core, including zero-cell unknown barriers. */
-    assert(!typed_owned_edit(&out,&edit));edit.core->memory_write_barriers^=M68K_CELL_WRITTEN_ALL;
+    assert(!typed_owned_edit(&out,&edit));edit.core->memory_write_barriers=held.core->memory_write_barriers^M68K_CELL_WRITTEN_ALL;
     assert(!typed_owned_finish(&edit));result=typed_owned_read(&out);
     assert(!typed_state_equal_views(&result,&held));
     assert(!typed_owned_restore(&out,&held));result=typed_owned_read(&out);assert(typed_state_equal_views(&result,&held));
@@ -53,7 +59,17 @@ int main(void) {
     M68kTypedOwnedState alias=out;assert(!typed_state_read_valid(&(M68kTypedStateRead){0}));
     assert(typed_owned_edit(&alias,&edit));
     printf("{\"cells_per_domain\":%zu,\"unknown_memory\":%d,\"unknown_escape\":%d,\"direct_parity\":true,\"dense_expansion_bytes\":0,\"input_moved_bytes\":%zu,\"operation_moved_bytes\":%zu,\"owned_requested_live_bytes\":%zu,\"owned_requested_peak_bytes\":%zu,\"allocation_requests\":%zu,\"failed_reserve_requests\":%zu,\"allocation_requested_bytes\":%zu,\"owner_control_bytes\":%zu}\n",sizes[d],memory,escape,input_moved,
-      snapshot.moved_bytes+out.moved_bytes,allocations.live,allocations.peak,allocations.calls,allocations.failed,allocations.requested,4*sizeof(M68kTypedOwnedState));
+      left.moved_bytes+right.moved_bytes+snapshot.moved_bytes+out.moved_bytes-input_moved,allocations.live,allocations.peak,allocations.calls,allocations.failed,allocations.requested,4*sizeof(M68kTypedOwnedState));
+    /* Successful growth preserves the value, expires borrows and does not
+     * mutate a retained frozen reader. Kept outside the measured sequence. */
+    if(sizes[d]<32) {
+      M68kTypedStateRead prior=typed_owned_read(&out);
+      assert(!typed_owned_reserve(&out,capacities));
+      assert(!typed_state_read_valid(&prior));
+      M68kTypedStateRead grown=typed_owned_read(&out);
+      assert(typed_state_equal_views(&grown,&held));
+      assert(typed_state_read_valid(&held));
+    }
     typed_owned_destroy(&out);typed_owned_destroy(&snapshot);typed_owned_destroy(&right);typed_owned_destroy(&left);
     assert(!allocations.live);free(dense);
   }
