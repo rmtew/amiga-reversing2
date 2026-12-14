@@ -38,16 +38,16 @@ def test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets():
             tree=ast.parse((ROOT/path).read_text())
             assert any(isinstance(n,(ast.FunctionDef,ast.AsyncFunctionDef)) and n.name==name for n in tree.body),selector
     assert set(verdict(matrix,{g['id']:'pass' for g in matrix['gates']}).values())=={'red'}
-    assert matrix['canonical_multi_owner']['positive_probe']=='missing'
+    assert matrix['canonical_multi_owner']['positive_probe']=='implemented_red'
     assert matrix['canonical_multi_owner']['counts_as_pass'] is False
 
 
 @pytest.mark.parametrize('disk',[False,True])
 def test_whole_primary_type_identity_handoff(tmp_path,disk,monkeypatch,record_property):
-    """Cheap real counterexample: rename must preserve one definition subject.
+    """Capture the real handoff; leave its identity verdict pending Richard.
 
-    This is a new architectural contract RED, not a claim that the current
-    product's correctly rebuilt rename is a semantic defect. No format is used.
+    Output coverage and exact inverse are still checked. Neither candidate
+    identity rule is imposed, and no new format is used.
     """
     publish=primary.AppendCurrent.publish_batch;seen=[]
     def captured(current,batch):
@@ -81,5 +81,10 @@ def test_whole_primary_type_identity_handoff(tmp_path,disk,monkeypatch,record_pr
         assert {'policy/custom_structs','accepted_source_program','accepted_source_dependencies'}<=set(actual['output_groups'])
         assert actual['declaration_before']==actual['declaration_after']==2 and actual['native_regions']==4
         continuing=[c for c in actual['type_changes'] if c['before']=='Pair' and c['after']=='RenamedPair']
-        assert len(continuing)==1,('WHOLE_PRIMARY_IDENTITY: normal rename has no continuing producer-qualified definition subject; '
-            'type identity and namespace spelling remain one key',actual['type_changes'])
+        decision=json.loads(CONTRACT.read_text())['authored_identity_contract']
+        if decision['status']!='decided':
+            record_property('identity_decision_pending',json.dumps({'observed_continuing_subjects':len(continuing),
+                'qualification':'blocked; no identity rule selected'}))
+            return
+        assert decision['selected_rule']=='preserve_on_rename', 'install the selected lifecycle assertion before qualification'
+        assert len(continuing)==1,('WHOLE_PRIMARY_IDENTITY: selected continuing-subject rule missing',actual['type_changes'])

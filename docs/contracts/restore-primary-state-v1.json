@@ -21,8 +21,11 @@
     "requested_bytes": 466630
   },
   "canonical_multi_owner": {
-    "positive_probe": "missing",
-    "existing_selector_role": "negative/default authority control only",
+    "positive_probe": "implemented_red",
+    "selectors": [
+      "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow"
+    ],
+    "existing_selector_role": "retained complete component control; append stops at second owner admission",
     "counts_as_pass": false
   },
   "sequence": [
@@ -44,7 +47,9 @@
         "identity"
       ],
       "selectors": [
-        "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff"
+        "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff",
+        "tests/test_restore_identity_lifecycle_pending.py::test_normal_rename_and_real_delete_recreate_are_distinct_pending_identity",
+        "tests/test_restore_identity_lifecycle_pending.py::test_append_identity_lifecycle_requires_public_definition_read"
       ],
       "falsifiers": [
         "rename presented as delete/create",
@@ -52,8 +57,9 @@
         "unaccounted owner"
       ],
       "entry": "normal_restore",
-      "new_primary_status": "red",
-      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+      "new_primary_status": "blocked",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification",
+      "blocked_on": "Richard identity choice; no equal/different-subject assertion is active"
     },
     {
       "id": "mixed_session",
@@ -374,7 +380,10 @@
         "cold"
       ],
       "selectors": [
-        "tests/test_restore_region_disk.py::test_disk_region_genuine_overlap_and_cross_owner_input_guard"
+        "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow",
+        "tests/test_restore_region_disk.py::test_disk_region_genuine_overlap_and_cross_owner_input_guard",
+        "tests/test_current_component_composition.py::test_one_callee_edit_retracts_foreign_caller_and_previous_certificate",
+        "tests/test_restore_primary_multi_owner.py::test_public_multi_owner_selective_inverse_without_rebuild"
       ],
       "falsifiers": [
         "one callee edit updates second owner atomically",
@@ -383,7 +392,7 @@
         "partial multi-owner inverse"
       ],
       "entry": "normal_restore",
-      "new_primary_status": "blocked",
+      "new_primary_status": "red",
       "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
     },
     {
@@ -414,6 +423,7 @@
     "delete": "retract owned outputs and dependencies",
     "recreate_same_name": "new subject",
     "exact_inverse": "restore original subject and references",
-    "portable_checkpoint": "includes subject identities; no journal replay or global allocator counter"
+    "portable_checkpoint": "includes subject identities; no journal replay or global allocator counter",
+    "selection": "pending Richard; neither rule adopted"
   }
 }

@@ -10,6 +10,7 @@ from unittest.mock import patch
 import pytest
 
 from amiga_reversing.disasm.disk_set import DiskSet
+from amiga_reversing.disasm.source_package import validate_source_package
 from tests.restore_workflow.cases import OperationRefusal
 from tests.restore_workflow.fixture import ROOT, real_server, fresh_server, nominal_pair_metadata
 from tests.restore_workflow.run import Session
@@ -631,15 +632,25 @@ def clean_canonical_semantics(c,owner='main'):
     """
     from tests.test_restore_region_disk import selected
     from amiga_reversing.tools import definition_checkpoint as dc
-    _,current=selected(c.fixture,owner)
-    saved=current.document()
-    clean,artifact,_=dc.migrate(current.original,saved['policy'],member=owner,
+    from amiga_reversing.disasm import restoration_append
+    if restoration_append.installed(c.fixture['root']):
+        from amiga_reversing.tools import definition_resources as resources
+        with resources.operation():
+            current=restoration_append.open_current(c.fixture['root'],{'member_id':owner,'media_paths':c.fixture['media_paths']},ROOT)
+            saved=current.document();original=current.original
+    else:
+        _,current=selected(c.fixture,owner)
+        saved=current.document();original=current.original
+    clean,artifact,_=dc.migrate(original,saved['policy'],member=owner,
         source_revision='independent-canonical-callable-oracle',
         load_address=saved['context']['load_address'],entry_address=saved['context']['entry_address'],
-        capture_source_definitions=True)
+        capture_source_definitions=True,
+        **({'disk_owner_binding':saved['disk_owner_binding']} if 'disk_owner_binding' in saved else {}))
     with contextlib.closing(artifact):text,_=artifact.inline_source_text_with_profile()
-    for name in ('source_globals','source_selections','source_presentation','definitions'):
+    for name in ('source_globals','source_selections','source_presentation'):
         assert saved[name]==clean[name],f'clean full semantic oracle differs: {name}'
+    from tests.restore_workflow.cases import assert_control_definition_equivalence
+    assert_control_definition_equivalence(saved['definitions'],clean['definitions'])
     assert sorted(__import__('json').dumps(r,sort_keys=True) for r in saved['source_dependencies']['rows'])==sorted(
         __import__('json').dumps(r,sort_keys=True) for r in clean['source_dependencies']['rows'])
     return text
@@ -654,8 +665,17 @@ def require_coupled_project_publication(f,base):
     observed={'foreground_main':base['owners']['main'],'coupled_roots':[]}
     def atomic_replace(source,destination,*args,**kwargs):
         if Path(destination)==f['root']/'.restore-current'/'HEAD':
-            revision=Path(source).read_text().strip()
-            manifest=json.loads((f['root']/'.restore-current'/(revision+'.json')).read_text())
+            root=f['root']/'.restore-current';raw=Path(source).read_bytes()
+            if raw.lstrip().startswith(b'{'):
+                from amiga_reversing.tools.definition_root_selection import RootPin,RootSelection,read_snapshot
+                envelope=json.loads(raw)
+                assert envelope.get('schema')=='restore-root-selection-v1','publication observer needs the actual backend root adapter'
+                pin=RootPin.read(envelope['current'])
+                assert RootSelection(root).resolve(pin,head=envelope)==pin
+                revision=pin.revision;manifest=json.loads(read_snapshot(root,pin))
+            else:
+                revision=raw.decode().strip()
+                manifest=json.loads((root/(revision+'.json')).read_text())
             owners=OwnerIndex(f['root']/'.restore-current',manifest['owners'])
             if owners['overlay']!=base['owners']['overlay']:
                 assert owners['main']!=observed['foreground_main'],'callee published before dependent caller'
@@ -666,6 +686,10 @@ def require_coupled_project_publication(f,base):
 
 @pytest.mark.parametrize('rival',['caller_note','caller_type'])
 def test_one_callee_edit_retracts_foreign_caller_and_previous_certificate(tmp_path,record_property,rival):
+    return canonical_multi_owner_scene(tmp_path,record_property,rival)
+
+
+def canonical_multi_owner_scene(tmp_path,record_property,rival,*,backend=None,full_oracle=True):
     """Required RED gate: refusal is safe but does not satisfy propagation.
 
     The explicit import extends the existing callable-definition family. It
@@ -675,8 +699,50 @@ def test_one_callee_edit_retracts_foreign_caller_and_previous_certificate(tmp_pa
     from threading import Event
     from amiga_reversing.tools import definition_checkpoint as dc
     with external_call_project(tmp_path,same_address_control=True) as f,real_server() as origin:
-        c=Session(origin,f)
-        admitted=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])
+        if backend is not None:f={**f,'storage_backend':backend}
+        session_type=Session
+        if backend=='append-first':
+            from tests.test_restore_append_region_frontier import Client as session_type
+        c=session_type(origin,f)
+        accepted=[]
+        if backend=='append-first':
+            # One fresh project, then real owner selection. Support an atomic
+            # all-owner admission or an explicit normal membership admission;
+            # never demand re-admission of an owner already accepted.
+            state=c.call('state',migrate_current_definitions=True,
+                member_id='main',media_paths=f['media_paths'])
+            assert state.get('storage_backend')=='append-first'
+            accepted.append('main')
+            for owner in ('overlay','extra_0','palette'):
+                selection_error=None
+                try:selected=c.call('state',member_id=owner,media_paths=f['media_paths'])
+                except OperationRefusal as selection:
+                    selection_error=str(selection)
+                    try:
+                        selected=c.call('state',migrate_current_definitions=True,
+                            member_id=owner,media_paths=f['media_paths'])
+                    except OperationRefusal as error:
+                        unchanged=c.call('state',member_id='main',media_paths=f['media_paths'])['revision']==state['revision']
+                        record_property('multi_owner_first_blocker',{'stage':'canonical owner admission',
+                            'owner':owner,'accepted_before_refusal':accepted,'error':str(error),
+                            'selected_owner_read_error':selection_error,'head_unchanged':unchanged,
+                            'unexecuted':['actual imported caller change','atomic coupled root',
+                                'unrelated owner control','stale/wrong/omitted component evidence',
+                                'two-client overlap and conflict','cold reopen and selective inverse',
+                                'exact historical export and independent full media bytes']})
+                        pytest.fail('REQUIRED_APPEND_MULTI_OWNER: normal admission refused '+owner+': '+str(error))
+                accepted.append(owner);state=selected
+            admitted=c.call('state')
+            assert set(accepted)<=set(admitted['owners']),'accepted owner membership missing from project state'
+            assert all(isinstance(admitted['owners'][owner],str) and len(admitted['owners'][owner])==64 for owner in accepted)
+            assert admitted['owners']['main']!=admitted['owners']['overlay']!=admitted['owners']['extra_0']
+        else:
+            admitted=c.call('state',migrate_current_definitions=True,media_paths=f['media_paths'])
+        record_property('multi_owner_fixture',{'backend':backend or 'components',
+            'caller':'main','callee':'overlay','isolated_same_address':'extra_0',
+            'unrelated_data':'palette','call_site':0,'consumer_site':6,
+            'fixture':'public synthetic independently assembled DOS/NDOS inputs',
+            'identity_rule':'not selected or tested by this scene'})
         def summary(owner,contract,pending=False):
             row=c.call('inspect',member_id=owner,source_offset=0)
             saved=c.call('interpret',member_id=owner,expected_revision=row['revision'],
@@ -694,7 +760,7 @@ def test_one_callee_edit_retracts_foreign_caller_and_previous_certificate(tmp_pa
                  'callee':{'canonical_owner':'overlay','entry_offset':0,
                            'function_summary_id':defined['action']['function_summary']['function_summary_id']}}
         record_property('required_callable_import',request)
-        without_import=c.call('state')['revision']
+        without_import_state=c.call('state');without_import=without_import_state['revision']
         began=time.perf_counter()
         try:imported=summary('main',request)
         except OperationRefusal as refused:
@@ -706,6 +772,12 @@ def test_one_callee_edit_retracts_foreign_caller_and_previous_certificate(tmp_pa
         record_property('callable_import_durable_seconds',time.perf_counter()-began)
         assert 'Pair_second' in c.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text']
         assert 'Pair_second(a0)' in clean_canonical_semantics(c)
+        before_unrelated=c.call('state');unrelated=preserving_a0_contract()
+        for effect in unrelated['effects']['registers']['locations']:
+            if effect['location']['register']=='A0':effect['effect']='clobbered'
+        unrelated_change=summary('extra_0',unrelated)
+        assert c.call('state')['owners']['main']==before_unrelated['owners']['main']
+        assert 'Pair_second' in c.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text']
         base=c.call('state');proof=c.call('verify',scope='components',expected_revision=base['revision'])
         clobber=preserving_a0_contract()
         for effect in clobber['effects']['registers']['locations']:
@@ -777,24 +849,71 @@ def test_one_callee_edit_retracts_foreign_caller_and_previous_certificate(tmp_pa
                 c.call('verify',scope='components',base_verification_id=proof['receipt_id'],
                     expected_revision=after['revision'],component_verification_ids=records)
         with fresh_server() as (other,work):
-            reopened=Session(other,f)
+            reopened=session_type(other,f)
             assert reopened.call('state')['revision']==after['revision']
             assert reopened.call('inspect',member_id='main',source_offset=6)['instructions']['items']==observed['instructions']['items']
             assert reopened.call('inspect',member_id='main',source_offset=6)['comment']==observed['comment']
         assert not any(work.values())
-        started=time.perf_counter();full=c.call('verify',expected_revision=after['revision'])
-        record_property('independent_full_oracle_seconds',time.perf_counter()-started)
-        assert full['exact'] and full['current_owner_revisions']==after['owners']
+        frozen_export=None;full=None
+        if full_oracle:
+            started=time.perf_counter();full=c.call('verify',expected_revision=after['revision'])
+            record_property('independent_full_oracle_seconds',time.perf_counter()-started)
+            assert full['exact'] and full['current_owner_revisions']==after['owners']
+            frozen_export=c.call('export',revision=after['revision'])['package']
+            files=validate_source_package(frozen_export)
+            assert {name for name in files if name.endswith('.s')}=={'main.s','overlay.s','extra_0.s','palette.s'}
+        record_property('multi_owner_completed_before_inverse',{'backend':backend or 'components',
+            'atomic_roots':len(publication['coupled_roots']),'affected_owners':updated['affected_canonical_owners'],
+            'unrelated_owner_unchanged':after['owners']['extra_0']==base['owners']['extra_0'],
+            'frozen_full_oracle':full,'frozen_package_sha256':frozen_export['sha256'] if frozen_export else None,
+            'cold_source_and_reference_readback':True,'stale_wrong_omitted_evidence_refused':True})
         restored=c.call('rollback',member_id='overlay',expected_revision=after['revision'],action_id=changed['action']['action_id'])
         assert 'Pair_second' in c.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text']
         assert c.call('inspect',member_id='main',source_offset=6)['comment']==observed['comment']
         assert 'Pair_second(a0)' in clean_canonical_semantics(c)
         c.call('rollback',member_id='main',expected_revision=restored['revision'],action_id=note['action']['action_id'])
-        assert c.call('state')['revision']==base['revision']
-        c.call('rollback',member_id='main',expected_revision=base['revision'],action_id=imported['action']['action_id'])
-        assert c.call('state')['revision']==without_import
+        inverse_state=c.call('state')
+        if inverse_state['revision']!=base['revision']:
+            from amiga_reversing.disasm import restoration_current_disk as disk_current
+            from amiga_reversing.tools.definition_projects import ProjectDefinitions
+            project,values,_=disk_current._open(f['root'],{},ROOT)
+            old_project=ProjectDefinitions.open(f['root']/'.restore-current',f['root'],ROOT,revision=base['revision'])
+            differences={}
+            for owner,old_revision in base['owners'].items():
+                if inverse_state['owners'][owner]==old_revision:continue
+                source=project.plan._member_source(owner,values).path
+                old_document=old_project.open_owner(owner,source).document()
+                new_document=project.open_owner(owner,source).document()
+                changed={key for key in old_document.keys()|new_document.keys()
+                         if dc.canonical(old_document.get(key))!=dc.canonical(new_document.get(key))}
+                differences[owner]={'top_level':sorted(changed),
+                    'nested':{key:[child for child in old_document.get(key,{}).keys()|new_document.get(key,{}).keys()
+                                  if dc.canonical(old_document.get(key,{}).get(child))!=dc.canonical(new_document.get(key,{}).get(child))]
+                              for key in changed if isinstance(old_document.get(key),dict) and isinstance(new_document.get(key),dict)}}
+            record_property('multi_owner_inverse_mismatch',{'expected':base['revision'],'actual':inverse_state['revision'],
+                'expected_owners':base['owners'],'actual_owners':inverse_state['owners'],'differences':differences})
+        assert inverse_state['revision']==base['revision'],'exact selective project inverse differs'
+        import_inverse=c.call('rollback',member_id='main',expected_revision=base['revision'],action_id=imported['action']['action_id'])
+        preserved=c.call('state')
+        assert preserved['owners']['main']==without_import_state['owners']['main']
+        assert preserved['owners']['overlay']==without_import_state['owners']['overlay']
+        assert preserved['owners']['extra_0']==base['owners']['extra_0'],'import inverse discarded unrelated owner edit'
         assert '2(a0)' in c.call('inspect',member_id='main',source_offset=6)['instructions']['items'][0]['text'].lower()
+        c.call('rollback',member_id='extra_0',expected_revision=import_inverse['revision'],action_id=unrelated_change['action']['action_id'])
+        assert c.call('state')['revision']==without_import
         assert 'Pair_second(a0)' not in clean_canonical_semantics(c)
+        if frozen_export is not None:
+            with fresh_server() as (other,work):
+                reopened=session_type(other,f)
+                assert reopened.call('export',revision=after['revision'])['package']==frozen_export
+            assert not any(work.values())
+        record_property('multi_owner_positive_checks',{'backend':backend or 'components',
+            'distinct_accepted_owners':['main','overlay','extra_0','palette'],
+            'actual_coupled_roots':len(publication['coupled_roots']),
+            'affected_owners':updated['affected_canonical_owners'],
+            'unrelated_owner_unchanged':after['owners']['extra_0']==base['owners']['extra_0'],
+            'frozen_media_exact':full['exact'] if full else 'unexecuted diagnostic','historical_export_after_inverse':frozen_export is not None,
+            'selective_inverse_preserved_unrelated_owner':True,'identity_rule':'pending; not asserted'})
 
 
 def test_native_callable_interface_cannot_substitute_a_foreign_section(tmp_path,record_property):
