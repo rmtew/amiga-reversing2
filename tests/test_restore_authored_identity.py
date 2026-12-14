@@ -248,3 +248,23 @@ def test_normal_publisher_refuses_dropped_authored_subject(tmp_path,monkeypatch,
                 with pytest.raises(ValueError,match='authored type subject'):
                     MutationBatch.complete_generation(current,document,bodies)
         assert client.call('state')['revision']==base
+
+
+def test_exact_inverse_restores_stale_preimage_evidence_without_refresh(tmp_path):
+    from amiga_reversing.tools import definition_type_scopes as scopes
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);admit(client)
+        old=next(r for r in type_rows(fixture) if r['name']=='Pair')
+        renamed=change(client,start,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
+        with resources.operation():
+            current=read_current(fixture)
+            preimage=copy.deepcopy(current.value(scopes.PREFIX+'Other'))
+            assert not scopes.current_dependencies(preimage,current),'fixture needs already stale preimage evidence'
+        visible={k:copy.deepcopy(old[k]) for k in ('name','size','fields')}
+        visible['fields']=[{k:f[k] for k in ('name','type','size','offset')} for f in visible['fields']]
+        created=change(client,start,'target.custom_struct.add',visible)
+        assert client.call('rollback',expected_revision=created['revision'],action_id=created['action']['action_id'])['revision']==renamed['revision']
+        with resources.operation():
+            current=read_current(fixture);restored=current.value(scopes.PREFIX+'Other')
+            assert restored==preimage
+            assert not scopes.current_dependencies(restored,current),'inverse falsely refreshed old evidence'
