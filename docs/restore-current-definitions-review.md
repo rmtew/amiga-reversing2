@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest focused implementation: [operation-owned policy claims](#operation-owned-policy-claims--1533309f), source `1533309f`, unchanged engine `ac8be45c…95eef`. The real active raw/disk scene shares policy discovery and lowers node work; route and native-request gates remain red. Independent frozen checks pass after repairing the detached checkout's missing vasm launch path. Exact focused outcomes are in [the pinned receipt](validation/restore-policy-claim-owner-v1.json); no new timing, integrated, default or migration credit.
+Latest checkpoint: [operation-owned changed frontiers](#operation-owned-changed-frontiers--1775cd08), product `1775cd08`, corrected live harness `f186ff78`, engine `50da6aab…ef409`. The narrow real raw/disk work and native-resource caps pass; the matched disk64 warm maximum is **251.1 ms**, and integrated breadth remains **7/52 pass**. See [the stage receipt](validation/restore-publication-claim-set-v1.json), [paired runtime](validation/restore-publication-runtime-pairs-v1.json) and [single integrated result](validation/restore-publication-integrated-f186ff78.json). No default, migration, authority or replacement-readiness credit.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -16967,3 +16967,133 @@ A final same-source safety follow-up passes five unchanged normal controls in
 consumed-extent/original mutation before final publication refuses with HEAD and
 cold readback preserved. It is separately pinned in the receipt; the selected
 single-writer integrity contract and stronger diagnostic are unchanged.
+
+
+## Operation-owned changed frontiers — 1775cd08
+
+The design screen separated two costs. The parent had 160 disjoint policy-prefix
+obligations plus changed-key, new-name/order and after-root checks. A real normal
+entry discriminator found 44 repeat exact-parent policy walks per publication.
+Removing those alone could not meet 1,024 routes: the implemented claim-table
+step measured 1,100 raw / 1,230 disk. A trial which transported checked evidence
+to a sealed generation was not consumed by the real path and measured
+1,117 / 1,247; that trial and its unused registry were removed. The after-proof
+builder, rather than a reader after sealing, needed the shared ownership.
+
+The existing immutable updater now returns an operation-owned `StagedUpdate`:
+the exact parent/result tree, complete changed-key set and actual references
+constructed by that same updater. For a selected scope S and delta D, its after
+frontier is the authenticated parent frontier minus covered D keys plus actual
+D references. Missing new scopes are queried on the real parent; a new positive
+consumer without an owned replacement refuses/widens. No whole map is scanned,
+no typed value is inferred and no intermediate lookup store is persisted.
+Held old selections remain unchanged. An unrelated or rebased root must obtain
+its own checked inputs; logical revision equality does not authorize a physical
+root or a different request. The final original/tool/consumed/new-byte checks,
+locked HEAD comparison and barriers remain in the existing publisher.
+
+One `GenerationReplacement` owns complete before/absence/alias checks for its
+source and policy groups. Replacement encoding checks its typed before values
+and new-key absence against that table, without independently walking the same
+keys again. Global declaration namespace and cold order checks remain actual
+checks. Generation binding derives covered source/policy range membership from
+the updater references rather than rerouting the after-tree. Default/standalone
+readers and genuinely new scopes remain independent; there is no new mode or
+second reducer. Two parent red tests now pass on the real raw/disk routes: repeat
+parent policy walks, and after-tree range rediscovery. No observer/cap changed.
+
+| Actual code64 save + current views | Parent 548df873 | Candidate | Unchanged cap |
+|---|---:|---:|---|
+| Raw routes / nodes | 1,151 / 4,940 | 865 / 4,286 | 1,024 / 8,704 |
+| Disk routes / nodes | 1,281 / 5,996 | 995 / 5,342 | 1,024 / 8,704 |
+| Native requests / requested bytes | 352 / 1,777,846 | 350 / 1,778,742 | 350 / 2,768,552 |
+
+All six existing base/code64/storage64/raw and base/code64/owner64/disk gates
+pass, with zero late observer events and the unrelated-payload guard intact.
+Ordinary field/call and retained-entry count/byte controls also pass. Native
+memory ownership is one connected decode/capture lifetime: before-access copies
+and projected definitions borrow the existing resettable decode arena until
+owned JSON detaches. Their obsolete per-bundle malloc/free ownership is removed.
+No per-cell allocator or persistent cache was added. Native requested bytes rise
+896 and shared pipeline capacity rises 4,128 (280,568 → 284,696), not summed over
+the four bundles and not process peak/RSS. Recorded typed-state movement remains
+2,681,664 core/count bytes plus 608 scalar-word bytes. The host witness adds a
+selected/changed reference map, not copies of bodies. Python allocation totals/
+peak and hardware cache behavior were not measured. Implementation authentication
+also costs more: raw code64 +43,651 total / +1,987 locked bytes; disk +47,431 /
++1,987. These costs remain visible. No broad locality or runtime win is inferred.
+
+The native build rebuilt one object with `TRACK_ALLOCATIONS=1`, verified in the
+actual command and dynamic symbols. Engine `50da6aab…ef409` is freshly admitted on
+synthetic/public fixtures. The actual checkout vasm launch path hashes to
+`413e2840…30825`. Cheap work/resource gates: 19 pass; separate safety/frozen
+checks: 21 pass. Final exact-source allocator/refusal/overlap controls: 11 pass.
+Crash cuts, wrong/stale claims, same-size late mutation, fresh reopen/selective
+inverse, true shared/new-name conflicts versus unrelated note composition and
+independent raw/all-member native+vasm bytes retain their original assertions.
+These focused counts are not integrated credit.
+
+The live timer initially sent HTTP-style evidence to the typed stdio tool and
+was rejected before editing; all eight attempts had no timing samples. The
+harness-only correction uses the existing typed CLI evidence contract. One
+isolated alternating parent/candidate comparison then used identical actual
+heavy renames, one admission and warm-up per size, three distinct edits with
+exact inverse, and both producer/outside-reader source plus outgoing-reference
+views. No work observer or solver result reuse was enabled. Cold CLI access,
+admission, startup and cold reopen are separately recorded.
+
+| Explicit pinned/sealed cohort | Parent median usable ms | Candidate median ms | Candidate max ms |
+|---|---:|---:|---:|
+| raw0 | 161.5 | 165.2 | 166.9 |
+| raw64 | 157.1 | 163.2 | 172.7 |
+| disk0 | 175.2 | 192.6 | 206.1 |
+| disk64 | 179.9 | 209.9 | **251.1** |
+
+The 250 ms gate stays red. All candidate medians are slower in this small matched
+study; disk64 durable-observation median is 175.7 ms versus 149.4 ms, so this is
+not merely readback. Its three candidate samples exceed the three parent samples.
+Causality is not attributed to host variance or a particular component. There
+was no retiming or leaf tuning after the miss. Timing used detached commit
+`fd6d92ca`; its full tree is exactly the reachable draft harness commit
+`f186ff78` (`2517b97e…f23`). Receipts retain both, not relabelled evidence. Mutable,
+cold normal and other edit classes are not qualified by this pinned timing study.
+
+One unchanged normal append harness plus compatibility sweep ran at `f186ff78`
+and the actual new engine: **7/52 workflow cases pass**, 45 red, in 167.08 s;
+compatibility **155 pass / 4 fail**, 39.97 s. Originals/tool/runner identity stayed
+stable. Classifications retain 8 explicitly unsupported required boundaries,
+7 admission/producer gaps, 10 physical-owner primary gaps, 9 other product or
+retained-contract gaps, 9 harness binding/observer failures before the intended
+assertion and 2 unexecuted machine cases. Unsupported does not mean retired.
+No reviewed ROM/executable is configured/available in this launch environment;
+no new media was obtained. No AROS result is credited as Kickstart.
+
+Five selected parent cases reproduce the same plain-label writer, physical-layout,
+mixed-comment inverse, independent-semantic composition and live-observer errors.
+This was a five-case diagnosis, not a second full run (47 unselected cases are
+not evidence). The three non-SDK compatibility failures reproduce at the parent.
+The fourth needed the checkout's public NDK include path: restoring a link to
+already present SDK files makes only that one unchanged check pass (0.40 s;
+`hardware/custom.i` hash `65bcd11b…7829`). The original sweep remains 155/4, with a
+separate follow-up, and no whole rerun.
+
+The next broad replacement blockers are physical-owner/layout primary production,
+retained reader/writer endpoints and mixed semantic/comment selective inverse.
+The ordinary scale observer still reads append HEAD as an old manifest filename;
+several disk observers omit canonical member identity, and the combined live
+observer omits an operation frame. Their failures precede their intended work/
+lifecycle assertions. Do not turn these into new latency or concurrency passes.
+The measured warm regression/tail and missing machine prerequisites remain
+separate red gates. Storage format, legacy access/migration, default authority,
+Pandora tools, private media/FOFT, targets and merge are unchanged.
+
+A final order/pin follow-up is deliberately not folded into the pass count:
+raw/disk cold occurrence multisets, prior exact pins/inverse and distinct physical
+pins pass (3); two declaration-order controls stop at the shared physical reader
+before the ordering assertion. Both failures reproduce on the parent. The precise
+boundary is `definition_physical_policy.row:118`, which expects the retired
+`{kind: alias, target: ...}` representation from `logical_claim`; the primary now
+returns a typed `PrimaryRecord`. This is a real retained-reader retirement gap,
+not missing alias evidence to fabricate or a test to relax. It also explains the
+first physical-layout blocker in the integrated run. Its shared typed alias
+contract must be repaired/qualified before wider physical/order coverage is green.

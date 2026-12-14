@@ -564,6 +564,88 @@
         "integrated concurrent workflow qualification"
       ],
       "retirement": "normal append policy binder/selected validator no longer independently rediscover alias/header/value; admitted region borrows same nominal/coordinate consumers. Standalone/default and genuinely new-root checks remain."
+    },
+    "prepared_claim_set": {
+      "source": "f186ff78bec2b68a68ed798b97b8dc834afeee09",
+      "implementation": "1775cd08",
+      "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+      "status": "narrow_work_and_resource_caps_pass_runtime_tail_and_integrated_breadth_red",
+      "receipt": "docs/validation/restore-publication-claim-set-v1.json",
+      "runtime_receipt": "docs/validation/restore-publication-runtime-pairs-v1.json",
+      "integrated_receipt": "docs/validation/restore-publication-integrated-f186ff78.json",
+      "scope": "fresh public opt-in active raw/canonical disk, base/code/storage/owner axes; current ordinary entry/call resource controls; not general physical owner or retained endpoint coverage",
+      "authority": "unchanged primary records and atomic publisher; transient exact updater reference map, no stored format/admission mode/cache",
+      "raw_code64": {
+        "routes": 865,
+        "nodes": 4286,
+        "native_requests": 350,
+        "native_requested_bytes": 1778742
+      },
+      "disk_code64": {
+        "routes": 995,
+        "nodes": 5342,
+        "native_requests": 350,
+        "native_requested_bytes": 1778742
+      },
+      "runtime": {
+        "candidate_median_ms": [
+          165.2,
+          163.2,
+          192.6,
+          209.9
+        ],
+        "cohorts": [
+          "raw0",
+          "raw64",
+          "disk0",
+          "disk64"
+        ],
+        "disk64_max_ms": 251.1,
+        "max_budget_ms": 250,
+        "status": "red",
+        "matched_parent_medians_ms": [
+          161.5,
+          157.1,
+          175.2,
+          179.9
+        ],
+        "samples_each": 3
+      },
+      "integrated": {
+        "normal_pass": 7,
+        "normal_red": 45,
+        "compatibility_pass": 155,
+        "compatibility_red": 4,
+        "machine_cases_unexecuted": 2,
+        "sdk_followup_pass": 1,
+        "no_full_rerun": true
+      },
+      "retired": [
+        "eligible policy group triple independent validation/routing",
+        "new-tree source/policy range rewalk during generation binding",
+        "per-bundle heap ownership of old accesses and projected records"
+      ],
+      "remaining": [
+        "physical owner/layout producer and retained reader/writer gaps",
+        "mixed semantic/comment selective inverse",
+        "harness canonical member/HEAD/frame bindings",
+        "unattributed disk64 runtime regression and tail",
+        "configured reviewed machine inputs unavailable"
+      ],
+      "unchanged_guards": [
+        "positive/absence/alias/order/namespace",
+        "fresh parent/rebase and exact pins",
+        "actual consumed/new extent and original/tool bytes",
+        "single atomic HEAD and crash durability",
+        "full frozen bytes"
+      ],
+      "no_credit_to_whole_matrix_from_focused_tests": true,
+      "cold_order_followup": {
+        "pass": 3,
+        "red": 2,
+        "parent_reds_match": true,
+        "boundary": "shared physical-policy logical alias reader expects retired representation; declaration-order assertions not reached"
+      }
     }
   }
 }
