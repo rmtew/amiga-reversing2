@@ -655,3 +655,16 @@ def test_timeline_cpu_is_thread_local_and_excludes_nested_work():
     assert child['thread_cpu_seconds']==pytest.approx(.3)
     assert parent['self_thread_cpu_seconds']==pytest.approx(.5)
     assert child['parent']==0 and child['thread']==parent['thread']
+
+
+def test_timeline_recursion_observer_does_not_multiply_outer_cost():
+    import types
+    subject=types.SimpleNamespace()
+    def recursive(depth):return subject.call(depth-1) if depth else 0
+    subject.call=recursive
+    ordinary=Timeline()
+    with ordinary.wrap(subject,'call',outermost=True):assert subject.call(3)==0
+    assert len(ordinary.finish())==1
+    negative=Timeline()
+    with negative.wrap(subject,'call'):assert subject.call(3)==0
+    assert len(negative.finish())==4

@@ -929,7 +929,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             assert any(r['symbol']=='Pair_'+name and r['source_offset']==6 for r in refs['items'])
             row={'foreground_seconds':foreground,'durable_observed_seconds':observed,'source_usable_seconds':source_at,
                 'usable_seconds':usable,'source_read_seconds':source_at-observed,'reference_read_seconds':usable-source_at,
-                'parent_process_cpu_seconds':cpu,'cpu_clock_scope':'client_process_not_worker_or_native','request_count':len(requests)-begin,'requests':requests[begin:],
+                'parent_process_cpu_seconds':cpu,'cpu_clock_scope':'aggregate_test_driver_server_process_not_attributed_worker_or_native','request_count':len(requests)-begin,'requests':requests[begin:],
                 'semantic_runs':saved['semantic_analysis_runs'],'ordinary_work':ordinary,'commit_profile':saved['commit_profile']}
             return saved,row
         async def inverse(saved,base):
