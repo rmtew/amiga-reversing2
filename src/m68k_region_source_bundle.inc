@@ -288,8 +288,8 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
       report[0].typed_state_clear_calls+report[1].typed_state_clear_calls,
       report[0].typed_state_clear_bytes+report[1].typed_state_clear_bytes,
       report[0].typed_state_clear_capacity_bytes+report[1].typed_state_clear_capacity_bytes,
-      node_workspace.capacity*sizeof(*node_workspace.nodes)+(report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes),
-      node_workspace.capacity*sizeof(*node_workspace.nodes)+node_workspace.peak_arena_capacity)) goto done;
+      node_workspace.capacity*sizeof(*node_workspace.nodes)+(report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes)+report[1].slot_arena_owned_bytes,
+      node_workspace.capacity*sizeof(*node_workspace.nodes)+node_workspace.peak_arena_capacity+(report[0].slot_arena_peak_capacity>report[1].slot_arena_peak_capacity ? report[0].slot_arena_peak_capacity : report[1].slot_arena_peak_capacity))) goto done;
   *out=json_builder_build(&result);rc=*out ? 0 : -1;
 done:
   m68k_region_effects_destroy(&effects[0]);m68k_region_effects_destroy(&effects[1]);
