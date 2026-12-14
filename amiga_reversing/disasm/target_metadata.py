@@ -243,6 +243,8 @@ class EntryRegisterSeedMetadata:
     hunk: int | None = None
     array_length: int | None = None
 
+    authored_references: dict[str, object] | None = None
+
     def __post_init__(self) -> None:
         assert isinstance(self.kind, EntryRegisterSeedKind)
         if self.array_length is not None and (
@@ -304,6 +306,7 @@ class EntryRegisterSeedMetadata:
         assert reason is None or isinstance(reason, str)
         assert cleanup_scope is None or isinstance(cleanup_scope, dict)
         return cls(
+            authored_references=payload.get("authored_references"),
             entry_offset=entry_offset,
             register=register,
             kind=_entry_register_seed_kind(kind),
@@ -371,6 +374,7 @@ class FunctionSummaryInputMetadata:
     location: FunctionSummaryAbiLocationMetadata
     value_kind: str
     struct_name: str | None
+    authored_references: dict[str, object] | None = None
 
     @classmethod
     def from_dict(cls, payload: dict[str, object]) -> FunctionSummaryInputMetadata:
@@ -380,10 +384,10 @@ class FunctionSummaryInputMetadata:
         if value_kind == "struct_ptr":
             struct_name = payload["struct_name"]
             assert isinstance(struct_name, str) and struct_name
-            assert set(payload) == {"location", "value_kind", "struct_name"}
-            return cls(location, value_kind, struct_name)
-        assert set(payload) == {"location", "value_kind"}
-        return cls(location, value_kind, None)
+            assert set(payload) - {"authored_references"} == {"location", "value_kind", "struct_name"}
+            return cls(location, value_kind, struct_name, payload.get("authored_references"))
+        assert set(payload) - {"authored_references"} == {"location", "value_kind"}
+        return cls(location, value_kind, None, payload.get("authored_references"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -730,6 +734,8 @@ class CustomStructFieldMetadata:
     pointer_symbol_group: str | None = None
     equate_group: str | None = None
 
+    authored_references: dict[str, object] | None = None
+
     def __post_init__(self) -> None:
         if self.equate_group is not None:
             if (not isinstance(self.equate_group, str) or not self.equate_group.strip()
@@ -777,6 +783,7 @@ class CustomStructFieldMetadata:
         if value_kind == "struct_pointer" and pointer_struct is None:
             raise ValueError("struct_pointer fields require pointer_struct")
         return cls(
+            authored_references=payload.get("authored_references"),
             name=name,
             type=field_type,
             offset=offset,
@@ -806,6 +813,9 @@ class CustomStructMetadata:
     tag_value: int | None = None
     tag_root_struct: str | None = None
     available_since: str = "1.0"
+
+    authored_references: dict[str, object] | None = None
+    authored_subject: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
@@ -842,6 +852,8 @@ class CustomStructMetadata:
         assert base_struct is None or isinstance(base_struct, str)
         assert isinstance(available_since, str)
         return cls(
+            authored_references=payload.get("authored_references"),
+            authored_subject=payload.get("authored_subject"),
             name=name,
             size=size,
             fields=tuple(
@@ -878,6 +890,8 @@ class RssetLayoutRegionMetadata:
     parser_role: str | None = None
     parser_routine: str | None = None
     parse_order: int | None = None
+
+    authored_references: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
@@ -918,6 +932,7 @@ class RssetLayoutRegionMetadata:
         assert parser_routine is None or isinstance(parser_routine, str)
         assert parse_order is None or isinstance(parse_order, int)
         return cls(
+            authored_references=payload.get("authored_references"),
             offset=offset,
             seed_origin=seed_origin,
             review_status=review_status,
@@ -1044,6 +1059,8 @@ class AbsoluteStorageSlotMetadata:
     pointer_struct: str | None = None
     semantic_type: str | None = None
 
+    authored_references: dict[str, object] | None = None
+
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
         assert 0 <= self.address <= 0xFFFFFFFF
@@ -1076,6 +1093,7 @@ class AbsoluteStorageSlotMetadata:
         assert pointer_struct is None or isinstance(pointer_struct, str)
         assert semantic_type is None or isinstance(semantic_type, str)
         return cls(
+            authored_references=payload.get("authored_references"),
             address=address,
             symbol=symbol,
             storage_kind=_rsset_layout_storage_kind(storage_kind),
@@ -1118,6 +1136,8 @@ class SeededEntityMetadata:
     owner_action_id: str | None = None
     source_evidence_id: str | None = None
     parent_evidence_ids: tuple[str, ...] = ()
+
+    authored_references: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
@@ -1186,6 +1206,7 @@ class SeededEntityMetadata:
         assert isinstance(parent_evidence_ids, list | tuple)
         assert all(isinstance(item, str) for item in parent_evidence_ids)
         return cls(
+            authored_references=payload.get("authored_references"),
             addr=addr,
             seed_origin=seed_origin,
             review_status=review_status,
@@ -1929,6 +1950,8 @@ class DataBlockElementMetadata:
     reference_interpretation: dict[str, object] | None = None
     provenance: dict[str, object] | None = None
 
+    authored_references: dict[str, object] | None = None
+
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
         assert isinstance(self.kind, DataBlockElementKind)
@@ -1970,6 +1993,7 @@ class DataBlockElementMetadata:
         assert reference_interpretation is None or isinstance(reference_interpretation, dict)
         assert provenance is None or isinstance(provenance, dict)
         return cls(
+            authored_references=payload.get("authored_references"),
             layout_id=layout_id,
             offset=offset,
             width=width,
@@ -2465,6 +2489,14 @@ def target_metadata_json_payload(metadata: TargetMetadata, *, selected_fields=No
         # unrelated definitions merely to serialize one changed component.
         payload = {name: asdict(_MetadataFieldValue(getattr(metadata, name)))['value']
                    for name in sorted(set(selected_fields))}
+    # Missing authored contracts preserve the established default wire bytes.
+    def clean_authored(value):
+        if isinstance(value,dict):
+            return {key:clean_authored(item) for key,item in value.items()
+                if key not in ('authored_subject','authored_references') or item is not None}
+        if isinstance(value,(list,tuple)):return [clean_authored(item) for item in value]
+        return value
+    payload=clean_authored(payload)
     for optional in ("runtime_observation_views", "runtime_data_ranges", "memory_regions",
                      "memory_layouts", "bootstrap_contracts", "selected_memory_layout_id"):
         if not payload.get(optional):

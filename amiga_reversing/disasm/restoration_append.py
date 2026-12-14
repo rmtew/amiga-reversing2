@@ -128,6 +128,8 @@ def admit(directory,body,project_root):
         else:text=metadata.read_text()
     else:text=effective_metadata_text(directory,binary_source=source)
     policy=json.loads(text) if text else {}
+    from .authored_subjects import bind_policy
+    policy=bind_policy(policy,owner,admission=True)
     document,artifact,elapsed=dc.migrate(source.path,policy,member=owner,
         source_revision=hashlib.sha256(text.encode()).hexdigest(),load_address=source.load_address,
         entry_address=source.entrypoint,capture_source_definitions=True,

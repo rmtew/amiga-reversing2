@@ -274,7 +274,7 @@ def reduce_definition_layout_intent(target_dir, metadata, command_id, parameters
 
 
 def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, *,
-                                  binary_source, intent_identity):
+                                  binary_source, intent_identity, accepted_owner=None):
     """Reduce one current type intent with the existing authoring semantics.
 
     This returns proposed definition fields, not accepted analysis or a save.
@@ -348,6 +348,11 @@ def reduce_definition_type_intent(target_dir, metadata, command_id, parameters, 
     from .target_metadata import rename_custom_type_identities
     renamed_types = dict(_manual_custom_struct_rename(row) for row in projection.renamed_custom_structs)
     candidate = rename_custom_type_identities(candidate, renamed_types, definitions=False)
+    from .authored_subjects import transition
+    before_payload=target_metadata_json_payload(metadata)
+    candidate_payload=transition(before_payload,target_metadata_json_payload(candidate),command_id,parameters,
+        owner=accepted_owner,expected_subject=parameters.get('authored_subject'))
+    candidate=TargetMetadata.from_dict(candidate_payload)
     changed_fields = [field.name for field in fields(TargetMetadata)
                       if getattr(metadata, field.name) != getattr(candidate, field.name)]
     changed = target_metadata_json_payload(candidate, selected_fields=changed_fields)

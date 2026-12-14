@@ -232,6 +232,12 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
 
 
 def _definition_fields(policy,metadata,candidate,families):
+    from .authored_subjects import bind_policy,require_policy
+    subjects=[row.get('authored_subject') for row in policy.get('custom_structs',[]) if row.get('authored_subject')]
+    if subjects:
+        owner=subjects[0]['producer']['owner'];require_policy(policy,owner)
+        accepted=bind_policy(target_metadata_json_payload(candidate),owner)
+        candidate=TargetMetadata.from_dict(accepted)
     wire=target_metadata_json_payload(candidate,selected_fields=families)
     original=target_metadata_json_payload(metadata,selected_fields=families)
     for family in families:

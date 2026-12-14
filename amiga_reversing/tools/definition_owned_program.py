@@ -308,34 +308,50 @@ def verify_sites(current,expected):
 
 
 def canonical_observation_types(rows,producer_types,owner):
-    """Bind real producer ABI slots to owner-qualified definition identities."""
+    """Bind actual producer ABI slots to accepted authored subjects."""
+    from amiga_reversing.disasm.authored_subjects import require,resolve
     names=[r['name'] for r in producer_types];result=[]
     if len(names)!=len(set(names)):raise ValueError('ambiguous producer type identities')
+    authored=any(r.get('authored_subject') for r in producer_types)
+    if authored:
+        for value in producer_types:require(value.get('authored_subject'),owner)
     for row in rows:
         number=row.get('resolved_type',0);ref=row.get('resolved_nominal')
         if type(number) is not int or not 0<=number<=65535:raise ValueError('invalid native observation type slot')
         if ref is not None:
-            if number!=0 or set(ref)!={'owner','name'} or ref['owner']!=owner or ref['name'] not in names:raise ValueError('unknown or wrong-owner nominal observation')
+            if number!=0 or ref.get('owner')!=owner:raise ValueError('unknown or wrong-owner nominal observation')
+            if authored:
+                if set(ref)!={'owner','subject'}:raise ValueError('nominal observation lacks authored subject')
+                resolve(producer_types,ref['subject'],owner)
+            elif set(ref)!={'owner','name'} or ref['name'] not in names:raise ValueError('unknown nominal observation')
         elif number>=32768:
             slot=number-32768
             if slot>=len(names):raise ValueError('unbound producer native type slot')
-            row={**row,'resolved_type':0,'resolved_nominal':{'owner':owner,'name':names[slot]}}
+            ref={'owner':owner,'subject':producer_types[slot]['authored_subject']} if authored else {'owner':owner,'name':names[slot]}
+            row={**row,'resolved_type':0,'resolved_nominal':ref}
         result.append(row)
     return result
 
 
 def native_observation_types(rows,types,owner):
-    """Cold/native DTO lowering; no selected identity depends on list position."""
+    """Checked operation-local ABI lowering; spelling cannot rebind a subject."""
+    from amiga_reversing.disasm.authored_subjects import resolve
     names=[r['name'] for r in types];positions={name:n for n,name in enumerate(names)}
     if len(names)!=len(positions):raise ValueError('ambiguous native type table')
-    result=[]
+    authored=any(r.get('authored_subject') for r in types);result=[]
     for row in rows:
         ref=row.get('resolved_nominal')
         if type(row.get('resolved_type',0)) is not int or not 0<=row.get('resolved_type',0)<=65535:raise ValueError('invalid persisted native type slot')
         if ref is not None:
-            if row.get('resolved_type')!=0 or set(ref)!={'owner','name'} or ref['owner']!=owner or ref['name'] not in positions:raise ValueError('unknown or wrong-owner nominal observation')
+            if row.get('resolved_type')!=0 or ref.get('owner')!=owner:raise ValueError('unknown or wrong-owner nominal observation')
+            if authored:
+                if set(ref)!={'owner','subject'}:raise ValueError('nominal observation lacks authored subject')
+                index,_=resolve(types,ref['subject'],owner)
+            else:
+                if set(ref)!={'owner','name'} or ref['name'] not in positions:raise ValueError('unknown nominal observation')
+                index=positions[ref['name']]
             row={k:v for k,v in row.items() if k!='resolved_nominal'}
-            row['resolved_type']=32768+positions[ref['name']]
+            row['resolved_type']=32768+index
         elif row.get('resolved_type',0)>=32768:raise ValueError('unqualified persisted native type slot')
         result.append(row)
     return result

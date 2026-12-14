@@ -123,3 +123,93 @@ def test_normal_authored_type_identity_collision_and_inverse(tmp_path,disk,rival
         else:
             restored_type=next(r for r in after_types if r['name']=='Pair')
             assert subject(restored_type)==original_id
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_delete_recreate_rejects_stale_subject_at_current_revision(tmp_path,disk,record_property):
+    with case(tmp_path,disk) as (fixture,start),real_server() as origin:
+        client=Client(origin,fixture);base=admit(client)
+        original=next(r for r in type_rows(fixture) if r['name']=='Other')
+        original_id=subject(original);assert original_id
+        removed=change(client,start,'target.custom_struct.remove',{'name':'Other','authored_subject':original_id})
+        assert all(r['name']!='Other' for r in type_rows(fixture))
+        with fresh_server() as (fresh,work):
+            reopened=Client(fresh,fixture)
+            visible={k:copy.deepcopy(original[k]) for k in ('name','size','fields')}
+            visible['fields']=[{k:f[k] for k in ('name','type','size','offset')} for f in visible['fields']]
+            recreated=change(reopened,start,'target.custom_struct.add',visible)
+            now=next(r for r in type_rows(fixture) if r['name']=='Other')
+            assert subject(now) and subject(now)!=original_id
+            field=now['fields'][0];head=recreated['revision']
+            with pytest.raises(OperationRefusal,match='stale authored subject'):
+                change(reopened,start,'target.custom_struct_field.rename',{'struct_name':'Other',
+                    'offset':field['offset'],'name':'must_not_bind_recreated','authored_subject':original_id},expected=head)
+            assert reopened.call('state')['revision']==head and next(r for r in type_rows(fixture) if r['name']=='Other')==now
+            assert reopened.call('rollback',expected_revision=head,action_id=recreated['action']['action_id'])['revision']==removed['revision']
+            restored=reopened.call('rollback',expected_revision=removed['revision'],action_id=removed['action']['action_id'])
+            assert restored['revision']==base and subject(next(r for r in type_rows(fixture) if r['name']=='Other'))==original_id
+        assert not any(work.values())
+        record_property('subject_targeted_recreate',{'disk':disk,'old_subject':original_id,
+            'new_subject':subject(now),'stale_current_revision_edit_refused':True,'exact_inverse':True})
+
+
+def test_native_nominal_lowering_cannot_alias_recreated_name():
+    from amiga_reversing.disasm.authored_subjects import create
+    from amiga_reversing.tools.definition_owned_program import canonical_observation_types,native_observation_types
+    from amiga_reversing.tools.definition_append_current import canonical_declaration,native_declaration
+    old=create('owner');new=create('owner')
+    before=[{'name':'Pair','authored_subject':old}]
+    observation=canonical_observation_types([{'resolved_type':32768}],before,'owner')
+    declaration=canonical_declaration({'kind':3,'nominal_type_plus_one':1,'nominal_field_plus_one':0},before)
+    renamed=[{'name':'RenamedPair','authored_subject':old},{'name':'Pair','authored_subject':new}]
+    assert native_observation_types(observation,renamed,'owner')[0]['resolved_type']==32768
+    with pytest.raises(ValueError,match='spelling differs'):native_declaration(declaration,renamed)
+    # A declaration must be produced again with its actual current spelling;
+    # rebinding an old name or refreshing an old observation is forbidden.
+    for lowering,value in ((native_observation_types,observation),(native_declaration,declaration)):
+        with pytest.raises(ValueError,match='absent or ambiguous'):
+            if lowering is native_observation_types:lowering(value,[{'name':'Pair','authored_subject':new}],'owner')
+            else:lowering(value,[{'name':'Pair','authored_subject':new}])
+
+
+def nominal_subjects(fixture,offset):
+    from amiga_reversing.tools import definition_owned_program as owned
+    with resources.operation():
+        current=read_current(fixture)
+        return [r['resolved_nominal']['subject'] for cell in current.value(owned.PROOFS)
+            for r in cell[3] if r.get('consumer')==offset and r.get('resolved_nominal')]
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_normal_reused_name_has_distinct_live_reference_subject(tmp_path,disk,record_property):
+    from tests.test_restore_append_region_frontier import oracle
+    with case(tmp_path,disk) as (fixture,start),real_server() as origin:
+        first=Client(origin,fixture);second=Client(origin,fixture);base=admit(first)
+        old=next(r for r in type_rows(fixture) if r['name']=='Pair');old_id=subject(old)
+        renamed=change(first,start,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair','authored_subject':old_id})
+        visible={k:copy.deepcopy(old[k]) for k in ('name','size','fields')}
+        visible['fields']=[{k:f[k] for k in ('name','type','size','offset')} for f in visible['fields']]
+        created=change(second,start,'target.custom_struct.add',visible)
+        new=next(r for r in type_rows(fixture) if r['name']=='Pair');new_id=subject(new)
+        assert old_id!=new_id
+        linked=change(second,start,'target.code.register_seed.add',
+            {'hunk':0,'addr':start+50,'register':'A4','struct_name':'Pair'})
+        changed=change(second,start,'target.custom_struct_field.rename',
+            {'struct_name':'Pair','offset':2,'name':'new_second','authored_subject':new_id})
+        with fresh_server() as (fresh,work):
+            cold=Client(fresh,fixture)
+            for offset,text,identity in ((start+44,'RenamedPair_second',old_id),(start+50,'Pair_new_second',new_id)):
+                current=cold.call('inspect',source_offset=offset,expected_revision=changed['revision'],include_outgoing_references=True)
+                assert text in str(current['instructions']) and text in str(current['outgoing_references'])
+                assert identity in nominal_subjects(fixture,offset)
+            types=type_rows(fixture)
+            assert subject(next(r for r in types if r['name']=='Pair'))==new_id
+            assert subject(next(r for r in types if r['name']=='RenamedPair'))==old_id
+            oracle(fixture)  # independent complete native semantic generation
+            for action in (changed,linked,created,renamed):
+                cold.call('rollback',expected_revision=cold.call('state')['revision'],action_id=action['action']['action_id'])
+            assert cold.call('state')['revision']==base
+        assert not any(work.values())
+        record_property('live_reference_identity',{'disk':disk,'original_subject':old_id,'new_subject':new_id,
+            'current_source_and_outgoing_references':True,'canonical_observations_bound_to_distinct_subjects':True,
+            'complete_native_oracle':True,'exact_inverse_revision':base})

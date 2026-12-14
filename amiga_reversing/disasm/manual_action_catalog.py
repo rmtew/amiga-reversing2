@@ -4165,8 +4165,17 @@ def _execution_view_identity_parameter_schema() -> dict[str, object]:
     }
 
 
+def _authored_subject_parameter_schema():
+    """Optional exact subject claim on the existing type operation."""
+    return {"type":"object", "properties":{
+        "producer":{"type":"object","properties":{"owner":{"type":"string","minLength":1},
+            "family":{"type":"string","enum":["custom_structs"]}},"required":["owner","family"],"additionalProperties":False},
+        "id":{"type":"string","pattern":"^[0-9a-f]{32}$"}},
+        "required":["producer","id"],"additionalProperties":False}
+
+
 def _custom_struct_parameter_schema() -> dict[str, object]:
-    return {
+    schema = {
         "type": "object",
         "properties": {
             "name": {"type": "string"},
@@ -4201,18 +4210,22 @@ def _custom_struct_parameter_schema() -> dict[str, object]:
         },
         "required": ["name", "size"],
     }
+    schema["properties"]["authored_subject"] = _authored_subject_parameter_schema()
+    return schema
 
 
 def _custom_struct_identity_parameter_schema() -> dict[str, object]:
-    return {
+    schema = {
         "type": "object",
         "properties": {"name": {"type": "string"}},
         "required": ["name"],
     }
+    schema["properties"]["authored_subject"] = _authored_subject_parameter_schema()
+    return schema
 
 
 def _custom_struct_rename_parameter_schema() -> dict[str, object]:
-    return {
+    schema = {
         "type": "object",
         "properties": {
             "previous_name": {"type": "string"},
@@ -4220,10 +4233,12 @@ def _custom_struct_rename_parameter_schema() -> dict[str, object]:
         },
         "required": ["previous_name", "name"],
     }
+    schema["properties"]["authored_subject"] = _authored_subject_parameter_schema()
+    return schema
 
 
 def _custom_struct_field_parameter_schema() -> dict[str, object]:
-    return {
+    schema = {
         "type": "object",
         "properties": {
             "struct_name": {"type": "string"},
@@ -4247,10 +4262,12 @@ def _custom_struct_field_parameter_schema() -> dict[str, object]:
         },
         "required": ["struct_name", "name", "type", "offset", "size"],
     }
+    schema["properties"]["authored_subject"] = _authored_subject_parameter_schema()
+    return schema
 
 
 def _custom_struct_field_identity_parameter_schema() -> dict[str, object]:
-    return {
+    schema = {
         "type": "object",
         "properties": {
             "struct_name": {"type": "string"},
@@ -4259,10 +4276,12 @@ def _custom_struct_field_identity_parameter_schema() -> dict[str, object]:
         },
         "required": ["struct_name", "offset"],
     }
+    schema["properties"]["authored_subject"] = _authored_subject_parameter_schema()
+    return schema
 
 
 def _custom_struct_field_rename_parameter_schema() -> dict[str, object]:
-    return {
+    schema = {
         "type": "object",
         "properties": {
             "struct_name": {"type": "string"},
@@ -4271,6 +4290,8 @@ def _custom_struct_field_rename_parameter_schema() -> dict[str, object]:
         },
         "required": ["struct_name", "offset", "name"],
     }
+    schema["properties"]["authored_subject"] = _authored_subject_parameter_schema()
+    return schema
 
 
 def _rsset_layout_region_parameter_schema() -> dict[str, object]:

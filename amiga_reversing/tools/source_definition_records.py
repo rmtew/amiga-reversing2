@@ -746,6 +746,8 @@ class AcceptedRegionInput:
             cursor+=unit['source_size']
         if not units or cursor!=region['end']:raise ValueError('incomplete region input boundary')
         self.binding,self.region,self.raw,self.units=binding,region,raw,units
+        from amiga_reversing.disasm.authored_subjects import require_policy
+        require_policy(before_policy,binding['member']);require_policy(after_policy,binding['member'])
         self.before_policy,self.after_policy=before_policy,after_policy
         self.before_roles,self.after_roles=before_roles,after_roles
         self.before_imports,self.after_imports=before_imports,after_imports

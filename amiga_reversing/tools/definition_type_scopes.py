@@ -922,7 +922,7 @@ def _declaration_save(current,directory,source,intents,*,pending,objects,comment
             if any(live.manifest['groups']['policy/'+family]['chunks'].prefix_items('t:'+name.encode().hex()+'|')):raise cc.DefinitionDependencyConflict(['physical type consumer '+name])
     negative(current,oldname)
     policy=json.loads(dc.canonical(target_metadata_json_payload(TargetMetadata(target_type=current.value('policy/target_type'),entry_register_seeds=(),custom_structs=json.loads(dc.canonical(before))))))
-    _,intent=reduce_definition_type_intent(directory,TargetMetadata.from_dict(policy),command,parameters,binary_source=source,intent_identity='current_definition:'+current.revision)
+    _,intent=reduce_definition_type_intent(directory,TargetMetadata.from_dict(policy),command,parameters,binary_source=source,intent_identity='current_definition:'+current.revision,accepted_owner=current.owner if getattr(current.store,'backend',None)=='append-first' else None)
     after_policy={**policy,**json.loads(dc.canonical(intent['changed_definition_fields']))};after=after_policy['custom_structs']
     if any(custom_type_references(r) for r in after):raise WiderAnalysisRequired('referenced declaration requires propagation')
     dll,_=_pin_decoder(current.manifest['header']['backend_sha256'])
@@ -1044,7 +1044,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     if nominal or rename:policy['entry_register_seeds']=work.copy([row for start,root in roots.items() for row in seed_rows(current,start,root['end'])])
     for command,parameters in intents:
         if fields:
-            _,intent=reduce_definition_type_intent(directory,TargetMetadata.from_dict(policy),command,parameters,binary_source=source,intent_identity='current_definition:'+current.revision)
+            _,intent=reduce_definition_type_intent(directory,TargetMetadata.from_dict(policy),command,parameters,binary_source=source,intent_identity='current_definition:'+current.revision,accepted_owner=current.owner if getattr(current.store,'backend',None)=='append-first' else None)
             policy.update(json.loads(dc.canonical(intent['changed_definition_fields'])))
         else:
             spans=[{'section_index':0,'offset':start,'size':routines._units(current,start,root['end'])[0]['source_size']} for start,root in roots.items()]

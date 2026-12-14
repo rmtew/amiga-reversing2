@@ -256,6 +256,9 @@ def canonical_declaration(row,types):
     if not 0<=index<len(types):raise ValueError('native declaration type ownership unavailable')
     result={k:v for k,v in row.items() if k!='nominal_type_plus_one'}
     result['nominal_type_name']=types[index]['name']
+    if types[index].get('authored_subject') is not None:
+        from amiga_reversing.disasm.authored_subjects import require
+        result['nominal_subject']=copy.deepcopy(require(types[index]['authored_subject']))
     return result
 
 
@@ -263,13 +266,24 @@ def native_declaration(row,types):
     if 'nominal_type_name' not in row:return dict(row)
     if row.get('kind')!=3 or type(row.get('nominal_field_plus_one',0)) is not int or not 0<=row.get('nominal_field_plus_one',0)<=0xffffffff:raise ValueError('canonical declaration ownership unavailable')
     names=[r['name'] for r in types]
-    if names.count(row['nominal_type_name'])!=1:raise ValueError('canonical declaration type owner absent/ambiguous')
-    result={k:v for k,v in row.items() if k!='nominal_type_name'}
-    result['nominal_type_plus_one']=names.index(row['nominal_type_name'])+1
+    if 'nominal_subject' in row:
+        from amiga_reversing.disasm.authored_subjects import resolve
+        index,value=resolve(types,row['nominal_subject'])
+        if value['name']!=row['nominal_type_name']:raise ValueError('declaration spelling differs from authored subject')
+    else:
+        if any(r.get('authored_subject') for r in types):raise ValueError('declaration lacks authored subject')
+        if names.count(row['nominal_type_name'])!=1:raise ValueError('canonical declaration type owner absent/ambiguous')
+        index=names.index(row['nominal_type_name'])
+    result={k:v for k,v in row.items() if k not in ('nominal_type_name','nominal_subject')}
+    result['nominal_type_plus_one']=index+1
     return result
 
 
 def declaration_key(row):
+    if 'nominal_subject' in row:
+        from amiga_reversing.disasm.authored_subjects import require
+        subject=require(row['nominal_subject'])
+        return 'd:s:'+subject['id']+':'+f"{row.get('nominal_field_plus_one',0):08x}"
     if 'nominal_type_name' in row:return 'd:n:'+row['nominal_type_name'].encode().hex()+':'+f"{row.get('nominal_field_plus_one',0):08x}"
     from .definition_physical_policy import key
     return key('source_declarations',row)
@@ -369,6 +383,8 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
 
 
 def generation_records(document,owned_bodies,raw,*,require_nominal=False):
+    from amiga_reversing.disasm.authored_subjects import require_policy
+    require_policy(document['policy'],document['member'])
     from . import definition_type_scopes as scopes,source_definition_records as sr
     owner=document['member'];records={owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}}
     def add(name,value,mode=None,header=None,shape=None):
@@ -686,6 +702,20 @@ def inverse(current,action_id):
         old=current.store.get(before,key);saved=current.store.get(after,key)
         if current.store.get(current.tree,key)!=saved:conflicts.append(key)
         changes[key]=old
+    # Namespace claims are semantic, not an invitation to overwrite a
+    # different subject with identical bytes. Refuse before staging anything.
+    type_prefix=rk(current.owner,'policy/custom_structs','')
+    for key,desired in changes.items():
+        if not key.startswith(type_prefix) or desired is None:continue
+        wanted=desired.get('value') if isinstance(desired,dict) else None
+        if not isinstance(wanted,dict) or not wanted.get('authored_subject'):continue
+        actual=current.store.get(current.tree,key)
+        live_value=actual.get('value') if isinstance(actual,dict) else None
+        saved=current.store.get(after,key)
+        saved_value=saved.get('value') if isinstance(saved,dict) else None
+        if (isinstance(live_value,dict) and live_value.get('authored_subject')!=wanted['authored_subject']
+                and (saved_value is None or saved_value.get('authored_subject')!=live_value.get('authored_subject'))):
+            raise cc.DefinitionDependencyConflict(['occupied type name '+wanted['name']])
     def composed_inverse():
         prior=current.store.open_current(revision=before_pin)
         saved=current.store.open_current(revision=after_pin)
@@ -705,6 +735,14 @@ def inverse(current,action_id):
     if not changes:raise ValueError('append inverse has no committed delta')
     tree=current.store.stage(changes,expected=current.root_binding)
     proposed=AppendCurrent(current.store,tree,current.owner,current.store.bound_source)
+    # Exact inverse restores the already committed logical preimage, including
+    # its evidence state. It does not author or refresh a native certificate.
+    # In particular an unrelated proof may already have been stale at that
+    # root; revalidating it as newly produced evidence would reject exact undo.
+    # Moved-parent composition below still requires current dependency proofs.
+    if tree.meaning==before.meaning:
+        pin=current.store.commit({},expected=current.root_binding,staged=tree)
+        return AppendCurrent(current.store,current.store.resolve(pin),current.owner,current.store.bound_source)
     proof_keys={key.split(SEP,3)[2] for key in changes if key.startswith(current.owner+SEP+'r'+SEP) and key.split(SEP,3)[2].startswith((scopes.PREFIX,scopes.ROUTINES))}
     for name in proof_keys:
         if name not in proposed.manifest['groups']:continue
