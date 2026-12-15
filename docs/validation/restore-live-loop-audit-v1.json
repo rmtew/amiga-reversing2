@@ -88,5 +88,605 @@
     "audit.xml.gz": "81fad6b3dccbf38db7353f19e558cd498ee160e73db43e3145f40f5536cb31aa",
     "controls.xml.gz": "190a2d607a414934679a5ff54fc60885568afe484acb15beac73364dd3a3ea98",
     "falsifiers.xml.gz": "887086e24f45ec9b1010ca6d297fe75230fed3de6b35c390a39ce0f3fcbf0730"
-  }
+  },
+  "cohorts": [
+    {
+      "mode": "raw",
+      "unrelated_code": 0,
+      "unrelated_types": 0,
+      "unrelated_owners": 0,
+      "overlapping_control": false,
+      "diff": {
+        "object_hash_bytes": 117544,
+        "object_json_bytes_parsed": 12719,
+        "budget_index_hash_bytes": 108380,
+        "budget_index_parse_bytes": 52877,
+        "routing": {
+          "hash_bytes": 63150,
+          "parse_bytes": 0,
+          "objects": 98
+        },
+        "body_hash_bytes": 9164,
+        "body_parse_bytes": 3790,
+        "extents": 210
+      },
+      "schedule": {
+        "two_saves": {
+          "budget_point_routes": 408,
+          "budget_range_routes": 155,
+          "index_node_lookups": 3767,
+          "budget_index_hash_bytes": 608600,
+          "budget_index_hash_bytes_under_lock": 169340,
+          "native_tool_auth_read_bytes": 177777600,
+          "native_tool_auth_read_bytes_under_lock": 29629600,
+          "filesystem_file_syncs": 4,
+          "filesystem_directory_syncs": 2
+        },
+        "separate_diff": {
+          "budget_point_routes": 66,
+          "budget_range_routes": 132,
+          "index_node_lookups": 618,
+          "budget_index_hash_bytes": 107884,
+          "budget_index_hash_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 29629600,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "filesystem_file_syncs": 0,
+          "filesystem_directory_syncs": 0
+        }
+      },
+      "jobs": {
+        "foreground_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1525,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10112,
+              "capture_serialized_bytes": [
+                1398,
+                1730
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 122,
+                "enabled": true,
+                "requested_bytes": 465521,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        },
+        "batch_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1712,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10152,
+              "capture_serialized_bytes": [
+                1726,
+                1727
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 120,
+                "enabled": true,
+                "requested_bytes": 460855,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        }
+      },
+      "overlap": {
+        "foreground_completed_before_release": true,
+        "background_outcome": "accepted",
+        "native_jobs": 2,
+        "discarded_work": 0,
+        "retried_work": 0
+      }
+    },
+    {
+      "mode": "raw",
+      "unrelated_code": 64,
+      "unrelated_types": 0,
+      "unrelated_owners": 0,
+      "overlapping_control": false,
+      "diff": {
+        "object_hash_bytes": 147520,
+        "object_json_bytes_parsed": 12735,
+        "budget_index_hash_bytes": 138356,
+        "budget_index_parse_bytes": 67865,
+        "routing": {
+          "hash_bytes": 93094,
+          "parse_bytes": 0,
+          "objects": 114
+        },
+        "body_hash_bytes": 9164,
+        "body_parse_bytes": 3790,
+        "extents": 226
+      },
+      "schedule": {
+        "two_saves": {
+          "budget_point_routes": 408,
+          "budget_range_routes": 155,
+          "index_node_lookups": 3887,
+          "budget_index_hash_bytes": 736338,
+          "budget_index_hash_bytes_under_lock": 204746,
+          "native_tool_auth_read_bytes": 177777600,
+          "native_tool_auth_read_bytes_under_lock": 29629600,
+          "filesystem_file_syncs": 4,
+          "filesystem_directory_syncs": 2
+        },
+        "separate_diff": {
+          "budget_point_routes": 66,
+          "budget_range_routes": 132,
+          "index_node_lookups": 661,
+          "budget_index_hash_bytes": 137368,
+          "budget_index_hash_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 29629600,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "filesystem_file_syncs": 0,
+          "filesystem_directory_syncs": 0
+        }
+      },
+      "jobs": {
+        "foreground_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1525,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10112,
+              "capture_serialized_bytes": [
+                1398,
+                1730
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 122,
+                "enabled": true,
+                "requested_bytes": 465521,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        },
+        "batch_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1712,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10152,
+              "capture_serialized_bytes": [
+                1726,
+                1727
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 120,
+                "enabled": true,
+                "requested_bytes": 460855,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        }
+      },
+      "overlap": {
+        "foreground_completed_before_release": true,
+        "background_outcome": "accepted",
+        "native_jobs": 2,
+        "discarded_work": 0,
+        "retried_work": 0
+      }
+    },
+    {
+      "mode": "raw",
+      "unrelated_code": 0,
+      "unrelated_types": 16,
+      "unrelated_owners": 0,
+      "overlapping_control": false,
+      "diff": {
+        "object_hash_bytes": 126334,
+        "object_json_bytes_parsed": 12723,
+        "budget_index_hash_bytes": 117170,
+        "budget_index_parse_bytes": 57272,
+        "routing": {
+          "hash_bytes": 72488,
+          "parse_bytes": 0,
+          "objects": 107
+        },
+        "body_hash_bytes": 9164,
+        "body_parse_bytes": 3790,
+        "extents": 217
+      },
+      "schedule": {
+        "two_saves": {
+          "budget_point_routes": 408,
+          "budget_range_routes": 155,
+          "index_node_lookups": 3798,
+          "budget_index_hash_bytes": 636696,
+          "budget_index_hash_bytes_under_lock": 177346,
+          "native_tool_auth_read_bytes": 177777600,
+          "native_tool_auth_read_bytes_under_lock": 29629600,
+          "filesystem_file_syncs": 4,
+          "filesystem_directory_syncs": 2
+        },
+        "separate_diff": {
+          "budget_point_routes": 66,
+          "budget_range_routes": 132,
+          "index_node_lookups": 636,
+          "budget_index_hash_bytes": 118032,
+          "budget_index_hash_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 29629600,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "filesystem_file_syncs": 0,
+          "filesystem_directory_syncs": 0
+        }
+      },
+      "jobs": {
+        "foreground_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1525,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10112,
+              "capture_serialized_bytes": [
+                1398,
+                1730
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 122,
+                "enabled": true,
+                "requested_bytes": 465521,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        },
+        "batch_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1712,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10152,
+              "capture_serialized_bytes": [
+                1726,
+                1727
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 120,
+                "enabled": true,
+                "requested_bytes": 460855,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        }
+      },
+      "overlap": {
+        "foreground_completed_before_release": true,
+        "background_outcome": "accepted",
+        "native_jobs": 2,
+        "discarded_work": 0,
+        "retried_work": 0
+      }
+    },
+    {
+      "mode": "disk",
+      "unrelated_code": 0,
+      "unrelated_types": 0,
+      "unrelated_owners": 0,
+      "overlapping_control": false,
+      "diff": {
+        "object_hash_bytes": 116740,
+        "object_json_bytes_parsed": 14597,
+        "budget_index_hash_bytes": 108224,
+        "budget_index_parse_bytes": 53130,
+        "routing": {
+          "hash_bytes": 62192,
+          "parse_bytes": 0,
+          "objects": 106
+        },
+        "body_hash_bytes": 8516,
+        "body_parse_bytes": 3709,
+        "extents": 232
+      },
+      "schedule": {
+        "two_saves": {
+          "budget_point_routes": 485,
+          "budget_range_routes": 162,
+          "index_node_lookups": 4515,
+          "budget_index_hash_bytes": 602376,
+          "budget_index_hash_bytes_under_lock": 158013,
+          "native_tool_auth_read_bytes": 177777600,
+          "native_tool_auth_read_bytes_under_lock": 29629600,
+          "filesystem_file_syncs": 4,
+          "filesystem_directory_syncs": 2
+        },
+        "separate_diff": {
+          "budget_point_routes": 99,
+          "budget_range_routes": 135,
+          "index_node_lookups": 974,
+          "budget_index_hash_bytes": 108558,
+          "budget_index_hash_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 29629600,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "filesystem_file_syncs": 0,
+          "filesystem_directory_syncs": 0
+        }
+      },
+      "jobs": {
+        "foreground_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1498,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10112,
+              "capture_serialized_bytes": [
+                1398,
+                1730
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 122,
+                "enabled": true,
+                "requested_bytes": 465521,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        },
+        "batch_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1685,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10152,
+              "capture_serialized_bytes": [
+                1726,
+                1727
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 120,
+                "enabled": true,
+                "requested_bytes": 460855,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        }
+      },
+      "overlap": {
+        "foreground_completed_before_release": true,
+        "background_outcome": "accepted",
+        "native_jobs": 2,
+        "discarded_work": 0,
+        "retried_work": 0
+      }
+    },
+    {
+      "mode": "disk",
+      "unrelated_code": 0,
+      "unrelated_types": 0,
+      "unrelated_owners": 8,
+      "overlapping_control": false,
+      "diff": {
+        "object_hash_bytes": 116982,
+        "object_json_bytes_parsed": 14677,
+        "budget_index_hash_bytes": 108466,
+        "budget_index_parse_bytes": 53251,
+        "routing": {
+          "hash_bytes": 62274,
+          "parse_bytes": 0,
+          "objects": 104
+        },
+        "body_hash_bytes": 8516,
+        "body_parse_bytes": 3709,
+        "extents": 230
+      },
+      "schedule": {
+        "two_saves": {
+          "budget_point_routes": 485,
+          "budget_range_routes": 162,
+          "index_node_lookups": 4528,
+          "budget_index_hash_bytes": 625745,
+          "budget_index_hash_bytes_under_lock": 161958,
+          "native_tool_auth_read_bytes": 177777600,
+          "native_tool_auth_read_bytes_under_lock": 29629600,
+          "filesystem_file_syncs": 4,
+          "filesystem_directory_syncs": 2
+        },
+        "separate_diff": {
+          "budget_point_routes": 99,
+          "budget_range_routes": 135,
+          "index_node_lookups": 970,
+          "budget_index_hash_bytes": 108306,
+          "budget_index_hash_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 29629600,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "filesystem_file_syncs": 0,
+          "filesystem_directory_syncs": 0
+        }
+      },
+      "jobs": {
+        "foreground_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1498,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10112,
+              "capture_serialized_bytes": [
+                1398,
+                1730
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 122,
+                "enabled": true,
+                "requested_bytes": 465521,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        },
+        "batch_work": {
+          "whole_owner_document_materialized": false,
+          "decoded_instruction_visits": 2,
+          "dependency_nodes_visited": 4,
+          "copied_definition_bytes": 1685,
+          "native": [
+            {
+              "borrowed_ffi_bytes": 10152,
+              "capture_serialized_bytes": [
+                1726,
+                1727
+              ],
+              "definition_materializations": 2,
+              "generation_policy_parse_passes": 2,
+              "graph_peak_capacity_bytes": 85050,
+              "graph_retained_owned_bytes": 65568,
+              "named_output_repack_bytes": 0,
+              "native_allocator": {
+                "calls": 120,
+                "enabled": true,
+                "requested_bytes": 460855,
+                "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+              }
+            }
+          ]
+        }
+      },
+      "overlap": {
+        "foreground_completed_before_release": true,
+        "background_outcome": "accepted",
+        "native_jobs": 2,
+        "discarded_work": 0,
+        "retried_work": 0
+      }
+    },
+    {
+      "mode": "raw",
+      "unrelated_code": 0,
+      "unrelated_types": 0,
+      "unrelated_owners": 0,
+      "overlapping_control": true,
+      "diff": {
+        "object_hash_bytes": 77732,
+        "object_json_bytes_parsed": 8345,
+        "budget_index_hash_bytes": 71574,
+        "budget_index_parse_bytes": 34769,
+        "routing": {
+          "hash_bytes": 42324,
+          "parse_bytes": 0,
+          "objects": 65
+        },
+        "body_hash_bytes": 6158,
+        "body_parse_bytes": 2627,
+        "extents": 140
+      },
+      "schedule": {
+        "two_saves": {
+          "budget_point_routes": 360,
+          "budget_range_routes": 205,
+          "index_node_lookups": 3916,
+          "budget_index_hash_bytes": 609439,
+          "budget_index_hash_bytes_under_lock": 151792,
+          "native_tool_auth_read_bytes": 148148000,
+          "native_tool_auth_read_bytes_under_lock": 14814800,
+          "filesystem_file_syncs": 2,
+          "filesystem_directory_syncs": 1
+        },
+        "separate_diff": {
+          "budget_point_routes": 46,
+          "budget_range_routes": 66,
+          "index_node_lookups": 344,
+          "budget_index_hash_bytes": 71970,
+          "budget_index_hash_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 29629600,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "filesystem_file_syncs": 0,
+          "filesystem_directory_syncs": 0
+        }
+      },
+      "jobs": {
+        "foreground_work": {
+          "whole_owner_document_materialized": true,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "copied_definition_bytes": null,
+          "native": []
+        },
+        "batch_work": {
+          "whole_owner_document_materialized": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "copied_definition_bytes": null,
+          "native": []
+        }
+      },
+      "overlap": {
+        "foreground_completed_before_release": true,
+        "background_outcome": "conflict",
+        "native_jobs": 5,
+        "discarded_work": 1,
+        "retried_work": 0
+      }
+    }
+  ]
 }
