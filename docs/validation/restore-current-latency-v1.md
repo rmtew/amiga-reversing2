@@ -1,5 +1,7 @@
 # Current Restore latency checkpoint
 
+Historical measurement at `4e9032a0`. Follow-up: [owned publication outcome and matched timings](restore-publication-outcome-v1.md); the 250 ms gate remains red.
+
 Production remains at `860fe9b3`; only the harness changed. Native `76e49a95…`, Python 3.14.10, 5 CPUs. This is a fresh public opt-in **nominal field+note** workflow, not full replacement qualification. No production timing patch, native rebuild, full correctness rerun or default change.
 
 Each table cell is **median / maximum ms**, n=5. Every primary response had the saved revision in both the rendered source row and actual outgoing references. The clock includes submit, observed completion and both real views.
