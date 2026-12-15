@@ -1292,14 +1292,20 @@ def _allocation_plan(current, body):
     if set(body)-{'operation','expected_revision','region_id','layout_id','actual_base'}:
         raise ValueError('unsupported allocation plan options')
     _require(current,body.get('expected_revision'))
-    with source_resource(current,current.original) as artifact:
-        artifact._fresh_export_inputs()
-        proposal=artifact.runtime_allocation_plan(body.get('region_id'),body.get('layout_id'),body.get('actual_base'))
-        artifact._fresh_export_inputs()
-    with current.store._lock(exclusive=False):
-        if current.store._head_unlocked()!=current.revision:
-            raise ValueError('stale_revision: source moved during allocation planning')
-    return {**_revision(current),'plan':proposal,'source_definitions_changed':False,
+    if getattr(current.store,'backend',None)=='append-first':
+        from amiga_reversing.tools.definition_allocation_inputs import plan
+        planning_work={}
+        proposal=plan(current,body.get('region_id'),body.get('layout_id'),body.get('actual_base'),work=planning_work)
+        _check_current_inspect(current)
+    else:
+        with source_resource(current,current.original) as artifact:
+            artifact._fresh_export_inputs()
+            proposal=artifact.runtime_allocation_plan(body.get('region_id'),body.get('layout_id'),body.get('actual_base'))
+            artifact._fresh_export_inputs()
+        with current.store._lock(exclusive=False):
+            if current.store._head_unlocked()!=current.revision:
+                raise ValueError('stale_revision: source moved during allocation planning')
+    return {**_revision(current),**({'planning_work':planning_work} if getattr(current.store,'backend',None)=='append-first' else {}),**({'definition_root_pin':current.root_binding.record()} if getattr(current,'root_binding',None) is not None else {}),'plan':proposal,'source_definitions_changed':False,
             'runtime_observation':False,'semantic_analysis_runs':0}
 
 

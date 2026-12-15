@@ -291,6 +291,10 @@ PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_memory_layouts_jso
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_runtime_allocation_json_alloc(
     PlatformFileListingArtifact *artifact,const char *region_id,const char *layout_id,
     int has_actual,uint32_t actual,char **out_text);
+/* Synchronous selected accepted-source loan; same canonical planner. */
+PLATFORM_FILE_API int platform_file_accepted_runtime_allocation_v1(const char *,const char *,
+    uint32_t,uint32_t,uint32_t,const char *,const struct M68kAcceptedSourceProgram *,
+    const char *,const char *,int,uint32_t,char **,char **);
 /* One canonical explicit actual-base layout; no allocation or placement search. */
 PLATFORM_FILE_API int platform_file_facts_v2_listing_artifact_runtime_allocation_batch_json_alloc(
     PlatformFileListingArtifact *artifact,const char *layout_id,const char *actual_layout_json,char **out_text);

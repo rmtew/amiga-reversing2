@@ -98,7 +98,7 @@ def allocation_plans(parent):
                         return_offset=4,main_metadata=metadata,context_overrides={
                             'main':{'load_address':0,'entrypoint':0},'overlay':{'load_address':0,'entrypoint':0},
                             'return_view':{'load_address':4,'entrypoint':4}})
-                    samples.append(_exercise(parent,{'root':root,'target':root.name,'media_paths':paths},metadata,data,disk=True,temporary=private))
+                    samples.append(_exercise(parent,{'root':root,'target':root.name,'media_paths':paths,'admission_member_id':'main'},metadata,data,disk=True,temporary=private))
                 finally:shutil.rmtree(root,ignore_errors=True)
     return {'native_candidate_and_actual_geometry':True,'clean_agreement':True,'fresh_reopen':True,
             'readonly_and_exact_inverse':True,'scope_and_stale_refused':True,'samples':samples,

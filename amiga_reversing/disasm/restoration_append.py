@@ -178,14 +178,14 @@ def admit(directory,body,project_root):
         for name in admitted_owners:
             current=AcceptedProject(store,tree,disk,values).open_owner(name,check_imports=False)
             keys=[n for n in current.manifest['groups'] if n.startswith(('source_type_inputs/','source_routine_boundaries/'))]
-            tree=store.stage(bind_captured_proofs(current,keys,entry_epoch=True),tree=tree)
+            tree=store.stage(bind_captured_proofs(current,keys,entry_epoch=True,fresh_memory_report=True),tree=tree)
             current=AcceptedProject(store,tree,disk,values).open_owner(name,check_imports=False)
             tree=store.stage(consolidate_admission(current,{n:current.value(n) for n in keys}),tree=tree)
         pin=store.commit({},staged=tree)
     else:
         current=AppendCurrent(store,tree,owner,source)
         keys=[n for n in current.manifest['groups'] if n.startswith(('source_type_inputs/','source_routine_boundaries/'))]
-        tree=store.stage(bind_captured_proofs(current,keys,entry_epoch=True),tree=tree)
+        tree=store.stage(bind_captured_proofs(current,keys,entry_epoch=True,fresh_memory_report=True),tree=tree)
         current=AppendCurrent(store,tree,owner,source)
         pin=store.commit(consolidate_admission(current,{n:current.value(n) for n in keys}),staged=tree)
     return {'revision':pin.revision,'storage_backend':'append-first','admission_seconds':elapsed,
@@ -335,6 +335,11 @@ def execute(directory,target_id,body,*,project_root):
             query.setdefault('source_offset',current.owner_bias);query.setdefault('end_offset',current.owner_bias+current.view_size)
         result=normal._query(current,query)
         normal._check_current_inspect(current);return result
+    if operation=='allocation_plan':
+        if hasattr(current,'selected_member') and (current.owner_bias!=0 or current.view_size!=len(current.raw)):
+            raise ValueError('allocation planning requires the complete canonical owner view')
+        selected={k:v for k,v in body.items() if k not in ('member_id','media_paths','input_mode','member_paths')}
+        return normal._allocation_plan(current,selected)
     if operation=='build':
         from .restoration_current_disk import build
         if getattr(current.store,'project',None) is None:raise ValueError('whole-media build requires an accepted disk project')

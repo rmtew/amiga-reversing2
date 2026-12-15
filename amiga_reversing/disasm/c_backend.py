@@ -2227,6 +2227,14 @@ def _source_output_policy_from_metadata_path(metadata_path: str) -> SourceOutput
     return SourceOutputPolicyMetadata.from_dict(metadata.get("source_output_policy", {}))
 
 
+def validate_allocation_plan_request(region_id,layout_id,actual_base):
+    for identity in (region_id, layout_id):
+        if not isinstance(identity, str) or not identity or len(identity)>95 or '\0' in identity:
+            raise ValueError('Invalid allocation region/layout identity')
+    if actual_base is not None and (type(actual_base) is not int or not 0<=actual_base<0x1000000):
+        raise ValueError('Invalid actual allocator base')
+
+
 class CListingArtifact:
     def __init__(self, dll: CDLL, handle: c_void_p, *, runtime_observation_views: tuple[dict[str, object], ...] = (), runtime_data_ranges: tuple[dict[str, object], ...] = (), source_output_policy: SourceOutputPolicyMetadata | None = None) -> None:
         self._dll = dll
@@ -2547,11 +2555,7 @@ class CListingArtifact:
         ))
 
     def runtime_allocation_plan(self, region_id: str, layout_id: str, actual_base: int | None = None) -> dict:
-        for identity in (region_id, layout_id):
-            if not isinstance(identity, str) or not identity or len(identity)>95 or '\0' in identity:
-                raise ValueError('Invalid allocation region/layout identity')
-        if actual_base is not None and (type(actual_base) is not int or not 0<=actual_base<0x1000000):
-            raise ValueError('Invalid actual allocator base')
+        validate_allocation_plan_request(region_id,layout_id,actual_base)
         return json.loads(self._text_from_artifact_call(
             self._dll.platform_file_facts_v2_listing_artifact_runtime_allocation_json_alloc,
             region_id,layout_id,int(actual_base is not None),actual_base or 0))

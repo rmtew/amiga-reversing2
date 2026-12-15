@@ -40,7 +40,7 @@ class IndexBudget:
 
 BUDGET=IndexBudget()
 
-def violations(work):
+def violations(work,*,require_writes=True):
     if work.get('__coverage__',{}).get('bounded_index_budget') is not True:
         return ['index budget instrumentation absent']
     total={};errors=[]
@@ -71,6 +71,9 @@ def violations(work):
         if routes>BUDGET.routes:errors.append(f'budget_total_routes: {routes} > {BUDGET.routes}')
     for k,limit in limits.items():
         if total.get(k,0)>limit:errors.append(f'{k}: {total[k]} > {limit}')
-    for k in ('budget_index_hash_bytes','budget_index_parse_bytes','budget_index_written_bytes','budget_point_routes','index_node_lookups'):
+    required=('budget_index_hash_bytes','budget_index_parse_bytes','budget_point_routes','index_node_lookups')
+    if require_writes:required+=('budget_index_written_bytes',)
+    elif total.get('budget_index_written_bytes',0):errors.append('read-only operation wrote primary bytes')
+    for k in required:
         if not total.get(k,0):errors.append(k+': missing positive sample')
     return errors

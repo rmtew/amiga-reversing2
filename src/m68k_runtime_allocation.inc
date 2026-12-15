@@ -455,3 +455,45 @@ int platform_file_facts_v2_listing_artifact_runtime_allocation_json_alloc(
       NULL,NULL,NULL,0,NULL,out_text);
 }
 #include "m68k_runtime_allocation_batch.inc"
+
+/* Selected accepted inputs, not a renderer/analysis artifact. The caller proves
+ * complete reference coverage at one immutable root. Raw bytes and the ordinary
+ * generated instruction materializer still validate every consumed encoding.
+ * Arrays are borrowed for this synchronous call; only instructions are owned. */
+int platform_file_accepted_runtime_allocation_v1(const char *platform,const char *path,
+    uint32_t entry,uint32_t has_load,uint32_t load,const char *metadata,
+    const M68kAcceptedSourceProgram *program,const char *region,const char *layout,
+    int has_actual,uint32_t actual,char **out,char **error) {
+  M68kDiagList diagnostics={0};PlatformFileListingArtifact *owner=NULL;
+  M68kRenderPlannedInstruction *instructions=NULL;int status=-1;
+  if(!out || !error || !program || (program->instruction_count && !program->instructions)) return -1;
+  *out=NULL;*error=NULL;m68k_allocation_clear_failure();
+  owner=listing_artifact_alloc_base(platform,path,&diagnostics,0);
+  if(!owner || configure_analysis_policy_for_alloc(&owner->policy,platform,metadata,NULL,&diagnostics) ||
+      load_raw_object_from_path(platform,path,&owner->object,m68k_diag_sink(&diagnostics)) ||
+      owner->object.section_count!=1 ||
+      !policy_add_raw_runtime_load_range_local(&owner->policy,&owner->object,has_load!=0,load,&diagnostics) ||
+      !policy_set_raw_entry_address_local(&owner->policy,&owner->object,entry,has_load!=0,&diagnostics)) goto done;
+  enrich_policy_pointer_targets_from_object_local(&owner->policy,&owner->object);
+  if(!validate_effective_policy_against_object_local(&diagnostics,&owner->object,&owner->policy)) goto done;
+  instructions=calloc(program->instruction_count ? program->instruction_count : 1,sizeof(*instructions));
+  if(!instructions) goto done;
+  M68kDecodeSectionIR section={.section_index=0,.size=owner->object.sections[0].data_size,.data=owner->object.sections[0].data};
+  for(size_t i=0;i<program->instruction_count;i++)
+    if(!m68k_render_instruction_definition_materialize(&section,&program->instructions[i],instructions+i)) goto done;
+  owner->source_plan.instructions=instructions;owner->source_plan.instruction_count=program->instruction_count;
+  owner->source_plan.expressions=(M68kRenderPlannedExpression *)program->globals.expressions;
+  owner->source_plan.expression_count=program->globals.expression_count;
+  owner->source_plan.declarations=(M68kRenderPlannedDeclaration *)program->globals.declarations;
+  owner->source_plan.declaration_count=program->globals.declaration_count;
+  status=mr_runtime_allocation_context_json_alloc(owner,region,layout,has_actual,actual,NULL,NULL,NULL,0,NULL,out);
+ done:
+  if(m68k_allocation_failed()) {platform_file_free_text(*out);*out=NULL;status=-1;}
+  if(owner) {
+    owner->source_plan.instructions=NULL;owner->source_plan.instruction_count=0;
+    owner->source_plan.expressions=NULL;owner->source_plan.expression_count=0;
+    owner->source_plan.declarations=NULL;owner->source_plan.declaration_count=0;
+  }
+  free(instructions);platform_file_facts_v2_listing_artifact_destroy(owner);
+  return status ? listing_artifact_set_error(error,&diagnostics,"accepted allocation definitions refused") : 0;
+}

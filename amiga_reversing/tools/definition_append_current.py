@@ -260,7 +260,7 @@ class AppendCurrent(cc.CurrentDefinitions):
                 if [n for k,n in actual if k==key]!=list(range(len(vs))):raise ValueError('cold order changed producer-local occurrence order')
             values=[rows[k][n] for k,n in actual]
         if name=='source_globals/declarations':
-            types=self.value('policy/custom_structs')
+            types=self.value('policy/custom_structs') if any('nominal_type_name' in row for row in values) else []
             values=[native_declaration(row,types) for row in values]
         return copy.deepcopy(values)
     def cold_order(self,name,spec=None):
@@ -575,7 +575,7 @@ def admission_records(document,owned_bodies,raw):
     return generation_records(document,owned_bodies,raw)
 
 
-def bind_captured_proofs(current,keys,*,entry_epoch=False):
+def bind_captured_proofs(current,keys,*,entry_epoch=False,fresh_memory_report=False):
     """Bind only freshly produced native evidence to its logical inputs."""
     from . import definition_type_scopes as scopes
     result={}
@@ -637,6 +637,10 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
         if name.startswith(scopes.PREFIX):
             record['incoming_type_dependencies']=scopes.incoming_type_dependencies(current.manifest['groups'],name[len(scopes.PREFIX):])
         result.update(group_values(current.owner,name,record))
+    if fresh_memory_report and 'memory_regions' in current.value('source_dependencies'):
+        from .definition_allocation_inputs import bind_report
+        prepared=AppendCurrent(current.store,current.store.stage(result,tree=current.tree),current.owner,current.store.bound_source)
+        result.update(bind_report(prepared))
     return result
 
 
@@ -894,7 +898,7 @@ def _publish_batch(self,batch,*,publish=True,live=None):
     proof_keys=([name for name in proposed.manifest['groups'] if name.startswith(('source_type_inputs/','source_routine_boundaries/'))] if batch.generation is not None else batch.semantic['proof_keys'])
     from .definition_generation_proof import is_pointer
     proof_keys=[name for name in proof_keys if not is_pointer(proposed.record(name,'$'))]
-    proof_changes={**generation_proofs,**bind_captured_proofs(proposed,proof_keys,entry_epoch=batch.generation is not None or any(g.path=='policy/entry_register_seeds' for g in batch.groups))}
+    proof_changes={**generation_proofs,**bind_captured_proofs(proposed,proof_keys,entry_epoch=batch.generation is not None or any(g.path=='policy/entry_register_seeds' for g in batch.groups),fresh_memory_report=batch.generation is not None)}
     if batch.generation is not None:
         from .definition_generation_proof import consolidate_admission
         tree=self.store.stage(proof_changes,tree=tree)
