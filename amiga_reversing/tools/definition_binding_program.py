@@ -1,0 +1,541 @@
+"""Normalized accepted bindings and owned source slots on the one primary root.
+
+Native use slots authorize the codec. Definitions own spelling; reverse routes
+are checked projections of cell contributions. No source parser or writer lives
+here. Every transient plan belongs to the current operation and canonical owner.
+"""
+import copy,uuid
+from types import MappingProxyType
+from bisect import bisect_left
+from collections import defaultdict
+from . import definition_resources as resources,definition_checkpoint as dc
+from amiga_reversing.disasm.behaviour_validation import LoadedSource
+LOADED_SOURCE=LoadedSource(__file__)
+SEP='\x1f'
+SCHEMA='accepted-binding-program-v1'
+LABELS='source_globals/labels';DECLS='source_globals/declarations'
+DEFINITIONS=(LABELS,DECLS)
+NAMING=('seeded_code_labels','absolute_code_labels')
+
+def bkey(owner,identity):return owner+SEP+'binding'+SEP+identity
+
+def rprefix(owner,identity):return owner+SEP+'consumers'+SEP+identity+SEP
+
+def target_prefix(owner,section,offset):return owner+SEP+'targets'+SEP+f'{section:08x}:{offset:08x}'+SEP
+
+def marker(owner):return owner+SEP+'binding_program'
+
+def _frame():
+    resources.read(LOADED_SOURCE.path,sha256=LOADED_SOURCE.sha256,category='tool-source')
+    frame=resources.current()
+    if frame is None:raise ValueError('binding program requires operation ownership')
+    if not hasattr(frame,'binding_plans'):frame.binding_plans={};frame.binding_ids={};frame.binding_owners={}
+    return frame
+
+def _scope(owner,current):return (str(current.store.root) if current is not None else 'admission',owner)
+
+def roles(name,row):
+    if name==LABELS:
+        for index,value in enumerate(row):
+            target=['source',value.get('source_section_index',0),value.get('source_offset',0)]
+            for field in ('name','storage_name'):
+                if value.get(field):yield f'{index}:{field}',value[field],target
+    elif name==DECLS and row.get('name'):
+        if row.get('has_source_target'):target=['source',row.get('section_index',0),row.get('offset',0)]
+        elif row.get('nominal_subject'):target=['nominal',row['nominal_subject'],row.get('nominal_field_plus_one',0)]
+        else:target=['declaration',row.get('kind',0),row.get('logical_address',0)]
+        yield 'name',row['name'],target
+
+def identity(owner,name,key,role,current=None):
+    from .definition_append_current import mk
+    f=_frame();scope=(*_scope(owner,current),name,key,role)
+    if scope not in f.binding_ids:
+        metadata=current.store.metadata(current.tree,mk(owner,name,key)) if current is not None else None
+        old=(metadata or {}).get('binding_ids',{}).get(role)
+        f.binding_ids[scope]=old or uuid.uuid4().hex
+    return f.binding_ids[scope]
+
+def definition(owner,name,key,row,current=None):
+    result={};ids={}
+    for role,spelling,target in roles(name,row):
+        ident=identity(owner,name,key,role,current);ids[role]=ident
+        selected=_frame().binding_owners.get((*_scope(owner,current),ident),(name,key,role))
+        result[bkey(owner,ident)]={'group':selected[0],'key':selected[1],'role':selected[2],'target':target}
+        claim={'binding_subject':ident,'target_subject':target}
+        result[owner+SEP+'namespace'+SEP+spelling]=claim
+        if target[0]=='source':result[target_prefix(owner,*target[1:])+ident]=ident
+    return ids,result
+
+def definition_name(row,role):
+    if role=='name':return row['name']
+    index,field=role.split(':',1);return row[int(index)][field]
+
+def binding(current,ident):
+    resources.read(LOADED_SOURCE.path,sha256=LOADED_SOURCE.sha256,category='tool-source')
+    from .definition_append_current import rk
+    loc=current.store.get(current.tree,bkey(current.owner,ident))
+    if loc is None:raise ValueError('missing accepted binding subject')
+    value=current.store.get(current.tree,rk(current.owner,loc['group'],loc['key']))
+    if value is None or value['header'].get('binding_ids',{}).get(loc['role'])!=ident:
+        raise ValueError('binding owner/definition differs')
+    return loc,definition_name(value['body'],loc['role'])
+
+def slot(value,kind,row,field,operand):
+    """ABI field selectors from the existing native Use record, not discovery."""
+    if kind==4:
+        obj=value[4]
+        if field in (0,1):return obj['encoding_operands' if field==0 else 'display_operands'][operand]['symbol_ref'],'name'
+        if field==2:return obj['symbol_accesses'][operand],'symbol_name'
+    elif kind==1:
+        if field in (0,1,2):return value[5][row],('expression','target_symbol','base_symbol')[field]
+    raise ValueError('unsupported accepted binding slot')
+
+def _metadata(value,names,*,encode):
+    contribution=value[6].get('identifier_contribution')
+    if contribution:
+        for use in contribution.get('uses',[]):
+            if encode and 'spelling' in use:
+                ident=names.get(use.pop('spelling'))
+                if ident is None:raise ValueError('native identifier import omitted')
+                use['binding_subject']=ident
+            elif not encode and 'binding_subject' in use:use['spelling']=names[use.pop('binding_subject')]
+
+def resolve(current,value):
+    if value[6].get('binding_schema')!=SCHEMA:return value
+    refs=value[6].get('binding_uses',[])
+    if not refs:return value
+    result=copy.deepcopy(value);names={}
+    for kind,row,field,operand,ident in refs:
+        if ident not in names:names[ident]=binding(current,ident)[1]
+        obj,key=slot(result,kind,row,field,operand)
+        if obj.get(key):raise ValueError('normalized source contains competing spelling')
+        obj[key]=names[ident]
+        if kind==4 and field in (0,1):
+            loc,_=binding(current,ident)
+            if loc['group']==LABELS:
+                from .definition_append_current import rk
+                definition=current.store.get(current.tree,rk(current.owner,LABELS,loc['key']))['body']
+                source=definition[int(loc['role'].split(':')[0])]
+                if source.get('name_is_generated'):obj['name_is_generated']=1
+                else:obj.pop('name_is_generated',None)
+    _metadata(result,names,encode=False)
+    return result
+
+def _strip(value,refs,names):
+    result=copy.deepcopy(value)
+    for kind,row,field,operand,ident in refs:
+        obj,key=slot(result,kind,row,field,operand)
+        if obj.get(key)!=names[ident]:raise ValueError('native binding spelling/slot differs')
+        obj.pop(key,None)
+        if kind==4 and field in (0,1):obj.pop('name_is_generated',None)
+    _metadata(result,{name:ident for ident,name in names.items()},encode=True)
+    result[6].update(binding_schema=SCHEMA,binding_uses=refs)
+    return result
+
+def uses(value):
+    found=defaultdict(list)
+    for kind,row,field,operand,ident in value[6].get('binding_uses',[]):found[ident].append([kind,row,field,operand])
+    return found
+
+def routes(owner,key,value):
+    return {rprefix(owner,ident)+key:dc.sha(dc.canonical(slots)) for ident,slots in uses(value).items()}
+
+class NativePlan:
+    def __init__(self,owner,generation,types,current=None):
+        from .definition_append_current import stable_key,canonical_declaration
+        self.owner,self.current=owner,current;self.generation=generation
+        self.names={};self.ids={};self.cells=defaultdict(list);self.body_complete=False;self.nominal_symbols={};self.unknown_bodies=set()
+        by_symbol=defaultdict(list)
+        for use in generation['uses']:
+            if use['kind']==3:
+                row=generation['globals']['labels'][use['row']];key=stable_key(LABELS,row)
+                role='0:'+('name' if use['field']==0 else 'storage_name');by_symbol[use['symbol']].append((LABELS,key,role))
+            elif use['kind']==2 and use['field']==0:
+                row=canonical_declaration(generation['globals']['declarations'][use['row']],types)
+                by_symbol[use['symbol']].append((DECLS,stable_key(DECLS,row),'name'))
+                if row.get('nominal_type_name'):self.nominal_symbols[use['symbol']]=row['nominal_type_name']
+        for index,symbol in enumerate(generation['symbols']):
+            claims=by_symbol[index]
+            if not claims:
+                # Selected generations import declarations; exact namespace is
+                # authenticated by the producer read set and checked again here.
+                claim=current.logical_namespace(symbol['name']) if current is not None else None
+                if not isinstance(claim,dict):raise ValueError('native binding has no defining producer/import')
+                ident=claim['binding_subject']
+            else:
+                candidates=[identity(owner,*claim,current) for claim in claims]
+                if current is not None and len(set(candidates))!=1:
+                    raise ValueError('shared native definition needs explicit joint binding ownership')
+                ident=candidates[0]
+                for claim in claims:_frame().binding_ids[(*_scope(owner,current),*claim)]=ident
+                previous=current.store.get(current.tree,bkey(owner,ident)) if current is not None else None
+                selected=(previous['group'],previous['key'],previous['role']) if previous else min(claims,key=lambda c:(c[0]!=LABELS,c))
+                _frame().binding_owners[(*_scope(owner,current),ident)]=selected
+            self.ids[index]=ident;self.names[ident]=symbol['name']
+        for use in generation['uses']:
+            kind=use['kind']
+            if kind not in (1,4):continue
+            rows=generation['instructions'] if kind==4 else generation['globals']['expressions']
+            row=rows[use['row']];key=(row.get('source_section_index',0),row.get('source_offset',0))
+            self.cells[key].append((use,self.ids[use['symbol']]))
+        self.positions=sorted(self.cells)
+        self.instructions={(r.get('source_section_index',0),r.get('source_offset',0)):r for r in generation['instructions']}
+    def nominal_uses(self,name):
+        result=[]
+        for use in self.generation['uses']:
+            if use['kind'] not in (1,4) or self.nominal_symbols.get(use['symbol'])!=name:continue
+            rows=self.generation['instructions'] if use['kind']==4 else self.generation['globals']['expressions']
+            row=rows[use['row']]
+            result.append({'kind':use['kind'],'source_offset':row.get('source_offset',0),
+                'section_index':row.get('source_section_index',0),'field':use['field'],'operand':use['operand'],
+                'binding_subject':self.ids[use['symbol']]})
+        return result
+    def normalize(self,value):
+        section,start,size,kind=value[:4];refs=[]
+        if kind!=1 and not self.body_complete:
+            if self.current is None:raise ValueError('body name contribution is unknown')
+            from . import definition_owned_program as owned
+            old=owned.at(self.current,start)[2]
+            if old[:5]!=value[:5] or old[6].get('binding_schema')!=SCHEMA:
+                raise ValueError('changed body needs complete native name contribution')
+        expressions=self.generation['globals']['expressions']
+        lo=bisect_left(self.positions,(section,start));hi=bisect_left(self.positions,(section,start+size))
+        for position in self.positions[lo:hi]:
+            offset=position[1]
+            for use,ident in self.cells[position]:
+                if use['kind']==4:
+                    if kind!=1 or offset!=start:raise ValueError('native instruction binding escapes owned cell')
+                    row=0
+                else:
+                    wanted=expressions[use['row']]
+                    matches=[n for n,e in enumerate(value[5]) if all(e.get(k,0)==wanted.get(k,0) for k in ('source_section_index','source_offset','kind','operand_index'))]
+                    if len(matches)!=1:raise ValueError('native expression binding lacks exact owned slot')
+                    row=matches[0]
+                refs.append([use['kind'],row,use['field'],use['operand'],ident])
+        normalized=_strip(value,refs,self.names)
+        if kind==1:
+            expected=self.instructions.get((section,start))
+            if expected is not None:
+                expected=copy.deepcopy(expected)
+                for use,_ in self.cells.get((section,start),[]):
+                    if use['kind']==4 and use['field'] in (0,1):
+                        expected['encoding_operands' if use['field']==0 else 'display_operands'][use['operand']]['symbol_ref'].pop('name_is_generated',None)
+            def payload(row):
+                # Emission ordinals are translated only at cold interchange.
+                return {k:v for k,v in row.items() if k!='source_symbol_row'}
+            if expected is None or payload(normalized[4])!=payload(expected):
+                raise ValueError('owned instruction differs from native canonical payload')
+        expected_expressions=[e for e in expressions if e.get('source_section_index',0)==section and start<=e.get('source_offset',0)<start+size]
+        emission_only={'source_symbol_row','source_producer'}
+        canonical=lambda rows:sorted(dc.canonical({k:v for k,v in r.items() if k not in emission_only}) for r in rows)
+        if canonical(normalized[5])!=canonical(expected_expressions):
+            raise ValueError('owned expressions differ from native canonical payload')
+        return normalized
+
+def register(current,programs,policies):
+    if not hasattr(current,'store') or getattr(current.store,'backend',None)!='append-first':return ()
+    state=current.store.get(current.tree,marker(current.owner))
+    if state is None or state.get('source_names')!='complete':return ()
+    if not programs:return ()
+    plans=_frame().binding_plans.setdefault(_scope(current.owner,current),[])
+    added=[NativePlan(current.owner,program,policy['custom_structs'],current) for program,policy in zip(programs,policies,strict=True)]
+    plans.extend(added);return tuple(added)
+
+def register_resolved(current,result,policies,dll,before_units):
+    """Canonicalize the existing selected producer's owned, named output.
+
+    This is the same native accepted-program producer used on admission,
+    bounded by the selected output. It neither analyses nor reads a document.
+    Charge the temporary wire conversion until the native bundle returns this
+    generation directly; it is not free preparation or a saved authority.
+    """
+    if not hasattr(current,'store') or getattr(current.store,'backend',None)!='append-first':return ()
+    state=current.store.get(current.tree,marker(current.owner))
+    if state is None or state.get('source_names')!='complete':return ()
+    from . import source_definition_records as sr,definition_type_scopes as scopes
+    import ctypes as C
+    before=scopes.native_allocation_snapshot(dll);programs=[];borrowed=serialized=0
+    for phase,policy in zip(('baseline','candidate'),policies,strict=True):
+        globals_=result[phase+'_globals']
+        g,keep=sr.borrow_source_globals(globals_)
+        rows=before_units if phase=='baseline' else result['instructions']
+        ins=(sr.Instruction*len(rows))(*(sr.instruction(r['instruction_definition']) for r in rows))
+        generation=sr.AcceptedProgramInput({k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')},g,ins,len(ins),(*keep,ins)).capture(dll,owned_domains=9)
+        programs.append(generation);borrowed+=generation['work']['borrowed_ffi_bytes'];serialized+=generation['work']['serialized_output_bytes']
+    after=scopes.native_allocation_snapshot(dll)
+    result['binding_capture_work']={'calls':after.calls-before.calls,'requested_bytes':after.requested_bytes-before.requested_bytes,'borrowed_ffi_bytes':borrowed,'serialized_output_bytes':serialized}
+    if 'native_allocator' in result:
+        result['native_allocator']['calls']+=after.calls-before.calls
+        result['native_allocator']['requested_bytes']+=after.requested_bytes-before.requested_bytes
+    return register(current,programs,policies)
+
+def normalize(owner,value,current=None,plan=None):
+    state=current.store.get(current.tree,marker(owner)) if current is not None else None
+    if (plan is not None and plan.unknown_bodies or
+            current is not None and state is not None and state.get('source_names')!='complete'):
+        # The existing owned-body/source producer remains authoritative for
+        # unclassified domains. No normalized-reference or reverse-completeness
+        # permission is granted; normal naming explicitly refuses this state.
+        if value[6].get('binding_schema'):raise ValueError('mixed binding coverage requires a complete producer')
+        return value
+    if value[6].get('binding_schema')==SCHEMA:
+        refs=value[6].get('binding_uses',[])
+        if current is not None:
+            from .definition_append_current import rk
+            from . import definition_owned_program as owned
+            accepted=current.store.get(current.tree,rk(owner,owned.GROUP,owned.key(value[0],value[1])))
+            # A schema marker never confers completeness on a new output.
+            # Only the exact accepted preimage may bypass native production.
+            if accepted is not None and accepted['body']==value:return value
+            names={ref[4]:binding(current,ref[4])[1] for ref in refs}
+            try:
+                candidate=_strip(value,refs,names)
+                if accepted is not None and accepted['body']==candidate:return candidate
+            except ValueError:pass
+    candidates=[plan] if plan is not None else _frame().binding_plans.get(_scope(owner,current),[])
+    errors=[]
+    for candidate in reversed(candidates):
+        try:return candidate.normalize(value)
+        except (ValueError,KeyError) as error:errors.append(str(error))
+    raise ValueError('source output lacks complete native binding contribution: '+str(errors[-1:]))
+
+def require_routes(current,changes):
+    """Seal reverse membership from the very same changed primary cells.
+
+    Only affected cells and their old/new route keys are consumed; omitted or
+    stale derived routes cannot be committed alongside a valid source body.
+    """
+    from .definition_append_current import rk
+    from . import definition_owned_program as owned
+    prefix=rk(current.owner,owned.GROUP,'')
+    for path,record in changes.items():
+        if not path.startswith(prefix):continue
+        old=current.store.get(current.tree,path);key=path[len(prefix):]
+        before={} if old is None else routes(current.owner,key,old['body'])
+        after={} if record is None else routes(current.owner,key,record['body'])
+        for route in before.keys()|after.keys():
+            actual=changes[route] if route in changes else current.store.get(current.tree,route)
+            if actual!=after.get(route):raise ValueError('incomplete owned reverse contribution')
+
+def full_input(document,current=None):
+    from . import source_definition_records as sr,source_symbol_program as symbols
+    dll=dc.cb._platform_file_dll(dc.ROOT)
+    program,keep=sr.prepare_program(dll,document)
+    symbols.require_numeric_bodies(dll,program,document)
+    generation=sr.AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},
+        program.globals,program.instructions,program.instruction_count,keep).capture(dll)
+    plan=NativePlan(document['member'],generation,document['policy'].get('custom_structs',[]),current)
+    plan.body_complete=True
+    for unit in document['source_selections']:
+        if unit['kind']=='instruction':continue
+        try:symbols.require_source_bodies({'source_selections':[unit]},numeric_bodies_proved=True)
+        except ValueError:plan.unknown_bodies.add((unit['section_index'],unit['source_offset']))
+    _frame().binding_plans.setdefault(_scope(document['member'],current),[]).append(plan)
+    return plan,(generation,program,keep)
+
+def finish(owner,name,rows,metadata,result,*,current=None,plan=None):
+    from .definition_append_current import rk,digest
+    from . import definition_owned_program as owned
+    auxiliary={}
+    for key,row in rows.items():
+        m=metadata[key]
+        if name in DEFINITIONS:
+            ids,entries=definition(owner,name,key,row,current);m['binding_ids']=ids;auxiliary.update(entries)
+            value=copy.deepcopy(row)
+            references={}
+            for role,ident in ids.items():
+                loc=entries[bkey(owner,ident)]
+                if (loc['group'],loc['key'],loc['role'])!=(name,key,role):
+                    references[role]=ident
+                    if role=='name':value.pop('name',None)
+                    else:
+                        index,field=role.split(':');value[int(index)].pop(field,None)
+            if references:m['binding_name_refs']=references
+            if name==LABELS:
+                for item in value:
+                    if item.get('identifier_definition'):item['identifier_definition'].pop('spelling',None)
+        elif name==owned.GROUP:
+            value=normalize(owner,row,current,plan)
+            auxiliary.update(routes(owner,key,value))
+        elif name.startswith('policy/') and name.split('/')[1] in NAMING and isinstance(row,dict) and row.get('name'):
+            active=plan
+            if active is None:
+                active=next((p for p in reversed(_frame().binding_plans.get(_scope(owner,current),[])) if row['name'] in p.names.values()),None)
+            claim=current.logical_namespace(row['name']) if current is not None else None
+            ident=next((i for i,n in active.names.items() if n==row['name']),None) if active is not None else None
+            ident=ident or (claim.get('binding_subject') if isinstance(claim,dict) else None)
+            value=copy.deepcopy(row)
+            if ident:m['name_binding']=ident;value.pop('name')
+        else:value=row
+        result[rk(owner,name,key)]['value']=value
+        m.update(logical_record_meaning=digest(value),record_bytes=len(dc.canonical(value)))
+    for key,m in metadata.items():
+        if 'alias_of' in m:
+            primary=metadata[m['alias_of']]
+            metadata[key]={**primary,'alias_of':m['alias_of'],'count':0}
+    result.update(auxiliary)
+
+def resolve_record(current,name,value,header):
+    from . import definition_owned_program as owned
+    if name==owned.GROUP:return resolve(current,value)
+    if header.get('binding_name_refs'):
+        value=copy.deepcopy(value)
+        for role,ident in header['binding_name_refs'].items():
+            text=binding(current,ident)[1]
+            if role=='name':value['name']=text
+            else:
+                index,field=role.split(':');value[int(index)][field]=text
+    if header.get('name_binding'):
+        value=copy.deepcopy(value);value['name']=binding(current,header['name_binding'])[1]
+    elif name==LABELS:
+        value=copy.deepcopy(value)
+        for row in value:
+            if row.get('identifier_definition'):row['identifier_definition']['spelling']=row['name']
+    return value
+
+class AcceptedBindingReplacement:
+    """One typed names-only definition replacement under complete input claims.
+
+    Shares the ordinary batch/publisher. It owns no durable state or client.
+    """
+    def __init__(self,current,changes,claims,ranges,*,details,selector=None,selected=None):
+        from .definition_append_store import PrimaryRecord
+        self.frame=_frame();self.root=current.root_binding;self.owner=current.owner
+        # The immutable primary record carries the writer's typed body/claim
+        # contract. Flattening it to a generic DOM would persist a JSON value
+        # where cold readers require a typed record.
+        self.changes=MappingProxyType({k:v if type(v) is PrimaryRecord else resources.freeze(v) for k,v in changes.items()})
+        self.claims=resources.freeze(claims)
+        self.ranges=resources.freeze(ranges);self.details=resources.freeze(details)
+        self.selector,self.selected=selector,resources.freeze(selected)
+        from .definition_append_current import rk,sk,ok
+        loc,_=binding(current,details['binding_subject'])
+        if loc['group']!=LABELS:raise ValueError('naming result requires an owned label definition')
+        permitted={rk(current.owner,LABELS,loc['key']),bkey(current.owner,details['binding_subject']),
+            current.owner+SEP+'namespace'+SEP+details['old'],current.owner+SEP+'namespace'+SEP+details['new']}
+        permitted.update(k for k in changes if k.startswith(target_prefix(current.owner,*loc['target'][1:])))
+        for family in NAMING:
+            name='policy/'+family
+            permitted.update((sk(current.owner,name),ok(current.owner,name)))
+            permitted.update(k for k in changes if k.startswith(rk(current.owner,name,'')))
+        if set(changes)-permitted:raise ValueError('naming result changes an unowned source or semantic family')
+    def require(self,current,batch=None):
+        from .definition_components import DefinitionDependencyConflict
+        if self.frame is not resources.current() or self.owner!=current.owner:raise ValueError('binding replacement lifetime/owner differs')
+        for key,wanted in self.claims.items():
+            if current.store.get(current.tree,key)!=wanted:raise DefinitionDependencyConflict(['binding input '+key])
+        for prefix,wanted in self.ranges.items():
+            subtree=current.store.subtree(current.tree,prefix)
+            if (subtree.meaning.hex() if subtree else None)!=wanted:raise DefinitionDependencyConflict(['binding consumer/namespace membership'])
+        if self.selector is not None:
+            try:actual=self.selector(current)
+            except ValueError as error:raise DefinitionDependencyConflict(['binding closure changed']) from error
+            if actual!=self.selected:raise DefinitionDependencyConflict(['binding positive/negative policy frontier'])
+        if batch is not None and batch.native_results!=(self,):raise ValueError('binding result not owned by transaction')
+        return True
+
+
+def naming_inputs(current,offset,runtime):
+    from .definition_append_current import sk,rk
+    from . import definition_owned_program as owned,definition_physical_policy as physical,definition_policy_records as policies
+    for family in ('custom_structs','entry_register_seeds','function_summaries','runtime_observation_views','runtime_data_ranges','memory_regions'):
+        name='policy/'+family;spec=current.store.get(current.tree,sk(current.owner,name))
+        if spec is None:continue
+        if spec['mode']=='scalar':
+            meta=current.store.metadata(current.tree,rk(current.owner,name,'$'))
+            if not meta.get('complete_empty'):raise ValueError('unknown typed entry/call/alias consumer closure')
+        elif spec['header']['count']:raise ValueError('typed entry/call/alias consumers require their producer')
+    if policies.coordinate_rows(current,'seeded_code_entrypoints',offset,offset+1):raise ValueError('entry-owned naming requires complete entry contribution')
+    before={'target_type':current.value('policy/target_type')}
+    for family,addr in (('seeded_code_labels',offset),('absolute_code_labels',runtime)):
+        name='policy/'+family;key=owned.key(0,addr);d=current.manifest['groups'][name]['chunks'].get(key)
+        before[family]=[current.record(name,key,descriptor=d)] if d is not None else []
+    before['seeded_entities']=physical.intersect(current,'seeded_entities',0,offset,offset+1)
+    before['data_block_layouts']=physical.intersect(current,'data_block_layouts',0,offset,offset+1)
+    if before['data_block_layouts']:raise ValueError('owner-backed label requires complete physical owner contribution')
+    spec=current.store.get(current.tree,sk(current.owner,'policy/suppressed_seeded_items'))
+    if spec['mode']!='scalar' or not current.store.metadata(current.tree,rk(current.owner,'policy/suppressed_seeded_items','$')).get('complete_empty'):
+        raise ValueError('suppressed source names require explicit producer closure')
+    before['suppressed_seeded_items']=[]
+    return before
+
+
+def prepare_rename(current,directory,source,intents,comments,pending):
+    from .definition_components import DefinitionDependencyConflict
+    from .definition_append_current import rk,sk,selected_replacement
+    from .definition_mutation_batch import MutationBatch
+    from . import definition_owned_program as owned,definition_physical_policy as physical,definition_policy_records as policies
+    from .source_symbol_program import PolicyInputs
+    from amiga_reversing.disasm.effective_metadata import reduce_definition_label_intent,LABEL_DATA_POLICY_KEYS
+    if comments or len(intents)!=1 or intents[0][0]!='label.rename':raise ValueError('binding replacement requires one authored naming intent')
+    state=current.store.get(current.tree,marker(current.owner))
+    if state is None or state.get('source_names')!='complete':raise ValueError('unknown source-name contribution; explicit wider producer required')
+    request=intents[0][1]['label'];domain=request.get('address_domain','source');address=request['addr']
+    offset=address if domain=='source' else address-current.manifest['header']['context']['load_address']
+    if request.get('hunk',0)!=0 or not 0<=offset<len(current.raw):raise ValueError('binding context has no canonical source owner')
+    key=owned.key(0,offset);group=current.manifest['groups'][LABELS]
+    descriptor=group['chunks'].get(key)
+    if descriptor is None:raise ValueError('label definition absent')
+    rows=current.record(LABELS,key,descriptor=descriptor)
+    if len(rows)!=1 or rows[0].get('has_storage_label'):raise ValueError('ambiguous storage/alias definition requires explicit producer closure')
+    label=rows[0]
+    if domain=='runtime' and label.get('runtime_address')!=address:raise ValueError('unresolved runtime/source binding')
+    ident=descriptor.get('binding_ids',{}).get('0:name')
+    if not ident:raise ValueError('label has no stable binding subject')
+    new=request['name'];old=label['name']
+    if new==old:raise ValueError('binding spelling unchanged')
+    destination=current.logical_namespace(new)
+    if destination is not None:raise DefinitionDependencyConflict(['occupied destination name '+new])
+    empty=('custom_structs','entry_register_seeds','function_summaries','runtime_observation_views','runtime_data_ranges','memory_regions')
+    before=naming_inputs(current,offset,label.get('runtime_address',offset))
+    identities={k:dc.sha(dc.canonical(before[k])) for k in LABEL_DATA_POLICY_KEYS}
+    policy=PolicyInputs(before,before,{},identities)
+    fields=reduce_definition_label_intent(directory,policy.metadata,intents[0][1],binary_source=source,
+        intent_identity='current_definition:'+current.revision,policy_scope=policy)
+    if len(fields)!=1 or next(iter(fields)) not in NAMING:raise ValueError('naming intent changes semantic owner/extent; broader producer required')
+    after=copy.deepcopy(rows);after[0]['name']=new;after[0].pop('name_is_generated',None)
+    if after[0].get('identifier_definition'):after[0]['identifier_definition']['spelling']=new
+    changes=selected_replacement(current,LABELS,rows,after)
+    family=next(iter(fields));name='policy/'+family
+    changes.update(selected_replacement(current,name,before[family],fields[family]))
+    claims={marker(current.owner):state,rk(current.owner,LABELS,key):current.logical_claim(LABELS,key),
+        current.owner+SEP+'namespace'+SEP+new:None,current.owner+SEP+'namespace'+SEP+old:current.logical_namespace(old)}
+    # Every consumed positive/absent policy row and unknown-domain header is
+    # part of rebase, not just the source label that happened to be rendered.
+    for family in (*empty,'target_type','suppressed_seeded_items'):
+        k=sk(current.owner,'policy/'+family);claims[k]=current.store.get(current.tree,k)
+    for family,addr in (('seeded_code_labels',offset),('absolute_code_labels',label.get('runtime_address',offset))):
+        k=rk(current.owner,'policy/'+family,owned.key(0,addr));claims[k]=current.store.get(current.tree,k)
+    ranges={}
+    for prefix in (rprefix(current.owner,ident),):
+        subtree=current.store.subtree(current.tree,prefix);ranges[prefix]=subtree.meaning.hex() if subtree else None
+    result=AcceptedBindingReplacement(current,changes,claims,ranges,details={'binding_subject':ident,'old':old,'new':new},
+        selector=lambda view:naming_inputs(view,offset,label.get('runtime_address',offset)),selected=before)
+    def reconcile(base,live):result.require(live)
+    batch=MutationBatch.prepare(current,(),{'binding':ident},semantic={'binding_replacements':True,
+        'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[result.details]},reconcile=reconcile,native_results=(result,))
+    result.require(current,batch)
+    changed=current.publish_batch(batch)
+    pending.update(reconciliation={'scope':'accepted_binding_definition','whole_owner_document_materialized':False,
+        'native_analysis_runs':0,'source_cells_rewritten':0,'binding_subject':ident})
+    return changed
+
+
+def incoming_sources(current,section,offset,*,symbol=None):
+    ids=[]
+    if symbol is not None:
+        claim=current.logical_namespace(symbol)
+        if claim is not None:ids=[claim['binding_subject']]
+    else:
+        prefix=target_prefix(current.owner,section,offset)
+        ids=[current.store.get(current.tree,key) for key in current.store.keys(current.tree,prefix)]
+    selected={}
+    from . import definition_owned_program as owned
+    for ident in ids:
+        prefix=rprefix(current.owner,ident)
+        for name,wanted in current.store.items(current.tree,prefix):
+            key=name[len(prefix):];_,_,cell=owned.at(current,int(key.split(':')[1],16))
+            actual=uses(current.logical_claim(owned.GROUP,key)['body']).get(ident)
+            if actual is None or dc.sha(dc.canonical(actual))!=wanted:raise ValueError('reverse route differs from owned source contribution')
+            selected[key]=cell
+    return [selected[k] for k in sorted(selected)]

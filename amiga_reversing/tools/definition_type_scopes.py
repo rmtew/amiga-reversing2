@@ -1157,12 +1157,69 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         by_field={r.get('nominal_field_plus_one',0):r for r in new_declarations if r.get('nominal_type_name')==new_name}
         ordered_rekeys={'policy/custom_structs':{next(iter(field_names)):new_name},'source_globals/declarations':{declaration_key(r):declaration_key(by_field[r.get('nominal_field_plus_one',0)]) for r in old_declarations if r.get('nominal_type_name') in field_names}}
     batch=None
-    if fields and primary.present(current):
+    if (fields or nominal and getattr(current.store,'backend',None)=='append-first') and primary.present(current):
         from .definition_mutation_batch import MutationBatch
-        policy_delta=records.prepare_replace(current,'custom_structs',
+        policy_delta=(records.prepare_replace(current,'custom_structs',
             [r for r in new if r['name'] in (field_names|{new_name} if rename else field_names)],[r for r in old if r['name'] in field_names])
+            if fields else records.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],
+                [r for start,root in roots.items() for r in seed_rows(current,start,root['end'])]))
         source_delta,_=primary.prepare_replace(current,updates,old_expr,new_expr)
         mutations=[policy_delta,source_delta]
+        nominal_proofs=[]
+        if nominal:
+            if any(not getattr(result,'binding_plans',()) for result in region_results):
+                raise WiderAnalysisRequired('nominal binding consumer coverage is unknown')
+            from .definition_mutation_batch import proof_contribution
+            # The existing native readonly producer replaces this region's
+            # contribution. Retain only independently certified old regions;
+            # an unused declaration permission is NOT evidence of a newly
+            # complete consumer universe for the destination type.
+            consumed={};input_guard=guard
+            for name in sorted(type_names):
+                path=PREFIX+name;prior=current.value(path)
+                consumed[path]=current.logical_claim(path,'$') if hasattr(current,'logical_claim') else groups[path]
+                if not complete_frontier(prior) or not current_dependencies(prior,current):
+                    mutations.append(proof_contribution(current,path,None));continue
+                retained=[]
+                for root in prior['roots']:
+                    roles=after_roles.get(root['start'],root['inputs'])
+                    if any(r.get('struct_name')==name for r in roles):retained.append({**root,'inputs':roles})
+                # Keeping an independently supported old region is sound;
+                # certifying a new region/type relationship requires its
+                # complete ownership contribution, not a copied template.
+                old_starts={r['start'] for r in prior['roots']}
+                if any(start not in old_starts and any(r.get('struct_name')==name for r in roles) for start,roles in after_roles.items()):
+                    mutations.append(proof_contribution(current,path,None));continue
+                within=lambda offset:any(start<=offset<root['end'] for start,root in roots.items())
+                sites=sorted({s for s in prior['lookup_consumers'] if not within(s)}|{
+                    r['consumer'] for result in region_results for r in result.native['candidate_dependencies']
+                    if r['kind']==11 and name in (r.get('name'),r.get('result_name'))})
+                inventory=prior['type_consumers']
+                old_seeds=inventory.get('policy',{}).get('entry_register_seeds',[])
+                seeds=[r for r in old_seeds if not within(r['entry_offset'])]+[r for r in policy['entry_register_seeds'] if r.get('struct_name')==name]
+                successor={**prior,'roots':retained,'lookup_consumers':sites,
+                    'type_consumers':{**inventory,'regions':[[r['start'],r['end']] for r in retained],
+                        'source_sites':sites,'policy':{'entry_register_seeds':seeds},
+                        'declaration_uses':[u for u in inventory['declaration_uses'] if not within(u['source_offset'])]+[
+                            use for result in region_results for use in result.binding_plans[-1].nominal_uses(name)]}}
+                selectors=records.region_selectors(0,0,[name],[])
+                for root in retained:
+                    selected=records.region_selectors(root['start'],root['end'],{r['struct_name'] for r in root['inputs']},[])
+                    for family,kinds in selected.items():
+                        for kind,values in kinds.items():selectors[family][kind]=sorted(set(selectors[family][kind])|set(values))
+                successor['policy_selectors']=selectors
+                mutations.append(proof_contribution(current,path,successor));nominal_proofs.append(path)
+            for start,root in roots.items():
+                successor={**root,'input_roles':after_roles[start],
+                    'policy_selectors':records.region_selectors(start,root['end'],{r['struct_name'] for r in after_roles[start]},[])}
+                path=ROUTINES+f'{start:08x}';mutations.append(proof_contribution(current,path,successor));nominal_proofs.append(path)
+            def guard(base,live):
+                input_guard(base,live)
+                for path,wanted in consumed.items():
+                    actual=live.logical_claim(path,'$') if hasattr(live,'logical_claim') else live.manifest['groups'][path]
+                    if actual!=wanted:raise cc.DefinitionDependencyConflict(['nominal contribution '+path])
+            guard.publication_inputs=('nominal-contribution-replacement-v1',input_guard.publication_inputs,consumed)
+            guard.strict_names=tuple(strict)
         if rename:
             mutations.append(records.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],[r for start,root in roots.items() for r in seed_rows(current,start,root['end'])]))
             from .definition_mutation_batch import proof_contribution,scalar_replacement
@@ -1193,7 +1250,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             'strict_groups':strict,'namespace':namespace if all(complete_frontier(r) for r in roots.values()) else None},
             annotations=prepare_comments() if comments else None,
             semantic={'declaration_order_blocks':declaration_order_blocks,'ordered_rekeys':ordered_rekeys,'declarations':{'before':old_declarations,'after':new_declarations},
-                'proof_keys':[PREFIX+name for name in ((type_names-field_names)|{new_name} if rename else type_names)]+[ROUTINES+f'{start:08x}' for start in roots],
+                'proof_keys':nominal_proofs if nominal else [PREFIX+name for name in ((type_names-field_names)|{new_name} if rename else type_names)]+[ROUTINES+f'{start:08x}' for start in roots],
                 'authored':authored},reconcile=guard,native_results=region_results)
 
     def publication_profile(source_descriptor_bytes):

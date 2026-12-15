@@ -182,13 +182,16 @@ class AppendCurrent(cc.CurrentDefinitions):
             result=value['body']
             if name=='source_globals/declarations' and declaration_key(result)!=key:raise ValueError('canonical declaration owner/key differs')
         if descriptor is not None and digest(result)!=descriptor['logical_record_meaning']:raise ValueError('selected proof/value meaning differs')
-        return result
+        from .definition_binding_program import resolve_record
+        return resolve_record(self,name,result,value['header'])
     def logical_claim(self,name,key):return self.store.get(self.tree,rk(self.owner,name,key))
     def _chunk(self,name,descriptor):
         if hasattr(descriptor,'cap') and descriptor.cap is not self.cap:return descriptor.cap.current._chunk(name,descriptor)
         key=descriptor.key if hasattr(descriptor,'key') else descriptor['logical_record_key']
         value=self.record(name,key,descriptor=descriptor if isinstance(descriptor,Descriptor) else None)
-        if not isinstance(descriptor,Descriptor) and digest(value)!=descriptor['logical_record_meaning']:raise ValueError('logical record meaning changed')
+        if not isinstance(descriptor,Descriptor):
+            raw=self.logical_claim(name,key)
+            if raw['header']['logical_record_meaning']!=descriptor['logical_record_meaning']:raise ValueError('logical record meaning changed')
         mode=self.manifest['groups'][name]['logical_mode']
         cc.observe_component_rows(name,descriptor['logical_record_meaning'],value)
         if mode in ('scalar','cells','proofs','control_sites'):return value
@@ -320,11 +323,11 @@ def stable_key(name,row):
         from .definition_physical_policy import key
         return key(name.split('/')[1],row)
     if name.startswith('policy/') and name.split('/')[1] in policies.FAMILIES:return policies.keys(name.split('/')[1],row,0)[0]
-    if name=='policy/entry_comments':return owned.key(row.get('hunk') or 0,row['addr'])
+    if name in ('policy/entry_comments','policy/seeded_code_labels','policy/absolute_code_labels'):return owned.key(row.get('hunk') or 0,row['addr'])
     return digest(row)
 
 
-def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=None,symbol_base=None):
+def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=None,symbol_base=None,current=None,binding_plan=None):
     """Logical rows + semantic routing summaries, never component descriptors."""
     prior_metadata=metadata or {};result={};keys=[];order=[];metadata={}
     if mode is None:mode='rows' if isinstance(value,list) and value and all(isinstance(r,dict) for r in value) else 'scalar'
@@ -344,6 +347,7 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
     for key,row in rows.items():
         result[rk(owner,name,key)]={'kind':'record','value':row};order.append(key);keys.append(key)
         m={'logical_record_key':key,'logical_record_meaning':digest(row),'record_bytes':len(canonical(row))}
+        if mode=='scalar':m['complete_empty']=row is None or row==[] or row=={}
         if mode in ('cells','proofs'):m.update(start=row[1],end=row[1]+(row[2] if mode=='cells' else 1),count=1)
         if mode=='cells' and row[3]==1:
             m['source_site_size']=row[2]
@@ -375,6 +379,8 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
             row=rows[key][0] if mode=='site_rows' else rows[key]
             if row.get('name') and not row['name'].startswith('.'):scope=key
             metadata[key]['scope_key']=scope
+    from . import definition_binding_program as bindings
+    bindings.finish(owner,name,rows,metadata,result,current=current,plan=binding_plan)
     for key,m in metadata.items():
         entry=result[rk(owner,name,key)]
         result[rk(owner,name,key)]=PrimaryRecord(m,None if entry['kind']=='alias' else entry['value'])
@@ -400,17 +406,19 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
     return result
 
 
-def generation_records(document,owned_bodies,raw,*,require_nominal=False):
+def generation_records(document,owned_bodies,raw,*,require_nominal=False,current=None):
     from amiga_reversing.disasm.authored_subjects import require_policy
     require_policy(document['policy'],document['member'],required=True)
     from . import definition_type_scopes as scopes,source_definition_records as sr
+    from . import definition_binding_program as bindings
+    binding_plan,binding_input=bindings.full_input(document,current)
     owner=document['member'];records={owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}}
     def add(name,value,mode=None,header=None,shape=None):
-        records.update(group_values(owner,name,value,mode,header,shape))
+        records.update(group_values(owner,name,value,mode,header,shape,current=current,binding_plan=binding_plan))
     for family in ('policy','definitions','source_globals'):
         for name,value in document[family].items():
             if family=='source_globals' and name=='expressions':continue
-            mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities'),('policy','entry_comments')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'control_sites' if family=='definitions' and name in ('facts','label_requests') else 'site_rows' if (family,name)==('source_globals','labels') else None
+            mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities'),('policy','entry_comments'),('policy','seeded_code_labels'),('policy','absolute_code_labels')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'control_sites' if family=='definitions' and name in ('facts','label_requests') else 'site_rows' if (family,name)==('source_globals','labels') else None
             if (family,name)==('source_globals','declarations'):value=[canonical_declaration(row,document['policy'].get('custom_structs',[])) for row in value]
             add(family+'/'+name,value,mode)
     for name in ('source_presentation',):add(name,document[name])
@@ -419,8 +427,7 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False):
     for name in ('review_notes',):
         if name in document:add(name,document[name])
     add('source_scope_epoch',{'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
-    from amiga_reversing.disasm.restoration_owner_composition import _namespace
-    for name,value in _namespace({**document,'source_globals':{**document['source_globals'],'declarations':[canonical_declaration(row,document['policy'].get('custom_structs',[])) for row in document['source_globals']['declarations']]}}).items():records[owner+SEP+'namespace'+SEP+name]=value
+    records[bindings.marker(owner)]={'schema':bindings.SCHEMA,'source_names':'unknown' if binding_plan.unknown_bodies else 'complete','imports':'owner-qualified','runtime_references':'complete_empty' if not document['policy'].get('manual_runtime_address_refs') else 'unknown'}
     values={}
     def keep(v):
         identity=digest(v);values[identity]=v;return {'sha256':identity,'size':len(canonical(v))}
@@ -432,7 +439,7 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False):
         proof_cells.append([*cell[:3],owned.canonical_observation_types(cell[3],document['policy'].get('custom_structs',[]),owner)])
     add(owned.PROOFS,proof_cells,'proofs',shape=[0,len(raw)])
     add('source_dependencies',{k:v for k,v in document.get('source_dependencies',{}).items() if k!='rows'})
-    coverage,work=sr.nominal_frontier_coverage(document)
+    coverage,work=sr.nominal_frontier_coverage(document,binding_input=binding_input)
     add('append_coverage',coverage);add('append_policy_fields',sorted(document['policy']))
     inputs=scopes.capture(document,raw);boundaries=inputs.pop('__routines__',{})
     from .definition_region_storage import capture_type_consumers
@@ -533,17 +540,20 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
         for row in before:
             key=owned.key(row[0],row[1])
             prior[key]=(source_proof.metadata(current,name,key) if source_proof is not None else current.store.metadata(current.tree,mk(current.owner,name,key)))
-    old=group_values(current.owner,name,before,mode,metadata=prior)
-    new=group_values(current.owner,name,after,mode,metadata=prior)
+    old=group_values(current.owner,name,before,mode,metadata=prior,current=current)
+    new=group_values(current.owner,name,after,mode,metadata=prior,current=current)
     result={};special={sk(current.owner,name),ok(current.owner,name)}
-    if record_proof is not None:record_proof.check_records(current,name,old,new)
+    if record_proof is not None:
+        family=rk(current.owner,name,'')
+        record_proof.check_records(current,name,{k:v for k,v in old.items() if k in special or k.startswith(family)},
+            {k:v for k,v in new.items() if k in special or k.startswith(family)})
     for key,value in old.items():
         if key in special:continue
-        if source_proof is None and record_proof is None and current.store.get(current.tree,key)!=value:raise ValueError('append typed before-record or alias differs: '+name)
+        if (source_proof is None and record_proof is None or not key.startswith(rk(current.owner,name,''))) and current.store.get(current.tree,key)!=value:raise ValueError('append typed before-record or alias differs: '+name)
         result[key]=None
     for key,value in new.items():
         if key in special:continue
-        if source_proof is None and record_proof is None and key not in old and current.store.get(current.tree,key) is not None:raise ValueError('append new record/namespace collision: '+name)
+        if (source_proof is None and record_proof is None or not key.startswith(rk(current.owner,name,''))) and key not in old and current.store.get(current.tree,key) is not None:raise ValueError('append new record/namespace collision: '+name)
         result[key]=value
     oldorder=old[ok(current.owner,name)];neworder=new[ok(current.owner,name)]
     replacement={**spec,'header':{**spec['header'],'count':spec['header']['count']+len(after)-len(before)},
@@ -602,7 +612,7 @@ def generation_changes(current,batch):
     document=generation['document']
     # The full producer, not old component descriptors, supplies these records.
     dc.validate(document,current.original)
-    after=generation_records(document,generation['owned_bodies'],current.raw)
+    after=generation_records(document,generation['owned_bodies'],current.raw,current=current)
     if any(sk(current.owner,name) in after for name in generation['removed']):
         raise ValueError('complete generation retains an explicitly withdrawn family')
     before=dict(current.store.items(current.tree,current.owner+SEP))
@@ -622,7 +632,6 @@ def generation_changes(current,batch):
 def _publish_batch(self,batch,*,publish=True,live=None):
     """One typed semantic generation, one direct-extent root, no materializer."""
     from . import definition_physical_policy as physical
-    from amiga_reversing.disasm.restoration_owner_composition import _namespace
     batch.require(self)
     self._fresh_export_subject(self.original)
     live=self.store.open_current() if live is None else live
@@ -635,6 +644,10 @@ def _publish_batch(self,batch,*,publish=True,live=None):
         changes,generation_work=generation_changes(live,batch)
     else:
         changes={};generation_members={}
+        if batch.semantic.get('binding_replacements'):
+            from .definition_binding_program import AcceptedBindingReplacement
+            if len(batch.native_results)!=1 or type(batch.native_results[0]) is not AcceptedBindingReplacement:raise ValueError('unowned binding replacement')
+            result=batch.native_results[0];result.require(live,batch);changes.update(result.changes)
         from .definition_generation_proof import is_pointer,MARKER
         for group in batch.groups:
             if group.logical_expected is None:raise ValueError('append batch lacks logical input claims')
@@ -667,14 +680,6 @@ def _publish_batch(self,batch,*,publish=True,live=None):
         declarations=batch.semantic['declarations']
         before,after=declarations['before'],declarations['after']
         changes.update(selected_replacement(live,'source_globals/declarations',before,after,order_rekeys=batch.semantic.get('ordered_rekeys',{}).get('source_globals/declarations'),order_blocks=batch.semantic.get('declaration_order_blocks',())))
-        def names(rows):return _namespace({'source_globals':{'labels':[],'runtime_aliases':[],'declarations':rows}})
-        oldnames,newnames=names(before),names(after)
-        for name in oldnames.keys()|newnames.keys():
-            key=live.owner+SEP+'namespace'+SEP+name
-            actual=live.logical_namespace(name)
-            expected=resources.freeze(oldnames.get(name))
-            if canonical(actual)!=canonical(expected):raise cc.DefinitionDependencyConflict(['nominal namespace '+name])
-            changes[key]=newnames.get(name)
         if batch.annotations:
             note=batch.annotations
             # Require exact selected authoring source; notes may not drift to a new body.
@@ -687,6 +692,8 @@ def _publish_batch(self,batch,*,publish=True,live=None):
             changes.update(selected_replacement(live,note['path'],
                 [r for r in note['before'] if stable_key(note['path'],r) in touched],
                 [r for r in note['after'] if stable_key(note['path'],r) in touched]))
+    from .definition_binding_program import require_routes
+    require_routes(live,changes)
     proposed=None;generation_proofs={}
     if batch.affected_proof is not None:
         proposed,generation_proofs=batch.affected_proof.publish(live,changes)

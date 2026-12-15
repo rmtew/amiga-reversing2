@@ -837,7 +837,13 @@ class AcceptedRegionInput:
             actual=[r for r in result['baseline_dependencies'] if r['kind']==17]
             if sorted(map(dc.canonical,expected_calls))!=sorted(map(dc.canonical,actual)):
                 raise WiderAnalysisRequired('region call-use contribution is missing or changed')
+        from . import definition_binding_program as bindings
+        if result.get('canonical_programs'):
+            binding_plans=bindings.register(self.accepted_subject,result['canonical_programs'],(self.before_policy,self.after_policy))
+        else:
+            binding_plans=bindings.register_resolved(self.accepted_subject,result,(self.before_policy,self.after_policy),dll,self.units)
         output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports,effect_import=self.effect_import)
+        output.binding_plans=binding_plans
         output.source_inputs=inputs
         output.call_inputs=call_inputs
         # All borrowed FFI arrays end at this synchronous boundary. The result
@@ -1720,9 +1726,9 @@ def source_body_semantics(rows):
     return [{k:v for k,v in row.items() if k!='identifier_contribution'} for row in rows if row['kind']!='instruction']
 
 
-def nominal_use_ownership(document,dll,program,keep):
+def nominal_use_ownership(document,dll,program,keep,*,captured=None):
     """Actual native declaration consumers; no spelling or source-text scan."""
-    captured=AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},program.globals,program.instructions,program.instruction_count,keep).capture(dll)
+    if captured is None:captured=AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},program.globals,program.instructions,program.instruction_count,keep).capture(dll)
     types=document['policy'].get('custom_structs',[]);declarations=captured['globals']['declarations'];owners={};uses={t['name']:[] for t in types}
     for index,symbol in enumerate(captured['symbols']):
         if symbol['origin']!=2:continue
@@ -1739,7 +1745,7 @@ def nominal_use_ownership(document,dll,program,keep):
     return uses
 
 
-def nominal_frontier_coverage(document):
+def nominal_frontier_coverage(document,*,binding_input=None):
     """Full producer class proof using the emitter's existing typed contract.
 
     No text scanner and no ordinary-save traversal. Unknown authored symbol
@@ -1761,14 +1767,15 @@ def nominal_frontier_coverage(document):
         if document['source_globals'].get('runtime_aliases'):
             raise ValueError('unqualified runtime alias consumer')
         dll=dc.cb._platform_file_dll(dc.ROOT)
-        program,keep=prepare_program(dll,document)
+        if binding_input is None:program,keep=prepare_program(dll,document)
+        else:_,program,keep=binding_input
         work['programs_marshaled']=1
         work['instructions_marshaled']=sum(u['kind']=='instruction' for u in document['source_selections'])
         work['bodies_checked']=len(document['source_selections'])-work['instructions_marshaled']
         work['numeric_body_checks']=sum(u['kind']=='bytes' for u in document['source_selections'])
         symbols.require_numeric_bodies(dll,program,document)
         symbols.require_source_bodies(document,numeric_bodies_proved=True)
-        uses=nominal_use_ownership(document,dll,program,keep)
+        uses=nominal_use_ownership(document,dll,program,keep,captured=binding_input[0] if binding_input else None)
         work['nominal_uses']=uses
         record['state']='complete'
     except ValueError as error:record['reason']=str(error)

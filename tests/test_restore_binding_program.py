@@ -1,0 +1,186 @@
+"""One normalized accepted program through real mutation and cold consumers."""
+import json,time
+import pytest
+from tests.restore_workflow.persistent_session import fixture_case
+from tests.restore_workflow.fixture import ROOT,real_server,fresh_server
+from tests.restore_workflow.run import Session
+from tests.restore_workflow.scope import measured,set_phase
+from tests.restore_workflow.index_budget import violations
+from tests.test_restore_append_semantic_generation import edit
+from amiga_reversing.tools import definition_resources as resources,definition_checkpoint as dc
+from amiga_reversing.disasm import restoration_append as append
+
+
+def full_oracle(fixture,route):
+    with resources.operation():
+        current=append.open_current(fixture['root'],route,ROOT);actual=current.document()
+        clean,artifact,_=dc.migrate(current.original,actual['policy'],member=actual['member'],
+            load_address=actual['context']['load_address'],entry_address=actual['context']['entry_address'],
+            source_revision='independent-binding-lifecycle',capture_source_definitions=True,
+            **({'disk_owner_binding':actual['disk_owner_binding']} if 'disk_owner_binding' in actual else {}))
+        try:
+            for name in ('source_globals','source_selections','source_presentation'):
+                assert actual[name]==clean[name],name
+            for name in ('facts','label_requests'):
+                assert sorted(map(dc.canonical,actual['definitions'][name]))==sorted(map(dc.canonical,clean['definitions'][name])),name
+        finally:artifact.close()
+        return actual,current.root_binding
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('count',[0,64])
+def test_normal_retarget_cold_rename_preserves_binding_consumers(tmp_path,disk,count,monkeypatch,record_property):
+    from amiga_reversing.tools import definition_append_current as primary
+    seeds=({'entry_offset':12,'register':'A1','struct_name':'Pair'},)
+    with fixture_case(tmp_path,disk,extra_code=count,additional_entry_register_seeds=seeds) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);start=time.perf_counter()
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        admission=time.perf_counter()-start
+        before,pin=full_oracle(fixture,route)
+        assert all('Pair_second' in str(c.call('inspect',source_offset=offset,expected_revision=base,**route)) for offset in (6,12))
+        def forbidden(*a,**kw):raise AssertionError('BINDING LIFECYCLE: normal selected edit hydrated the owner')
+        results=[]
+        with monkeypatch.context() as local,measured(read_sets=True,allocation_counts=True) as retarget_work:
+            local.setattr(primary.AppendCurrent,'document',forbidden)
+            set_phase('retarget_save');start=time.perf_counter()
+            changed=edit(c,route,'target.code.register_seed.add',{'hunk':0,'addr':12,'register':'A1','struct_name':'Other'})
+            set_phase('retarget_current')
+            retarget=c.call('inspect',source_offset=12,expected_revision=changed['revision'],include_outgoing_references=True,**route)
+            results.append(time.perf_counter()-start)
+        assert 'Other_extra' in str(retarget) and 'Pair_second' not in str(retarget)
+        full_oracle(fixture,route)
+        with fresh_server() as (fresh,_):
+            cold=Session(fresh,fixture);start=time.perf_counter()
+            cold.call('inspect',source_offset=12,expected_revision=changed['revision'],include_outgoing_references=True,**route)
+            reopen=time.perf_counter()-start
+        cold=Session(origin,fixture)  # Actual normal route, observable in this process.
+        with monkeypatch.context() as local,measured(read_sets=True,allocation_counts=True) as rename_work:
+            local.setattr(primary.AppendCurrent,'document',forbidden)
+            set_phase('rename_save');start=time.perf_counter()
+            renamed=edit(cold,route,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
+            set_phase('rename_current')
+            live=[cold.call('inspect',source_offset=offset,expected_revision=renamed['revision'],include_outgoing_references=True,**route) for offset in (6,12)]
+            results.append(time.perf_counter()-start)
+        assert 'RenamedPair_second' in str(live[0]) and 'Other_extra' in str(live[1])
+        assert 'RenamedPair_second' not in str(live[1])
+        full_oracle(fixture,route)
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT)
+            held=current.store.open_current(revision=pin).document()
+            for name in ('policy','source_globals','source_selections'):assert held[name]==before[name]
+        assert cold.call('rollback',expected_revision=renamed['revision'],action_id=renamed['action']['action_id'],**route)['revision']==changed['revision']
+        assert cold.call('rollback',expected_revision=changed['revision'],action_id=changed['action']['action_id'],**route)['revision']==base
+        full_oracle(fixture,route)
+        record_property('binding_lifecycle',json.dumps({'disk':disk,'count':count,'admission_seconds':admission,'cold_read_seconds':reopen,
+            'save_to_current_seconds':results,'retarget_work':retarget_work,'rename_work':rename_work,
+            'retarget_violations':violations(retarget_work),'rename_violations':violations(rename_work)}))
+        assert not violations(retarget_work),violations(retarget_work)
+        assert not violations(rename_work),violations(rename_work)
+
+
+@pytest.mark.parametrize('damage',['native_use','reverse_route'])
+def test_normal_retarget_refuses_incomplete_owned_contribution(tmp_path,damage,monkeypatch):
+    from tests.restore_workflow.cases import OperationRefusal
+    from amiga_reversing.tools import source_definition_records as sr,definition_append_current as primary
+    seeds=({'entry_offset':12,'register':'A1','struct_name':'Pair'},)
+    with fixture_case(tmp_path,False,additional_entry_register_seeds=seeds) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
+        if damage=='native_use':
+            capture=sr.AcceptedProgramInput.capture
+            def omitted(*a,**kw):
+                result=capture(*a,**kw)
+                result['uses']=[u for u in result['uses'] if u['kind']!=4]
+                return result
+            monkeypatch.setattr(sr.AcceptedProgramInput,'capture',omitted)
+        else:
+            replace=primary.selected_replacement
+            def omitted(current,name,*a,**kw):
+                result=replace(current,name,*a,**kw)
+                return {k:v for k,v in result.items() if not ('\x1fconsumers\x1f' in k and v is not None)}
+            monkeypatch.setattr(primary,'selected_replacement',omitted)
+        def forbidden(*a,**kw):raise AssertionError('incomplete producer must refuse; cannot reconstruct owner')
+        monkeypatch.setattr(primary.AppendCurrent,'document',forbidden)
+        with pytest.raises(OperationRefusal,match='native|owned|binding|incomplete|reconstruct'):
+            edit(c,route,'target.code.register_seed.add',{'hunk':0,'addr':12,'register':'A1','struct_name':'Other'})
+        assert c.call('state')['revision']==base
+        assert 'Pair_second' in str(c.call('inspect',expected_revision=base,source_offset=12))
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('interference',['destination','consumer'])
+def test_normal_name_frontier_revalidates_concurrent_writer(tmp_path,disk,interference,monkeypatch):
+    from threading import Event
+    from tests.test_restore_authored_mutation_contract import scene
+    from tests.test_restore_caller_session import MemberSession
+    from tests.restore_workflow.cases import mutate,OperationRefusal
+    from tests.restore_workflow.families import act
+    from amiga_reversing.tools import definition_binding_program as bindings
+    with scene(tmp_path,disk,0,monkeypatch) as (first,route,base):
+        second=MemberSession(first.origin,first.fixture)
+        entered,released=Event(),Event();seen=[];require=bindings.AcceptedBindingReplacement.require
+        def gate(result,*a,**kw):
+            if not seen:
+                seen.append(True);entered.set();assert released.wait(30)
+            return require(result,*a,**kw)
+        with monkeypatch.context() as local:
+            local.setattr(bindings.AcceptedBindingReplacement,'require',gate)
+            pending=mutate(first,'label.rename',{'name':'reserved_binding'},offset=28,row_kind='label',wait_ready=False)
+            assert pending.get('pending') and entered.wait(15)
+            try:
+                if interference=='destination':
+                    other=mutate(second,'label.rename',{'name':'reserved_binding'},offset=36,row_kind='label')
+                else:
+                    act(second,'target.data_block.layout.create',{'layout_id':'new_reader','hunk':0,'source_start':40,'source_end':44,'name':'new_reader','default_unit':'long'})
+                    act(second,'target.data_block.element.set',{'layout_id':'new_reader','offset':0,'width':4,'kind':'scalar'})
+                    other=act(second,'target.data_block.element.interpret_ref',{'layout_id':'new_reader','offset':0,'width':4,'reference_kind':'absolute',
+                        'target_hunk':0,'target_offset':28,'source_value':0x101c,'runtime_address':0x101c})
+                head=second.ready()['revision']
+                assert not released.is_set()
+            finally:released.set()
+            with pytest.raises(OperationRefusal,match='conflict|changed|membership|destination'):
+                first.complete(pending)
+        assert first.ready()['revision']==head
+        if interference=='destination':assert 'reserved_binding' in str(first.call('inspect',source_offset=4))
+        else:
+            incoming=first.call('query',kind='references',source_offset=40,direction='outgoing')['items']
+            assert any(r['target_offset']==28 for r in incoming)
+            with pytest.raises(OperationRefusal,match='runtime/alias.*unknown'):
+                first.call('query',kind='references',source_offset=28,direction='incoming')
+
+
+@pytest.mark.parametrize('users',[1,2,4])
+def test_normal_rename_charges_real_consumer_fanout(tmp_path,users,monkeypatch,record_property):
+    from tests.restore_workflow import persistent_session as fixtures
+    from tests.restore_workflow.fixture import nominal_pair_metadata
+    def program(*a):
+        text=' SECTION code,code\n ORG $1000\n'
+        metadata=nominal_pair_metadata(entry=0)
+        base=dict(metadata['entry_register_seeds'][0])
+        metadata['entry_register_seeds']=[{**base,'entry_offset':6*n} for n in range(users)]
+        metadata['seeded_code_entrypoints']=[{'hunk':0,'addr':6*n,'name':'user_'+str(n),'seed_origin':'manual_analysis','review_status':'seeded','citation':'Actual independent reader.'} for n in range(1,users)]
+        for n in range(users):text+=' move.w 2(a0),d0\n rts\n'
+        return text+' dc.w 0\n',metadata
+    monkeypatch.setattr(fixtures,'_fixture_source',program)
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
+        with measured(read_sets=True,allocation_counts=True) as work:
+            row=c.call('inspect',source_offset=0,expected_revision=base)
+            saved=c.complete(c.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Actual independently admitted consumers.','evidence_refs':[row['locator']['row_key']]}))
+            for n in range(users):assert 'RenamedPair_second' in str(c.call('inspect',source_offset=6*n,include_outgoing_references=True,expected_revision=saved['revision']))
+        full_oracle(fixture,route)
+        record_property('actual_binding_fanout',json.dumps({'users':users,'work':work,'violations':violations(work),'profile':saved['job']['reconciliation']}))
+        assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base
+        assert not violations(work),violations(work)
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_normal_binding_final_frozen_bytes(tmp_path,disk,record_property):
+    seeds=({'entry_offset':12,'register':'A1','struct_name':'Pair'},)
+    with fixture_case(tmp_path,disk,additional_entry_register_seeds=seeds) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)
+        edit(c,route,'target.code.register_seed.add',{'hunk':0,'addr':12,'register':'A1','struct_name':'Other'})
+        saved=edit(c,route,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
+        proof=c.call('verify',expected_revision=saved['revision'],**({} if disk else {'binary_assets':True}),**route)
+        assert proof['exact'] and proof['revision']==saved['revision']
+        assert proof['definition_root_pin']['revision']==saved['revision']
+        record_property('binding_frozen_bytes',json.dumps(proof))

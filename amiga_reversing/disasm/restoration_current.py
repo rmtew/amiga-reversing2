@@ -1179,7 +1179,22 @@ def _references(current, body):
     if 'symbol' in body and (not isinstance(symbol, str) or not symbol or len(symbol) > 256):
         raise ValueError('symbol must be a nonempty string of at most 256 characters')
     items = []
-    for row in _source_references(current,outgoing_source=offset if direction=='outgoing' else None):
+    if (getattr(current.store,'backend',None)=='append-first' and direction=='incoming' and offset is not None):
+        from amiga_reversing.tools.definition_binding_program import incoming_sources
+        from amiga_reversing.tools.definition_binding_program import marker
+        from amiga_reversing.tools import definition_physical_policy as physical
+        state=current.store.get(current.tree,marker(current.owner))
+        if state is None or state.get('source_names')!='complete' or state.get('runtime_references')!='complete_empty':
+            raise ValueError('incoming reference runtime/alias contribution is unknown')
+        cells=incoming_sources(current,section,offset,symbol=symbol)
+        from amiga_reversing.tools.definition_owned_program import unit
+        layouts={}
+        for cell in cells:
+            for row in physical.intersect(current,'data_block_layouts',section,cell[1],cell[1]+cell[2]):
+                layouts[repr(row)]=row
+        records=_source_reference_records(current,[unit(c) for c in cells],[e for c in cells for e in c[5]],layout_rows=list(layouts.values()),runtime_rows=[])
+    else:records=_source_references(current,outgoing_source=offset if direction=='outgoing' else None)
+    for row in records:
         if direction == 'incoming' and row.get('xref_generation_mode') == 'source_only':
             continue
         if symbol is not None and row['symbol'] != symbol:

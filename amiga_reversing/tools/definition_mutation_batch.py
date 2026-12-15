@@ -117,7 +117,11 @@ class MutationBatch:
     def prepare(cls,current,groups,claims,*,annotations=None,semantic=None,reconcile=None,native_results=(),affected_proof=None):
         _auth();groups=tuple(groups)
         if len({g.path for g in groups})!=len(groups):raise ValueError('duplicate mutation family')
-        if (not groups and not annotations) or any(g.owner!=owner(current) or g.revision!=current.revision or g.pin!=current.root_binding for g in groups):
+        if not groups and not annotations:
+            from .definition_binding_program import AcceptedBindingReplacement
+            if len(native_results)!=1 or type(native_results[0]) is not AcceptedBindingReplacement:
+                raise ValueError('empty mutation lacks an owned binding result')
+        if any(g.owner!=owner(current) or g.revision!=current.revision or g.pin!=current.root_binding for g in groups):
             raise ValueError('mixed prepared owners/revisions')
         return cls(owner(current),current.revision,current.root_binding,resources.current(),groups,resources.freeze(claims),resources.freeze(annotations),resources.freeze(semantic),reconcile,tuple(native_results),affected_proof=affected_proof)
     @classmethod
