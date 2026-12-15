@@ -63,6 +63,7 @@ def measured(*, read_sets=False, allocation_counts=False):
     result['__coverage__']['logical_read_frontier']=read_sets
     result['__coverage__']['worker_native_allocation_counts']=allocation_counts
     result['__coverage__']['bounded_index_budget']=bool(allocation_counts)
+    append_context_owner=object()
     metadata_raw=weakref.WeakKeyDictionary()
     result['__coverage__']['stdlib_json_calls']=allocation_counts
     result['__coverage__']['stdlib_json_parsing']=True
@@ -75,8 +76,8 @@ def measured(*, read_sets=False, allocation_counts=False):
         frame=resources.current()
         source=metadata_raw.get(frame,{}).get(id(raw)) if frame is not None else None
         if source is not None and source[0] is raw:add('budget_head_parse_bytes' if source[1]=='HEAD' else 'budget_index_parse_bytes',len(raw))
-        target=getattr(_LOCAL,'append_parse_target',None)
-        if getattr(_LOCAL,'append_parse_active',False):
+        active,target=getattr(_LOCAL,'append_parse_contexts',{}).get(append_context_owner,(False,None))
+        if active:
             size=len(raw.encode('utf-8')) if isinstance(raw,str) else len(raw)
             add('object_json_bytes_parsed',size);add('object_json_parse_calls',1)
             if read_sets and target is not None:
@@ -631,16 +632,18 @@ def measured(*, read_sets=False, allocation_counts=False):
         return raw
     @contextlib.contextmanager
     def append_parse(store,ref):
-        previous=getattr(_LOCAL,'append_parse_target',None)
-        previous_active=getattr(_LOCAL,'append_parse_active',False)
-        _LOCAL.append_parse_active=isinstance(ref,append_module.Extent)
-        if isinstance(ref,append_module.Extent):
-            _LOCAL.append_parse_target=extent_target(store.data,ref.offset,ref.size,ref.digest.hex())
-        else:_LOCAL.append_parse_target=None
+        # Nested measurements each own their context and read-set identities.
+        # Both observers charge the same actual parse, never each other's keys.
+        contexts=getattr(_LOCAL,'append_parse_contexts',None)
+        if contexts is None:contexts={};_LOCAL.append_parse_contexts=contexts
+        previous=contexts.get(append_context_owner)
+        active=isinstance(ref,append_module.Extent)
+        target=extent_target(store.data,ref.offset,ref.size,ref.digest.hex()) if active else None
+        contexts[append_context_owner]=(active,target)
         try:yield
         finally:
-            _LOCAL.append_parse_target=previous
-            _LOCAL.append_parse_active=previous_active
+            if previous is None:contexts.pop(append_context_owner,None)
+            else:contexts[append_context_owner]=previous
     from amiga_reversing.tools import definition_append_store as append_module
     append_primary_header=AppendStore.primary_header
     def measured_append_header(store,key,ref):

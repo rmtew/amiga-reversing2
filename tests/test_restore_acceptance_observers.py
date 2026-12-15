@@ -39,11 +39,14 @@ def test_extent_readset_charges_fresh_checks_and_actual_json_slices(tmp_path):
         store=AppendStore.create(tmp_path/'store')
         store.commit({'owner\x1fr\x1fsource\x1f0':{'actual':'value'}})
     set_phase('extent_query')
-    with measured(read_sets=True) as work:
+    with measured(read_sets=True) as outer,measured(read_sets=True) as work:
         with resources.operation():
             store=AppendStore(tmp_path/'store');tree=store.resolve()
             assert store.get(tree,'owner\x1fr\x1fsource\x1f0')=={'actual':'value'}
     assert not authenticated_read_set_failures(work),authenticated_read_set_failures(work)
+    assert not authenticated_read_set_failures(outer),authenticated_read_set_failures(outer)
+    for field in ('object_hash_bytes','object_json_bytes_parsed'):
+        assert sum(r.get(field,0) for r in work.values())==sum(r.get(field,0) for r in outer.values())>0
     import copy
     for damage in ('missing','fresh','parse'):
         bad=copy.deepcopy(work)
