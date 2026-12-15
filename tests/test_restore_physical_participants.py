@@ -173,3 +173,43 @@ def test_physical_participant_preparation_does_not_read_unrelated_source(tmp_pat
         assert selected,'physical job scope was not observed'
         assert not unrelated,'physical participant preparation still hydrates unrelated accepted source'
         assert failure is None,'original independent physical transaction remains red: '+str(failure)
+
+
+def test_real_completeness_supports_have_distinct_physical_producers(record_property):
+    from tests.restore_workflow.concurrency import prepare_owner_jobs
+    from tests.restore_workflow.fixture import accepted_owner,fresh_server
+    from tests.restore_workflow.cases import mutate
+    from tests.test_restore_binding_program import full_oracle
+    from amiga_reversing.tools import definition_binding_program as bindings
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as fixture,real_server() as origin:
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True);prepare_owner_jobs(c)
+        base=c.ready()['revision'];supports=[]
+        def observe():
+            with accepted_owner(fixture) as current:
+                document=current.document();plan,_=bindings.full_input(document,current)
+                supports.append({'revision':current.revision,'scalar':current.store.get(current.tree,bindings.marker(current.owner)),
+                    'unknown_body_producers':sorted([current.owner,section,offset] for section,offset in plan.unknown_bodies)})
+        observe()
+        a=mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array','array_count':2,
+            'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        observe();full_oracle(fixture,{})
+        b=mutate(c,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array','array_count':1,
+            'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        observe();full_oracle(fixture,{})
+        assert supports[0]['scalar']['source_names']=='complete' and supports[0]['unknown_body_producers']==[]
+        assert supports[1]['scalar']==supports[2]['scalar'] and supports[1]['scalar']['source_names']=='unknown'
+        assert [r[2] for r in supports[1]['unknown_body_producers']]==[30]
+        assert [r[2] for r in supports[2]['unknown_body_producers']]==[30,38]
+        proof=c.call('verify',expected_revision=b['revision'],binary_assets=True)
+        assert proof['exact'] and proof['revision']==b['revision']
+        assert proof['definition_root_pin']['revision']==b['revision']
+        frozen=c.call('export',revision=b['revision'],binary_assets=True)['package']
+        with fresh_server() as (fresh,_):
+            cold=Session(fresh,fixture)
+            assert cold.call('state')['revision']==b['revision']
+            reverted=cold.call('rollback',expected_revision=b['revision'],action_id=b['action']['action_id'])
+            assert reverted['revision']==a['revision']
+            assert cold.call('rollback',expected_revision=a['revision'],action_id=a['action']['action_id'])['revision']==base
+            assert cold.call('export',revision=b['revision'],binary_assets=True)['package']==frozen
+        record_property('completeness_supports',json.dumps({'actual_supports':supports,'sequential_and_lifo_only':True,
+            'frozen_native_vasm':proof,'cold_reopen':True,'exact_inverse':True,'does_not_qualify_disjoint_or_non_lifo':True}))
