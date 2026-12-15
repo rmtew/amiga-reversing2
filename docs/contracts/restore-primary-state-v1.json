@@ -805,6 +805,78 @@
       "no_default_migration_or_authority_change": true,
       "core_implementation": "90c6e725d49a9a7374618886a322853f7b6006e4",
       "unqualified_annotation_scope": "An exploratory explicit comment.edit text:null control stops at the existing nonempty-text catalog contract before mutation; no deletion endpoint was added. Qualified normal inverse is addition/replacement and their row retraction, not arbitrary internal removed-row ordering."
+    },
+    "reverse_namespace_replacement": {
+      "status": "chosen replacement contract and deciding tests; no runtime/schema adoption or closed workflow gate",
+      "decision": "normalize the single accepted primary around binding definitions and owned typed use slots; reverse aliases are authenticated routes to those same contributions, not independently writable facts",
+      "comparison": {
+        "retain_current": "correct functional owned-cell workflow; label save still materializes 55 to 631 definition rows, replans 12 to 140 cells and supplies 9 to 137 CFG instructions; selected incoming query enumerates all owner cells",
+        "add_reverse_overlay": "rejected as the implementation unit: index over visible incoming rows misses namespace definitions, mirrored emitter slots, declaration/body/alias/entry and negative semantic uses; keeping named outputs also retains native recapture and per-consumer rename rewrites. Work is added or shifted, not removed",
+        "normalized_primary": "chosen: one spelling/value definition per binding, accepted outputs hold typed binding/target references; existing native slot resolver/emitter, solver and atomic root remain. Semantic and incoming selections consume the same owned relations"
+      },
+      "identities": {
+        "binding": "producer-qualified stable authored subject; name/namespace occupancy and source placement are values, not ID. Existing approved continuing-ID/delete-recreate/inverse rule applies. Generated definitions require explicit native defining producer/role and inherited binding claims, not name or current coordinate alone",
+        "target": "separate canonical owner-qualified physical source cell or nominal semantic subject. Same address in overlay is different; two spellings at one physical target remain distinct bindings",
+        "producer": "canonical owner plus stable accepted region/site/declaration subject and typed slot role/occurrence; transient native row/ordinal lowered only within the authenticated operation",
+        "shared_output": "definition contributions retain complete producer support and multiplicity. Do not pick an incidental producer as identity or infer deletion from one contributor withdrawing"
+      },
+      "primary_records": [
+        "definition: binding subject, canonical owner/namespace, spelling, target subject, semantic value and complete defining contributions",
+        "output cell/region: existing typed payload with symbolic slots referencing binding subjects, plus producer-owned read/write/use and removal contributions",
+        "namespace key: authenticated occupancy alias to definition subject; absent key is an exact negative claim under a complete domain",
+        "reverse key: target subject / binding subject / producer subject, routing to the single owned contribution. Group mirrored emitter slots with explicit roles, retain occurrence multiplicity and actual reference-query visibility",
+        "unknown-domain key: scoped unknown source-name, namespace, alias, entry, memory/call/escape domain; absent, complete-empty and unknown remain distinct. Unknown cannot be erased by payload coverage"
+      ],
+      "ownership_and_lifetimes": [
+        "full and selected producers return the same owned contribution schema and imported binding table; selected masks state which outputs are replaced and which definitions are imports",
+        "entry, physical owner, type, call and source writers use this handoff; adding/moving/removing a producer atomically replaces its old contribution and reverse aliases",
+        "operation owns one compact participant/read set and contiguous native local binding/use arrays; accepted committed records remain immutable; no per-cell allocator, global graph, resident symbol cache or alternate solver",
+        "current native Use is 20 bytes and Symbol is 276 bytes. IDs can be local array indexes during a call, but portable identity is never that index",
+        "the existing emitter mutates transient name buffers during resolution, so a selected mutable scratch copy remains necessary with its current ABI. Frozen readers never borrow it"
+      ],
+      "selection_and_publication": [
+        "discover exact target/binding reverse range, namespace old/new occupancy, complete producer/region boundary and all positive/negative semantic imports; native references alone are not a solver dependency proof",
+        "same exact root can reuse operation-owned selected evidence; a moved root revalidates range membership (including newly inserted consumers), namespace absence and touched input values; true shared changes refuse/reanalyse",
+        "semantic claims may distinguish presentation spelling from semantic value only through explicit producer field ownership. Never refresh a stale proof digest after rename",
+        "prepare complete outputs and routes off lock, seal exact consumed/new extents, then retain the existing fresh original/tool/data and exact HEAD guard plus crash order under the one publisher",
+        "each later request establishes its own authenticated frame/pin. Persistent relation is committed state, not protection reused across requests. Exact frozen roots and logical inverse remain unchanged"
+      ],
+      "cost_accounting": {
+        "removed_if_adopted": "names-only mutation changes binding/name occupancy once; does not hydrate/rederive unrelated source or rewrite each consumer spelling. Selected incoming reads fetch matching producer cells, not all 12/140 cells. Full/selected capture equality is prerequisite evidence, not this adoption",
+        "added": "admission emits all complete contributions and reverse routes in its existing one pass; semantic edits pay old/new affected edge deltas and authenticated ancestry; storage increases by reverse alias headers/keys and must be measured",
+        "not_hidden": "ordinary reopen/inspect may not reconstruct a graph or run whole-body classification. Current numeric body helper loops the actual program units; moving it to every ordinary query would merely relocate a full scan",
+        "bounds": "O(affected producers + actual dependent outputs + authenticated route ancestry), with independent code/owner/history axes. Truly broad closures are explicit; unknown closure refuses instead of an ordinary whole rebuild fallback",
+        "ceilings": "unchanged v27 route/node/hash/parse/write/barrier and writer-lock caps, native350/entry49 bytes/count ceilings and 250ms actual normal usable budget. Existing field disk64 route994 leaves30 within1024; adding metadata to the old path is not presumed to fit",
+        "measurement_limits": "native helper requested/owned capacity and recorded body-copy bytes are not peak/live memory or whole save CPU/IO. borrowed_ffi_bytes is the existing kernel formula, not all Python/program buffers. No hardware-cache benefit measured"
+      },
+      "retire_together": [
+        "normal accepted-primary named source DTO reconstruction and source_globals expression/label/declaration copies as competing spelling authorities; retain cold interchange projection only",
+        "partial v1 identifier metadata as a permission proof and optional competing symbol-program admission/rename lane",
+        "whole owner _source_references/interchange for a selected incoming scope",
+        "whole-owner label preparation, whole name fingerprints and independently rebuilt label/type consumer sets for certified operations",
+        "special @call reverse catalogue once equivalent call roles live in the same complete contribution relation; no indefinite dual writing"
+      ],
+      "first_connected_slice": [
+        "one fresh append admission emits normalized full and selected contributions for real instruction/static/declaration/literal and supported structured bodies; unsupported alias/opaque domains stay explicit unknown/refused",
+        "same raw/disk owner supports field/type/call edit, authored rename and normal incoming/outgoing/source readback without second admission, whole-owner reconstruction or another command",
+        "original four label reds plus primary binding/incoming reds green; add/remove/reinterpret contributions, alias versus same-address overlay, namespace insert/collision, non-LIFO inverse/restart and two-client disjoint/shared conflicts preserved",
+        "independent code/owner/history and genuinely broad controls, current/frozen mutation/corruption/absence/pin/crash and original resource/index gates pass before retaining the new layout",
+        "then one frozen all-member native/vasm proof and matched paced live/cold heavy disk64 timings with CPU/allocation/copy/index/I/O phases; integrated qualification once intended scenarios actually reach assertions"
+      ],
+      "precise_current_boundary": "native defining slots and bare numeric-body kernel provide the prerequisites for the simple scene. The missing subsystem is the shared portable definition/contribution authority through full/selected writers, atomic publication and readers. No native missing-field or inline-ID obstacle is invented; owner-backed bodies/aliases/entries still need explicit producer completeness and authenticated imports",
+      "runtime_change_this_checkpoint": false,
+      "test_contract_source": "507dfa57bd8a13bc705b3fd5d3953c6f1ab02a33",
+      "receipt": "docs/validation/restore-reverse-namespace-architecture-v1.json",
+      "selectors": [
+        "PYTHONPATH=. python -m pytest -q tests/test_restore_authored_mutation_contract.py::test_normal_plain_label_affected_work_remains_red",
+        "PYTHONPATH=. python -m pytest -q tests/test_restore_reverse_dependency_contract.py"
+      ],
+      "observed": {
+        "original_label_reds": 4,
+        "deciding_primary_reds": 8,
+        "native_and_normal_controls_pass": 24,
+        "new_workflow_gate_closed": false
+      }
     }
   }
 }

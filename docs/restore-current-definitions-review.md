@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest checkpoint: [authored source-site mutation and inverse](#authored-source-site-mutation-and-inverse--6e7c4d09), source `6e7c4d09`, native `4021cc5f…401e4`. The original raw rename/static-expression/durable-inverse scenes and focused raw/disk ownership controls pass; general plain-label bounded-work remains four explicit reds. [Exact receipt](validation/restore-authored-mutation-ownership-v1.json). Integrated **7/52**, compatibility **155/159**, prior slower medians and the **251.1ms** tail remain unchanged. No default, migration, authority or readiness credit.
+Latest checkpoint: [reverse dependency and namespace replacement](#reverse-dependency-and-namespace-replacement--507dfa57), test contract `507dfa57`, unchanged runtime `22413e4b` /engine `4021cc5f…401e4`. Native prerequisites are exercised; primary binding/selection and all four ordinary label-work gates remain red. [Assessment and evidence](validation/restore-reverse-namespace-architecture-v1.json). This is a design/test checkpoint, with no runtime adoption, speed claim or integrated rerun. The prior functional ownership result remains qualified at its [exact receipt](validation/restore-authored-mutation-ownership-v1.json).
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -17364,3 +17364,85 @@ work diagnostics, allocation/250ms requirements, slower matched medians and the
 unchanged. Static/label whole-owner cost and physical-layout/alias rename remain
 unqualified. Existing stores, legacy policy/migration, defaults, input authority,
 private media/FOFT, targets, Pandora tools and merge remain untouched.
+
+## Reverse dependency and namespace replacement — 507dfa57
+
+[Deciding receipt](validation/restore-reverse-namespace-architecture-v1.json),
+[test contract](../tests/test_restore_reverse_dependency_contract.py), unchanged
+product `22413e4b`, engine `4021cc5f…401e4`. This checkpoint chooses the next
+primary-state replacement and pins its failures. It implements **no** runtime
+schema/index, closes no ordinary workflow gate and makes no new speed claim.
+
+The original four raw/disk0/64 label-work reds reproduce. A second real-path
+comparison has24 passing controls and8 primary-state reds. Existing native
+full/selected slots agree exactly; native defining-use roles distinguish two
+actual aliases at source0, and the existing numeric-body kernel certifies bare
+literal bodies while refusing owner-backed data as unproved. Normal rename,
+current source/references, cold reopen and exact inverse pass independently.
+The failures are actual primary namespace claims that collapse distinct binding
+producers to an equal target tuple, and selected incoming requests that enumerate
+all owner cells. They are representation/selection gaps against the new contract,
+not eight new native defects. The first cold test omitted expected_revision and
+stopped before these assertions; that observer was corrected. Initial assumptions
+that the native producer lacked inline IDs/any empty-body proof were also rejected
+once its real definition slots/body kernel were checked.
+
+The chosen design is **one normalized accepted program**, not a reverse cache
+beside named source. Binding identity, target identity and producer/slot identity
+are distinct. A definition owns spelling and semantic value; output slots refer
+to it. Canonical owner/namespace and the approved continuing-subject/delete-recreate
+rule bind authoring. Shared definitions retain complete producer contributions
+and multiplicity. A reverse route addresses that same contribution; it carries
+no independently editable fact. Namespace absence, newly inserted consumers,
+alias/entry uses and memory/call/escape domains need explicit complete/empty/unknown
+claims. Unknown cannot become empty merely because source bytes are covered.
+Native defining roles supply the simple scene's identity prerequisite; full and
+selected handoff still need shared portable binding imports and body contribution
+completeness, especially owner-backed/alias forms.
+
+Keeping the product preserves its functional scope but keeps the full scans.
+Adding an index over visible incoming rows would miss emitter/declaration/body
+and negative semantic consumers, retain copied spellings and add publication work.
+Normalization instead removes the full transformation: names-only updates change
+one binding/name occupancy, and later source rendering resolves the same binding.
+Semantic edits replace complete affected contributions; incoming reads select
+matching producers. Existing native transfer/resolver/emitter and the one atomic
+publisher remain. Rebase checks exact positive/negative/range membership at a moved
+root, and final consumed/new extents, tools/originals and HEAD stay freshly checked.
+Every later request establishes its own frame; exact frozen pins remain exact.
+
+| Same public operation, raw and disk |0 unrelated|64 unrelated|
+| --- | ---: | ---: |
+| Actual normal materialized definition rows |55|631|
+| Actual normal CFG input instructions |9|137|
+| Actual normal source units replanned |12|140|
+| Standalone full capture requested native bytes |76,397|936,783|
+| Standalone full capture owned capacity bytes |55,652|788,324|
+| Standalone selected capture requested /owned bytes |12,286 /6,688|12,286 /6,688|
+
+Full capture requests16→52 allocations; selected capture requests10. These helper
+counts do not measure whole-save allocation, CPU, I/O, live peak or usable latency.
+The existing borrowed-FFI formula is47,844→691,684 full and5,728 selected; it excludes
+other Python/program buffers. Recorded body snapshot copies are1,020 bytes. No
+hardware-cache result is inferred. Calling today's body classifier over every
+full program at each query would merely move a whole-unit scan; completeness must
+come from the owned producer during its existing traversal.
+
+Admission adds reverse routing and producer coverage in the existing capture pass;
+semantic updates pay changed edges/outputs and authenticated ancestry. Reopen must
+not rebuild the relation. This extra index cost is real: field disk64 already has
+994/1024 routes, so retaining its current paths and appending metadata is not
+presumed to fit. The source/consumer handoff, partial identifier records, whole-name
+fingerprints and competing optional symbol-program path must retire together for
+the migrated class. Cold interchange remains a projection. See the contract's
+record, ownership, publication and retirement checklist for the connected cut.
+
+First implementation must span full/selected admission, ordinary field/type/call
+and rename, current incoming/outgoing/source, inverse and frozen consumption on
+the same fresh raw/disk owners. All original work/native ceilings and corruption,
+absence, namespace insertion/collision, held pins, real conflict/disjoint overlap
+and broad/unknown controls remain. Only after those gates pass should one frozen
+all-member proof and matched paced warm/cold timings, including heavy disk64,
+precede a new integrated run. No current integrated rerun occurred: historical7/52,
+155/159 and the slower medians/251.1ms red stay at their old pins. No native build,
+existing store, migration, defaults, authority, target/private/FOFT or merge change.

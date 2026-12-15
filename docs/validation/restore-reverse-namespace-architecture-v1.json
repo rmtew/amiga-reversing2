@@ -1,0 +1,4421 @@
+{
+  "accounting": {
+    "controlled_timing_runs": 0,
+    "current_integrated_score": "not rerun; historical7/52 /155/159 unchanged",
+    "existing_store_migration_default_authority_private_media_target_changes": false,
+    "integrated_runs": 0,
+    "latency_caps": "no new pass; prior slower medians and251.1ms tail remain red",
+    "native_builds": 0,
+    "normal_save_byte_oracle_runs": 0,
+    "previous_frozen_byte_receipt": "docs/validation/restore-authored-mutation-ownership-v1.json remains at its exact pin; no new byte qualification",
+    "production_files_changed": 0,
+    "storage_candidates_implemented": 0
+  },
+  "actual_normal_and_helper_accounting": [
+    {
+      "actual_body_capture": {
+        "native_allocator": {
+          "calls": 4,
+          "enabled": true,
+          "requested_bytes": 5255
+        },
+        "native_handoff": true,
+        "seconds": 0.00020373600000311853,
+        "serialized_output_bytes": 1054
+      },
+      "actual_normal_cli_job": {
+        "accepted_cfg_input_bytes": 28,
+        "accepted_cfg_input_instructions": 9,
+        "baseline_materialization_seconds": 0.020831971000006888,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 55,
+        "materialized_output_ownership_headers": 1,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 9.9e-05,
+          "platform_analysis_typed_graph_seconds": 3.1e-05,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 44,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 12,
+        "whole_owner_document_materialized": true
+      },
+      "changed_policy_families": [
+        "absolute_code_labels"
+      ],
+      "changed_source_units": 1,
+      "disk": false,
+      "full_capture": {
+        "native_requested_bytes": 76397,
+        "native_requests": 16,
+        "status": "accepted",
+        "work": {
+          "arrays": 8,
+          "body_array_owned_bytes": 1020,
+          "body_cells": 3,
+          "body_owner_rows": 1,
+          "body_relocation_rows": 0,
+          "body_snapshot_copy_bytes": 1020,
+          "borrowed_ffi_bytes": 47844,
+          "owned_array_requested_bytes": 55652,
+          "serialized_output_bytes": 8288,
+          "symbols": 6,
+          "uses": 31
+        }
+      },
+      "selected_capture": {
+        "native_requested_bytes": 12286,
+        "native_requests": 10,
+        "status": "accepted",
+        "work": {
+          "arrays": 6,
+          "borrowed_ffi_bytes": 5728,
+          "owned_array_requested_bytes": 6688,
+          "serialized_output_bytes": 1397,
+          "symbols": 1,
+          "uses": 6
+        }
+      },
+      "source_units": 12,
+      "unrelated_routines": 0,
+      "whole_document_canonical_bytes": 51483
+    },
+    {
+      "actual_body_capture": {
+        "native_allocator": {
+          "calls": 4,
+          "enabled": true,
+          "requested_bytes": 5256
+        },
+        "native_handoff": true,
+        "seconds": 0.00024612499998966086,
+        "serialized_output_bytes": 1055
+      },
+      "actual_normal_cli_job": {
+        "accepted_cfg_input_bytes": 284,
+        "accepted_cfg_input_instructions": 137,
+        "baseline_materialization_seconds": 0.12927241800002776,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 631,
+        "materialized_output_ownership_headers": 1,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.001119,
+          "platform_analysis_typed_graph_seconds": 0.000824,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 300,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 140,
+        "whole_owner_document_materialized": true
+      },
+      "changed_policy_families": [
+        "absolute_code_labels"
+      ],
+      "changed_source_units": 1,
+      "disk": false,
+      "full_capture": {
+        "native_requested_bytes": 936783,
+        "native_requests": 52,
+        "status": "accepted",
+        "work": {
+          "arrays": 8,
+          "body_array_owned_bytes": 1020,
+          "body_cells": 3,
+          "body_owner_rows": 1,
+          "body_relocation_rows": 0,
+          "body_snapshot_copy_bytes": 1020,
+          "borrowed_ffi_bytes": 691684,
+          "owned_array_requested_bytes": 788324,
+          "serialized_output_bytes": 61698,
+          "symbols": 70,
+          "uses": 159
+        }
+      },
+      "selected_capture": {
+        "native_requested_bytes": 12286,
+        "native_requests": 10,
+        "status": "accepted",
+        "work": {
+          "arrays": 6,
+          "borrowed_ffi_bytes": 5728,
+          "owned_array_requested_bytes": 6688,
+          "serialized_output_bytes": 1397,
+          "symbols": 1,
+          "uses": 6
+        }
+      },
+      "source_units": 140,
+      "unrelated_routines": 64,
+      "whole_document_canonical_bytes": 322517
+    },
+    {
+      "actual_body_capture": {
+        "native_allocator": {
+          "calls": 4,
+          "enabled": true,
+          "requested_bytes": 5255
+        },
+        "native_handoff": true,
+        "seconds": 0.00014878400003226488,
+        "serialized_output_bytes": 1054
+      },
+      "actual_normal_cli_job": {
+        "accepted_cfg_input_bytes": 28,
+        "accepted_cfg_input_instructions": 9,
+        "baseline_materialization_seconds": 0.02402805899998839,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 55,
+        "materialized_output_ownership_headers": 1,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 9.4e-05,
+          "platform_analysis_typed_graph_seconds": 3.8e-05,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 44,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 12,
+        "whole_owner_document_materialized": true
+      },
+      "changed_policy_families": [
+        "absolute_code_labels"
+      ],
+      "changed_source_units": 1,
+      "disk": true,
+      "full_capture": {
+        "native_requested_bytes": 76397,
+        "native_requests": 16,
+        "status": "accepted",
+        "work": {
+          "arrays": 8,
+          "body_array_owned_bytes": 1020,
+          "body_cells": 3,
+          "body_owner_rows": 1,
+          "body_relocation_rows": 0,
+          "body_snapshot_copy_bytes": 1020,
+          "borrowed_ffi_bytes": 47844,
+          "owned_array_requested_bytes": 55652,
+          "serialized_output_bytes": 8288,
+          "symbols": 6,
+          "uses": 31
+        }
+      },
+      "selected_capture": {
+        "native_requested_bytes": 12286,
+        "native_requests": 10,
+        "status": "accepted",
+        "work": {
+          "arrays": 6,
+          "borrowed_ffi_bytes": 5728,
+          "owned_array_requested_bytes": 6688,
+          "serialized_output_bytes": 1397,
+          "symbols": 1,
+          "uses": 6
+        }
+      },
+      "source_units": 12,
+      "unrelated_routines": 0,
+      "whole_document_canonical_bytes": 51571
+    },
+    {
+      "actual_body_capture": {
+        "native_allocator": {
+          "calls": 4,
+          "enabled": true,
+          "requested_bytes": 5256
+        },
+        "native_handoff": true,
+        "seconds": 0.00033242399996424865,
+        "serialized_output_bytes": 1055
+      },
+      "actual_normal_cli_job": {
+        "accepted_cfg_input_bytes": 284,
+        "accepted_cfg_input_instructions": 137,
+        "baseline_materialization_seconds": 0.23603433400000995,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 631,
+        "materialized_output_ownership_headers": 1,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.001291,
+          "platform_analysis_typed_graph_seconds": 0.000736,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 300,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 140,
+        "whole_owner_document_materialized": true
+      },
+      "changed_policy_families": [
+        "absolute_code_labels"
+      ],
+      "changed_source_units": 1,
+      "disk": true,
+      "full_capture": {
+        "native_requested_bytes": 936783,
+        "native_requests": 52,
+        "status": "accepted",
+        "work": {
+          "arrays": 8,
+          "body_array_owned_bytes": 1020,
+          "body_cells": 3,
+          "body_owner_rows": 1,
+          "body_relocation_rows": 0,
+          "body_snapshot_copy_bytes": 1020,
+          "borrowed_ffi_bytes": 691684,
+          "owned_array_requested_bytes": 788324,
+          "serialized_output_bytes": 61698,
+          "symbols": 70,
+          "uses": 159
+        }
+      },
+      "selected_capture": {
+        "native_requested_bytes": 12286,
+        "native_requests": 10,
+        "status": "accepted",
+        "work": {
+          "arrays": 6,
+          "borrowed_ffi_bytes": 5728,
+          "owned_array_requested_bytes": 6688,
+          "serialized_output_bytes": 1397,
+          "symbols": 1,
+          "uses": 6
+        }
+      },
+      "source_units": 140,
+      "unrelated_routines": 64,
+      "whole_document_canonical_bytes": 317164
+    }
+  ],
+  "baseline": "22413e4bed5322e7a61171448dfecabed2ced8fc",
+  "corrections": [
+    "initial new cold fixture omitted explicit expected_revision and stopped at stale-current refusal (20 setup errors); fixed by carrying actual acknowledged revision, no guard bypass",
+    "an initial discriminator required inline producer_binding metadata and body dependency field. Real native defining-use slots and existing numeric-body kernel already supply those prerequisites. Those test assumptions were rejected, not counted as product defects; final reds inspect actual primary namespace and normal query traversal"
+  ],
+  "deciding_comparison": {
+    "cases": [
+      {
+        "status": "pass",
+        "test": "test_selected_slots_equal_full_native_and_charge_cost[captured0]"
+      },
+      {
+        "status": "pass",
+        "test": "test_actual_normal_output_can_feed_the_same_owned_generation[captured0]"
+      },
+      {
+        "status": "pass",
+        "test": "test_missing_namespace_binding_refuses_in_real_native_kernel[captured0]"
+      },
+      {
+        "status": "pass",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured0]"
+      },
+      {
+        "status": "pass",
+        "test": "test_literal_body_kernel_can_certify_empty_without_inventing_it[captured0]"
+      },
+      {
+        "status": "pass",
+        "test": "test_owned_structured_body_is_not_falsely_certified_literal_empty[captured0]"
+      },
+      {
+        "reason": "AssertionError: ('PRIMARY BINDING CONTRACT: namespace stores only equal target claims for distinct defining producers', [{'declaration...kind': 0, 'declaration_ordinal': 0, 'name': 'loc_0_00000000', 'offset': 0, ...}], [['source', 0, 0], ['source', 0, 0]])\nassert False\n +  where False = all(<generator object test_primary_namespace_preserves_binding_separate_from_target.<locals>.<genexpr> at 0x7f17d4794820>)",
+        "status": "fail",
+        "test": "test_primary_namespace_preserves_binding_separate_from_target[captured0]"
+      },
+      {
+        "reason": "tests.restore_workflow.cases.OperationRefusal: query: INCOMING FRONTIER: selected target read enumerated complete owner cells",
+        "status": "fail",
+        "test": "test_normal_incoming_query_uses_selected_dependency_records[captured0]"
+      },
+      {
+        "status": "pass",
+        "test": "test_selected_slots_equal_full_native_and_charge_cost[captured1]"
+      },
+      {
+        "status": "pass",
+        "test": "test_actual_normal_output_can_feed_the_same_owned_generation[captured1]"
+      },
+      {
+        "status": "pass",
+        "test": "test_missing_namespace_binding_refuses_in_real_native_kernel[captured1]"
+      },
+      {
+        "status": "pass",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured1]"
+      },
+      {
+        "status": "pass",
+        "test": "test_literal_body_kernel_can_certify_empty_without_inventing_it[captured1]"
+      },
+      {
+        "status": "pass",
+        "test": "test_owned_structured_body_is_not_falsely_certified_literal_empty[captured1]"
+      },
+      {
+        "reason": "AssertionError: ('PRIMARY BINDING CONTRACT: namespace stores only equal target claims for distinct defining producers', [{'declaration...kind': 0, 'declaration_ordinal': 0, 'name': 'loc_0_00000000', 'offset': 0, ...}], [['source', 0, 0], ['source', 0, 0]])\nassert False\n +  where False = all(<generator object test_primary_namespace_preserves_binding_separate_from_target.<locals>.<genexpr> at 0x7f17d861b5a0>)",
+        "status": "fail",
+        "test": "test_primary_namespace_preserves_binding_separate_from_target[captured1]"
+      },
+      {
+        "reason": "tests.restore_workflow.cases.OperationRefusal: query: INCOMING FRONTIER: selected target read enumerated complete owner cells",
+        "status": "fail",
+        "test": "test_normal_incoming_query_uses_selected_dependency_records[captured1]"
+      },
+      {
+        "status": "pass",
+        "test": "test_selected_slots_equal_full_native_and_charge_cost[captured2]"
+      },
+      {
+        "status": "pass",
+        "test": "test_actual_normal_output_can_feed_the_same_owned_generation[captured2]"
+      },
+      {
+        "status": "pass",
+        "test": "test_missing_namespace_binding_refuses_in_real_native_kernel[captured2]"
+      },
+      {
+        "status": "pass",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured2]"
+      },
+      {
+        "status": "pass",
+        "test": "test_literal_body_kernel_can_certify_empty_without_inventing_it[captured2]"
+      },
+      {
+        "status": "pass",
+        "test": "test_owned_structured_body_is_not_falsely_certified_literal_empty[captured2]"
+      },
+      {
+        "reason": "AssertionError: ('PRIMARY BINDING CONTRACT: namespace stores only equal target claims for distinct defining producers', [{'declaration...kind': 0, 'declaration_ordinal': 0, 'name': 'loc_0_00000000', 'offset': 0, ...}], [['source', 0, 0], ['source', 0, 0]])\nassert False\n +  where False = all(<generator object test_primary_namespace_preserves_binding_separate_from_target.<locals>.<genexpr> at 0x7f17d4795540>)",
+        "status": "fail",
+        "test": "test_primary_namespace_preserves_binding_separate_from_target[captured2]"
+      },
+      {
+        "reason": "tests.restore_workflow.cases.OperationRefusal: query: INCOMING FRONTIER: selected target read enumerated complete owner cells",
+        "status": "fail",
+        "test": "test_normal_incoming_query_uses_selected_dependency_records[captured2]"
+      },
+      {
+        "status": "pass",
+        "test": "test_selected_slots_equal_full_native_and_charge_cost[captured3]"
+      },
+      {
+        "status": "pass",
+        "test": "test_actual_normal_output_can_feed_the_same_owned_generation[captured3]"
+      },
+      {
+        "status": "pass",
+        "test": "test_missing_namespace_binding_refuses_in_real_native_kernel[captured3]"
+      },
+      {
+        "status": "pass",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured3]"
+      },
+      {
+        "status": "pass",
+        "test": "test_literal_body_kernel_can_certify_empty_without_inventing_it[captured3]"
+      },
+      {
+        "status": "pass",
+        "test": "test_owned_structured_body_is_not_falsely_certified_literal_empty[captured3]"
+      },
+      {
+        "reason": "AssertionError: ('PRIMARY BINDING CONTRACT: namespace stores only equal target claims for distinct defining producers', [{'declaration...kind': 0, 'declaration_ordinal': 0, 'name': 'loc_0_00000000', 'offset': 0, ...}], [['source', 0, 0], ['source', 0, 0]])\nassert False\n +  where False = all(<generator object test_primary_namespace_preserves_binding_separate_from_target.<locals>.<genexpr> at 0x7f17d8696c00>)",
+        "status": "fail",
+        "test": "test_primary_namespace_preserves_binding_separate_from_target[captured3]"
+      },
+      {
+        "reason": "tests.restore_workflow.cases.OperationRefusal: query: INCOMING FRONTIER: selected target read enumerated complete owner cells",
+        "status": "fail",
+        "test": "test_normal_incoming_query_uses_selected_dependency_records[captured3]"
+      }
+    ],
+    "elapsed_test_seconds": 19.54,
+    "properties": [
+      {
+        "property": "native_comparison",
+        "test": "test_selected_slots_equal_full_native_and_charge_cost[captured0]",
+        "value": {
+          "after_native": {
+            "allocation_instrumented": true,
+            "body_contracts": [
+              {
+                "actual_program_units": 12,
+                "kind": "bytes",
+                "result": 0,
+                "size": 8,
+                "start": 28
+              },
+              {
+                "actual_program_units": 12,
+                "kind": "bytes",
+                "result": 0,
+                "size": 4,
+                "start": 36
+              },
+              {
+                "actual_program_units": 12,
+                "kind": "structured_data",
+                "result": -1,
+                "size": 4,
+                "start": 40
+              }
+            ],
+            "requested_bytes": 76332,
+            "requests": 16,
+            "status": "accepted"
+          },
+          "changed_policy_families": [
+            "absolute_code_labels"
+          ],
+          "count": 0,
+          "disk": false,
+          "full": {
+            "allocation_instrumented": true,
+            "body_contracts": [
+              {
+                "actual_program_units": 12,
+                "kind": "bytes",
+                "result": 0,
+                "size": 8,
+                "start": 28
+              },
+              {
+                "actual_program_units": 12,
+                "kind": "bytes",
+                "result": 0,
+                "size": 4,
+                "start": 36
+              },
+              {
+                "actual_program_units": 12,
+                "kind": "structured_data",
+                "result": -1,
+                "size": 4,
+                "start": 40
+              }
+            ],
+            "requested_bytes": 76397,
+            "requests": 16,
+            "status": "accepted"
+          },
+          "full_work": {
+            "arrays": 8,
+            "body_array_owned_bytes": 1020,
+            "body_cells": 3,
+            "body_owner_rows": 1,
+            "body_relocation_rows": 0,
+            "body_snapshot_copy_bytes": 1020,
+            "borrowed_ffi_bytes": 47844,
+            "owned_array_requested_bytes": 55652,
+            "serialized_output_bytes": 8288,
+            "symbols": 6,
+            "uses": 31
+          },
+          "materialized_document_bytes": 51483,
+          "normal_lifecycle": true,
+          "selected": {
+            "allocation_instrumented": true,
+            "body_contracts": [],
+            "requested_bytes": 12286,
+            "requests": 10,
+            "status": "accepted"
+          },
+          "selected_slots": [
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              1,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                3,
+                0,
+                28
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              1,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              2,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ]
+          ],
+          "selected_work": {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 5728,
+            "owned_array_requested_bytes": 6688,
+            "serialized_output_bytes": 1397,
+            "symbols": 1,
+            "uses": 6
+          },
+          "source_units": 12
+        }
+      },
+      {
+        "property": "binding_counterexample",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured0]",
+        "value": {
+          "aliases": [
+            [
+              {
+                "declaration_kind": 0,
+                "declaration_ordinal": 0,
+                "name": "abs_0_00001000",
+                "offset": 0,
+                "origin": 1,
+                "section": 0
+              },
+              {
+                "declaration_kind": 0,
+                "declaration_ordinal": 0,
+                "name": "loc_0_00000000",
+                "offset": 0,
+                "origin": 1,
+                "section": 0
+              }
+            ]
+          ],
+          "owner": "amiga_restore_contract_6f94mzmf"
+        }
+      },
+      {
+        "property": "native_definition_roles",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured0]",
+        "value": {
+          "0": [
+            [
+              "declaration",
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              0,
+              0
+            ]
+          ],
+          "1": [
+            [
+              "declaration",
+              1,
+              0,
+              22,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              22,
+              0
+            ]
+          ],
+          "2": [
+            [
+              "declaration",
+              1,
+              0,
+              28,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              28,
+              0
+            ]
+          ],
+          "3": [
+            [
+              "declaration",
+              1,
+              0,
+              36,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              36,
+              0
+            ]
+          ],
+          "4": [
+            [
+              "declaration",
+              1,
+              0,
+              40,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              40,
+              0
+            ]
+          ],
+          "5": [
+            [
+              "label",
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "property": "actual_numeric_body_contract",
+        "test": "test_literal_body_kernel_can_certify_empty_without_inventing_it[captured0]",
+        "value": [
+          {
+            "actual_program_units": 12,
+            "kind": "bytes",
+            "result": 0,
+            "size": 8,
+            "start": 28
+          },
+          {
+            "actual_program_units": 12,
+            "kind": "bytes",
+            "result": 0,
+            "size": 4,
+            "start": 36
+          }
+        ]
+      },
+      {
+        "property": "native_comparison",
+        "test": "test_selected_slots_equal_full_native_and_charge_cost[captured1]",
+        "value": {
+          "after_native": {
+            "allocation_instrumented": true,
+            "body_contracts": [
+              {
+                "actual_program_units": 140,
+                "kind": "bytes",
+                "result": 0,
+                "size": 8,
+                "start": 28
+              },
+              {
+                "actual_program_units": 140,
+                "kind": "bytes",
+                "result": 0,
+                "size": 4,
+                "start": 36
+              },
+              {
+                "actual_program_units": 140,
+                "kind": "structured_data",
+                "result": -1,
+                "size": 4,
+                "start": 40
+              }
+            ],
+            "requested_bytes": 936718,
+            "requests": 52,
+            "status": "accepted"
+          },
+          "changed_policy_families": [
+            "absolute_code_labels"
+          ],
+          "count": 64,
+          "disk": false,
+          "full": {
+            "allocation_instrumented": true,
+            "body_contracts": [
+              {
+                "actual_program_units": 140,
+                "kind": "bytes",
+                "result": 0,
+                "size": 8,
+                "start": 28
+              },
+              {
+                "actual_program_units": 140,
+                "kind": "bytes",
+                "result": 0,
+                "size": 4,
+                "start": 36
+              },
+              {
+                "actual_program_units": 140,
+                "kind": "structured_data",
+                "result": -1,
+                "size": 4,
+                "start": 40
+              }
+            ],
+            "requested_bytes": 936783,
+            "requests": 52,
+            "status": "accepted"
+          },
+          "full_work": {
+            "arrays": 8,
+            "body_array_owned_bytes": 1020,
+            "body_cells": 3,
+            "body_owner_rows": 1,
+            "body_relocation_rows": 0,
+            "body_snapshot_copy_bytes": 1020,
+            "borrowed_ffi_bytes": 691684,
+            "owned_array_requested_bytes": 788324,
+            "serialized_output_bytes": 61698,
+            "symbols": 70,
+            "uses": 159
+          },
+          "materialized_document_bytes": 322517,
+          "normal_lifecycle": true,
+          "selected": {
+            "allocation_instrumented": true,
+            "body_contracts": [],
+            "requested_bytes": 12286,
+            "requests": 10,
+            "status": "accepted"
+          },
+          "selected_slots": [
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              1,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                3,
+                0,
+                28
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              1,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              2,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ]
+          ],
+          "selected_work": {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 5728,
+            "owned_array_requested_bytes": 6688,
+            "serialized_output_bytes": 1397,
+            "symbols": 1,
+            "uses": 6
+          },
+          "source_units": 140
+        }
+      },
+      {
+        "property": "binding_counterexample",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured1]",
+        "value": {
+          "aliases": [
+            [
+              {
+                "declaration_kind": 0,
+                "declaration_ordinal": 0,
+                "name": "abs_0_00001000",
+                "offset": 0,
+                "origin": 1,
+                "section": 0
+              },
+              {
+                "declaration_kind": 0,
+                "declaration_ordinal": 0,
+                "name": "loc_0_00000000",
+                "offset": 0,
+                "origin": 1,
+                "section": 0
+              }
+            ]
+          ],
+          "owner": "amiga_restore_contract_t3wl7iuk"
+        }
+      },
+      {
+        "property": "native_definition_roles",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured1]",
+        "value": {
+          "0": [
+            [
+              "declaration",
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              0,
+              0
+            ]
+          ],
+          "1": [
+            [
+              "declaration",
+              1,
+              0,
+              22,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              22,
+              0
+            ]
+          ],
+          "10": [
+            [
+              "declaration",
+              1,
+              0,
+              92,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              92,
+              0
+            ]
+          ],
+          "11": [
+            [
+              "declaration",
+              1,
+              0,
+              96,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              96,
+              0
+            ]
+          ],
+          "12": [
+            [
+              "declaration",
+              1,
+              0,
+              100,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              100,
+              0
+            ]
+          ],
+          "13": [
+            [
+              "declaration",
+              1,
+              0,
+              104,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              104,
+              0
+            ]
+          ],
+          "14": [
+            [
+              "declaration",
+              1,
+              0,
+              108,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              108,
+              0
+            ]
+          ],
+          "15": [
+            [
+              "declaration",
+              1,
+              0,
+              112,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              112,
+              0
+            ]
+          ],
+          "16": [
+            [
+              "declaration",
+              1,
+              0,
+              116,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              116,
+              0
+            ]
+          ],
+          "17": [
+            [
+              "declaration",
+              1,
+              0,
+              120,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              120,
+              0
+            ]
+          ],
+          "18": [
+            [
+              "declaration",
+              1,
+              0,
+              52,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              52,
+              0
+            ]
+          ],
+          "19": [
+            [
+              "declaration",
+              1,
+              0,
+              124,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              124,
+              0
+            ]
+          ],
+          "2": [
+            [
+              "declaration",
+              1,
+              0,
+              28,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              28,
+              0
+            ]
+          ],
+          "20": [
+            [
+              "declaration",
+              1,
+              0,
+              128,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              128,
+              0
+            ]
+          ],
+          "21": [
+            [
+              "declaration",
+              1,
+              0,
+              132,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              132,
+              0
+            ]
+          ],
+          "22": [
+            [
+              "declaration",
+              1,
+              0,
+              136,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              136,
+              0
+            ]
+          ],
+          "23": [
+            [
+              "declaration",
+              1,
+              0,
+              140,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              140,
+              0
+            ]
+          ],
+          "24": [
+            [
+              "declaration",
+              1,
+              0,
+              144,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              144,
+              0
+            ]
+          ],
+          "25": [
+            [
+              "declaration",
+              1,
+              0,
+              148,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              148,
+              0
+            ]
+          ],
+          "26": [
+            [
+              "declaration",
+              1,
+              0,
+              152,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              152,
+              0
+            ]
+          ],
+          "27": [
+            [
+              "declaration",
+              1,
+              0,
+              156,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              156,
+              0
+            ]
+          ],
+          "28": [
+            [
+              "declaration",
+              1,
+              0,
+              160,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              160,
+              0
+            ]
+          ],
+          "29": [
+            [
+              "declaration",
+              1,
+              0,
+              56,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              56,
+              0
+            ]
+          ],
+          "3": [
+            [
+              "declaration",
+              1,
+              0,
+              36,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              36,
+              0
+            ]
+          ],
+          "30": [
+            [
+              "declaration",
+              1,
+              0,
+              164,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              164,
+              0
+            ]
+          ],
+          "31": [
+            [
+              "declaration",
+              1,
+              0,
+              168,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              168,
+              0
+            ]
+          ],
+          "32": [
+            [
+              "declaration",
+              1,
+              0,
+              172,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              172,
+              0
+            ]
+          ],
+          "33": [
+            [
+              "declaration",
+              1,
+              0,
+              176,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              176,
+              0
+            ]
+          ],
+          "34": [
+            [
+              "declaration",
+              1,
+              0,
+              180,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              180,
+              0
+            ]
+          ],
+          "35": [
+            [
+              "declaration",
+              1,
+              0,
+              184,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              184,
+              0
+            ]
+          ],
+          "36": [
+            [
+              "declaration",
+              1,
+              0,
+              188,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              188,
+              0
+            ]
+          ],
+          "37": [
+            [
+              "declaration",
+              1,
+              0,
+              192,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              192,
+              0
+            ]
+          ],
+          "38": [
+            [
+              "declaration",
+              1,
+              0,
+              196,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              196,
+              0
+            ]
+          ],
+          "39": [
+            [
+              "declaration",
+              1,
+              0,
+              200,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              200,
+              0
+            ]
+          ],
+          "4": [
+            [
+              "declaration",
+              1,
+              0,
+              40,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              40,
+              0
+            ]
+          ],
+          "40": [
+            [
+              "declaration",
+              1,
+              0,
+              60,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              60,
+              0
+            ]
+          ],
+          "41": [
+            [
+              "declaration",
+              1,
+              0,
+              204,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              204,
+              0
+            ]
+          ],
+          "42": [
+            [
+              "declaration",
+              1,
+              0,
+              208,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              208,
+              0
+            ]
+          ],
+          "43": [
+            [
+              "declaration",
+              1,
+              0,
+              212,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              212,
+              0
+            ]
+          ],
+          "44": [
+            [
+              "declaration",
+              1,
+              0,
+              216,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              216,
+              0
+            ]
+          ],
+          "45": [
+            [
+              "declaration",
+              1,
+              0,
+              220,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              220,
+              0
+            ]
+          ],
+          "46": [
+            [
+              "declaration",
+              1,
+              0,
+              224,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              224,
+              0
+            ]
+          ],
+          "47": [
+            [
+              "declaration",
+              1,
+              0,
+              228,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              228,
+              0
+            ]
+          ],
+          "48": [
+            [
+              "declaration",
+              1,
+              0,
+              232,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              232,
+              0
+            ]
+          ],
+          "49": [
+            [
+              "declaration",
+              1,
+              0,
+              236,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              236,
+              0
+            ]
+          ],
+          "5": [
+            [
+              "label",
+              0,
+              0,
+              1
+            ]
+          ],
+          "50": [
+            [
+              "declaration",
+              1,
+              0,
+              240,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              240,
+              0
+            ]
+          ],
+          "51": [
+            [
+              "declaration",
+              1,
+              0,
+              64,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              64,
+              0
+            ]
+          ],
+          "52": [
+            [
+              "declaration",
+              1,
+              0,
+              244,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              244,
+              0
+            ]
+          ],
+          "53": [
+            [
+              "declaration",
+              1,
+              0,
+              248,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              248,
+              0
+            ]
+          ],
+          "54": [
+            [
+              "declaration",
+              1,
+              0,
+              252,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              252,
+              0
+            ]
+          ],
+          "55": [
+            [
+              "declaration",
+              1,
+              0,
+              256,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              256,
+              0
+            ]
+          ],
+          "56": [
+            [
+              "declaration",
+              1,
+              0,
+              260,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              260,
+              0
+            ]
+          ],
+          "57": [
+            [
+              "declaration",
+              1,
+              0,
+              264,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              264,
+              0
+            ]
+          ],
+          "58": [
+            [
+              "declaration",
+              1,
+              0,
+              268,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              268,
+              0
+            ]
+          ],
+          "59": [
+            [
+              "declaration",
+              1,
+              0,
+              272,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              272,
+              0
+            ]
+          ],
+          "6": [
+            [
+              "declaration",
+              1,
+              0,
+              44,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              44,
+              0
+            ]
+          ],
+          "60": [
+            [
+              "declaration",
+              1,
+              0,
+              276,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              276,
+              0
+            ]
+          ],
+          "61": [
+            [
+              "declaration",
+              1,
+              0,
+              280,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              280,
+              0
+            ]
+          ],
+          "62": [
+            [
+              "declaration",
+              1,
+              0,
+              68,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              68,
+              0
+            ]
+          ],
+          "63": [
+            [
+              "declaration",
+              1,
+              0,
+              284,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              284,
+              0
+            ]
+          ],
+          "64": [
+            [
+              "declaration",
+              1,
+              0,
+              288,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              288,
+              0
+            ]
+          ],
+          "65": [
+            [
+              "declaration",
+              1,
+              0,
+              292,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              292,
+              0
+            ]
+          ],
+          "66": [
+            [
+              "declaration",
+              1,
+              0,
+              296,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              296,
+              0
+            ]
+          ],
+          "67": [
+            [
+              "declaration",
+              1,
+              0,
+              72,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              72,
+              0
+            ]
+          ],
+          "68": [
+            [
+              "declaration",
+              1,
+              0,
+              76,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              76,
+              0
+            ]
+          ],
+          "69": [
+            [
+              "declaration",
+              1,
+              0,
+              80,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              80,
+              0
+            ]
+          ],
+          "7": [
+            [
+              "declaration",
+              1,
+              0,
+              48,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              48,
+              0
+            ]
+          ],
+          "8": [
+            [
+              "declaration",
+              1,
+              0,
+              84,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              84,
+              0
+            ]
+          ],
+          "9": [
+            [
+              "declaration",
+              1,
+              0,
+              88,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              88,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "property": "actual_numeric_body_contract",
+        "test": "test_literal_body_kernel_can_certify_empty_without_inventing_it[captured1]",
+        "value": [
+          {
+            "actual_program_units": 140,
+            "kind": "bytes",
+            "result": 0,
+            "size": 8,
+            "start": 28
+          },
+          {
+            "actual_program_units": 140,
+            "kind": "bytes",
+            "result": 0,
+            "size": 4,
+            "start": 36
+          }
+        ]
+      },
+      {
+        "property": "native_comparison",
+        "test": "test_selected_slots_equal_full_native_and_charge_cost[captured2]",
+        "value": {
+          "after_native": {
+            "allocation_instrumented": true,
+            "body_contracts": [
+              {
+                "actual_program_units": 12,
+                "kind": "bytes",
+                "result": 0,
+                "size": 8,
+                "start": 28
+              },
+              {
+                "actual_program_units": 12,
+                "kind": "bytes",
+                "result": 0,
+                "size": 4,
+                "start": 36
+              },
+              {
+                "actual_program_units": 12,
+                "kind": "structured_data",
+                "result": -1,
+                "size": 4,
+                "start": 40
+              }
+            ],
+            "requested_bytes": 76332,
+            "requests": 16,
+            "status": "accepted"
+          },
+          "changed_policy_families": [
+            "absolute_code_labels"
+          ],
+          "count": 0,
+          "disk": true,
+          "full": {
+            "allocation_instrumented": true,
+            "body_contracts": [
+              {
+                "actual_program_units": 12,
+                "kind": "bytes",
+                "result": 0,
+                "size": 8,
+                "start": 28
+              },
+              {
+                "actual_program_units": 12,
+                "kind": "bytes",
+                "result": 0,
+                "size": 4,
+                "start": 36
+              },
+              {
+                "actual_program_units": 12,
+                "kind": "structured_data",
+                "result": -1,
+                "size": 4,
+                "start": 40
+              }
+            ],
+            "requested_bytes": 76397,
+            "requests": 16,
+            "status": "accepted"
+          },
+          "full_work": {
+            "arrays": 8,
+            "body_array_owned_bytes": 1020,
+            "body_cells": 3,
+            "body_owner_rows": 1,
+            "body_relocation_rows": 0,
+            "body_snapshot_copy_bytes": 1020,
+            "borrowed_ffi_bytes": 47844,
+            "owned_array_requested_bytes": 55652,
+            "serialized_output_bytes": 8288,
+            "symbols": 6,
+            "uses": 31
+          },
+          "materialized_document_bytes": 51571,
+          "normal_lifecycle": true,
+          "selected": {
+            "allocation_instrumented": true,
+            "body_contracts": [],
+            "requested_bytes": 12286,
+            "requests": 10,
+            "status": "accepted"
+          },
+          "selected_slots": [
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              1,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                3,
+                0,
+                28
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              1,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              2,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ]
+          ],
+          "selected_work": {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 5728,
+            "owned_array_requested_bytes": 6688,
+            "serialized_output_bytes": 1397,
+            "symbols": 1,
+            "uses": 6
+          },
+          "source_units": 12
+        }
+      },
+      {
+        "property": "binding_counterexample",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured2]",
+        "value": {
+          "aliases": [
+            [
+              {
+                "declaration_kind": 0,
+                "declaration_ordinal": 0,
+                "name": "abs_0_00001000",
+                "offset": 0,
+                "origin": 1,
+                "section": 0
+              },
+              {
+                "declaration_kind": 0,
+                "declaration_ordinal": 0,
+                "name": "loc_0_00000000",
+                "offset": 0,
+                "origin": 1,
+                "section": 0
+              }
+            ]
+          ],
+          "owner": "main"
+        }
+      },
+      {
+        "property": "native_definition_roles",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured2]",
+        "value": {
+          "0": [
+            [
+              "declaration",
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              0,
+              0
+            ]
+          ],
+          "1": [
+            [
+              "declaration",
+              1,
+              0,
+              22,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              22,
+              0
+            ]
+          ],
+          "2": [
+            [
+              "declaration",
+              1,
+              0,
+              28,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              28,
+              0
+            ]
+          ],
+          "3": [
+            [
+              "declaration",
+              1,
+              0,
+              36,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              36,
+              0
+            ]
+          ],
+          "4": [
+            [
+              "declaration",
+              1,
+              0,
+              40,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              40,
+              0
+            ]
+          ],
+          "5": [
+            [
+              "label",
+              0,
+              0,
+              1
+            ]
+          ]
+        }
+      },
+      {
+        "property": "actual_numeric_body_contract",
+        "test": "test_literal_body_kernel_can_certify_empty_without_inventing_it[captured2]",
+        "value": [
+          {
+            "actual_program_units": 12,
+            "kind": "bytes",
+            "result": 0,
+            "size": 8,
+            "start": 28
+          },
+          {
+            "actual_program_units": 12,
+            "kind": "bytes",
+            "result": 0,
+            "size": 4,
+            "start": 36
+          }
+        ]
+      },
+      {
+        "property": "native_comparison",
+        "test": "test_selected_slots_equal_full_native_and_charge_cost[captured3]",
+        "value": {
+          "after_native": {
+            "allocation_instrumented": true,
+            "body_contracts": [
+              {
+                "actual_program_units": 140,
+                "kind": "bytes",
+                "result": 0,
+                "size": 8,
+                "start": 28
+              },
+              {
+                "actual_program_units": 140,
+                "kind": "bytes",
+                "result": 0,
+                "size": 4,
+                "start": 36
+              },
+              {
+                "actual_program_units": 140,
+                "kind": "structured_data",
+                "result": -1,
+                "size": 4,
+                "start": 40
+              }
+            ],
+            "requested_bytes": 936718,
+            "requests": 52,
+            "status": "accepted"
+          },
+          "changed_policy_families": [
+            "absolute_code_labels"
+          ],
+          "count": 64,
+          "disk": true,
+          "full": {
+            "allocation_instrumented": true,
+            "body_contracts": [
+              {
+                "actual_program_units": 140,
+                "kind": "bytes",
+                "result": 0,
+                "size": 8,
+                "start": 28
+              },
+              {
+                "actual_program_units": 140,
+                "kind": "bytes",
+                "result": 0,
+                "size": 4,
+                "start": 36
+              },
+              {
+                "actual_program_units": 140,
+                "kind": "structured_data",
+                "result": -1,
+                "size": 4,
+                "start": 40
+              }
+            ],
+            "requested_bytes": 936783,
+            "requests": 52,
+            "status": "accepted"
+          },
+          "full_work": {
+            "arrays": 8,
+            "body_array_owned_bytes": 1020,
+            "body_cells": 3,
+            "body_owner_rows": 1,
+            "body_relocation_rows": 0,
+            "body_snapshot_copy_bytes": 1020,
+            "borrowed_ffi_bytes": 691684,
+            "owned_array_requested_bytes": 788324,
+            "serialized_output_bytes": 61698,
+            "symbols": 70,
+            "uses": 159
+          },
+          "materialized_document_bytes": 317164,
+          "normal_lifecycle": true,
+          "selected": {
+            "allocation_instrumented": true,
+            "body_contracts": [],
+            "requested_bytes": 12286,
+            "requests": 10,
+            "status": "accepted"
+          },
+          "selected_slots": [
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                1,
+                0,
+                0
+              ],
+              1,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                3,
+                0,
+                28
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              0,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              1,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ],
+            [
+              [
+                4,
+                0,
+                0
+              ],
+              2,
+              0,
+              [
+                [
+                  "declaration_kind",
+                  0
+                ],
+                [
+                  "declaration_ordinal",
+                  0
+                ],
+                [
+                  "name",
+                  "abs_0_0000101C"
+                ],
+                [
+                  "offset",
+                  28
+                ],
+                [
+                  "origin",
+                  1
+                ],
+                [
+                  "section",
+                  0
+                ]
+              ]
+            ]
+          ],
+          "selected_work": {
+            "arrays": 6,
+            "borrowed_ffi_bytes": 5728,
+            "owned_array_requested_bytes": 6688,
+            "serialized_output_bytes": 1397,
+            "symbols": 1,
+            "uses": 6
+          },
+          "source_units": 140
+        }
+      },
+      {
+        "property": "binding_counterexample",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured3]",
+        "value": {
+          "aliases": [
+            [
+              {
+                "declaration_kind": 0,
+                "declaration_ordinal": 0,
+                "name": "abs_0_00001000",
+                "offset": 0,
+                "origin": 1,
+                "section": 0
+              },
+              {
+                "declaration_kind": 0,
+                "declaration_ordinal": 0,
+                "name": "loc_0_00000000",
+                "offset": 0,
+                "origin": 1,
+                "section": 0
+              }
+            ]
+          ],
+          "owner": "main"
+        }
+      },
+      {
+        "property": "native_definition_roles",
+        "test": "test_native_defining_slots_distinguish_same_target_aliases[captured3]",
+        "value": {
+          "0": [
+            [
+              "declaration",
+              1,
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              0,
+              0
+            ]
+          ],
+          "1": [
+            [
+              "declaration",
+              1,
+              0,
+              22,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              22,
+              0
+            ]
+          ],
+          "10": [
+            [
+              "declaration",
+              1,
+              0,
+              92,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              92,
+              0
+            ]
+          ],
+          "11": [
+            [
+              "declaration",
+              1,
+              0,
+              96,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              96,
+              0
+            ]
+          ],
+          "12": [
+            [
+              "declaration",
+              1,
+              0,
+              100,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              100,
+              0
+            ]
+          ],
+          "13": [
+            [
+              "declaration",
+              1,
+              0,
+              104,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              104,
+              0
+            ]
+          ],
+          "14": [
+            [
+              "declaration",
+              1,
+              0,
+              108,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              108,
+              0
+            ]
+          ],
+          "15": [
+            [
+              "declaration",
+              1,
+              0,
+              112,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              112,
+              0
+            ]
+          ],
+          "16": [
+            [
+              "declaration",
+              1,
+              0,
+              116,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              116,
+              0
+            ]
+          ],
+          "17": [
+            [
+              "declaration",
+              1,
+              0,
+              120,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              120,
+              0
+            ]
+          ],
+          "18": [
+            [
+              "declaration",
+              1,
+              0,
+              52,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              52,
+              0
+            ]
+          ],
+          "19": [
+            [
+              "declaration",
+              1,
+              0,
+              124,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              124,
+              0
+            ]
+          ],
+          "2": [
+            [
+              "declaration",
+              1,
+              0,
+              28,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              28,
+              0
+            ]
+          ],
+          "20": [
+            [
+              "declaration",
+              1,
+              0,
+              128,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              128,
+              0
+            ]
+          ],
+          "21": [
+            [
+              "declaration",
+              1,
+              0,
+              132,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              132,
+              0
+            ]
+          ],
+          "22": [
+            [
+              "declaration",
+              1,
+              0,
+              136,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              136,
+              0
+            ]
+          ],
+          "23": [
+            [
+              "declaration",
+              1,
+              0,
+              140,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              140,
+              0
+            ]
+          ],
+          "24": [
+            [
+              "declaration",
+              1,
+              0,
+              144,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              144,
+              0
+            ]
+          ],
+          "25": [
+            [
+              "declaration",
+              1,
+              0,
+              148,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              148,
+              0
+            ]
+          ],
+          "26": [
+            [
+              "declaration",
+              1,
+              0,
+              152,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              152,
+              0
+            ]
+          ],
+          "27": [
+            [
+              "declaration",
+              1,
+              0,
+              156,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              156,
+              0
+            ]
+          ],
+          "28": [
+            [
+              "declaration",
+              1,
+              0,
+              160,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              160,
+              0
+            ]
+          ],
+          "29": [
+            [
+              "declaration",
+              1,
+              0,
+              56,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              56,
+              0
+            ]
+          ],
+          "3": [
+            [
+              "declaration",
+              1,
+              0,
+              36,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              36,
+              0
+            ]
+          ],
+          "30": [
+            [
+              "declaration",
+              1,
+              0,
+              164,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              164,
+              0
+            ]
+          ],
+          "31": [
+            [
+              "declaration",
+              1,
+              0,
+              168,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              168,
+              0
+            ]
+          ],
+          "32": [
+            [
+              "declaration",
+              1,
+              0,
+              172,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              172,
+              0
+            ]
+          ],
+          "33": [
+            [
+              "declaration",
+              1,
+              0,
+              176,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              176,
+              0
+            ]
+          ],
+          "34": [
+            [
+              "declaration",
+              1,
+              0,
+              180,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              180,
+              0
+            ]
+          ],
+          "35": [
+            [
+              "declaration",
+              1,
+              0,
+              184,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              184,
+              0
+            ]
+          ],
+          "36": [
+            [
+              "declaration",
+              1,
+              0,
+              188,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              188,
+              0
+            ]
+          ],
+          "37": [
+            [
+              "declaration",
+              1,
+              0,
+              192,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              192,
+              0
+            ]
+          ],
+          "38": [
+            [
+              "declaration",
+              1,
+              0,
+              196,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              196,
+              0
+            ]
+          ],
+          "39": [
+            [
+              "declaration",
+              1,
+              0,
+              200,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              200,
+              0
+            ]
+          ],
+          "4": [
+            [
+              "declaration",
+              1,
+              0,
+              40,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              40,
+              0
+            ]
+          ],
+          "40": [
+            [
+              "declaration",
+              1,
+              0,
+              60,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              60,
+              0
+            ]
+          ],
+          "41": [
+            [
+              "declaration",
+              1,
+              0,
+              204,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              204,
+              0
+            ]
+          ],
+          "42": [
+            [
+              "declaration",
+              1,
+              0,
+              208,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              208,
+              0
+            ]
+          ],
+          "43": [
+            [
+              "declaration",
+              1,
+              0,
+              212,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              212,
+              0
+            ]
+          ],
+          "44": [
+            [
+              "declaration",
+              1,
+              0,
+              216,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              216,
+              0
+            ]
+          ],
+          "45": [
+            [
+              "declaration",
+              1,
+              0,
+              220,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              220,
+              0
+            ]
+          ],
+          "46": [
+            [
+              "declaration",
+              1,
+              0,
+              224,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              224,
+              0
+            ]
+          ],
+          "47": [
+            [
+              "declaration",
+              1,
+              0,
+              228,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              228,
+              0
+            ]
+          ],
+          "48": [
+            [
+              "declaration",
+              1,
+              0,
+              232,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              232,
+              0
+            ]
+          ],
+          "49": [
+            [
+              "declaration",
+              1,
+              0,
+              236,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              236,
+              0
+            ]
+          ],
+          "5": [
+            [
+              "label",
+              0,
+              0,
+              1
+            ]
+          ],
+          "50": [
+            [
+              "declaration",
+              1,
+              0,
+              240,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              240,
+              0
+            ]
+          ],
+          "51": [
+            [
+              "declaration",
+              1,
+              0,
+              64,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              64,
+              0
+            ]
+          ],
+          "52": [
+            [
+              "declaration",
+              1,
+              0,
+              244,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              244,
+              0
+            ]
+          ],
+          "53": [
+            [
+              "declaration",
+              1,
+              0,
+              248,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              248,
+              0
+            ]
+          ],
+          "54": [
+            [
+              "declaration",
+              1,
+              0,
+              252,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              252,
+              0
+            ]
+          ],
+          "55": [
+            [
+              "declaration",
+              1,
+              0,
+              256,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              256,
+              0
+            ]
+          ],
+          "56": [
+            [
+              "declaration",
+              1,
+              0,
+              260,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              260,
+              0
+            ]
+          ],
+          "57": [
+            [
+              "declaration",
+              1,
+              0,
+              264,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              264,
+              0
+            ]
+          ],
+          "58": [
+            [
+              "declaration",
+              1,
+              0,
+              268,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              268,
+              0
+            ]
+          ],
+          "59": [
+            [
+              "declaration",
+              1,
+              0,
+              272,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              272,
+              0
+            ]
+          ],
+          "6": [
+            [
+              "declaration",
+              1,
+              0,
+              44,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              44,
+              0
+            ]
+          ],
+          "60": [
+            [
+              "declaration",
+              1,
+              0,
+              276,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              276,
+              0
+            ]
+          ],
+          "61": [
+            [
+              "declaration",
+              1,
+              0,
+              280,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              280,
+              0
+            ]
+          ],
+          "62": [
+            [
+              "declaration",
+              1,
+              0,
+              68,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              68,
+              0
+            ]
+          ],
+          "63": [
+            [
+              "declaration",
+              1,
+              0,
+              284,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              284,
+              0
+            ]
+          ],
+          "64": [
+            [
+              "declaration",
+              1,
+              0,
+              288,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              288,
+              0
+            ]
+          ],
+          "65": [
+            [
+              "declaration",
+              1,
+              0,
+              292,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              292,
+              0
+            ]
+          ],
+          "66": [
+            [
+              "declaration",
+              1,
+              0,
+              296,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              296,
+              0
+            ]
+          ],
+          "67": [
+            [
+              "declaration",
+              1,
+              0,
+              72,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              72,
+              0
+            ]
+          ],
+          "68": [
+            [
+              "declaration",
+              1,
+              0,
+              76,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              76,
+              0
+            ]
+          ],
+          "69": [
+            [
+              "declaration",
+              1,
+              0,
+              80,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              80,
+              0
+            ]
+          ],
+          "7": [
+            [
+              "declaration",
+              1,
+              0,
+              48,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              48,
+              0
+            ]
+          ],
+          "8": [
+            [
+              "declaration",
+              1,
+              0,
+              84,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              84,
+              0
+            ]
+          ],
+          "9": [
+            [
+              "declaration",
+              1,
+              0,
+              88,
+              0,
+              0
+            ],
+            [
+              "label",
+              0,
+              88,
+              0
+            ]
+          ]
+        }
+      },
+      {
+        "property": "actual_numeric_body_contract",
+        "test": "test_literal_body_kernel_can_certify_empty_without_inventing_it[captured3]",
+        "value": [
+          {
+            "actual_program_units": 140,
+            "kind": "bytes",
+            "result": 0,
+            "size": 8,
+            "start": 28
+          },
+          {
+            "actual_program_units": 140,
+            "kind": "bytes",
+            "result": 0,
+            "size": 4,
+            "start": 36
+          }
+        ]
+      }
+    ]
+  },
+  "design": {
+    "comparison": {
+      "add_reverse_overlay": "rejected as the implementation unit: index over visible incoming rows misses namespace definitions, mirrored emitter slots, declaration/body/alias/entry and negative semantic uses; keeping named outputs also retains native recapture and per-consumer rename rewrites. Work is added or shifted, not removed",
+      "normalized_primary": "chosen: one spelling/value definition per binding, accepted outputs hold typed binding/target references; existing native slot resolver/emitter, solver and atomic root remain. Semantic and incoming selections consume the same owned relations",
+      "retain_current": "correct functional owned-cell workflow; label save still materializes 55 to 631 definition rows, replans 12 to 140 cells and supplies 9 to 137 CFG instructions; selected incoming query enumerates all owner cells"
+    },
+    "cost_accounting": {
+      "added": "admission emits all complete contributions and reverse routes in its existing one pass; semantic edits pay old/new affected edge deltas and authenticated ancestry; storage increases by reverse alias headers/keys and must be measured",
+      "bounds": "O(affected producers + actual dependent outputs + authenticated route ancestry), with independent code/owner/history axes. Truly broad closures are explicit; unknown closure refuses instead of an ordinary whole rebuild fallback",
+      "ceilings": "unchanged v27 route/node/hash/parse/write/barrier and writer-lock caps, native350/entry49 bytes/count ceilings and 250ms actual normal usable budget. Existing field disk64 route994 leaves30 within1024; adding metadata to the old path is not presumed to fit",
+      "measurement_limits": "native helper requested/owned capacity and recorded body-copy bytes are not peak/live memory or whole save CPU/IO. borrowed_ffi_bytes is the existing kernel formula, not all Python/program buffers. No hardware-cache benefit measured",
+      "not_hidden": "ordinary reopen/inspect may not reconstruct a graph or run whole-body classification. Current numeric body helper loops the actual program units; moving it to every ordinary query would merely relocate a full scan",
+      "removed_if_adopted": "names-only mutation changes binding/name occupancy once; does not hydrate/rederive unrelated source or rewrite each consumer spelling. Selected incoming reads fetch matching producer cells, not all 12/140 cells. Full/selected capture equality is prerequisite evidence, not this adoption"
+    },
+    "decision": "normalize the single accepted primary around binding definitions and owned typed use slots; reverse aliases are authenticated routes to those same contributions, not independently writable facts",
+    "first_connected_slice": [
+      "one fresh append admission emits normalized full and selected contributions for real instruction/static/declaration/literal and supported structured bodies; unsupported alias/opaque domains stay explicit unknown/refused",
+      "same raw/disk owner supports field/type/call edit, authored rename and normal incoming/outgoing/source readback without second admission, whole-owner reconstruction or another command",
+      "original four label reds plus primary binding/incoming reds green; add/remove/reinterpret contributions, alias versus same-address overlay, namespace insert/collision, non-LIFO inverse/restart and two-client disjoint/shared conflicts preserved",
+      "independent code/owner/history and genuinely broad controls, current/frozen mutation/corruption/absence/pin/crash and original resource/index gates pass before retaining the new layout",
+      "then one frozen all-member native/vasm proof and matched paced live/cold heavy disk64 timings with CPU/allocation/copy/index/I/O phases; integrated qualification once intended scenarios actually reach assertions"
+    ],
+    "identities": {
+      "binding": "producer-qualified stable authored subject; name/namespace occupancy and source placement are values, not ID. Existing approved continuing-ID/delete-recreate/inverse rule applies. Generated definitions require explicit native defining producer/role and inherited binding claims, not name or current coordinate alone",
+      "producer": "canonical owner plus stable accepted region/site/declaration subject and typed slot role/occurrence; transient native row/ordinal lowered only within the authenticated operation",
+      "shared_output": "definition contributions retain complete producer support and multiplicity. Do not pick an incidental producer as identity or infer deletion from one contributor withdrawing",
+      "target": "separate canonical owner-qualified physical source cell or nominal semantic subject. Same address in overlay is different; two spellings at one physical target remain distinct bindings"
+    },
+    "ownership_and_lifetimes": [
+      "full and selected producers return the same owned contribution schema and imported binding table; selected masks state which outputs are replaced and which definitions are imports",
+      "entry, physical owner, type, call and source writers use this handoff; adding/moving/removing a producer atomically replaces its old contribution and reverse aliases",
+      "operation owns one compact participant/read set and contiguous native local binding/use arrays; accepted committed records remain immutable; no per-cell allocator, global graph, resident symbol cache or alternate solver",
+      "current native Use is 20 bytes and Symbol is 276 bytes. IDs can be local array indexes during a call, but portable identity is never that index",
+      "the existing emitter mutates transient name buffers during resolution, so a selected mutable scratch copy remains necessary with its current ABI. Frozen readers never borrow it"
+    ],
+    "precise_current_boundary": "native defining slots and bare numeric-body kernel provide the prerequisites for the simple scene. The missing subsystem is the shared portable definition/contribution authority through full/selected writers, atomic publication and readers. No native missing-field or inline-ID obstacle is invented; owner-backed bodies/aliases/entries still need explicit producer completeness and authenticated imports",
+    "primary_records": [
+      "definition: binding subject, canonical owner/namespace, spelling, target subject, semantic value and complete defining contributions",
+      "output cell/region: existing typed payload with symbolic slots referencing binding subjects, plus producer-owned read/write/use and removal contributions",
+      "namespace key: authenticated occupancy alias to definition subject; absent key is an exact negative claim under a complete domain",
+      "reverse key: target subject / binding subject / producer subject, routing to the single owned contribution. Group mirrored emitter slots with explicit roles, retain occurrence multiplicity and actual reference-query visibility",
+      "unknown-domain key: scoped unknown source-name, namespace, alias, entry, memory/call/escape domain; absent, complete-empty and unknown remain distinct. Unknown cannot be erased by payload coverage"
+    ],
+    "retire_together": [
+      "normal accepted-primary named source DTO reconstruction and source_globals expression/label/declaration copies as competing spelling authorities; retain cold interchange projection only",
+      "partial v1 identifier metadata as a permission proof and optional competing symbol-program admission/rename lane",
+      "whole owner _source_references/interchange for a selected incoming scope",
+      "whole-owner label preparation, whole name fingerprints and independently rebuilt label/type consumer sets for certified operations",
+      "special @call reverse catalogue once equivalent call roles live in the same complete contribution relation; no indefinite dual writing"
+    ],
+    "runtime_change_this_checkpoint": false,
+    "selection_and_publication": [
+      "discover exact target/binding reverse range, namespace old/new occupancy, complete producer/region boundary and all positive/negative semantic imports; native references alone are not a solver dependency proof",
+      "same exact root can reuse operation-owned selected evidence; a moved root revalidates range membership (including newly inserted consumers), namespace absence and touched input values; true shared changes refuse/reanalyse",
+      "semantic claims may distinguish presentation spelling from semantic value only through explicit producer field ownership. Never refresh a stale proof digest after rename",
+      "prepare complete outputs and routes off lock, seal exact consumed/new extents, then retain the existing fresh original/tool/data and exact HEAD guard plus crash order under the one publisher",
+      "each later request establishes its own authenticated frame/pin. Persistent relation is committed state, not protection reused across requests. Exact frozen roots and logical inverse remain unchanged"
+    ],
+    "status": "chosen replacement contract and deciding tests; no runtime/schema adoption or closed workflow gate"
+  },
+  "engine_sha256": "4021cc5fc77dc707cbfe938e0c911b587e2ed40934766799f041de4b7f0401e4",
+  "independent_axes_not_claimed": {
+    "new_deciding_matrix": "raw-code and canonical-disk-code at 0/64 only",
+    "new_label_owner_and_history_axes": "not executed or qualified; required before adopting the normalized representation",
+    "new_matched_timing": "unexecuted; no complete replacement implementation yet",
+    "prior_owner_axis_constraint": {
+      "disk_owners64": {
+        "locked_index_hash_bytes": 204755,
+        "native_requests": 350,
+        "nodes": 5176,
+        "point_routes": 704,
+        "range_routes": 290
+      },
+      "engine": "4021cc5f\u2026401e4",
+      "operation": "existing active type rename, not this label scene",
+      "receipt": "docs/validation/restore-authored-mutation-ownership-v1.json",
+      "source": "precursor and90c6e725 sentinels as recorded there"
+    }
+  },
+  "original_four_label_reds": {
+    "cases": [
+      {
+        "reason": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: AUTHORED LABEL FRONTIER: complete name/consumer proof missing; whole-owner document read",
+        "status": "fail",
+        "test": "test_normal_plain_label_affected_work_remains_red[0-False]"
+      },
+      {
+        "reason": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: AUTHORED LABEL FRONTIER: complete name/consumer proof missing; whole-owner document read",
+        "status": "fail",
+        "test": "test_normal_plain_label_affected_work_remains_red[0-True]"
+      },
+      {
+        "reason": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: AUTHORED LABEL FRONTIER: complete name/consumer proof missing; whole-owner document read",
+        "status": "fail",
+        "test": "test_normal_plain_label_affected_work_remains_red[64-False]"
+      },
+      {
+        "reason": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: AUTHORED LABEL FRONTIER: complete name/consumer proof missing; whole-owner document read",
+        "status": "fail",
+        "test": "test_normal_plain_label_affected_work_remains_red[64-True]"
+      }
+    ],
+    "elapsed_test_seconds": 6.68,
+    "properties": []
+  },
+  "preflight": "head/remote22413e4b, clean source, matching engine/vasm; allocator counter and fault symbols verified; every compared native snapshot enabled",
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_authored_mutation_contract.py::test_normal_plain_label_affected_work_remains_red",
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_reverse_dependency_contract.py"
+  ],
+  "schema": "restore-reverse-namespace-architecture-v1",
+  "test_contract_source": "507dfa57bd8a13bc705b3fd5d3953c6f1ab02a33",
+  "vasm_sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825"
+}
