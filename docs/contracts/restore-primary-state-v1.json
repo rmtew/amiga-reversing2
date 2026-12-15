@@ -1342,5 +1342,21 @@
     "resources": "Per paired pass87840-byte whole instruction clone removed; no zero-total-copy/peak/cache claim. Foreground333/351 requests at0/64, coupled background688/726 (bounds) or686/724 (source-change).350 and routing caps remain red.",
     "separate_reds": "Materialized field and physical code-label foreground; retained record-range SelectedOwner input boundary exposed at intermediate; broader grammar, multi-owner/history, latency and integrated unqualified.",
     "next": "The source-changing product boundary is closed for this lane. Remaining work is operation-wide cross-root dependency/frontier discovery and publication plus native input/lookup preparation; do not chase351 with a quota patch or skip required third propagation. No new storage/authority design adopted."
+  },
+  "latest_physical_operation_ownership": {
+    "implementation": "e34650c608aadccb07dec3236407e06dcee39dfc",
+    "tests": "bdfef37c",
+    "receipt": "docs/validation/restore-physical-operation-ownership-v1.json",
+    "engine": "8d19b9648e3542336dbc3da569e57b93c893c97b3159d664a75f13592e2623a1",
+    "status": "PARTIAL: single exact-tree operation read owner and native immutable input/scratch lifecycle adopted in covered physical lane. Background native and disk64 whole-save route caps remain RED.",
+    "verified": "Real two clients, three fully charged paired native runs, no discard/retry, count/index and source change, original full oracle, actual foreground/background composite source+references, raw/disk0/64, no unrelated accepted source payload, cold exact non-LIFO inverse and four native+vasm frozen proofs. Fresh consumed/new/original integrity, wrong-root/lifetime/absence, three early/late allocator failures and cleanup, genuine conflicts and foreground notes preserved.",
+    "accounting": "Per-save dispatch/job/current views and each of two real commits separated. Each commit2 file syncs/1 directory sync, lock1/1; unscaled aggregate diagnostic retained. Native counts and bytes sum initial+late propagation for background. Existing350 is NOT per-pass.",
+    "work": "Foreground313-327 requests; background605-633 vs350. Full save+views: raw64985-989 routes, disk641053-1057 vs1024. Nodes/hash/parse/lock caps pass all eight observed rows; six per-save index profiles green and two disk64 route profiles red. Matrix final resource assertion red in all8; not relabelled as passes.",
+    "entry": "Existing raw0/disk0 entry controls46 requests/350035 bytes within unchanged49 limit. Other historical limits remain unchanged, not globally requalified.",
+    "ownership": "One frame/exact-store/tree selection across positive/negative/range/floor consumers; no cross-request cache or second authority. One native operation input shares decode/control/vectors/lookup and solve scratch; fresh policies/imports/outputs and final actual-byte/HEAD guards retained. Allocation faults discard rather than widen through another writer.",
+    "retirement": "Old same-tree rewalking and per-pair immutable decode/control setup removed in this lane; old native API calls one create/invoke/destroy semantic body. Owning output builders cannot be borrowed; no unsafe builder reuse retained.",
+    "remaining": "Fresh before/after policy, SourceAnalysisIR, canonical capture/JSON construction for initial+late runs still dominate background requests. Removing those phases requires authoritative accepted preimage/state ownership, not stale output reuse or fewer charged runs. Disk64 whole-operation routing remains red. Physical shared-field and code-label endpoints, native body-reference rename incomplete,250ms/mutable custody and broad qualification separate.",
+    "validation": "36 safety green/1 existing native body-reference red,16 crash+entry green; shared-type foreground endpoint red and code-label endpoint red; data-layout namespace conflict control green. Matched parent body-reference and immediate header-before_value assertions remain red unchanged. No timing or integrated rerun because resource gate is red.",
+    "memory_limits": "Known FFI construction/retained bytes and named native arena/vector capacities measured; no complete live/peak or total memcpy/hardware cache claim. Native requested bytes are actual requests, not resident memory."
   }
 }
