@@ -56,3 +56,37 @@ def test_selected_member_reads_never_reconstruct_or_visit_unrelated_plan(tmp_pat
             assert c.call('query',member_id='return_view',kind='instructions',limit=1,media_paths=route['media_paths'])['items']
             private=c.call('inspect',member_id='return_view',source_offset=0,input_mode='member',member_paths={'main':str(path)})
             assert private['instructions']==row['instructions']
+
+def test_normal_review_refuses_incomplete_or_foreign_all_member_proof(tmp_path,record_property):
+    import copy,shutil,tempfile
+    from pathlib import Path
+    from tests.test_disk_set import fixture as disk_fixture
+    from tests.restore_workflow.fixture import ROOT,disk_session_fixture
+    from tests.restore_workflow.atomic_reviews import disk_note
+    from tests.restore_workflow.cases import OperationRefusal
+    from amiga_reversing.disasm import restoration_verification as verification
+    root=Path(tempfile.mkdtemp(prefix='restore_proof_closure_',dir=ROOT/'targets'));root.rmdir()
+    results=[]
+    with fixture_backend('append-first'),real_server() as origin:
+        try:
+            _,root,paths,_=disk_fixture(tmp_path,project_root=ROOT,target_name=root.name)
+            c=Session(origin,disk_session_fixture(root,paths));c.call('state',migrate_current_definitions=True)
+            edit=disk_note(c,'main',0,'Exact proof participant control.');head=c.ready()['revision']
+            proof=c.call('verify',expected_revision=head)
+            args=dict(expected_revision=head,member_id='main',action_id=edit['action']['action_id'],decision='accept',reason='Complete proof control.')
+            assert c.call('review',verification_id=proof['receipt_id'],**args)['decision']['action']=='accept_fact'
+            for damage in ('coverage','member','media','alias','placement','alias_offset'):
+                bad=copy.deepcopy(proof);bad.pop('receipt_id',None)
+                if damage=='coverage':bad['coverage']['independent_redecode']=False
+                elif damage=='member':bad['members'].pop('palette')
+                elif damage=='media':bad['media']['custom']['whole_file_exact']=False
+                elif damage=='alias':bad['members']['return_view']['owner']='overlay'
+                elif damage=='placement':bad['coverage']['direct_placements'].pop()
+                else:bad['coverage']['embedded_placements'][0]['owner_source_offset']+=1
+                evidence=verification._persist(root.name,bad,project_root=ROOT)
+                with pytest.raises(OperationRefusal,match='incomplete_verification'):
+                    c.call('review',verification_id=evidence['receipt_id'],**args)
+                results.append(damage)
+            assert c.ready()['revision']==head
+            record_property('all_member_proof_refusals',json.dumps({'refused':results,'matching_actual_native_vasm_proof':proof,'head_unchanged':True}))
+        finally:shutil.rmtree(root,ignore_errors=True)

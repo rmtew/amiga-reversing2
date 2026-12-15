@@ -655,6 +655,36 @@ def _review_identity(project,current,owner,body):
 _REVIEW_ROUTING={'member_id','media_paths','input_mode','member_paths'}
 
 
+def _complete_build_evidence(project,proof):
+    """Consume all claimed proof participants against the admitted input root.
+
+    This is explicit whole-media proof validation, not an ordinary selected
+    read or another build. No media payload, decoder or native solver runs.
+    A content address authenticates a receipt's bytes, not its completeness.
+    """
+    coverage=proof.get('coverage',{});members=proof.get('members',{});media=proof.get('media',{})
+    def refuse():raise ValueError('incomplete_verification: all admitted media/member coverage is required')
+    if coverage.get('complete') is not True or coverage.get('independent_redecode') is not True:refuse()
+    if set(members)!=set(project.plan.members) or set(media)!={m['id'] for m in project.plan.manifest['media']}:refuse()
+    for item in project.plan.manifest['media']:
+        row=media[item['id']]
+        if row.get('sha256')!=item['sha256'] or row.get('whole_file_exact') is not True or row.get('codec_receipt',{}).get('redecoded') is not True:refuse()
+    for name,row in members.items():
+        item=project.plan.members[name];owner,bias=project.plan.owner(name)
+        if row.get('sha256')!=item['sha256'] or row.get('bytes')!=item['size']:refuse()
+        if item['source'] is not None:
+            if row.get('kind')!='independent_assembly' or row.get('native_exact') is not True or row.get('vasm_exact') is not True:refuse()
+        elif (row.get('kind')!='assembled_owner_slice' or row.get('owner')!=owner or row.get('offset')!=bias or row.get('separate_analysis_owner') is not False):refuse()
+    direct=coverage.get('direct_placements',[]);embedded=coverage.get('embedded_placements',[])
+    expected={(m['id'],file,name) for m in project.plan.manifest['media'] for file,name in m['outputs'].items()}
+    if len(direct)!=len(expected) or {(r.get('media'),r.get('file'),r.get('member')) for r in direct}!=expected:refuse()
+    if {r.get('member') for r in direct+embedded}!=set(members):refuse()
+    for row in direct+embedded:
+        name=row['member'];item=project.plan.members[name];owner,bias=project.plan.owner(name)
+        if (row.get('assembly_owner')!=owner or row.get('sha256')!=item['sha256'] or row.get('size')!=item['size'] or
+                row.get('source_offset_bias',row.get('owner_source_offset'))!=bias or not row.get('spans')):refuse()
+
+
 def _review(project,current,owner,body,target_id,*,batch=False):
     from . import restoration_current_reviews as reviews
     from . import restoration_verification as verification
@@ -669,6 +699,7 @@ def _review(project,current,owner,body,target_id,*,batch=False):
                 or proof.get('current_owner_revisions')!=project.manifest['owners']
                 or proof.get('definition_root_pin')!=_root_pin(project)):
             raise ValueError('stale_verification: receipt does not match complete current project')
+        _complete_build_evidence(project,proof)
         reviews.selections(current,ids,bounds=identity['source_bounds'])
         project.validate_inputs();project.fresh()
         return reviews.publish(target_id,project.revision,identity,ids,reason,proof,batch=batch,disk=True,project_root=project.project_root)
