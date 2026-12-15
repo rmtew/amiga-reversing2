@@ -144,8 +144,9 @@ def test_normal_name_frontier_revalidates_concurrent_writer(tmp_path,disk,interf
         else:
             incoming=first.call('query',kind='references',source_offset=40,direction='outgoing')['items']
             assert any(r['target_offset']==28 for r in incoming)
-            with pytest.raises(OperationRefusal,match='runtime/alias.*unknown'):
-                first.call('query',kind='references',source_offset=28,direction='incoming')
+            selected=first.call('query',kind='references',source_offset=28,direction='incoming')
+            assert selected['reference_scope']=='complete_owner_for_unclassified_reverse_domain'
+            assert any(r['source_offset']==40 for r in selected['items'])
 
 
 @pytest.mark.parametrize('users',[1,2,4])
@@ -184,3 +185,52 @@ def test_normal_binding_final_frozen_bytes(tmp_path,disk,record_property):
         assert proof['exact'] and proof['revision']==saved['revision']
         assert proof['definition_root_pin']['revision']==saved['revision']
         record_property('binding_frozen_bytes',json.dumps(proof))
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('interference',['consumer','destination'])
+def test_normal_typed_name_rechecks_new_consumer_or_destination(tmp_path,disk,interference,monkeypatch):
+    from threading import Event
+    from tests.restore_workflow.cases import OperationRefusal
+    from amiga_reversing.tools import definition_region_storage as regions
+    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
+        first=Session(origin,fixture);second=Session(origin,fixture)
+        base=first.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        entered,released=Event(),Event();once=[];evaluate=regions.evaluate
+        def gate(*a,**kw):
+            result=evaluate(*a,**kw)
+            if not once:
+                once.append(True);entered.set();assert released.wait(30)
+            return result
+        row=first.call('inspect',expected_revision=base,source_offset=6,**route)
+        with monkeypatch.context() as local:
+            local.setattr(regions,'evaluate',gate)
+            pending=first.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},
+                parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Prepared exact typed consumer cone.','evidence_refs':[row['locator']['row_key']]},**route)
+            assert entered.wait(15)
+            try:
+                if interference=='consumer':
+                    other=edit(second,route,'target.code.register_seed.add',{'hunk':0,'addr':12,'register':'A1','struct_name':'Pair'})
+                else:
+                    other=edit(second,route,'target.custom_struct.add',{'name':'RenamedPair','size':4,'fields':[{'name':'second','type':'WORD','size':2,'offset':2}]})
+                head=other['revision'];assert not released.is_set()
+            finally:released.set()
+            with pytest.raises(OperationRefusal,match='conflict|changed|namespace|membership'):
+                first.complete(pending,**({'member_id':'main'} if disk else {}))
+        assert first.call('state',**route)['revision']==head
+        assert 'Pair_second' in str(second.call('inspect',source_offset=6,expected_revision=head,**route))
+        if interference=='consumer':assert 'Pair_second' in str(second.call('inspect',source_offset=12,expected_revision=head,**route))
+        full_oracle(fixture,route)
+
+
+def test_binding_schema_requires_fresh_admission_without_implicit_conversion(tmp_path):
+    from amiga_reversing.tools import definition_append_current as primary
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True,storage_backend='append-first')
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT)
+            current.store.commit({current.owner+primary.SEP+'layout':'accepted-program-family-v1'},expected=current.root_binding)
+            head=current.store.head_bytes();size=current.store.data.stat().st_size
+        with resources.operation(),pytest.raises(ValueError,match='fresh keyed append layout|fresh keyed append|fresh keyed.*layout'):
+            append.open_current(fixture['root'],route,ROOT)
+        assert current.store.head_bytes()==head and current.store.data.stat().st_size==size

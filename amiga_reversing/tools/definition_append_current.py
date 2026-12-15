@@ -13,7 +13,7 @@ from . import definition_policy_records as policies,definition_owned_program as 
 
 _SOURCE=Path(__file__);_SOURCE_SHA=hashlib.sha256(_SOURCE.read_bytes()).hexdigest()
 SEP='\x1f'
-FAMILY_SCHEMA='accepted-program-family-v1'
+FAMILY_SCHEMA='accepted-program-family-v2'
 def rk(owner,group,key):return owner+SEP+'r'+SEP+group+SEP+key
 def mk(owner,group,key):return rk(owner,group,key)  # metadata is the primary entry header
 def sk(owner,group):return owner+SEP+'g'+SEP+group

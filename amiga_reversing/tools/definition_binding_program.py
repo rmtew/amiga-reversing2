@@ -469,7 +469,8 @@ def prepare_rename(current,directory,source,intents,comments,pending):
     from amiga_reversing.disasm.effective_metadata import reduce_definition_label_intent,LABEL_DATA_POLICY_KEYS
     if comments or len(intents)!=1 or intents[0][0]!='label.rename':raise ValueError('binding replacement requires one authored naming intent')
     state=current.store.get(current.tree,marker(current.owner))
-    if state is None or state.get('source_names')!='complete':raise ValueError('unknown source-name contribution; explicit wider producer required')
+    if state is None or state.get('source_names')!='complete' or state.get('runtime_references')!='complete_empty':
+        raise ValueError('unknown source-name/runtime contribution; explicit wider producer required')
     request=intents[0][1]['label'];domain=request.get('address_domain','source');address=request['addr']
     offset=address if domain=='source' else address-current.manifest['header']['context']['load_address']
     if request.get('hunk',0)!=0 or not 0<=offset<len(current.raw):raise ValueError('binding context has no canonical source owner')

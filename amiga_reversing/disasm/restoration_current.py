@@ -1179,20 +1179,27 @@ def _references(current, body):
     if 'symbol' in body and (not isinstance(symbol, str) or not symbol or len(symbol) > 256):
         raise ValueError('symbol must be a nonempty string of at most 256 characters')
     items = []
+    reference_scope='accepted_owner'
     if (getattr(current.store,'backend',None)=='append-first' and direction=='incoming' and offset is not None):
         from amiga_reversing.tools.definition_binding_program import incoming_sources
         from amiga_reversing.tools.definition_binding_program import marker
         from amiga_reversing.tools import definition_physical_policy as physical
         state=current.store.get(current.tree,marker(current.owner))
-        if state is None or state.get('source_names')!='complete' or state.get('runtime_references')!='complete_empty':
-            raise ValueError('incoming reference runtime/alias contribution is unknown')
-        cells=incoming_sources(current,section,offset,symbol=symbol)
-        from amiga_reversing.tools.definition_owned_program import unit
-        layouts={}
-        for cell in cells:
-            for row in physical.intersect(current,'data_block_layouts',section,cell[1],cell[1]+cell[2]):
-                layouts[repr(row)]=row
-        records=_source_reference_records(current,[unit(c) for c in cells],[e for c in cells for e in c[5]],layout_rows=list(layouts.values()),runtime_rows=[])
+        if state is not None and state.get('source_names')=='complete' and state.get('runtime_references')=='complete_empty':
+            cells=incoming_sources(current,section,offset,symbol=symbol)
+            from amiga_reversing.tools.definition_owned_program import unit
+            layouts={}
+            for cell in cells:
+                for row in physical.intersect(current,'data_block_layouts',section,cell[1],cell[1]+cell[2]):
+                    layouts[repr(row)]=row
+            records=_source_reference_records(current,[unit(c) for c in cells],[e for c in cells for e in c[5]],layout_rows=list(layouts.values()),runtime_rows=[])
+            reference_scope='selected_owned_bindings'
+        else:
+            # Same accepted primary and reader, deliberately wider: saved
+            # runtime/alias records are known, but their selected reverse
+            # coverage is not certified. Never substitute an empty result.
+            records=_source_references(current)
+            reference_scope='complete_owner_for_unclassified_reverse_domain'
     else:records=_source_references(current,outgoing_source=offset if direction=='outgoing' else None)
     for row in records:
         if direction == 'incoming' and row.get('xref_generation_mode') == 'source_only':
@@ -1208,10 +1215,12 @@ def _references(current, body):
             continue
         if (direction in ('incoming', 'both') and incoming) or (direction in ('outgoing', 'both') and outgoing):
             items.append(row)
-    return _envelope(_page(items, page_offset, limit, 'accepted source operands and pointer expressions',
+    result=_envelope(_page(items, page_offset, limit, 'accepted source operands and pointer expressions',
                           ['Only accepted source operands, pointer expressions and explicit owner runtime references are included.',
                            'Missing inbound references do not prove dead or unexecuted code.']),
                      _revision(current), filters)
+    result['reference_scope']=reference_scope
+    return result
 
 
 def _read_scope(current,filters):
