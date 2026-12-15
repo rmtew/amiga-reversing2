@@ -1,0 +1,1492 @@
+{
+  "schema": "restore-normal-qualification-checkpoint-v1",
+  "status": "NOT REPLACEMENT READY; scoped caps green, integrated and latency requirements red; one reproduced coverage regression repaired after the frozen baseline",
+  "qualification_source": "a2d6902758db76ff740fc13975fc5cfc0b6158cb",
+  "qualification_engine": {
+    "path": "/workspace/amiga-flat-checkpoint/src/build/libamiga_backend.so",
+    "sha256": "f3b7ef0c750e302edd2301097442a6278064d4c2a003517eac2a805a86851d92"
+  },
+  "qualification_inputs": {
+    "path": "docs/validation/restore-qualification-a2d69027/pins.json.gz",
+    "sha256": "bc35d2010d115a49d258d87c8d8921e08404ce7dd9be46597cbc880d755b979a",
+    "compressed_sha256": "25c6fa31a75c4fbf4cc2b399d8aa47a36c2a8ca9158517de134b1dd91f311be5",
+    "bytes": 75478
+  },
+  "source_freeze": "a2d69027 tracked diff empty, 600 input files pinned before execution. Full integrated inputs and native identity stable; implementation_dirty false. Artifacts and focused repair were created afterward and do not rewrite that pin.",
+  "scope": "Explicit append-first, fresh disposable public/synthetic fixtures only. No old stores, migration, default or authority change, private inputs, FOFT, target edit or merge.",
+  "preflight": {
+    "machine": {
+      "status": "unavailable",
+      "inputs": {},
+      "errors": [
+        "COPPERLINE_ROM is not configured",
+        "reviewed Copperline executable unavailable: ValueError",
+        "boot_rom differs from the reviewed machine input identity",
+        "executable differs from the reviewed machine input identity"
+      ]
+    },
+    "execution": "Both machine cases unexecuted; reviewed Kickstart/Copperline inputs unavailable. Bundled AROS is not substituted or credited. Missing execution endpoint remains unqualified, independently of compatibility tests.",
+    "candidate_native_sha256": "f3b7ef0c750e302edd2301097442a6278064d4c2a003517eac2a805a86851d92",
+    "vasm_sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+    "actual_prior": {
+      "source": "23833c4ca817bc80229ca0ece58e0dac0db7a2e2",
+      "backend_sha256": "b7af68f338d2d8091ebe5b54c256f526a9e7ec2330549c0c76ba24454b428770",
+      "build": "TRACK_ALLOCATIONS=1; debug-prefix-map to original checkout; exact historical b7 digest recovered"
+    }
+  },
+  "integrated": {
+    "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation append --compatibility --receipt <receipt.json>",
+    "runs": 1,
+    "correctness_pass": 18,
+    "correctness_total": 52,
+    "compatibility_pass": 159,
+    "compatibility_total": 159,
+    "inputs_stable": true,
+    "native_backend_identity_stable": true,
+    "implementation_dirty": false,
+    "historical_reference": "docs/validation/restore-owned-diff-integrated-2db770d9.json",
+    "historical_pass": 28,
+    "historical_total": 52,
+    "dispositions": [
+      {
+        "id": "references",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_admission_before_workflow_assertion",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "rename",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: semantic propagation: dependency_conflict: current semantic definitions changed (binding input amiga_restore_contract_tcpduol3\u001fbinding_program); refresh and retry",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail",
+        "actual_prior_23833c4c_b7": {
+          "correctness": "fail",
+          "reason": "OperationRefusal: semantic propagation: dependency_conflict: current semantic definitions changed (binding input amiga_restore_contract_cndk2h0t\u001fbinding_program); refresh and retry"
+        }
+      },
+      {
+        "id": "comments",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "types_create_change_remove",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "layouts_create_change_remove",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "record_binding",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: semantic propagation: physical native metadata coverage is discontinuous or foreign: [(0, 0, 36), (0, 28, 29), (0, 28, 30), (0, 28, 36), (0, 30, 32), (0, 36, 37), (0, 40, 41), (0, 40, 42), (0, 40, 44)]",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail",
+        "actual_prior_23833c4c_b7": {
+          "correctness": "fail",
+          "reason": "OperationRefusal: semantic propagation: accepted physical producer output is incomplete: owned data has non-nominal value or alias interpretation"
+        },
+        "focused_postfix": "initial physical binding and exact current view now passes; whole scenario NOT rerun or credited; later clear/remove remains a separate prior producer gap"
+      },
+      {
+        "id": "code_data_decisions",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "callers_shared_storage",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "AssertionError: no recorded converged input: optional/absent diagnostics are not proof",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail",
+        "actual_prior_23833c4c_b7": {
+          "correctness": "fail",
+          "reason": "AssertionError: no recorded converged input: optional/absent diagnostics are not proof"
+        }
+      },
+      {
+        "id": "durable_undo_reopen",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "concurrent_unrelated",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "concurrent_conflict",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "frozen_verification_overlap",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "unsupported_endpoint_before_intended_assertion",
+        "reason": "AssertionError: old receipt refusal did not identify stale proof (unsupported review is not evidence)",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "disk_set_replacement",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "reader_or_fixture_boundary_before_intended_assertion",
+        "reason": "AssertionError: normal disk state lacks the exact linked-view owner/offset mapping",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "concurrent_semantic_independent",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "fail",
+        "transition": "fail -> pass"
+      },
+      {
+        "id": "data_definition_lifecycle",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "indirect_dependency_refusal",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "code_label_lifecycle",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "shared_code_reachability",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "ordinary_work_scale",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "disk_work_scale",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "ContractFailure: disk ordinary work scales with unrelated input",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "disk_data_owner",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: semantic propagation: invalid or wrong-owner authored type subject",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_equates",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "retained_rsset",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "retained_layout_metadata",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: semantic propagation: physical native metadata coverage is discontinuous or foreign: [(0, 0, 36), (0, 28, 29), (0, 28, 30), (0, 28, 36), (0, 30, 32), (0, 36, 37), (0, 40, 41), (0, 40, 42), (0, 40, 44)]",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail",
+        "focused_postfix": "initial physical binding and exact current view now passes; whole scenario NOT rerun or credited; later clear/remove remains a separate prior producer gap"
+      },
+      {
+        "id": "retained_element_reference",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: semantic propagation: accepted physical producer output is incomplete: owned data has non-nominal value or alias interpretation",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail",
+        "actual_prior_23833c4c_b7": {
+          "correctness": "fail",
+          "reason": "OperationRefusal: semantic propagation: accepted physical producer output is incomplete: owned data has non-nominal value or alias interpretation"
+        }
+      },
+      {
+        "id": "retained_execution_views",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: semantic propagation: accepted physical preimage caller closure unknown",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail",
+        "actual_prior_23833c4c_b7": {
+          "correctness": "fail",
+          "reason": "OperationRefusal: semantic propagation: accepted physical preimage caller closure unknown"
+        }
+      },
+      {
+        "id": "retained_observation_views",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: semantic propagation: accepted physical preimage caller closure unknown",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail"
+      },
+      {
+        "id": "retained_runtime_ranges",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "retained_memory_regions",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: query: analysis_not_ready: accepted source references changed after region analysis",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail",
+        "actual_prior_23833c4c_b7": {
+          "correctness": "fail",
+          "reason": "OperationRefusal: query: analysis_not_ready: accepted source references changed after region analysis"
+        }
+      },
+      {
+        "id": "retained_hardware_inputs",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "AssertionError: converged indexed input unavailable; omission is not unknown proof",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail"
+      },
+      {
+        "id": "retained_source_assets",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_admission_before_workflow_assertion",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_output_policy",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_admission_before_workflow_assertion",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_scoped_routes",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: semantic propagation: physical native metadata coverage is discontinuous or foreign: [(0, 0, 36), (0, 28, 29), (0, 28, 30), (0, 28, 36), (0, 30, 32), (0, 36, 37), (0, 40, 41), (0, 40, 42), (0, 40, 44)]",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail",
+        "focused_postfix": "initial physical binding and exact current view now passes; whole scenario NOT rerun or credited; later clear/remove remains a separate prior producer gap"
+      },
+      {
+        "id": "retained_member_input",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "reader_or_fixture_boundary_before_intended_assertion",
+        "reason": "OperationRefusal: inspect: append requires an accepted canonical owner",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "live_working_session",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "ContractFailure: combined live working session remains unqualified",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_seed_primitives",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "retained_export_transport",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_admission_before_workflow_assertion",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_record_ranges",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: semantic propagation: accepted physical producer output is incomplete: owned data has non-nominal value or alias interpretation",
+        "historical_2db770d9": "pass",
+        "transition": "pass -> fail"
+      },
+      {
+        "id": "disk_record_ranges",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "reader_or_fixture_boundary_before_intended_assertion",
+        "reason": "OperationRefusal: inspect: append requires an accepted canonical owner",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "portable_review_notes",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: interpret: append intent has no owned semantic generation; no storage fallback",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_string_selections",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_admission_before_workflow_assertion",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_asset_pointer_selections",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_admission_before_workflow_assertion",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_code_selections",
+        "a2_correctness": "pass",
+        "a2_latency": "pass",
+        "classification": "assertions_passed",
+        "reason": null,
+        "historical_2db770d9": "pass",
+        "transition": "pass -> pass"
+      },
+      {
+        "id": "retained_atomic_reviews",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "unsupported_endpoint_before_intended_assertion",
+        "reason": "OperationRefusal: review_batch: append fixture operation unsupported; no storage fallback: review_batch",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_local_scope_plans",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_or_contract_assertion_red",
+        "reason": "OperationRefusal: state: accepted native source producer requires wider imports",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_frozen_build",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "reader_or_fixture_boundary_before_intended_assertion",
+        "reason": "OperationRefusal: build: [Errno 2] No such file or directory: '${ROOT}/targets/${TARGET}/manifest.json'",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "retained_allocation_plan",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "product_admission_before_workflow_assertion",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "native_evidence_operations",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "unsupported_endpoint_before_intended_assertion",
+        "reason": "OperationRefusal: behaviour: append fixture operation unsupported; no storage fallback: behaviour",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "legacy_publication_consumers",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "unsupported_endpoint_before_intended_assertion",
+        "reason": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "authored_predicate_review",
+        "a2_correctness": "fail",
+        "a2_latency": "not_qualified",
+        "classification": "unsupported_endpoint_before_intended_assertion",
+        "reason": "AssertionError: normal behaviour endpoint must return an actual evaluation receipt before authored review: {'error': 'append fixture operation unsupported; no storage fallback: behaviour', 'ok': False, 'web_app_contract_version': 2}",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "machine_probe_raw",
+        "a2_correctness": "fail",
+        "a2_latency": "unmeasured",
+        "classification": "unexecuted_machine_prerequisite",
+        "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      },
+      {
+        "id": "machine_probe_disk",
+        "a2_correctness": "fail",
+        "a2_latency": "unmeasured",
+        "classification": "unexecuted_machine_prerequisite",
+        "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity",
+        "historical_2db770d9": "fail",
+        "transition": "fail -> fail"
+      }
+    ],
+    "interpretation": "18 is the exact a2 baseline, not a current post-fix total. Historical 28 belongs to a different source/engine. Six actual-prior focused cases are not a full prior run. No full-suite rerun or inferred passes after the fix."
+  },
+  "scope_caps": {
+    "initial": {
+      "tests": 4,
+      "pass": 4,
+      "failures": []
+    },
+    "postfix": {
+      "tests": 7,
+      "pass": 5,
+      "failures": [
+        {
+          "class": "tests.test_restore_physical_metadata_coverage",
+          "name": "test_metadata_gap_requires_exact_retained_data_ownership[symbolic]",
+          "message": "AssertionError: Regex pattern did not match.\n  Expected regex: 'metadata gap'\n  Actual message: 'source expression escapes its owned site'"
+        },
+        {
+          "class": "tests.test_restore_physical_metadata_coverage",
+          "name": "test_metadata_gap_requires_exact_retained_data_ownership[changed]",
+          "message": "TypeError: immutable definition page"
+        }
+      ]
+    },
+    "interpretation": "Initial four raw0/raw64/disk64/disk-owner64 source-change sentinels pass unchanged caps incl actual current source+references, inverse and frozen bytes where exercised. After repair raw0 and disk64 same sentinels pass. Postfix XML also contains two test-injection setup failures subsequently repaired in controls XML; they are not product or cap failures. Exact-total-equality is diagnostic only, not relabelled green. Linked arbitrary multi-owner work is not proved by owner64."
+  },
+  "prior_active_controls": {
+    "actual_prior": {
+      "tests": 2,
+      "pass": 0,
+      "failures": [
+        {
+          "class": "tests.test_restore_policy_claim_owner",
+          "name": "test_normal_generation_policy_claims_have_one_discovery_owner[False]",
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: source output lacks complete native binding contribution: []"
+        },
+        {
+          "class": "tests.test_restore_policy_claim_owner",
+          "name": "test_normal_generation_policy_claims_have_one_discovery_owner[True]",
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: source output lacks complete native binding contribution: []"
+        }
+      ]
+    },
+    "result": "Both refuse complete native binding contribution on exact prior source23833c4c and recovered byte-identical b7 engine. These are pre-existing admission/producer gaps, not proof of active timing or resource readiness."
+  },
+  "timing": {
+    "driver": "tests/restore_workflow/qualification_paced.py",
+    "driver_versions": "Archived v1 produced original raw rows and disk setup failures; v2 fixes canonical disk member identity observation only. All original failures and repaired rows retained.",
+    "method": "Isolated AB then BA source/engine pairs, authority order mutable,pinned then reversed, one warmup+3 paced measured edit/exact-undo cycles per mode, retained normal CLI/server. Each current view requests actual source and outgoing references; physical affected sites12 and24 both read. No counter observer or profiler in clocks. One fresh server+one-shot CLI per mode per pair; startup/admission/authority/undo recorded separately. No semantic outputs reused.",
+    "durability_clock": "Acknowledged durable job observation upper bound, separate from foreground return and useful source+references. Client CPU is not solver CPU. Cold startup+through-view is retained separately from cold request interval.",
+    "summary": [
+      {
+        "batch": "timings-original.json",
+        "cohort": [
+          "physical",
+          "raw0",
+          "prior",
+          "mutable"
+        ],
+        "n": 6,
+        "usable_under_250ms": 0,
+        "metrics": {
+          "foreground_ms": {
+            "min": 40.1829290058231,
+            "median": 43.27282499798457,
+            "max": 81.67106999462703,
+            "samples": [
+              40.41176600003382,
+              42.89772899937816,
+              46.34184899623506,
+              40.1829290058231,
+              81.67106999462703,
+              43.64792099659098
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 182.87232200236758,
+            "median": 193.4747694976977,
+            "max": 201.89898799435468,
+            "samples": [
+              182.87232200236758,
+              193.72446199849946,
+              193.22507699689595,
+              192.04097500187345,
+              201.89898799435468,
+              197.6982459964347
+            ]
+          },
+          "usable_ms": {
+            "min": 269.3148010002915,
+            "median": 283.73246049523004,
+            "max": 317.16676100040786,
+            "samples": [
+              289.5238249984686,
+              269.3148010002915,
+              283.8556489950861,
+              272.3391480030841,
+              317.16676100040786,
+              283.609271995374
+            ]
+          },
+          "current_view_ms": {
+            "min": 75.59033900179202,
+            "median": 88.27079899856471,
+            "max": 115.26777300605318,
+            "samples": [
+              106.65150299610104,
+              75.59033900179202,
+              90.63057199819013,
+              80.29817300121067,
+              115.26777300605318,
+              85.9110259989393
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-original.json",
+        "cohort": [
+          "physical",
+          "raw0",
+          "prior",
+          "pinned"
+        ],
+        "n": 6,
+        "usable_under_250ms": 6,
+        "metrics": {
+          "foreground_ms": {
+            "min": 12.36934000189649,
+            "median": 16.193908497371012,
+            "max": 21.56801100500161,
+            "samples": [
+              13.78925400058506,
+              17.114474998379592,
+              12.36934000189649,
+              21.56801100500161,
+              15.273341996362433,
+              21.21472499857191
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 140.49690299725626,
+            "median": 151.2281234972761,
+            "max": 177.491372996883,
+            "samples": [
+              166.15895999711938,
+              153.98550599638838,
+              148.47074099816382,
+              143.88373000110732,
+              140.49690299725626,
+              177.491372996883
+            ]
+          },
+          "usable_ms": {
+            "min": 167.0651159947738,
+            "median": 177.67315300079645,
+            "max": 207.34977899701335,
+            "samples": [
+              195.29085399699397,
+              182.57231199822854,
+              172.77399400336435,
+              171.39576299814507,
+              167.0651159947738,
+              207.34977899701335
+            ]
+          },
+          "current_view_ms": {
+            "min": 24.30325300520053,
+            "median": 28.049419499438955,
+            "max": 29.858406000130344,
+            "samples": [
+              29.131893999874592,
+              28.58680600184016,
+              24.30325300520053,
+              27.51203299703775,
+              26.56821299751755,
+              29.858406000130344
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-original.json",
+        "cohort": [
+          "physical",
+          "raw0",
+          "candidate",
+          "mutable"
+        ],
+        "n": 6,
+        "usable_under_250ms": 0,
+        "metrics": {
+          "foreground_ms": {
+            "min": 41.56909100129269,
+            "median": 46.57281600157148,
+            "max": 53.74277500231983,
+            "samples": [
+              49.89442700025393,
+              41.56909100129269,
+              45.36931199982064,
+              53.74277500231983,
+              47.51169199880678,
+              45.63394000433618
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 186.8597789944033,
+            "median": 201.91421899653506,
+            "max": 213.7033649996738,
+            "samples": [
+              186.8597789944033,
+              201.07149699470028,
+              202.75694099836983,
+              213.7033649996738,
+              208.73922299506376,
+              193.1719019994489
+            ]
+          },
+          "usable_ms": {
+            "min": 264.7778449972975,
+            "median": 282.10823950212216,
+            "max": 300.5136380015756,
+            "samples": [
+              264.7778449972975,
+              275.163120997604,
+              281.4057470022817,
+              299.53435200150125,
+              300.5136380015756,
+              282.8107320019626
+            ]
+          },
+          "current_view_ms": {
+            "min": 74.0916240029037,
+            "median": 82.23989650286967,
+            "max": 91.77441500651184,
+            "samples": [
+              77.9180660028942,
+              74.0916240029037,
+              78.64880600391189,
+              85.83098700182745,
+              91.77441500651184,
+              89.63883000251371
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-original.json",
+        "cohort": [
+          "physical",
+          "raw0",
+          "candidate",
+          "pinned"
+        ],
+        "n": 6,
+        "usable_under_250ms": 6,
+        "metrics": {
+          "foreground_ms": {
+            "min": 14.949809999961872,
+            "median": 26.20325299722026,
+            "max": 91.18819000286749,
+            "samples": [
+              14.949809999961872,
+              25.821421993896365,
+              18.27274399693124,
+              91.18819000286749,
+              26.585084000544157,
+              46.77470800379524
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 133.68492200243054,
+            "median": 151.53110699975514,
+            "max": 218.15789199899882,
+            "samples": [
+              133.68492200243054,
+              150.75262499885866,
+              136.4311929937685,
+              218.15789199899882,
+              152.3095890006516,
+              165.2458220050903
+            ]
+          },
+          "usable_ms": {
+            "min": 162.89318099734373,
+            "median": 181.0350779996952,
+            "max": 242.43965699861292,
+            "samples": [
+              169.54202100168914,
+              180.31443499785382,
+              162.89318099734373,
+              242.43965699861292,
+              181.75572100153659,
+              193.6282230017241
+            ]
+          },
+          "current_view_ms": {
+            "min": 24.281764999614097,
+            "median": 28.91426649875939,
+            "max": 35.8570989992586,
+            "samples": [
+              35.8570989992586,
+              29.56180999899516,
+              26.461988003575243,
+              24.281764999614097,
+              29.446132000884973,
+              28.382400996633805
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-disk-repair.json",
+        "cohort": [
+          "physical",
+          "disk64",
+          "prior",
+          "mutable"
+        ],
+        "n": 6,
+        "usable_under_250ms": 0,
+        "metrics": {
+          "foreground_ms": {
+            "min": 54.41100500320317,
+            "median": 68.22217099761474,
+            "max": 98.66696300014155,
+            "samples": [
+              98.66696300014155,
+              98.2077480002772,
+              75.63962900167098,
+              54.41100500320317,
+              56.17076299677137,
+              60.804712993558496
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 232.7889480002341,
+            "median": 266.21482750124414,
+            "max": 354.69335899688303,
+            "samples": [
+              274.4471020050696,
+              257.9825529974187,
+              348.3588650051388,
+              232.7889480002341,
+              239.59421100153122,
+              354.69335899688303
+            ]
+          },
+          "usable_ms": {
+            "min": 333.60235600412125,
+            "median": 379.96772850237903,
+            "max": 461.37558099871967,
+            "samples": [
+              386.05751400609734,
+              373.8779429986607,
+              459.64035599899944,
+              333.60235600412125,
+              345.3476290014805,
+              461.37558099871967
+            ]
+          },
+          "current_view_ms": {
+            "min": 100.81340800388716,
+            "median": 108.98185649784864,
+            "max": 115.89539000124205,
+            "samples": [
+              111.61041200102773,
+              115.89539000124205,
+              111.28149099386064,
+              100.81340800388716,
+              105.7534179999493,
+              106.68222200183664
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-disk-repair.json",
+        "cohort": [
+          "physical",
+          "disk64",
+          "prior",
+          "pinned"
+        ],
+        "n": 6,
+        "usable_under_250ms": 5,
+        "metrics": {
+          "foreground_ms": {
+            "min": 13.804068003082648,
+            "median": 28.964406497834716,
+            "max": 44.32294899743283,
+            "samples": [
+              22.55493000120623,
+              17.699470998195466,
+              13.804068003082648,
+              44.32294899743283,
+              37.89356600464089,
+              35.3738829944632
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 166.85831399809103,
+            "median": 181.71907999931136,
+            "max": 285.01426999719115,
+            "samples": [
+              173.1908240035409,
+              209.45470599690452,
+              166.85831399809103,
+              185.59588999778498,
+              177.84227000083774,
+              285.01426999719115
+            ]
+          },
+          "usable_ms": {
+            "min": 202.12187399738468,
+            "median": 221.19123749871505,
+            "max": 318.37072299822466,
+            "samples": [
+              205.95798900467344,
+              246.35216699971352,
+              202.12187399738468,
+              232.2247089978191,
+              210.157765999611,
+              318.37072299822466
+            ]
+          },
+          "current_view_ms": {
+            "min": 32.31549599877326,
+            "median": 34.31000650016358,
+            "max": 46.62881900003413,
+            "samples": [
+              32.767165001132526,
+              36.897461002808996,
+              35.26355999929365,
+              46.62881900003413,
+              32.31549599877326,
+              33.356453001033515
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-disk-repair.json",
+        "cohort": [
+          "physical",
+          "disk64",
+          "candidate",
+          "mutable"
+        ],
+        "n": 6,
+        "usable_under_250ms": 0,
+        "metrics": {
+          "foreground_ms": {
+            "min": 45.73942699789768,
+            "median": 59.58784150061547,
+            "max": 84.85888599534519,
+            "samples": [
+              49.02810099883936,
+              58.850667999649886,
+              45.73942699789768,
+              84.85888599534519,
+              69.9623460022849,
+              60.32501500158105
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 266.98924000083935,
+            "median": 294.1225759968802,
+            "max": 377.0441890010261,
+            "samples": [
+              266.98924000083935,
+              285.67707799811615,
+              377.0441890010261,
+              306.743576998997,
+              302.5680739956442,
+              285.54184600216104
+            ]
+          },
+          "usable_ms": {
+            "min": 372.5784689959255,
+            "median": 411.0831079960917,
+            "max": 478.03859200212173,
+            "samples": [
+              372.5784689959255,
+              394.6482629980892,
+              478.03859200212173,
+              419.8376029962674,
+              402.32861299591605,
+              426.07205000240356
+            ]
+          },
+          "current_view_ms": {
+            "min": 99.76053900027182,
+            "median": 107.2802069975296,
+            "max": 140.53020400024252,
+            "samples": [
+              105.58922899508616,
+              108.97118499997305,
+              100.99440300109563,
+              113.09402599727036,
+              99.76053900027182,
+              140.53020400024252
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-disk-repair.json",
+        "cohort": [
+          "physical",
+          "disk64",
+          "candidate",
+          "pinned"
+        ],
+        "n": 6,
+        "usable_under_250ms": 0,
+        "metrics": {
+          "foreground_ms": {
+            "min": 16.341277994797565,
+            "median": 18.978016498294892,
+            "max": 43.20684800040908,
+            "samples": [
+              18.129534997569863,
+              43.20684800040908,
+              23.695500996836927,
+              17.56920300249476,
+              19.82649799901992,
+              16.341277994797565
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 216.92831800464774,
+            "median": 223.6823694947816,
+            "max": 327.79170999856433,
+            "samples": [
+              239.260510999884,
+              218.40454399352893,
+              225.0190369959455,
+              216.92831800464774,
+              222.3457019936177,
+              327.79170999856433
+            ]
+          },
+          "usable_ms": {
+            "min": 251.34759000502527,
+            "median": 262.301597995247,
+            "max": 364.5930720012984,
+            "samples": [
+              286.1383279960137,
+              257.14327299647266,
+              267.4599229940213,
+              251.34759000502527,
+              256.85265799984336,
+              364.5930720012984
+            ]
+          },
+          "current_view_ms": {
+            "min": 34.41927200037753,
+            "median": 37.77004550283891,
+            "max": 46.877816996129695,
+            "samples": [
+              46.877816996129695,
+              38.73872900294373,
+              42.44088599807583,
+              34.41927200037753,
+              34.506956006225664,
+              36.801362002734095
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-disk-control.json",
+        "cohort": [
+          "physical",
+          "disk64",
+          "candidate",
+          "pinned"
+        ],
+        "n": 3,
+        "usable_under_250ms": 1,
+        "metrics": {
+          "foreground_ms": {
+            "min": 14.6236049986328,
+            "median": 27.930579999519978,
+            "max": 55.44352700235322,
+            "samples": [
+              14.6236049986328,
+              27.930579999519978,
+              55.44352700235322
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 196.67791000392754,
+            "median": 219.69957499823067,
+            "max": 242.62974700104678,
+            "samples": [
+              196.67791000392754,
+              219.69957499823067,
+              242.62974700104678
+            ]
+          },
+          "usable_ms": {
+            "min": 232.6577769999858,
+            "median": 255.9928199989372,
+            "max": 275.0027290021535,
+            "samples": [
+              232.6577769999858,
+              255.9928199989372,
+              275.0027290021535
+            ]
+          },
+          "current_view_ms": {
+            "min": 32.37298200110672,
+            "median": 35.97986699605826,
+            "max": 36.29324500070652,
+            "samples": [
+              35.97986699605826,
+              36.29324500070652,
+              32.37298200110672
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-disk-control.json",
+        "cohort": [
+          "physical",
+          "disk64",
+          "candidate",
+          "mutable"
+        ],
+        "n": 3,
+        "usable_under_250ms": 0,
+        "metrics": {
+          "foreground_ms": {
+            "min": 57.32217899640091,
+            "median": 59.2333550011972,
+            "max": 81.34086399513762,
+            "samples": [
+              59.2333550011972,
+              81.34086399513762,
+              57.32217899640091
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 260.50898699759273,
+            "median": 263.1465539961937,
+            "max": 283.37650999310426,
+            "samples": [
+              260.50898699759273,
+              263.1465539961937,
+              283.37650999310426
+            ]
+          },
+          "usable_ms": {
+            "min": 363.2669500002521,
+            "median": 363.41208499652566,
+            "max": 394.98635299969465,
+            "samples": [
+              363.2669500002521,
+              363.41208499652566,
+              394.98635299969465
+            ]
+          },
+          "current_view_ms": {
+            "min": 100.26553100033198,
+            "median": 102.75796300265938,
+            "max": 111.60984300659038,
+            "samples": [
+              102.75796300265938,
+              100.26553100033198,
+              111.60984300659038
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-disk-control.json",
+        "cohort": [
+          "physical",
+          "disk64",
+          "prior",
+          "pinned"
+        ],
+        "n": 3,
+        "usable_under_250ms": 1,
+        "metrics": {
+          "foreground_ms": {
+            "min": 14.871480998408515,
+            "median": 24.77419699425809,
+            "max": 28.2258430015645,
+            "samples": [
+              24.77419699425809,
+              14.871480998408515,
+              28.2258430015645
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 168.14411099767312,
+            "median": 239.79830100142863,
+            "max": 243.68538199632894,
+            "samples": [
+              168.14411099767312,
+              239.79830100142863,
+              243.68538199632894
+            ]
+          },
+          "usable_ms": {
+            "min": 205.04760699986946,
+            "median": 274.4430340026156,
+            "max": 275.13041099882685,
+            "samples": [
+              205.04760699986946,
+              274.4430340026156,
+              275.13041099882685
+            ]
+          },
+          "current_view_ms": {
+            "min": 31.445029002497904,
+            "median": 34.64473300118698,
+            "max": 36.903496002196334,
+            "samples": [
+              36.903496002196334,
+              34.64473300118698,
+              31.445029002497904
+            ]
+          }
+        }
+      },
+      {
+        "batch": "timings-disk-control.json",
+        "cohort": [
+          "physical",
+          "disk64",
+          "prior",
+          "mutable"
+        ],
+        "n": 3,
+        "usable_under_250ms": 0,
+        "metrics": {
+          "foreground_ms": {
+            "min": 53.20007700356655,
+            "median": 64.15069699869491,
+            "max": 72.448845996405,
+            "samples": [
+              53.20007700356655,
+              72.448845996405,
+              64.15069699869491
+            ]
+          },
+          "durable_observed_ms": {
+            "min": 237.00628600636264,
+            "median": 243.68286499520764,
+            "max": 249.4510039978195,
+            "samples": [
+              237.00628600636264,
+              249.4510039978195,
+              243.68286499520764
+            ]
+          },
+          "usable_ms": {
+            "min": 334.730569004023,
+            "median": 352.32052699575434,
+            "max": 370.3457099982188,
+            "samples": [
+              334.730569004023,
+              352.32052699575434,
+              370.3457099982188
+            ]
+          },
+          "current_view_ms": {
+            "min": 97.72428299766034,
+            "median": 102.86952299793484,
+            "max": 126.66284500301117,
+            "samples": [
+              97.72428299766034,
+              102.86952299793484,
+              126.66284500301117
+            ]
+          }
+        }
+      }
+    ],
+    "cold": "All measured cold request-through-view intervals exceed250ms; server startup is additional. Raw64 and disk0 timings are not newly measured. These timings cover physical raw0 and canonical disk64 only.",
+    "active": "Raw/disk active cases, both engine/source pairs and both authorities, refuse at first warmup with missing complete native binding contribution. Actual current views and acknowledged HEAD remain unchanged. No successful edit or cold/usable timing credit.",
+    "control": "Initial disk64 candidate samples slower in both modes. Reversed-order bounded extra control reverses pinned median comparison (candidate256.0ms, prior274.4ms). Original slower values retained; no consistent causal runtime improvement or regression established. Candidate disk pinned1/9 under250ms; mutable0/9. Raw pinned6/6 under250ms, raw mutable0/6. Foreground is distinct and does not make save-through-view green.",
+    "harness_blocks": "Original disk rows stopped before timing due missing raw/root metadata fixture observer. Repaired only these unexecuted rows via authenticated canonical main member identity. Not a product fix or credited pass. No active fixture or semantic mutation changed."
+  },
+  "focused_regression_repair": {
+    "implementation": "8408ab62",
+    "test": "tests/test_restore_physical_metadata_coverage.py",
+    "red": {
+      "tests": 1,
+      "pass": 0,
+      "failures": [
+        {
+          "class": "tests.test_restore_physical_metadata_coverage",
+          "name": "test_normal_metadata_coverage_imports_accepted_data_without_replacing_it",
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: physical native metadata coverage is discontinuous or foreign: [(0, 0, 36), (0, 28, 29), (0, 28, 30), (0, 28, 36), (0, 30, 32), (0, 36, 37), (0, 40, 41), (0, 40, 42), (0, 40, 44)]"
+        }
+      ]
+    },
+    "green": {
+      "tests": 5,
+      "pass": 5,
+      "failures": []
+    },
+    "cause": "New closed-prefix native domain rejected a hole37..40 between selected source/import spans. Accepted primary already owns exact data cell36..40 with unknown identifier state. Actual prior source+engine initial record binding succeeds and reaches independent verify before its separate later non-nominal-clear refusal.",
+    "contract": "Import existing plain bytes/reserve cell as a read-only metadata dependency, retain unknown state and unchanged payload; selected output ownership is not widened. Exact cell plus ownership/label/declaration positive/absence membership joins operation claims and rebase checks. Refuse missing/code/symbolic/changed ownership; never infer semantic empty or owner-replay. Fresh final input/new/consumed byte and HEAD guards unchanged.",
+    "proof": "Normal save/source+references, exact unchanged unknown data, independent full native reopen agreement, vasm byte-exact verify, held export and cold exact inverse pass. Raw0/disk64 existing cap and full-source/readback controls pass. No engine rebuild.",
+    "limits": "New gap test proves raw regression only; canonical-disk sentinel proves existing disk work path unchanged, not a disk gap fixture. Symbolic/structured/code holes explicitly unsupported. Whole original record lifecycle, all integrated cases, matched timings after this focused repair not rerun."
+  },
+  "ranked_remaining": [
+    {
+      "priority": 1,
+      "boundary": "Complete native contribution and contextual physical preimage",
+      "evidence": "Actual prior and candidate active controls refuse binding contribution; retained element/ranges still lack complete non-nominal after interpretation, execution/observations caller closure unknown. Repair producer-owned complete/unknown contracts, not fallback or proof refresh."
+    },
+    {
+      "priority": 2,
+      "boundary": "Normal binding and namespace lifecycle",
+      "evidence": "rename binding_program conflict pre-exists on actual23833/B7. Physical initial prefix regression fixed separately; later clear/layout removal still prior-red. Different scenes must reach genuine producer assertions."
+    },
+    {
+      "priority": 3,
+      "boundary": "Retained canonical member/current/frozen consumers and endpoints",
+      "evidence": "Exact member/root mapping, source reference freshness, normal build manifest path, review/behaviour/history and linked data-owner boundaries remain explicit in dispositions. Machine probes unexecuted. Standalone export does not qualify frozen overlap."
+    },
+    {
+      "priority": 4,
+      "boundary": "Through-view latency and broad-work diagnostics",
+      "evidence": "Mutable warm and cold miss250ms; candidate disk pinned tails miss too. Strict equality and disk ordinary-work scale remain red independently of scoped hard cap pass. No inherited native resource or global locality claim."
+    }
+  ],
+  "artifacts": {
+    "integrated.json": {
+      "path": "docs/validation/restore-qualification-a2d69027/integrated.json.gz",
+      "sha256": "6072746f997d8b96c334a66b87dc93bbcabeebc0e8184975007509d6a92f603e",
+      "compressed_sha256": "72e439898d1ffce3d7c6fa5ddc86f70499a51390303c587ed3d65a0c21d612c9",
+      "bytes": 6504879
+    },
+    "pins.json": {
+      "path": "docs/validation/restore-qualification-a2d69027/pins.json.gz",
+      "sha256": "bc35d2010d115a49d258d87c8d8921e08404ce7dd9be46597cbc880d755b979a",
+      "compressed_sha256": "25c6fa31a75c4fbf4cc2b399d8aa47a36c2a8ca9158517de134b1dd91f311be5",
+      "bytes": 75478
+    },
+    "initial-cap-sentinels.xml": {
+      "path": "docs/validation/restore-qualification-a2d69027/initial-cap-sentinels.xml.gz",
+      "sha256": "cb86bb2209263b5ae8e8be1a0de42a3fa7385cb9cc03c8158731e349f070cf76",
+      "compressed_sha256": "8850e2d92194f2170dfeab47f3f186c3b378c11fc120a5f6a9c3261ff83db870",
+      "bytes": 9073480
+    },
+    "actual-prior-active.xml": {
+      "path": "docs/validation/restore-qualification-a2d69027/actual-prior-active.xml.gz",
+      "sha256": "95338c0f404ab93d9de57633e4eedccc2aa034964d2092a8321185d5a34a3cce",
+      "compressed_sha256": "dd6ce5817851710477df0a27fe4367de3f02a992fbca1ed00a4f29d2671724c9",
+      "bytes": 10293
+    },
+    "actual-prior-focused.json": {
+      "path": "docs/validation/restore-qualification-a2d69027/actual-prior-focused.json.gz",
+      "sha256": "bbb303f0cb53782a7770bcb8e105ae41faafd2529363732581063db78a532f16",
+      "compressed_sha256": "aa702dd74532570961c7243bebbb99edc0c06955f43a2802bcf029659340219e",
+      "bytes": 428387
+    },
+    "prior-build.log": {
+      "path": "docs/validation/restore-qualification-a2d69027/prior-build.log.gz",
+      "sha256": "1c1c170cf92e13f19f44c05923e1c6a6e89edc7cc280cf42079db1fa361ef2a2",
+      "compressed_sha256": "017f0da866919de211708cdf94c75ca096327a4c534a4cc6eeaa0c3e57d0fcc6",
+      "bytes": 104035
+    },
+    "timings-original.json": {
+      "path": "docs/validation/restore-qualification-a2d69027/timings-original.json.gz",
+      "sha256": "872891fcc76b24ba54878358113652fc774d127c32e1b8b0bf5a50c1ba9df904",
+      "compressed_sha256": "1d94bd8e7c016e72d41375bd3ff50b84860f18768d9ff35a684a3fc468485da3",
+      "bytes": 274155
+    },
+    "timings-disk-repair.json": {
+      "path": "docs/validation/restore-qualification-a2d69027/timings-disk-repair.json.gz",
+      "sha256": "86b45c482f522905f3ea925c79b5b200ec6a11b24f74e90b1f94c3ce6a8cf5f3",
+      "compressed_sha256": "c227793d90f73cbcdd7f8d0ae85c9ec2f5f06c95a95f7cac82d66c61b6777abe",
+      "bytes": 261409
+    },
+    "timings-disk-control.json": {
+      "path": "docs/validation/restore-qualification-a2d69027/timings-disk-control.json.gz",
+      "sha256": "91fa88565aeb18454fcd79bc6d9c878ae19585865d3739faf8ee1b32ff0bd71f",
+      "compressed_sha256": "99dd0debd8de28fcd8d4b14687b40334e53126279a52b6a54553fc70548100a1",
+      "bytes": 117826
+    },
+    "gap-baseline-red.xml": {
+      "path": "docs/validation/restore-qualification-a2d69027/gap-baseline-red.xml.gz",
+      "sha256": "393cbe784db4ff189a02c14691ed46d9f8cf43d35ee502442c7ef7cc204e76f2",
+      "compressed_sha256": "4c798d6290f46acdb3d3ca6a757be71049401907d70f00da758db31d03ccd62d",
+      "bytes": 4385
+    },
+    "gap-first-green.xml": {
+      "path": "docs/validation/restore-qualification-a2d69027/gap-first-green.xml.gz",
+      "sha256": "cee243040e0b56c2046183acaef71bfd949d9b5cd8ff251319bfea4f871ec7d3",
+      "compressed_sha256": "c48a91f73a2f388565ce8c05f135501650d7639a8d41e50463fb064088aec558",
+      "bytes": 6103
+    },
+    "gap-final-cap-sentinels.xml": {
+      "path": "docs/validation/restore-qualification-a2d69027/gap-final-cap-sentinels.xml.gz",
+      "sha256": "eccf85bb5c3c492f01a68698d4eccef395bb2ae9889b6a15fd29fc0726ad69dc",
+      "compressed_sha256": "7173835c119e16a844e25bf3dad73aa0b3113e7e9fd45c12bfbf3ad8313947d2",
+      "bytes": 4446369
+    },
+    "gap-final-controls.xml": {
+      "path": "docs/validation/restore-qualification-a2d69027/gap-final-controls.xml.gz",
+      "sha256": "9e50f666ee5e7efedc17f5d156e3030c0c05a3ba63922bc61cc293decedd70f1",
+      "compressed_sha256": "4a1566e6da913832f90d7eb2c968f115bf58708995a1bd630bc7779b9101e690",
+      "bytes": 6724
+    },
+    "restore-qualification-paced-v1.py": {
+      "path": "docs/validation/restore-qualification-a2d69027/restore-qualification-paced-v1.py.gz",
+      "sha256": "99c61b031e4029ffa3f6c14cc1bad00bb7b342cc4050672b646d1cb28bb17917",
+      "compressed_sha256": "c2e7ad8cc02122a8bf174aa9131b1cc4a083cfe0e395c1baa317a59510985a58",
+      "bytes": 13326
+    },
+    "restore-qualification-paced.py": {
+      "path": "docs/validation/restore-qualification-a2d69027/restore-qualification-paced.py.gz",
+      "sha256": "17097cd3533586e4579e254a7d11d85f8bbc10193649401bed56f32269361967",
+      "compressed_sha256": "312e71e770d1cb505e8ec92cde1a800d22683f08cb470053a4e33e90d8959e77",
+      "bytes": 14014
+    },
+    "restore-qualification-pairs.py": {
+      "path": "docs/validation/restore-qualification-a2d69027/restore-qualification-pairs.py.gz",
+      "sha256": "87a8b7716df2b714972780e055ed41b68d4297786066d7872e6f67e401670cd8",
+      "compressed_sha256": "92a72a2159f66204019056821f7bd9e7513144c078d731140598f0b30d38c929",
+      "bytes": 1996
+    },
+    "restore-qualification-disk-pairs.py": {
+      "path": "docs/validation/restore-qualification-a2d69027/restore-qualification-disk-pairs.py.gz",
+      "sha256": "be263390ea9b01687423fee9698afb9234b4d29eecf7cacb9280fd56dc0c913e",
+      "compressed_sha256": "9f0c64c3e3be6dd7004dde1bec95db384dc75f4bef226998edbf3e013b9d04eb",
+      "bytes": 1999
+    },
+    "restore-qualification-disk-control.py": {
+      "path": "docs/validation/restore-qualification-a2d69027/restore-qualification-disk-control.py.gz",
+      "sha256": "7da6b9a95d300529384329722844d4665a4fbfed8515af7b73ac6f15be1e04a0",
+      "compressed_sha256": "b38d62e98c27b8a09ef656e1db5a83769ce16cb4547d3bc9240de617ea1ecb00",
+      "bytes": 1924
+    }
+  }
+}
