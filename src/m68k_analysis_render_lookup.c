@@ -12410,7 +12410,7 @@ static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint
     if(workspace->capacity<capacity) {
       void *grown=realloc(workspace->nodes,capacity*sizeof(*nodes));
       if(!grown) return -1;
-      workspace->nodes=grown;workspace->capacity=capacity;++workspace->allocations;
+      workspace->nodes=grown;workspace->capacity=capacity;workspace->node_owned_bytes=capacity*sizeof(*nodes);++workspace->allocations;
     }
     nodes=workspace->nodes;workspace->borrowed=1;
   } else nodes=arena_alloc(arena,capacity*sizeof(*nodes));
@@ -12525,6 +12525,7 @@ typedef struct M68kRenderTypedFlowWorkflow {
   size_t section_count;
   uint8_t loop_cells_loaned;
   uint8_t borrowed_arena;
+  M68kRoutineNodeWorkspace *workspace;
 } M68kRenderTypedFlowWorkflow;
 
 static void accepted_call_summary_ir(const M68kRenderLookup *,const M68kRenderInferredFunctionSummary *,M68kFunctionSummaryIR *);
@@ -12594,6 +12595,7 @@ static void typed_flow_workflow_destroy(M68kRenderTypedFlowWorkflow *workflow) {
     assert(workflow->values->flows);--workflow->values->flows;
     if(!workflow->values->flows)m68k_analysis_render_lookup_release_typed_values(workflow->value_owner);
   }
+  if(workflow->workspace)workflow->workspace->borrowed=0;
   memset(workflow, 0, sizeof(*workflow));
 }
 
@@ -12899,7 +12901,8 @@ static int typed_flow_graph_build(M68kRenderTypedFlowGraph *graph, M68kRenderLoo
   memset(graph, 0, sizeof(*graph));
   if (typed_flow_build_nodes(section, accepted_start, &graph->nodes, &graph->node_count,
       &graph->node_by_offset, &graph->node_by_offset_count, arena,
-      lookup->routine_inputs ? lookup->routine_inputs->node_workspace : NULL,lookup->definition_dependencies!=NULL,typed_lookup_slots(lookup)) != 0) {
+      lookup->routine_inputs ? lookup->routine_inputs->node_workspace :
+        (lookup->operation_workspace && !lookup->operation_workspace->borrowed?lookup->operation_workspace:NULL),lookup->definition_dependencies!=NULL,typed_lookup_slots(lookup)) != 0) {
     return -1;
   }
   if (typed_flow_build_successors_for_nodes(lookup, section, accepted_start, graph->nodes, graph->node_count,
@@ -13911,7 +13914,9 @@ static int typed_flow_workflow_prepare(M68kRenderTypedFlowWorkflow *workflow,
   workflow->values=typed_lookup_slots(lookup);workflow->value_owner=lookup;
   if(!workflow->values)return -1;
   ++workflow->values->flows;
-  M68kRoutineNodeWorkspace *workspace=lookup->routine_inputs?lookup->routine_inputs->node_workspace:NULL;
+  M68kRoutineNodeWorkspace *workspace=lookup->routine_inputs?lookup->routine_inputs->node_workspace:
+    (lookup->operation_workspace && !lookup->operation_workspace->borrowed?lookup->operation_workspace:NULL);
+  workflow->workspace=workspace;
   if(workspace && workspace->reuse_solve_arena) {
     if(!workspace->solve_arena)workspace->solve_arena=arena_create(4096U);
     workflow->arena=workspace->solve_arena;workflow->borrowed_arena=1;

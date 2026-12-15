@@ -27,7 +27,7 @@ def marker(owner):return owner+SEP+'binding_program'
 def unknown_prefix(owner):return owner+SEP+'binding_unknown'+SEP
 
 def state(current):
-    value=current.store.get(current.tree,marker(current.owner))
+    value=current.access.get(current.tree,marker(current.owner))
     if value is None:return None
     if value.get('coverage')!='owned-sites-v1':raise ValueError('binding contributions require fresh admission')
     unknown=current.store.subtree(current.tree,unknown_prefix(current.owner))
@@ -65,7 +65,7 @@ def identity(owner,name,key,role,current=None):
     from .definition_append_current import mk
     f=_frame();scope=(*_scope(owner,current),name,key,role)
     if scope not in f.binding_ids:
-        metadata=current.store.metadata(current.tree,mk(owner,name,key)) if current is not None else None
+        metadata=current.access.metadata(current.tree,mk(owner,name,key)) if current is not None else None
         old=(metadata or {}).get('binding_ids',{}).get(role)
         f.binding_ids[scope]=old or uuid.uuid4().hex
     return f.binding_ids[scope]
@@ -88,9 +88,9 @@ def definition_name(row,role):
 def binding(current,ident):
     resources.read(LOADED_SOURCE.path,sha256=LOADED_SOURCE.sha256,category='tool-source')
     from .definition_append_current import rk
-    loc=current.store.get(current.tree,bkey(current.owner,ident))
+    loc=current.access.get(current.tree,bkey(current.owner,ident))
     if loc is None:raise ValueError('missing accepted binding subject')
-    value=current.store.get(current.tree,rk(current.owner,loc['group'],loc['key']))
+    value=current.access.get(current.tree,rk(current.owner,loc['group'],loc['key']))
     if value is None or value['header'].get('binding_ids',{}).get(loc['role'])!=ident:
         raise ValueError('binding owner/definition differs')
     return loc,definition_name(value['body'],loc['role'])
@@ -186,7 +186,7 @@ class AcceptedBindingInputs:
     def subject(self,current,owner,name,key,role):
         self.require(current)
         from .definition_append_current import mk
-        if (name,key) not in self.headers:self.headers[name,key]=current.store.metadata(current.tree,mk(owner,name,key))
+        if (name,key) not in self.headers:self.headers[name,key]=current.access.metadata(current.tree,mk(owner,name,key))
         metadata=self.headers[name,key]
         scope=(*_scope(owner,current),name,key,role)
         if scope not in self.frame.binding_ids:
@@ -194,7 +194,7 @@ class AcceptedBindingInputs:
         return self.frame.binding_ids[scope]
     def location(self,current,ident):
         self.require(current)
-        if ident not in self.locations:self.locations[ident]=current.store.get(current.tree,bkey(current.owner,ident))
+        if ident not in self.locations:self.locations[ident]=current.access.get(current.tree,bkey(current.owner,ident))
         return self.locations[ident]
     def imported(self,current,name):
         self.require(current)
@@ -206,7 +206,7 @@ class AcceptedBindingInputs:
         loc=self.location(current,ident)
         if loc is None:raise ValueError('missing accepted binding subject')
         key=(loc['group'],loc['key'])
-        if key not in self.definitions:self.definitions[key]=current.store.get(current.tree,rk(current.owner,*key))
+        if key not in self.definitions:self.definitions[key]=current.access.get(current.tree,rk(current.owner,*key))
         value=self.definitions[key]
         if value is None or value['header'].get('binding_ids',{}).get(loc['role'])!=ident:
             raise ValueError('binding owner/definition differs')
@@ -281,18 +281,18 @@ class NativePlan:
                     targets.append(claim_targets[family,key,role])
                     if current is not None:
                         from .definition_append_current import mk
-                        header=(inputs.headers.get((family,key)) if inputs is not None else current.store.metadata(current.tree,mk(owner,family,key))) or {}
+                        header=(inputs.headers.get((family,key)) if inputs is not None else current.access.metadata(current.tree,mk(owner,family,key))) or {}
                         prior=header.get('binding_ids',{}).get(role)
                         if prior is not None:retained.add(prior)
                 if any(target!=targets[0] for target in targets) or len(retained)>1:
                     raise ValueError('shared native definition has incompatible target/subject ownership')
                 ident=next(iter(retained)) if retained else candidates[0]
                 if current is not None and retained:
-                    location=inputs.location(current,ident) if inputs is not None else current.store.get(current.tree,bkey(owner,ident))
+                    location=inputs.location(current,ident) if inputs is not None else current.access.get(current.tree,bkey(owner,ident))
                     if location is None or location['target']!=targets[0]:
                         raise ValueError('shared native definition changed accepted target')
                 for claim in claims:_frame().binding_ids[(*_scope(owner,current),*claim)]=ident
-                previous=(inputs.location(current,ident) if inputs is not None else current.store.get(current.tree,bkey(owner,ident))) if current is not None else None
+                previous=(inputs.location(current,ident) if inputs is not None else current.access.get(current.tree,bkey(owner,ident))) if current is not None else None
                 if owns_definitions and previous is not None and (previous['group'],previous['key'],previous['role']) not in claims:
                     raise ValueError('withdrawn defining owner requires complete binding replacement')
                 selected=(previous['group'],previous['key'],previous['role']) if previous else min(claims,key=lambda c:(c[0]!=LABELS,c))
@@ -390,7 +390,7 @@ def normalize(owner,value,current=None,plan=None):
         if current is not None:
             from .definition_append_current import rk
             from . import definition_owned_program as owned
-            accepted=current.store.get(current.tree,rk(owner,owned.GROUP,owned.key(value[0],value[1])))
+            accepted=current.access.get(current.tree,rk(owner,owned.GROUP,owned.key(value[0],value[1])))
             # A schema marker never confers completeness on a new output.
             # Only the exact accepted preimage may bypass native production.
             if accepted is not None and accepted['body']==value:return value
@@ -413,11 +413,11 @@ def require_routes(current,changes):
     prefix=rk(current.owner,owned.GROUP,'')
     for path,record in changes.items():
         if not path.startswith(prefix):continue
-        old=current.store.get(current.tree,path);key=path[len(prefix):]
+        old=current.access.get(current.tree,path);key=path[len(prefix):]
         before={} if old is None else routes(current.owner,key,old['body'])
         after={} if record is None else routes(current.owner,key,record['body'])
         for route in before.keys()|after.keys():
-            actual=changes[route] if route in changes else current.store.get(current.tree,route)
+            actual=changes[route] if route in changes else current.access.get(current.tree,route)
             if actual!=after.get(route):raise ValueError('incomplete owned reverse contribution')
 
 
@@ -431,7 +431,7 @@ def require_definition_outputs(current,changes):
     from .definition_append_current import rk
     borrowed={};owner=current.owner
     def before(key):
-        if key not in borrowed:borrowed[key]=current.store.get(current.tree,key)
+        if key not in borrowed:borrowed[key]=current.access.get(current.tree,key)
         return borrowed[key]
     def after(key):return changes[key] if key in changes else before(key)
     def definition(ident):
@@ -525,7 +525,7 @@ def finish(owner,name,rows,metadata,result,*,current=None,plan=None,definition_o
                 if proposed is not None:
                     location=definition_outputs.get(bkey(owner,proposed['binding_subject']))
                     if location is None and current is not None:
-                        location=current.store.get(current.tree,bkey(owner,proposed['binding_subject']))
+                        location=current.access.get(current.tree,bkey(owner,proposed['binding_subject']))
                     if location is None or location['target']!=proposed['target_subject']:
                         raise ValueError('naming contribution lacks its defining output')
                     claim=proposed
@@ -591,7 +591,7 @@ class AcceptedBindingReplacement:
         from .definition_components import DefinitionDependencyConflict
         if self.frame is not resources.current() or self.owner!=current.owner:raise ValueError('binding replacement lifetime/owner differs')
         for key,wanted in self.claims.items():
-            if current.store.get(current.tree,key)!=wanted:raise DefinitionDependencyConflict(['binding input '+key])
+            if current.access.get(current.tree,key)!=wanted:raise DefinitionDependencyConflict(['binding input '+key])
         for prefix,wanted in self.ranges.items():
             subtree=current.store.subtree(current.tree,prefix)
             if (subtree.meaning.hex() if subtree else None)!=wanted:raise DefinitionDependencyConflict(['binding consumer/namespace membership'])
@@ -607,10 +607,10 @@ def naming_inputs(current,offset,runtime):
     from .definition_append_current import sk,rk
     from . import definition_owned_program as owned,definition_physical_policy as physical,definition_policy_records as policies
     for family in ('custom_structs','entry_register_seeds','function_summaries','runtime_observation_views','runtime_data_ranges','memory_regions'):
-        name='policy/'+family;spec=current.store.get(current.tree,sk(current.owner,name))
+        name='policy/'+family;spec=current.access.get(current.tree,sk(current.owner,name))
         if spec is None:continue
         if spec['mode']=='scalar':
-            meta=current.store.metadata(current.tree,rk(current.owner,name,'$'))
+            meta=current.access.metadata(current.tree,rk(current.owner,name,'$'))
             if not meta.get('complete_empty'):raise ValueError('unknown typed entry/call/alias consumer closure')
         elif spec['header']['count']:raise ValueError('typed entry/call/alias consumers require their producer')
     if policies.coordinate_rows(current,'seeded_code_entrypoints',offset,offset+1):raise ValueError('entry-owned naming requires complete entry contribution')
@@ -621,8 +621,8 @@ def naming_inputs(current,offset,runtime):
     before['seeded_entities']=physical.intersect(current,'seeded_entities',0,offset,offset+1)
     before['data_block_layouts']=physical.intersect(current,'data_block_layouts',0,offset,offset+1)
     if before['data_block_layouts']:raise ValueError('owner-backed label requires complete physical owner contribution')
-    spec=current.store.get(current.tree,sk(current.owner,'policy/suppressed_seeded_items'))
-    if spec['mode']!='scalar' or not current.store.metadata(current.tree,rk(current.owner,'policy/suppressed_seeded_items','$')).get('complete_empty'):
+    spec=current.access.get(current.tree,sk(current.owner,'policy/suppressed_seeded_items'))
+    if spec['mode']!='scalar' or not current.access.metadata(current.tree,rk(current.owner,'policy/suppressed_seeded_items','$')).get('complete_empty'):
         raise ValueError('suppressed source names require explicit producer closure')
     before['suppressed_seeded_items']=[]
     return before
@@ -686,9 +686,9 @@ def prepare_rename(current,directory,source,intents,comments,pending):
     # Every consumed positive/absent policy row and unknown-domain header is
     # part of rebase, not just the source label that happened to be rendered.
     for family in (*empty,'target_type','suppressed_seeded_items'):
-        k=sk(current.owner,'policy/'+family);claims[k]=current.store.get(current.tree,k)
+        k=sk(current.owner,'policy/'+family);claims[k]=current.access.get(current.tree,k)
     for family,addr in (('seeded_code_labels',offset),('absolute_code_labels',label.get('runtime_address',offset))):
-        k=rk(current.owner,'policy/'+family,owned.key(0,addr));claims[k]=current.store.get(current.tree,k)
+        k=rk(current.owner,'policy/'+family,owned.key(0,addr));claims[k]=current.access.get(current.tree,k)
     ranges={}
     for prefix in (rprefix(current.owner,ident),):
         subtree=current.store.subtree(current.tree,prefix);ranges[prefix]=subtree.meaning.hex() if subtree else None
@@ -710,7 +710,7 @@ def incoming_sources(current,section,offset,*,symbol=None):
         if claim is not None:ids=[claim['binding_subject']]
     else:
         prefix=target_prefix(current.owner,section,offset)
-        ids=[current.store.get(current.tree,key) for key in current.store.keys(current.tree,prefix)]
+        ids=[current.access.get(current.tree,key) for key in current.store.keys(current.tree,prefix)]
     selected={}
     for ident in ids:
         selected.update(consumer_cells(current,ident))
@@ -753,7 +753,7 @@ def changed_source_cells(before,after,*,changed=None):
         prefix=rk(before.owner,family,'')
         for path in ([prefix+key for key in changed[family]] if changed is not None else before.store.diff(before.tree,after.tree,prefix)):
             for current in (before,after):
-                metadata=current.store.metadata(current.tree,path)
+                metadata=current.access.metadata(current.tree,path)
                 if metadata is not None and 'alias_of' not in metadata:
                     identities.update(metadata.get('binding_ids',{}).values())
     selected=[]

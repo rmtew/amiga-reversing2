@@ -7,6 +7,71 @@ from amiga_reversing.tools import definition_resources as resources
 from amiga_reversing.tools import definition_append_current as primary
 from amiga_reversing.tools.definition_append_store import AppendStore
 
+
+def test_operation_read_owner_shares_real_point_range_and_order_proofs(tmp_path,monkeypatch):
+    from amiga_reversing.tools.definition_append_store import PrimaryRecord
+    with resources.operation():
+        store=AppendStore.create(tmp_path/'primary')
+        pin=store.commit({'owner/a':PrimaryRecord({'state':'complete'},[1]),
+            'owner/c':PrimaryRecord({'state':'complete-empty'},[]),
+            'unrelated/payload':PrimaryRecord({'state':'unknown'},['must not read'])})
+    with resources.operation():
+        tree=store.resolve(pin);reads=store.read_set(tree)
+        assert reads is store.read_set(tree)
+        values=[];walks=[];value=AppendStore.value;node=AppendStore.node
+        def consumed(s,k,r,**kw):
+            if not kw.get('body'):values.append(k)
+            return value(s,k,r,**kw)
+        def walked(s,r):walks.append(r);return node(s,r)
+        with monkeypatch.context() as patch:
+            patch.setattr(AppendStore,'value',consumed);patch.setattr(AppendStore,'node',walked)
+            assert list(reads.ranges(['owner/']).items(store,tree,'owner/'))
+            count=len(walks)
+            assert reads.metadata(tree,'owner/a')['state']=='complete'
+            assert reads.get(tree,'owner/a')['body']==[1]
+            assert reads.get(tree,'owner/a')['body']==[1]
+            assert reads.get(tree,'owner/b') is None
+            assert reads.metadata(tree,'owner/c')['state']=='complete-empty'
+            assert len(walks)==count,'consumers repeated an already authenticated range traversal'
+            assert values==['owner/a'],'metadata/absence consumed a payload'
+            assert reads.floor(tree,'owner/b')=='owner/a'
+            assert reads.floor(tree,'owner/b')=='owner/a'
+            assert reads.get(tree,'owner/a')['body']==[1]
+        with pytest.raises(ValueError,match='store differs'):
+            reads.find(AppendStore(store.root),tree,'owner/a')
+        newer=store.commit({'owner/b':PrimaryRecord({'state':'complete'},[2])},expected=pin)
+        changed=store.resolve(newer)
+        with pytest.raises(ValueError,match='root/operation'):
+            reads.get(changed,'owner/b')
+        assert store.read_set(changed).get(changed,'owner/b')['body']==[2]
+        resources.before_publish()
+    assert not reads.refs and not reads.values,'read owner retained payload beyond the request'
+    with resources.operation(),pytest.raises(ValueError,match='root/operation'):
+        reads.get(tree,'owner/a')
+
+
+@pytest.mark.parametrize('part',['header','body'])
+def test_operation_borrowed_claims_still_require_fresh_final_extent_bytes(tmp_path,part):
+    from amiga_reversing.tools.definition_append_store import PrimaryRecord
+    with resources.operation():
+        store=AppendStore.create(tmp_path/'primary')
+        pin=store.commit({'owner/a':PrimaryRecord({'state':'complete'},[1])})
+    with resources.operation():
+        tree=store.resolve(pin);reads=store.read_set(tree)
+        assert reads.get(tree,'owner/a')['body']==[1]
+        header=reads.find(store,tree,'owner/a');_,body=store.primary_header('owner/a',header)
+        ref=header if part=='header' else body
+        with store.data.open('r+b') as stream:
+            stream.seek(ref.offset);old=stream.read(1);stream.seek(ref.offset);stream.write(bytes([old[0]^1]));stream.flush()
+        try:
+            # Borrowed immutable meaning is request-owned; the final check is
+            # an independent actual read, not a second claim derivation.
+            assert reads.get(tree,'owner/a')['body']==[1]
+            with pytest.raises(ValueError,match='extent bytes differ'):resources.before_publish()
+        finally:
+            with store.data.open('r+b') as stream:
+                stream.seek(ref.offset);stream.write(old);stream.flush()
+
 @pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('count',[0,64])
 def test_real_declaration_proof_and_value_share_authenticated_walk(tmp_path,disk,count,monkeypatch,record_property):

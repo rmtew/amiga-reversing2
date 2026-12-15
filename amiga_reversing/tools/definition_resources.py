@@ -325,6 +325,7 @@ class OperationFrame:
         return self.tools[key].identity
 
     def close(self):
+        for reads in getattr(self,'append_read_sets',{}).values():reads.close()
         bindings=getattr(self,'accepted_binding_inputs',{})
         for inputs in bindings.values():inputs.close()
         bindings.clear()
@@ -333,7 +334,7 @@ class OperationFrame:
         owned=getattr(self,'generated_roots',None)
         if owned is not None:owned.clear()
         if hasattr(self,'extents'):self.extents.clear()
-        for name in ('append_bytes','append_nodes','append_values','append_sealed'):
+        for name in ('append_bytes','append_nodes','append_values','append_sealed','append_read_sets'):
             if hasattr(self,name):getattr(self,name).clear()
         self.input_leases.clear()
         self.policy_claims.clear()

@@ -358,8 +358,9 @@ def reconcile_artifact(document, original, *, control=False, runtime_views=False
                 'published':False,'reason':str(refusal)}
             raise
         class AcceptedGeneration:
-            # The synchronous producer released every native buffer. This is
-            # the same reconciliation result lifetime, not an arena/cache.
+            # Accepted outputs own their values. Immutable code/control input
+            # and resettable solve scratch belong to this operation's frame;
+            # publication releases them before durable staging.
             _definition_profile={'scope':work['scope'],'accepted_program_work':work,
                 'listing_rows_built':work['listing_rows_built'],
                 'native_profile':{'control_discovery_seconds':0,'control_read_proof_passes':0,

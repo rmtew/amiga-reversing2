@@ -239,12 +239,12 @@ def require_append_contributions(current,changes):
         parts=key.split(SEP,3)
         if (len(parts)!=4 or parts[:2]!=[current.owner,'r'] or parts[3]!='$' or
             not parts[2].startswith((PREFIX,GENERATIONS))):continue
-        old=current.store.get(current.tree,key)
+        old=current.access.get(current.tree,key)
         a=append_contribution(current.owner,parts[2],None if old is None else old['body'])
         b=append_contribution(current.owner,parts[2],None if value is None else value['body'])
         before.update(a);after.update(b);affected.update(a.keys()|b.keys())
     routes={key for key in changes if key.startswith(append_prefix(current.owner))}
     for key in affected|routes:
         if before.get(key)==after.get(key) and key not in routes:continue
-        actual=changes[key] if key in changes else current.store.get(current.tree,key)
+        actual=changes[key] if key in changes else current.access.get(current.tree,key)
         if actual!=after.get(key):raise ValueError('incomplete owned routine extent contribution')

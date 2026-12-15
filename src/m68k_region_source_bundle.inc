@@ -448,21 +448,42 @@ static int region_program_selection(const M68kRenderSourceSelection *selection,v
 /* Complete accepted-region generation. Both full and regional execution use
  * ordinary platform transfer and the call-entry join, never a nominally
  * reconstructed helper state. The source walk owns its range before capture. */
-int m68k_render_accepted_region_program(const uint8_t *raw,uint32_t size,uint32_t load,
-    const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kDefinitionIO *io,
-    uint32_t begin,uint32_t end,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
-    const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
-    M68kRoutineDependencySink sink1,void *user1,char **out) {
-  if(!raw || !count || !definitions || !io || !io->facts || !out || begin>=end || end>size ||
-      !before || !after || (ncalls && !calls) || load>UINT32_MAX-size)return -1;
-  *out=NULL;int rc=-1;M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
-  JsonBuilder result={0};M68kRenderLookup lookup={0};
-  uint8_t *code_start=NULL,*code_byte=NULL;M68kAnalysisLabelPoint *points=NULL;
+typedef struct M68kAcceptedProgramInput {
+  M68kObject object;M68kDecodeIR decode;M68kFactIR facts;
+  uint8_t *code_start,*code_byte;
+  uint32_t size,begin,end;size_t count,uses;
+  Arena *lookup_arena,*capture_arena;
+  M68kRoutineNodeWorkspace workspace;
+  unsigned busy;
+} M68kAcceptedProgramInput;
+static int render_lookup_build_mode(M68kRenderLookup *,const M68kObject *,const M68kDecodeIR *,
+    const M68kFactIR *,const M68kAnalysisPolicy *,uint8_t **,const M68kAnalysisLabelPoint *,size_t,int,Arena *);
+static _Thread_local uint64_t accepted_input_created,accepted_input_destroyed,accepted_input_live;
+void m68k_accepted_region_input_lifetimes(uint64_t out[3]) {
+  if(out){out[0]=accepted_input_created;out[1]=accepted_input_destroyed;out[2]=accepted_input_live;}
+}
+void m68k_accepted_region_input_destroy(void *handle) {
+  M68kAcceptedProgramInput *p=handle;if(!p)return;assert(!p->busy);
+  ++accepted_input_destroyed;assert(accepted_input_live);--accepted_input_live;
+  free(p->code_start);free(p->code_byte);
+  m68k_routine_workspace_destroy(&p->workspace);
+  arena_destroy(p->lookup_arena);arena_destroy(p->capture_arena);
+  m68k_fact_ir_destroy(&p->facts);m68k_decode_ir_destroy(&p->decode);
+  if(p->object.sections)p->object.sections[0].data=NULL;
+  m68k_object_destroy(&p->object);free(p);
+}
+void *m68k_accepted_region_input_create(const uint8_t *raw,uint32_t size,uint32_t load,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kDefinitionIO *io,uint32_t begin,uint32_t end) {
+  if(!raw || !count || !definitions || !io || !io->facts || begin>=end || end>size || load>UINT32_MAX-size)return NULL;
+  M68kAcceptedProgramInput *p=calloc(1,sizeof(*p));if(!p)return NULL;
+  ++accepted_input_created;++accepted_input_live;
+  p->size=size;p->begin=begin;p->end=end;p->count=count;p->workspace.reuse_solve_arena=1;
+  M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
+  uint8_t *code_start=NULL,*code_byte=NULL;
   m68k_object_create(&object);m68k_decode_ir_init(&decode);m68k_fact_ir_init(&facts);
-  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;
-  object.platform_file_kind=M68K_PLATFORM_FILE_EXECUTABLE;
+  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;object.platform_file_kind=M68K_PLATFORM_FILE_EXECUTABLE;
   section.kind=M68K_SECTION_CODE;section.size=section.data_size=size;
-  if(!m68k_object_add_section(&object,&section).ok || json_builder_create(&result))goto done;
+  if(!m68k_object_add_section(&object,&section).ok)goto done;
   object.sections[0].data=(uint8_t *)raw;
   for(size_t n=0;n<io->facts->fact_count;++n)if(m68k_fact_ir_append(&facts,io->facts->facts+n))goto done;
   for(size_t n=0;n<io->facts->label_request_count;++n) {
@@ -487,19 +508,41 @@ int m68k_render_accepted_region_program(const uint8_t *raw,uint32_t size,uint32_
     const M68kAcceptedInstructionDefinition *d=definitions+n;
     code_start[d->source_offset]=1;memset(code_byte+d->source_offset,1,d->source_size);
   }
-  uint8_t *presence[]={code_start},*bytes[]={code_byte};
-  if(m68k_decode_ir_freeze_selection(decode.sections,code_start) || json_builder_append(&result,"{\"programs\":["))goto done;
+  if(m68k_decode_ir_freeze_selection(decode.sections,code_start))goto done;
+  p->lookup_arena=arena_create(16384);p->capture_arena=arena_create(4096);
+  if(!p->lookup_arena || !p->capture_arena)goto done;
+  p->object=object;p->decode=decode;p->facts=facts;p->code_start=code_start;p->code_byte=code_byte;
+  return p;
+done:
+  p->object=object;p->decode=decode;p->facts=facts;p->code_start=code_start;p->code_byte=code_byte;
+  m68k_accepted_region_input_destroy(p);return NULL;
+}
+int m68k_render_accepted_region_program_prepared(void *handle,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
+    const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
+    M68kRoutineDependencySink sink1,void *user1,char **out) {
+  M68kAcceptedProgramInput *p=handle;
+  if(!p || p->busy || !before || !after || !out || (ncalls&&!calls))return -1;
+  p->busy=1;++p->uses;*out=NULL;int rc=-1;
+  M68kObject object=p->object;M68kDecodeIR decode=p->decode;M68kFactIR facts=p->facts;
+  uint32_t size=p->size,begin=p->begin,end=p->end;size_t count=p->count;
+  uint8_t *presence[]={p->code_start},*bytes[]={p->code_byte};
+  JsonBuilder result={0};M68kRenderLookup lookup={0};M68kAnalysisLabelPoint *points=NULL;
+  if(json_builder_create(&result) || json_builder_append(&result,"{\"programs\":["))goto done;
   const M68kAnalysisPolicy *policies[]={before,after};
   M68kRoutineDependencySink sinks[]={sink0,sink1};void *users[]={user0,user1};
   for(size_t phase=0;phase<2;++phase) {
     M68kRenderIRPreview preview;M68kSourceAnalysisIR analysis;
     M68kPlatformAnalysisPassStats stats={0};M68kFactIR labels;char *program=NULL;
-    m68k_render_ir_preview_init(&preview);memset(&analysis,0,sizeof(analysis));m68k_fact_ir_init(&labels);
+    /* The ordinary plan finalizer consumes its owning builder arena. Only
+     * preview scratch is borrowed here; the finalized output owns itself. */
+    arena_reset_reuse(p->capture_arena);m68k_render_ir_preview_init(&preview);preview.scratch_arena=p->capture_arena;
+    memset(&analysis,0,sizeof(analysis));m68k_fact_ir_init(&labels);
     int failed=m68k_facts_v2_join_source_labels(&object,&decode,policies[phase],&facts,&labels);
     free(points);points=malloc((labels.label_request_count?labels.label_request_count:1)*sizeof(*points));
     if(!points)failed=1;
     if(!failed)for(size_t n=0;n<labels.label_request_count;++n)points[n]=(M68kAnalysisLabelPoint){labels.label_requests[n].section_index,labels.label_requests[n].offset,labels.label_requests[n].confidence};
-    failed=failed || m68k_render_lookup_build(&lookup,&object,&decode,&facts,policies[phase],presence,points,labels.label_request_count);
+    failed=failed || render_lookup_build_mode(&lookup,&object,&decode,&facts,policies[phase],presence,points,labels.label_request_count,0,p->lookup_arena);
+    lookup.operation_workspace=&p->workspace;
     lookup.accepted_calls=calls;lookup.accepted_call_count=ncalls;
     lookup.definition_dependencies=sinks[phase];lookup.definition_dependencies_user=users[phase];
     for(size_t n=0;n<ncalls && !failed;++n) {
@@ -533,14 +576,26 @@ int m68k_render_accepted_region_program(const uint8_t *raw,uint32_t size,uint32_
       }
       failed=failed || json_builder_append(&result,"]}");
     }
-    free(program);m68k_fact_ir_destroy(&labels);m68k_render_ir_preview_destroy(&preview);
+    free(program);m68k_fact_ir_destroy(&labels);preview.scratch_arena=NULL;
+    m68k_render_ir_preview_destroy(&preview);arena_reset_reuse(p->capture_arena);
     m68k_ir_source_analysis_destroy(&analysis);m68k_render_lookup_destroy(&lookup);
     if(failed)goto done;
   }
-  if(json_builder_appendf(&result,"],\"nodes\":%zu,\"source_range\":[%u,%u],\"projection_code_map_bytes\":%zu}",count,begin,end,(size_t)size*2))goto done;
+  if(json_builder_appendf(&result,"],\"nodes\":%zu,\"source_range\":[%u,%u],\"projection_code_map_bytes\":%zu",count,begin,end,(size_t)size*2))goto done;
+  if(json_builder_appendf(&result,",\"input_preparation\":{\"uses\":%zu,\"workspace_allocations\":%zu,\"owned_requested_bytes\":%zu}",p->uses,p->workspace.allocations,
+      sizeof(*p)+(size_t)size*2+p->workspace.node_owned_bytes+
+      arena_owned_requested_bytes(p->object.arena)+arena_owned_requested_bytes(p->decode.arena)+arena_owned_requested_bytes(p->facts.arena)+
+      arena_owned_requested_bytes(p->lookup_arena)+arena_owned_requested_bytes(p->capture_arena)+arena_owned_requested_bytes(p->workspace.solve_arena)+arena_owned_requested_bytes(p->workspace.value_arena)) || json_builder_append(&result,"}"))goto done;
   *out=json_builder_build(&result);rc=*out?0:-1;
 done:
-  free(points);free(code_start);free(code_byte);
-  json_builder_destroy(&result);m68k_render_lookup_destroy(&lookup);m68k_fact_ir_destroy(&facts);m68k_decode_ir_destroy(&decode);
-  if(object.section_count)object.sections[0].data=NULL;m68k_object_destroy(&object);return rc;
+  free(points);json_builder_destroy(&result);m68k_render_lookup_destroy(&lookup);p->busy=0;return rc;
+}
+int m68k_render_accepted_region_program(const uint8_t *raw,uint32_t size,uint32_t load,
+    const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kDefinitionIO *io,
+    uint32_t begin,uint32_t end,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
+    const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
+    M68kRoutineDependencySink sink1,void *user1,char **out) {
+  void *input=m68k_accepted_region_input_create(raw,size,load,definitions,count,io,begin,end);if(!input)return -1;
+  int rc=m68k_render_accepted_region_program_prepared(input,before,after,calls,ncalls,sink0,user0,sink1,user1,out);
+  m68k_accepted_region_input_destroy(input);return rc;
 }

@@ -27,7 +27,7 @@ static M68kTypedSlotPool *typed_lookup_slots(const M68kRenderLookup *lookup) {
   if(!lookup)return NULL;
   M68kRenderLookup *owner=(M68kRenderLookup *)lookup;
   if(!owner->typed_values) {
-    M68kRoutineNodeWorkspace *workspace=lookup->routine_inputs?lookup->routine_inputs->node_workspace:NULL;
+    M68kRoutineNodeWorkspace *workspace=lookup->routine_inputs?lookup->routine_inputs->node_workspace:lookup->operation_workspace;
     unsigned borrowed=workspace&&workspace->reuse_solve_arena;
     if(borrowed&&!workspace->value_arena)workspace->value_arena=arena_create(16384);
     Arena *arena=borrowed?workspace->value_arena:arena_create(16384);

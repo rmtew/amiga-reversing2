@@ -45,13 +45,13 @@ def require_contributions(current,changes):
     stem=rk(current.owner,owned.PROOFS,'');expected={};affected=set()
     for key,value in list(changes.items()):
         if not key.startswith(stem):continue
-        old=current.store.get(current.tree,key);local=key[len(stem):]
+        old=current.access.get(current.tree,key);local=key[len(stem):]
         a={} if old is None else contributions(current.owner,local,old['body'])
         b={} if value is None else contributions(current.owner,local,value['body'])
         expected.update(b);affected.update(a.keys()|b.keys())
     routes={key for key in changes if key.startswith((prefix(current.owner),unknown(current.owner)))}
     for path in affected|routes:
-        actual=changes[path] if path in changes else current.store.get(current.tree,path)
+        actual=changes[path] if path in changes else current.access.get(current.tree,path)
         if actual!=expected.get(path):raise ValueError('incomplete physical observation contribution')
 
 def range_claims(current,paths):
@@ -61,7 +61,7 @@ def range_claims(current,paths):
     Any body actually consumed below remains in final fresh-byte verification.
     This proof belongs to precisely this root and operation, never a cache.
     """
-    paths=tuple(sorted(set(paths)));selected=current.store.select_ranges(current.tree,paths)
+    paths=tuple(sorted(set(paths)));selected=current.access.ranges(paths)
     claims={p:tuple(sorted((k,ref.meaning.hex()) for k,ref in selected.items(current.store,current.tree,p))) for p in paths}
     return selected,claims
 
@@ -80,7 +80,7 @@ def readers(current,spans):
     sites={owned.key(v['producer'][1],v['producer'][2]) for v in routes.values()}
     keys=[rk(current.owner,owned.PROOFS,k) for k in sites]
     proof_set=current.store.select(current.tree,keys)
-    proofs={k:current.store.get(current.tree,rk(current.owner,owned.PROOFS,k),selection=proof_set) for k in sites}
+    proofs={k:current.access.get(current.tree,rk(current.owner,owned.PROOFS,k),selection=proof_set) for k in sites}
     contributions_by_site={k:contributions(current.owner,k,v['body']) for k,v in proofs.items() if v is not None}
     result={}
     for key,value in routes.items():
@@ -102,7 +102,7 @@ class Claims:
             raise ValueError('physical input discovery exact root/lifetime changed')
     def get(self,current,key):
         self.discovery(current)
-        if key not in self.values:self.values[key]=current.store.get(current.tree,key)
+        if key not in self.values:self.values[key]=current.access.get(current.tree,key)
         return self.values[key]
     def range(self,current,path):
         self.discovery(current)
@@ -112,7 +112,7 @@ class Claims:
             raise ValueError('physical participant owner/lifetime changed')
         wanted={k:v for k,v in self.values.items() if not (derived_code and k.startswith(rk(self.owner,owned.GROUP,'')) and v is not None and v['body'][3]==1)}
         selected=current.store.select(current.tree,wanted.keys()|set(extra_keys))
-        actual_points={k:current.store.get(current.tree,k,selection=selected) for k in selected.keys}
+        actual_points={k:current.access.get(current.tree,k,selection=selected) for k in selected.keys}
         for k,v in wanted.items():
             if actual_points[k]!=v:raise DefinitionDependencyConflict(['physical input '+k])
         actual=range_claims(current,self.ranges)[1]
@@ -213,7 +213,7 @@ def prepare_input(self,current,parameters,directory,source):
     for family in TargetMetadata.__dataclass_fields__:
         name='policy/'+family
         if family in ('custom_structs','data_block_layouts','seeded_entities','entry_comments'):continue
-        spec=current.store.get(current.tree,sk(current.owner,name))
+        spec=current.access.get(current.tree,sk(current.owner,name))
         if spec is None:continue
         if family in policies.FAMILIES:
             if spec['header'].get('count',0):
@@ -378,6 +378,7 @@ class Result:
         from .definition_physical_policy import AcceptedPhysicalBinding
         refreshed=AcceptedPhysicalBinding(current,self.inputs.parameters,self.inputs.directory,self.inputs.source,
             origin_revision=self.inputs.origin_revision)
+        refreshed.native_preparation=self.inputs.native_preparation
         try:
             updated,work=produce(refreshed)
             replacement,_=prepare_result(refreshed,updated,[])
@@ -392,7 +393,7 @@ class Result:
         result.require(current,replacement)
         fresh=compose_collections(current,result.changes,refreshed.collections)
         keys=original.keys()|fresh.keys();selection=current.store.select(current.tree,keys)
-        baseline={k:current.store.get(current.tree,k,selection=selection) for k in keys}
+        baseline={k:current.access.get(current.tree,k,selection=selection) for k in keys}
         patch={k:fresh.get(k,baseline[k]) for k in keys if original.get(k,baseline[k])!=fresh.get(k,baseline[k])}
         # Reuse authored policy/placement bytes, never replace them with a
         # new candidate from a moved HEAD. Only producer-owned projections vary.
@@ -414,7 +415,7 @@ class Result:
             selected=parent.store.select(parent.tree,baseline)
             for key,expected in baseline.items():
                 if key in refreshed.collections:continue
-                if parent.store.get(parent.tree,key,selection=selected)!=expected:
+                if parent.access.get(parent.tree,key,selection=selected)!=expected:
                     raise DefinitionDependencyConflict(['array propagation consumed output changed'])
             summaries=compose_collections(parent,result.changes,refreshed.collections)
             for key in refreshed.collections:merged[key]=summaries[key]
@@ -461,7 +462,7 @@ def prepare_result(inputs,updated,comments):
             if u['kind']!='instruction' and not any(section==u['section_index'] and lo<=k<hi for section,lo,hi in inputs.owned_body_spans):raise ValueError('physical output escapes body owner')
             expr=[r for r in document['source_globals']['expressions'] if k<=r.get('source_offset',0)<k+u['source_size']]
             out.append(owned.cell(u,expr))
-        key=owned.key(0,k);prior[key]=current.store.metadata(current.tree,rk(current.owner,owned.GROUP,key))
+        key=owned.key(0,k);prior[key]=current.access.metadata(current.tree,rk(current.owner,owned.GROUP,key))
     if [(c[0],c[1],c[2]) for c in before_cells]!=[(c[0],c[1],c[2]) for c in after_cells]:
         from .definition_type_scopes import WiderAnalysisRequired
         raise WiderAnalysisRequired('physical partition change needs complete owned generation')
@@ -520,7 +521,7 @@ def prepare_result(inputs,updated,comments):
                     if record is None:raise ValueError('physical output import lacks defining subject')
                     name=bindings.definition_name(record['body'],location['role'])
                     inputs.claim_set.get(current,current.owner+SEP+'namespace'+SEP+name)
-    inputs.output_preimages={key:current.store.get(current.tree,key) for key in changes}
+    inputs.output_preimages={key:current.access.get(current.tree,key) for key in changes}
     inputs.collections=collection_effects(current,changes)
     inputs.output_preimages={k:v for k,v in inputs.output_preimages.items() if k not in inputs.collections}
     for key,value in inputs.output_preimages.items():
@@ -546,7 +547,7 @@ def collection_effects(current,changes):
     result={}
     for key,after in changes.items():
         if not key.startswith(current.owner+SEP+'g'+SEP):continue
-        before=current.store.get(current.tree,key)
+        before=current.access.get(current.tree,key)
         if before is None or after is None:raise ValueError('physical collection membership unsupported')
         fields=('key_count','primary_count')
         def shape(spec):
@@ -557,7 +558,7 @@ def collection_effects(current,changes):
         name=key.split(SEP,2)[2];order=current.owner+SEP+'o'+SEP+name
         if order in changes:
             if name not in ('policy/seeded_entities','policy/data_block_layouts'):raise ValueError('physical cold membership needs complete owned generation')
-            old_order=current.store.get(current.tree,order);new_order=changes[order]
+            old_order=current.access.get(current.tree,order);new_order=changes[order]
             if [k for k in old_order['order'] if k in new_order['order']]!=[k for k in new_order['order'] if k in old_order['order']]:raise ValueError('physical order reinterpretation unsupported')
             result[order]=(old_order,new_order)
     return result
@@ -566,7 +567,7 @@ def collection_effects(current,changes):
 def compose_collections(current,changes,effects):
     result=dict(changes)
     for key,(before,after) in effects.items():
-        actual=current.store.get(current.tree,key)
+        actual=current.access.get(current.tree,key)
         if actual is None:raise DefinitionDependencyConflict(['physical collection removed'])
         if key.startswith(current.owner+SEP+'o'+SEP):
             removed=set(before['order'])-set(after['order']);added=set(after['order'])-set(before['order'])
@@ -585,7 +586,7 @@ def compose_collections(current,changes,effects):
         if min(following['key_count'],following['primary_count'],following['header']['count'])<0:raise ValueError('physical collection delta underflow')
         order_key=current.owner+SEP+'o'+SEP+key.split(SEP,2)[2]
         if order_key in effects:
-            old_order,new_order=effects[order_key];live_order=current.store.get(current.tree,order_key)
+            old_order,new_order=effects[order_key];live_order=current.access.get(current.tree,order_key)
             removed=set(old_order['order'])-set(new_order['order']);added=set(new_order['order'])-set(old_order['order'])
             order={'order':[k for k in live_order['order'] if k not in removed]+[k for k in new_order['order'] if k in added]}
             following['order_identity']=dc.sha(dc.canonical(order))
@@ -659,7 +660,7 @@ def inverse_collections(current,before,after,changes,conflicts):
     # Restored nominal imports retain their actual subject and definition.
     for name in types:
         key=rk(current.owner,'policy/custom_structs',name)
-        if current.store.get(current.tree,key)!=current.store.get(after,key):raise DefinitionDependencyConflict(['inverse physical type import changed'])
+        if current.access.get(current.tree,key)!=current.store.get(after,key):raise DefinitionDependencyConflict(['inverse physical type import changed'])
     effects=collection_effects(saved,changes)
     if any(key not in effects for key in conflicts):raise DefinitionDependencyConflict(['inverse physical output changed'])
     return compose_collections(current,changes,effects)

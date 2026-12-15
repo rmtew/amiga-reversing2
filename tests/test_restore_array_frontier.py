@@ -156,6 +156,7 @@ def test_same_root_proof_keeps_fresh_consumed_extent_guard(monkeypatch):
     from amiga_reversing.tools.definition_append_store import AppendStore
     from amiga_reversing.tools.definition_append_current import rk
     with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as f,real_server() as origin:
+        f['offsets']={'records':30,'candidate':38}
         c=Session(origin,f);c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
         base=c.ready()['revision'];sealed=[];restores=[]
         publication=participant.Result.publication_changes;commit=AppendStore.commit;require=participant.Claims.require
@@ -216,21 +217,26 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
             value=native(*a,**kw);calls.append(True)
             if len(calls)==1:entered.set();assert release.wait(30)
             return value
-        set_phase('array_frontier')
+        set_phase('array_background')
         with measured(read_sets=True,allocation_counts=True,separate_jobs=True) as work,monkeypatch.context() as patch:
             patch.setattr(dc,'reconcile_artifact',gate)
             a=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
                 'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'},wait_ready=False)
             assert entered.wait(15)
-            try:b=cases.mutate(other,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
-                'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+            try:
+                set_phase('array_foreground')
+                b=cases.mutate(other,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
+                    'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+                assert other.call('inspect',source_offset=24,expected_revision=b['revision'],include_outgoing_references=True)
             finally:release.set()
+            set_phase('array_background')
             a=c.complete(a)
             for offset in (12,24):assert 'Pair_second' in str(c.call('inspect',source_offset=offset,expected_revision=a['revision'],include_outgoing_references=True))
         assert a['job']['discarded_work']==a['job']['retried_work']==0 and len(calls)==2
         jobs={k:v for k,v in work.items() if k.endswith(':semantic_job')}
         assert jobs and not any(r.get('document_calls') for r in jobs.values())
-        for row in jobs.values():
+        for phase,row in work.items():
+            if phase.startswith('__'):continue
             for key in row.get('append_body_keys',{}):
                 p=key.split('\x1f')
                 assert not (len(p)==4 and p[2]=='accepted_source_program' and int(p[3].split(':')[1],16)>=46),'unrelated source entered the frontier'
@@ -248,7 +254,31 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
                 'allocation_requests':sum(p['native_allocation_calls'] for p in passes),
                 'requested_bytes':sum(p['native_allocation_requested_bytes'] for p in passes),
                 'per_pass':passes,'response_analysis_runs':saved['semantic_analysis_runs']}
-        record_property('array_work',json.dumps({'disk':disk,'code_roots':count,'source_change':source_change,'per_job':profiles,'work':work,'cap_failures':violations(work)}))
+            assert passes[0]['input_preparation']['uses']==1
+            assert all(p['input_preparation']['workspace_allocations']==1 for p in passes)
+            if len(passes)>1:
+                assert passes[1]['input_preparation']['uses']==2
+                assert passes[1]['ffi_constructed_bytes']<passes[0]['ffi_constructed_bytes']
+        # Each save owns its dispatch, native job, commit, observation and real
+        # composite current view. Keep the two-commit aggregate diagnostic too;
+        # its sync count must not be interpreted as one standalone commit.
+        saves={}
+        for name in ('foreground','background'):
+            selected={'__coverage__':work['__coverage__'],**{k:v for k,v in work.items() if k.startswith('array_'+name+':')}}
+            totals={}
+            for k,row in selected.items():
+                if k.startswith('__'):continue
+                for key,value in row.items():
+                    if type(value) in (int,float):totals[key]=totals.get(key,0)+value
+            saves[name]={'totals':totals,'index_cap_failures':violations(selected),
+                'native_request_cap':350,'native_request_cap_pass':profiles[name]['allocation_requests']<=350}
+        record_property('array_work',json.dumps({'disk':disk,'code_roots':count,'source_change':source_change,
+            'per_job':profiles,'per_save':saves,'work':work,'schedule_diagnostic_cap_failures':violations(work),
+            'schedule_commits':2,'schedule_native_paired_runs':3}))
+        failures={name:{'index':row['index_cap_failures'],
+            'native_requests':profiles[name]['allocation_requests']} for name,row in saves.items()
+            if row['index_cap_failures'] or not row['native_request_cap_pass']}
+        assert not failures,failures
 
 
 def test_full_capture_owned_array_transfer_and_fault_cleanup(record_property):
@@ -295,3 +325,45 @@ def test_source_operand_abi_refuses_before_ffi(damage):
     image=SimpleNamespace(m68k_render_source_generation_create_v2=None,platform_file_source_definitions_raw_path_create_v2=None)
     if damage=='wrong_size':image.m68k_render_source_instruction_size_v3=lambda:1
     with pytest.raises(ValueError,match='ABI.*re-admission'):records.require_body_abi(image)
+
+
+def test_operation_native_preparation_fault_releases_owned_input(tmp_path,monkeypatch):
+    """A real worker failure after input admission owns no accepted output."""
+    import ctypes as C
+    init=records.AcceptedProgramPreparation.__init__;close=records.AcceptedProgramPreparation.close
+    kernel=records.reconcile_owned_binding;closed=[];injected=[]
+    def prepare(self,*args,**kw):
+        init(self,*args,**kw)
+        before,selected,lo,hi=args[2:6]
+        with pytest.raises(ValueError,match='subject/control/lifetime'):
+            self.require({**before,'member':'wrong-owner'},selected,lo,hi)
+        self.require(before,selected,lo,hi)
+        injected.append(True);self.dll.m68k_allocation_fail_after(C.c_size_t(1))
+    def run(*args,**kw):
+        try:return kernel(*args,**kw)
+        finally:
+            args[3].m68k_allocation_fail_after(C.c_size_t(0));args[3].m68k_allocation_clear_failure()
+    def release(self):
+        live=bool(self.handle.value);close(self)
+        if live:
+            counts=(C.c_uint64*3)();function=self.dll.m68k_accepted_region_input_lifetimes
+            function.argtypes=[C.POINTER(C.c_uint64)];function.restype=None;function(counts)
+            closed.append(tuple(counts));assert counts[2]==0
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as f,real_server() as origin:
+        f['offsets']={'records':30,'candidate':38}
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
+        base=c.ready()['revision']
+        with monkeypatch.context() as patch:
+            patch.setattr(records.AcceptedProgramPreparation,'__init__',prepare)
+            patch.setattr(records.AcceptedProgramPreparation,'close',release)
+            patch.setattr(records,'reconcile_owned_binding',run)
+            result=None
+            try:result=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+                'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+            except cases.OperationRefusal:pass
+            assert result is None,{'injected':injected,'closed':closed,'scope':result.get('job',{}).get('reconciliation',{}).get('scope') if result else None}
+        assert injected and closed and c.ready()['revision']==base
+        saved=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+            'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        assert saved['revision']!=base
+        cases.undo(c,saved['action']);assert c.ready()['revision']==base

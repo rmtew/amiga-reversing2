@@ -37,14 +37,14 @@ class LogicalMap(MetadataMap):
     def descriptor(self):
         sub=self.current.store.subtree(self.current.tree,rk(self.current.owner,self.name,''))
         return {'format':'append-selected-family-v1','meaning':digest([self.spec['mode'],self.spec['header'],sub.meaning.hex() if sub else None])}
-    def __contains__(self,key):return self.current.store.metadata(self.current.tree,mk(self.current.owner,self.name,key)) is not None
+    def __contains__(self,key):return self.current.access.metadata(self.current.tree,mk(self.current.owner,self.name,key)) is not None
     def __iter__(self):
         base=mk(self.current.owner,self.name,'')
         return (k[len(base):] for k in self.current.store.keys(self.current.tree,base))
     def __len__(self):return self.spec['key_count']
     def __getitem__(self,key):
         selection=self.current.store.select(self.current.tree,(rk(self.current.owner,self.name,key),))
-        m=self.current.store.metadata(self.current.tree,mk(self.current.owner,self.name,key),selection=selection)
+        m=self.current.access.metadata(self.current.tree,mk(self.current.owner,self.name,key),selection=selection)
         if m is None:raise KeyError(key)
         return self.selected_descriptor(key,m,selection)
     def selected_descriptor(self,key,m,selection):
@@ -59,9 +59,11 @@ class LogicalMap(MetadataMap):
         return result
     def prefix_items(self,prefix):
         base=mk(self.current.owner,self.name,prefix)
-        for key,_ in self.current.store.metadata_items(self.current.tree,base):yield key[len(mk(self.current.owner,self.name,'')):],self[key[len(mk(self.current.owner,self.name,'')):]]
+        for key,m in self.current.access.metadata_items(self.current.tree,base):
+            local=key[len(mk(self.current.owner,self.name,'')):]
+            yield local,self.selected_descriptor(local,m,self.current.access)
     def floor(self,key):
-        result=self.current.store.floor(self.current.tree,mk(self.current.owner,self.name,key))
+        result=self.current.access.floor(self.current.tree,mk(self.current.owner,self.name,key))
         base=mk(self.current.owner,self.name,'')
         return self[result[len(base):]] if result and result.startswith(base) else None
     def __eq__(self,other):
@@ -85,14 +87,14 @@ class Groups(Mapping):
     def __len__(self):return len(list(iter(self)))
     def selected_names(self,predicate):return [k for k in self if predicate(k)]
     def dependency_identity(self,name,**kw):
-        spec=self.current.store.get(self.current.tree,sk(self.current.owner,name))
+        spec=self.current.access.get(self.current.tree,sk(self.current.owner,name))
         if spec is None:raise KeyError(name)
         if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required; no layout adapter')
         return LogicalMap(self.current,name,spec).descriptor['meaning']
     def __getitem__(self,name):
         if name in self.cache:return self.cache[name]
         if name=='source_policy_inputs':return self.current.authority()
-        spec=self.current.store.get(self.current.tree,sk(self.current.owner,name))
+        spec=self.current.access.get(self.current.tree,sk(self.current.owner,name))
         if spec is None:raise KeyError(name)
         if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required; no layout adapter')
         group={**spec['header'],'logical_records':True,'logical_mode':spec['mode']}
@@ -101,18 +103,20 @@ class Groups(Mapping):
         self.cache[name]=group;return group
 
 class AppendCurrent(cc.CurrentDefinitions):
+    @property
+    def access(self):return self.store.read_set(self.tree)
     def __init__(self,store,tree,owner,source):
         resources.read(_SOURCE,sha256=_SOURCE_SHA,category='tool-source')
         self.store,self.tree,self.owner=store,tree,owner
-        self._authority=store.get(tree,'@authority') or {}
+        self._authority=self.access.get(tree,'@authority') or {}
         if getattr(store,'bound_authority',self._authority)!=self._authority:
             raise cc.DefinitionDependencyConflict(['input/tool authority'])
         if self.tool_authority is not None:resources.current().bind_tool_authority(self.tool_authority)
         self.cap=Capability(store,tree,owner);self.cap.current=self
         self.root_binding=store.binding(tree);self.revision=self.root_binding.revision
         self.original=source.path;self.raw=source.read_bytes()
-        if store.get(tree,owner+SEP+'layout')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append layout required; no compatibility adapter')
-        header=store.get(tree,owner+SEP+'header')
+        if self.access.get(tree,owner+SEP+'layout')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append layout required; no compatibility adapter')
+        header=self.access.get(tree,owner+SEP+'header')
         if header is None:raise ValueError('append canonical owner was not admitted')
         expected=header.get('disk_owner_binding')
         if expected is not None and expected!={'input_revision':getattr(store,'input_revision',None),'owner':owner}:
@@ -162,7 +166,7 @@ class AppendCurrent(cc.CurrentDefinitions):
     def add_comment(self,*,offset,text,expected_revision):return self._comment_update(offset,text,expected_revision,mode='add')
     def replace_comment(self,*,offset,text,expected_revision):return self._comment_update(offset,text,expected_revision,mode='replace')
     def remove_comment(self,*,offset,expected_revision):return self._comment_update(offset,None,expected_revision,mode='remove')
-    def logical_namespace(self,name):return self.store.get(self.tree,self.owner+SEP+'namespace'+SEP+name)
+    def logical_namespace(self,name):return self.access.get(self.tree,self.owner+SEP+'namespace'+SEP+name)
     def authenticate_objects(self,*,definitions_only=False):
         # Explicit full/frozen validation only. Ordinary consumers select spans.
         return sum(len(canonical(value)) for _,value in self.store.items(self.tree,self.owner+SEP))
@@ -174,7 +178,7 @@ class AppendCurrent(cc.CurrentDefinitions):
         if selection is not None:
             ref=selection.find(self.store,self.tree,rk(self.owner,name,key))
             value=self.store.value(rk(self.owner,name,key),ref) if ref is not None else None
-        else:value=self.store.get(self.tree,rk(self.owner,name,key))
+        else:value=self.access.get(self.tree,rk(self.owner,name,key))
         if value is None:raise KeyError(key)
         if not isinstance(value,PrimaryRecord):raise ValueError('accepted typed primary required')
         if 'alias_of' in value['header']:result=self.record(name,value['header']['alias_of'])
@@ -184,7 +188,7 @@ class AppendCurrent(cc.CurrentDefinitions):
         if descriptor is not None and digest(result)!=descriptor['logical_record_meaning']:raise ValueError('selected proof/value meaning differs')
         from .definition_binding_program import resolve_record
         return resolve_record(self,name,result,value['header'])
-    def logical_claim(self,name,key):return self.store.get(self.tree,rk(self.owner,name,key))
+    def logical_claim(self,name,key):return self.access.get(self.tree,rk(self.owner,name,key))
     def _chunk(self,name,descriptor):
         if hasattr(descriptor,'cap') and descriptor.cap is not self.cap:return descriptor.cap.current._chunk(name,descriptor)
         key=descriptor.key if hasattr(descriptor,'key') else descriptor['logical_record_key']
@@ -200,9 +204,9 @@ class AppendCurrent(cc.CurrentDefinitions):
         return [[rank+i,r] for i,r in enumerate(rows)]
     def value(self,name):
         if name=='source_policy_inputs':
-            spec=self.store.get(self.tree,sk(self.owner,name))
+            spec=self.access.get(self.tree,sk(self.owner,name))
             return copy.deepcopy(self.record(name,'$')) if spec is not None else self.authority()
-        spec=self.store.get(self.tree,sk(self.owner,name))
+        spec=self.access.get(self.tree,sk(self.owner,name))
         if spec is None:raise KeyError(name)
         if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required; no layout adapter')
         if spec['mode']=='scalar':
@@ -224,11 +228,11 @@ class AppendCurrent(cc.CurrentDefinitions):
             values=[native_declaration(row,types) for row in values]
         return copy.deepcopy(values)
     def cold_order(self,name,spec=None):
-        spec=spec or self.store.get(self.tree,sk(self.owner,name))
-        cold=self.store.get(self.tree,ok(self.owner,name))
+        spec=spec or self.access.get(self.tree,sk(self.owner,name))
+        cold=self.access.get(self.tree,ok(self.owner,name))
         if cold is None or digest(cold)!=spec.get('order_identity'):raise ValueError('cold order identity differs')
         if len(cold['order'])!=len(set(cold['order'])):raise ValueError('duplicate cold primary identity')
-        base=mk(self.owner,name,'');metadata=dict(self.store.metadata_items(self.tree,base))
+        base=mk(self.owner,name,'');metadata=dict(self.access.metadata_items(self.tree,base))
         primaries={k[len(base):] for k,v in metadata.items() if 'alias_of' not in v}
         values_base=rk(self.owner,name,'')
         values={k[len(values_base):] for k in self.store.keys(self.tree,values_base)}
@@ -242,7 +246,7 @@ class AppendCurrent(cc.CurrentDefinitions):
         marker=self.record('append_coverage','$')
         from . import definition_physical_policy as physical
         return {'owner_policy_schema':physical.SCHEMA,'binding':{k:self.manifest['header'][k] for k in ('input','backend_sha256','context')},
-            'namespace_complete':self.store.get(self.tree,sk(self.owner,'source_globals/symbol_program')) is None,'nominal_coverage':marker,'policy_fields':self.record('append_policy_fields','$'),
+            'namespace_complete':self.access.get(self.tree,sk(self.owner,'source_globals/symbol_program')) is None,'nominal_coverage':marker,'policy_fields':self.record('append_policy_fields','$'),
             'source_authority':{owned.GROUP:{},owned.PROOFS:{}},'projection':{},'namespace_sources':{},'dependency_source':{}}
     def document(self):
         d=dict(self.manifest['header']);d.update(policy={},definitions={},source_globals={})
@@ -251,7 +255,7 @@ class AppendCurrent(cc.CurrentDefinitions):
             parts=name.split('/');parent=d
             for k in parts[:-1]:parent=parent.setdefault(k,{})
             parent[parts[-1]]=self.value(name)
-        if self.store.get(self.tree,sk(self.owner,'source_policy_inputs')) is not None:
+        if self.access.get(self.tree,sk(self.owner,'source_policy_inputs')) is not None:
             independent=self.record('source_policy_inputs','$')
             if independent.get('schema')=='accepted-independent-physical-inputs-v1':
                 from amiga_reversing.disasm.restoration_owner_definitions import fingerprint
@@ -604,7 +608,7 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
 
 def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=(),source_proof=None,record_proof=None,definition_outputs=None,binding_plans=None):
     """Replace keyed records; cold enumeration is touched only on membership/order changes."""
-    spec=current.store.get(current.tree,sk(current.owner,name));mode=spec['mode'] if mode is None else mode
+    spec=current.access.get(current.tree,sk(current.owner,name));mode=spec['mode'] if mode is None else mode
     if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required')
     if mode=='scalar':
         from .definition_generation_proof import is_pointer,unbound_member_replacement
@@ -620,7 +624,7 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
     if mode=='cells':
         for row in before:
             key=owned.key(row[0],row[1])
-            prior[key]=(source_proof.metadata(current,name,key) if source_proof is not None else current.store.metadata(current.tree,mk(current.owner,name,key)))
+            prior[key]=(source_proof.metadata(current,name,key) if source_proof is not None else current.access.metadata(current.tree,mk(current.owner,name,key)))
     old=group_values(current.owner,name,before,mode,metadata=prior,current=current,binding_plan=binding_plans[0] if binding_plans else None)
     new=group_values(current.owner,name,after,mode,metadata=prior,current=current,definition_outputs=definition_outputs,binding_plan=binding_plans[1] if binding_plans else None)
     result={};special={sk(current.owner,name),ok(current.owner,name)}
@@ -630,11 +634,11 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
             {k:v for k,v in new.items() if k in special or k.startswith(family)})
     for key,value in old.items():
         if key in special:continue
-        if (source_proof is None and record_proof is None or not key.startswith(rk(current.owner,name,''))) and current.store.get(current.tree,key)!=value:raise ValueError('append typed before-record or alias differs: '+name)
+        if (source_proof is None and record_proof is None or not key.startswith(rk(current.owner,name,''))) and current.access.get(current.tree,key)!=value:raise ValueError('append typed before-record or alias differs: '+name)
         result[key]=None
     for key,value in new.items():
         if key in special:continue
-        if (source_proof is None and record_proof is None or not key.startswith(rk(current.owner,name,''))) and key not in old and current.store.get(current.tree,key) is not None:raise ValueError('append new record/namespace collision: '+name)
+        if (source_proof is None and record_proof is None or not key.startswith(rk(current.owner,name,''))) and key not in old and current.access.get(current.tree,key) is not None:raise ValueError('append new record/namespace collision: '+name)
         result[key]=value
     oldorder=old[ok(current.owner,name)];neworder=new[ok(current.owner,name)]
     replacement={**spec,'header':{**spec['header'],'count':spec['header']['count']+len(after)-len(before)},
@@ -649,7 +653,7 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
         if order_blocks or rekeys and set(rekeys)==set(oldorder['order'])-set(neworder['order']) and set(rekeys.values())==set(neworder['order'])-set(oldorder['order']):
             # A checked bijection preserves the admitted complete key set.
             # Authenticate the consumed order, not every unrelated row it orders.
-            cold=current.store.get(current.tree,ok(current.owner,name))
+            cold=current.access.get(current.tree,ok(current.owner,name))
             if digest(cold)!=spec['order_identity'] or len(cold['order'])!=spec['primary_count'] or len(set(cold['order']))!=spec['primary_count'] or not (set(oldkeys) if order_blocks else set(rekeys))<=set(cold['order']):raise ValueError('ordered rename preimage differs')
         else:cold=current.cold_order(name,spec)
         if set(rekeys)-set(oldorder['order']) or set(rekeys.values())-set(neworder['order']) or len(set(rekeys.values()))!=len(rekeys):raise ValueError('ordered producer identity replacement differs')
@@ -746,6 +750,7 @@ def _publish_batch(self,batch,*,publish=True,live=None):
             if type(binding_result) is PhysicalResult:
                 changes.update(binding_result.publication_changes(live,batch))
                 live=getattr(binding_result,'publication_parent',live)
+                if publish:binding_result.inputs.native_preparation.close()
             else:
                 binding_result.require(live,batch);changes.update(binding_result.changes)
         from .definition_generation_proof import is_pointer,MARKER
@@ -769,7 +774,7 @@ def _publish_batch(self,batch,*,publish=True,live=None):
                 changes.update(selected_replacement(live,group.path,[p['before'] for p in pairs if p['before'] is not None],
                     [p['after'] for p in pairs if p['after'] is not None],order_rekeys=batch.semantic.get('ordered_rekeys',{}).get(group.path),order_blocks=batch.semantic.get('policy_order_blocks',{}).get(group.path,()),record_proof=batch.affected_proof if protected else None))
             elif set(group.records)=={'$'}:
-                spec=live.store.get(live.tree,sk(live.owner,group.path))
+                spec=live.access.get(live.tree,sk(live.owner,group.path))
                 if spec is not None and spec['mode']!='scalar':raise ValueError('scalar contribution family differs')
                 if '$' in group.removed:
                     if spec is None:raise ValueError('missing scalar contribution')
@@ -865,11 +870,11 @@ def inverse(current,action_id):
             # Rebuild them once from the actual inverse rows on the live root.
             if key.startswith(rk(owner,path,'')):
                 site=key[len(rk(owner,path,'')):]
-                if current.store.get(current.tree,key)!=saved:
+                if current.access.get(current.tree,key)!=saved:
                     raise cc.DefinitionDependencyConflict(['inverse annotation '+site])
                 source=rk(owner,owned.GROUP,site)
                 expected=current.store.get(after,source)
-                actual=current.store.get(current.tree,source)
+                actual=current.access.get(current.tree,source)
                 # An annotation owns its accepted source boundary, not the
                 # nominal spelling/type emitted at that boundary. Both full
                 # cells are authenticated; input identity is checked by open.
@@ -881,7 +886,7 @@ def inverse(current,action_id):
                 if saved is not None:pair['before'].append(saved['body'])
                 if old is not None:pair['after'].append(old['body'])
             continue
-        if current.store.get(current.tree,key)!=saved:conflicts.append(key)
+        if current.access.get(current.tree,key)!=saved:conflicts.append(key)
         changes[key]=old
     semantic=bool(changes)
     for owner,pair in annotations.items():
@@ -894,7 +899,7 @@ def inverse(current,action_id):
         if not key.startswith(type_prefix) or desired is None:continue
         wanted=desired.get('body') if isinstance(desired,dict) else None
         if not isinstance(wanted,dict) or not wanted.get('authored_subject'):continue
-        actual=current.store.get(current.tree,key)
+        actual=current.access.get(current.tree,key)
         live_value=actual.get('body') if isinstance(actual,dict) else None
         saved=current.store.get(after,key)
         saved_value=saved.get('body') if isinstance(saved,dict) else None

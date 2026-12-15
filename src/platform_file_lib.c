@@ -1,4 +1,5 @@
 #include <assert.h>
+#include "util_allocation_scope.h"
 #include "m68k_source_package.h"
 #include "m68k_platform_projection.h"
 #include "m68k_runtime_map.h"
@@ -14762,6 +14763,30 @@ int platform_file_accepted_region_program_v1(const void *raw,uint32_t size,uint3
     rc==-3?"accepted region prepared-range emission requires wider analysis":
     rc==-4?"accepted region canonical source capture requires wider analysis":
     "accepted region program requires wider analysis");return 0;
+}
+
+void *platform_file_accepted_region_input_create_v1(const void *raw,uint32_t size,uint32_t load,
+ const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kDefinitionIO *io,uint32_t begin,uint32_t end) {
+  return m68k_accepted_region_input_create(raw,size,load,definitions,count,io,begin,end);
+}
+void platform_file_accepted_region_input_destroy_v1(void *handle) {m68k_accepted_region_input_destroy(handle);}
+int platform_file_accepted_region_program_prepared_v1(void *handle,const char *before_metadata,const char *after_metadata,
+ const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
+ M68kRoutineDependencySink sink1,void *user1,char **out,char **error) {
+  if(!out || !error)return -1;*out=NULL;*error=NULL;
+  m68k_allocation_clear_failure();
+  M68kDiagList diagnostics={0};M68kAnalysisPolicy a,b;int rc=-1;
+  m68k_analysis_policy_init_default(&a);m68k_analysis_policy_init_default(&b);
+  if(!configure_analysis_policy_for_alloc(&a,"amiga-raw",before_metadata,NULL,&diagnostics) &&
+     !configure_analysis_policy_for_alloc(&b,"amiga-raw",after_metadata,NULL,&diagnostics))
+    rc=m68k_render_accepted_region_program_prepared(handle,&a,&b,calls,ncalls,sink0,user0,sink1,user1,out);
+  m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
+  /* Optional parser/lookup allocations may recover locally. An accepted
+   * paired result must never silently use that recovery as semantic input. */
+  if(m68k_allocation_failed()) {free(*out);*out=NULL;rc=-1;}
+  if(rc)return listing_artifact_set_error(error,&diagnostics,
+    rc==-2?"accepted region source analysis requires wider analysis":rc==-3?"accepted region prepared-range emission requires wider analysis":
+    rc==-4?"accepted region canonical source capture requires wider analysis":"accepted region prepared input requires wider analysis");return 0;
 }
 
 int platform_file_routine_source_definitions(const void *raw,uint32_t size,

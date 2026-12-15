@@ -607,6 +607,7 @@ typedef struct M68kRegionPipeline M68kRegionPipeline;
 typedef struct M68kRoutineNodeWorkspace {
   M68kRenderTypedFlowNode *nodes;
   size_t capacity, allocations, initialized_bytes, peak_arena_capacity;
+  size_t node_owned_bytes;
   uint8_t borrowed;
   Arena *solve_arena; /* Operation-owned scratch; no facts survive a solve. */
   uint8_t reuse_solve_arena;
@@ -1068,6 +1069,11 @@ int m68k_render_accepted_region_program(const uint8_t *,uint32_t,uint32_t,
  const M68kAcceptedInstructionDefinition *,size_t,const M68kDefinitionIO *,uint32_t,uint32_t,
  const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,const M68kRoutineAcceptedCall *,size_t,
  M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,char **);
+void *m68k_accepted_region_input_create(const uint8_t *,uint32_t,uint32_t,
+ const M68kAcceptedInstructionDefinition *,size_t,const M68kDefinitionIO *,uint32_t,uint32_t);
+void m68k_accepted_region_input_destroy(void *);
+int m68k_render_accepted_region_program_prepared(void *,const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,
+ const M68kRoutineAcceptedCall *,size_t,M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,char **);
 int m68k_render_ir_preview_emit_prepared_range(const M68kObject *,const M68kDecodeIR *,M68kRenderLookup *,
  const M68kAnalysisPolicy *,uint8_t **,uint8_t **,uint32_t,uint32_t,M68kRenderIRPreview *,const M68kSourceAnalysisIR *);
 int m68k_render_source_plan_generation_json_alloc_v2(const M68kObject *,const M68kRenderPlan *,int,char **);
@@ -1102,6 +1108,7 @@ struct M68kRenderLookup {
   size_t accepted_call_count;
 
   M68kRoutineInputs *routine_inputs; /* Borrowed during a bounded solve only. */
+  M68kRoutineNodeWorkspace *operation_workspace; /* storage only, never entry meanings */
   /* Observe converged source dependencies without supplying entry state or
    * changing the ordinary solver's root/call policy. */
   M68kRoutineDependencySink definition_dependencies;

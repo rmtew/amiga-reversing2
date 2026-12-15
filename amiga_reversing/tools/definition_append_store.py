@@ -197,6 +197,102 @@ class SelectedRanges:
         self.find(store,tree,prefix) # also proves an empty prefix/absence scope
         return ((key,ref) for key,ref in self.references.items() if key.startswith(prefix))
 
+class RootReads:
+    """One operation's authenticated point/range/order proofs at an exact tree.
+
+    References belong to the primary tree, not a derived index. Bodies remain
+    lazy; a proved header/range can supply its value without another lookup.
+    No evidence crosses a different physical tree or operation. Final fresh
+    extent authentication is still owned by OperationFrame.check().
+    """
+    def __init__(self,store,tree):
+        self.store,self.tree,self.frame=store,tree,store._frame()
+        self.refs={};self.points={};self.headers={};self.values={};self.prefixes=set();self.floors={};self.observed=set()
+    def require(self,tree):
+        if tree!=self.tree or self.store._frame() is not self.frame:raise ValueError('selected input exact root/operation lifetime differs')
+    def close(self):
+        for name in ('refs','points','headers','values','prefixes','floors','observed'):getattr(self,name).clear()
+        self.frame=None
+    def prime(self,keys):
+        self.require(self.tree)
+        missing=tuple(dict.fromkeys(k for k in keys if k not in self.refs and k not in self.points and not any(k.startswith(p) for p in self.prefixes)))
+        if missing:
+            selection=self.store.select(self.tree,missing)
+            self.points.update((k,selection) for k in missing)
+    def find(self,store,tree,key):
+        self.require(tree)
+        if store is not self.store:raise ValueError('selected input store differs')
+        key_bytes(key)
+        if key not in self.refs:
+            if any(key.startswith(p) for p in self.prefixes):
+                self.refs[key]=None;self.observed.add(key)
+            else:
+                self.prime([key]);self.refs[key]=self.points[key].find(store,tree,key)
+        return self.refs[key]
+    def get(self,tree,key,default=None,*,selection=None):
+        self.require(tree)
+        if selection is not None and key not in self.refs:self.points[key]=selection
+        if key not in self.values:
+            ref=self.find(self.store,tree,key)
+            # A prior header/range/floor already owns the lookup proof. Body
+            # consumption is still a real store.value/read_extent operation.
+            value=(self.store.value(key,ref) if ref is not None else None) if key in self.observed else self.store.get(tree,key,selection=self)
+            self.observed.add(key);self.values[key]=value
+            if isinstance(value,PrimaryRecord):self.headers[key]=value['header']
+        value=self.values[key]
+        return default if value is None else value
+    def metadata(self,tree,key,default=None,*,selection=None):
+        self.require(tree)
+        if selection is not None and key not in self.refs:self.points[key]=selection
+        if key not in self.headers:
+            ref=self.find(self.store,tree,key)
+            value=(self.store.primary_header(key,ref)[0] if ref is not None else None) if key in self.observed else self.store.metadata(tree,key,selection=self)
+            self.observed.add(key);self.headers[key]=value
+        value=self.headers[key]
+        return default if value is None else value
+    def ranges(self,paths):
+        self.require(self.tree);paths=tuple(sorted(set(paths)))
+        for path in paths:key_bytes(path)
+        missing=[p for p in paths if not any(p.startswith(q) for q in self.prefixes)]
+        if missing:
+            selection=self.store.select_ranges(self.tree,missing)
+            for k,ref in selection.references.items():
+                if k in self.refs and self.refs[k]!=ref:raise ValueError('selected input reference changed')
+                self.refs[k]=ref;self.observed.add(k)
+            self.prefixes.update(missing)
+        return RootReadRanges(self,paths)
+    def items(self,store,tree,prefix):
+        self.require(tree)
+        if store is not self.store or not any(prefix.startswith(p) for p in self.prefixes):raise ValueError('range outside selected input proof')
+        return ((k,r) for k,r in sorted(self.refs.items()) if r is not None and k.startswith(prefix))
+    def metadata_items(self,tree,prefix,*,selection=None):
+        self.require(tree);self.ranges([prefix])
+        return ((key,self.metadata(tree,key)) for key,_ in self.items(self.store,tree,prefix))
+    def floor(self,tree,key):
+        self.require(tree)
+        if key not in self.floors:
+            found=self.store.floor(tree,key,with_reference=True)
+            self.floors[key]=found[0] if found is not None else None
+            if found is not None:
+                k,ref=found
+                if k in self.refs and self.refs[k]!=ref:raise ValueError('ordered input reference changed')
+                self.refs[k]=ref;self.observed.add(k)
+        return self.floors[key]
+
+class RootReadRanges:
+    def __init__(self,reads,paths):self.reads,self.paths=reads,paths
+    @property
+    def references(self):
+        self.reads.require(self.reads.tree)
+        return {k:r for k,r in self.reads.refs.items() if r is not None and any(k.startswith(p) for p in self.paths)}
+    def find(self,store,tree,key):
+        if not any(key.startswith(p) for p in self.paths):raise ValueError('key outside selected input range')
+        return self.reads.find(store,tree,key)
+    def items(self,store,tree,prefix):
+        self.find(store,tree,prefix)
+        if not any(prefix.startswith(p) for p in self.paths):raise ValueError('prefix outside selected input range')
+        return ((k,r) for k,r in sorted(self.references.items()) if k.startswith(prefix))
+
 class AppendStore:
     backend='append-first'
     def __init__(self,root):
@@ -247,6 +343,12 @@ class AppendStore:
         frame=resources.current()
         if frame is None:raise ValueError('append operation-owned access requires a frame')
         return frame
+    def read_set(self,tree):
+        frame=self._frame()
+        if not hasattr(frame,'append_read_sets'):frame.append_read_sets={}
+        key=(self,tree)
+        if key not in frame.append_read_sets:frame.append_read_sets[key]=RootReads(self,tree)
+        return frame.append_read_sets[key]
     def _owned(self,ref):
         if isinstance(ref,(DraftTree,DraftValue,DraftPrimary)) and ref.frame is not self._frame():
             raise ValueError('append prepared lifetime ended')
@@ -416,16 +518,16 @@ class AppendStore:
             else:
                 for _,child in a:yield from walk(child)
         yield from walk(selected)
-    def floor(self,tree,key):
+    def floor(self,tree,key,*,with_reference=False):
         target=key_bytes(key);candidate=None
         def last(node):
             while node:
                 kind,p,a,b=self.node(node)
-                if kind=='leaf':return a
+                if kind=='leaf':return (a,b) if with_reference else a
                 node=a[-1][1]
         while tree:
             kind,p,a,b=self.node(tree)
-            if kind=='leaf':return a if p<=target else candidate
+            if kind=='leaf':return ((a,b) if with_reference else a) if p<=target else candidate
             if not target.startswith(p):return last(tree) if p<target else candidate
             slot=digit(target,p);at=bisect_left(a,(slot,))
             if at:candidate=last(a[at-1][1])

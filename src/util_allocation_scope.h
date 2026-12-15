@@ -4,6 +4,9 @@
 #include <stdlib.h>
 typedef struct M68kAllocationCounts { size_t enabled, calls, requested_bytes; } M68kAllocationCounts;
 M68kAllocationCounts m68k_allocation_counts(void);
+void m68k_allocation_fail_after(size_t);
+void m68k_allocation_clear_failure(void);
+unsigned m68k_allocation_failed(void);
 void *m68k_counted_malloc(size_t);
 void *m68k_counted_calloc(size_t,size_t);
 void *m68k_counted_realloc(void *,size_t);

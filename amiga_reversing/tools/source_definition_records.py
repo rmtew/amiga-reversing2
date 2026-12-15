@@ -1950,6 +1950,40 @@ def dependency_rows_at(current,section,offset):
 if __name__ == "__main__":
     main()
 
+class AcceptedProgramPreparation:
+    """Operation-owned immutable code/control input and resettable native scratch.
+
+    Policies, imports, and before/after meanings are never cached here. Rebase
+    must authenticate its read set first; the exact numeric subject/control
+    signature is checked again before borrowing this preparation.
+    """
+    @staticmethod
+    def subject(before,selected,lo,hi):
+        from .definition_resources import freeze
+        return freeze([before['member'],before['input'],before['backend_sha256'],before['context'],lo,hi,
+            [[u['section_index'],u['source_offset'],u['source_size'],u['instruction_definition'].get('target_cpu',0)] for u in selected],
+            before['definitions']['facts'],before['definitions']['label_requests']])
+    def __init__(self,dll,raw,before,selected,lo,hi,defs,io,keep):
+        from . import definition_resources as resources
+        self.frame=resources.current();self.dll=dll;self.raw=raw;self.keep=(defs,io,keep)
+        self.signature=self.subject(before,selected,lo,hi);self.handle=C.c_void_p()
+        try:create=dll.platform_file_accepted_region_input_create_v1
+        except AttributeError as error:raise ValueError('native prepared input requires matching-engine re-admission') from error
+        create.argtypes=[C.c_void_p,U32,U32,C.POINTER(Instruction),SIZE,C.POINTER(type(io)),U32,U32];create.restype=C.c_void_p
+        self.handle=C.c_void_p(create(C.c_char_p(raw),len(raw),before['context']['load_address'],defs,len(defs),C.byref(io),lo,hi))
+        if not self.handle.value:raise ValueError('accepted code/control preparation refused')
+        self.frame.policy_inputs.append(self)
+    def require(self,before,selected,lo,hi):
+        from . import definition_resources as resources
+        if not self.handle.value or resources.current() is not self.frame or self.signature!=self.subject(before,selected,lo,hi):
+            raise ValueError('accepted prepared input subject/control/lifetime changed')
+    def close(self):
+        if self.handle.value:
+            destroy=self.dll.platform_file_accepted_region_input_destroy_v1
+            destroy.argtypes=[C.c_void_p];destroy.restype=None;destroy(self.handle);self.handle=C.c_void_p()
+        self.keep=None;self.raw=None
+
+
 def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None):
     """One owned caller/data generation, using ordinary call-entry transfer.
 
@@ -2063,11 +2097,18 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
     if any(r.get('entry_offset') in contracts for r in after_policy.get('function_summaries',[])):
         raise WiderAnalysisRequired('authored and inferred call effects overlap')
     after_policy={**after_policy,'function_summaries':[*after_policy.get('function_summaries',[]),*contracts.values()]}
-    defs=(Instruction*len(selected))(*(instruction(u['instruction_definition']) for u in selected))
+    preparation=getattr(accepted_inputs,'native_preparation',None) if accepted_inputs is not None else None
+    if preparation is not None:
+        preparation.require(before,selected,lo,hi)
+        defs,io,(arrays,facts)=preparation.keep
+        constructed_control_bytes=0
+    else:
+        defs=(Instruction*len(selected))(*(instruction(u['instruction_definition']) for u in selected))
+        arrays={k:dc._array(t,before['definitions'][k]) for k,t in [('facts',dc.Fact),('spans',dc.Span),('label_requests',dc.Label),('labels',dc.Label)]}
+        facts=dc.Facts(facts=arrays['facts'],fact_count=len(arrays['facts']),label_requests=arrays['label_requests'],label_request_count=len(arrays['label_requests']))
+        io=dc.IO(facts=C.pointer(facts),spans=arrays['spans'],span_count=len(arrays['spans']),labels=arrays['labels'],label_count=len(arrays['labels']))
+        constructed_control_bytes=C.sizeof(defs)+C.sizeof(io)+C.sizeof(facts)+sum(C.sizeof(v) for v in arrays.values())
     imported=(routines.AcceptedCall*len(contracts))(*(routines.AcceptedCall(section=0,entry=at,function_summary_id=r['function_summary_id'].encode()) for at,r in contracts.items()))
-    arrays={k:dc._array(t,before['definitions'][k]) for k,t in [('facts',dc.Fact),('spans',dc.Span),('label_requests',dc.Label),('labels',dc.Label)]}
-    facts=dc.Facts(facts=arrays['facts'],fact_count=len(arrays['facts']),label_requests=arrays['label_requests'],label_request_count=len(arrays['label_requests']))
-    io=dc.IO(facts=C.pointer(facts),spans=arrays['spans'],span_count=len(arrays['spans']),labels=arrays['labels'],label_count=len(arrays['labels']))
     observed=[[],[]]
     def sink_for(phase):
         @dc.DependencySink
@@ -2077,19 +2118,25 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
             return 0
         return sink
     sa,sb=sink_for(0),sink_for(1);output,error=C.c_void_p(),C.c_void_p()
-    function=dll.platform_file_accepted_region_program_v1
-    function.argtypes=[C.c_void_p,U32,U32,C.POINTER(Instruction),SIZE,C.POINTER(dc.IO),U32,U32,C.c_char_p,C.c_char_p,
+    function=dll.platform_file_accepted_region_program_prepared_v1
+    function.argtypes=[C.c_void_p,C.c_char_p,C.c_char_p,
         C.POINTER(routines.AcceptedCall),SIZE,dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
     function.restype=C.c_int
     began=time.perf_counter();alloc=native_allocation_snapshot(dll)
     try:
+        if preparation is None:
+            preparation=AcceptedProgramPreparation(dll,raw,before,selected,lo,hi,defs,io,(arrays,facts))
+            if accepted_inputs is not None:accepted_inputs.native_preparation=preparation
+        preparation.require(before,selected,lo,hi)
         with tempfile.TemporaryDirectory(prefix='accepted-owned-region-') as folder:
             paths=[Path(folder)/f'{i}.json' for i in (0,1)]
             serialized_policy_bytes=0
             for path,policy in zip(paths,(before_policy,after_policy),strict=True):
                 payload=dc.native_policy_bytes(policy);serialized_policy_bytes+=len(payload);path.write_bytes(payload);del payload
-            if function(C.c_char_p(raw),len(raw),before['context']['load_address'],defs,len(defs),C.byref(io),lo,hi,
-                    str(paths[0]).encode(),str(paths[1]).encode(),imported,len(imported),sa,None,sb,None,C.byref(output),C.byref(error)):
+            status=function(preparation.handle,str(paths[0]).encode(),str(paths[1]).encode(),imported,len(imported),sa,None,sb,None,C.byref(output),C.byref(error))
+            allocation_failed=dll.m68k_allocation_failed;allocation_failed.argtypes=[];allocation_failed.restype=C.c_uint
+            if allocation_failed():raise ValueError('accepted owned input/output allocation failure; edit discarded')
+            if status:
                 refusal=WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'owned region output unknown')
                 refusal.owned_region_failure={'code_sites':len(selected),'source_range':[lo,hi],
                     'observed_phases':[{'program_complete':any(r['kind']==18 and json.loads(r['semantic_inputs_json']).get('complete') is True for r in phase),
@@ -2232,6 +2279,9 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
         'canonical_capture':[{k:p['generation']['work'][k] for k in ('instruction_array_clone_bytes','instruction_array_adopted','instruction_array_owned_bytes')}
                              for p in result['programs']],
         'source_range':[lo,hi],'projection_code_map_bytes':result['projection_code_map_bytes'],
+        'input_preparation':result['input_preparation'],
+        'ffi_constructed_bytes':constructed_control_bytes+C.sizeof(imported),
+        'ffi_retained_control_bytes':C.sizeof(defs)+C.sizeof(io)+C.sizeof(facts)+sum(C.sizeof(v) for v in arrays.values()),
         'serialized_policy_bytes':serialized_policy_bytes,'serialized_output_bytes':serialized_output_bytes,
         'ffi_input_bytes':C.sizeof(defs)+C.sizeof(imported)+C.sizeof(io)+C.sizeof(facts)+sum(C.sizeof(v) for v in arrays.values()),
         'imported_fact_rows':len(arrays['facts']),'imported_span_rows':len(arrays['spans']),
