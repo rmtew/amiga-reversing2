@@ -246,7 +246,7 @@ def body_binding_uses(generation):
                 raise ValueError('invalid native body import')
             symbol=generation['symbols'][use['symbol']]
             owner=body.get('selected_owner') or body.get('fragment_context_owner') or {}
-            target=owner.get('source_owner_start') if owner.get('has_source_owner_span') else point[1]
+            target=owner.get('source_owner_start',0) if owner.get('has_source_owner_span') else point[1]
             if symbol['name']!=label or symbol['origin']!=1 or (symbol['section'],symbol['offset'])!=(point[0],target):
                 raise ValueError('native body import target/spelling differs')
             uses.append({'kind':5,'row':index,'field':0,'operand':0,'symbol':use['symbol']})
