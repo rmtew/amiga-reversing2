@@ -1,7 +1,7 @@
 {
   "schema": "restore-primary-state-v1",
   "parent_contract": "restore-workflow-v26.json",
-  "replacement_status": "connected_project_primary_implemented_work_red",
+  "replacement_status": "connected_primary_contribution_contract_qualified_scopes_full_replacement_red",
   "ordinary_entry": "existing Restore CLI/server/live session; no second command/writer",
   "index_caps": {
     "nodes": 8704,
@@ -1145,5 +1145,32 @@
       "Python/process peak memory and hardware cache not measured",
       "migration/default authority unchanged"
     ]
+  },
+  "latest_accepted_contribution_checkpoint": {
+    "implementation": "a48f9bf0e13a2841bead570f41db0e94fc40a073",
+    "receipt": "docs/validation/restore-accepted-contribution-v1.json",
+    "integrated_receipt": "docs/validation/restore-contribution-integrated-a48f9bf0.json",
+    "new_workflows": [
+      "rename",
+      "callers_shared_storage",
+      "shared_code_reachability",
+      "retained_execution_views",
+      "retained_observation_views",
+      "retained_code_selections"
+    ],
+    "shared_contract": "Producer target/role + retained subject, canonical defining spelling and policy/namespace refs; checked native identity lowering across full and selected producers, one atomic publisher.",
+    "work_native_caps": "Original nominal4reader,7regional,4label, entry andcall resource caps pass. No new broad-operation allocation/locality pass inferred.",
+    "nominal_four_reader_routes": {
+      "raw": 891,
+      "disk": 998
+    },
+    "nominal_max_nodes": 5927,
+    "native_requests": 334,
+    "native_requested_bytes": 1293697,
+    "concurrency": "Normal raw/disk shared-call/storage disjoint composition vs true shared dependency and name/consumer collisions pass; no missing-owner or unknown-closure waiver.",
+    "integrated": "21/52, compatibility159/159, inventory/entry pass, source/engine stable, one319.1s run. Six improved, none regressed; full replacement remains red.",
+    "catalog_review": "docs/validation/restore-authored-subject-catalog-review-v1.json",
+    "performance": "No new timing claim; mutable325\u2013526ms remains red. Shared policy validation/projection has extra transient Python copies, not a solver/cache win.",
+    "next_boundary": "Complete typed authored-reference/import ownership for remaining record/runtime/equate/RSSET and canonical retained query consumers; repair only discriminating append fixture observers. Unsupported endpoints/machine execution stay red."
   }
 }
