@@ -146,8 +146,25 @@ def native_policy(policy,owner=None):
         if isinstance(value,(list,tuple)):return any(contains_reference(v) for v in value)
         return False
     require_policy(policy,owner,required=bool(subjects) or contains_reference(policy))
+    definitions={id(row) for row in policy.get('custom_structs',[])}
+    typed_rows=set()
+    def claim_rows(row):
+        if not isinstance(row,dict):return
+        typed_rows.add(id(row))
+        for key,items in row.items():
+            if key not in (SUBJECT,REFERENCES) and isinstance(items,(list,tuple)):
+                for child in items:claim_rows(child)
+    for items in policy.values():
+        if isinstance(items,(list,tuple)):
+            for row in items:claim_rows(row)
     def lower(value):
         if isinstance(value,dict):
+            # Only fields owned/validated by the typed producer can disappear
+            # at the ABI boundary. Reserved-looking keys in opaque dictionaries
+            # must not hide an unsupported semantic input from native parsing.
+            if (SUBJECT in value and id(value) not in definitions or
+                    REFERENCES in value and id(value) not in typed_rows):
+                raise ValueError('authored identity has no typed contribution owner')
             return {k:lower(v) for k,v in value.items() if k not in (SUBJECT,REFERENCES)}
         if isinstance(value,(list,tuple)):return [lower(v) for v in value]
         return value

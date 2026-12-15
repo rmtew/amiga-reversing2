@@ -21,12 +21,13 @@ def test_native_policy_lowering_preserves_unknown_and_rejects_stale_subjects():
     assert policy==before and native['function_summaries'][0]['effects']==policy['function_summaries'][0]['effects']
     assert native['function_summaries'][0]['inputs']==[{'struct_name':'Pair'}]
     assert 'authored_subject' not in native['custom_structs'][0]
-    for damage in ('identity','missing','owner','no_definitions'):
+    for damage in ('identity','missing','owner','no_definitions','opaque_reference','opaque_subject'):
         bad=copy.deepcopy(policy)
         if damage=='identity':bad['function_summaries'][0]['inputs'][0]['authored_references']['struct_name']['id']='0'*32
         elif damage=='missing':bad['function_summaries'][0]['inputs'][0].pop('authored_references')
         elif damage=='owner':bad['custom_structs'][0]['authored_subject']['producer']['owner']='overlay'
-        else:bad['custom_structs']=[]
+        elif damage=='no_definitions':bad['custom_structs']=[]
+        else:bad['function_summaries'][0]['effects']['memory'][subjects.REFERENCES if damage=='opaque_reference' else subjects.SUBJECT]={'unowned':True}
         with pytest.raises(ValueError):subjects.native_policy(bad,'owner')
 
 
