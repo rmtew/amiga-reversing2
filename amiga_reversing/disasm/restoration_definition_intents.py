@@ -76,7 +76,7 @@ def _data_scope(metadata, value, *, selected=False):
                 raise ValueError('wider data ownership required: overlapping current data assertion')
 
 
-def reduce(directory, policy, command, parameters, *, source, identity, spans, size):
+def reduce(directory, policy, command, parameters, *, source, identity, spans, size,accepted_owner=None):
     if command not in COMMANDS:
         raise ValueError('unsupported current definition family')
     if command in runtime.COMMANDS:
@@ -110,7 +110,9 @@ def reduce(directory, policy, command, parameters, *, source, identity, spans, s
     if projection.review_items:
         raise ValueError('current assertion requires conflict resolution')
     if command in DECLARATIONS:
-        candidate=em._apply_manual_seed_projection(Path(directory),metadata,projection=projection,binary_source=source)
+        candidate=em._apply_manual_seed_projection(Path(directory),metadata,projection=projection,binary_source=source,accepted_owner=accepted_owner)
+        from .authored_subjects import transition
+        candidate=TargetMetadata.from_dict(transition(policy,target_metadata_json_payload(candidate),command,parameters,owner=accepted_owner))
         allowed=({'target_equates','manual_representations'} if command.startswith('target.equate.')
                  else {'rsset_layout_regions'})
         changed=[field.name for field in fields(TargetMetadata) if getattr(candidate,field.name)!=getattr(metadata,field.name)]

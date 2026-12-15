@@ -67,7 +67,7 @@ def validate(document):
         raise ValueError('stale or incompatible independent data definitions')
 
 
-def apply(document, directory, source, command, parameters, *, intent_identity):
+def apply(document, directory, source, command, parameters, *, intent_identity,accepted_owner=None):
     from amiga_reversing.disasm.effective_metadata import (
         reduce_definition_layout_intent,
     )
@@ -96,7 +96,7 @@ def apply(document, directory, source, command, parameters, *, intent_identity):
     _known_columns(group['independent'], target_metadata_json_payload(independent, selected_fields=FAMILIES))
     candidate = reduce_definition_layout_intent(directory, metadata, command, parameters,
         binary_source=source, intent_identity=intent_identity,
-        independent_fields={key: getattr(independent, key) for key in FAMILIES})
+        independent_fields={key: getattr(independent, key) for key in FAMILIES},accepted_owner=accepted_owner)
     wire = target_metadata_json_payload(candidate)
     owned = {*FAMILIES, 'data_block_layouts'}
     if isinstance(parameters, SelectedOwner) and parameters.action in {

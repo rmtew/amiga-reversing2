@@ -892,6 +892,7 @@ class RssetLayoutRegionMetadata:
     parse_order: int | None = None
 
     authored_references: dict[str, object] | None = None
+    authored_subject: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
@@ -949,6 +950,7 @@ class RssetLayoutRegionMetadata:
             parser_role=parser_role,
             parser_routine=parser_routine,
             parse_order=parse_order,
+            authored_subject=payload.get("authored_subject"),
         )
 
 @dataclass(frozen=True, slots=True)
@@ -1525,6 +1527,7 @@ class TargetEquateMetadata:
     group: str | None = None
     address_domain: str | None = None
     extent_bytes: int | None = None
+    authored_subject: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
@@ -1566,6 +1569,7 @@ class TargetEquateMetadata:
             group=cast(str | None, payload.get("group")),
             address_domain=cast(str | None, payload.get("address_domain")),
             extent_bytes=cast(int | None, payload.get("extent_bytes")),
+            authored_subject=payload.get("authored_subject"),
         )
 
 

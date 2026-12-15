@@ -24,7 +24,7 @@ VIEW_KEYS = {'execution_view_id','source_start','source_end','base_addr','name',
              'owner_action_id','seed_origin','review_status','citation',
              'runtime_view_provenance','runtime_view_use'}
 RANGE_KEYS = {'runtime_data_range_id','runtime_address','size','element_count','element_stride',
-              'struct_name','name','observation_provenance','comment','owner_action_id'}
+              'struct_name','name','observation_provenance','comment','owner_action_id','authored_references'}
 
 
 def control_views(policy):
@@ -98,8 +98,10 @@ def reduce(directory, policy, command, parameters, *, source, identity, size):
         if matches: rows[matches[0]] = row
         else: rows.append(row)
     candidate = {**policy, family:rows}
+    from .authored_subjects import transition
+    candidate=transition(policy,candidate,command,parameters)
     check_scope(candidate,size)
-    return {family:rows},payload
+    return {family:candidate[family]},payload
 
 
 def check_scope(policy,size):

@@ -109,9 +109,17 @@ def clean_reopen_agreement(session, *, dependency_kinds=(11,), observe=None, con
     document = owner.document() if current else None
     policy = (document['policy'] if current else json.loads(effective_metadata_text(
         session.fixture['root'], binary_source=resolve_target_binary_source(session.fixture['root'], ROOT))))
-    clean, artifact, _ = dc.migrate(session.fixture['original'], policy, member=session.fixture['target'],
-        source_revision='independent-workflow-control', load_address=0x1000, entry_address=0x1000,
-        capture_source_definitions=True)
+    # A disk project target is not the canonical member that owns these
+    # definitions. Keep the accepted owner/context when independently solving
+    # its bytes; the owner guard must still reject a substituted identity.
+    clean, artifact, _ = dc.migrate(session.fixture['original'], policy,
+        member=document['member'] if current else session.fixture['target'],
+        source_revision='independent-workflow-control',
+        load_address=document['context']['load_address'] if current else 0x1000,
+        entry_address=document['context']['entry_address'] if current else 0x1000,
+        capture_source_definitions=True,
+        **({'disk_owner_binding':document['disk_owner_binding']} if current and 'disk_owner_binding' in document else {}))
+    if current:check(clean['input']==document['input'],'independent oracle bytes differ from canonical owner')
     with contextlib.closing(artifact):
         clean_bodies=artifact._definition_owned_bodies
         text, _ = artifact.inline_source_text_with_profile()

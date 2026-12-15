@@ -268,8 +268,50 @@ class AppendCurrent(cc.CurrentDefinitions):
     def _source_snapshot(self,original):return self.document(),self._fresh_export_subject(original)
 
 
-def canonical_declaration(row,types):
-    if not row.get('nominal_type_plus_one'):return dict(row)
+def declaration_producers(policy,presentation,owner):
+    """Authored declarations and the native layout's derived size role."""
+    from amiga_reversing.disasm.authored_subjects import require
+    result={}
+    for family,kind,field in (('target_equates',2,'name'),('rsset_layout_regions',3,'symbol')):
+        for row in policy.get(family,[]):
+            if row.get(field):result[kind,row[field]]={'definition_subject':require(row.get('authored_subject'),owner,family=family)}
+    base=presentation.get('base_layout',{})
+    for group in base.get('groups',[]) if policy.get('rsset_layout_regions') else ():
+        slots=base.get('slots',[]);start,end=group['start_index'],group['end_index']
+        if not 0<=start<end<=len(slots):raise ValueError('layout size role lacks complete slot ownership')
+        names={s['layout_name'] for s in slots[start:end]}
+        if len(names)!=1 or any(s['sizeof_symbol']!=group['sizeof_symbol'] for s in slots[start:end]):raise ValueError('layout size roles disagree')
+        key=(3,group['sizeof_symbol'])
+        if key in result:raise ValueError('authored and derived layout definition collide')
+        result[key]={'definition_owner':['rsset-size',group['layout_kind'],next(iter(names))]}
+    for observed in presentation.get('absolute_ranges',[]):
+        if not observed.get('symbol_name'):continue
+        key=(2,observed['symbol_name'])
+        contribution={'definition_owner':['native-address',observed['owner_kind'],observed['start_address']],
+                      '_literal_value':observed['start_address']}
+        if key in result:
+            if '_literal_value' in result[key] and result[key]['_literal_value']!=observed['start_address']:raise ValueError('conflicting native address definitions')
+            result[key]={**result[key],'_literal_value':observed['start_address']}
+        else:result[key]=contribution
+    return result
+
+
+def canonical_declaration(row,types,producers=None,*,required=False):
+    if not row.get('nominal_type_plus_one'):
+        result=dict(row)
+        if producers is not None and row.get('kind') in (2,3):
+            claim=producers.get((row['kind'],row.get('name')))
+            if claim is None:
+                if required:raise ValueError('declaration needs an authenticated producer or import')
+            else:
+                if '_literal_value' in claim:
+                    literal=row.get('expression','');negative=literal.startswith('-');digits=literal[1:] if negative else literal
+                    base=16 if digits.startswith('$') else 2 if digits.startswith('%') else 10
+                    try:value=int(digits[1:] if base!=10 else digits,base)*(-1 if negative else 1)
+                    except ValueError as error:raise ValueError('native address declaration lacks a literal value') from error
+                    if value!=claim['_literal_value']:raise ValueError('native address declaration value differs from producer')
+                result.update({k:v for k,v in claim.items() if k!='_literal_value'})
+        return result
     if row.get('kind')!=3 or type(row['nominal_type_plus_one']) is not int or type(row.get('nominal_field_plus_one',0)) is not int or not 0<=row.get('nominal_field_plus_one',0)<=0xffffffff:raise ValueError('native declaration ownership unavailable')
     index=row['nominal_type_plus_one']-1
     if not 0<=index<len(types):raise ValueError('native declaration type ownership unavailable')
@@ -282,6 +324,7 @@ def canonical_declaration(row,types):
 
 
 def native_declaration(row,types):
+    row={k:v for k,v in row.items() if k not in ('definition_subject','definition_owner')}
     if 'nominal_type_name' not in row:return dict(row)
     if row.get('kind')!=3 or type(row.get('nominal_field_plus_one',0)) is not int or not 0<=row.get('nominal_field_plus_one',0)<=0xffffffff:raise ValueError('canonical declaration ownership unavailable')
     names=[r['name'] for r in types]
@@ -299,6 +342,11 @@ def native_declaration(row,types):
 
 
 def declaration_key(row):
+    if 'definition_subject' in row:
+        from amiga_reversing.disasm.authored_subjects import require
+        subject=row['definition_subject'];require(subject,family=subject['producer']['family'])
+        return 'd:a:'+subject['producer']['family']+':'+subject['id']
+    if 'definition_owner' in row:return 'd:p:'+digest(row['definition_owner'])
     if 'nominal_subject' in row:
         from amiga_reversing.disasm.authored_subjects import require
         subject=require(row['nominal_subject'])
@@ -419,7 +467,7 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False,current
         for name,value in document[family].items():
             if family=='source_globals' and name=='expressions':continue
             mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities'),('policy','entry_comments'),('policy','seeded_code_labels'),('policy','absolute_code_labels')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'control_sites' if family=='definitions' and name in ('facts','label_requests') else 'site_rows' if (family,name)==('source_globals','labels') else None
-            if (family,name)==('source_globals','declarations'):value=[canonical_declaration(row,document['policy'].get('custom_structs',[])) for row in value]
+            if (family,name)==('source_globals','declarations'):value=[canonical_declaration(row,document['policy'].get('custom_structs',[]),binding_plan.declaration_producers,required=True) for row in value]
             add(family+'/'+name,value,mode)
     for name in ('source_presentation',):add(name,document[name])
     for name in ('source_record_views','source_routine_inputs','source_expression_ownership','record_projection_inputs','source_policy_inputs'):

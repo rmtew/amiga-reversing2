@@ -350,7 +350,7 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
                     continue
                 fields, details = definitions.reduce(directory, policy, command, parameters, source=source,
                     identity='current_definition:'+current.revision, spans=baseline['definitions']['spans'],
-                    size=baseline['input']['size'])
+                    size=baseline['input']['size'],accepted_owner=current.manifest['header']['member'] if getattr(current.store,'backend',None)=='append-first' else None)
                 policy.update(fields)
                 authored.append(details)
                 continue
@@ -366,7 +366,8 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
                 continue
             if command in owners.COMMANDS:
                 candidate = owners.apply(candidate, directory, source, command, parameters,
-                                         intent_identity='current_definition:'+current.revision)
+                    intent_identity='current_definition:'+current.revision,
+                    accepted_owner=current.manifest['header']['member'] if getattr(current.store,'backend',None)=='append-first' else None)
                 policy = candidate['policy']
                 continue
             # Shared codec uses JSON arrays, not Python tuple wire values.

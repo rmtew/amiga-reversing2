@@ -205,7 +205,7 @@ def _manual_action_citation(action_object: Mapping[str, object], id_field: str) 
 
 
 def reduce_definition_layout_intent(target_dir, metadata, command_id, parameters, *,
-                                    binary_source, intent_identity, independent_fields):
+                                    binary_source, intent_identity, independent_fields,accepted_owner=None):
     """Compose one current owner intent using the ordinary reducer/projector.
 
     Independent fields are current definitions, not a prior effective snapshot
@@ -270,14 +270,17 @@ def reduce_definition_layout_intent(target_dir, metadata, command_id, parameters
     if projection.review_items:
         raise ValueError('current owner intent requires conflict resolution')
     inputs = replace(metadata, **independent_fields)
-    candidate = _apply_manual_seed_projection(Path(target_dir), inputs, projection=projection, binary_source=binary_source)
+    candidate = _apply_manual_seed_projection(Path(target_dir), inputs, projection=projection, binary_source=binary_source,
+        accepted_owner=accepted_owner, accepted_declarations=metadata)
     # Layout elements and their projected physical definitions are authored
     # type consumers too. Bind them at the shared reducer boundary, before
     # native production, using the same subjects as ordinary type operations.
     # Accepted readers must never repair missing bindings after publication.
     from .authored_subjects import transition
     candidate_payload=transition(target_metadata_json_payload(metadata),
-        target_metadata_json_payload(candidate),command_id,parameters)
+        target_metadata_json_payload(candidate),command_id,parameters,owner=accepted_owner,
+        created_definitions={row['name'] for row in projection.custom_structs
+                             if row.get('bounded_record_declaration')})
     return TargetMetadata.from_dict(candidate_payload)
 
 
@@ -2838,6 +2841,7 @@ def _apply_manual_seed_projection(
     target_dir: Path, metadata: TargetMetadata | None, *,
     projection: ManualActionLogProjection, binary_source: BinarySource | None = None,
     materialize_current_owners: bool = False,
+    accepted_owner: str | None = None, accepted_declarations: TargetMetadata | None = None,
 ) -> TargetMetadata | None:
     conflicted_seed_ids: set[str] = set()
     conflicted_label_ids: set[str] = set()
@@ -2951,6 +2955,19 @@ def _apply_manual_seed_projection(
     entry_register_seeds = list(metadata.entry_register_seeds)
     function_summaries = list(metadata.function_summaries)
     manual_representations = list(metadata.manual_representations)
+    # Identity is supplied by the actual typed declaration factory. The
+    # prior generation is borrowed before physical-owner projections strip
+    # derived rows from the independent input. No emitted-text recovery.
+    def accepted_declaration(row, family):
+        if row is None or accepted_owner is None:return row
+        from .authored_subjects import create, require
+        prior = accepted_declarations if accepted_declarations is not None else metadata
+        key = (lambda r:r.name) if family == 'target_equates' else (lambda r:(r.layout_name or 'app',r.base_symbol or '__amiga_app_base__',r.offset))
+        matches = [old for old in getattr(prior,family) if key(old)==key(row)]
+        if len(matches)>1:raise ValueError('ambiguous accepted declaration producer')
+        subject = require(matches[0].authored_subject,accepted_owner,family=family) if matches else create(accepted_owner,family)
+        return replace(row,authored_subject=subject)
+
     target_equates = list(metadata.target_equates)
     manual_runtime_address_refs = list(metadata.manual_runtime_address_refs)
     manual_data_references = list(metadata.manual_data_references)
@@ -3175,13 +3192,13 @@ def _apply_manual_seed_projection(
     for equate in target_equate_projections:
         target_equate = _manual_target_equate_to_metadata(equate)
         if target_equate is not None:
-            target_equates.append(target_equate)
+            target_equates.append(accepted_declaration(target_equate,'target_equates'))
     for ref in immediate_interpreted_ref_projections:
         immediate_equate = _immediate_interpreted_ref_equate(ref)
         immediate_representation = _immediate_interpreted_ref_representation(ref)
         immediate_runtime_ref = _immediate_interpreted_ref_runtime_address_ref(ref)
         if immediate_equate is not None and immediate_representation is not None:
-            target_equates.append(immediate_equate)
+            target_equates.append(accepted_declaration(immediate_equate,'target_equates'))
             manual_representations.append(immediate_representation)
             if immediate_runtime_ref is not None:
                 manual_runtime_address_refs.append(immediate_runtime_ref)
@@ -3200,7 +3217,7 @@ def _apply_manual_seed_projection(
     for region in rsset_layout_region_projections:
         rsset_layout_region = _manual_rsset_layout_region_to_metadata(region)
         if rsset_layout_region is not None:
-            rsset_layout_regions.append(rsset_layout_region)
+            rsset_layout_regions.append(accepted_declaration(rsset_layout_region,'rsset_layout_regions'))
     merged_rsset_layout_regions = {
         (region.layout_name or "app", region.base_symbol or "__amiga_app_base__", region.offset): region
         for region in rsset_layout_regions
@@ -3387,7 +3404,7 @@ def _apply_manual_seed_projection(
             interpreted_ref_representation = _data_block_element_interpreted_ref_representation(effective_layout, element)
             interpreted_ref_runtime_ref = _data_block_element_interpreted_ref_runtime_address_ref(effective_layout, element)
             if interpreted_ref_equate is not None and interpreted_ref_representation is not None:
-                target_equates.append(interpreted_ref_equate)
+                target_equates.append(accepted_declaration(interpreted_ref_equate,'target_equates'))
                 manual_representations.append(interpreted_ref_representation)
                 if interpreted_ref_runtime_ref is not None:
                     manual_runtime_address_refs.append(interpreted_ref_runtime_ref)
@@ -3436,7 +3453,7 @@ def _apply_manual_seed_projection(
                 equate = _data_block_interpreted_ref_equate(ref)
                 if representation is None or equate is None:
                     continue
-                target_equates.append(equate)
+                target_equates.append(accepted_declaration(equate,'target_equates'))
                 manual_representations.append(representation)
                 runtime_ref = _data_block_element_interpreted_ref_runtime_address_ref(effective_layout, leaf)
                 if runtime_ref is not None:

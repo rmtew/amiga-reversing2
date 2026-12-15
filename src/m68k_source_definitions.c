@@ -713,9 +713,9 @@ static int source_symbol_identity_equal(const M68kAcceptedSourceSymbol *a,const 
 }
 static int source_scalar_literal(const char *s) {
   if(*s=='-') ++s;
-  int hex=*s=='$';if(hex) ++s;
+  int hex=*s=='$',binary=*s=='%';if(hex||binary) ++s;
   if(!*s) return 0;
-  for(;*s;++s) if(!((*s>='0'&&*s<='9') || (hex&&((*s>='a'&&*s<='f')||(*s>='A'&&*s<='F'))))) return 0;
+  for(;*s;++s) if(!((*s>='0'&&*s<=(binary?'1':'9')) || (hex&&((*s>='a'&&*s<='f')||(*s>='A'&&*s<='F'))))) return 0;
   return 1;
 }
 static char *source_symbol_slot(M68kAcceptedSourceGlobals *g,M68kAcceptedInstructionDefinition *ins,size_t ni,
@@ -741,7 +741,11 @@ static char *source_symbol_slot(M68kAcceptedSourceGlobals *g,M68kAcceptedInstruc
     M68kSymbolRefIR *s=NULL;
     if(u->field==0 && u->operand<d->encoding_operand_count)s=&d->encoding_operands[u->operand].symbol_ref;
     if(u->field==1 && u->operand<d->display_operand_count)s=&d->display_operands[u->operand].symbol_ref;
-    if(s && s->has_name && !s->has_symbolic_addend ){*capacity=sizeof(s->name);return s->name;}
+    if(s && s->has_name){*capacity=sizeof(s->name);return s->name;}
+    if((u->field==3 && u->operand<d->encoding_operand_count) || (u->field==4 && u->operand<d->display_operand_count)) {
+      s=u->field==3?&d->encoding_operands[u->operand].symbol_ref:&d->display_operands[u->operand].symbol_ref;
+      if(s->has_symbolic_addend){*capacity=sizeof(s->symbolic_addend_name);return s->symbolic_addend_name;}
+    }
     if(u->field==2 && u->operand<d->symbol_access_count){*capacity=sizeof(d->symbol_accesses[0].symbol_name);return d->symbol_accesses[u->operand].symbol_name;}
   }
   return NULL;
@@ -763,10 +767,32 @@ static int source_symbol_origin_matches(const M68kAcceptedSourceGlobals *g,
     const M68kAcceptedInstructionDefinition *d=ins+u->row;
     if(u->field<2){const M68kSymbolRefIR *r=u->field?&d->display_operands[u->operand].symbol_ref:&d->encoding_operands[u->operand].symbol_ref;
       if(r->has_section && r->has_section_offset){physical=1;section=(uint32_t)r->section_index;offset=r->section_offset;}}
-    else {const M68kRenderPlannedSymbolAccess *r=d->symbol_accesses+u->operand;
+    else if(u->field==2){const M68kRenderPlannedSymbolAccess *r=d->symbol_accesses+u->operand;
       if(r->has_target){physical=1;section=r->target_section_index;offset=r->target_offset;}}
   }
   return !physical || (s->origin==1 && s->section==section && s->offset==offset);
+}
+/* The field offset and record-stride term are separate references. Authenticate
+ * their common nominal producer, never infer it from matching name prefixes. */
+static int source_symbol_addends_match(const M68kAcceptedInstructionDefinition *ins,size_t ni,
+    const M68kAcceptedSourceSymbol *symbols,size_t ns,const M68kAcceptedSourceSymbolUse *uses,size_t nu) {
+  for(size_t i=0;i<ni;++i)for(uint32_t field=0;field<2;++field) {
+    const M68kAcceptedOperandDecoration *operands=field?ins[i].display_operands:ins[i].encoding_operands;
+    size_t count=field?ins[i].display_operand_count:ins[i].encoding_operand_count;
+    for(size_t j=0;j<count;++j)if(operands[j].symbol_ref.has_symbolic_addend) {
+      const M68kAcceptedSourceSymbol *base=NULL,*stride=NULL;
+      for(size_t k=0;k<nu;++k)if(uses[k].kind==4 && uses[k].row==i && uses[k].operand==j) {
+        if(uses[k].symbol>=ns)return 0;
+        if(uses[k].field==field){if(base)return 0;base=symbols+uses[k].symbol;}
+        if(uses[k].field==field+3){if(stride)return 0;stride=symbols+uses[k].symbol;}
+      }
+      if(!operands[j].symbol_ref.has_name || !base || !stride || base->origin!=2 || stride->origin!=2 ||
+          base->declaration_kind!=M68K_RENDER_PLANNED_DECLARATION_LAYOUT ||
+          stride->declaration_kind!=M68K_RENDER_PLANNED_DECLARATION_LAYOUT ||
+          !base->section || base->section!=stride->section || !base->offset || stride->offset)return 0;
+    }
+  }
+  return 1;
 }
 static int source_symbols_resolve_mode(M68kAcceptedSourceGlobals *g,M68kAcceptedInstructionDefinition *ins,size_t ni,
     const M68kAcceptedSourceSymbol *symbols,size_t ns,const M68kAcceptedSourceSymbolUse *uses,size_t nu,int closed) {
@@ -778,7 +804,7 @@ static int source_symbols_resolve_mode(M68kAcceptedSourceGlobals *g,M68kAccepted
   /* Canonical records cannot carry an alternative named spelling. Only
    * literal constants may occupy a non-reference expression slot. */
   for(uint32_t kind=1;kind<=4;++kind){size_t n=kind==1?g->expression_count:kind==2?g->declaration_count:kind==3?g->label_count:ni;
-    for(size_t row=0;row<n;++row)for(uint32_t field=0;field<(kind==1||kind==4?3U:2U);++field)
+    for(size_t row=0;row<n;++row)for(uint32_t field=0;field<(kind==4?5U:kind==1?3U:2U);++field)
       for(uint32_t operand=0;operand<(kind==4?4U:1U);++operand){
         M68kAcceptedSourceSymbolUse u={kind,(uint32_t)row,field,operand,0};size_t cap=0;
         char *slot=source_symbol_slot(g,ins,ni,&u,&cap);
@@ -804,6 +830,7 @@ static int source_symbols_resolve_mode(M68kAcceptedSourceGlobals *g,M68kAccepted
   }
   /* Required symbolic slots must not degrade silently to numeric output if a
    * producer/reference was omitted. Literal constants remain literal. */
+  if(!source_symbol_addends_match(ins,ni,symbols,ns,uses,nu))goto failed;
   for(size_t i=0;i<g->expression_count;++i){const M68kRenderPlannedExpression *e=g->expressions+i;
     if(e->outcome==M68K_RENDER_PLANNED_EXPRESSION_SYMBOLIC && !e->expression[0])goto failed;}
   for(size_t i=0;i<g->declaration_count;++i)if(!g->declarations[i].name[0])goto failed;
@@ -953,7 +980,18 @@ static int source_generation_create(const M68kAcceptedSourceGlobals *in,
     (in->source_bodies.complete?M68K_SOURCE_DOMAIN_BODIES:0);
   size_t cap=in->label_count*2+in->declaration_count,ns=0,nu=0;
   if(cap>SIZE_MAX/sizeof(M68kAcceptedSourceSymbol) || ni>SIZE_MAX/sizeof(*instructions))return -1;
-  size_t maxuses=in->expression_count*3+in->declaration_count*2+in->label_count*2+ni*12;
+  if(in->expression_count>SIZE_MAX/3 || in->declaration_count>(SIZE_MAX-in->expression_count*3)/2 ||
+      in->label_count>(SIZE_MAX-in->expression_count*3-in->declaration_count*2)/2)return -1;
+  size_t maxuses=in->expression_count*3+in->declaration_count*2+in->label_count*2;
+  for(size_t i=0;i<ni;++i) {
+    if(maxuses>SIZE_MAX-20)return -1;
+    maxuses+=instructions[i].symbol_access_count;
+    for(size_t k=0;k<2;++k) {
+      const M68kAcceptedOperandDecoration *o=k?instructions[i].display_operands:instructions[i].encoding_operands;
+      size_t n=k?instructions[i].display_operand_count:instructions[i].encoding_operand_count;
+      for(size_t j=0;j<n;++j)maxuses+=!!o[j].symbol_ref.has_name+!!o[j].symbol_ref.has_symbolic_addend;
+    }
+  }
   if(maxuses>SIZE_MAX/sizeof(M68kAcceptedSourceSymbolUse))return -1;
   /* One ownership policy, shared by full and selected capture. Arena loans
    * remove per-column heap lifetimes; all canonicalization still happens on
@@ -986,7 +1024,7 @@ static int source_generation_create(const M68kAcceptedSourceGlobals *in,
     if(s.origin==1){s.section=d[i].section_index;s.offset=d[i].offset;}
     else{s.declaration_kind=d[i].kind;s.declaration_ordinal=(uint32_t)i;
       s.section=d[i].nominal_type_plus_one;s.offset=d[i].nominal_field_plus_one;
-      if(d[i].kind==M68K_RENDER_PLANNED_DECLARATION_LAYOUT&&!d[i].nominal_type_plus_one)goto done;}
+    }
     snprintf(s.name,sizeof(s.name),"%s",d[i].name);symbols[ns++]=s;
   }
   qsort(symbols,ns,sizeof(*symbols),source_symbol_compare);
@@ -996,7 +1034,7 @@ static int source_generation_create(const M68kAcceptedSourceGlobals *in,
     }else symbols[unique++]=symbols[i];}ns=unique;
   /* Enumerate exactly the native fields consumed by this closed grammar. */
   for(uint32_t kind=1;kind<=4;++kind){size_t n=kind==1?g.expression_count:kind==2?g.declaration_count:kind==3?g.label_count:ni;
-    for(size_t row=0;row<n;++row)for(uint32_t field=0;field<(kind==1||kind==4?3U:2U);++field)
+    for(size_t row=0;row<n;++row)for(uint32_t field=0;field<(kind==4?5U:kind==1?3U:2U);++field)
       for(uint32_t operand=0;operand<(kind==4?4U:1U);++operand){
         M68kAcceptedSourceSymbolUse u={kind,(uint32_t)row,field,operand,0};size_t length=0;
         char *slot=source_symbol_slot(&g,ins,ni,&u,&length);
@@ -1011,8 +1049,9 @@ static int source_generation_create(const M68kAcceptedSourceGlobals *in,
   for(size_t i=0;i<ni;++i)for(size_t k=0;k<2;++k){M68kAcceptedOperandDecoration *o=k?ins[i].display_operands:ins[i].encoding_operands;
     size_t n=k?ins[i].display_operand_count:ins[i].encoding_operand_count;
     if(n>4)goto done;
-    for(size_t j=0;j<n;++j)if(o[j].manual_representation_style_id||o[j].symbol_ref.has_symbolic_addend)goto done;
+    for(size_t j=0;j<n;++j)if(o[j].manual_representation_style_id)goto done;
   }
+  if(!source_symbol_addends_match(ins,ni,symbols,ns,uses,nu))goto done;
   size_t owned=(cap?cap:1)*sizeof(*symbols)+(maxuses?maxuses:1)*sizeof(*uses)+
     (g.expression_count?g.expression_count:1)*sizeof(*e)+(g.declaration_count?g.declaration_count:1)*sizeof(*d)+
     (g.label_count?g.label_count:1)*sizeof(*l)+(ni?ni:1)*sizeof(*ins);

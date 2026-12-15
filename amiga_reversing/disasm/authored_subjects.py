@@ -19,13 +19,14 @@ def _auth():
 SUBJECT='authored_subject'
 REFERENCES='authored_references'
 TYPE_KEYS=frozenset(('struct_name','struct','pointer_struct','base_struct','tag_root_struct'))
+DEFINITIONS=('custom_structs','target_equates','rsset_layout_regions')
 
 
-def require(subject,owner=None):
+def require(subject,owner=None,*,family='custom_structs'):
     _auth()
     if (not isinstance(subject,dict) or set(subject)!={'producer','id'}
         or set(subject.get('producer',{}))!={'owner','family'}
-        or subject['producer']['family']!='custom_structs'
+        or family not in DEFINITIONS or subject['producer']['family']!=family
         or not isinstance(subject['producer']['owner'],str) or not subject['producer']['owner']
         or not isinstance(subject['id'],str) or len(subject['id'])!=32
         or any(c not in '0123456789abcdef' for c in subject['id'])
@@ -34,9 +35,9 @@ def require(subject,owner=None):
     return subject
 
 
-def create(owner):
+def create(owner,family='custom_structs'):
     _auth()
-    return {'producer':{'owner':owner,'family':'custom_structs'},'id':uuid.uuid4().hex}
+    return {'producer':{'owner':owner,'family':family},'id':uuid.uuid4().hex}
 
 
 def _bindings(row,types):
@@ -52,6 +53,49 @@ def _bindings(row,types):
     return result
 
 
+def reference_rows(policy):
+    """The shared typed contribution traversal, not a spelling scan."""
+    def rows(row):
+        if not isinstance(row,dict):return
+        yield row
+        for key,items in row.items():
+            if key not in (SUBJECT,REFERENCES) and isinstance(items,(list,tuple)):
+                for child in items:yield from rows(child)
+    for items in policy.values():
+        if isinstance(items,(list,tuple)):
+            for row in items:yield from rows(row)
+
+
+def type_subjects(policy,owner):
+    types={};ids=set()
+    for row in policy.get('custom_structs',[]):
+        subject=require(row.get(SUBJECT),owner)
+        if row['name'] in types or subject['id'] in ids:raise ValueError('duplicate authored type subject or name')
+        types[row['name']]=subject;ids.add(subject['id'])
+    return types
+
+
+def require_definitions(policy,owner):
+    for family in DEFINITIONS:
+        ids=set()
+        for row in policy.get(family,[]):
+            subject=require(row.get(SUBJECT),owner,family=family)
+            if subject['id'] in ids:raise ValueError('duplicate authored declaration subject')
+            ids.add(subject['id'])
+
+
+def _bind_owned(value,owner):
+    """Only the reducer's newly owned candidate may be updated in place."""
+    require_definitions(value,owner)
+    types=type_subjects(value,owner)
+    for row in reference_rows(value):
+        expected=_bindings(row,types);actual=row.get(REFERENCES)
+        if actual is not None and actual!=expected:raise ValueError('stale authored type reference binding')
+        if expected:row[REFERENCES]=copy.deepcopy(expected)
+        else:row.pop(REFERENCES,None)
+    return value
+
+
 def bind_policy(policy,owner,*,admission=False):
     """Bind actual schema references, and reject a stale same-name substitute.
 
@@ -59,38 +103,22 @@ def bind_policy(policy,owner,*,admission=False):
     subjects; only their shared reducer is allowed to create a new subject.
     """
     _auth()
-    value=copy.deepcopy(policy);rows=value.get('custom_structs',[]);types={};ids=set()
-    for row in rows:
-        if admission:
-            if SUBJECT in row:raise ValueError('fresh admission cannot import authored identities')
-            row[SUBJECT]=create(owner)
-        subject=require(row.get(SUBJECT),owner)
-        token=subject['id']
-        if row['name'] in types or token in ids:raise ValueError('duplicate authored type subject or name')
-        types[row['name']]=subject;ids.add(token)
-    def bind(row):
-        if not isinstance(row,dict):return
-        expected=_bindings(row,types)
-        actual=row.get(REFERENCES)
-        if actual is not None and actual!=expected:raise ValueError('stale authored type reference binding')
-        if expected:row[REFERENCES]=copy.deepcopy(expected)
-        else:row.pop(REFERENCES,None)
-        for key,items in row.items():
-            if key not in (SUBJECT,REFERENCES) and isinstance(items,list):
-                for child in items:bind(child)
-    for family,items in value.items():
-        if isinstance(items,list):
-            for row in items:bind(row)
-    return value
+    value=copy.deepcopy(policy)
+    if admission:
+        for family in DEFINITIONS:
+            for row in value.get(family,[]):
+                if SUBJECT in row:raise ValueError('fresh admission cannot import authored identities')
+                row[SUBJECT]=create(owner,family)
+    return _bind_owned(value,owner)
 
 
-def transition(before,after,command,parameters,*,owner=None,expected_subject=None):
+def transition(before,after,command,parameters,*,owner=None,expected_subject=None,created_definitions=()):
     """Identity part of the shared semantic reducer, not a post-save patch."""
     _auth()
     prior=before.get('custom_structs',[])
-    subjects=[row[SUBJECT] for row in prior if SUBJECT in row]
+    subjects=[row[SUBJECT] for family in DEFINITIONS for row in before.get(family,[]) if SUBJECT in row]
     if subjects:
-        inferred=require(subjects[0])['producer']['owner']
+        inferred=require(subjects[0],family=subjects[0]['producer']['family'])['producer']['owner']
         if owner is not None and owner!=inferred:raise ValueError('authored producer owner changed')
         owner=inferred
         # New consumers may be bound below, but accepted consumers must
@@ -107,13 +135,23 @@ def transition(before,after,command,parameters,*,owner=None,expected_subject=Non
     for row in value.get('custom_structs',[]):
         predecessor=old if command=='target.custom_struct.rename' and row['name']==parameters['name'] else next((r for r in prior if r['name']==row['name']),None)
         if predecessor is None:
-            if command!='target.custom_struct.add' or row['name']!=parameters['name']:raise ValueError('unowned authored type creation')
+            if not (command=='target.custom_struct.add' and row['name']==parameters['name'] or row['name'] in created_definitions):raise ValueError('unowned authored type creation')
             row[SUBJECT]=create(owner)
         else:row[SUBJECT]=copy.deepcopy(require(predecessor.get(SUBJECT),owner))
+    for family,stem in (('target_equates','equate'),('rsset_layout_regions','rsset_region')):
+        key=(lambda r:r['name']) if family=='target_equates' else (lambda r:(r.get('layout_name') or 'app',r.get('base_symbol') or '__amiga_app_base__',r['offset']))
+        for row in value.get(family,[]):
+            previous=parameters.get('previous_name') if family=='target_equates' and command=='target.equate.rename' and row['name']==parameters['name'] else key(row)
+            predecessor=next((r for r in before.get(family,[]) if key(r)==previous),None)
+            if predecessor is None:
+                # Only the typed reducer factory may supply a new declaration.
+                # Do not repair missing ownership in this validation boundary.
+                require(row.get(SUBJECT),owner,family=family)
+            else:row[SUBJECT]=copy.deepcopy(require(predecessor.get(SUBJECT),owner,family=family))
     # Existing rename logic changes only typed spellings. Embedded references
     # keep their subjects. Added/edited references are freshly bound by the
     # reducer, whereas unchanged records must retain their accepted binding.
-    return bind_policy(value,owner)
+    return _bind_owned(value,owner)
 
 
 def resolve(types,subject,owner=None):
@@ -126,8 +164,14 @@ def resolve(types,subject,owner=None):
 def require_policy(policy,owner,*,required=False):
     """An accepted producer may not infer missing authored reference bindings."""
     _auth()
-    if not required and not any(row.get(SUBJECT) is not None for row in policy.get('custom_structs',[])):return
-    if bind_policy(policy,owner)!=policy:raise ValueError('accepted policy lacks authored reference coverage')
+    if not required and not any(row.get(SUBJECT) is not None for family in DEFINITIONS for row in policy.get(family,[])):return
+    require_definitions(policy,owner)
+    types=type_subjects(policy,owner)
+    for row in reference_rows(policy):
+        expected=_bindings(row,types)
+        if (expected and row.get(REFERENCES)!=expected or
+                not expected and REFERENCES in row):
+            raise ValueError('accepted policy lacks authored reference coverage')
 
 
 def native_policy(policy,owner=None):
@@ -138,25 +182,16 @@ def native_policy(policy,owner=None):
     deliberately reject unknown keys). Full and selected producers use this
     same ephemeral lowering; effects/absence/unknown fields are unchanged.
     """
-    subjects=[r[SUBJECT] for r in policy.get('custom_structs',[]) if SUBJECT in r]
-    if subjects and owner is None:owner=require(subjects[0])['producer']['owner']
+    subjects=[r[SUBJECT] for family in DEFINITIONS for r in policy.get(family,[]) if SUBJECT in r]
+    if subjects and owner is None:owner=require(subjects[0],family=subjects[0]['producer']['family'])['producer']['owner']
     def contains_reference(value):
         if isinstance(value,dict):
             return REFERENCES in value or any(contains_reference(v) for v in value.values())
         if isinstance(value,(list,tuple)):return any(contains_reference(v) for v in value)
         return False
     require_policy(policy,owner,required=bool(subjects) or contains_reference(policy))
-    definitions={id(row) for row in policy.get('custom_structs',[])}
-    typed_rows=set()
-    def claim_rows(row):
-        if not isinstance(row,dict):return
-        typed_rows.add(id(row))
-        for key,items in row.items():
-            if key not in (SUBJECT,REFERENCES) and isinstance(items,(list,tuple)):
-                for child in items:claim_rows(child)
-    for items in policy.values():
-        if isinstance(items,(list,tuple)):
-            for row in items:claim_rows(row)
+    definitions={id(row) for family in DEFINITIONS for row in policy.get(family,[])}
+    typed_rows={id(row) for row in reference_rows(policy)}
     def lower(value):
         if isinstance(value,dict):
             # Only fields owned/validated by the typed producer can disappear

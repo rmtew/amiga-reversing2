@@ -1078,13 +1078,16 @@ def _memory_regions(current,body):
         raise ValueError('memory regions support only revision-pinned pagination')
     filters=_read_scope(current,{'kind':'memory_regions'})
     offset,limit=_pagination(body,current.revision,filters)
-    policy={g['path'][1]:current.value(name) for name,g in current.manifest['groups'].items()
-            if g['path'][0]=='policy' and g['path'][1]!='entry_comments'}
+    if any(name in current.manifest['groups'] for name in ('source_record_views','source_routine_inputs','source_expression_ownership')):
+        raise ValueError('analysis_not_ready: native memory-region references do not cover this revision')
+    # The saved report and its source fingerprint consume the same canonical
+    # snapshot as rendering, on both stores. Retired family names are not an
+    # alternate representation of accepted cells.
+    subject,_=current._source_snapshot(current.original)
+    policy={k:v for k,v in subject['policy'].items() if k!='entry_comments'}
     items=[]
     if policy.get('memory_regions'):
-        group=current.manifest['groups'].get('source_dependencies')
-        report=(current._chunk('source_dependencies',group['object']) if group and 'source_dependency_rows' in current.manifest['groups']
-                else current.value('source_dependencies') if group else {})
+        report=subject.get('source_dependencies',{})
         if (report.get('schema')!='restore-source-dependencies-v1' or
                 report.get('input')!=current.manifest['header']['input'] or
                 report.get('backend_sha256')!=current.manifest['header']['backend_sha256'] or
@@ -1093,9 +1096,6 @@ def _memory_regions(current,body):
                 any(name in current.manifest['groups'] for name in ('source_record_views','source_routine_inputs','source_expression_ownership'))):
             raise ValueError('analysis_not_ready: native memory-region references do not cover this revision')
         from amiga_reversing.tools.source_definition_records import memory_region_source_identity
-        subject={key:({g['path'][1]:current.value(name) for name,g in current.manifest['groups'].items()
-                        if g['path'][0]==key} if key in ('definitions','source_globals') else current.value(key))
-                 for key in ('definitions','source_globals','source_selections')}
         if report.get('memory_region_source_sha256')!=memory_region_source_identity(subject):
             raise ValueError('analysis_not_ready: accepted source references changed after region analysis')
         items=report['memory_regions']['items']

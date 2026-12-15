@@ -36,6 +36,8 @@ def _scope(owner,current):return (str(current.store.root) if current is not None
 
 def definition_target(name,row):
     if name==LABELS:return ['source',row.get('source_section_index',0),row.get('source_offset',0)]
+    if row.get('definition_subject'):return ['authored-declaration',row['definition_subject']]
+    if row.get('definition_owner'):return ['program-declaration',row['definition_owner']]
     if row.get('has_source_target'):return ['source',row.get('section_index',0),row.get('offset',0)]
     if row.get('nominal_subject'):return ['nominal',row['nominal_subject'],row.get('nominal_field_plus_one',0)]
     return ['declaration',row.get('kind',0),row.get('logical_address',0)]
@@ -90,6 +92,7 @@ def slot(value,kind,row,field,operand):
     if kind==4:
         obj=value[4]
         if field in (0,1):return obj['encoding_operands' if field==0 else 'display_operands'][operand]['symbol_ref'],'name'
+        if field in (3,4):return obj['encoding_operands' if field==3 else 'display_operands'][operand]['symbol_ref'],'symbolic_addend_name'
         if field==2:return obj['symbol_accesses'][operand],'symbol_name'
     elif kind==1:
         if field in (0,1,2):return value[5][row],('expression','target_symbol','base_symbol')[field]
@@ -199,7 +202,7 @@ class AcceptedBindingInputs:
 
 
 class NativePlan:
-    def __init__(self,owner,generation,types,current=None,*,owns_definitions=False,inputs=None):
+    def __init__(self,owner,generation,types,current=None,*,owns_definitions=False,inputs=None,declaration_producers=None):
         from .definition_append_current import stable_key,canonical_declaration
         slots=set()
         rows={1:generation['globals']['expressions'],2:generation['globals']['declarations'],
@@ -217,6 +220,8 @@ class NativePlan:
             for field,name in enumerate(('encoding_operands','display_operands')):
                 required.update((4,row,field,n) for n,operand in enumerate(value.get(name,[]))
                     if operand.get('symbol_ref',{}).get('has_name'))
+                required.update((4,row,field+3,n) for n,operand in enumerate(value.get(name,[]))
+                    if operand.get('symbol_ref',{}).get('has_symbolic_addend'))
             required.update((4,row,2,n) for n,_ in enumerate(value.get('symbol_accesses',[])))
         required.update((2,row,0,0) for row in range(len(rows[2])))
         for row,value in enumerate(rows[3]):
@@ -225,10 +230,12 @@ class NativePlan:
         required.update((1,row,0,0) for row,value in enumerate(rows[1]) if value.get('outcome')==1 and not value.get('expression'))
         if not required<=slots:raise ValueError('incomplete native binding producer use coverage')
         self.owner,self.current=owner,current;self.generation=generation
+        self.declaration_producers=declaration_producers
         self.names={};self.ids={};self.cells=defaultdict(list);self.body_complete=False;self.nominal_symbols={};self.unknown_bodies=set()
         # The kernel reports these real declaration consumers, but this
         # source-cell slice does not yet own their replacement contribution.
         self.complete_names=not any(u['kind']==2 and u['field']==1 for u in generation['uses'])
+        if any(u['kind']==4 and u['field'] in (3,4) for u in generation['uses']):self.complete_names=False
         by_symbol=defaultdict(list);claim_targets={};site_counts=defaultdict(int);label_roles={}
         for index,row in enumerate(generation['globals']['labels']):
             key=stable_key(LABELS,row);label_roles[index]=site_counts[key];site_counts[key]+=1
@@ -238,7 +245,10 @@ class NativePlan:
                 role=str(label_roles[use['row']])+':'+('name' if use['field']==0 else 'storage_name')
                 claim=(LABELS,key,role);by_symbol[use['symbol']].append(claim);claim_targets[claim]=definition_target(LABELS,row)
             elif use['kind']==2 and use['field']==0:
-                row=canonical_declaration(generation['globals']['declarations'][use['row']],types)
+                raw={**generation['globals']['declarations'][use['row']],'name':generation['symbols'][use['symbol']]['name']}
+                row=canonical_declaration(raw,types,declaration_producers)
+                if row.get('kind') in (2,3) and not any(k in row for k in ('nominal_subject','nominal_type_name','definition_subject','definition_owner')):
+                    self.complete_names=False
                 claim=(DECLS,stable_key(DECLS,row),'name');by_symbol[use['symbol']].append(claim);claim_targets[claim]=definition_target(DECLS,row)
                 if row.get('nominal_type_name'):self.nominal_symbols[use['symbol']]=row['nominal_type_name']
         for index,symbol in enumerate(generation['symbols']):
@@ -446,7 +456,9 @@ def full_input(document,current=None):
     symbols.require_numeric_bodies(dll,program,document)
     generation=sr.AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},
         program.globals,program.instructions,program.instruction_count,keep).capture(dll)
-    plan=NativePlan(document['member'],generation,document['policy'].get('custom_structs',[]),current,owns_definitions=True)
+    from .definition_append_current import declaration_producers
+    producers=declaration_producers(document['policy'],document.get('source_presentation',{}),document['member'])
+    plan=NativePlan(document['member'],generation,document['policy'].get('custom_structs',[]),current,owns_definitions=True,declaration_producers=producers)
     plan.body_complete=True
     for unit in document['source_selections']:
         if unit['kind']=='instruction':continue
