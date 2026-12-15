@@ -234,3 +234,20 @@ def test_binding_schema_requires_fresh_admission_without_implicit_conversion(tmp
         with resources.operation(),pytest.raises(ValueError,match='fresh keyed append layout|fresh keyed append|fresh keyed.*layout'):
             append.open_current(fixture['root'],route,ROOT)
         assert current.store.head_bytes()==head and current.store.data.stat().st_size==size
+
+
+def test_complete_generation_cannot_inherit_a_withdrawn_definition_owner(tmp_path,monkeypatch):
+    import copy
+    from tests.test_restore_authored_mutation_contract import scene
+    from amiga_reversing.tools import definition_binding_program as bindings
+    with scene(tmp_path,False,0,monkeypatch) as (c,route,base),resources.operation():
+        current=append.open_current(c.fixture['root'],route,ROOT)
+        plan,_=bindings.full_input(current.document(),current)
+        generation=copy.deepcopy(plan.generation)
+        chosen=next(symbol for symbol,ident in plan.ids.items()
+            if bindings.binding(current,ident)[0]['group']==bindings.LABELS
+            and any(u['symbol']==symbol and u['kind']==2 for u in generation['uses']))
+        generation['uses']=[u for u in generation['uses'] if not (u['symbol']==chosen and u['kind']==3)]
+        with pytest.raises(ValueError,match='withdrawn defining owner'):
+            bindings.NativePlan(current.owner,generation,current.value('policy/custom_structs'),current,owns_definitions=True)
+        assert current.store.binding(current.store.resolve()).revision==base

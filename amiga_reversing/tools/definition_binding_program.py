@@ -141,7 +141,7 @@ def routes(owner,key,value):
     return {rprefix(owner,ident)+key:dc.sha(dc.canonical(slots)) for ident,slots in uses(value).items()}
 
 class NativePlan:
-    def __init__(self,owner,generation,types,current=None):
+    def __init__(self,owner,generation,types,current=None,*,owns_definitions=False):
         from .definition_append_current import stable_key,canonical_declaration
         self.owner,self.current=owner,current;self.generation=generation
         self.names={};self.ids={};self.cells=defaultdict(list);self.body_complete=False;self.nominal_symbols={};self.unknown_bodies=set()
@@ -169,6 +169,8 @@ class NativePlan:
                 ident=candidates[0]
                 for claim in claims:_frame().binding_ids[(*_scope(owner,current),*claim)]=ident
                 previous=current.store.get(current.tree,bkey(owner,ident)) if current is not None else None
+                if owns_definitions and previous is not None and (previous['group'],previous['key'],previous['role']) not in claims:
+                    raise ValueError('withdrawn defining owner requires complete binding replacement')
                 selected=(previous['group'],previous['key'],previous['role']) if previous else min(claims,key=lambda c:(c[0]!=LABELS,c))
                 _frame().binding_owners[(*_scope(owner,current),ident)]=selected
             self.ids[index]=ident;self.names[ident]=symbol['name']
@@ -324,7 +326,7 @@ def full_input(document,current=None):
     symbols.require_numeric_bodies(dll,program,document)
     generation=sr.AcceptedProgramInput({k:document[k] for k in ('member','input','context','backend_sha256')},
         program.globals,program.instructions,program.instruction_count,keep).capture(dll)
-    plan=NativePlan(document['member'],generation,document['policy'].get('custom_structs',[]),current)
+    plan=NativePlan(document['member'],generation,document['policy'].get('custom_structs',[]),current,owns_definitions=True)
     plan.body_complete=True
     for unit in document['source_selections']:
         if unit['kind']=='instruction':continue

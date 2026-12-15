@@ -80,13 +80,33 @@ def test_normal_annotation_subject_inverse_and_conflict(tmp_path,disk,monkeypatc
 
 @pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('count',[0,64])
-def test_normal_plain_label_affected_work_remains_red(tmp_path,disk,count,monkeypatch):
+def test_normal_plain_label_affected_work_remains_red(tmp_path,disk,count,monkeypatch,record_property):
     from amiga_reversing.tools.definition_append_current import AppendCurrent
     with scene(tmp_path,disk,count,monkeypatch) as (c,route,base):
         def forbidden(*args,**kw):
             raise AssertionError('AUTHORED LABEL FRONTIER: complete name/consumer proof missing; whole-owner document read')
         monkeypatch.setattr(AppendCurrent,'document',forbidden)
-        mutate(c,'label.rename',{'name':'bounded_records'},offset=28,row_kind='label')
+        from tests.restore_workflow.scope import measured,set_phase
+        from tests.restore_workflow.index_budget import violations
+        from amiga_reversing.tools.definition_append_store import AppendStore
+        value=AppendStore.value;seen=[]
+        def selected(store,key,ref,**kwargs):
+            if '\x1fr\x1faccepted_source_program\x1f' in key:
+                offset=int(key.rsplit(':',1)[1],16);seen.append(offset)
+                assert offset==0,'unrelated source payload entered the selected naming workflow'
+            return value(store,key,ref,**kwargs)
+        monkeypatch.setattr(AppendStore,'value',selected)
+        with measured(read_sets=True,allocation_counts=True) as work:
+            set_phase('normal_label_save')
+            saved=mutate(c,'label.rename',{'name':'bounded_records'},offset=28,row_kind='label')
+            set_phase('normal_current_views')
+            assert 'bounded_records' in str(c.call('inspect',expected_revision=saved['revision'],source_offset=0,include_outgoing_references=True))
+            incoming=c.call('query',expected_revision=saved['revision'],kind='references',source_offset=28,direction='incoming')
+            assert incoming['reference_scope']=='selected_owned_bindings'
+            assert any(r['source_offset']==0 for r in incoming['items'])
+        assert seen
+        record_property('normal_binding_label_work',json.dumps({'disk':disk,'count':count,'work':work,'violations':violations(work),'source_offsets':sorted(set(seen)),'reconciliation':saved['job']['reconciliation']}))
+        assert not violations(work),violations(work)
 
 @pytest.mark.parametrize('mutation',['missing','wrong_owner','wrong_site','wrong_kind','unknown'])
 def test_static_expression_requires_exact_native_producer(mutation):
