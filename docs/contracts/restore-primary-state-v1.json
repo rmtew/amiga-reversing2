@@ -271,7 +271,9 @@
       ],
       "selectors": [
         "tests/test_restore_append_primary_handoff.py::test_append_normal_two_clients_rebase_or_refuse",
-        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse"
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse",
+        "tests/test_restore_physical_participants.py::test_normal_physical_binding_participants",
+        "tests/test_restore_physical_participants.py::test_post_native_physical_participant_rebase_or_refusal"
       ],
       "falsifiers": [
         "before-native and post-native barriers",
@@ -295,7 +297,8 @@
       "selectors": [
         "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap",
         "tests/test_restore_append_primary_handoff.py::test_append_unrelated_payload_observer_is_discriminating",
-        "tests/test_restore_owned_source_diff.py::test_normal_declaration_diff_uses_owned_consumer_frontier"
+        "tests/test_restore_owned_source_diff.py::test_normal_declaration_diff_uses_owned_consumer_frontier",
+        "tests/test_restore_physical_participants.py::test_physical_participant_preparation_does_not_read_unrelated_source"
       ],
       "falsifiers": [
         "base/code64/storage64/owner64/history growth",
@@ -1284,5 +1287,19 @@
       "machine execution",
       "existing-store/migration/default cutover"
     ]
+  },
+  "latest_physical_participant_boundary": {
+    "status": "red; missing canonical physical participant input/output provider; no product change",
+    "receipt": "docs/validation/restore-physical-participant-boundary-v1.json",
+    "source": "47983027",
+    "runtime": "2db770d9 unchanged",
+    "observed": "scalar unknown has distinct one/two-body support; two whole-owner preparations and 128 unrelated payloads at code64; native body label remains stale under real symbol resolver",
+    "original_disjoint": "fails; two actual jobs, no note-only surrogate",
+    "true_shared_change": "refuses without partial publication; accepted foreground survives, cold exact inverse and independent full reference pass",
+    "sequential_only": "cold reopen/LIFO exact inverse, held old export and independent native+vasm verify pass; not credit for disjoint composition",
+    "namespace": "blocked at actual foreground writer; no fake conflict pass",
+    "integrated": "unchanged historical 28/52 and 159/159; no new integrated run",
+    "next": "One shared physical participant provider/owned result through existing native and publisher, with typed positive/negative/opaque import and consumer claims. Keep aggregate guard until the capability can replace it.",
+    "unchanged": "index/native resource/250ms/strict diff gates and integrity/default/authority constraints"
   }
 }
