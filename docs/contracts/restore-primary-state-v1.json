@@ -1662,5 +1662,167 @@
     "original_gate": "red: unchanged aggregate equality assertions",
     "integrated_baseline": "46/52 at 3d5b82c3, not rerun",
     "blocker": "No duplicated reads/parses or unrelated semantic payload found; bounded ancestry and required metadata width remain incompatible with exact total equality. No acceptance reclassification authorized here."
+  },
+  "latest_allocation_planning_checkpoint": {
+    "runtime": "27d846ecaee8f49a9b021cffb4d1567f629dec5c",
+    "native": "76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb",
+    "receipt": "docs/validation/restore-allocation-planning-v1.json",
+    "contract": "docs/contracts/restore-allocation-inputs-v1.json",
+    "normal_assertions": {
+      "retained_allocation_plan": "pass: original raw, canonical disk and unresolved-pointer workflows; independent native equality, actual-base/overlap/options/stale/partial-view refusal, unchanged source and no-analysis cold reopen",
+      "selected_input_scope": "pass: raw0/rawcode64/disk0/diskcode64/diskowner32; four selected source cells, two instructions, one expression, 25 native requests; zero primary writes, no owner document or full source renderer/analysis artifact or unrelated source payload; unchanged index maxima",
+      "freshness_and_lifetimes": "pass: actual moved HEAD and same-size original mutation refuse, independent annotation survives; held exact pin is separate from current evidence; report omission/source change/projected context and native reserve faults refuse",
+      "independent_bytes": "pass: raw native+vasm and complete all-member disk byte exactness; existing call and entry request/byte controls pass"
+    },
+    "resource_scope": "Final raw/disk/code64/owner32 controls pass with four source cells, two instructions and one expression; 25 native requests,31\u201343 routes,781\u2013916 nodes,76270\u201384616 index hash bytes. Native requested bytes1300497\u20131301061. Actual temporary policy verification adds1939\u20132252 bytes per request; full mutable media/tool custody is retained. No peak memory, cache-locality, constant-total-I/O or 250 ms claim.",
+    "integration": {
+      "passed": 47,
+      "required": 52,
+      "runtime_source": "0790ca2d0908c15bcc8bdc72ea11eb2d2b46ac89",
+      "inputs_stable": true,
+      "native_identity_stable": true,
+      "implementation_dirty": false,
+      "compatibility": {
+        "passed": 159,
+        "total": 159,
+        "status": "pass"
+      },
+      "new_greens": [
+        "retained_allocation_plan"
+      ],
+      "lost_greens": [],
+      "remaining_reds": [
+        {
+          "id": "live_working_session",
+          "reason": "ContractFailure: combined live working session remains unqualified"
+        },
+        {
+          "id": "native_evidence_operations",
+          "reason": "OperationRefusal: behaviour: {'acceptance': 'Exact current conditional contract review; evaluation grants no semantic acceptance', 'admission': {'reason': 'Canonical contract requires reviewed authority; predicate evaluation cannot grant it', 'status': 'missing_prerequisite'}, 'authority': 'current_definitions_review_v1', 'claim': 'Bounded contract evaluation only; byte exactness, purpose and relocation remain separate', 'contract': {'authority': 'authored_current_definition', 'contract': {'contract_id': 'synthetic.helper.word.v1', 'entry_source': 22, 'execution_kind': 'native_cpu_v1', 'expected_registers': {'d1': 8738}, 'instruction_budget': 8, 'registers': {'a0': 4124}, 'stop_source': 20}, 'contract_sha256': '5de0050932f1b1d6803709884abf321085ea4e7f4c7d3bd98a54501622f0aab0', 'function_summary_id': 'catalog-function-summary-entry-h0-00000016', 'review_status': 'unassessed'}, 'definition_root_pin': {'revision': '77fa44eee3167c55ab987dd9627fa8a30a35259bab613730098fd2962be81857', 'snapshot': '8b6e5c25b4aca1283a4dfad8130b3bfe7c8079e1d9e96dc8fcf086547f1a1187'}, 'evaluation_outcome': {'status': 'pass'}, 'identities': {'backend': '76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb', 'candidate': '44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9', 'contract': '5de0050932f1b1d6803709884abf321085ea4e7f4c7d3bd98a54501622f0aab0', 'fixture': '1cc2215448627631f2479e0380b837f54b9bbe196fef99fe114be89f87abeb22', 'original': '44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9', 'profile': 'f2e48a2a0fc95f0b5286a0cb3df0a1f8a19515d20b8a7028ccae059fa12cf784'}, 'kind': 'behaviour_verification', 'receipt_id': '9a1d77a5bd13bd1ee0e3607cd64f18fdfa2e827b043f3655d136fc5f5013323c', 'result': {'entry_source': 22, 'execution': {'start_pc': 4118, 'steps': 2, 'stop': 'pc', 'stop_pc': 4116, 'writes': 0}, 'limits': 'Modeled zero register defaults, explicit initial overrides and isolated return stack; authenticated source reads and accepted instruction fetches only. No machine/IRQ/DMA or all-input equivalence.', 'model': {'accepted_code_sha256': '55946ce6d7152dbaa5b98d7debefea7a819ca860975fcf9a23c71b4a77dcf7a7', 'executed_backend_sha256': '76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb', 'initial_registers': {'a0': 4124, 'a1': 0, 'a2': 0, 'a3': 0, 'a4': 0, 'a5': 0, 'a6': 0, 'a7': 12284, 'd0': 0, 'd1': 0, 'd2': 0, 'd3': 0, 'd4': 0, 'd5': 0, 'd6': 0, 'd7': 0}, 'initial_sr': 9984, 'instruction_budget': 8, 'return_pc': 4116, 'source_base': 4096, 'source_size': 44, 'writable_stack_range': [12032, 12288]}, 'predicate_matches': True, 'profile': 'native_cpu_v1', 'registers': {'a0': 4124, 'a1': 0, 'a2': 0, 'a3': 0, 'a4': 0, 'a5': 0, 'a6': 0, 'a7': 12288, 'd0': 0, 'd1': 8738, 'd2': 0, 'd3': 0, 'd4': 0, 'd5': 0, 'd6': 0, 'd7': 0}, 'stop_source': 20}, 'revision': '77fa44eee3167c55ab987dd9627fa8a30a35259bab613730098fd2962be81857', 'source_definitions_changed': False, 'status': 'missing_prerequisite', 'subject_revision': '77fa44eee3167c55ab987dd9627fa8a30a35259bab613730098fd2962be81857', 'target_id': '${TARGET}', 'tool_authority': {'kind': 'mutable'}}"
+        },
+        {
+          "id": "legacy_publication_consumers",
+          "reason": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history"
+        },
+        {
+          "id": "machine_probe_raw",
+          "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+        },
+        {
+          "id": "machine_probe_disk",
+          "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+        }
+      ],
+      "live_original_failures": [
+        "raw scoped diff object_hash_bytes grows with unrelated state",
+        "raw scoped diff object_json_bytes_parsed grows with unrelated state",
+        "disk scoped diff object_hash_bytes grows with unrelated state",
+        "disk scoped diff object_json_bytes_parsed grows with unrelated state"
+      ],
+      "allocation_plan_assertions": {
+        "clean_agreement": true,
+        "fresh_reopen": true,
+        "native_candidate_and_actual_geometry": true,
+        "readonly_and_exact_inverse": true,
+        "samples": [
+          {
+            "clean_equal": true,
+            "fresh_equal": true,
+            "mode": "raw",
+            "readonly_source_exact": true,
+            "unresolved": false
+          },
+          {
+            "clean_equal": true,
+            "fresh_equal": true,
+            "mode": "disk",
+            "readonly_source_exact": true,
+            "unresolved": false
+          },
+          {
+            "clean_equal": true,
+            "fresh_equal": true,
+            "mode": "raw",
+            "readonly_source_exact": true,
+            "unresolved": true
+          }
+        ],
+        "scope": "Canonical owner declared geometry only; no runtime allocator observation, patch or derived-image admission.",
+        "scope_and_stale_refused": true
+      },
+      "requirement_groups": {
+        "bounded_evidence_profiles": {
+          "cases": [
+            "authored_predicate_review",
+            "machine_probe_raw",
+            "machine_probe_disk"
+          ],
+          "status": "fail"
+        },
+        "dependency_concurrency": {
+          "cases": [
+            "concurrent_semantic_independent",
+            "concurrent_conflict"
+          ],
+          "status": "pass"
+        },
+        "ordinary_work_performance": {
+          "cases": [
+            "ordinary_work_scale",
+            "disk_work_scale"
+          ],
+          "status": "pass"
+        }
+      },
+      "latency_status": "fail",
+      "release_qualified": false,
+      "seconds": 706.8686057449959
+    },
+    "unchanged_open_gates": [
+      "Original live aggregate equality four failures remain unchanged/red; prior audit interpretation not adopted.",
+      "250 ms usable readback/mutable custody, unsupported source-image/address-frame/context planning and post-selected-semantic-edit report freshness are not qualified.",
+      "Legacy reviewed-authority import, history/migration and unavailable reviewed machine inputs remain separate; no policy/default/authority/merge change."
+    ],
+    "final_policy_loan_followup": {
+      "source": "27d846ecaee8f49a9b021cffb4d1567f629dec5c",
+      "reason": "Final review found no post-call authentication of the operation-owned temporary policy file; now compare exact canonical bytes before deletion, free native results on refusal and explicitly charge verification bytes.",
+      "negative": "Normal CLI/server same-size mutation of actual policy before native execution refuses; HEAD unchanged; next valid request exact.",
+      "work": "One extra policy-byte comparison read (1939 disk / 2252 raw bytes); selected source, native requests and existing index maxima unchanged.",
+      "integration": "One full run remains pinned at 0790ca2d. Final guard and original scenario qualified only by focused controls; no second full tally or blanket final-head compatibility claim.",
+      "final_original_scenario": {
+        "source": "27d846ecaee8f49a9b021cffb4d1567f629dec5c",
+        "inputs_stable": true,
+        "implementation_dirty": false,
+        "native_identity_stable": true,
+        "result": "original retained_allocation_plan passes; other 51 not exercised, no new integrated total"
+      },
+      "discarded_scenario_pin": "An earlier focused scenario passed its product assertions but inputs_stable=false because its contract documentation changed during the run. Preserved only as diagnostic; repeated once at clean 27d846ec with stable inputs and unchanged engine."
+    },
+    "final_focused_controls": {
+      "prior_full_runtime": "0790ca2d0908c15bcc8bdc72ea11eb2d2b46ac89",
+      "prior_planner_and_native_resource_controls": 52,
+      "prior_frozen_and_entry_controls": 6,
+      "final_policy_loan_planner_controls": 44,
+      "final_original_scenario": "pass: retained_allocation_plan; other 51 deliberately not exercised in this focused run",
+      "native_engine_unchanged": true,
+      "no_combined_unique_test_count_claim": true
+    },
+    "additional_unqualified_controls": {
+      "result": "38 pass, 2 fail; not integrated coverage",
+      "selectors": [
+        "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff[False]",
+        "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff[True]"
+      ],
+      "first_refusal": "semantic propagation: source output lacks complete native binding contribution: []",
+      "boundary": "definition_binding_program.normalize finds no eligible native binding plan for a changed source cell; not allocation planning. No completeness marker is trusted to fill that absence.",
+      "comparison": {
+        "host_source": "d201283d41f56b07819e7f008a45ab96556f111a",
+        "native_engine": "76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb",
+        "result": "both same refusals through original normal route",
+        "isolation": "Public source-only archive, fresh fixtures, same candidate native library and independent vasm; no native rebuild or old stores.",
+        "limit": "This rules out the new host allocation adapter/guard as sufficient cause; it is not an exact d201 source+ba4cc2 engine replay and does not date the refusal or rule out an engine interaction. Prior exact engine was unavailable in the retained local library copies; no unrelated rebuild undertaken."
+      },
+      "disposition": "Keep both selectors red and unchanged. Broader native binding ownership is a separate open boundary; no fallback or fixture weakening. Original integrated type workflows remain passing."
+    }
   }
 }
