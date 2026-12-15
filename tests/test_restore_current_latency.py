@@ -135,14 +135,14 @@ class AppendTrace:
     def result(self):return {'events':self.timeline.finish(),'commits':self.commits,'store_work':[dict(s.work) for s in self.stores],'scope_work':self.work,'scope':'diagnostic nested spans; self wall/thread CPU exclude direct children; cross-thread spans overlap and cannot be summed as one critical path'}
 
 
-@pytest.mark.parametrize('disk,mode',[(False,'mutable'),(False,'pinned'),(True,'mutable'),(True,'pinned')])
-def test_current_append_causal_trace(tmp_path,disk,mode,record_property):
+@pytest.mark.parametrize('disk,mode,owners',[(False,'mutable',0),(False,'pinned',0),(True,'mutable',0),(True,'pinned',0),(True,'mutable',64)],ids=['raw64-mutable','raw64-pinned','disk64-mutable','disk64-pinned','disk-owner64-idle-mutable'])
+def test_current_append_causal_trace(tmp_path,disk,mode,owners,record_property):
     trace=AppendTrace(count_work=os.environ.get('RESTORE_CURRENT_TRACE_WORK')=='1')
-    with fixture_case(tmp_path,disk,extra_code=64) as (f,route),real_server() as origin:
+    with fixture_case(tmp_path,disk,extra_code=0 if owners else 64,extra_owners=owners) as (f,route),real_server() as origin:
         result=asyncio.run(usable_session_case(origin,f,route,cycles=0,trace=True,trace_authority=mode,
-            readback='composite',storage_backend='append-first',peer_overlap=True,trace_observer=trace))
+            readback='composite',storage_backend='append-first',peer_overlap=not bool(owners),trace_observer=trace))
     evidence=trace.result()
-    record_property('current_causal_trace',json.dumps({'disk':disk,'mode':mode,'result':result,'append_trace':evidence}))
+    record_property('current_causal_trace',json.dumps({'disk':disk,'mode':mode,'owners':owners,'result':result,'append_trace':evidence}))
     assert evidence['commits'] and evidence['events']
     assert all([s['phase'] for s in c['stages']][-1]=='directory_synced' for c in evidence['commits'])
     assert result['trace']['observation']['semantic_runs']==1
