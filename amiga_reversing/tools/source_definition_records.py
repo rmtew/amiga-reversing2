@@ -2305,6 +2305,7 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
                              for p in result['programs']],
         'source_range':[lo,hi],'projection_code_map_bytes':result['projection_code_map_bytes'],
         'input_preparation':result['input_preparation'],'native_working_set':result.get('native_working_set'),
+        'metadata_imports':getattr(accepted_inputs,'metadata_imports',[]),
         'ffi_constructed_bytes':constructed_control_bytes+C.sizeof(imported),
         'ffi_retained_control_bytes':C.sizeof(defs)+C.sizeof(io)+C.sizeof(facts)+sum(C.sizeof(v) for v in arrays.values()),
         'serialized_policy_bytes':serialized_policy_bytes,'serialized_output_bytes':serialized_output_bytes,

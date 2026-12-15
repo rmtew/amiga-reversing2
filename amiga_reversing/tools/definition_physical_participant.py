@@ -133,6 +133,48 @@ class Claims:
         return actual_points
 
 
+def metadata_coverage(current,claims,spans):
+    """Import retained data ownership to close the native metadata domain.
+
+    This is a read-only loan, not output ownership or a claim that an opaque
+    body's semantic/identifier contribution is empty. Instruction producers and
+    symbolic data require their own boundary contract and cannot fill a hole.
+    Both the consumed cell and membership/absence are revalidated on rebase.
+    """
+    from . import definition_physical_policy as physical
+    end=0;imports=[];gaps=[];paths=set()
+    for section,start,stop in sorted(spans):
+        if section!=0 or not 0<=start<stop<=len(current.raw):
+            raise ValueError('physical native metadata coverage is foreign')
+        cursor=end
+        while cursor<start:
+            entry=current.manifest['groups'][owned.GROUP]['chunks'].floor(owned.key(0,cursor))
+            if entry is None:raise ValueError('physical metadata gap lacks accepted ownership')
+            descriptor=entry;key=owned.key(0,descriptor['start'])
+            if not descriptor['start']<=cursor<descriptor['end'] or 'source_site_size' in descriptor:
+                raise ValueError('physical metadata gap crosses unknown or code ownership')
+            cell=owned.read(current,descriptor);unit=owned.unit(cell)
+            if unit['kind'] not in ('bytes','reserve') or cell[4] or cell[5]:
+                raise ValueError('physical metadata gap needs a symbolic producer boundary')
+            record=claims.get(current,rk(current.owner,owned.GROUP,key))
+            if record is None or record['body']!=cell:
+                raise ValueError('physical metadata gap ownership changed')
+            last=min(start,descriptor['end']);gaps.append((0,cursor,last))
+            imports.append({'key':key,'span':[descriptor['start'],descriptor['end']],
+                'needed':[cursor,last],'kind':unit['kind'],
+                'identifier_state':cell[6].get('identifier_contribution',{}).get('state','unknown'),
+                'owned_output':False})
+            for coordinate in physical.prefixes(cursor,last):
+                for group in (owned.GROUP,'source_globals/labels','definitions/labels'):
+                    paths.add(rk(current.owner,group,'00000000:'+coordinate))
+                for p in ('x:00000000:'+coordinate,*['x:00000000:'+coordinate[:n]+'|' for n in range(len(coordinate))]):
+                    paths.add(rk(current.owner,'source_globals/declarations',p))
+            cursor=last
+        end=max(end,stop)
+    if paths:claims.ranges.update(range_claims(current,paths)[1])
+    return (0,end),sorted(set(spans)|set(gaps)),imports
+
+
 @dataclass(frozen=True)
 class RestoredOwner:
     expected:object
@@ -342,13 +384,7 @@ def prepare_input(self,current,parameters,directory,source):
     # The native metadata loan is a certified coordinate domain, independent
     # of the original byte object's extent. This producer currently consumes
     # a closed prefix; a hole is unknown, never an empty metadata interval.
-    end=0
-    for section,start,stop in source_spans:
-        if section!=0 or not 0<=start<stop<=len(current.raw) or start>end:
-            raise ValueError('physical native metadata coverage is discontinuous or foreign: '+repr(source_spans))
-        end=max(end,stop)
-    if end>len(current.raw):raise ValueError('physical native metadata coverage exceeds original')
-    self.native_coverage=(0,end)
+    self.native_coverage,source_spans,self.metadata_imports=metadata_coverage(current,self.claim_set,source_spans)
 
     # Labels/declarations are selected by actual native physical coordinates
     # and stable nominal subjects, never emission ordinals.
