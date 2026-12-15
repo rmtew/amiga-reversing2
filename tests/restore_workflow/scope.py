@@ -46,7 +46,7 @@ def request_phase(operation, *, claim="current"):
 
 
 @contextlib.contextmanager
-def measured(*, read_sets=False, allocation_counts=False):
+def measured(*, read_sets=False, allocation_counts=False, separate_jobs=False):
     from amiga_reversing.disasm import c_backend, disk_codecs, disk_set
     from amiga_reversing.disasm import restoration_current_semantics as sem
     from amiga_reversing.tools import definition_checkpoint as dc
@@ -541,7 +541,12 @@ def measured(*, read_sets=False, allocation_counts=False):
             finally:
                 held=time.perf_counter()-acquired;_LOCAL.exclusive=old
                 add('exclusive_lock_held_seconds' if exclusive else 'shared_lock_held_seconds',held)
+    job_sequence=0
     def measured_save(*args,**kwargs):
+        nonlocal job_sequence
+        with guard:
+            job_sequence+=1
+            job_number=job_sequence
         def native_allocations():
             from amiga_reversing.tools.definition_type_scopes import native_allocation_snapshot
             # Counters are thread-local: observe already admitted images on
@@ -549,7 +554,7 @@ def measured(*, read_sets=False, allocation_counts=False):
             with c_backend._NATIVE_IMAGE_LOCK:images=list(c_backend._OWNED_NATIVE_IMAGES.values())
             return {image._handle:native_allocation_snapshot(image) for image in images
                     if hasattr(image,'m68k_allocation_counts')}
-        with request_phase('semantic_job'):
+        with request_phase((str(job_number)+':' if separate_jobs else '')+'semantic_job'):
             before=native_allocations() if allocation_counts else None
             try:return save(*args,**kwargs)
             finally:

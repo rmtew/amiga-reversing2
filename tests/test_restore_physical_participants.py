@@ -226,8 +226,8 @@ def test_distinct_physical_subjects_compose_and_inverse(after_native,monkeypatch
     from amiga_reversing.tools import definition_checkpoint as dc
     from amiga_reversing.tools.definition_physical_participant import Result
     validations=[];require=Result.require
-    def once(result,current,batch=None):
-        validations.append((id(result),current.root_binding));return require(result,current,batch)
+    def once(result,current,batch=None,**kwargs):
+        validations.append((id(result),current.root_binding));return require(result,current,batch,**kwargs)
     monkeypatch.setattr(Result,'require',once)
     entered,release=Event(),Event();calls=[];native=dc.reconcile_artifact
     def gate(*args,**kwargs):
@@ -290,22 +290,22 @@ def test_adjacent_same_subject_is_a_real_bound_dependency(monkeypatch,record_pro
             try:b=cases.mutate(other,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
                 'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
             finally:release.set()
-            with pytest.raises(cases.OperationRefusal,match='adjacent same-subject array boundary'):c.complete(a)
-        assert c.ready()['revision']==b['revision']
+            saved=c.complete(a)
+            assert saved['job']['discarded_work']==saved['job']['retried_work']==0
+            assert saved['semantic_analysis_runs']==2
+        assert c.ready()['revision']==saved['revision']
         assert {r['consumer']:r['array_count'] for r in prepared}=={20:2,24:2}
-        with accepted_owner(f) as current:
+        with accepted_owner(f,revision=b['revision']) as current:
             from amiga_reversing.tools.source_definition_records import dependency_rows_at
             tail=[r for r in dependency_rows_at(current,0,12) if r['kind']==11]
             assert len(tail)==1 and tail[0]['array_count']==1 and tail[0]['array_index']==0
-        # The sequential control must compute the genuinely coupled bounds.
-        a=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
-            'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        # The retained result is updated only by the exact-root native frontier.
         cases.clean_reopen_agreement(c)
         with accepted_owner(f) as current:
             rows=[r for r in current.document()['source_dependencies']['rows'] if r['kind']==11 and r['consumer'] in (12,20,24)]
         assert {r['consumer']:r['array_count'] for r in rows}=={12:3,20:3,24:3}
         assert next(r['array_index'] for r in rows if r['consumer']==12)==2
-        record_property('physical_joint_bounds',json.dumps({'count':3,'tail_index':2,'original_distinct_address_case':'real shared dependency; unchanged acceptance red'}))
+        record_property('physical_joint_bounds',json.dumps({'count':3,'tail_index':2,'original_distinct_address_case':'real shared dependency; explicit projection recomputation, no discarded job'}))
 
 
 @pytest.mark.parametrize('disk',[False,True],ids=['raw','canonical-disk'])

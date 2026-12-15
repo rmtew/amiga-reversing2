@@ -743,7 +743,9 @@ def _publish_batch(self,batch,*,publish=True,live=None):
         if binding_result is not None:
             # One canonical result owns moved-root validation and materialization.
             # Both paths still enter the existing final fresh-byte/HEAD guard.
-            if type(binding_result) is PhysicalResult:changes.update(binding_result.publication_changes(live,batch))
+            if type(binding_result) is PhysicalResult:
+                changes.update(binding_result.publication_changes(live,batch))
+                live=getattr(binding_result,'publication_parent',live)
             else:
                 binding_result.require(live,batch);changes.update(binding_result.changes)
         from .definition_generation_proof import is_pointer,MARKER
@@ -914,7 +916,9 @@ def inverse(current,action_id):
         changed=current.prepare_update(document,ignore_groups={'policy/entry_comments','review_notes'},owned_bodies=bodies).commit()
         changed.commit_profile['dependency_composition']=profile
         return changed
-    from .definition_physical_participant import inverse_collections
+    from .definition_physical_participant import inverse_collections,reconcile_inverse
+    propagated_inverse=reconcile_inverse(current,before,after,changes,conflicts)
+    if propagated_inverse is not None:return propagated_inverse
     physical_inverse=inverse_collections(current,before,after,changes,conflicts)
     if physical_inverse is not None:changes=physical_inverse;conflicts=[]
     if project is not None:

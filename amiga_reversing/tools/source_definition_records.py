@@ -2083,7 +2083,12 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
                 payload=dc.native_policy_bytes(policy);serialized_policy_bytes+=len(payload);path.write_bytes(payload);del payload
             if function(C.c_char_p(raw),len(raw),before['context']['load_address'],defs,len(defs),C.byref(io),lo,hi,
                     str(paths[0]).encode(),str(paths[1]).encode(),imported,len(imported),sa,None,sb,None,C.byref(output),C.byref(error)):
-                raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'owned region output unknown')
+                refusal=WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'owned region output unknown')
+                refusal.owned_region_failure={'code_sites':len(selected),'source_range':[lo,hi],
+                    'observed_phases':[{'program_complete':any(r['kind']==18 and json.loads(r['semantic_inputs_json']).get('complete') is True for r in phase),
+                        'address_inputs':[{k:r[k] for k in ('consumer','array_count','array_index','byte_cursor')} for r in phase if r['kind']==11]} for phase in observed],
+                    'canonical_program_returned':False}
+                raise refusal
         payload=C.string_at(output.value);serialized_output_bytes=len(payload);result=json.loads(payload);del payload
     finally:
         if output.value:dll.platform_file_free_text(output)
@@ -2095,8 +2100,17 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
     after_program=[json.loads(r['semantic_inputs_json']) for r in observed[1] if r['kind']==18]
     if len(after_program)!=1 or after_program[0].get('entry')!=entry or after_program[0].get('complete') is not True:
         raise WiderAnalysisRequired('owned output reader closure became unknown')
-    if sorted(map(dc.canonical,result['programs'][0]['labels']))!=sorted(map(dc.canonical,before['definitions']['labels'])):
+    def label_site(row):return row['section_index'],row['offset']
+    imported_labels={label_site(r):r for r in before['definitions']['labels']}
+    native_labels=[{label_site(r):r for r in phase['labels']} for phase in result['programs']]
+    if len(imported_labels)!=len(before['definitions']['labels']) or any(len(v)!=len(p['labels']) for v,p in zip(native_labels,result['programs'])):
+        raise WiderAnalysisRequired('ambiguous owned label contribution')
+    inside=lambda site:site[0]==0 and lo<=site[1]<hi
+    if (any(imported_labels.get(k)!=r for k,r in native_labels[0].items()) or
+            {k:r for k,r in imported_labels.items() if inside(k)}!={k:r for k,r in native_labels[0].items() if inside(k)}):
         raise WiderAnalysisRequired('owned label imports have an unsupported producer')
+    if {k:r for k,r in native_labels[0].items() if not inside(k)}!={k:r for k,r in native_labels[1].items() if not inside(k)}:
+        raise WiderAnalysisRequired('native label output escapes the owned range')
     def named(generation):
         from .source_symbol_program import Symbol,Use
         keep=[];fields=[]
@@ -2166,7 +2180,9 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
         updated['source_globals'][family]=values
     updated['source_selections']=[u for u in before['source_selections'] if not lo<=u['source_offset']<hi]+b['units']
     updated['source_selections'].sort(key=lambda u:u['source_offset'])
-    updated['definitions']={**before['definitions'],'labels':result['programs'][1]['labels']}
+    updated['definitions']={**before['definitions'],'labels':sorted(
+        [r for k,r in imported_labels.items() if not inside(k)]+[r for k,r in native_labels[1].items() if inside(k)],
+        key=label_site)}
     # Replace the entire source-site contribution, including positive/negative
     # nominal lookups and field queries. A typed operand alone is not all of
     # its producer's output. Callee definitions are authenticated imports.

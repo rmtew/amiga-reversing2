@@ -4,6 +4,7 @@ One primary tree and publisher; no independently mutable consumer catalogue.
 The native readonly/affine observations supply the routes and unknown barriers.
 """
 import json
+from dataclasses import dataclass
 from . import definition_checkpoint as dc,definition_resources as resources
 from . import definition_owned_program as owned,definition_binding_program as bindings
 from .definition_append_current import SEP,rk,sk,group_values,selected_replacement
@@ -53,43 +54,82 @@ def require_contributions(current,changes):
         actual=changes[path] if path in changes else current.store.get(current.tree,path)
         if actual!=expected.get(path):raise ValueError('incomplete physical observation contribution')
 
+def range_claims(current,paths):
+    """One authenticated walk; exact membership/absence, lazy independent bodies.
+
+    The keys and child meanings are statements in authenticated routed pages.
+    Any body actually consumed below remains in final fresh-byte verification.
+    This proof belongs to precisely this root and operation, never a cache.
+    """
+    paths=tuple(sorted(set(paths)));selected=current.store.select_ranges(current.tree,paths)
+    claims={p:tuple(sorted((k,ref.meaning.hex()) for k,ref in selected.items(current.store,current.tree,p))) for p in paths}
+    return selected,claims
+
+
 def readers(current,spans):
     auth()
-    if current.store.subtree(current.tree,unknown(current.owner)) is not None:
-        raise ValueError('physical unknown/escape barrier; wider participant required')
+    paths={unknown(current.owner)}
     from .definition_physical_policy import prefixes
-    paths=set()
     for sec,start,end in spans:
-        # Dyadic intersection: descendants plus strict covering ancestors.
         for coordinate in prefixes(start,end):
             paths.add(prefix(current.owner)+f'{sec:08x}:'+coordinate)
             for n in range(len(coordinate)):paths.add(prefix(current.owner)+f'{sec:08x}:'+coordinate[:n]+SEP)
-    result={};claims={}
-    for path in sorted(paths):
-        subtree=current.store.subtree(current.tree,path);claims[path]=subtree.meaning.hex() if subtree else None
-        for key,value in current.store.items(current.tree,path):
-            p=value['producer']
-            if p[0]!=current.owner or p[1]!=0:raise ValueError('foreign physical reader')
-            source=owned.key(p[1],p[2]);proof=current.logical_claim(owned.PROOFS,source)
-            if proof is None or contributions(current.owner,source,proof['body']).get(key)!=value:raise ValueError('physical reader differs from owned observations')
-            if any(sec==s and a<end and start<b for sec,start,end in spans for s,a,b in value['spans']):result[p[2]]=value
+    selected,claims=range_claims(current,paths)
+    if claims[unknown(current.owner)]:raise ValueError('physical unknown/escape barrier; wider participant required')
+    routes={k:current.store.value(k,ref) for k,ref in selected.references.items()}
+    sites={owned.key(v['producer'][1],v['producer'][2]) for v in routes.values()}
+    keys=[rk(current.owner,owned.PROOFS,k) for k in sites]
+    proof_set=current.store.select(current.tree,keys)
+    proofs={k:current.store.get(current.tree,rk(current.owner,owned.PROOFS,k),selection=proof_set) for k in sites}
+    contributions_by_site={k:contributions(current.owner,k,v['body']) for k,v in proofs.items() if v is not None}
+    result={}
+    for key,value in routes.items():
+        p=value['producer']
+        if p[0]!=current.owner or p[1]!=0:raise ValueError('foreign physical reader')
+        source=owned.key(p[1],p[2])
+        if contributions_by_site.get(source,{}).get(key)!=value:raise ValueError('physical reader differs from owned observations')
+        if any(sec==section and a<end and start<b for sec,start,end in spans for section,a,b in value['spans']):result[p[2]]=value
     return result,claims
 
+
 class Claims:
-    """Exact typed inputs plus positive/negative range membership at one root."""
+    """One operation-owned typed point/range frontier for a physical result."""
     def __init__(self,current):
-        self.frame=resources.current();self.owner=current.owner;self.header=current.manifest['header'];self.values={};self.ranges={}
+        self.frame=resources.current();self.owner=current.owner;self.header=current.manifest['header']
+        self.pin=current.root_binding;self.values={};self.ranges={}
+    def discovery(self,current):
+        if self.frame is not resources.current() or self.pin!=current.root_binding or self.owner!=current.owner:
+            raise ValueError('physical input discovery exact root/lifetime changed')
     def get(self,current,key):
-        value=current.store.get(current.tree,key);self.values[key]=value;return value
+        self.discovery(current)
+        if key not in self.values:self.values[key]=current.store.get(current.tree,key)
+        return self.values[key]
     def range(self,current,path):
-        tree=current.store.subtree(current.tree,path);self.ranges[path]=tree.meaning.hex() if tree else None
-    def require(self,current):
-        if self.frame is not resources.current() or self.owner!=current.owner or self.header!=current.manifest['header']:raise ValueError('physical participant owner/lifetime changed')
-        for k,v in self.values.items():
-            if current.store.get(current.tree,k)!=v:raise DefinitionDependencyConflict(['physical input '+k])
-        for p,v in self.ranges.items():
-            root=current.store.subtree(current.tree,p)
-            if (root.meaning.hex() if root else None)!=v:raise DefinitionDependencyConflict(['physical extent/reader/namespace '+p])
+        self.discovery(current)
+        if path not in self.ranges:self.ranges.update(range_claims(current,[path])[1])
+    def require(self,current,*,derived_code=False,extra_keys=()):
+        if self.frame is not resources.current() or self.owner!=current.owner or self.header!=current.manifest['header']:
+            raise ValueError('physical participant owner/lifetime changed')
+        wanted={k:v for k,v in self.values.items() if not (derived_code and k.startswith(rk(self.owner,owned.GROUP,'')) and v is not None and v['body'][3]==1)}
+        selected=current.store.select(current.tree,wanted.keys()|set(extra_keys))
+        actual_points={k:current.store.get(current.tree,k,selection=selected) for k in selected.keys}
+        for k,v in wanted.items():
+            if actual_points[k]!=v:raise DefinitionDependencyConflict(['physical input '+k])
+        actual=range_claims(current,self.ranges)[1]
+        if actual!=self.ranges:raise DefinitionDependencyConflict(['physical extent/reader/namespace frontier changed'])
+        return actual_points
+
+
+@dataclass(frozen=True)
+class RestoredOwner:
+    expected:object
+    desired:object
+    saved_seeds:object
+    desired_seeds:object
+    def get(self,key,default=None):return self.expected['layout_id'] if key=='layout_id' else default
+    def __getitem__(self,key):
+        if key=='layout_id':return self.expected[key]
+        raise KeyError(key)
 
 
 def prepare_input(self,current,parameters,directory,source):
@@ -100,6 +140,7 @@ def prepare_input(self,current,parameters,directory,source):
     from amiga_reversing.disasm import restoration_owner_definitions as owners
     from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
     self.primary=True;self.current=current;self.raw=current.raw;self.directory=directory;self.source=source
+    self.parameters=resources.freeze(parameters)
     header=current.manifest['header'];self.claim_set=Claims(current)
     independent=self.claim_set.get(current,rk(current.owner,physical.GROUP,'$'))
     if independent is None or independent['body'].get('schema')!='accepted-independent-physical-inputs-v1':
@@ -138,11 +179,23 @@ def prepare_input(self,current,parameters,directory,source):
             spans.add((r['target_section'],r['target'],r['target']+1))
             spans.add((r['target_section'],r['target']+r['displacement'],r['target']+r['displacement']+max(1,r['width'])))
         if r['kind']==2 and r.get('target_section')==0 and 0<=r.get('target',-1)<len(self.raw):spans.add((0,r['target'],r['target']+1))
+    frontier_types={parameters.get('type_id')}|{(e.get('type_binding') or {}).get('bound_type_id') for e in wanted['elements']}
+    if isinstance(parameters,RestoredOwner):frontier_types.update((e.get('type_binding') or {}).get('bound_type_id') for e in parameters.desired['elements'])
+    frontier_types.discard(None)
+    self.adjacent_types=frontier_types
+    self.adjacency=adjacency(current,self.changed_span,frontier_types)
+    frontier_spans={self.changed_span}|{physical.extent('seeded_entities',r) for r in self.adjacency.values()}
+    self.owned_body_spans=frontier_spans
+    spans.update(frontier_spans)
+    frontier_readers,frontier_claims=readers(current,frontier_spans)
+    if not set(frontier_readers)<=self.sites:raise scopes.WiderAnalysisRequired('coalescing frontier reaches an outside caller')
+    self.reader_sites.update(frontier_readers);self.claim_set.ranges.update(frontier_claims)
     layouts={wanted['layout_id']:wanted}
     for section,start,end in spans:
         for v in physical.intersect(current,'data_block_layouts',section,start,end):layouts[v['layout_id']]=v
     types={parameters.get('type_id')}
     for v in layouts.values():types.update((e.get('type_binding') or {}).get('bound_type_id') for e in v['elements'])
+    if isinstance(parameters,RestoredOwner):types.update(frontier_types)
     types.discard(None)
     self.types=[policies.row(current,'custom_structs',name) for name in sorted(types)]
     if any(t is None for t in self.types):raise ValueError('physical type import absent')
@@ -174,7 +227,9 @@ def prepare_input(self,current,parameters,directory,source):
             else:
                 policy[family]=[];self.claim_set.get(current,sk(current.owner,name))
         else:
-            policy[family]=current.value(name);self.claim_set.get(current,rk(current.owner,name,'$'))
+            policy[family]=current.value(name)
+            if spec['mode']=='scalar':self.claim_set.get(current,rk(current.owner,name,'$'))
+            else:self.claim_set.range(current,rk(current.owner,name,''))
     policy={**default,**policy,'custom_structs':self.types,'data_block_layouts':list(layouts.values()),'seeded_entities':[],'entry_comments':[]}
     # Actual effective rows are solver inputs; only the changed participant's
     # intersecting projection is a publication dependency. Other literal
@@ -186,12 +241,25 @@ def prepare_input(self,current,parameters,directory,source):
     self.projected_claims(current,[self.changed_span])
     from amiga_reversing.disasm.effective_metadata import reduce_definition_layout_intent
     model=TargetMetadata.from_dict(policy);ind_model=TargetMetadata.from_dict({**policy,**self.independent['independent']})
-    after=reduce_definition_layout_intent(directory,model,'target.data_block.element.set',parameters,binary_source=source,
-        intent_identity='current_definition:'+current.revision,independent_fields={f:getattr(ind_model,f) for f in owners.FAMILIES},accepted_owner=current.owner)
-    wire=json.loads(dc.canonical(target_metadata_json_payload(after)))
     allowed=set(owners.FAMILIES)|{'data_block_layouts'}
-    if any(wire.get(k)!=target_metadata_json_payload(model).get(k) for k in wire if k not in allowed):raise scopes.WiderAnalysisRequired('physical participant reducer changed external input')
-    candidate_policy={**policy,**{k:wire[k] for k in allowed}}
+    if isinstance(parameters,RestoredOwner):
+        # Reverse exactly the committed authored rows. Derived source/models
+        # are recomputed by the same native producer against the current root.
+        if wanted!=parameters.expected:raise DefinitionDependencyConflict(['inverse physical authored owner changed'])
+        saved={physical.key('seeded_entities',r):r for r in parameters.saved_seeds}
+        actual={physical.key('seeded_entities',r):r for r in policy['seeded_entities'] if physical.key('seeded_entities',r) in saved}
+        if actual!=saved:raise DefinitionDependencyConflict(['inverse physical authored projection changed'])
+        seed_keys=set(saved);following=[r for r in policy['seeded_entities'] if physical.key('seeded_entities',r) not in seed_keys]
+        desired={physical.key('seeded_entities',r):r for r in parameters.desired_seeds}
+        if any(physical.key('seeded_entities',r) in desired for r in following):raise DefinitionDependencyConflict(['inverse physical destination occupied'])
+        candidate_policy={**policy,'data_block_layouts':[parameters.desired if r['layout_id']==wanted['layout_id'] else r for r in policy['data_block_layouts']],
+            'seeded_entities':following+list(parameters.desired_seeds)}
+    else:
+        after=reduce_definition_layout_intent(directory,model,'target.data_block.element.set',parameters,binary_source=source,
+            intent_identity='current_definition:'+self.origin_revision,independent_fields={f:getattr(ind_model,f) for f in owners.FAMILIES},accepted_owner=current.owner)
+        wire=json.loads(dc.canonical(target_metadata_json_payload(after)))
+        if any(wire.get(k)!=target_metadata_json_payload(model).get(k) for k in wire if k not in allowed):raise scopes.WiderAnalysisRequired('physical participant reducer changed external input')
+        candidate_policy={**policy,**{k:wire[k] for k in allowed}}
     from amiga_reversing.disasm.authored_subjects import require_policy
     require_policy(policy,current.owner,required=True);require_policy(candidate_policy,current.owner,required=True)
     if any(candidate_policy[f] for f in owners.FAMILIES if f!='seeded_entities'):raise scopes.WiderAnalysisRequired('opaque physical projection output')
@@ -215,7 +283,7 @@ def prepare_input(self,current,parameters,directory,source):
     globals_['declarations']=[canonical_declaration(r,self.types) for r in physical._declarations(current,source_spans,self.types)]
     facts={}
     for family in ('facts','spans','labels','label_requests'):
-        selected_rows,_=physical._selected_rows(current,'definitions/'+family,[(0,self.lo,self.hi)])
+        selected_rows,_=physical._selected_rows(current,'definitions/'+family,source_spans if family=='labels' else [(0,self.lo,self.hi)])
         if family in ('facts','spans'):selected_rows=[r for r in selected_rows if r['offset'] in self.sites]
         facts[family]=selected_rows
     provenance=current.value('source_dependencies')
@@ -224,8 +292,6 @@ def prepare_input(self,current,parameters,directory,source):
         'source_dependencies':{**provenance,'rows':self.observed},physical.GROUP:independent_cold,
         'source_presentation':current.value('source_presentation'),'revision':current.revision}
     self.candidate={**self.before,'policy':candidate_policy,physical.GROUP:{**independent_cold,'projected_sha256':owners.fingerprint(candidate_policy)}}
-    self.adjacent_types={r.get('struct_name') for r in candidate_policy['seeded_entities']+policy['seeded_entities'] if r.get('struct_name')}
-    self.adjacency=adjacency(current,self.changed_span,self.adjacent_types)
     # Exact immutable code/affine certificate, not rendered spelling, authorizes
     # reuse across another nominal binding. Nominal observations remain owned
     # by the particular readers whose outputs this edit changes.
@@ -257,15 +323,21 @@ def require_input(self,before,candidate):
     if before is not self.before or candidate is not self.candidate:raise ValueError('physical participant typed input identity changed')
     require_current(self,self.current)
 
-def require_current(self,current):
-    self.claim_set.require(current)
-    if adjacency(current,self.changed_span,self.adjacent_types)!=self.adjacency:
-        raise DefinitionDependencyConflict(['physical adjacent same-subject array boundary changed'])
-    from .source_definition_records import dependency_rows_at
+def require_current(self,current,*,allow_frontier=False,derived_code=False):
+    keys={site:rk(current.owner,owned.PROOFS,owned.key(0,site)) for site in self.models}
+    actual_points=self.claim_set.require(current,derived_code=derived_code,extra_keys=keys.values())
+    group=current.manifest['groups'][owned.PROOFS];owned.require_header(group,owned.PROOFS)
+    if group['scope']!=[0,len(current.raw)]:raise ValueError('physical observation scope differs')
     for site,wanted in self.models.items():
-        actual=[r for r in dependency_rows_at(current,0,site) if r['kind'] in (9,10,18)]
+        record=actual_points[keys[site]]
+        if record is None:raise DefinitionDependencyConflict(['physical observations absent'])
+        rows=owned.observation_rows({'start':site,'end':site+1},record['body'])
+        actual=[r for r in rows if r['kind'] in (9,10,18)]
         if sorted(map(dc.canonical,actual))!=sorted(map(dc.canonical,wanted)):
             raise DefinitionDependencyConflict(['physical caller/affine input changed'])
+    changed=adjacency(current,self.changed_span,self.adjacent_types)!=self.adjacency
+    if changed and not allow_frontier:raise DefinitionDependencyConflict(['physical adjacent same-subject array boundary changed'])
+    return changed
 
 def capture_output(self,result,a,b,observed):
     self.native_output=(result,a,b,observed)
@@ -284,17 +356,63 @@ class Result:
         self.frame=resources.current();self.owner=current.owner
         self.changes=MappingProxyType({k:v if type(v) is PrimaryRecord else resources.freeze(v) for k,v in changes.items()})
         self.inputs=inputs
-    def require(self,current,batch=None):
+    def require(self,current,batch=None,*,allow_frontier=False):
         if self.frame is not resources.current() or current.owner!=self.owner:raise ValueError('physical result lifetime/owner differs')
-        require_current(self.inputs,current)
+        frontier_changed=require_current(self.inputs,current,allow_frontier=allow_frontier)
         if batch is not None and batch.native_results!=(self,):raise ValueError('physical output not owned by batch')
-        for key,before in self.inputs.output_preimages.items():
-            actual=current.store.get(current.tree,key)
-            if actual!=before:raise DefinitionDependencyConflict(['physical owned output '+key])
-        return True
+        return frontier_changed
     def publication_changes(self,current,batch):
-        self.require(current,batch)
-        return compose_collections(current,self.changes,self.inputs.collections)
+        changed=self.require(current,batch,allow_frontier=True)
+        original=compose_collections(current,self.changes,self.inputs.collections)
+        if not changed:return original
+        # Only the changed exact-root array frontier may be reinterpreted. All
+        # authored/type/reader/namespace and numeric inputs were checked above.
+        from .definition_physical_policy import AcceptedPhysicalBinding
+        refreshed=AcceptedPhysicalBinding(current,self.inputs.parameters,self.inputs.directory,self.inputs.source,
+            origin_revision=self.inputs.origin_revision)
+        try:
+            updated,work=produce(refreshed)
+            replacement,_=prepare_result(refreshed,updated,[])
+        except Exception as error:
+            from .definition_type_scopes import WiderAnalysisRequired
+            if isinstance(error,WiderAnalysisRequired):
+                diagnostic=getattr(error,'owned_region_failure',{})
+                self.propagation={'native_paired_runs':1,'refused':True,'native_failure':diagnostic,'root':current.root_binding.record()}
+                raise DefinitionDependencyConflict(['array frontier incomplete: '+str(error)]) from error
+            raise
+        result=replacement.native_results[0]
+        result.require(current,replacement)
+        fresh=compose_collections(current,result.changes,refreshed.collections)
+        keys=original.keys()|fresh.keys();selection=current.store.select(current.tree,keys)
+        baseline={k:current.store.get(current.tree,k,selection=selection) for k in keys}
+        patch={k:fresh.get(k,baseline[k]) for k in keys if original.get(k,baseline[k])!=fresh.get(k,baseline[k])}
+        # Reuse authored policy/placement bytes, never replace them with a
+        # new candidate from a moved HEAD. Only producer-owned projections vary.
+        if any(k.startswith(current.owner+SEP+'r'+SEP+'policy/') or k.startswith(current.owner+SEP+'g'+SEP) or
+               k.startswith(current.owner+SEP+'o'+SEP) for k in patch):
+            raise DefinitionDependencyConflict(['array propagation changed authored or cold ownership'])
+        merged={**original,**patch}
+        self.propagation={'native_paired_runs':1,'native_work':work,'root':current.root_binding.record(),
+            'changed_projection_records':len(patch),'retained_records':sum(k not in patch for k in original),
+            'whole_owner_document_materialized':False,'code_sites':len(refreshed.sites),
+            'frontier_producers':sorted(refreshed.adjacency),'superseded_projection_records':sum(k in original for k in patch)}
+        # Long native propagation is off-lock. A compatible foreground edit
+        # may have committed meanwhile; consume the already-computed outputs
+        # against that exact new root once, without another solve or retry.
+        latest=current.store.resolve()
+        parent=(current if current.store.binding(latest)==current.root_binding else current.store.open_current(revision=current.store.binding(latest)))
+        if parent.root_binding!=current.root_binding:
+            result.require(parent,replacement)
+            selected=parent.store.select(parent.tree,baseline)
+            for key,expected in baseline.items():
+                if key in refreshed.collections:continue
+                if parent.store.get(parent.tree,key,selection=selected)!=expected:
+                    raise DefinitionDependencyConflict(['array propagation consumed output changed'])
+            summaries=compose_collections(parent,result.changes,refreshed.collections)
+            for key in refreshed.collections:merged[key]=summaries[key]
+        self.publication_parent=parent
+        self.propagation['publication_parent']=parent.root_binding.record()
+        return merged
 
 
 def prepare_result(inputs,updated,comments):
@@ -332,7 +450,7 @@ def prepare_result(inputs,updated,comments):
         for document,out in ((inputs.before,before_cells),(updated,after_cells)):
             u=next((u for u in document['source_selections'] if u['source_offset']==k),None)
             if u is None:continue
-            if u['kind']!='instruction' and not inputs.changed_span[1]<=k< inputs.changed_span[2]:raise ValueError('physical output escapes body owner')
+            if u['kind']!='instruction' and not any(section==u['section_index'] and lo<=k<hi for section,lo,hi in inputs.owned_body_spans):raise ValueError('physical output escapes body owner')
             expr=[r for r in document['source_globals']['expressions'] if k<=r.get('source_offset',0)<k+u['source_size']]
             out.append(owned.cell(u,expr))
         key=owned.key(0,k);prior[key]=current.store.metadata(current.tree,rk(current.owner,owned.GROUP,key))
@@ -397,9 +515,18 @@ def prepare_result(inputs,updated,comments):
     inputs.output_preimages={key:current.store.get(current.tree,key) for key in changes}
     inputs.collections=collection_effects(current,changes)
     inputs.output_preimages={k:v for k,v in inputs.output_preimages.items() if k not in inputs.collections}
+    for key,value in inputs.output_preimages.items():
+        if key in inputs.claim_set.values and inputs.claim_set.values[key]!=value:raise ValueError('physical input/output preimage differs')
+        inputs.claim_set.values[key]=value
+    materialized_rows=sum(len(v) for v in inputs.before['definitions'].values())
+    # The sealed typed changes/read set own publication now. Neither the
+    # original nor a late solve retains competing named programs or candidate
+    # documents through durability. The immutable input root remains held.
+    inputs.native_output=None;inputs.before=None;inputs.candidate=None
+    inputs.units=None;inputs.observed=None
     result=Result(current,changes,inputs)
     batch=MutationBatch.prepare(current,(),{},semantic={'binding_replacements':True,'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[]},native_results=(result,))
-    return batch,{'scope':SCHEMA,'code_sites':len(inputs.sites),'reader_sites':sorted(inputs.reader_sites),'source_cells':len(affected),'changed_records':len(changes),'whole_owner_document_materialized':False}
+    return batch,{'scope':SCHEMA,'code_sites':len(inputs.sites),'reader_sites':sorted(inputs.reader_sites),'source_cells':len(affected),'materialized_definition_rows':materialized_rows,'changed_records':len(changes),'whole_owner_document_materialized':False}
 
 
 def collection_effects(current,changes):
@@ -460,21 +587,37 @@ def compose_collections(current,changes,effects):
 
 
 def adjacency(current,span,types):
-    """Native static arrays coalesce adjacent owners of the same subject.
+    """Exact positive and negative endpoints of each same-subject chain.
 
-    This is an exact keyed boundary dependency, not inferred disjointness from
-    the address of the edit. Different subjects cannot coalesce in the native
-    kernel. Their actual type definitions are separately authenticated inputs.
+    Different subjects stop a chain. Each endpoint is queried through the
+    existing physical-owner primary; no family or unrelated body is walked.
+    Native production remains the authority on actual coalescence eligibility.
     """
     from . import definition_physical_policy as physical
-    section,start,end=span;found={}
-    for a,b in ((max(0,start-1),start+1),(max(0,end-1),min(len(current.raw),end+1))):
-        if a>=b:continue
-        for row in physical.intersect(current,'seeded_entities',section,a,b):
-            extent=physical.extent('seeded_entities',row)
-            if extent is not None and (extent[2]==start or extent[1]==end) and row.get('struct_name') in types:
-                found[physical.key('seeded_entities',row)]=row
+    section,start,end=span;found={};seen=set();pending=[(t,start,end) for t in types]
+    while pending:
+        t,start,end=pending.pop()
+        if (t,start,end) in seen:continue
+        seen.add((t,start,end))
+        for a,b in ((max(0,start-1),start+1),(max(0,end-1),min(len(current.raw),end+1))):
+            if a>=b:continue
+            for row in physical.intersect(current,'seeded_entities',section,a,b):
+                extent=physical.extent('seeded_entities',row)
+                if extent is not None and row.get('struct_name')==t and (extent[2]==start or extent[1]==end):
+                    key=physical.key('seeded_entities',row);found[key]=row
+                    pending.append((t,extent[1],extent[2]))
     return found
+
+
+def produce(inputs):
+    """The same native paired producer; no artifact wrapper or second solver.
+
+    Its accepted input is exact-root/frame owned and validates preimage output.
+    The real request/byte counters include this explicit propagation work.
+    """
+    from . import source_definition_records as records
+    dll=dc.cb._platform_file_dll(dc.ROOT)
+    return records.reconcile_owned_binding(inputs.before,inputs.candidate,inputs.raw,dll,accepted_inputs=inputs)
 
 
 def inverse_collections(current,before,after,changes,conflicts):
@@ -512,3 +655,41 @@ def inverse_collections(current,before,after,changes,conflicts):
     effects=collection_effects(saved,changes)
     if any(key not in effects for key in conflicts):raise DefinitionDependencyConflict(['inverse physical output changed'])
     return compose_collections(current,changes,effects)
+
+
+def reconcile_inverse(current,before,after,changes,conflicts):
+    """Exact-root coupled inverse; no whole-owner composition or replay."""
+    if any(not k.startswith(current.owner+SEP) for k in changes):return None
+    from . import definition_physical_policy as physical
+    stem=rk(current.owner,'policy/data_block_layouts','')
+    entries=[(k,v,current.store.get(after,k)) for k,v in changes.items() if k.startswith(stem) and k[len(stem):].startswith('l:')]
+    if len(entries)!=1:return None
+    key,old,saved=entries[0]
+    if old is None or saved is None:return None
+    desired,expected=old['body'],saved['body']
+    if {k:v for k,v in desired.items() if k!='elements'}!={k:v for k,v in expected.items() if k!='elements'}:return None
+    allowed={'policy/seeded_entities','policy/data_block_layouts','source_globals/labels','source_globals/declarations',
+             'definitions/labels',owned.GROUP,owned.PROOFS}
+    if any(len(p:=k.split(SEP,3))>=3 and p[1] in ('g','o','r') and p[2] not in allowed for k in changes):return None
+    actual=physical.owner(current,expected['layout_id'])
+    if actual!=expected:raise DefinitionDependencyConflict(['inverse physical authored owner changed'])
+    saved_view=current.store.open_current(revision=current.store.binding(after))
+    prior_view=current.store.open_current(revision=current.store.binding(before))
+    span=(expected['hunk'],expected['source_start'],expected['source_end'])
+    def seeds(view):return physical.intersect(view,'seeded_entities',*span)
+    restore=RestoredOwner(resources.freeze(expected),resources.freeze(desired),resources.freeze(seeds(saved_view)),resources.freeze(seeds(prior_view)))
+    from .definition_physical_policy import AcceptedPhysicalBinding
+    historic=AcceptedPhysicalBinding(saved_view,restore,current.store.target_directory,current.store.bound_source)
+    changed=adjacency(current,span,historic.adjacent_types)!=historic.adjacency
+    if not changed:return None
+    # Same type/input/name/absence/consumer and numeric-code claims. Only
+    # derived symbolic code and coalescing projection outputs may be different.
+    require_current(historic,current,allow_frontier=True,derived_code=True)
+    inputs=AcceptedPhysicalBinding(current,restore,current.store.target_directory,current.store.bound_source)
+    updated,work=produce(inputs)
+    batch,ledger=prepare_result(inputs,updated,[])
+    result=current.publish_batch(batch)
+    result.commit_profile['array_frontier_inverse']={'native_paired_runs':1,'native_work':work,'affected':ledger,
+        'current_parent':current.root_binding.record(),'whole_owner_document_materialized':False}
+    result.commit_profile['semantic_analysis_runs']=1+getattr(batch.native_results[0],'propagation',{}).get('native_paired_runs',0)
+    return result

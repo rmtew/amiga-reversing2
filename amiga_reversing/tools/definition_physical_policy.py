@@ -804,7 +804,8 @@ def _declarations(current,spans,types):
 
 class AcceptedPhysicalBinding:
     """One operation's selected canonical input, not a saved native packet."""
-    def __init__(self,current,parameters,directory,source):
+    def __init__(self,current,parameters,directory,source,*,origin_revision=None):
+        self.origin_revision=origin_revision or current.revision
         from . import definition_policy_records as policies,source_definition_records as sr
         from . import definition_type_scopes as scopes
         from amiga_reversing.disasm import restoration_owner_definitions as owners
@@ -1165,9 +1166,18 @@ def save(current,directory,source,intents,comments,pending):
         artifact,captured,_=checkpoint.reconcile_artifact(inputs.candidate,current.original,accepted_preimage=inputs.before,accepted_inputs=inputs)
         with contextlib.closing(artifact):profile=dict(artifact._definition_profile)
         batch,work=prepare_result(inputs,captured['accepted_program_replacement'],comments)
+        del captured
         if comments:raise WiderAnalysisRequired('physical annotation contribution not admitted')
-        changed=current.publish_batch(batch)
-        profile['ordinary_work']={**work,'materialized_definition_rows':sum(len(v) for v in inputs.before['definitions'].values()),'accepted_cfg_input_instructions':len(inputs.sites)}
+        try:changed=current.publish_batch(batch)
+        except BaseException:
+            propagation=getattr(batch.native_results[0],'propagation',None)
+            if propagation is not None:pending['reconciliation']={**profile,'array_frontier_reconciliation':propagation}
+            raise
+        propagation=getattr(batch.native_results[0],'propagation',None)
+        if propagation is not None:
+            profile['array_frontier_reconciliation']=propagation
+            changed.commit_profile['semantic_analysis_runs']=1+propagation['native_paired_runs']
+        profile['ordinary_work']={**work,'materialized_definition_rows':work['materialized_definition_rows'],'accepted_cfg_input_instructions':len(inputs.sites)}
         profile['subject_accepted_instructions']=len(inputs.sites)
         pending.update(outcome='accepted',result_revision=changed.revision,reconciled_components=len(batch.native_results),reconciliation=profile,seconds=time.perf_counter()-started)
         changed.intent_details=[]
