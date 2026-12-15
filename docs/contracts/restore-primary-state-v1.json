@@ -1573,7 +1573,7 @@
     ]
   },
   "review_evidence_contract": {
-    "status": "focused normal append controls pass; integrated qualification pending",
+    "status": "qualified scoped authored note/predicate and exact-source receipt workflows; original legacy reviewed-evidence import remains red",
     "authority": "Selected cold authored facts in the same accepted primary and MutationBatch; existing immutable receipt service supplies evidence, never authored acceptance by replay.",
     "note": {
       "key": "canonical owner + review_notes + stable note_id",
@@ -1595,13 +1595,64 @@
       "Original native_evidence_operations legacy reviewed-contract migration assertion remains separate and unchanged; no migration credit from authored acceptance.",
       "Native CPU fetch allow-list and review binding enumerate all accepted instruction headers; whole-owner execution-coverage cost remains explicit.",
       "Canonical disk evidence execution needs its own admitted execution-input contract and explicitly refuses; disk notes and exact-source review receipts share canonical owner routing.",
-      "No 250ms, allocation-plan, machine, history or replacement readiness claim."
+      "No 250ms, allocation-plan, machine, history or replacement readiness claim.",
+      "Note query/current inspect enumerate authored note inventory; unlimited note-count growth not qualified."
     ],
     "controls": [
       "tests/test_restore_append_reviews.py",
       "tests/restore_workflow/review_notes.py",
       "tests/restore_workflow/atomic_reviews.py",
       "tests/restore_workflow/predicate_review.py"
-    ]
+    ],
+    "receipt": "docs/validation/restore-review-evidence-v1.json",
+    "integrated": {
+      "baseline_source": "631d3d4c8411a3195a95f2926a217a91757feac1",
+      "baseline_pass": 43,
+      "passed": 46,
+      "required": 52,
+      "compatibility": {
+        "status": "pass",
+        "exit_code": 0,
+        "passed": 159,
+        "total": 159
+      },
+      "inputs_stable": true,
+      "native_identity_stable": true,
+      "implementation_dirty": false,
+      "new_greens": [
+        "portable_review_notes",
+        "retained_atomic_reviews",
+        "authored_predicate_review"
+      ],
+      "lost_greens": [],
+      "remaining_reds": [
+        {
+          "id": "live_working_session",
+          "reason": "ContractFailure: combined live working session remains unqualified"
+        },
+        {
+          "id": "retained_allocation_plan",
+          "reason": "OperationRefusal: allocation_plan: append fixture operation unsupported; no storage fallback: allocation_plan"
+        },
+        {
+          "id": "native_evidence_operations",
+          "reason": "Canonical contract requires reviewed authority; predicate evaluation cannot grant it",
+          "diagnosis": "Actual native evaluation passes (D1=0x2222, stop_source=20); accepted contract remains authored_current_definition/unassessed. Original current_definition_migrated_review import is missing. New authored-acceptance/probe control does not replace this assertion.",
+          "exact_refusal": "restore-review-evidence/integrated.json.gz, cases[id=native_evidence_operations].reason"
+        },
+        {
+          "id": "legacy_publication_consumers",
+          "reason": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history"
+        },
+        {
+          "id": "machine_probe_raw",
+          "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+        },
+        {
+          "id": "machine_probe_disk",
+          "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+        }
+      ]
+    }
   }
 }

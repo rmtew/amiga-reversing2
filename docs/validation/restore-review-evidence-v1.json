@@ -1,0 +1,298 @@
+{
+  "schema": "restore-review-evidence-v1",
+  "runtime_source": "5d9db3c9f3d1667325e2202c4d348c6de7855a42",
+  "native_engine": "ba4cc2d24c99afa866b5ed910515b9b29fc81e0c8c0d02cbe680f1204c5e6423",
+  "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+  "scope": "Draft PR 1; fresh disposable explicit append public raw/canonical-disk fixtures only. No default, authority, migration/history policy, existing/private inputs, FOFT or merge change.",
+  "original_reds": [
+    {
+      "id": "portable_review_notes",
+      "reason": "OperationRefusal: interpret: append intent has no owned semantic generation; no storage fallback"
+    },
+    {
+      "id": "retained_atomic_reviews",
+      "reason": "OperationRefusal: query: current-definition query not yet implemented: review_receipt"
+    },
+    {
+      "id": "native_evidence_operations",
+      "reason": "OperationRefusal: behaviour: append fixture operation unsupported; no storage fallback: behaviour"
+    },
+    {
+      "id": "authored_predicate_review",
+      "reason": "AssertionError: normal behaviour endpoint must return an actual evaluation receipt before authored review: {'error': 'append fixture operation unsupported; no storage fallback: behaviour', 'ok': False, 'web_app_contract_version': 2}"
+    }
+  ],
+  "contract": {
+    "primary": "One current note-ID or contract-digest cold authored contribution in existing MutationBatch and accepted primary. Existing publisher seals, authenticates and atomically commits; no new review/history store, native output forgery or component writer.",
+    "notes": "Observation only, canonical owner/input/source anchors and stable note ID. Live selected note/source preimages must match on moved root; inverse restores only that note and derives collection metadata on current siblings. Range and source-shape changes never promote observations to verified facts.",
+    "predicate": "Real native evaluation is not acceptance. Explicit accept/defer/reject owns exact contract/model/source binding, independently verified frozen proof and actual evaluation receipts. Missing/unpinned/forged/nonpassing/changed-context evidence refuses before write. Acceptance uses exact prepared parent; old matching evaluation may be explicitly reaccepted across unrelated comments without refreshing its proof identity.",
+    "receipt": "Same immutable content-addressed evidence service, not primary acceptance by history replay. Exact-source batch validates all selections and one frozen proof under current exact-root lock before publishing one receipt. Current read authenticates actual receipt bytes and reports whether its subject is current.",
+    "native": "Existing CPU runner and verification/probe use authoritative instruction cell headers rather than retired source_selections. Actual output, predicate failure, unknown memory, timeout and unsupported-profile controls execute. One operation frame owns consumed extents, with final fresh input/tool/consumed/new/HEAD checks."
+  },
+  "ownership_and_copy_limits": [
+    "Reducer produces selected before/after row; existing frame freeze copies that bounded row. No owner document, old component persistence, native analysis or unrelated source payload on measured note saves.",
+    "Query projects copies of authored observations for display. Note inventory and current inspect enumerate notes and check their source shapes; no claim of constant work for unlimited note count.",
+    "Execution fetch allow-list and review binding cover all accepted instruction headers. They still allocate lists/dense execution masks and derive coverage repeatedly; this is explicit global coverage work, not a bounded semantic lane.",
+    "tracemalloc figures are actual server-process Python current/peak incl instrumentation and mutable authentication buffers, not native peak, all allocation requests, physical I/O or cache-locality measurements. Actual total Python copy bytes are not measured. Native unchanged; existing allocator tests remain the resource evidence."
+  ],
+  "retirement": [
+    "Append notes no longer call component update_review_note or emit logical-only inverse tokens.",
+    "Append predicate decisions no longer stage cc._group/ScopedComponentUpdate; default component behavior retained unchanged.",
+    "CPU current evidence no longer reconstructs source_selections DTOs.",
+    "Append final evidence validation uses existing exact-root consumed-input boundary instead of unrelated full-object reread; independent current requests and publication freshness remain."
+  ],
+  "fixture_repairs": [
+    "Original disk note and batch-review fixtures name main as their explicit admission member with unchanged main/linked/overlay workload and assertions.",
+    "Interrupted-note observer targets actual append head_synced (before final check/HEAD replace); default component observer remains unchanged. No assertion removed.",
+    "Original legacy migration evidence case retained unchanged in meaning; separate authored setup exercises same real execution/probe assertions without migration credit."
+  ],
+  "focused": {
+    "controls": 11,
+    "regressions": 15,
+    "notes": [
+      {
+        "disk": false,
+        "axis": "code",
+        "count": 0,
+        "python_traced_current": 477549,
+        "python_traced_peak": 15916614,
+        "violations": [],
+        "source_payload_calls": 7,
+        "unique_source_payloads": 1,
+        "work": {
+          "budget_point_routes": 51,
+          "budget_range_routes": 10,
+          "index_node_lookups": 390,
+          "budget_index_hash_bytes": 124422,
+          "budget_index_parse_bytes": 43225,
+          "budget_index_written_bytes": 5917,
+          "budget_index_hash_bytes_under_lock": 25335,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 0,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "filesystem_directory_syncs": 1,
+          "native_tool_auth_read_bytes": 74074000,
+          "native_tool_auth_read_bytes_under_lock": 14814800,
+          "stdlib_json_serialization_calls": 34,
+          "stdlib_json_serialized_bytes": 81786
+        }
+      },
+      {
+        "disk": false,
+        "axis": "code",
+        "count": 64,
+        "python_traced_current": 493311,
+        "python_traced_peak": 15941945,
+        "violations": [],
+        "source_payload_calls": 7,
+        "unique_source_payloads": 1,
+        "work": {
+          "budget_point_routes": 51,
+          "budget_range_routes": 10,
+          "index_node_lookups": 398,
+          "budget_index_hash_bytes": 146024,
+          "budget_index_parse_bytes": 51865,
+          "budget_index_written_bytes": 5917,
+          "budget_index_hash_bytes_under_lock": 29657,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 0,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "filesystem_directory_syncs": 1,
+          "native_tool_auth_read_bytes": 74074000,
+          "native_tool_auth_read_bytes_under_lock": 14814800,
+          "stdlib_json_serialization_calls": 34,
+          "stdlib_json_serialized_bytes": 81786
+        }
+      },
+      {
+        "disk": true,
+        "axis": "code",
+        "count": 0,
+        "python_traced_current": 2490257,
+        "python_traced_peak": 17920336,
+        "violations": [],
+        "source_payload_calls": 7,
+        "unique_source_payloads": 1,
+        "work": {
+          "budget_point_routes": 97,
+          "budget_range_routes": 17,
+          "index_node_lookups": 818,
+          "budget_index_hash_bytes": 142136,
+          "budget_index_parse_bytes": 51215,
+          "budget_index_written_bytes": 5726,
+          "budget_index_hash_bytes_under_lock": 29023,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 0,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "filesystem_directory_syncs": 1,
+          "native_tool_auth_read_bytes": 74074000,
+          "native_tool_auth_read_bytes_under_lock": 14814800,
+          "stdlib_json_serialization_calls": 36,
+          "stdlib_json_serialized_bytes": 83142
+        }
+      },
+      {
+        "disk": true,
+        "axis": "code",
+        "count": 64,
+        "python_traced_current": 2501008,
+        "python_traced_peak": 17942240,
+        "violations": [],
+        "source_payload_calls": 7,
+        "unique_source_payloads": 1,
+        "work": {
+          "budget_point_routes": 97,
+          "budget_range_routes": 17,
+          "index_node_lookups": 828,
+          "budget_index_hash_bytes": 162908,
+          "budget_index_parse_bytes": 59523,
+          "budget_index_written_bytes": 5726,
+          "budget_index_hash_bytes_under_lock": 33179,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 0,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "filesystem_directory_syncs": 1,
+          "native_tool_auth_read_bytes": 74074000,
+          "native_tool_auth_read_bytes_under_lock": 14814800,
+          "stdlib_json_serialization_calls": 36,
+          "stdlib_json_serialized_bytes": 83142
+        }
+      },
+      {
+        "disk": true,
+        "axis": "owners",
+        "count": 64,
+        "python_traced_current": 2502174,
+        "python_traced_peak": 17935950,
+        "violations": [],
+        "source_payload_calls": 7,
+        "unique_source_payloads": 1,
+        "work": {
+          "budget_point_routes": 97,
+          "budget_range_routes": 17,
+          "index_node_lookups": 824,
+          "budget_index_hash_bytes": 156356,
+          "budget_index_parse_bytes": 56855,
+          "budget_index_written_bytes": 5806,
+          "budget_index_hash_bytes_under_lock": 31883,
+          "budget_index_parse_bytes_under_lock": 0,
+          "budget_index_written_bytes_under_lock": 0,
+          "index_node_lookups_under_lock": 0,
+          "filesystem_file_syncs": 2,
+          "filesystem_file_syncs_under_lock": 1,
+          "filesystem_directory_syncs": 1,
+          "native_tool_auth_read_bytes": 74074000,
+          "native_tool_auth_read_bytes_under_lock": 14814800,
+          "stdlib_json_serialization_calls": 36,
+          "stdlib_json_serialized_bytes": 83142
+        }
+      }
+    ],
+    "native_evidence_lifecycle": {
+      "scope": "Complete test lifecycle incl admission, independent proofs and negative controls, not one-save cap or latency credit. Fetch allow-list and review identity deliberately cover all accepted instruction headers; no source payload or replay.",
+      "allowlist_derivations": 14,
+      "coverage": [
+        [
+          9,
+          28
+        ]
+      ],
+      "python_traced_peak": 29644164,
+      "work": {
+        "budget_point_routes": 3206,
+        "budget_range_routes": 610,
+        "budget_index_hash_bytes": 7483541,
+        "native_tool_auth_read_bytes": 2918515600,
+        "object_json_bytes_parsed": 1557042
+      }
+    },
+    "native_limits": "Original 350/2768552 call and 49/466630 entry assertions unchanged. Regression selectors cover ordinary raw/disk code64 and owner64 index gates, native field/call, active entry and default predicate/receipt. No global new-primary native-allocation claim from these counts."
+  },
+  "integrated": {
+    "baseline_source": "631d3d4c8411a3195a95f2926a217a91757feac1",
+    "baseline_pass": 43,
+    "passed": 46,
+    "required": 52,
+    "compatibility": {
+      "status": "pass",
+      "exit_code": 0,
+      "passed": 159,
+      "total": 159
+    },
+    "inputs_stable": true,
+    "native_identity_stable": true,
+    "implementation_dirty": false,
+    "new_greens": [
+      "portable_review_notes",
+      "retained_atomic_reviews",
+      "authored_predicate_review"
+    ],
+    "lost_greens": [],
+    "remaining_reds": [
+      {
+        "id": "live_working_session",
+        "reason": "ContractFailure: combined live working session remains unqualified"
+      },
+      {
+        "id": "retained_allocation_plan",
+        "reason": "OperationRefusal: allocation_plan: append fixture operation unsupported; no storage fallback: allocation_plan"
+      },
+      {
+        "id": "native_evidence_operations",
+        "reason": "Canonical contract requires reviewed authority; predicate evaluation cannot grant it",
+        "diagnosis": "Actual native evaluation passes (D1=0x2222, stop_source=20); accepted contract remains authored_current_definition/unassessed. Original current_definition_migrated_review import is missing. New authored-acceptance/probe control does not replace this assertion.",
+        "exact_refusal": "restore-review-evidence/integrated.json.gz, cases[id=native_evidence_operations].reason"
+      },
+      {
+        "id": "legacy_publication_consumers",
+        "reason": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history"
+      },
+      {
+        "id": "machine_probe_raw",
+        "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+      },
+      {
+        "id": "machine_probe_disk",
+        "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+      }
+    ]
+  },
+  "not_qualified": [
+    "No new matched uninstrumented timing or global 250ms usable-view claim; full-run original budgets/metrics retained.",
+    "Original native_evidence_operations requires legacy reviewed-contract acceptance import, not fresh authored acceptance. No migration policy or fresh fixture re-admission is invented.",
+    "Canonical disk native execution still explicitly needs an admitted execution-input contract; notes and exact-source disk receipts are qualified.",
+    "Allocation planning, history, machine inputs/endpoints and live strict diagnostics remain independent red gates.",
+    "Exact-source batch receipt publication reuses existing file-atomic receipt service; no new power-loss durability guarantee for artifact receipts is claimed. Primary authored facts retain existing data/HEAD crash barriers."
+  ],
+  "commands": [
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_append_reviews.py tests/test_restore_native_source_bindings.py::test_native_include_only_program_keeps_export_namespace_unknown",
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites tests/test_current_predicate_review.py tests/test_current_atomic_reviews.py",
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m tests.restore_workflow.run --implementation append --compatibility --receipt /tmp/restore-review-integrated.json"
+  ],
+  "artifacts": {
+    "original-red.json.gz": {
+      "sha256": "ffa492474ca52b19a630fb0f1092fe53b0ba04abc88f177e330fcb5700554a50",
+      "source_sha256": "77355163cb5810ccd9a0b9802393ad6dd29091a2af880b7018d4eb2e95c96c51"
+    },
+    "controls.xml.gz": {
+      "sha256": "b24673d6a9b4d21b922aaa0d752df617ae437a2148414b7389a4772f2b707a7b",
+      "source_sha256": "4dceea0376e2cda5db81c117ccbe04336574d68476a3bc844891c1d073c48200"
+    },
+    "regressions.xml.gz": {
+      "sha256": "05aca53dd4d2810dd57759118d921d0f497305df4538bb06c31f837990a403ab",
+      "source_sha256": "a9f8ad285515dd5b0205258381740d905904305aba2c9348ead1ae9c7d7d5f93"
+    },
+    "integrated.json.gz": {
+      "sha256": "e62cee2523561b18ebf505d6586c3f369370f4b9611d61e1922dd5ef1a57965f",
+      "source_sha256": "4aae243bf6f5bcd54652c5ea5b55797bdcf4875a666e7ad3e51e7c88d9c4c6a7"
+    }
+  }
+}
