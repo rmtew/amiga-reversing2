@@ -1,0 +1,467 @@
+{
+  "cases": [
+    {
+      "case": "references",
+      "classification": "unsupported admitted producer/import boundary; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "rename",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: append typed before-record or alias differs: policy/absolute_code_labels",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "comments",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "types_create_change_remove",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "layouts_create_change_remove",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "record_binding",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "code_data_decisions",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "callers_shared_storage",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: native definition constructor refused: failed parsing target metadata function summary",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "durable_undo_reopen",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "concurrent_unrelated",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: dependency_conflict: missing independent owner definitions",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "concurrent_conflict",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "frozen_verification_overlap",
+      "classification": "explicit unsupported endpoint; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "AssertionError: old receipt refusal did not identify stale proof (unsupported review is not evidence)",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "disk_set_replacement",
+      "classification": "harness or fixture binding blocked before intended assertion",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture requires an exact canonical member_id; fixture route lacks required canonical owner; downstream behavior unexecuted. Focused canonical disk is separately green.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "concurrent_semantic_independent",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "data_definition_lifecycle",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "indirect_dependency_refusal",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "AssertionError: new opaque root failed without its control boundary; exact semantic job refusal cause not preserved in compact receipt, needs focused discrimination; no closure claim.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "code_label_lifecycle",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "shared_code_reachability",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: shared native definition needs explicit joint binding ownership",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "ordinary_work_scale",
+      "classification": "harness or fixture binding blocked before intended assertion",
+      "correctness": "fail",
+      "evidence": "FileNotFoundError: [Errno 2] No such file or directory: '/workspace/amiga-flat-checkpoint/targets/amiga_restore_contract_x386a6pq/.restore-current/{\"current\":{\"revision\":\"3bde1866ea84d55bab94bfbb9bdbdde6d472b745ae3fe1ee2b610a346ecd28fd\",\"snapshot\":\"4374c8d6e89538e4048050c3a8bc5d72da2d443a15eb6a43789f9f3c0756bce3\"},\"history\":\"AAAAAAABj5UAAACl+9TsxaG57pVOb5sbxoc99yP+dLKsyiD/BZ6e7RirZ134bgmurBiKshYVPudRVHliKEZaa7qMkzR0hdXLGmqaKwAB\",\"schema\":\"restore-append-primary-v2\",\"tree\":\"AAAAAAABixIAAAClzVWusWIWHjiG9YABgqMg1IyQ65II+zay0WwDls3wCxw73hhm6oTVW6uUv7ub293m1HK3Ra4/4e4rYQo0bs0o/QAI\"}.json'; observer interprets append HEAD envelope as legacy filename; scale assertion not executed.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "disk_work_scale",
+      "classification": "harness or fixture binding blocked before intended assertion",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture requires an exact canonical member_id; fixture route lacks required canonical owner; downstream behavior unexecuted. Focused canonical disk is separately green.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "disk_data_owner",
+      "classification": "harness or fixture binding blocked before intended assertion",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture requires an exact canonical member_id; fixture route lacks required canonical owner; downstream behavior unexecuted. Focused canonical disk is separately green.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_equates",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: accepted native source producer requires wider imports",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_rsset",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: accepted native source producer requires wider imports",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_layout_metadata",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "retained_element_reference",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "retained_execution_views",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: shared native definition needs explicit joint binding ownership",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_observation_views",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: shared native definition needs explicit joint binding ownership",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_runtime_ranges",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: accepted policy lacks authored reference coverage",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_memory_regions",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: query: 'source_selections'",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_hardware_inputs",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "retained_source_assets",
+      "classification": "unsupported admitted producer/import boundary; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_output_policy",
+      "classification": "unsupported admitted producer/import boundary; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_scoped_routes",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "retained_member_input",
+      "classification": "harness or fixture binding blocked before intended assertion",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture requires an exact canonical member_id; fixture route lacks required canonical owner; downstream behavior unexecuted. Focused canonical disk is separately green.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "live_working_session",
+      "classification": "harness or fixture binding blocked before intended assertion",
+      "correctness": "fail",
+      "evidence": "ValueError: append operation-owned access requires a frame; test oracle _document opens primary outside resources.operation; no live performance result.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_seed_primitives",
+      "classification": "passed assertions",
+      "correctness": "pass",
+      "evidence": "",
+      "latency": "pass"
+    },
+    {
+      "case": "retained_export_transport",
+      "classification": "unsupported admitted producer/import boundary; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_record_ranges",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: invalid or wrong-owner authored type subject",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "disk_record_ranges",
+      "classification": "harness or fixture binding blocked before intended assertion",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture requires an exact canonical member_id; fixture route lacks required canonical owner; downstream behavior unexecuted. Focused canonical disk is separately green.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "portable_review_notes",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: interpret: append intent has no owned semantic generation; no storage fallback",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_string_selections",
+      "classification": "unsupported admitted producer/import boundary; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_asset_pointer_selections",
+      "classification": "unsupported admitted producer/import boundary; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_code_selections",
+      "classification": "reproduced product or semantic coverage defect",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: semantic propagation: shared native definition needs explicit joint binding ownership",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_atomic_reviews",
+      "classification": "explicit unsupported endpoint; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: review_batch: append fixture operation unsupported; no storage fallback: review_batch",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_local_scope_plans",
+      "classification": "unsupported admitted producer/import boundary; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: accepted native source producer requires wider imports",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_frozen_build",
+      "classification": "harness or fixture binding blocked before intended assertion",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture requires an exact canonical member_id; fixture route lacks required canonical owner; downstream behavior unexecuted. Focused canonical disk is separately green.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "retained_allocation_plan",
+      "classification": "unsupported admitted producer/import boundary; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "native_evidence_operations",
+      "classification": "explicit unsupported endpoint; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: behaviour: append fixture operation unsupported; no storage fallback: behaviour",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "legacy_publication_consumers",
+      "classification": "explicit unsupported endpoint; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "authored_predicate_review",
+      "classification": "explicit unsupported endpoint; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "KeyError: 'evaluation_outcome'; actual last request is unsupported behaviour; KeyError masks that prerequisite.",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "machine_probe_raw",
+      "classification": "explicit unsupported endpoint; retained requirement unqualified",
+      "correctness": "fail",
+      "evidence": "AssertionError: wrong refusal: probe: append fixture operation unsupported; no storage fallback: probe",
+      "latency": "not_qualified"
+    },
+    {
+      "case": "machine_probe_disk",
+      "classification": "harness or fixture binding blocked before intended assertion",
+      "correctness": "fail",
+      "evidence": "OperationRefusal: state: append fixture requires an exact canonical member_id; fixture route lacks required canonical owner; downstream behavior unexecuted. Focused canonical disk is separately green.",
+      "latency": "not_qualified"
+    }
+  ],
+  "catalog_gate": {
+    "changed_catalog_definitions": [
+      "target.custom_struct.add",
+      "target.custom_struct.edit",
+      "target.custom_struct.rename",
+      "target.custom_struct.remove",
+      "target.custom_struct_field.add",
+      "target.custom_struct_field.edit",
+      "target.custom_struct_field.rename",
+      "target.custom_struct_field.remove"
+    ],
+    "note": "Eight stable-subject type command definitions changed since catalog pin. No automatic refresh/waiver; mapping gate remains red.",
+    "row_catalog_errors": [],
+    "status": "fail",
+    "unmapped": []
+  },
+  "classification_counts": {
+    "explicit unsupported endpoint; retained requirement unqualified": 6,
+    "harness or fixture binding blocked before intended assertion": 9,
+    "passed assertions": 15,
+    "reproduced product or semantic coverage defect": 14,
+    "unsupported admitted producer/import boundary; retained requirement unqualified": 8
+  },
+  "compatibility": {
+    "pass": 159,
+    "status": "pass",
+    "total": 159
+  },
+  "elapsed_seconds": 276.60920431499835,
+  "implementation": "28daf67876fcef0b04de1a59a620be133d8ff99d",
+  "integrated": {
+    "pass": 15,
+    "status": "fail",
+    "total": 52
+  },
+  "machine_preflight": {
+    "errors": [],
+    "inputs": {
+      "boot_rom": {
+        "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+        "size": 524288
+      },
+      "executable": {
+        "sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+        "size": 99123512
+      }
+    },
+    "status": "available"
+  },
+  "next_coherent_blockers": [
+    {
+      "boundary": "Canonical producer ownership beyond complete nominal scalar lane",
+      "evidence": [
+        "rename",
+        "callers_shared_storage",
+        "shared_code_reachability",
+        "retained_execution_views",
+        "retained_observation_views",
+        "retained_code_selections"
+      ],
+      "exit": "One normal accepted contribution contract for alias/entry/shared definitions and actual physical label preimages; unchanged inherited-reference/retraction and conflict controls. No per-endpoint fallback.",
+      "priority": 1
+    },
+    {
+      "boundary": "Retained consumer/endpoint coverage and canonical test bindings",
+      "evidence": [
+        "retained_memory_regions",
+        "portable_review_notes",
+        "native_evidence_operations",
+        "machine_probe_raw",
+        "live_working_session",
+        "ordinary_work_scale"
+      ],
+      "exit": "Repair only stale observers to exact roots/operation frame/canonical owner; then exercise missing query/review/probe contracts. Current failures do not qualify downstream behavior.",
+      "priority": 2
+    },
+    {
+      "boundary": "Mutable save-to-four-current-view latency",
+      "evidence": "All four parent and candidate mutable cohorts fail250ms; candidate raw64/disk64 slower in this paired sequence. Whole original/tool and every request freshness remain charged.",
+      "exit": "Separate next architectural decision; no guard weakening, pinned-only mutable claim or inherited medians.",
+      "priority": 3
+    }
+  ],
+  "not_verified": [
+    "General whole-disk canonical multi-owner scale or latency by this four-reader lane",
+    "Machine runtime/probe: prerequisites available but append endpoints/fixture routing refuse",
+    "Full replacement retained coverage or release/migration/old-history compatibility",
+    "Hardware cache or complete process peak/live memory",
+    "Causal timing attribution from one alternating3-sample sequence"
+  ],
+  "parent_focused_comparison": {
+    "engine": "397ac1008352c997ca8c61e80d7544b10a0dae59f3f5d3954d3c06a77f636381",
+    "observed": "Both general label rename alias-preimage and shared-storage summary parsing refuse identically in source-matched parent and candidate. They are not introduced by this cut. No full parent sweep.",
+    "receipt": "docs/validation/restore-shared-parent-refusals.json",
+    "source": "f575c03d"
+  },
+  "schema": "restore-shared-integrated-classification-v1",
+  "source_and_engine_stable": true,
+  "source_clean": true
+}
