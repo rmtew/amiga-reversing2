@@ -10,7 +10,17 @@ from amiga_reversing.tools import definition_checkpoint as dc,source_definition_
 
 def test_normal_physical_update_consumes_accepted_exact_root_preimage(record_property,monkeypatch):
     from amiga_reversing.tools.definition_type_scopes import WiderAnalysisRequired
+    from amiga_reversing.tools import definition_resources as resources,definition_physical_participant as participant
+    import sys
+    lifetimes=[];close=participant.AcceptedPhysicalPreimage.close
+    def released(self):
+        had=bool(self.source_plan.cells);close(self)
+        if had:
+            assert not self.source_plan.cells and self.source_plan.current is None and self.source is None and self.inputs is None
+            lifetimes.append('released')
+    monkeypatch.setattr(participant.AcceptedPhysicalPreimage,'close',released)
     kernel=records.reconcile_owned_binding
+    footprints=[]
     def no_replay(*args,**kw):
         from types import SimpleNamespace
         imp=kw['accepted_inputs'].preimage
@@ -20,6 +30,23 @@ def test_normal_physical_update_consumes_accepted_exact_root_preimage(record_pro
         wrong=SimpleNamespace(owner=imp.inputs.current.owner,store=imp.inputs.current.store,root_binding=object())
         with pytest.raises(ValueError,match='root/operation'):imp.source_plan.normalize(expected,wrong)
         assert imp.source_plan.normalize(expected,imp.inputs.current) is primary
+        def graph(roots):
+            found={};stack=list(roots)
+            while stack:
+                item=stack.pop()
+                if id(item) in found:continue
+                found[id(item)]=item
+                if isinstance(item,dict):stack.extend(item.keys());stack.extend(item.values())
+                elif isinstance(item,(tuple,list)):stack.extend(item)
+            return found
+        before=imp.before
+        shared=graph([before['source_selections'],before['source_globals'],before['definitions']['labels'],imp.observed,
+            *(pair[1] for pair in imp.source_plan.cells.values())])
+        reachable=graph([imp.source,imp.source_plan.cells,imp.labels,imp.observed])
+        extra=[v for k,v in reachable.items() if k not in shared and isinstance(v,(dict,list,tuple))]
+        footprints.append({'selected_python_reachable_bytes':sum(sys.getsizeof(v) for v in reachable.values()),
+            'additional_snapshot_containers':len(extra),'additional_snapshot_container_bytes':sum(sys.getsizeof(v) for v in extra),
+            'scope':'sys.getsizeof reachable objects; shared identities once; not allocator traffic or process peak'})
         try:return kernel(*args,**kw)
         except WiderAnalysisRequired as exc:raise ValueError('preimage lane attempted owner replay: '+str(exc)) from exc
     monkeypatch.setattr(records,'reconcile_owned_binding',no_replay)
@@ -38,6 +65,8 @@ def test_normal_physical_update_consumes_accepted_exact_root_preimage(record_pro
         cases.clean_reopen_agreement(c)
         cases.undo(c,saved['action']);assert c.ready()['revision']==base
         record_property('accepted_physical_preimage',json.dumps(work))
+        assert lifetimes and len(lifetimes)==len(footprints)
+        record_property('accepted_preimage_memory',json.dumps({'preimages':footprints,'released':len(lifetimes)}))
 
 
 @pytest.mark.parametrize('damage',['missing','incomplete','unknown_program','runtime_alias'])
