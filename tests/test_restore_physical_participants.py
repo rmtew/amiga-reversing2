@@ -224,6 +224,11 @@ def test_distinct_physical_subjects_compose_and_inverse(after_native,monkeypatch
     from tests.restore_workflow import cases,concurrency
     from tests.restore_workflow.fixture import fresh_server
     from amiga_reversing.tools import definition_checkpoint as dc
+    from amiga_reversing.tools.definition_physical_participant import Result
+    validations=[];require=Result.require
+    def once(result,current,batch=None):
+        validations.append((id(result),current.root_binding));return require(result,current,batch)
+    monkeypatch.setattr(Result,'require',once)
     entered,release=Event(),Event();calls=[];native=dc.reconcile_artifact
     def gate(*args,**kwargs):
         calls.append(True);first=len(calls)==1
@@ -248,6 +253,7 @@ def test_distinct_physical_subjects_compose_and_inverse(after_native,monkeypatch
             finally:release.set()
             a=c.complete(a)
         assert len(calls)==2 and a['job']['discarded_work']==a['job']['retried_work']==0
+        assert len(validations)==len({v[0] for v in validations})==2,'same owned publication proof derived more than once'
         assert 'Pair_second(a0)' in cases.source(c) and 'Other_other_second(a1)' in cases.source(c)
         cases.clean_reopen_agreement(c)
         with fresh_server() as (fresh,_):
@@ -267,10 +273,12 @@ def test_adjacent_same_subject_is_a_real_bound_dependency(monkeypatch,record_pro
     from tests.restore_workflow import cases,concurrency
     from tests.restore_workflow.fixture import accepted_owner
     from amiga_reversing.tools import definition_checkpoint as dc
-    entered,release=Event(),Event();native=dc.reconcile_artifact;calls=[]
+    entered,release=Event(),Event();native=dc.reconcile_artifact;calls=[];prepared=[]
     def gate(*args,**kwargs):
         value=native(*args,**kwargs);calls.append(True)
-        if len(calls)==1:entered.set();assert release.wait(20)
+        if len(calls)==1:
+            prepared.extend(r for r in kwargs['accepted_inputs'].native_output[3][1] if r['kind']==11 and r['consumer'] in (20,24))
+            entered.set();assert release.wait(20)
         return value
     with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as f,real_server() as origin:
         c=Session(origin,f);other=Session(origin,f);c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
@@ -284,6 +292,11 @@ def test_adjacent_same_subject_is_a_real_bound_dependency(monkeypatch,record_pro
             finally:release.set()
             with pytest.raises(cases.OperationRefusal,match='adjacent same-subject array boundary'):c.complete(a)
         assert c.ready()['revision']==b['revision']
+        assert {r['consumer']:r['array_count'] for r in prepared}=={20:2,24:2}
+        with accepted_owner(f) as current:
+            from amiga_reversing.tools.source_definition_records import dependency_rows_at
+            tail=[r for r in dependency_rows_at(current,0,12) if r['kind']==11]
+            assert len(tail)==1 and tail[0]['array_count']==1 and tail[0]['array_index']==0
         # The sequential control must compute the genuinely coupled bounds.
         a=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
             'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})

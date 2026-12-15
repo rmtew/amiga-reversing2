@@ -721,23 +721,31 @@ def _publish_batch(self,batch,*,publish=True,live=None):
     """One typed semantic generation, one direct-extent root, no materializer."""
     from . import definition_physical_policy as physical
     batch.require(self)
+    binding_result=None
+    if (batch.semantic or {}).get('binding_replacements'):
+        from .definition_binding_program import AcceptedBindingReplacement
+        from .definition_physical_participant import Result as PhysicalResult
+        if len(batch.native_results)!=1 or type(batch.native_results[0]) not in (AcceptedBindingReplacement,PhysicalResult):raise ValueError('unowned binding replacement')
+        binding_result=batch.native_results[0]
+        if batch.reconcile is not None:raise ValueError('binding result owns its publication read set, not a second callback')
     self._fresh_export_subject(self.original)
     live=self.store.open_current() if live is None else live
     if live.root_binding!=self.root_binding:
         # Rebase is admitted only by the same exact canonical dependency guard.
         if batch.generation is not None:PreparedGeneration(self,batch).require_parent(live)
-        elif batch.reconcile is None:raise cc.DefinitionDependencyConflict(['exact parent'])
+        elif batch.reconcile is None and binding_result is None:raise cc.DefinitionDependencyConflict(['exact parent'])
     else:live=self
     if batch.reconcile is not None and (live is not self or getattr(batch.reconcile,'owned_region_outputs',None) is not None):batch.reconcile(self,live)
     if batch.generation is not None:
         changes,generation_work=generation_changes(live,batch)
     else:
         changes={};generation_members={}
-        if batch.semantic.get('binding_replacements'):
-            from .definition_binding_program import AcceptedBindingReplacement
-            from .definition_physical_participant import Result as PhysicalResult
-            if len(batch.native_results)!=1 or type(batch.native_results[0]) not in (AcceptedBindingReplacement,PhysicalResult):raise ValueError('unowned binding replacement')
-            result=batch.native_results[0];result.require(live,batch);changes.update(result.publication_changes(live) if type(result) is PhysicalResult else result.changes)
+        if binding_result is not None:
+            # One canonical result owns moved-root validation and materialization.
+            # Both paths still enter the existing final fresh-byte/HEAD guard.
+            if type(binding_result) is PhysicalResult:changes.update(binding_result.publication_changes(live,batch))
+            else:
+                binding_result.require(live,batch);changes.update(binding_result.changes)
         from .definition_generation_proof import is_pointer,MARKER
         for group in batch.groups:
             if group.logical_expected is None:raise ValueError('append batch lacks logical input claims')

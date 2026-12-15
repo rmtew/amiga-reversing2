@@ -694,9 +694,8 @@ def prepare_rename(current,directory,source,intents,comments,pending):
         subtree=current.store.subtree(current.tree,prefix);ranges[prefix]=subtree.meaning.hex() if subtree else None
     result=AcceptedBindingReplacement(current,changes,claims,ranges,details={'binding_subject':ident,'old':old,'new':new},
         selector=lambda view:naming_inputs(view,offset,label.get('runtime_address',offset)),selected=before)
-    def reconcile(base,live):result.require(live)
     batch=MutationBatch.prepare(current,(),{'binding':ident},semantic={'binding_replacements':True,
-        'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[result.details]},reconcile=reconcile,native_results=(result,))
+        'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[result.details]},native_results=(result,))
     result.require(current,batch)
     changed=current.publish_batch(batch)
     pending.update(reconciliation={'scope':'accepted_binding_definition','whole_owner_document_materialized':False,

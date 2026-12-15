@@ -292,8 +292,8 @@ class Result:
             actual=current.store.get(current.tree,key)
             if actual!=before:raise DefinitionDependencyConflict(['physical owned output '+key])
         return True
-    def publication_changes(self,current):
-        self.require(current)
+    def publication_changes(self,current,batch):
+        self.require(current,batch)
         return compose_collections(current,self.changes,self.inputs.collections)
 
 
@@ -398,7 +398,7 @@ def prepare_result(inputs,updated,comments):
     inputs.collections=collection_effects(current,changes)
     inputs.output_preimages={k:v for k,v in inputs.output_preimages.items() if k not in inputs.collections}
     result=Result(current,changes,inputs)
-    batch=MutationBatch.prepare(current,(),{},semantic={'binding_replacements':True,'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[]},native_results=(result,),reconcile=lambda base,live:result.require(live))
+    batch=MutationBatch.prepare(current,(),{},semantic={'binding_replacements':True,'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[]},native_results=(result,))
     return batch,{'scope':SCHEMA,'code_sites':len(inputs.sites),'reader_sites':sorted(inputs.reader_sites),'source_cells':len(affected),'changed_records':len(changes),'whole_owner_document_materialized':False}
 
 
