@@ -684,8 +684,9 @@ def _publish_batch(self,batch,*,publish=True,live=None):
             before_notes={stable_key(note['path'],r):r for r in note['before']}
             after_notes={stable_key(note['path'],r):r for r in note['after']}
             touched={key for key in before_notes.keys()|after_notes.keys() if before_notes.get(key)!=after_notes.get(key)}
-            changes.update(selected_replacement(live,note['path'],[before_notes[k] for k in touched if k in before_notes],
-                [after_notes[k] for k in touched if k in after_notes]))
+            changes.update(selected_replacement(live,note['path'],
+                [r for r in note['before'] if stable_key(note['path'],r) in touched],
+                [r for r in note['after'] if stable_key(note['path'],r) in touched]))
     proposed=None;generation_proofs={}
     if batch.affected_proof is not None:
         proposed,generation_proofs=batch.affected_proof.publish(live,changes)

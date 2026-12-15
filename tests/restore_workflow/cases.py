@@ -749,6 +749,18 @@ def durable_undo(session):
             ref=current.store.find(current.tree,name)
             _,body=current.store.primary_header(name,ref)
             path=current.store.data
+        else:
+            root=current.store.root
+            if owned.present(current):
+                _,descriptor,cell=owned.at(current,0)
+                check(cell[1]==0 and cell[3]==1,'component corruption control did not select instruction')
+            else:
+                group=current.manifest['groups']['source_selections']
+                from amiga_reversing.tools.definition_components import PAGE
+                descriptor=group['chunks'][f"{0:08x}:{0//group.get('page_size',PAGE):08x}"]
+                rows=current._chunk('source_selections',descriptor)
+                check(any(row.get('source_offset')==0 for _,row in rows),
+                      'component corruption control did not select touched source row')
     if append_primary:
         check(session.ready()['revision']==head,'wrong-original refusal moved HEAD')
         check('instructions' in session.call('inspect',source_offset=0),'healthy touched-content positive control failed')
@@ -772,20 +784,10 @@ def durable_undo(session):
                 'wrong_input_and_corruption_refused':True,'actual_touched_content_corruption_refused':True,
                 'healthy_content_accepted':True,'same_size_wrong_original_refused':True,
                 'cold_corrupt_extent_refused':True,'cold_reopen_seconds':opened-started}
-    manifest=json.loads((root/(head+'.json')).read_bytes())
-    from amiga_reversing.tools.definition_group_index import opened as open_manifest
-    manifest=open_manifest(root,manifest)
-    group=manifest['groups']['source_selections']
     # Corrupt the content actually consumed by the exact offset-0 view, not
-    # an arbitrary metadata page or an unrelated immutable object.
-    from amiga_reversing.tools.definition_components import PAGE
-    page_size=group.get('page_size',PAGE)
-    descriptor=group['chunks'][f'{0:08x}:{0//page_size:08x}']
+    # an arbitrary metadata page or an obsolete revision-file observer.
     path=root/'objects'/(descriptor['sha256']+'.json')
     saved=path.read_bytes();mode=path.stat().st_mode & 0o777
-    content=json.loads(saved)
-    check(any(row.get('source_offset')==0 for _,row in content),
-          'corruption control did not select the touched source row')
     check(session.ready()['revision']==head,'wrong-original refusal moved HEAD')
     check('instructions' in session.call('inspect',source_offset=0),
           'healthy touched-content positive control failed')

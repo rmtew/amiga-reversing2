@@ -40,14 +40,22 @@ def scene(tmp_path,disk,count,monkeypatch):
 
 @pytest.mark.parametrize('disk',[False,True])
 def test_normal_static_expression_owned_lifecycle(tmp_path,disk,monkeypatch,record_property):
-    from tests.restore_workflow.families import element_reference
+    from tests.restore_workflow import families
     with scene(tmp_path,disk,0,monkeypatch) as (c,route,base):
-        result=element_reference(c)
+        compare=families.clean_reopen_agreement;proofs=[]
+        def compare_and_verify(session):
+            result=compare(session)
+            # Freeze the changed pointer state, before any inverse, rather
+            # than crediting the unchanged admission as output verification.
+            proof=session.call('verify',expected_revision=session.ready()['revision'],
+                **({} if disk else {'binary_assets':True}))
+            assert proof['exact'];proofs.append(proof)
+            return result
+        monkeypatch.setattr(families,'clean_reopen_agreement',compare_and_verify)
+        result=families.element_reference(c)
         assert c.ready()['revision']==base
-        # Independent vasm/native proof, one frozen final state per lane.
-        proof=c.call('verify',expected_revision=base,**({} if disk else {'binary_assets':True}))
-        assert proof['exact']
-        record_property('owned_static_lifecycle',json.dumps({'disk':disk,**result,'frozen':proof}))
+        assert len(proofs)==1 and proofs[0]['revision']!=base
+        record_property('owned_static_lifecycle',json.dumps({'disk':disk,**result,'frozen':proofs[0]}))
 
 @pytest.mark.parametrize('disk',[False,True])
 def test_normal_annotation_subject_inverse_and_conflict(tmp_path,disk,monkeypatch):
@@ -117,3 +125,29 @@ def test_normal_static_capture_refuses_missing_or_foreign_producer(tmp_path,disk
                 'reference_kind':'absolute','target_hunk':0,'target_offset':28,'source_value':0x101c,'runtime_address':0x101c})
         assert visited==[40]
         assert c.ready()['revision']==head
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_annotation_publisher_preserves_authored_row_order(tmp_path,disk,monkeypatch):
+    """Supplemental publisher discriminator; normal client lifecycles above
+    remain the acceptance route. A set of touched keys is not authored order.
+    """
+    from amiga_reversing.tools.definition_mutation_batch import MutationBatch
+    from amiga_reversing.tools import definition_owned_program as owned
+    with scene(tmp_path,disk,0,monkeypatch) as (c,route,base):
+        keys=[owned.key(0,n) for n in (0,4,8,12)]
+        # Deliberately differ from hash iteration in this actual interpreter.
+        keys=list(reversed(list(set(keys))))
+        rows=[{'addr':int(k.split(':')[1],16),'hunk':0,'comment':'Authored '+k} for k in keys]
+        with resources.operation():
+            current=append.open_current(c.fixture['root'],route,ROOT)
+            batch=MutationBatch.prepare(current,(),{'source':keys},
+                annotations={'path':'policy/entry_comments','keys':keys,'before':[],'after':rows,
+                    'source_claims':{k:None for k in keys}},
+                semantic={'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[]})
+            changed=current.publish_batch(batch)
+            assert changed.value('policy/entry_comments')==rows
+            action=changed.commit_profile['action_id']
+        for row in rows:
+            assert row['comment'] in str(c.call('inspect',source_offset=row['addr']))
+        restored=c.call('rollback',expected_revision=c.ready()['revision'],action_id=action)
+        assert restored['revision']==base
