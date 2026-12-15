@@ -32,12 +32,12 @@ def summarize(result):
         'durability':'completed-job observation includes publication, result reporting/freeze and transport; actual sync/HEAD order is in the separate trace'}
 
 
-@pytest.mark.parametrize('disk,code',[(False,0),(False,64),(True,0),(True,64)],ids=['raw0','raw64','disk0','disk64'])
-def test_current_normal_latency_baseline(tmp_path,disk,code,record_property):
+@pytest.mark.parametrize('disk,code,owners',[(False,0,0),(False,64,0),(True,0,0),(True,64,0),(True,0,64)],ids=['raw0','raw64','disk0','disk64','disk-owner64'])
+def test_current_normal_latency_baseline(tmp_path,disk,code,owners,record_property):
     cycles=int(os.environ.get('RESTORE_CURRENT_LATENCY_CYCLES','5'))
-    with fixture_case(tmp_path,disk,extra_code=code) as (f,route),real_server() as origin:
+    with fixture_case(tmp_path,disk,extra_code=code,extra_owners=owners) as (f,route),real_server() as origin:
         result=asyncio.run(usable_session_case(origin,f,route,cycles=cycles,readback='composite',
-            storage_backend='append-first',pinned_first=bool(code),pause_seconds=.1,
+            storage_backend='append-first',pinned_first=bool(code or owners),pause_seconds=.1,
             peer_overlap=True,cold_selection=True,prefix='current_'))
         import hashlib
         from tests.restore_workflow.working_session import _fixture_source
@@ -47,7 +47,7 @@ def test_current_normal_latency_baseline(tmp_path,disk,code,record_property):
             'originals':({k:{'sha256':hashlib.sha256(__import__('pathlib').Path(v).read_bytes()).hexdigest(),'bytes':__import__('pathlib').Path(v).stat().st_size} for k,v in route['media_paths'].items()} if disk else
                 {'raw':{'sha256':hashlib.sha256(f['original'].read_bytes()).hexdigest(),'bytes':f['original'].stat().st_size}})}
     verdict=summarize(result)
-    record_property('current_latency',json.dumps({'disk':disk,'code':code,'fixture_pin':fixture_pin,'result':result,'verdict':verdict}))
+    record_property('current_latency',json.dumps({'disk':disk,'code':code,'owners':owners,'fixture_pin':fixture_pin,'result':result,'verdict':verdict}))
     # Both modes and schedules face the original budget. A failure is recorded,
     # not repaired by filtering to isolated pinned warm observations.
     assert not verdict['misses'],verdict['misses']
