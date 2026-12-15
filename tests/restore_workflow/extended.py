@@ -1,3 +1,4 @@
+from tests.restore_workflow.fixture import disk_session_fixture
 """Genuine disk data-owner difference; shared reducers otherwise use core cases."""
 import contextlib
 import shutil
@@ -14,7 +15,7 @@ def data_owner(parent):
         directory=Path(tempfile.mkdtemp(prefix='restore_data_owner_',dir=ROOT/'targets'));directory.rmdir()
         try:
             _,_,paths,_=disk_fixture(Path(folder),project_root=ROOT,target_name=directory.name)
-            fixture={'root':directory,'target':directory.name}
+            fixture=disk_session_fixture(directory,paths)
             session=type(parent)(parent.origin,fixture);session.requests=parent.requests
             initial=session.call('state',migrate_current_definitions=True,media_paths=paths)
             before=session.call('export')['package']
@@ -84,7 +85,7 @@ def member_input(parent):
         directory=Path(tempfile.mkdtemp(prefix='restore_member_mode_',dir=ROOT/'targets'));directory.rmdir()
         try:
             _,_,paths,_=disk_fixture(Path(folder),project_root=ROOT,target_name=directory.name)
-            fixture={'root':directory,'target':directory.name}
+            fixture=disk_session_fixture(directory,paths)
             session=type(parent)(parent.origin,fixture);session.requests=parent.requests
             state=session.call('state',migrate_current_definitions=True,media_paths=paths)
             main=Path(folder)/'main.bin';main.write_bytes(bytes.fromhex('70074e75'))

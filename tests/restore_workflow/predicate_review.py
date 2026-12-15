@@ -17,6 +17,7 @@ def authored_predicate_review(parent):
         with pytest.raises(OperationRefusal) as not_reviewed:
             c.call('behaviour',expected_revision=head,contract_id=cpu_contract()['contract_id'])
         evaluated=not_reviewed.value.payload
+        assert isinstance(evaluated.get('evaluation_outcome'),dict), ('normal behaviour endpoint must return an actual evaluation receipt before authored review: '+str(evaluated))
         assert evaluated['evaluation_outcome']['status']=='pass'
         proof=c.call('verify',expected_revision=head)
         assert evaluated['definition_root_pin']==proof['definition_root_pin'], 'evaluation lost its exact admitted generation'

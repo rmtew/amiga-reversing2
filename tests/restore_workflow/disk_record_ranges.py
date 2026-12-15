@@ -1,3 +1,4 @@
+from tests.restore_workflow.fixture import disk_session_fixture
 """Disk scope is witnessed independently of the shared raw range behavior."""
 import hashlib
 import json
@@ -35,7 +36,7 @@ def disk_record_ranges(parent):
             manifest['relationships'][0]['size']=14
             package=compose_source_package(manifest,packages_for(target,manifest));publish_source_package(package,target)
             manifest['package_sha256']=package['sha256'];(target/'manifest.json').write_text(json.dumps(manifest))
-            c=type(parent)(parent.origin,{'target':target.name,'root':target});c.requests=parent.requests
+            c=type(parent)(parent.origin,disk_session_fixture(target,paths));c.requests=parent.requests
             c.call('state',migrate_current_definitions=True,media_paths=paths);base=c.ready()['revision']
             baseline=c.call('export',revision=base)['package'];files=validate_source_package(baseline)
             adjacent=None

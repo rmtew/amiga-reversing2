@@ -598,7 +598,16 @@ def measured(*, read_sets=False, allocation_counts=False):
         if store.work['nodes']>before:add('budget_index_parse_bytes',ref.size)
         return value
     append_decode_index=AppendStore.decode_index
-    def measured_append_value(store,key,ref,**kwargs):return append_value(store,key,ref,**kwargs)
+    def measured_append_value(store,key,ref,**kwargs):
+        # Body consumption, including operation-owned reuse, is distinct from
+        # physical authentication bytes (already charged by content hooks).
+        # Metadata-only primary-header reads do not enter this observer.
+        if kwargs.get('body') and '\x1fr\x1f' in key:
+            phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+            with guard:
+                keys=result.setdefault(phase,{}).setdefault('append_body_keys',{})
+                keys[key]=keys.get(key,0)+1
+        return append_value(store,key,ref,**kwargs)
     def measured_append_decode_index(store,raw,**kwargs):
         before=store.work['value_parse_bytes'];value=append_decode_index(store,raw,**kwargs)
         add('budget_index_parse_bytes',store.work['value_parse_bytes']-before)

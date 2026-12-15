@@ -1,3 +1,4 @@
+from tests.restore_workflow.fixture import disk_session_fixture
 """Cold normal-entry scale scenarios. Original inputs are public synthetic bytes."""
 import contextlib
 import hashlib
@@ -15,20 +16,20 @@ from tests.restore_workflow.fixture import (
 )
 
 
+from amiga_reversing.tools.definition_resources import scoped
+
+@scoped
 def clean_reference(session,fixture,*,disk=False):
     """Untimed independent full analysis, never an authoring prerequisite."""
-    from amiga_reversing.disasm import restoration_current as current
-    from amiga_reversing.disasm import restoration_current_disk as current_disk
+    from tests.restore_workflow.fixture import accepted_owner
     from amiga_reversing.tools import definition_checkpoint as dc
-    if disk:
-        project,values,_=current_disk._open(fixture['root'],{},ROOT)
-        original=project.plan._member_source('main',values).path
-        owner=project.open_owner('main',original)
-    else:owner=current.open_current(fixture['root'],project_root=ROOT);original=fixture['original']
-    document=owner.document();context=document['context']
+    with accepted_owner(fixture,member_id='main' if disk else None) as owner:
+        document=owner.document();original=owner.original
+    context=document['context']
     reference,artifact,_=dc.migrate(original,document['policy'],member=document['member'],
         source_revision='untimed-clean-reference',load_address=context['load_address'],
-        entry_address=context['entry_address'],capture_source_definitions=True)
+        entry_address=context['entry_address'],capture_source_definitions=True,
+        **({'disk_owner_binding':document['disk_owner_binding']} if 'disk_owner_binding' in document else {}))
     with contextlib.closing(artifact):text=artifact.inline_source_text_with_profile()[0]
     actual=source(session)
     equal=actual.replace('\r\n','\n').endswith(text.replace('\r\n','\n'))
@@ -36,7 +37,7 @@ def clean_reference(session,fixture,*,disk=False):
     if not equal:
         import difflib
         detail=''.join(difflib.unified_diff(text.splitlines(True),actual.splitlines(True)))
-        Path('/workspace/scratch/foft-definition-prototype/v8-clean-source-difference.txt').write_text(detail)
+        with tempfile.NamedTemporaryFile(prefix='restore-public-source-difference-',suffix='.txt',delete=False,mode='w') as output:output.write(detail)
     return {'source_equal':equal,'facts_equal':facts,'source_sha256':hashlib.sha256(text.encode()).hexdigest(),
             'limit':'Full clean oracle is untimed reference work, outside the ordinary edit path.'}
 
@@ -64,7 +65,7 @@ def _measure(parent,fixture,*,disk=False,authority=None,source_routing=None,read
         check(source_routing is None or not disk,'source routing admission requires raw owner')
         initial=admitted.call('state',**({'migrate_current_definitions':True} if needs_migration or source_routing else {}),
             **({'source_routing':source_routing} if source_routing else {}),
-            **({'media_paths':fixture['media_paths']} if disk else {}))
+            **({'media_paths':fixture['media_paths'],'member_id':'main'} if disk else {}))
         if source_routing:check(initial['admission']['source_routing']==source_routing,'source routing profile not admitted')
     opened_at=time.perf_counter()
     if authority is not None:
@@ -72,21 +73,19 @@ def _measure(parent,fixture,*,disk=False,authority=None,source_routing=None,read
         admitted.call('state',input_authority=authority,expected_revision=initial['revision'])
     admission=time.perf_counter()-start
     metadata_started=time.perf_counter()
-    import json
-    root=fixture['root']/'.restore-current'
-    revision=(root/'HEAD').read_text().strip()
-    manifest=json.loads((root/(revision+'.json')).read_bytes())
-    if disk:
-        from amiga_reversing.tools.definition_projects import ProjectDefinitions
-        owner=ProjectDefinitions.open(root,fixture['root'],ROOT,revision=revision).manifest['owners']['main']
-        manifest=json.loads((root/(owner+'.json')).read_bytes())
-    from amiga_reversing.tools.definition_group_index import opened
-    manifest=opened(root,manifest)
-    # Public fixture certificate: far pages contain independent moveq/rts
-    # roots and zero data; the fixed nominal pointer has no physical origin.
-    unrelated={chunk['sha256'] for group in manifest['groups'].values() if group['kind']=='paged-list'
-               for chunk in group['chunks'].values() if chunk.get('start',0)>=0x4000}
-    chunk_count=sum(len(g.get('chunks',{})) for g in manifest['groups'].values())
+    from tests.restore_workflow.fixture import accepted_owner
+    with accepted_owner(fixture,member_id='main' if disk else None) as owner:
+        manifest=owner.manifest
+        # The descriptor inventory is authenticated metadata, never a payload
+        # preload. Append bodies are independently observed by exact owner/key.
+        chunks=[chunk for group in manifest['groups'].values() if group['kind']=='paged-list'
+                for chunk in group['chunks'].values()]
+        unrelated={chunk['sha256'] for chunk in chunks if chunk.get('start',0)>=0x4000}
+        unrelated_keys={owner.owner+'\x1fr\x1f'+chunk.group+'\x1f'+chunk.key
+            for chunk in chunks if chunk.get('start',0)>=0x4000 and hasattr(chunk,'key')}
+        chunk_count=len(chunks)
+        metadata_pin=owner.root_binding
+        backend_sha256=manifest['header']['backend_sha256']
     metadata_observer_seconds=time.perf_counter()-metadata_started
     control={}
     with fresh_server(profile_scope='read_sets' if read_sets else True,scope_control=control) as (origin,statistics):
@@ -132,12 +131,12 @@ def _measure(parent,fixture,*,disk=False,authority=None,source_routing=None,read
             'explicit_authority_seconds':admission-(opened_at-start),'work':admission_work,
             'metadata_observer_seconds':metadata_observer_seconds},
         'authority':{'requested':authority or 'mutable','input':state.get('input_authority',{'kind':'mutable'}),
-            'tool':state.get('tool_authority',{'kind':'mutable'}),'backend_sha256':manifest['header']['backend_sha256']},
+            'tool':state.get('tool_authority',{'kind':'mutable'}),'backend_sha256':backend_sha256},
         'cold_reopen_seconds':cold,'foreground_seconds':foreground,
         'browse_seconds':browse,'durable_seconds':durable,'export_seconds':export,'reference_seconds':reference,
         'reconciliation':work,'forbidden_replay_work':{k:v for k,v in statistics.items() if k!='definition_scope'},'actual_scope':statistics['definition_scope'],'clean_reference':oracle,
         'fresh_inverse':True,'unrelated_owners_preserved':True,'admitted_chunk_count':chunk_count,
-        'unrelated_chunk_ids':sorted(unrelated),'source_sha256':hashlib.sha256(baseline.encode()).hexdigest(),'export_tree':tree}
+        'metadata_root_pin':metadata_pin,'unrelated_payload_keys':sorted(unrelated_keys),'unrelated_chunk_ids':sorted(unrelated),'source_sha256':hashlib.sha256(baseline.encode()).hexdigest(),'export_tree':tree}
 
 
 def evaluate(samples,*,disk=False):
@@ -167,6 +166,8 @@ def evaluate(samples,*,disk=False):
         for phase,row in phases.items():
             if phase.startswith(('browse:','save:')) and set(row.get('object_hashes',{})) & set(sample['unrelated_chunk_ids']):
                 failures.append('local_request_reads_unrelated_saved_chunks')
+            if phase.startswith(('browse:','save:')) and set(row.get('append_body_keys',{})) & set(sample.get('unrelated_payload_keys',[])):
+                failures.append('local_request_reads_unrelated_saved_payload')
             if phase.startswith('save:') and row.get('document_calls',0):failures.append('ordinary_save_materializes_document')
             if phase.startswith('save:') and row.get('image_hash_bytes_under_lock',0):failures.append('whole_image_hash_under_writer_lock')
         if disk:
@@ -242,7 +243,7 @@ def disk_scale_samples(session,*,authorities=(None,)):
                 _,target,paths,_=disk_fixture(tmp,project_root=ROOT,target_name=directory.name,
                     main_data=raw,main_text=text,return_offset=4,main_metadata=nominal_pair_metadata(),
                     extra_owners=owners,image_size=size)
-                fixture={'root':target,'target':target.name,'media_paths':paths}
+                fixture=disk_session_fixture(target,paths)
                 media_identities={k:{'size':Path(p).stat().st_size,'sha256':hashlib.sha256(Path(p).read_bytes()).hexdigest()} for k,p in paths.items()}
                 for authority in authorities:
                     sample=_measure(session,fixture,disk=True,authority=authority)

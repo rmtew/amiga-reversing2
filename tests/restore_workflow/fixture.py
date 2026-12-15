@@ -28,6 +28,32 @@ ROOT = Path(__file__).resolve().parents[2]
 SOURCE = Path(__file__).with_name('original.s')
 REQUESTED_BACKEND = contextvars.ContextVar('restore_fixture_backend',default=None)
 
+def disk_session_fixture(root,media_paths,*,member_id='main',**extra):
+    """An explicit fixture-owned admission selector, never first-owner guessing."""
+    return {'root':Path(root),'target':Path(root).name,'media_paths':media_paths,
+            'admission_member_id':member_id,**extra}
+
+
+@contextlib.contextmanager
+def accepted_owner(fixture,*,member_id=None,revision=None):
+    """Untimed observer borrowing the real exact current/frozen reader."""
+    from amiga_reversing.tools import definition_resources as resources
+    from amiga_reversing.disasm import restoration_append as append,restoration_current as normal
+    from amiga_reversing.disasm.disk_set import is_disk_set
+    with resources.operation():
+        if append.installed(fixture['root']):
+            body={'member_id':member_id} if member_id is not None else {}
+            if fixture.get('media_paths'):body['media_paths']=fixture['media_paths']
+            current=append.open_current(fixture['root'],body,ROOT,selection=revision)
+        elif is_disk_set(fixture['root']):
+            from amiga_reversing.disasm import restoration_current_disk as disks
+            body={'media_paths':fixture['media_paths']} if fixture.get('media_paths') else {}
+            project,values,_=disks._open(fixture['root'],body,ROOT,revision=revision)
+            if member_id is None:raise ValueError('disk observer requires an explicit canonical member')
+            current=project.open_owner(member_id,project.plan._member_source(member_id,values).path)
+        else:current=normal.open_current(fixture['root'],project_root=ROOT,revision=revision)
+        yield current
+
 @contextlib.contextmanager
 def fixture_backend(backend):
     token=REQUESTED_BACKEND.set(backend)

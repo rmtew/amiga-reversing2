@@ -1,3 +1,4 @@
+from tests.restore_workflow.fixture import disk_session_fixture
 """Assertions over the normal client protocol, shared by old/new implementations.
 
 No private workbench commands are accepted as a substitute. A refusal is a red
@@ -911,7 +912,7 @@ def disk_set_replacement(session):
         destination.rmdir()
         _, target, paths, _ = disk_fixture(Path(tmp),project_root=ROOT,target_name=destination.name)
         try:
-            nested = type(session)(session.origin, {'target': destination.name, 'root': destination})
+            nested = type(session)(session.origin, disk_session_fixture(destination,paths))
             nested.requests = session.requests
             admitted = nested.call('state', migrate_current_definitions=True, media_paths=paths)
             check(admitted.get('authority') == 'current_definitions_review_v1',

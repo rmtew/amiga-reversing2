@@ -1,3 +1,4 @@
+from tests.restore_workflow.fixture import disk_session_fixture
 """One live normal-client session: propagation, local feedback and fixed scope.
 
 Test-only. The full renderer is an untimed oracle, never a scoped-diff fallback.
@@ -48,10 +49,8 @@ def assert_diff(actual, expected, base, revision):
 
 
 def _document(fixture,disk):
-    from amiga_reversing.disasm import restoration_current as normal,restoration_current_disk as disks
-    if not disk:return normal.open_current(fixture['root'],project_root=ROOT).document()
-    project,values,_=disks._open(fixture['root'],{},ROOT)
-    return project.open_owner('main',project.plan._member_source('main',values).path).document()
+    from tests.restore_workflow.fixture import accepted_owner
+    with accepted_owner(fixture,member_id='main' if disk else None) as owner:return owner.document()
 
 
 def _fixture_source(code,types):
@@ -193,7 +192,8 @@ def _sample(parent,fixture,*,disk,overlap,freeze,source_routing=None):
     # Full independent source construction is deliberately after the timed path.
     start=time.perf_counter();after=_document(fixture,disk)
     clean,artifact,_=dc.migrate(fixture['original'],after['policy'],member=after['member'],
-       source_revision='working-session-clean-oracle',load_address=0x1000,entry_address=0x1000,capture_source_definitions=True)
+       source_revision='working-session-clean-oracle',load_address=after['context']['load_address'],entry_address=after['context']['entry_address'],capture_source_definitions=True,
+       **({'disk_owner_binding':after['disk_owner_binding']} if 'disk_owner_binding' in after else {}))
     with contextlib.closing(artifact):text=artifact.inline_source_text_with_profile()[0]
     require(all(clean[k]==after[k] for k in ('source_globals','source_selections','source_presentation')),
             'saved definitions differ from full analysis')
@@ -252,7 +252,7 @@ def working_session(parent,*,source_routing=None,raw_only=False):
                     _,target,paths,_=disk_fixture(private,project_root=ROOT,target_name=directory.name,
                         main_text=text,main_data=raw,return_offset=4,main_metadata=metadata,extra_owners=owners)
                     original=private/'main.bin';original.write_bytes(raw)
-                    fixture={'root':target,'target':target.name,'media_paths':paths,'original':original}
+                    fixture=disk_session_fixture(target,paths,original=original)
                     sample=_sample(parent,fixture,disk=True,overlap=False,freeze=owners==0)
                 finally:shutil.rmtree(directory)
             sample.update(mode=mode,unrelated_code=code,unrelated_types=types,unrelated_owners=owners,

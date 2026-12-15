@@ -1,3 +1,4 @@
+from tests.restore_workflow.fixture import disk_session_fixture
 """Publication consumes a frozen current snapshot, never edit-history replay."""
 import hashlib
 import json
@@ -58,7 +59,7 @@ def frozen_build(parent):
         root = Path(tempfile.mkdtemp(prefix='restore_build_', dir=ROOT/'targets'));root.rmdir()
         _, root, paths, _ = fixture(temporary, project_root=ROOT, target_name=root.name)
         try:
-            c = type(parent)(parent.origin, {'root':root,'target':root.name});c.requests=parent.requests
+            c = type(parent)(parent.origin, disk_session_fixture(root,paths));c.requests=parent.requests
             c.call('state', migrate_current_definitions=True, media_paths=paths)
             base = c.ready()['revision']
             package = c.call('export', revision=base)['package']
