@@ -436,13 +436,33 @@ class AcceptedGenerationInputs:
     rebase and final fresh bytes remain independent publication obligations.
     """
     def __init__(self,current,owner):
+        owner.require(current,owner.marker)
+        self._initialize(current,owner.record['claims']['cells'],owner.source_selection,owner)
+    def _initialize(self,current,coverage,selection,owner=None):
         from . import definition_resources as resources
         self.current=current;self.frame=resources.current();self.owner=owner
         self.tree=current.tree;self.binding=current.root_binding;self.canonical_owner=current.owner
-        owner.require(current,owner.marker)
-        self.selection=owner.source_selection;self.records={};self.descriptors={};self.logical_records={}
-        self.coverage=owner.record['claims']['cells']
+        self.selection=selection;self.records={};self.descriptors={};self.logical_records={}
+        self.coverage=coverage
         self.work={'source_records':0,'observation_records':0,'absent_records':0}
+    @classmethod
+    def selected(cls,current,spans):
+        """Borrow selected primary records; this grants no closure permission.
+
+        The caller's accepted boundaries and final dependency guard authorize
+        the operation. This handoff owns only exact-root selection/materialized
+        preimages, shared by native input and replacement, never another root.
+        """
+        from .definition_policy_records import interval_prefixes
+        from .definition_append_current import rk
+        size=current.manifest['header']['input']['size']
+        if not spans or any(type(a) is not int or type(b) is not int or not 0<=a<b<=size for a,b in spans):
+            raise ValueError('selected working input extent differs')
+        coverage={group:{'00000000:'+p.removesuffix(':'):{} for a,b in spans for p in interval_prefixes(a,b)} for group in (GROUP,PROOFS)}
+        for group in coverage:require_header(current.manifest['groups'][group],group)
+        selection=current.store.select_ranges(current.tree,[rk(current.owner,group,p) for group,keys in coverage.items() for p in keys])
+        value=cls.__new__(cls);value._initialize(current,coverage,selection)
+        return value
     def require(self,current):
         from . import definition_resources as resources
         if (current is not self.current or resources.current() is not self.frame or

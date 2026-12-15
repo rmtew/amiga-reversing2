@@ -700,10 +700,11 @@ def semantic_entry(views):
     return [{k:v[k] for k in ('schema','start','end','request','dependencies','inputs','owned_region','contribution')} for v in views]
 
 
-def bind_proof(record,groups):
+def bind_proof(record,groups,*,inputs=None,label_inputs=None):
     from .definition_type_scopes import bind_label_boundaries
-    if 'policy_selectors' in record:record={**record,'policy_reads':bind_reads(groups,record['policy_selectors'])}
-    return bind_label_boundaries(record,groups)
+    if 'policy_selectors' in record:record={**record,'policy_reads':bind_reads(groups,record['policy_selectors'],inputs=inputs)}
+    return (bind_label_boundaries(record,groups) if label_inputs is None else
+        bind_label_boundaries(record,groups,inputs=label_inputs))
 
 
 def proof_dependencies(record,dependencies):

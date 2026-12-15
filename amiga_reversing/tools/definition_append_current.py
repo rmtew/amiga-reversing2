@@ -486,8 +486,15 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
             if diagnostics.get('component_bound'):
                 diagnostics={**diagnostics,'scope_epoch_identity':dc.sha(dc.canonical(current.manifest['groups']['source_scope_epoch']))}
                 result.update(group_values(current.owner,'source_dependencies',diagnostics))
-    for name in keys:
-        record=current.value(name)
+    captured={name:current.value(name) for name in keys}
+    selected=[r for r in captured.values() if scopes.complete_frontier(r) and 'region_storage' not in r and 'region_type_frontier' not in r]
+    policy_inputs=label_inputs=None;dependency_inputs={}
+    if selected:
+        selectors={family:{kind:sorted({key for r in selected for key in r['policy_selectors'][family][kind]})
+            for kind in ('keys','prefixes')} for family in policies.FAMILIES}
+        policy_inputs=policies.AcceptedPolicyInputs(current,selectors)
+        label_inputs=scopes.LabelBoundaryInputs(current.manifest['groups'],selected)
+    for name,record in captured.items():
         if record.get('schema')=='accepted-type-declarations-v1':continue
         if 'region_type_frontier' in record:
             from .definition_region_storage import bind_region,retained_type_outputs,check_retained_type_outputs
@@ -514,8 +521,12 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
             recipe['region']=regions.bind_region(recipe['region'],current.manifest['groups'])
             recipe['readers']={k:regions.bind_region(v,current.manifest['groups']) for k,v in recipe['readers'].items()}
             record={**record,'region_storage':recipe}
-        record=policies.bind_proof(record,current.manifest['groups'])
-        record={**record,'dependencies':scopes.dependencies(current.manifest['groups'],record=record)}
+        shared=scopes.complete_frontier(record) and 'region_storage' not in record
+        record=policies.bind_proof(record,current.manifest['groups'],
+            inputs=policy_inputs if shared else None,label_inputs=label_inputs if shared else None)
+        shape=('policy_reads' in record,'label_reads' in record,scopes.complete_frontier(record))
+        if shape not in dependency_inputs:dependency_inputs[shape]=scopes.dependencies(current.manifest['groups'],record=record)
+        record={**record,'dependencies':dependency_inputs[shape]}
         if name.startswith(scopes.PREFIX):
             record['incoming_type_dependencies']=scopes.incoming_type_dependencies(current.manifest['groups'],name[len(scopes.PREFIX):])
         result.update(group_values(current.owner,name,record))

@@ -420,7 +420,23 @@ def _label_boundaries(groups,ranges):
     return found
 
 
-def bind_label_boundaries(record,groups):
+class LabelBoundaryInputs:
+    """One producer-owned selected coordinate universe at one staged root."""
+    def __init__(self,groups,records):
+        from . import definition_resources as resources
+        self.groups=groups;self.frame=resources.current()
+        self.ranges=_label_ranges({'roots':[r for record in records for r in record.get('roots',[record])]})
+        self.routes=_label_boundaries(groups,self.ranges)
+    def selected(self,groups,ranges):
+        from . import definition_resources as resources
+        if groups is not self.groups or resources.current() is not self.frame:
+            raise ValueError('label generation root/lifetime differs')
+        if any(not any(lo<=a<b<=hi for lo,hi in self.ranges) for a,b in ranges):
+            raise ValueError('unowned label generation interval')
+        return {key:d for key,d in self.routes.items() if any(a<=int(key[9:],16)<b for a,b in ranges)}
+
+
+def bind_label_boundaries(record,groups,*,inputs=None):
     """Admission/full re-derivation only; never refresh a live permission.
 
     Full canonical capture supplied all producers and checked the source slot
@@ -436,7 +452,7 @@ def bind_label_boundaries(record,groups):
                 not {primary.GROUP,primary.PROOFS}<=authority.get('source_authority',{}).keys()):return record
         record={**record,'dependency_semantics':NATIVE_FRONTIER}
     try:
-        ranges=_label_ranges(record);routes=_label_boundaries(groups,ranges)
+        ranges=_label_ranges(record);routes=_label_boundaries(groups,ranges) if inputs is None else inputs.selected(groups,ranges)
     except WiderAnalysisRequired:return record
     result={**record,'label_reads':{'schema':LABEL_DEPENDENCIES,'owner':'self',
         'namespace':'source-global','ranges':ranges,'routes':routes}}
@@ -464,10 +480,76 @@ def check_label_boundaries(record,groups):
         rows=_read(chunks.root,chunks[key] if hasattr(chunks,'claim_descriptor') else descriptor)
         if (len(rows)!=1 or len(rows[0])!=2 or not isinstance(rows[0][1],dict) or
                 rows[0][1].get('source_section_index',0)!=0 or
-                rows[0][1].get('source_offset')!=int(key[9:],16) or
+                # Native records omit default zero coordinates; omission at a
+                # nonzero route still fails this exact owner comparison.
+                rows[0][1].get('source_offset',0)!=int(key[9:],16) or
                 (record.get('dependency_semantics')==CANONICAL_DEPENDENCIES and type(rows[0][1].get('source_symbol_row')) is not int)):
             raise ValueError('canonical label contribution owner differs')
     return True
+
+
+def _check_input_generation(current,records):
+    """Consume the complete participants' claims as one exact-root generation.
+
+    This owns discovery for this synchronous operation, not a permission cache.
+    Policy claims are merged by the existing typed reader (including misses),
+    and overlapping label intervals authenticate each contribution once. A
+    different proof grammar retains its own conservative validator.
+    """
+    if not records:return
+    if (not all(complete_frontier(r) and 'proof_generation' not in r for r in records)
+            or len({r['dependency_semantics'] for r in records})!=1
+            or any(r.get('dependencies')!=records[0].get('dependencies') for r in records)):
+        if not all(current_dependencies(r,current) for r in records):
+            raise ValueError('accepted input generation changed')
+        return dependencies(current.manifest['groups'],record=records[0])
+    binding={k:current.manifest['header'][k] for k in ('input','backend_sha256','context')}
+    if any(r.get('binding')!=binding for r in records):raise ValueError('accepted input owner changed')
+    from . import definition_policy_records as policies
+    for record in records:
+        selectors=record.get('policy_selectors',{})
+        if set(selectors)!=policies.FAMILIES or any(
+                set(record['policy_reads']['families'].get(family,{}).get(kind,{}))!=set(selectors[family].get(kind,[]))
+                for family in policies.FAMILIES for kind in ('keys','prefixes')):
+            raise ValueError('omitted participant policy coverage')
+    policies.checked_selections(current,[r['policy_reads'] for r in records])
+    routes={};roots=[]
+    for record in records:
+        reads=record['label_reads']
+        if (set(reads)!={'schema','owner','namespace','ranges','routes'} or
+                reads['schema']!=LABEL_DEPENDENCIES or reads['owner']!='self' or
+                reads['namespace']!='source-global' or reads['ranges']!=_label_ranges(record)):
+            raise ValueError('canonical label dependency admission differs')
+        roots.extend(record.get('roots',[record]))
+        for key,descriptor in reads['routes'].items():
+            if key in routes and routes[key]!=descriptor:raise ValueError('inconsistent label contribution')
+            routes[key]=descriptor
+    merged={**records[0],'roots':roots}
+    merged['label_reads']={**records[0]['label_reads'],'ranges':_label_ranges(merged),'routes':routes}
+    check_label_boundaries(merged,current.manifest['groups'])
+    for record in records:
+        reads=record['label_reads']
+        projected={key:descriptor for key,descriptor in routes.items()
+            if any(a<=int(key[9:],16)<b for a,b in reads['ranges'])}
+        if projected!=reads['routes']:raise ValueError('omitted participant label contribution')
+    actual=dependencies(current.manifest['groups'],record=records[0])
+    if actual!=records[0]['dependencies']:
+        raise ValueError('accepted input dependencies changed')
+    return actual
+
+
+def _type_boundaries(current,record,starts):
+    participants={}
+    for start in sorted(starts):
+        key=ROUTINES+f'{start:08x}'
+        if key not in current.manifest['groups']:raise WiderAnalysisRequired('no proved closed routine entry')
+        value=current._borrow_value(key)
+        if value.get('schema')!=ROUTINE_SCHEMA or not value.get('closed'):
+            raise WiderAnalysisRequired('control extent is not scalar semantic-edit ownership')
+        participants[start]=value
+    try:_check_input_generation(current,[record,*participants.values()])
+    except ValueError as error:raise WiderAnalysisRequired('type input generation: '+str(error)) from error
+    return participants
 
 
 def migrate_label_proofs(current):
@@ -722,9 +804,11 @@ def boundary(current,start):
     return record
 
 
-def _source_cells(current,start,end):
+def _source_cells(current,start,end,*,working_set=None):
     from .definition_record_view import _pages
     from . import definition_owned_program as primary
+    if working_set is not None:
+        return [working_set.at(current,u['source_offset'])[:2] for u in working_set.units(current,start,end)]
     if primary.present(current):return [(key,d) for key,d,_ in primary.window(current,start,end)]
     group=current.manifest['groups']['source_selections']
     if group['kind']!='paged-list':
@@ -732,7 +816,7 @@ def _source_cells(current,start,end):
     return [(key,group['chunks'][key]) for key,_ in _pages(current,'source_selections',start,end)]
 
 
-def _dependency_guard(base,roots,type_names,field_names,comments=()):
+def _dependency_guard(base,roots,type_names,field_names,comments=(),*,working_set=None):
     from . import definition_policy_records as policies
     scoped=all('policy_reads' in r for r in roots)
     labels=all('label_reads' in r for r in roots)
@@ -746,7 +830,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     callable_consumers={name:policies.selected(base,'function_summaries','type:'+name+':') for name in field_names} if hasattr(base,'logical_claim') else {}
     contexts={name:incoming_type_dependencies(base.manifest['groups'],name,current=base) for name in field_names}
     expected_seeds={(r['start'],r['end']):seed_rows(base,r['start'],r['end']) for r in roots}
-    expected_units={(r['start'],r['end']):_source_cells(base,r['start'],r['end']) for r in roots}
+    expected_units={(r['start'],r['end']):_source_cells(base,r['start'],r['end'],working_set=working_set) for r in roots}
     memberships={name:type_entries(base,name) for name in field_names}
     proofs={ROUTINES+f'{r["start"]:08x}':base.manifest['groups'][ROUTINES+f'{r["start"]:08x}'] for r in roots}
     proofs.update({PREFIX+name:base.manifest['groups'][PREFIX+name] for name in field_names})
@@ -761,12 +845,16 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
         source_group=live.manifest['groups'][primary.GROUP] if primary.present(live) else live.manifest['groups']['source_selections']
         if any(source_group['chunks'].get(key)!=desc for key,desc in comment_cells.items()):
             changed.append('comment source boundary')
-        actual=dependencies(live.manifest['groups'],record=dependency_record)
+        if scoped and labels and frontier:
+            try:actual=_check_input_generation(live,roots)
+            except ValueError:changed.append('primary policy/label input');actual=None
+        else:actual=dependencies(live.manifest['groups'],record=dependency_record)
         if actual!=strict:changed.append('routine control/input epoch')
         for r in roots:
             try:
-                if scoped:policies.check_reads(live,r['policy_reads'])
-                if labels:check_label_boundaries(r,live.manifest['groups'])
+                if not (scoped and labels and frontier):
+                    if scoped:policies.check_reads(live,r['policy_reads'])
+                    if labels:check_label_boundaries(r,live.manifest['groups'])
                 if r.get('native_call_inputs'):
                     from .definition_call_boundaries import AcceptedCallImport
                     for entry,identity in r['native_call_inputs'].items():
@@ -792,7 +880,7 @@ def _dependency_guard(base,roots,type_names,field_names,comments=()):
     # the publisher may reuse this result only for the same immutable parent.
     check.publication_inputs=('scalar-dependency-guard-v1',strict,expected_types,contexts,
         expected_seeds,expected_units,memberships,proofs,comment_cells,entry_import,scoped,
-        [r.get('label_reads') for r in roots],dependency_record,callable_consumers)
+        [(r.get('label_reads'),r.get('policy_reads')) for r in roots],dependency_record,callable_consumers)
     check.strict_names=tuple(strict)
     check.primary_policy_reads=scoped
     check.primary_label_reads=labels
@@ -1007,7 +1095,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 if inventory.get('source_sites')!=record.get('lookup_consumers') or inventory.get('regions')!=[[r['start'],r['end']] for r in record['roots']]:raise WiderAnalysisRequired('type source contribution inventory differs')
                 if inventory.get('policy',{}).get('entry_register_seeds',[])!=records.selected(current,'entry_register_seeds','type:'+name+':'):raise WiderAnalysisRequired('type entry consumer inventory changed')
                 if records.selected(current,'function_summaries','type:'+name+':'):raise WiderAnalysisRequired('callable type consumer requires reader propagation')
-            if not (record.get('eligible',record.get('closed')) or record.get('source_name_only')) or not current_dependencies(record,current):
+            if not (record.get('eligible',record.get('closed')) or record.get('source_name_only')):
                 raise WiderAnalysisRequired('type owner dependencies changed or are not closed')
             if record.get('incoming_type_dependencies')!=incoming_type_dependencies(groups,name,current=current):
                 raise WiderAnalysisRequired('incoming type context changed')
@@ -1015,7 +1103,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 raise WiderAnalysisRequired('owned source consumer coverage is unknown')
             starts=({r['start'] for r in record['roots']} if record.get('source_name_only') else type_entries(current,name))
             if not starts:raise WiderAnalysisRequired('type has no closed current consumers')
-            for start in starts:roots[start]=boundary(current,start)
+            roots.update(_type_boundaries(current,record,starts))
         type_names|=field_names
     else:
         seed_group=groups.get('policy/entry_register_seeds',{})
@@ -1078,36 +1166,57 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         raise WiderAnalysisRequired('referenced type inputs need wider reconciliation')
     _check_type_scope({'custom_structs':old} if fields else {'custom_structs':[]},{'custom_structs':new},equivalent_identities=tuple(field_names|{new_name}) if rename else ())
     after_roles=baseline_roles if fields and not rename else {start:nominal_inputs(policy['entry_register_seeds'],start) for start in roots}
-    guard=_dependency_guard(current,list(roots.values()),type_names,field_names,comments)
+    working_set=shared_inputs=None
+    if getattr(current.store,'backend',None)=='append-first' and primary.present(current) and not canonical:
+        working_set=primary.AcceptedGenerationInputs.selected(current,[(r['start'],r['end']) for r in roots.values()])
+        all_units=[u for r in roots.values() for u in working_set.units(current,r['start'],r['end'])]
+        shared_inputs=primary.SelectedSourceInputs(current,all_units,old,dll,working_set=working_set)
+    guard=_dependency_guard(current,list(roots.values()),type_names,field_names,comments,working_set=working_set)
     updates={};old_expr=[];new_expr=[]
     old_declarations=new_declarations=None;nodes=visits=decodes=materializations=0;region_work=[];region_results=[]
-    for start,root in sorted(roots.items()):
+    def produce_regions():
+        nonlocal old_declarations,new_declarations,nodes,visits,decodes,materializations
+        for start,root in sorted(roots.items()):
+            from . import definition_region_storage as regions
+            units=(working_set.units(current,start,root['end']) if working_set is not None else
+                    regions.selected_units(current,start,root['end']) if canonical else routines._units(current,start,root['end']))
+            try:
+                before_policy=regions._policy({'policy':{'custom_structs':old}},start,root['end'],old,[])
+                after_policy={**before_policy,'custom_structs':new}
+                evaluated=regions.evaluate(current.manifest['header'],current.raw,
+                    {'start':start,'end':root['end'],'source_owner':current.manifest['header']['member'],'policy':before_policy,
+                     'native_call_inputs':root.get('native_call_inputs',{})},units,
+                    before_policy,after_policy,baseline_roles[start],after_roles[start],[],[],dll,
+                    view=current if canonical else None,accepted_subject=current,source_inputs=shared_inputs)
+                native=evaluated.native;region_results.append(evaluated)
+                regions.require_closed_queries(native,[])
+                region_work.append({k:v for k,v in native.items() if k not in
+                    ('instructions','baseline_globals','candidate_globals','baseline_dependencies','candidate_dependencies','canonical_programs')})
+                result={**native,'end':root['end'],'total_visits':native['visits'],'decoded_candidates':native['nodes']}
+                if not canonical:result.update(baseline_type_globals=native['baseline_globals'],candidate_type_globals=native['candidate_globals'])
+            except ValueError as error:raise WiderAnalysisRequired('native routine boundary: '+str(error)) from error
+            if result['end']!=root['end']:raise WiderAnalysisRequired('native routine extent differs')
+            nodes+=result['nodes'];visits+=result['total_visits'];decodes+=result['decoded_candidates'];materializations+=result['definition_materializations']
+            if not canonical:
+                old_declarations=canonical_layout_declarations(current,result['baseline_type_globals']['declarations'],old)
+                new_declarations=canonical_layout_declarations(current,result['candidate_type_globals']['declarations'],new)
+                old_expr.extend(result['baseline_type_globals']['expressions']);new_expr.extend(result['candidate_type_globals']['expressions'])
+                for before,after in zip(units,result['instructions'],strict=True):
+                    from .source_identifier_records import adopt_instruction
+                    updates[before['source_offset']]=adopt_instruction(work.copy(before),after)
+    if shared_inputs is not None:
         from . import definition_region_storage as regions
-        units=regions.selected_units(current,start,root['end']) if canonical else routines._units(current,start,root['end'])
-        try:
-            before_policy=regions._policy({'policy':{'custom_structs':old}},start,root['end'],old,[])
-            after_policy={**before_policy,'custom_structs':new}
-            evaluated=regions.evaluate(current.manifest['header'],current.raw,
-                {'start':start,'end':root['end'],'source_owner':current.manifest['header']['member'],'policy':before_policy,
-                 'native_call_inputs':root.get('native_call_inputs',{})},units,
-                before_policy,after_policy,baseline_roles[start],after_roles[start],[],[],dll,
-                view=current if canonical else None,accepted_subject=current)
-            native=evaluated.native;region_results.append(evaluated)
-            regions.require_closed_queries(native,[])
-            region_work.append({k:v for k,v in native.items() if k not in
-                ('instructions','baseline_globals','candidate_globals','baseline_dependencies','candidate_dependencies','canonical_programs')})
-            result={**native,'end':root['end'],'total_visits':native['visits'],'decoded_candidates':native['nodes']}
-            if not canonical:result.update(baseline_type_globals=native['baseline_globals'],candidate_type_globals=native['candidate_globals'])
-        except ValueError as error:raise WiderAnalysisRequired('native routine boundary: '+str(error)) from error
-        if result['end']!=root['end']:raise WiderAnalysisRequired('native routine extent differs')
-        nodes+=result['nodes'];visits+=result['total_visits'];decodes+=result['decoded_candidates'];materializations+=result['definition_materializations']
-        if not canonical:
-            old_declarations=canonical_layout_declarations(current,result['baseline_type_globals']['declarations'],old)
-            new_declarations=canonical_layout_declarations(current,result['candidate_type_globals']['declarations'],new)
-            old_expr.extend(result['baseline_type_globals']['expressions']);new_expr.extend(result['candidate_type_globals']['expressions'])
-            for before,after in zip(units,result['instructions'],strict=True):
-                from .source_identifier_records import adopt_instruction
-                updates[before['source_offset']]=adopt_instruction(work.copy(before),after)
+        from .definition_call_boundaries import PreparedRegionCalls
+        before_policies=[regions._policy({'policy':{'custom_structs':old}},start,root['end'],old,[]) for start,root in sorted(roots.items())]
+        after_policies=[{**p,'custom_structs':new} for p in before_policies]
+        prepared_calls={}
+        for index,(start,root) in enumerate(sorted(roots.items())):
+            prepared=PreparedRegionCalls(current,working_set.units(current,start,root['end']),before_policies[index])
+            prepared_calls[start,root['end']]=prepared
+            before_policies[index]=prepared.policy
+            after_policies[index]={**after_policies[index],'function_summaries':prepared.policy['function_summaries']}
+        with_region_generation(before_policies,after_policies,dll,current.raw,current.manifest['header']['context']['load_address'],produce_regions,prepared_calls=prepared_calls)
+    else:produce_regions()
     if canonical:
         from .source_symbol_program import save_selected_field
         changed=save_selected_field(current,old,new,region_results,
@@ -1163,7 +1272,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             [r for r in new if r['name'] in (field_names|{new_name} if rename else field_names)],[r for r in old if r['name'] in field_names])
             if fields else records.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],
                 [r for start,root in roots.items() for r in seed_rows(current,start,root['end'])]))
-        source_delta,_=primary.prepare_replace(current,updates,old_expr,new_expr)
+        source_delta,_=primary.prepare_replace(current,updates,old_expr,new_expr,working_set=working_set)
         mutations=[policy_delta,source_delta]
         nominal_proofs=[]
         if nominal:
@@ -1241,7 +1350,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 mutations.append(proof_contribution(current,ROUTINES+f'{start:08x}',successor))
         if hasattr(current,'logical_claim'):
             contributions=[(start,root['end'],r.native['baseline_dependencies'],r.native['candidate_dependencies']) for (start,root),r in zip(sorted(roots.items()),region_results)]
-            try:observations,_=primary.prepare_observations(current,contributions,regions.MODEL)
+            try:observations,_=primary.prepare_observations(current,contributions,regions.MODEL,working_set=working_set)
             except primary.ObservationBoundaryMismatch as error:
                 raise WiderAnalysisRequired('selected type entry lacks accepted address/value-origin imports') from error
             if observations.records:mutations.append(observations)
@@ -1256,6 +1365,13 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     def publication_profile(source_descriptor_bytes):
         allocator_after=native_allocation_snapshot(dll)
         return {'scope':'closed_scalar_type_owners' if fields else 'closed_routine_inputs','selected_source_descriptor_bytes':source_descriptor_bytes,
+            'generation_handoff':None if working_set is None else {
+                'accepted_records':dict(working_set.work),'native_input':dict(shared_inputs.work),
+                'pipeline_input_builds':sum(r.get('pipeline_input_builds',0) for r in region_work),
+                'policy_parse_passes':sum(r.get('generation_policy_parse_passes',0) for r in region_work),
+                'named_recapture_pairs':sum('binding_capture_work' in r for r in region_work),
+                'named_recapture_allocation_requests':sum(r.get('binding_capture_work',{}).get('calls',0) for r in region_work),
+                'named_recapture_ffi_bytes':sum(r.get('binding_capture_work',{}).get('borrowed_ffi_bytes',0) for r in region_work)},
             'ordinary_work':{'whole_owner_document_materialized':False,'native_allocation_instrumentation':bool(allocator_after.enabled),'native_allocation_calls':allocator_after.calls-allocator_before.calls,'native_allocation_requested_bytes':allocator_after.requested_bytes-allocator_before.requested_bytes,'materialized_definition_rows':materializations+sum(row['rows'] for (name,_),row in objects.row_reads.items() if name.startswith('definitions/') or name==primary.GROUP),'copied_definition_bytes':work.copied,'decoded_instruction_visits':decodes,
             'dependency_nodes_visited':visits,'definition_materializations':materializations,'source_selections_replanned':len(updates),'distinct_semantic_owners_reopened':1},
             'accepted_region_work':region_work,'selected_nodes':nodes,'native_visits':visits,'seconds':time.perf_counter()-began}

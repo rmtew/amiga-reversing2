@@ -164,18 +164,28 @@ def test_normal_name_frontier_revalidates_concurrent_writer(tmp_path,disk,interf
             assert any(r['source_offset']==40 for r in selected['items'])
 
 
-@pytest.mark.parametrize('users',[1,2,4])
-def test_normal_rename_charges_real_consumer_fanout(tmp_path,users,monkeypatch,record_property):
-    from tests.restore_workflow import persistent_session as fixtures
+def _fanout_source(users):
     from tests.restore_workflow.fixture import nominal_pair_metadata
-    def program(*a):
+    def program(code=0,types=0):
         text=' SECTION code,code\n ORG $1000\n'
         metadata=nominal_pair_metadata(entry=0)
         base=dict(metadata['entry_register_seeds'][0])
         metadata['entry_register_seeds']=[{**base,'entry_offset':6*n} for n in range(users)]
         metadata['seeded_code_entrypoints']=[{'hunk':0,'addr':6*n,'name':'user_'+str(n),'seed_origin':'manual_analysis','review_status':'seeded','citation':'Actual independent reader.'} for n in range(1,users)]
         for n in range(users):text+=' move.w 2(a0),d0\n rts\n'
+        for n in range(code):
+            offset=6*users+4*n
+            metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':offset,'name':'unrelated_'+str(n),
+                'seed_origin':'manual_analysis','review_status':'seeded','citation':'Unrelated code growth control.'})
+            text+=' moveq #0,d2\n rts\n'
         return text+' dc.w 0\n',metadata
+    return program
+
+
+@pytest.mark.parametrize('users',[1,2,4])
+def test_normal_rename_charges_real_consumer_fanout(tmp_path,users,monkeypatch,record_property):
+    from tests.restore_workflow import persistent_session as fixtures
+    program=_fanout_source(users)
     monkeypatch.setattr(fixtures,'_fixture_source',program)
     with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
         c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
@@ -186,7 +196,97 @@ def test_normal_rename_charges_real_consumer_fanout(tmp_path,users,monkeypatch,r
         full_oracle(fixture,route)
         record_property('actual_binding_fanout',json.dumps({'users':users,'work':work,'violations':violations(work),'profile':saved['job']['reconciliation']}))
         assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])['revision']==base
+        assert saved['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
         assert not violations(work),violations(work)
+
+
+@pytest.mark.parametrize('disk,code,owners,history',[
+    (False,64,0,0),(False,0,0,32),(True,0,0,0),(True,64,0,0),(True,0,64,0),(True,0,0,32)],
+    ids=['raw-code64','raw-history32','disk-base','disk-code64','disk-owners64','disk-history32'])
+def test_shared_rename_separates_unrelated_growth(tmp_path,disk,code,owners,history,monkeypatch,record_property):
+    from tests.restore_workflow import persistent_session as fixtures
+    from amiga_reversing.tools import definition_append_current as primary,definition_owned_program as owned
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    monkeypatch.setattr(fixtures,'_fixture_source',_fanout_source(4))
+    with fixture_case(tmp_path,disk,extra_code=code,extra_owners=owners) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        for n in range(history):
+            row=c.call('inspect',source_offset=22,expected_revision=base,**route)
+            base=c.complete(c.call('interpret',expected_revision=base,command_id='comment.edit',
+                context=row['commands']['context'],parameters={'text':'Unrelated retained history '+str(n)},
+                evidence={'reason':'Independent committed-history scale.','evidence_refs':[row['locator']['row_key']]},**route))['revision']
+        seen=set();value=AppendStore.value
+        def selected(store,key,*a,**kw):
+            if '\x1fr\x1f'+owned.GROUP+'\x1f' in key:
+                assert key.split('\x1f',1)[0]==('main' if disk else fixture['target']),'unrelated canonical owner payload'
+                offset=int(key.rsplit('\x1f',1)[1][9:],16)
+                assert offset<24,'unrelated source payload read by shared rename'
+                seen.add(offset)
+            return value(store,key,*a,**kw)
+        def forbidden(*a,**kw):raise AssertionError('shared rename hydrated a whole owner')
+        with monkeypatch.context() as local,measured(read_sets=True,allocation_counts=True) as work:
+            local.setattr(primary.AppendCurrent,'document',forbidden);local.setattr(AppendStore,'value',selected)
+            set_phase('shared_authoring');row=c.call('inspect',source_offset=0,expected_revision=base,**route)
+            set_phase('shared_save')
+            saved=c.complete(c.call('interpret',expected_revision=base,command_id='target.custom_struct.rename',context={'kind':'target'},
+                parameters={'previous_name':'Pair','name':'RenamedPair'},evidence={'reason':'Actual four-reader contribution.','evidence_refs':[row['locator']['row_key']]},**route))
+            for offset in range(0,24,6):
+                set_phase('shared_current_'+str(offset))
+                assert 'RenamedPair_second' in str(c.call('inspect',source_offset=offset,include_outgoing_references=True,expected_revision=saved['revision'],**route))
+        full_oracle(fixture,route)
+        with fresh_server() as (fresh,_):
+            cold=Session(fresh,fixture)
+            assert 'RenamedPair_second' in str(cold.call('inspect',source_offset=18,expected_revision=saved['revision'],include_outgoing_references=True,**route))
+            assert cold.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'],**route)['revision']==base
+        record_property('shared_generation_growth',json.dumps({'disk':disk,'code':code,'owners':owners,'history':history,
+            'source_offsets':sorted(seen),'work':work,'violations':violations(work),'profile':saved['job']['reconciliation']}))
+        assert saved['job']['reconciliation']['generation_handoff']['pipeline_input_builds']==1
+        assert saved['job']['reconciliation']['generation_handoff']['policy_parse_passes']==2
+        assert not violations(work),violations(work)
+
+
+def test_shared_input_claims_do_not_hide_an_omitted_participant(tmp_path,monkeypatch):
+    import copy
+    from tests.restore_workflow import persistent_session as fixtures
+    from amiga_reversing.tools import definition_type_scopes as scopes,definition_owned_program as owned
+    monkeypatch.setattr(fixtures,'_fixture_source',_fanout_source(2))
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True,storage_backend='append-first')
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT)
+            records=[current.value(scopes.PREFIX+'Pair'),current.value(scopes.ROUTINES+'00000000'),current.value(scopes.ROUTINES+'00000006')]
+            scopes._check_input_generation(current,records)
+            for damage in ('label','policy','binding','dependency'):
+                changed=copy.deepcopy(records)
+                if damage=='label':changed[1]['label_reads']['routes'].clear()
+                elif damage=='policy':changed[1]['policy_reads']['families']['entry_register_seeds']['prefixes'].clear()
+                elif damage=='binding':changed[1]['binding']['input']['sha256']='f'*64
+                else:changed[1]['dependencies']['source_presentation']='f'*64
+                with pytest.raises(ValueError):scopes._check_input_generation(current,changed)
+            inputs=owned.AcceptedGenerationInputs.selected(current,[(0,6),(6,12)])
+            assert inputs.units(current,0,6)[0]['source_offset']==0
+            with pytest.raises(ValueError,match='unowned'):
+                inputs.at(current,12)
+            with pytest.raises(ValueError,match='owner/root/lifetime'):
+                inputs.require(copy.copy(current))
+        with resources.operation(),pytest.raises(ValueError,match='owner/root/lifetime'):
+            inputs.require(current)
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_shared_four_reader_frozen_bytes(tmp_path,disk,monkeypatch,record_property):
+    from tests.restore_workflow import persistent_session as fixtures
+    monkeypatch.setattr(fixtures,'_fixture_source',_fanout_source(4))
+    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        saved=edit(c,route,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
+        assert saved['job']['reconciliation']['ordinary_work']['whole_owner_document_materialized'] is False
+        proof=c.call('verify',expected_revision=saved['revision'],**({} if disk else {'binary_assets':True}),**route)
+        assert proof['exact'] and proof['definition_root_pin']['revision']==saved['revision']
+        record_property('shared_frozen_bytes',json.dumps(proof))
+        assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'],**route)['revision']==base
 
 
 @pytest.mark.parametrize('disk',[False,True])
