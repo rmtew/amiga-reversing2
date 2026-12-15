@@ -1439,5 +1439,22 @@
       "Reviewed machine inputs unavailable: no execution or AROS/private-media substitution.",
       "No new timing measurement; mutable and disk-pinned250ms remain independent open gates."
     ]
+  },
+  "latest_canonical_data_owner": {
+    "implementation": "b7e5ebc836c1d621eef5c05dbf86240d43664b81",
+    "receipt": "docs/validation/restore-canonical-data-owner-v1.json",
+    "status": "Canonical data-only batch qualified through shared authored subject/native producer/atomic publisher. Clean integrated35/52,compatibility159/159; exactly disk_data_owner fail-to-pass, no lost prior greens. NOT readiness.",
+    "authority": "Shared reducer binds the first newly authored type to canonical owner before layout/binding. Same native complete data-only contribution and existing project root publisher; shared disk opener uses committed append plan/root, not retired component state.",
+    "tests": "Original normal disk_data_owner: typed data source + independent clean facts/source + native/vasm all-member bytes + cold reopen/exact inverse/wrong-owner refusal. Raw/disk complete data lifecycle, malformed capture/refusal and note overlap; different-owner same-spelling semantic writes vs true same-owner conflict at0/64, no unrelated owner opens, no discard/retry, exact cold inverse.",
+    "regression_controls": "90/92 focused checks. All8 raw/disk physical0/64 cap rows, owner64/history8, five prior canonical workflows, final proof-refusal and crash/mutation/pins controls pass. New physical-reader code.seed and materialized shared-field controls still refuse before intended foreground conflict assertion; neither is credited as qualified.",
+    "scale": "disk_work_scale remains RED: ordinary_request_recovers_whole_disk. Source/owner scoped work and bounded index caps are distinct from media recovery.0/8/32 owners and1.8/2.7/4.5MB actual media measured; no new data-owner total-work bound inferred from owner-open controls.",
+    "rejected": "Existing MediaProof reuse removes per-request codec extraction but adds1.8\u20134.5MB whole-image hash under publication lock; mandatory original claims remain. Rejected and fully removed, no counter or budget changed.",
+    "next_boundary": "Selected authenticated codec-output recovery versus final fresh original-media custody. Current admitted member/alias validation is selected, but DiskSet.recover extracts every recipe output before selection; existing retained proof lifetime cannot satisfy the lock gate as wired. Preserve unknown/incomplete refusal and whole-media integrity without moving recovery into hidden ordinary reopen work.",
+    "remaining": [
+      "Mutable and disk-pinned250ms remain independent reds; no new matched timing/latency pass.",
+      "Reviewed Kickstart/Copperline unavailable, actual machine cases unexecuted.",
+      "Materialized shared physical fields/new-reader admission and retained admission/endpoint gaps remain explicit product boundaries.",
+      "No live/peak/cache-locality improvement claim; no existing stores, migration, defaults/authority change, private media, FOFT or merge."
+    ]
   }
 }
