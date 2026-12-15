@@ -76,10 +76,17 @@ class AppendTrace:
             targets=[(sem,'_save','worker'),(primary.AppendCurrent,'publish_batch','publish_batch'),
                 (store.AppendStore,'stage','tree_stage'),(store.AppendStore,'seal','seal_changed_extents'),
                 (store.AppendStore,'changed_many','changed_paths'),(regions,'evaluate','region_producer'),
-                (scopes,'window','selected_solver'),(resources.OperationFrame,'check','fresh_frame_check'),
+                (scopes,'window','selected_solver'),
                 (resources.ToolBinding,'check','tool_binding'),(c_backend,'_validate_loaded_native_identity','loaded_tool_auth'),
                 (reads,'_inspect','current_source_and_refs'),(reads,'_check_current_inspect','final_current_check')]
             for obj,name,label in targets:stack.enter_context(t.wrap(obj,name,label,outermost=True))
+            check=resources.OperationFrame.check
+            def checked(frame):
+                with t.span('fresh_frame_check',frame_id=id(frame),generation=frame.generation,
+                    published_generation=frame.published_generation,files=len(frame.files),
+                    extents=len(getattr(frame,'extents',{})),tools=len(frame.tools),leases=len(frame.input_leases)):
+                    return check(frame)
+            stack.enter_context(patch.object(resources.OperationFrame,'check',checked))
             lock=store.AppendStore.lock
             @contextlib.contextmanager
             def locked(owner,publication=False):
@@ -90,7 +97,12 @@ class AppendTrace:
             commit=store.AppendStore.commit
             def published(owner,*a,**kw):
                 previous=kw.get('gate',lambda phase:None);stages=[];before=dict(owner.work)
-                def gate(phase):stages.append({'phase':phase,'at':time.perf_counter(),'thread_cpu':time.thread_time()});previous(phase)
+                def gate(phase):
+                    frame=resources.current()
+                    stages.append({'phase':phase,'at':time.perf_counter(),'thread_cpu':time.thread_time(),
+                        'frame_id':id(frame),'generation':frame.generation if frame else None,
+                        'published_generation':frame.published_generation if frame else None})
+                    previous(phase)
                 with t.span('append_commit'):
                     value=commit(owner,*a,**{**kw,'gate':gate})
                 self.commits.append({'stages':stages,'work':{k:v-before.get(k,0) for k,v in owner.work.items()},'revision':value.revision})
