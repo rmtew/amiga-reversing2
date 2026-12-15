@@ -175,9 +175,19 @@ def append_contribution(owner,name,value):
     result={}
     for member,record in members.items():
         if not member.startswith(PREFIX) or record.get('closed') is not True:continue
+        from .definition_type_scopes import ROUTINE_SCHEMA,CONTROL_SCHEMA
+        if record.get('schema') not in (ROUTINE_SCHEMA,CONTROL_SCHEMA):continue
         summary=detail(record)
         if binding is not None:
-            summary['binding']={k:binding[k] for k in ('input','backend_sha256','context')}
+            expected={k:binding[k] for k in ('input','backend_sha256','context')}
+            declared=summary.get('binding')
+            if isinstance(declared,dict) and set(declared)=={'generation_binding'}:
+                if set(declared['generation_binding'])!=set(expected):continue
+            elif declared!=expected:
+                # A fault/stale-proof writer may retain invalid evidence, but
+                # cannot refresh that evidence into a positive extent claim.
+                continue
+            summary['binding']=expected
         start,end=summary['start'],summary['end']
         if member!=PREFIX+f'{start:08x}':raise ValueError('routine producer key differs from extent')
         for coordinate in cells(start,end):

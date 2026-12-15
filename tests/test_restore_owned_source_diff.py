@@ -198,3 +198,21 @@ def test_cold_diff_refuses_actual_selected_extent_mutation(tmp_path,which):
         finally:
             with open(path,'r+b') as stream:stream.seek(offset);stream.write(old)
         assert c.ready()['revision']==changed['revision']
+
+
+def test_cold_attribution_does_not_refresh_incompatible_generation_binding(tmp_path):
+    import copy
+    from tests.restore_workflow.fixture import accepted_owner
+    from amiga_reversing.tools import definition_generation_proof as generations,definition_routine_index as intervals
+    with fixture_backend('append-first'),fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True)
+        with accepted_owner(fixture) as current:
+            name='source_routine_boundaries/00000006';record=current.value(name)
+            wrong=copy.deepcopy(record);wrong['binding']['backend_sha256']='0'*64
+            changes=generations.unbound_member_replacement(current,name,record,wrong)
+            intervals.require_append_contributions(current,changes)
+            routes={k:v for k,v in changes.items() if k.startswith(intervals.append_prefix(current.owner))}
+            assert routes and all(v is None for v in routes.values())
+            pin=current.store.commit(changes,expected=current.root_binding)
+        with accepted_owner(fixture,revision=pin) as held:
+            assert intervals.containing(held,0,8)==set()
