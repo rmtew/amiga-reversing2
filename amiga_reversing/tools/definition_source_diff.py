@@ -21,14 +21,18 @@ def _changed_keys(before, after):
                   (key in before) != (key in after))
 
 
-def _changed_rows(before, after, name):
+def _changed_rows(before, after, name, *, source_cells=None, frontier=None):
     from . import definition_owned_program as primary
     if name in ('source_globals/expressions','source_selections') and (primary.present(before) or primary.present(after)):
         if not (primary.present(before) and primary.present(after)):
             # Explicit encoding transition is a cold compatibility comparison.
             return [owner.value(name) for owner in (before,after)]
         groups=[owner.manifest['groups'][primary.GROUP] for owner in (before,after)]
-        keys=_changed_keys(*(g['chunks'] for g in groups));result=[]
+        if source_cells is not None:
+            return [[e for cell in side for e in cell[5]] if name=='source_globals/expressions'
+                    else [primary.unit(cell) for cell in side] for side in source_cells]
+        keys=_changed_keys(*(g['chunks'] for g in groups))
+        result=[]
         for owner,group in zip((before,after),groups):
             rows=[]
             for key in keys:
@@ -39,9 +43,11 @@ def _changed_rows(before, after, name):
             result.append(rows)
         return result
     groups = [owner.manifest['groups'].get(name) for owner in (before, after)]
+    if frontier is not None and not frontier.keys(name):return [], []
     if groups[0] == groups[1]:
         return [], []
-    chunk_keys = _changed_keys(*(group.get('chunks', {}) if group else {} for group in groups))
+    chunk_keys = (frontier.keys(name) if frontier is not None else
+        _changed_keys(*(group.get('chunks', {}) if group else {} for group in groups)))
     result = []
     for side, owner in enumerate((before, after)):
         group = groups[side]
@@ -77,17 +83,22 @@ def _keyed(rows, key):
 def _routine_detail(owner,start):
     name=f'source_routine_boundaries/{start:08x}'
     group=owner.manifest['groups'].get(name)
-    if not group or group.get('closed') is not True:return None
+    if not group:return None
+    if hasattr(owner,'logical_claim'):
+        record=owner._loaded.get(('routine_extent',start))
+        if record is None:return None
+    else:
+        if group.get('closed') is not True:return None
+        record=group.get('extent_detail')
     # Current writers publish this exact compact projection with the proof.
     # Legacy descriptors remain readable; do not reinterpret or silently
     # migrate them on a query. Full snapshot verification checks projection
     # against its defining record.
-    record=group.get('extent_detail')
     if record is None:
         record=owner._borrow_value(name)
     binding={key:owner.manifest['header'][key] for key in ('input','backend_sha256','context')}
     if (record.get('binding')!=binding or record.get('start')!=start or
-            record.get('end')!=group.get('end') or record.get('closed') is not True):
+            (not hasattr(owner,'logical_claim') and record.get('end')!=group.get('end')) or record.get('closed') is not True):
         raise ValueError('routine extent descriptor differs from its accepted definition')
     family='source_globals/labels';labels=owner.manifest['groups'].get(family);rows=[]
     if labels:
@@ -110,9 +121,13 @@ def _routine_detail(owner,start):
 def compare(before, after, *, base_revision=None, revision=None):
     if before.manifest['header'] != after.manifest['header']:
         raise ValueError('source diff requires identical authenticated input, owner, context and backend')
+    source_cells=None;frontier=None
+    if hasattr(before,'logical_claim') and hasattr(after,'logical_claim'):
+        from .definition_binding_program import AcceptedSourceDelta
+        frontier=AcceptedSourceDelta(before,after);source_cells=frontier.cells
     offsets = set()
     operand_key = lambda r: (r.get('source_section_index', 0), r.get('source_offset', 0), r.get('operand_index', 0))
-    rows = _changed_rows(before, after, 'source_globals/expressions')
+    rows = _changed_rows(before, after, 'source_globals/expressions',source_cells=source_cells)
     old, new = [_keyed([r for r in values if r['kind'] == 1], operand_key) for values in rows]
     operands = []
     references = {'added': [], 'removed': []}
@@ -143,11 +158,11 @@ def compare(before, after, *, base_revision=None, revision=None):
     globals_changed={}
     for family in ('declarations','labels','runtime_aliases'):
         name='source_globals/'+family
-        values=_changed_rows(before,after,name)
+        values=_changed_rows(before,after,name,frontier=frontier)
         changed=delta(values)
         if any(changed.values()):globals_changed[family]=changed
     source_key = lambda r: (r.get('section_index', 0), r['source_offset'])
-    old_units, new_units = [_keyed(values, source_key) for values in _changed_rows(before, after, 'source_selections')]
+    old_units, new_units = [_keyed(values, source_key) for values in _changed_rows(before, after, 'source_selections',source_cells=source_cells)]
     changed_units = []
     for key in sorted(old_units.keys() | new_units.keys()):
         a, b = old_units.get(key), new_units.get(key)
@@ -156,7 +171,7 @@ def compare(before, after, *, base_revision=None, revision=None):
             changed_units.append({'section_index': key[0], 'source_offset': key[1],
                                   'before': a, 'after': b})
     comment_key = lambda r: (r.get('hunk') or 0, r['addr'])
-    a, b = [_keyed(values, comment_key) for values in _changed_rows(before, after, 'policy/entry_comments')]
+    a, b = [_keyed(values, comment_key) for values in _changed_rows(before, after, 'policy/entry_comments',frontier=frontier)]
     comments = []
     for key in sorted(a.keys() | b.keys()):
         if a.get(key) != b.get(key):
@@ -192,7 +207,8 @@ def compare(before, after, *, base_revision=None, revision=None):
     label_formats=[(owner.manifest['groups'].dependency_identity('source_globals/labels') is not None)
         if hasattr(owner.manifest['groups'],'dependency_identity') else False for owner in (before,after)]
     layouts=[getattr(owner.manifest['groups'],'descriptor',{}).get('format') for owner in (before,after)]
-    scope=('encoding_compatibility_scan' if profiles[0]!=profiles[1] or label_formats[0]!=label_formats[1] or layouts[0]!=layouts[1] else
+    scope=('accepted_program_root_frontier' if frontier is not None else
+           'encoding_compatibility_scan' if profiles[0]!=profiles[1] or label_formats[0]!=label_formats[1] or layouts[0]!=layouts[1] else
            'admitted_source_routes_v2' if profiles[0]=='source-routes-v2' else 'legacy_indexed_comparison')
     return {'comparison_scope':scope,
             **({'bounded_work_qualified':False} if scope!='admitted_source_routes_v2' else {}),
@@ -202,5 +218,5 @@ def compare(before, after, *, base_revision=None, revision=None):
                 'before':_routine_detail(before,start),'after':_routine_detail(after,start)} for start in sorted(routines)],
             'comments': comments, 'source_decisions': changed_units, 'unassigned': unassigned,
             'source_expression_decisions':expression_decisions,'global_definitions':globals_changed,
-            'changed_components': _changed_keys(before.manifest['groups'], after.manifest['groups']),
+            'changed_components': sorted(frontier.families) if frontier is not None else _changed_keys(before.manifest['groups'], after.manifest['groups']),
             'semantic_analysis_runs': 0, 'full_render_runs': 0}

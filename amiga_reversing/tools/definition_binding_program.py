@@ -697,12 +697,88 @@ def incoming_sources(current,section,offset,*,symbol=None):
         prefix=target_prefix(current.owner,section,offset)
         ids=[current.store.get(current.tree,key) for key in current.store.keys(current.tree,prefix)]
     selected={}
-    from . import definition_owned_program as owned
     for ident in ids:
-        prefix=rprefix(current.owner,ident)
-        for name,wanted in current.store.items(current.tree,prefix):
-            key=name[len(prefix):];_,_,cell=owned.at(current,int(key.split(':')[1],16))
-            actual=uses(current.logical_claim(owned.GROUP,key)['body']).get(ident)
-            if actual is None or dc.sha(dc.canonical(actual))!=wanted:raise ValueError('reverse route differs from owned source contribution')
-            selected[key]=cell
+        selected.update(consumer_cells(current,ident))
     return [selected[k] for k in sorted(selected)]
+
+
+def consumer_cells(current,ident):
+    """Select and verify the defining source contributions for one subject.
+
+    Incoming inspection and root deltas use the same authenticated membership;
+    a route never supplies a body or a spelling of its own.
+    """
+    from . import definition_owned_program as owned
+    prefix=rprefix(current.owner,ident)
+    for path,wanted in current.store.items(current.tree,prefix):
+        key=path[len(prefix):]
+        record=current.logical_claim(owned.GROUP,key)
+        if record is None:raise ValueError('reverse route lacks owned source contribution')
+        actual=uses(record['body']).get(ident)
+        if actual is None or dc.sha(dc.canonical(actual))!=wanted:
+            raise ValueError('reverse route differs from owned source contribution')
+        value=resolve(current,record['body'])
+        if key!=owned.key(value[0],value[1]):raise ValueError('reverse source coordinate differs')
+        yield key,value
+
+
+def changed_source_cells(before,after,*,changed=None):
+    """Root-to-root affected frontier: changed cells plus definition consumers.
+
+    Spelling lives only at its definition. An unchanged physical source cell can
+    therefore acquire a semantic delta. Select the union of its old and new
+    consumers; each route is checked against that exact root's primary body.
+    """
+    from . import definition_owned_program as owned
+    from .definition_append_current import rk
+    if before.owner!=after.owner:raise ValueError('source frontier canonical owner differs')
+    keys=set(changed[owned.GROUP] if changed is not None else before.manifest['groups'][owned.GROUP]['chunks'].changed_keys(after.manifest['groups'][owned.GROUP]['chunks']))
+    identities=set()
+    for family in DEFINITIONS:
+        prefix=rk(before.owner,family,'')
+        for path in ([prefix+key for key in changed[family]] if changed is not None else before.store.diff(before.tree,after.tree,prefix)):
+            for current in (before,after):
+                metadata=current.store.metadata(current.tree,path)
+                if metadata is not None and 'alias_of' not in metadata:
+                    identities.update(metadata.get('binding_ids',{}).values())
+    selected=[]
+    for current in (before,after):
+        cells={}
+        for ident in sorted(identities):cells.update(consumer_cells(current,ident))
+        selected.append(cells)
+        keys.update(cells)
+    for current,cells in zip((before,after),selected):
+        for key in sorted(keys-cells.keys()):
+            record=current.logical_claim(owned.GROUP,key)
+            if record is not None:
+                value=resolve(current,record['body'])
+                if key!=owned.key(value[0],value[1]):raise ValueError('source frontier coordinate differs')
+                cells[key]=value
+    return tuple([cells[k] for k in sorted(cells)] for cells in selected)
+
+
+class AcceptedSourceDelta:
+    """One operation-owned root comparison, shared by semantic delta consumers.
+
+    The authenticated tree supplies changed keys, not rendered text or history.
+    Bodies are borrowed only for changed source sites and true binding fan-out.
+    No part of this selection can be reused at another root or operation.
+    """
+    def __init__(self,before,after):
+        from .definition_append_current import SEP
+        self.before,self.after=before,after
+        self.frame=_frame();self.pins=(before.root_binding,after.root_binding)
+        if before.owner!=after.owner:raise ValueError('source frontier canonical owner differs')
+        prefix=before.owner+SEP
+        self.records=defaultdict(set);self.families=set()
+        for key in before.store.diff(before.tree,after.tree,prefix):
+            parts=key[len(prefix):].split(SEP,2)
+            if len(parts)==3 and parts[0]=='r':
+                self.records[parts[1]].add(parts[2]);self.families.add(parts[1])
+            elif len(parts)==2 and parts[0] in ('g','o'):self.families.add(parts[1])
+        self.cells=changed_source_cells(before,after,changed=self.records)
+    def require(self):
+        if _frame() is not self.frame or self.pins!=(self.before.root_binding,self.after.root_binding):
+            raise ValueError('source frontier root/operation changed')
+    def keys(self,name):
+        self.require();return sorted(self.records[name])

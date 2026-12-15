@@ -307,7 +307,10 @@ def update(current,changes,replacements):
     proposed=AppendCurrent(current.store,tree,current.owner,current.store.bound_source)
     proofs={}
     for gid,records in records_by_generation.items():
-        proofs.update(group_values(current.owner,gid,encode(proposed,records,update=staged,before=reader(current,gid))))
+        following=encode(proposed,records,update=staged,before=reader(current,gid))
+        proofs.update(group_values(current.owner,gid,following))
+        from .definition_routine_index import append_changes
+        proofs.update(append_changes(current,gid,reader(current,gid).record,following))
     return proposed,proofs,remaining
 
 
@@ -428,4 +431,6 @@ def unbound_member_replacement(current,name,before,after):
             return without_marker(new)
         replacement['members'][name]=changed_only(before,after,replacement['members'][name])
     result.update(group_values(current.owner,owner.name,replacement))
+    from .definition_routine_index import append_changes
+    result.update(append_changes(current,owner.name,owner.record,replacement))
     return result

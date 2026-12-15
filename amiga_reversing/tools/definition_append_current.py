@@ -451,6 +451,8 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
     if mode!='scalar':
         spec['order_identity']=digest(cold);result[ok(owner,name)]=cold
     result[sk(owner,name)]=spec
+    from .definition_routine_index import append_contribution
+    result.update(append_contribution(owner,name,value))
     return result
 
 
@@ -460,7 +462,8 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False,current
     from . import definition_type_scopes as scopes,source_definition_records as sr
     from . import definition_binding_program as bindings
     binding_plan,binding_input=bindings.full_input(document,current)
-    owner=document['member'];records={owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}}
+    from .definition_routine_index import APPEND_SCHEMA
+    owner=document['member'];records={owner+SEP+'routine_extent_schema':APPEND_SCHEMA,owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}}
     def add(name,value,mode=None,header=None,shape=None):
         records.update(group_values(owner,name,value,mode,header,shape,current=current,binding_plan=binding_plan))
     for family in ('policy','definitions','source_globals'):
@@ -591,7 +594,8 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
             return unbound_member_replacement(current,name,before,after)
         old=group_values(current.owner,name,before,mode)
         if current.logical_claim(name,'$')!=old[rk(current.owner,name,'$')]:raise ValueError('append scalar before-record differs: '+name)
-        return {k:v for k,v in group_values(current.owner,name,after,mode).items() if current.store.get(current.tree,k)!=v}
+        new=group_values(current.owner,name,after,mode)
+        return {k:new.get(k) for k in old.keys()|new.keys() if old.get(k)!=new.get(k)}
     # Existing source slot identities are producer-owned, never positions in a
     # queried subset or in cold global enumeration.
     prior={}
@@ -741,6 +745,8 @@ def _publish_batch(self,batch,*,publish=True,live=None):
                 if '$' in group.removed:
                     if spec is None:raise ValueError('missing scalar contribution')
                     changes.update({key:None for key in (sk(live.owner,group.path),rk(live.owner,group.path,'$'),mk(live.owner,group.path,'$'))})
+                    from .definition_routine_index import append_changes
+                    changes.update(append_changes(live,group.path,pairs[0]['before'],None))
                 elif spec is None:changes.update(group_values(live.owner,group.path,pairs[0]['after']))
                 else:changes.update(selected_replacement(live,group.path,pairs[0]['before'],pairs[0]['after']))
             else:raise ValueError('append batch family unsupported')
@@ -761,6 +767,8 @@ def _publish_batch(self,batch,*,publish=True,live=None):
                 [r for r in note['after'] if stable_key(note['path'],r) in touched]))
     from .definition_binding_program import require_routes
     require_routes(live,changes)
+    from .definition_routine_index import require_append_contributions
+    require_append_contributions(live,changes)
     proposed=None;generation_proofs={}
     if batch.affected_proof is not None:
         proposed,generation_proofs=batch.affected_proof.publish(live,changes)
@@ -795,6 +803,7 @@ def _publish_batch(self,batch,*,publish=True,live=None):
         relationships=project.relationships(live,candidate)
         tree=self.store.stage(relationships,tree=tree)
         project.at(tree).open_owner(self.owner)
+    require_append_contributions(proposed,proof_changes)
     pin=self.store.commit(proof_changes,expected=live.root_binding,staged=tree)
     changed=(project.at(self.store.resolve(pin)).open_owner(self.owner) if project is not None else AppendCurrent(self.store,self.store.resolve(pin),self.owner,self.store.bound_source))
     changed.commit_profile={'scope':('append_complete_owned_generation' if batch.generation is not None else 'append_owned_annotation' if not batch.groups else 'append_owned_field_note'),'effective_parent_revision':live.revision,

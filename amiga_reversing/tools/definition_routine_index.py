@@ -113,6 +113,7 @@ def require_binding(manifest):
 
 
 def containing(owner, section, offset):
+    if hasattr(owner,'logical_claim'):return append_containing(owner,section,offset)
     projection = require_binding(owner.manifest)
     if projection is None:
         return None  # Legacy read only: do not invent a closed extent.
@@ -151,3 +152,81 @@ def verify(owner):
     expected = {k: sorted(v, key=lambda r:r['name']) for k,v in expected.items()}
     if dict(OwnerIndex(owner.store.root, projection['index'])) != expected:
         raise ValueError('routine interval inventory differs from accepted extents')
+
+
+# Append uses the same dyadic extent projection, contributed by the native
+# boundary record (or its owning generation) into the one committed tree. No
+# independently writable interval authority or cold proof is needed to attribute
+# a coordinate. Old layouts without the explicit marker keep unknown ownership.
+APPEND_SCHEMA='accepted-routine-extent-routes-v1'
+
+def append_prefix(owner):return owner+'\x1froutine_extents\x1f'
+
+def append_contribution(owner,name,value):
+    require_current()
+    if value is None:return {}
+    from .definition_generation_proof import PREFIX as GENERATIONS,is_pointer
+    if name.startswith(PREFIX):
+        if is_pointer(value):return {}
+        members={name:value};binding=None
+    elif name.startswith(GENERATIONS):
+        members=value.get('members',{});binding=value.get('binding')
+    else:return {}
+    result={}
+    for member,record in members.items():
+        if not member.startswith(PREFIX) or record.get('closed') is not True:continue
+        summary=detail(record)
+        if binding is not None:
+            summary['binding']={k:binding[k] for k in ('input','backend_sha256','context')}
+        start,end=summary['start'],summary['end']
+        if member!=PREFIX+f'{start:08x}':raise ValueError('routine producer key differs from extent')
+        for coordinate in cells(start,end):
+            result[append_prefix(owner)+coordinate+'\x1f'+f'{start:08x}']={'name':member,**summary}
+    return result
+
+
+def append_changes(current,name,before,after):
+    a=append_contribution(current.owner,name,before);b=append_contribution(current.owner,name,after)
+    return {key:b.get(key) for key in a.keys()|b.keys() if a.get(key)!=b.get(key)}
+
+
+def append_containing(owner,section,offset):
+    require_current()
+    if owner.store.get(owner.tree,owner.owner+'\x1froutine_extent_schema')!=APPEND_SCHEMA:return None
+    if section!=0 or type(offset) is not int or not 0<=offset<1<<32:return set()
+    base=append_prefix(owner.owner)
+    prefixes=[base+f'{depth:02}:{offset >> (32-depth):08x}'+'\x1f' for depth in range(33)]
+    selection=owner.store.select_ranges(owner.tree,prefixes)
+    result=set();binding={k:owner.manifest['header'][k] for k in ('input','backend_sha256','context')}
+    for prefix in prefixes:
+        for key,row in selection.items(owner.store,owner.tree,prefix):
+            value=owner.store.value(key,row)
+            if (value.get('binding')!=binding or value.get('closed') is not True or
+                value.get('name')!=PREFIX+f"{value['start']:08x}" or
+                key!=prefix+f"{value['start']:08x}" or
+                not value['start']<=offset<value['end'] or
+                prefix[len(base):-1] not in cells(value['start'],value['end'])):
+                raise ValueError('routine interval differs from accepted owner extent')
+            owner._loaded['routine_extent',value['start']]=value
+            result.add(value['start'])
+    return result
+
+
+def require_append_contributions(current,changes):
+    """No caller may publish an interval without its complete native owner."""
+    from .definition_append_current import rk,SEP
+    from .definition_generation_proof import PREFIX as GENERATIONS
+    before={};after={};affected=set()
+    for key,value in changes.items():
+        parts=key.split(SEP,3)
+        if (len(parts)!=4 or parts[:2]!=[current.owner,'r'] or parts[3]!='$' or
+            not parts[2].startswith((PREFIX,GENERATIONS))):continue
+        old=current.store.get(current.tree,key)
+        a=append_contribution(current.owner,parts[2],None if old is None else old['body'])
+        b=append_contribution(current.owner,parts[2],None if value is None else value['body'])
+        before.update(a);after.update(b);affected.update(a.keys()|b.keys())
+    routes={key for key in changes if key.startswith(append_prefix(current.owner))}
+    for key in affected|routes:
+        if before.get(key)==after.get(key) and key not in routes:continue
+        actual=changes[key] if key in changes else current.store.get(current.tree,key)
+        if actual!=after.get(key):raise ValueError('incomplete owned routine extent contribution')
