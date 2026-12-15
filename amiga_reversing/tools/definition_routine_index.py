@@ -179,15 +179,22 @@ def append_contribution(owner,name,value):
         if record.get('schema') not in (ROUTINE_SCHEMA,CONTROL_SCHEMA):continue
         summary=detail(record)
         if binding is not None:
-            expected={k:binding[k] for k in ('input','backend_sha256','context')}
+            required={'input','backend_sha256','context'}
             declared=summary.get('binding')
             if isinstance(declared,dict) and set(declared)=={'generation_binding'}:
-                if set(declared['generation_binding'])!=set(expected):continue
-            elif declared!=expected:
+                fields=set(declared['generation_binding'])
+                if not required<=fields or not fields<=binding.keys():continue
+            elif (not isinstance(declared,dict) or not required<=declared.keys() or
+                  any(binding.get(k)!=v for k,v in declared.items())):
                 # A fault/stale-proof writer may retain invalid evidence, but
                 # cannot refresh that evidence into a positive extent claim.
                 continue
-            summary['binding']=expected
+            summary['binding']={k:binding[k] for k in required}
+        else:
+            declared=summary.get('binding',{})
+            if not {'input','backend_sha256','context'}<=declared.keys():continue
+            if 'member' in declared and declared['member']!=owner:continue
+            summary['binding']={k:declared[k] for k in ('input','backend_sha256','context')}
         start,end=summary['start'],summary['end']
         if member!=PREFIX+f'{start:08x}':raise ValueError('routine producer key differs from extent')
         for coordinate in cells(start,end):

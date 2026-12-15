@@ -216,3 +216,15 @@ def test_cold_attribution_does_not_refresh_incompatible_generation_binding(tmp_p
             pin=current.store.commit(changes,expected=current.root_binding)
         with accepted_owner(fixture,revision=pin) as held:
             assert intervals.containing(held,0,8)==set()
+
+
+def test_region_binding_retains_canonical_owner_without_cold_proof_translation():
+    from amiga_reversing.tools import definition_routine_index as intervals,definition_resources as resources
+    with resources.operation():
+        binding={'input':{'sha256':'a'},'backend_sha256':'b','context':{},'member':'main'}
+        name='source_routine_boundaries/00000000'
+        record={'schema':'accepted-scalar-routine-v1','start':0,'end':4,'closed':True,
+                'binding':{'generation_binding':sorted(binding)}}
+        generation={'members':{name:record},'binding':binding}
+        assert intervals.append_contribution('main','source_region_generation/0',generation)
+        assert not intervals.append_contribution('main',name,{**record,'binding':{**binding,'member':'overlay'}})
