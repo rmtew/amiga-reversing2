@@ -1174,7 +1174,12 @@ def save(current,directory,source,intents,comments,pending):
     if hasattr(current,'logical_claim'):
         from .definition_physical_participant import prepare_result
         inputs=AcceptedPhysicalBinding(current,intents[0][1],directory,source)
-        artifact,captured,_=checkpoint.reconcile_artifact(inputs.candidate,current.original,accepted_preimage=inputs.before,accepted_inputs=inputs)
+        try:artifact,captured,_=checkpoint.reconcile_artifact(inputs.candidate,current.original,accepted_preimage=inputs.before,accepted_inputs=inputs)
+        except WiderAnalysisRequired as refusal:
+            # An admitted participant may not conceal incomplete output by
+            # replaying its owner. Keep the old accepted root and report the
+            # missing ownership; a broader producer must own it explicitly.
+            raise ValueError('accepted physical producer output is incomplete: '+str(refusal)) from refusal
         with contextlib.closing(artifact):profile=dict(artifact._definition_profile)
         batch,work=prepare_result(inputs,captured['accepted_program_replacement'],comments)
         del captured
