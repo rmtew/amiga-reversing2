@@ -342,7 +342,7 @@ class NativePlan:
         self.body_name_sites={(r['section'],r['offset'],r['size']) for r in generation.get('body_bindings',{}).get('rows',[]) if r['state']=='complete' and r['uses']}
         # The kernel reports these real declaration consumers, but this
         # source-cell slice does not yet own their replacement contribution.
-        self.complete_names=not unknown_bodies and not any(u['kind']==2 and u['field']==1 for u in generation['uses'])
+        self.complete_names=not self.include_paths and not unknown_bodies and not any(u['kind']==2 and u['field']==1 for u in generation['uses'])
         if any(u['kind']==4 and u['field'] in (3,4) for u in generation['uses']):self.complete_names=False
         by_symbol=defaultdict(list);claim_targets={};site_counts=defaultdict(int);label_roles={}
         for index,row in enumerate(generation['globals']['labels']):

@@ -130,6 +130,8 @@ def test_normal_include_identity_is_current_and_frozen_input(tmp_path,monkeypatc
         c=Session(origin,f);base=c.call('state',migrate_current_definitions=True)['revision'];before=c.call('export')['source_text']
         with accepted_owner(f) as current:
             assert current.manifest['header']['source_imports']==[{'path':'hardware/custom.i','sha256':__import__('hashlib').sha256(original).hexdigest(),'size':len(original)}]
+            from amiga_reversing.tools import definition_binding_program as bindings
+            assert bindings.state(current)['source_names']=='unknown','include exports were inferred complete-empty'
         def change():target.write_bytes(bytes([original[0]^1])+original[1:])
         if damage=='during_save':
             publish=AppendCurrent.publish_batch
@@ -188,3 +190,48 @@ def test_local_binding_moved_root_conflict_and_scope_refusal(tmp_path,monkeypatc
             assert fresh.call('state')['revision']==note['revision']
             fresh.call('rollback',expected_revision=note['revision'],action_id=note['action']['action_id'])
             assert fresh.call('state')['revision']==base and fresh.call('export')['source_text']==before
+
+
+def test_native_include_only_program_keeps_export_namespace_unknown(tmp_path):
+    from amiga_reversing.tools import definition_binding_program as bindings
+    path=tmp_path/'plain.s';path.write_text(' SECTION code,code\n ORG $1000\n rts\n')
+    with fixture_backend('append-first'),project_fixture(source_path=path) as f,real_server() as origin:
+        Session(origin,f).call('state',migrate_current_definitions=True)
+        with accepted_owner(f) as current:
+            document=current.document()
+            plain,_=bindings.full_input(document,current);assert plain.global_names_complete
+            document['source_globals']['declarations'].append({'kind':4,'name':'hardware/custom.i'})
+            imported,_=bindings.full_input(document,current)
+            assert imported.include_paths==['hardware/custom.i']
+            assert bindings.source_imports(imported)
+            assert not imported.global_names_complete,'file availability is not complete exported-name coverage'
+
+
+def test_intact_sdk_save_and_current_frozen_reads_account_dependency(tmp_path,record_property):
+    from tests.restore_workflow.asset_pointer_selections import ASM as DATA_ASM
+    from tests.restore_workflow.scope import measured,set_phase
+    path=tmp_path/'sdk.s';path.write_text(DATA_ASM)
+    fields={'seeded_entities':[dict(type='data',hunk=0,addr=a,end=b,unit='word' if a==14 else 'byte',subtype='copper_list' if a==14 else 'raw',name=n,seed_origin='manual_analysis',review_status='seeded',citation='Explicit public imported layout.') for a,b,n in ((14,30,'Payload'),(30,42,'PointerCells'),(42,46,'Neighbour'))]}
+    with fixture_backend('append-first'),project_fixture(source_path=path,metadata_fields=fields) as f,real_server() as origin:
+        c=Session(origin,f)
+        with measured() as admission:
+            set_phase('sdk_admission');base=c.call('state',migrate_current_definitions=True)['revision']
+        before=c.call('export')['source_text']
+        with pytest.raises(OperationRefusal,match='unknown source-name'):
+            mutate(c,'label.rename',{'name':'color00'},offset=0,row_kind='label')
+        assert c.call('state')['revision']==base
+        with measured(read_sets=True,allocation_counts=True) as work:
+            set_phase('sdk_save');saved=mutate(c,'comment.edit',{'text':'Exact imported input.'},offset=0)
+            set_phase('sdk_current');view=c.call('inspect',source_offset=0,expected_revision=saved['revision'],include_outgoing_references=True)
+        assert view['revision']==saved['revision']
+        assert sum(p.get('source_import_auth_bytes_under_lock',0) for k,p in work.items() if not k.startswith('__'))>=3063
+        assert sum(p.get('native_tool_auth_read_bytes_under_lock',0) for k,p in work.items() if not k.startswith('__'))>0
+        control={}
+        with fresh_server(profile_scope='read_sets',scope_control=control) as (new_origin,cold):
+            fresh=Session(new_origin,f);control['mark']('sdk_cold_current')
+            assert fresh.call('inspect',source_offset=0,expected_revision=saved['revision'])['revision']==saved['revision']
+            control['mark']('sdk_cold_frozen');assert fresh.call('export',revision=base)['source_text']==before
+        assert sum(p.get('source_import_auth_bytes',0) for k,p in cold['definition_scope'].items() if not k.startswith('__'))>0
+        c.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'])
+        assert c.call('state')['revision']==base
+        record_property('sdk_dependency_work',json.dumps({'admission':admission,'save_current':work,'cold_current_frozen':cold['definition_scope']}))
