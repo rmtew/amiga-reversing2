@@ -285,6 +285,7 @@ class NativePlan:
         self.owner,self.current=owner,current;self.generation=generation
         self.declaration_producers=declaration_producers
         self.names={};self.ids={};self.cells=defaultdict(list);self.body_complete=False;self.nominal_symbols={};self.unknown_bodies=unknown_bodies
+        self.body_name_sites={(r['section'],r['offset'],r['size']) for r in generation.get('body_bindings',{}).get('rows',[]) if r['state']=='complete' and r['uses']}
         # The kernel reports these real declaration consumers, but this
         # source-cell slice does not yet own their replacement contribution.
         self.complete_names=not unknown_bodies and not any(u['kind']==2 and u['field']==1 for u in generation['uses'])
@@ -591,9 +592,16 @@ def finish(owner,name,rows,metadata,result,*,current=None,plan=None,definition_o
             ident=ident or (claim.get('binding_subject') if isinstance(claim,dict) else None)
             if name=='policy/seeded_entities' and ident is not None:
                 target=['source',row.get('hunk') or 0,row['addr']]
-                imported=isinstance(claim,dict) and claim.get('binding_subject')==ident and claim.get('target_subject')==target
-                produced=active is not None and any(active.ids.get(i)==ident and symbol['origin']==1 and [symbol['section'],symbol['offset']]==target[1:] for i,symbol in enumerate(active.generation['symbols']))
-                if not (imported or produced):ident=None
+                if active is not None:
+                    scope=(target[1],target[2],row.get('end',row['addr'])-row['addr'])
+                    qualified=scope in active.body_name_sites and any(active.ids.get(i)==ident and symbol['origin']==1 and [symbol['section'],symbol['offset']]==target[1:] for i,symbol in enumerate(active.generation['symbols']))
+                else:qualified=False
+                # A selected replacement borrows the exact admitted primary's
+                # proof, not a spelling match from an unrelated native plan.
+                if current is not None and isinstance(claim,dict) and claim.get('target_subject')==target:
+                    prior=current.access.metadata(current.tree,rk(owner,name,key))
+                    qualified=qualified or isinstance(prior,dict) and prior.get('name_binding')==ident
+                if not qualified:ident=None;m.pop('name_binding',None)
             value=copy.deepcopy(row)
             if ident is None:
                 if name!='policy/seeded_entities':raise ValueError('authored name lacks an owned definition contribution')
@@ -755,6 +763,10 @@ def prepare_rename(current,directory,source,intents,comments,pending):
         a,b=before['seeded_entities'],fields['seeded_entities']
         if len(a)!=1 or len(b)!=1 or a[0].get('addr')!=offset or a[0].get('type')!='data' or a[0].get('name')!=old or b[0].get('name')!=new or {k:v for k,v in a[0].items() if k!='name'}!={k:v for k,v in b[0].items() if k!='name'}:
             raise ValueError('data-head naming needs one unchanged physical assertion')
+    if 'seeded_entities' in fields:
+        from .definition_physical_policy import key as physical_key
+        header=current.access.metadata(current.tree,rk(current.owner,'policy/seeded_entities',physical_key('seeded_entities',before['seeded_entities'][0])))
+        if (header or {}).get('name_binding')!=ident:raise ValueError('data-head naming requires its complete owned policy contribution')
     after=copy.deepcopy(rows);after[0][field]=new
     if field=='name':
         after[0].pop('name_is_generated',None)
