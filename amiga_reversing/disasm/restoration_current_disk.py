@@ -130,6 +130,12 @@ def admit(directory, body, *, project_root, fault=None):
 
 
 def _open(directory, body, project_root, *, revision=None):
+    from . import restoration_append as append
+    if append.installed(directory):
+        current=append.open_current(directory,body,project_root,selection=revision)
+        if getattr(current.store,'project',None) is None:raise ValueError('accepted disk project required')
+        project=current.store.project
+        return project,project.callable_owner_values,current.store.media_paths
     project=ProjectDefinitions.open(_root(directory),directory,project_root,revision=revision)
     if project.record.get('tool_authority') is not None:
         from amiga_reversing.tools.definition_resources import current

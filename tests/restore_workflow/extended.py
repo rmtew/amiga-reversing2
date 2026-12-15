@@ -49,19 +49,21 @@ def data_owner(parent):
             # for the normal save/export above. Empty optional diagnostics fail.
             from amiga_reversing.disasm import restoration_current_disk as disk
             from amiga_reversing.tools import definition_checkpoint as dc
-            project,values,_=disk._open(directory,{},ROOT)
-            source=project.plan._member_source('palette',values)
-            owner=project.open_owner('palette',source.path);document=owner.document()
-            check(document['context']['entry_address'] is None and not document['definitions']['spans'],
-                  'typed data save invented code')
-            units=[u for u in document['source_selections'] if u['source_offset']==0]
-            check(units and units[0]['kind']=='structured_data' and 'PalettePair' in str(units[0].get('selected_owner')),
-                  'saved native source unit is not the actual typed record')
-            clean,artifact,_=dc.migrate(source.path,document['policy'],member='palette',source_revision='clean-data-owner',
-                load_address=0x2000,entry_address=None,capture_source_definitions=True)
-            with contextlib.closing(artifact):text=artifact.inline_source_text_with_profile()[0]
-            check(files['palette.s'].decode().replace('\r\n','\n').endswith(text.replace('\r\n','\n')),'data source differs from clean native projection')
-            check(clean['source_selections']==document['source_selections'],'data facts differ from clean native analysis')
+            from amiga_reversing.tools import definition_resources as resources
+            with resources.operation():
+                project,values,_=disk._open(directory,{},ROOT)
+                source=project.plan._member_source('palette',values)
+                owner=project.open_owner('palette',source.path);document=owner.document()
+                check(document['context']['entry_address'] is None and not document['definitions']['spans'],
+                      'typed data save invented code')
+                units=[u for u in document['source_selections'] if u['source_offset']==0]
+                check(units and units[0]['kind']=='structured_data' and 'PalettePair' in str(units[0].get('selected_owner')),
+                      'saved native source unit is not the actual typed record')
+                clean,artifact,_=dc.migrate(source.path,document['policy'],member='palette',source_revision='clean-data-owner',
+                    load_address=0x2000,entry_address=None,capture_source_definitions=True)
+                with contextlib.closing(artifact):text=artifact.inline_source_text_with_profile()[0]
+                check(files['palette.s'].decode().replace('\r\n','\n').endswith(text.replace('\r\n','\n')),'data source differs from clean native projection')
+                check(clean['source_selections']==document['source_selections'],'data facts differ from clean native analysis')
             with fresh_server() as (origin,work):
                 fresh=type(parent)(origin,fixture);fresh.requests=parent.requests
                 check(fresh.call('export')['package']==exported['package'],'typed data owner lost after fresh reopen')

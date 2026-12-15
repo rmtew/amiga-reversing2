@@ -25,7 +25,7 @@ def data_owner(tmp_path,disk):
             root=Path(tempfile.mkdtemp(prefix='restore_data_contribution_',dir=ROOT/'targets'));root.rmdir()
             _,root,paths,_=fixture(tmp_path,project_root=ROOT,target_name=root.name)
             stack.callback(shutil.rmtree,root,ignore_errors=True)
-            f={'root':root,'target':root.name};route={'member_id':'palette'};admit={'media_paths':paths}
+            f={'root':root,'target':root.name,'media_paths':paths};route={'member_id':'palette'};admit={'media_paths':paths}
         else:
             path=tmp_path/'data.s';path.write_text(' SECTION code,code\n ORG $1000\n dc.b 1,2,3,4\n')
             f=stack.enter_context(project_fixture(source_path=path,metadata_fields={'seeded_code_labels':[]}))
@@ -35,29 +35,21 @@ def data_owner(tmp_path,disk):
         yield f,route,admit
 
 
-def owner(f,disk):
-    if not disk:
-        from amiga_reversing.disasm.restoration_current import open_current
-        return open_current(f['root'],project_root=ROOT)
-    from amiga_reversing.disasm import restoration_current_disk as current
-    project,values,_=current._open(f['root'],{},ROOT)
-    source=project.plan._member_source('palette',values)
-    return project.open_owner('palette',source.path)
-
-
 def clean_agreement(f,disk):
-    current=owner(f,disk);document=current.document()
-    assert document['context']['entry_address'] is None
-    assert document['definitions']['spans']==[]
-    assert not any(r['kind'] in (1,2) for r in document['definitions']['facts'])
-    clean,artifact,_=dc.migrate(current.original,document['policy'],member=document['member'],
-        source_revision='independent-data-owner',load_address=document['context']['load_address'],
-        entry_address=None,capture_source_definitions=True)
-    with contextlib.closing(artifact):
-        assert clean['source_selections']==document['source_selections']
-        for family in ('facts','spans','labels','label_requests','relative_dispatches'):
-            assert Counter(json.dumps(x,sort_keys=True) for x in clean['definitions'][family])==Counter(
-                json.dumps(x,sort_keys=True) for x in document['definitions'][family]),family
+    from tests.restore_workflow.fixture import accepted_owner
+    with accepted_owner(f,member_id='palette' if disk else None) as current:
+        document=current.document()
+        assert document['context']['entry_address'] is None
+        assert document['definitions']['spans']==[]
+        assert not any(r['kind'] in (1,2) for r in document['definitions']['facts'])
+        clean,artifact,_=dc.migrate(current.original,document['policy'],member=document['member'],
+            source_revision='independent-data-owner',load_address=document['context']['load_address'],
+            entry_address=None,capture_source_definitions=True)
+        with contextlib.closing(artifact):
+            assert clean['source_selections']==document['source_selections']
+            for family in ('facts','spans','labels','label_requests','relative_dispatches'):
+                assert Counter(json.dumps(x,sort_keys=True) for x in clean['definitions'][family])==Counter(
+                    json.dumps(x,sort_keys=True) for x in document['definitions'][family]),family
 
 
 @pytest.mark.parametrize('disk',[False,True],ids=['raw','disk'])

@@ -374,7 +374,8 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
             definition_before={**candidate,'policy':dict(policy)}
             metadata, intent = reduce_definition_type_intent(
                 directory, TargetMetadata.from_dict(policy), command, parameters,
-                binary_source=source, intent_identity='current_definition:'+current.revision)
+                binary_source=source, intent_identity='current_definition:'+current.revision,
+                accepted_owner=current.manifest['header']['member'] if getattr(current.store,'backend',None)=='append-first' else None)
             del metadata
             policy.update(json.loads(dc.canonical(intent['changed_definition_fields'])))
             names=intent.get('renamed_type_identities',{})
