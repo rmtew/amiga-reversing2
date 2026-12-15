@@ -42,6 +42,7 @@ int accepted_start_at(const M68kDecodeSectionIR *section, const uint8_t *accepte
 
 uint32_t lookup_code_block_start_before_or_at(const M68kRenderLookup *lookup, size_t section_index,
     uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return 0U;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->block_start_before_or_at == NULL ||
       lookup->block_start_before_or_at_extents == NULL ||
       lookup->block_start_before_or_at[section_index] == NULL ||
@@ -356,7 +357,7 @@ int m68k_analysis_render_lookup_append_cfg_for_section(const M68kRenderLookup *l
   uint32_t offset = 0U;
   int result = -1;
   if (section == NULL || scratch_arena == NULL || section_analysis == NULL) return -1;
-  render_extent = render_section_extent(section);
+  render_extent = render_source_metadata_extent(section);
   if (render_extent == 0U) return 0;
   scratch_mark = arena_mark(scratch_arena);
   block_starts = (uint8_t *)arena_calloc(scratch_arena, render_extent, sizeof(*block_starts));
@@ -472,6 +473,7 @@ int lookup_label_statement_ref_is_semantic_runtime_data(const M68kRenderLookup *
 }
 
 static int lookup_label_has_target_ref(const M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return 0;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->label_target_refs == NULL ||
       lookup->label_target_ref_extents == NULL || offset > lookup->label_target_ref_extents[section_index] ||
       lookup->label_target_refs[section_index] == NULL) {
@@ -574,7 +576,7 @@ int m68k_analysis_render_lookup_append_labels_for_section(const M68kRenderLookup
   uint32_t offset;
   uint32_t render_extent;
   if (lookup == NULL || section == NULL || section_analysis == NULL) return -1;
-  render_extent = render_section_extent(section);
+  render_extent = render_source_metadata_extent(section);
   for (offset = 0U; offset < render_extent; ++offset) {
       if (!lookup_should_emit_label_statement(lookup, section, accepted_start, section->section_index, offset))
         continue;
@@ -661,6 +663,7 @@ static int analysis_lookup_has_policy_label(const M68kRenderLookup *lookup, size
 
 static const char *analysis_lookup_object_symbol_label_name(const M68kRenderLookup *lookup,
     size_t section_index, uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return NULL;}
   size_t index;
   const M68kObject *object = lookup != NULL ? lookup->object : NULL;
   if (lookup != NULL && section_index < lookup->section_count && lookup->object_symbol_labels != NULL &&
@@ -1123,7 +1126,7 @@ int m68k_analysis_render_lookup_append_orphan_code_signals_for_section(const M68
   uint32_t offset = 0U;
   if (section == NULL || section_analysis == NULL || accepted_start == NULL || accepted_bytes == NULL) return -1;
   if (section->kind != M68K_SECTION_CODE) return 0;
-  render_extent = render_section_extent(section);
+  render_extent = render_source_metadata_extent(section);
   while (offset < render_extent) {
     const M68kDecodeCandidate *candidate;
     M68kInstructionIR instruction;
@@ -12394,7 +12397,7 @@ static int typed_flow_build_nodes(const M68kDecodeSectionIR *section, const uint
     return -1;
   }
   if (arena == NULL) return -1;
-  render_extent = render_section_extent(section);
+  render_extent = render_source_metadata_extent(section);
   if (render_extent == 0U) return 0;
   for (candidate_index = 0U; candidate_index < section->candidate_count; ++candidate_index) {
     const M68kDecodeCandidate *candidate = &section->candidates[candidate_index];
@@ -16665,6 +16668,7 @@ int m68k_analysis_render_lookup_import_source_analysis_structured_data(M68kRende
 }
 
 void render_lookup_mark_label_target_ref(M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->label_target_refs == NULL ||
       lookup->label_target_ref_extents == NULL || offset > lookup->label_target_ref_extents[section_index] ||
       lookup->label_target_refs[section_index] == NULL) {
@@ -16674,6 +16678,7 @@ void render_lookup_mark_label_target_ref(M68kRenderLookup *lookup, size_t sectio
 }
 
 void render_lookup_mark_label_statement_ref(M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->label_statement_refs == NULL ||
       lookup->label_statement_ref_extents == NULL || offset > lookup->label_statement_ref_extents[section_index] ||
       lookup->label_statement_refs[section_index] == NULL) {
@@ -16683,6 +16688,7 @@ void render_lookup_mark_label_statement_ref(M68kRenderLookup *lookup, size_t sec
 }
 
 void render_lookup_mark_storage_label_target_ref(M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->storage_label_target_refs == NULL ||
       lookup->storage_label_target_ref_extents == NULL ||
       offset > lookup->storage_label_target_ref_extents[section_index] ||
@@ -18256,6 +18262,7 @@ static int accepted_range_has_code_byte(const uint8_t *accepted_bytes, uint32_t 
 }
 
 static int render_lookup_mark_label(M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return 0;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->labels == NULL ||
       lookup->label_extents == NULL || lookup->labels[section_index] == NULL ||
       offset > lookup->label_extents[section_index]) {
@@ -21019,7 +21026,7 @@ int m68k_analysis_render_lookup_append_platform_call_facts_for_section(M68kSourc
       section_array_index >= decode->section_count) {
     return 0;
   }
-  render_extent = render_section_extent(section);
+  render_extent = render_source_metadata_extent(section);
   while (offset < render_extent) {
     platform_state_apply_policy_register_seeds(platform_state, policy, section->section_index, offset);
     if (accepted_start_at(section, accepted_start_all[section_array_index], offset)) {

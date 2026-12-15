@@ -66,6 +66,10 @@ typedef struct M68kDecodeSectionIR {
   /* Selected analysis borrows immutable candidate coordinates as presence.
    * Tokens are caller-owned for the duration of a synchronous analysis. */
   uint8_t selected_decode;
+  /* Certified source-metadata prefix; zero means the ordinary full domain.
+   * Raw byte size/address mapping are unchanged. A query beyond this loan
+   * is unknown and must fail the selected generation. */
+  uint32_t selected_source_extent;
   const uint8_t *selected_presence_token, *region_presence_token;
   uint32_t region_presence_start, region_presence_end;
 } M68kDecodeSectionIR;

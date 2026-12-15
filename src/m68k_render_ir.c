@@ -6003,7 +6003,7 @@ static int plan_rendered_label_statements(M68kRenderIRPreview *preview, const M6
     if (source_section_index > UINT32_MAX) goto cleanup;
     size_t cursor = source_label_obligations_lower_bound(obligations, obligation_count,
       (uint64_t)source_section_index << 32U);
-    for (offset = 0U; offset < render_section_extent(section); ++offset) {
+    for (offset = 0U; offset < render_source_metadata_extent(section); ++offset) {
       uint64_t key = ((uint64_t)source_section_index << 32U) | offset;
       while (cursor < obligation_count && obligations[cursor] < key) ++cursor;
       int declared = cursor < obligation_count && obligations[cursor] == key;
@@ -6129,7 +6129,7 @@ static int plan_rendered_copper_equate_expressions(M68kRenderIRPreview *preview,
           candidate = ownership.structured_item;
           if (candidate == NULL || !structured_data_item_is_copper_list(candidate) ||
               !structured_data_item_is_render_candidate(lookup, decode_section, accepted_bytes[decode_index],
-                render_section_extent(decode_section), candidate->offset, candidate,
+                render_source_metadata_extent(decode_section), candidate->offset, candidate,
                 &preview->asm_source_plan)) continue;
           item = candidate;
           break;
@@ -6242,7 +6242,7 @@ static int plan_rendered_structured_pointer_expressions(M68kRenderLookup *lookup
     return -1;
   for (section_index = 0U; section_index < decode->section_count; ++section_index) {
     const M68kDecodeSectionIR *section = &decode->sections[section_index];
-    uint32_t render_extent = render_section_extent(section);
+    uint32_t render_extent = render_source_metadata_extent(section);
     uint32_t offset = 0U;
     while (offset < render_extent) {
       const M68kDecodeCandidate *candidate = NULL;
@@ -7764,6 +7764,19 @@ static int rendered_text_reencodes_original_bytes(const char *text, const M68kIn
   return memcmp(encoded_bytes, raw_bytes, raw_size) == 0;
 }
 
+/* A source loan limits metadata, never the authenticated original bytes.
+ * All full producers retain their original domain. Selected consumers may
+ * neither infer absence nor silently drop a newly discovered outside target. */
+uint32_t render_source_metadata_extent(const M68kDecodeSectionIR *section) {
+  return section && section->selected_source_extent ? section->selected_source_extent : render_section_extent(section);
+}
+int render_lookup_require_source_offset(const M68kRenderLookup *lookup,size_t section,uint32_t offset) {
+  if(lookup && lookup->selected_source_extent && (section || offset>lookup->selected_source_extent)) {
+    ((M68kRenderLookup *)lookup)->source_domain_error=1;return 0;
+  }
+  return 1;
+}
+
 Arena *render_lookup_arena(M68kRenderLookup *lookup) {
   if (lookup == NULL) return NULL;
   if (lookup->arena == NULL) {
@@ -7795,6 +7808,7 @@ void *render_lookup_grow_array(M68kRenderLookup *lookup, const void *old_items, 
 
 void render_lookup_mark_boundary_flag(M68kRenderLookup *lookup, size_t section_index, uint32_t offset,
     uint16_t flag) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return;}
   if (lookup == NULL || flag == M68K_RENDER_BOUNDARY_NONE || section_index >= lookup->section_count ||
       lookup->render_boundary_flags == NULL || lookup->render_boundary_extents == NULL ||
       offset > lookup->render_boundary_extents[section_index] ||
@@ -7805,6 +7819,7 @@ void render_lookup_mark_boundary_flag(M68kRenderLookup *lookup, size_t section_i
 }
 
 uint16_t render_lookup_boundary_flags(const M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return M68K_RENDER_BOUNDARY_NONE;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->render_boundary_flags == NULL ||
       lookup->render_boundary_extents == NULL || offset > lookup->render_boundary_extents[section_index] ||
       lookup->render_boundary_flags[section_index] == NULL) {
@@ -7814,6 +7829,7 @@ uint16_t render_lookup_boundary_flags(const M68kRenderLookup *lookup, size_t sec
 }
 
 static void render_lookup_set_label(M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->labels == NULL ||
       lookup->label_extents == NULL || offset > lookup->label_extents[section_index] ||
       lookup->labels[section_index] == NULL) {
@@ -7854,6 +7870,7 @@ static const char *lookup_policy_label_name(const M68kRenderLookup *lookup, size
 
 static const char *lookup_object_symbol_label_name(const M68kRenderLookup *lookup, size_t section_index,
     uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return NULL;}
   size_t index;
   const M68kObject *object = lookup != NULL ? lookup->object : NULL;
   if (lookup != NULL && section_index < lookup->section_count && lookup->object_symbol_labels != NULL &&
@@ -8383,6 +8400,7 @@ static int render_lookup_build_mode(M68kRenderLookup *lookup, const M68kObject *
   lookup->object = object;
   lookup->policy = policy;
   lookup->control_facts = facts;
+  if(decode->section_count==1)lookup->selected_source_extent=decode->sections[0].selected_source_extent;
   lookup->region_only=definitions_only==2;
   if (policy) {
     for (uint16_t i = 0U; i < policy->custom_struct_count; ++i)
@@ -8472,9 +8490,9 @@ static int render_lookup_build_mode(M68kRenderLookup *lookup, const M68kObject *
       lookup->runtime_address_ref_indices == NULL || lookup->runtime_address_ref_index_extents == NULL)
     goto oom;
   for (section_index = 0U; section_index < decode->section_count; ++section_index) {
-    uint32_t label_extent = definitions_only==2 ? 0 : render_section_extent(&decode->sections[section_index]);
+    uint32_t label_extent = definitions_only==2 ? 0 : render_source_metadata_extent(&decode->sections[section_index]);
     uint32_t block_start_extent = label_extent;
-    uint32_t relocation_extent = definitions_only==2 ? 0 : decode->sections[section_index].size;
+    uint32_t relocation_extent = definitions_only==2 ? 0 : decode->sections[section_index].selected_source_extent ? decode->sections[section_index].selected_source_extent : decode->sections[section_index].size;
     uint32_t anchor_extent = relocation_extent, comment_extent = relocation_extent;
     uint32_t runtime_ref_extent = relocation_extent;
     lookup->label_extents[section_index] = label_extent;
@@ -9540,6 +9558,7 @@ int lookup_source_offset_is_materialized_runtime_range_start(const M68kRenderLoo
 
 static int lookup_source_offset_is_block_start(const M68kRenderLookup *lookup, size_t section_index,
     uint32_t source_offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,source_offset)){return 0;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->block_starts == NULL ||
       lookup->block_start_extents == NULL || lookup->block_starts[section_index] == NULL ||
       source_offset >= lookup->block_start_extents[section_index]) {
@@ -9992,6 +10011,7 @@ int lookup_label_has_explicit_name(const M68kRenderLookup *lookup, size_t sectio
 
 static int lookup_label_has_inbound_target_ref(const M68kRenderLookup *lookup, size_t section_index,
     uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return 0;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->label_target_refs == NULL ||
       lookup->label_target_ref_extents == NULL || offset > lookup->label_target_ref_extents[section_index] ||
       lookup->label_target_refs[section_index] == NULL) {
@@ -10002,6 +10022,7 @@ static int lookup_label_has_inbound_target_ref(const M68kRenderLookup *lookup, s
 
 int lookup_label_has_statement_ref(const M68kRenderLookup *lookup, size_t section_index,
     uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return 0;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->label_statement_refs == NULL ||
       lookup->label_statement_ref_extents == NULL || offset > lookup->label_statement_ref_extents[section_index] ||
       lookup->label_statement_refs[section_index] == NULL) {
@@ -10012,6 +10033,7 @@ int lookup_label_has_statement_ref(const M68kRenderLookup *lookup, size_t sectio
 
 static int lookup_storage_label_has_inbound_target_ref(const M68kRenderLookup *lookup, size_t section_index,
     uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return 0;}
   if (lookup == NULL || section_index >= lookup->section_count || lookup->storage_label_target_refs == NULL ||
       lookup->storage_label_target_ref_extents == NULL ||
       offset > lookup->storage_label_target_ref_extents[section_index] ||
@@ -10022,6 +10044,7 @@ static int lookup_storage_label_has_inbound_target_ref(const M68kRenderLookup *l
 }
 
 int lookup_has_renderable_label(const M68kRenderLookup *lookup, size_t section_index, uint32_t offset) {
+  if(!render_lookup_require_source_offset(lookup,section_index,offset)){return 0;}
   M68kRenderRangeOwnershipView ownership_at_offset;
   M68kRenderRangeOwnershipView covering_ownership;
   const M68kAnalysisStructuredDataItem *covering_item = NULL;
@@ -12664,7 +12687,7 @@ static int plan_rendered_instruction_expressions(M68kRenderIRPreview *preview, M
   for (section_index = 0U; section_index < decode->section_count; ++section_index) {
     const M68kDecodeSectionIR *section = &decode->sections[section_index];
     uint32_t offset = 0U;
-    uint32_t render_extent = render_section_extent(section);
+    uint32_t render_extent = render_source_metadata_extent(section);
     while (offset < render_extent) {
       const M68kDecodeCandidate *candidate;
       M68kInstructionIR instruction;

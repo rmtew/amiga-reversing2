@@ -60,6 +60,7 @@ def test_normal_physical_update_consumes_accepted_exact_root_preimage(record_pro
         assert 'accepted_program_work' in profile,json.dumps(profile)
         work=profile['accepted_program_work']
         assert work.get('semantic_runs',2)==1,'accepted exact-root preimage was solved and captured again'
+        assert work['native_working_set']=={'lookup_extent':46,'original_extent':46,'coverage':'certified-prefix','code_map_extent':46}
         assert work['preimage']['physical_pin']['revision']==base
         assert work['preimage']['owned_source_cells']>0 and work['preimage']['owned_observation_sites']>0
         cases.clean_reopen_agreement(c)
@@ -117,7 +118,7 @@ def test_normal_new_physical_reader_refuses_staged_preimage_without_losing_foreg
             patch.setattr(dc,'reconcile_artifact',held)
             a=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
                 'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'},wait_ready=False)
-            assert entered.wait(15)
+            assert entered.wait(15),c.complete(a)
             try:
                 foreground=cases.mutate(other,'target.code.seed',{'hunk':0,'addr':46,'name':'new_physical_reader'})
                 view=other.call('inspect',source_offset=50,expected_revision=foreground['revision'],include_outgoing_references=True)
@@ -149,7 +150,7 @@ def test_incomplete_after_contribution_refuses_without_owner_replay_and_preserve
             patch.setattr(records,'reconcile_owned_binding',missing);patch.setattr(AppendCurrent,'document',no_document)
             pending=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
                 'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'},wait_ready=False)
-            assert entered.wait(15)
+            assert entered.wait(15),c.complete(pending)
             try:
                 foreground=cases.mutate(other,'comment.edit',{'text':'Retained while after-state ownership is incomplete.'},offset=12)
                 view=other.call('inspect',source_offset=12,expected_revision=foreground['revision'],include_outgoing_references=True)
@@ -258,7 +259,7 @@ def test_foreground_note_composes_while_array_projection_is_running(monkeypatch,
             patch.setattr(dc,'reconcile_artifact',first);patch.setattr(participant,'produce',propagation)
             a=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
                 'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'},wait_ready=False)
-            assert entered.wait(15)
+            assert entered.wait(15),c.complete(a)
             try:
                 b=cases.mutate(second,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
                     'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
@@ -290,7 +291,7 @@ def test_array_frontier_keeps_real_foreground_conflict(monkeypatch,interference,
             patch.setattr(dc,'reconcile_artifact',first);patch.setattr(participant,'produce',propagation)
             a=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
                 'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'},wait_ready=False)
-            assert entered.wait(15)
+            assert entered.wait(15),c.complete(a)
             try:b=cases.mutate(other,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
                 'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
             finally:release.set()
@@ -380,7 +381,7 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
             patch.setattr(dc,'reconcile_artifact',gate)
             a=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
                 'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'},wait_ready=False)
-            assert entered.wait(15)
+            assert entered.wait(15),c.complete(a)
             try:
                 set_phase('array_foreground')
                 b=cases.mutate(other,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
@@ -412,6 +413,7 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
                 'allocation_requests':sum(p['native_allocation_calls'] for p in passes),
                 'requested_bytes':sum(p['native_allocation_requested_bytes'] for p in passes),
                 'per_pass':passes,'response_analysis_runs':saved['semantic_analysis_runs']}
+            assert all(p['native_working_set']['lookup_extent']==46 and p['native_working_set']['original_extent']==46+4*count for p in passes)
             assert passes[0]['input_preparation']['uses']==1
             assert all(p['input_preparation']['workspace_allocations']==1 for p in passes)
             if len(passes)>1:
@@ -533,3 +535,29 @@ def test_operation_native_preparation_fault_releases_owned_input(tmp_path,monkey
             'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
         assert saved['revision']!=base
         cases.undo(c,saved['action']);assert c.ready()['revision']==base
+
+
+def test_incomplete_native_metadata_loan_refuses_without_owner_replay(monkeypatch):
+    from amiga_reversing.tools.definition_append_current import AppendCurrent
+    import ctypes as C
+    init=records.AcceptedProgramPreparation.__init__;loans=[]
+    def incomplete(self,*args,**kw):
+        init(self,*args,**kw)
+        configure=self.dll.platform_file_accepted_region_input_coverage_v1
+        configure.argtypes=[C.c_void_p,records.U32];configure.restype=C.c_int
+        # Deliberately omit a real imported label/physical extent, leaving the
+        # raw bytes and host proof unchanged. The native consumer must refuse.
+        assert configure(self.handle,41)==0;loans.append(self)
+    def no_document(*args,**kw):raise AssertionError('incomplete native loan attempted whole-owner replay')
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as f,real_server() as origin:
+        f['offsets']={'records':30,'candidate':38}
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
+        base=c.ready()['revision'];view=c.call('inspect',source_offset=24,expected_revision=base,include_outgoing_references=True)
+        with monkeypatch.context() as patch:
+            patch.setattr(records.AcceptedProgramPreparation,'__init__',incomplete);patch.setattr(AppendCurrent,'document',no_document)
+            with pytest.raises(cases.OperationRefusal,match='incomplete|coverage|wider analysis'):
+                cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+                    'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        assert loans and all(not loan.handle.value for loan in loans)
+        assert c.ready()['revision']==base
+        assert c.call('inspect',source_offset=24,expected_revision=base,include_outgoing_references=True)==view

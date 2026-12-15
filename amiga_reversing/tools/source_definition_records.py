@@ -1963,19 +1963,27 @@ class AcceptedProgramPreparation:
         return freeze([before['member'],before['input'],before['backend_sha256'],before['context'],lo,hi,
             [[u['section_index'],u['source_offset'],u['source_size'],u['instruction_definition'].get('target_cpu',0)] for u in selected],
             before['definitions']['facts'],before['definitions']['label_requests']])
-    def __init__(self,dll,raw,before,selected,lo,hi,defs,io,keep):
+    def __init__(self,dll,raw,before,selected,lo,hi,defs,io,keep,coverage=None):
         from . import definition_resources as resources
         self.frame=resources.current();self.dll=dll;self.raw=raw;self.keep=(defs,io,keep)
-        self.signature=self.subject(before,selected,lo,hi);self.handle=C.c_void_p()
+        self.signature=self.subject(before,selected,lo,hi);self.coverage=coverage;self.handle=C.c_void_p()
         try:create=dll.platform_file_accepted_region_input_create_v1
         except AttributeError as error:raise ValueError('native prepared input requires matching-engine re-admission') from error
         create.argtypes=[C.c_void_p,U32,U32,C.POINTER(Instruction),SIZE,C.POINTER(type(io)),U32,U32];create.restype=C.c_void_p
         self.handle=C.c_void_p(create(C.c_char_p(raw),len(raw),before['context']['load_address'],defs,len(defs),C.byref(io),lo,hi))
         if not self.handle.value:raise ValueError('accepted code/control preparation refused')
+        try:
+            if coverage is not None:
+                configure=dll.platform_file_accepted_region_input_coverage_v1
+                configure.argtypes=[C.c_void_p,U32];configure.restype=C.c_int
+                if coverage[0]!=0 or configure(self.handle,coverage[1]):
+                    raise ValueError('accepted physical native coverage refused')
+        except Exception:
+            self.close();raise
         self.frame.policy_inputs.append(self)
-    def require(self,before,selected,lo,hi):
+    def require(self,before,selected,lo,hi,coverage=None):
         from . import definition_resources as resources
-        if not self.handle.value or resources.current() is not self.frame or self.signature!=self.subject(before,selected,lo,hi):
+        if not self.handle.value or resources.current() is not self.frame or self.coverage!=coverage or self.signature!=self.subject(before,selected,lo,hi):
             raise ValueError('accepted prepared input subject/control/lifetime changed')
     def close(self):
         if self.handle.value:
@@ -2098,9 +2106,10 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
     if any(r.get('entry_offset') in contracts for r in after_policy.get('function_summaries',[])):
         raise WiderAnalysisRequired('authored and inferred call effects overlap')
     after_policy={**after_policy,'function_summaries':[*after_policy.get('function_summaries',[]),*contracts.values()]}
+    coverage=getattr(accepted_inputs,'native_coverage',None)
     preparation=getattr(accepted_inputs,'native_preparation',None) if accepted_inputs is not None else None
     if preparation is not None:
-        preparation.require(before,selected,lo,hi)
+        preparation.require(before,selected,lo,hi,coverage)
         defs,io,(arrays,facts)=preparation.keep
         constructed_control_bytes=0
     else:
@@ -2127,9 +2136,9 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
     began=time.perf_counter();alloc=native_allocation_snapshot(dll)
     try:
         if preparation is None:
-            preparation=AcceptedProgramPreparation(dll,raw,before,selected,lo,hi,defs,io,(arrays,facts))
+            preparation=AcceptedProgramPreparation(dll,raw,before,selected,lo,hi,defs,io,(arrays,facts),coverage)
             if accepted_inputs is not None:accepted_inputs.native_preparation=preparation
-        preparation.require(before,selected,lo,hi)
+        preparation.require(before,selected,lo,hi,coverage)
         with tempfile.TemporaryDirectory(prefix='accepted-owned-region-') as folder:
             paths=[Path(folder)/f'{i}.json' for i in (0,1)]
             serialized_policy_bytes=0
@@ -2294,7 +2303,7 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
         'canonical_capture':[{k:p['generation']['work'][k] for k in ('instruction_array_clone_bytes','instruction_array_adopted','instruction_array_owned_bytes')}
                              for p in result['programs']],
         'source_range':[lo,hi],'projection_code_map_bytes':result['projection_code_map_bytes'],
-        'input_preparation':result['input_preparation'],
+        'input_preparation':result['input_preparation'],'native_working_set':result.get('native_working_set'),
         'ffi_constructed_bytes':constructed_control_bytes+C.sizeof(imported),
         'ffi_retained_control_bytes':C.sizeof(defs)+C.sizeof(io)+C.sizeof(facts)+sum(C.sizeof(v) for v in arrays.values()),
         'serialized_policy_bytes':serialized_policy_bytes,'serialized_output_bytes':serialized_output_bytes,

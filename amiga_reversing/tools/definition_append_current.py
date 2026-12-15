@@ -43,8 +43,8 @@ class LogicalMap(MetadataMap):
         return (k[len(base):] for k in self.current.store.keys(self.current.tree,base))
     def __len__(self):return self.spec['key_count']
     def __getitem__(self,key):
-        selection=self.current.store.select(self.current.tree,(rk(self.current.owner,self.name,key),))
-        m=self.current.access.metadata(self.current.tree,mk(self.current.owner,self.name,key),selection=selection)
+        selection=self.current.access
+        m=selection.metadata(self.current.tree,mk(self.current.owner,self.name,key))
         if m is None:raise KeyError(key)
         return self.selected_descriptor(key,m,selection)
     def selected_descriptor(self,key,m,selection):

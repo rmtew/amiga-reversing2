@@ -229,9 +229,16 @@ class RootReads:
             else:
                 self.prime([key]);self.refs[key]=self.points[key].find(store,tree,key)
         return self.refs[key]
-    def get(self,tree,key,default=None,*,selection=None):
+    def borrow(self,tree,key,selection):
         self.require(tree)
-        if selection is not None and key not in self.refs:self.points[key]=selection
+        if selection is None or selection is self:return
+        # Verify the supplied capability even when this exact-root owner has
+        # already consumed the key. Do not install a self-delegating frontier.
+        ref=selection.find(self.store,tree,key)
+        if key in self.refs and self.refs[key]!=ref:raise ValueError('selected input reference differs')
+        self.refs[key]=ref
+    def get(self,tree,key,default=None,*,selection=None):
+        self.borrow(tree,key,selection)
         if key not in self.values:
             ref=self.find(self.store,tree,key)
             # A prior header/range/floor already owns the lookup proof. Body
@@ -242,8 +249,7 @@ class RootReads:
         value=self.values[key]
         return default if value is None else value
     def metadata(self,tree,key,default=None,*,selection=None):
-        self.require(tree)
-        if selection is not None and key not in self.refs:self.points[key]=selection
+        self.borrow(tree,key,selection)
         if key not in self.headers:
             ref=self.find(self.store,tree,key)
             value=(self.store.primary_header(key,ref)[0] if ref is not None else None) if key in self.observed else self.store.metadata(tree,key,selection=self)

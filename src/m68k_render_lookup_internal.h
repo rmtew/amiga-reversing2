@@ -1071,6 +1071,7 @@ int m68k_render_accepted_region_program(const uint8_t *,uint32_t,uint32_t,
  M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,char **);
 void *m68k_accepted_region_input_create(const uint8_t *,uint32_t,uint32_t,
  const M68kAcceptedInstructionDefinition *,size_t,const M68kDefinitionIO *,uint32_t,uint32_t);
+int m68k_accepted_region_input_coverage(void *,uint32_t);
 void m68k_accepted_region_input_destroy(void *);
 int m68k_render_accepted_region_program_update(void *,const M68kAnalysisPolicy *,
     const M68kRoutineAcceptedCall *,size_t,M68kRoutineDependencySink,void *,char **);
@@ -1127,6 +1128,7 @@ struct M68kRenderLookup {
   M68kRenderSourceDomain *source_domains;
   size_t source_domain_count, source_domain_capacity;
   uint8_t source_domain_pass_done, source_domain_error;
+  uint32_t selected_source_extent; /* exact operation loan, not raw extent */
   uint16_t *tagged_layout_ids; /* Sparse policy index, shared by every flow state. */
   size_t tagged_layout_count;
   M68kRenderScalarReadRelation *scalar_read_relations;
@@ -1535,6 +1537,8 @@ void platform_state_update_after_instruction(M68kRenderPlatformState *state, con
 void platform_state_note_call_result_after_instruction(M68kRenderPlatformState *state,
   const M68kInstructionIR *instruction, const AmigaOsLibraryVectorInfo *vector);
 uint32_t render_section_extent(const M68kDecodeSectionIR *section);
+uint32_t render_source_metadata_extent(const M68kDecodeSectionIR *section);
+int render_lookup_require_source_offset(const M68kRenderLookup *,size_t,uint32_t);
 int render_cfg_candidate_has_fallthrough(const M68kDecodeCandidate *candidate);
 int render_lookup_add_indexed_vector_wrapper_branch_aliases(M68kRenderLookup *lookup,
   const M68kDecodeSectionIR *section, const uint8_t *accepted_start, uint32_t indexed_entry,

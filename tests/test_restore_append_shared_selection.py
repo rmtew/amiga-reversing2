@@ -44,6 +44,11 @@ def test_operation_read_owner_shares_real_point_range_and_order_proofs(tmp_path,
         with pytest.raises(ValueError,match='root/operation'):
             reads.get(changed,'owner/b')
         assert store.read_set(changed).get(changed,'owner/b')['body']==[2]
+        foreign=store.select(changed,['owner/a'])
+        with pytest.raises(ValueError,match='root/operation'):
+            reads.get(tree,'owner/a',selection=foreign)
+        with pytest.raises(ValueError,match='root/operation'):
+            reads.metadata(tree,'owner/a',selection=foreign)
         resources.before_publish()
     assert not reads.refs and not reads.values,'read owner retained payload beyond the request'
     with resources.operation(),pytest.raises(ValueError,match='root/operation'):

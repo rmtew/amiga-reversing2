@@ -76,10 +76,10 @@ def readers(current,spans):
             for n in range(len(coordinate)):paths.add(prefix(current.owner)+f'{sec:08x}:'+coordinate[:n]+SEP)
     selected,claims=range_claims(current,paths)
     if claims[unknown(current.owner)]:raise ValueError('physical unknown/escape barrier; wider participant required')
-    routes={k:current.store.value(k,ref) for k,ref in selected.references.items()}
+    routes={k:current.access.get(current.tree,k) for k in selected.references}
     sites={owned.key(v['producer'][1],v['producer'][2]) for v in routes.values()}
     keys=[rk(current.owner,owned.PROOFS,k) for k in sites]
-    proof_set=current.store.select(current.tree,keys)
+    current.access.prime(keys);proof_set=current.access
     proofs={k:current.access.get(current.tree,rk(current.owner,owned.PROOFS,k),selection=proof_set) for k in sites}
     contributions_by_site={k:contributions(current.owner,k,v['body']) for k,v in proofs.items() if v is not None}
     result={}
@@ -96,7 +96,7 @@ class Claims:
     """One operation-owned typed point/range frontier for a physical result."""
     def __init__(self,current):
         self.frame=resources.current();self.owner=current.owner;self.header=current.manifest['header']
-        self.pin=current.root_binding;self.values={};self.ranges={}
+        self.pin=current.root_binding;self.values={};self.ranges={};self.geometry={}
     def discovery(self,current):
         if self.frame is not resources.current() or self.pin!=current.root_binding or self.owner!=current.owner:
             raise ValueError('physical input discovery exact root/lifetime changed')
@@ -104,6 +104,14 @@ class Claims:
         self.discovery(current)
         if key not in self.values:self.values[key]=current.access.get(current.tree,key)
         return self.values[key]
+    def extent(self,current,key):
+        self.discovery(current)
+        record=current.access.get(current.tree,key)
+        if record is None:raise ValueError('physical metadata owner absent')
+        # The metadata domain needs stable placement, not a stale nominal
+        # binding. Nominal changes are governed by the existing consumer and
+        # array-adjacency frontier and may require a new after contribution.
+        self.geometry[key]={k:v for k,v in record['body'].items() if k!='elements'}
     def range(self,current,path):
         self.discovery(current)
         if path not in self.ranges:self.ranges.update(range_claims(current,[path])[1])
@@ -111,10 +119,15 @@ class Claims:
         if self.frame is not resources.current() or self.owner!=current.owner or self.header!=current.manifest['header']:
             raise ValueError('physical participant owner/lifetime changed')
         wanted={k:v for k,v in self.values.items() if not (derived_code and k.startswith(rk(self.owner,owned.GROUP,'')) and v is not None and v['body'][3]==1)}
-        selected=current.store.select(current.tree,wanted.keys()|set(extra_keys))
-        actual_points={k:current.access.get(current.tree,k,selection=selected) for k in selected.keys}
+        keys=wanted.keys()|set(extra_keys)|self.geometry.keys()
+        current.access.prime(keys)
+        actual_points={k:current.access.get(current.tree,k) for k in keys}
         for k,v in wanted.items():
             if actual_points[k]!=v:raise DefinitionDependencyConflict(['physical input '+k])
+        for key,geometry in self.geometry.items():
+            record=actual_points[key]
+            if record is None or {k:v for k,v in record['body'].items() if k!='elements'}!=geometry:
+                raise DefinitionDependencyConflict(['physical metadata owner placement changed'])
         actual=range_claims(current,self.ranges)[1]
         if actual!=self.ranges:raise DefinitionDependencyConflict(['physical extent/reader/namespace frontier changed'])
         return actual_points
@@ -323,7 +336,20 @@ def prepare_input(self,current,parameters,directory,source):
         unit=owned.unit(value)
         if unit['kind']=='instruction' and at not in self.sites:raise scopes.WiderAnalysisRequired('physical output crosses another code producer')
         selected.append(unit);source_keys.add(k);at+=unit['source_size']
-    source_spans=sorted(spans|{(0,self.lo,self.hi)})
+    layout_spans={physical.extent('data_block_layouts',v) for v in layouts.values()}
+    for layout in layouts.values():self.claim_set.extent(current,rk(current.owner,'policy/data_block_layouts',physical.key('data_block_layouts',layout)))
+    source_spans=sorted(spans|layout_spans|{(0,self.lo,self.hi)})
+    # The native metadata loan is a certified coordinate domain, independent
+    # of the original byte object's extent. This producer currently consumes
+    # a closed prefix; a hole is unknown, never an empty metadata interval.
+    end=0
+    for section,start,stop in source_spans:
+        if section!=0 or not 0<=start<stop<=len(current.raw) or start>end:
+            raise ValueError('physical native metadata coverage is discontinuous or foreign: '+repr(source_spans))
+        end=max(end,stop)
+    if end>len(current.raw):raise ValueError('physical native metadata coverage exceeds original')
+    self.native_coverage=(0,end)
+
     # Labels/declarations are selected by actual native physical coordinates
     # and stable nominal subjects, never emission ordinals.
     globals_={'schema':current.value('source_globals/schema'),'runtime_aliases':[]}
@@ -444,8 +470,8 @@ class Result:
         result=replacement.native_results[0]
         result.require(current,replacement)
         fresh=compose_collections(current,result.changes,refreshed.collections)
-        keys=original.keys()|fresh.keys();selection=current.store.select(current.tree,keys)
-        baseline={k:current.access.get(current.tree,k,selection=selection) for k in keys}
+        keys=original.keys()|fresh.keys();current.access.prime(keys)
+        baseline={k:current.access.get(current.tree,k) for k in keys}
         patch={k:fresh.get(k,baseline[k]) for k in keys if original.get(k,baseline[k])!=fresh.get(k,baseline[k])}
         # Reuse authored policy/placement bytes, never replace them with a
         # new candidate from a moved HEAD. Only producer-owned projections vary.
@@ -465,7 +491,7 @@ class Result:
         parent=(current if current.store.binding(latest)==current.root_binding else current.store.open_current(revision=current.store.binding(latest)))
         if parent.root_binding!=current.root_binding:
             result.require(parent,replacement)
-            selected=parent.store.select(parent.tree,baseline)
+            parent.access.prime(baseline);selected=parent.access
             for key,expected in baseline.items():
                 if key in refreshed.collections:continue
                 if parent.access.get(parent.tree,key,selection=selected)!=expected:

@@ -517,6 +517,23 @@ done:
   p->object=object;p->decode=decode;p->facts=facts;p->code_start=code_start;p->code_byte=code_byte;
   m68k_accepted_region_input_destroy(p);return NULL;
 }
+int m68k_accepted_region_input_coverage(void *handle,uint32_t extent) {
+  M68kAcceptedProgramInput *p=handle;
+  if(!p || p->busy || p->uses || extent<p->end || extent>p->size || !extent)return -1;
+  for(size_t n=0;n<p->decode.sections[0].candidate_count;++n) {
+    const M68kDecodeCandidate *c=p->decode.sections[0].candidates+n;
+    if(c->offset>=extent || c->byte_count>extent-c->offset)return -1;
+  }
+  /* Source fact origins and requested labels belong to the same coverage.
+   * Runtime mapping facts describe the whole byte object, not metadata. */
+  for(size_t n=0;n<p->facts.fact_count;++n) {
+    const M68kFact *f=p->facts.facts+n;
+    if(f->kind!=M68K_FACT_RUNTIME_ADDRESS_RANGE && (f->section_index || f->offset>=extent))return -1;
+  }
+  for(size_t n=0;n<p->facts.label_request_count;++n)
+    if(p->facts.label_requests[n].section_index || p->facts.label_requests[n].offset>extent)return -1;
+  p->decode.sections[0].selected_source_extent=extent;return 0;
+}
 static int render_accepted_region_program_prepared(void *handle,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
     const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
     M68kRoutineDependencySink sink1,void *user1,char **out) {
@@ -538,7 +555,20 @@ static int render_accepted_region_program_prepared(void *handle,const M68kAnalys
      * preview scratch is borrowed here; the finalized output owns itself. */
     arena_reset_reuse(p->capture_arena);m68k_render_ir_preview_init(&preview);preview.scratch_arena=p->capture_arena;
     memset(&analysis,0,sizeof(analysis));m68k_fact_ir_init(&labels);
-    int failed=m68k_facts_v2_join_source_labels(&object,&decode,policies[phase],&facts,&labels);
+    int failed=0;
+    uint32_t extent=decode.sections[0].selected_source_extent;
+    if(extent) {
+      for(size_t n=0;n<policies[phase]->named_label_count;++n) {
+        const M68kAnalysisNamedLabel *l=policies[phase]->named_labels+n;
+        if(l->domain==M68K_ANALYSIS_LABEL_DOMAIN_SOURCE &&
+            ((l->has_section_index && l->section_index) || l->offset>extent))failed=1;
+      }
+      for(size_t n=0;n<policies[phase]->structured_data_item_count;++n) {
+        const M68kAnalysisStructuredDataItem *d=policies[phase]->structured_data_items+n;
+        if((d->has_section_index && d->section_index) || d->offset>extent || d->size>extent-d->offset)failed=1;
+      }
+    }
+    failed=failed || m68k_facts_v2_join_source_labels(&object,&decode,policies[phase],&facts,&labels);
     free(points);points=malloc((labels.label_request_count?labels.label_request_count:1)*sizeof(*points));
     if(!points)failed=1;
     if(!failed)for(size_t n=0;n<labels.label_request_count;++n)points[n]=(M68kAnalysisLabelPoint){labels.label_requests[n].section_index,labels.label_requests[n].offset,labels.label_requests[n].confidence};
@@ -561,7 +591,7 @@ static int render_accepted_region_program_prepared(void *handle,const M68kAnalys
     if(!failed) {
       rc=-3;
       failed=m68k_render_ir_preview_emit_prepared_range(&object,&decode,&lookup,policies[phase],presence,bytes,
-        begin,end,&preview,&analysis);
+        begin,end,&preview,&analysis) || lookup.source_domain_error;
     }
     if(!failed) {
       rc=-4;
@@ -583,6 +613,8 @@ static int render_accepted_region_program_prepared(void *handle,const M68kAnalys
     if(failed)goto done;
   }
   if(json_builder_appendf(&result,"],\"semantic_runs\":%zu,\"nodes\":%zu,\"source_range\":[%u,%u],\"projection_code_map_bytes\":%zu",2-first,count,begin,end,(size_t)size*2))goto done;
+  if(json_builder_appendf(&result,",\"native_working_set\":{\"lookup_extent\":%u,\"original_extent\":%u,\"coverage\":\"%s\",\"code_map_extent\":%u}",
+      render_source_metadata_extent(p->decode.sections),size,p->decode.sections[0].selected_source_extent?"certified-prefix":"full",size))goto done;
   if(json_builder_appendf(&result,",\"input_preparation\":{\"uses\":%zu,\"workspace_allocations\":%zu,\"owned_requested_bytes\":%zu}",p->uses,p->workspace.allocations,
       sizeof(*p)+(size_t)size*2+p->workspace.node_owned_bytes+
       arena_owned_requested_bytes(p->object.arena)+arena_owned_requested_bytes(p->decode.arena)+arena_owned_requested_bytes(p->facts.arena)+

@@ -14769,6 +14769,7 @@ void *platform_file_accepted_region_input_create_v1(const void *raw,uint32_t siz
  const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kDefinitionIO *io,uint32_t begin,uint32_t end) {
   return m68k_accepted_region_input_create(raw,size,load,definitions,count,io,begin,end);
 }
+int platform_file_accepted_region_input_coverage_v1(void *handle,uint32_t extent) {return m68k_accepted_region_input_coverage(handle,extent);}
 void platform_file_accepted_region_input_destroy_v1(void *handle) {m68k_accepted_region_input_destroy(handle);}
 static int accepted_region_program_metadata(void *handle,const char *before_metadata,const char *after_metadata,
  const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,

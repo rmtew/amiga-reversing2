@@ -106,3 +106,41 @@ def test_normal_policy_namespace_insertion_conflicts_with_inflight_rename(tmp_pa
         with fresh_server() as (fresh,_):
             cold=Client(fresh,fixture)
             assert cold.call('rollback',expected_revision=occupied['revision'],action_id=occupied['action']['action_id'])['revision']==base
+
+
+def test_policy_and_source_handoffs_borrow_one_exact_root_working_set(tmp_path,monkeypatch):
+    from tests.test_restore_append_region_frontier import case,Client,admit,read_current
+    from tests.restore_workflow.fixture import real_server
+    from amiga_reversing.tools import definition_resources as resources,definition_policy_records as policy
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    with case(tmp_path,False) as (fixture,start),real_server() as origin:
+        admit(Client(origin,fixture))
+        with resources.operation():
+            current=read_current(fixture)
+            selectors=policy.region_selectors(start,start+2,{'Pair'},[])
+            first=policy.AcceptedPolicyInputs(current,selectors)
+            expected=first.row('custom_structs','Pair')
+            routes=[];bodies=[];headers=[];walks=[]
+            initial_reads=current.store.work['read_bytes'];initial_parsed=current.store.work['value_parse_bytes']
+            select=AppendStore.select;span=AppendStore.select_ranges;value=AppendStore.value;metadata=AppendStore.primary_header;node=AppendStore.node
+            def point(*a,**kw):routes.append('point');return select(*a,**kw)
+            def ranges(*a,**kw):routes.append('range');return span(*a,**kw)
+            def consumed(*a,**kw):bodies.append(True);return value(*a,**kw)
+            def header(*a,**kw):headers.append(True);return metadata(*a,**kw)
+            def visited(*a,**kw):walks.append(True);return node(*a,**kw)
+            with monkeypatch.context() as local:
+                local.setattr(AppendStore,'select',point);local.setattr(AppendStore,'select_ranges',ranges)
+                local.setattr(AppendStore,'value',consumed);local.setattr(AppendStore,'primary_header',header);local.setattr(AppendStore,'node',visited)
+                second=policy.AcceptedPolicyInputs(current,selectors)
+                assert second.row('custom_structs','Pair')==expected
+                assert current.record('policy/custom_structs','Pair')==expected
+            assert not routes and not walks,('independent immutable handoff routing',routes,len(walks))
+            assert current.store.work['read_bytes']==initial_reads
+            assert current.store.work['value_parse_bytes']==initial_parsed
+            # Preserve the existing typed consumer boundary: a descriptor
+            # still reaches store.value rather than reusing a prior DTO.
+            assert bodies
+            # This is one exact-root lifetime, not a replacement for the final
+            # fresh read or a capability that can survive request completion.
+            resources.before_publish()
+        with pytest.raises(ValueError,match='lifetime'):second.require(current)
