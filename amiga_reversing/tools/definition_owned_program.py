@@ -693,6 +693,8 @@ class SelectedSourceInputs:
         self.ins=(sr.Instruction*len(self.units))(*(sr.instruction(u['instruction_definition']) for u in self.units))
         self.g,self.keep=sr.borrow_source_globals({'expressions':self.physical,'labels':[],'declarations':[]})
         self.nominal_type_ids=None;self.labels=[]
+        from .definition_binding_program import operation_inputs
+        self.binding_inputs=operation_inputs(current) if document is None and getattr(current.store,'backend',None)=='append-first' else None
         self.work={'instructions':len(self.units),'expression_sites':len(self.units),'physical_expressions':len(self.physical),
             'row_json_roundtrips':0,'slice_copy_bytes':0,'native_slot_resolver_calls':0,
             'ffi_owned_bytes':sum(C.sizeof(v) for v in self.keep)+C.sizeof(self.ins)}

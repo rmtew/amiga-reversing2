@@ -922,13 +922,13 @@ static void source_accepted_body_site(const void *items,size_t n,M68kAcceptedSou
   *out=(M68kAcceptedSourceProducer){d->source_section_index,d->source_offset,d->source_size,4,0};
 }
 
-int m68k_render_source_generation_create_v2(const M68kAcceptedSourceGlobals *in,
-    const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t owned_domains,M68kAcceptedSourceGeneration *out) {
+static int source_generation_create(const M68kAcceptedSourceGlobals *in,
+    const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t owned_domains,Arena *storage,M68kAcceptedSourceGeneration *out) {
   if(!in||!out||!owned_domains||(owned_domains&~M68K_SOURCE_DOMAIN_ALL)||(ni&&!instructions)||in->runtime_alias_count || ni>UINT32_MAX ||
       in->label_count>UINT32_MAX/2 || in->declaration_count>UINT32_MAX || in->expression_count>UINT32_MAX) return -1;
   /* A live descriptor cannot be overwritten: callers must release it first.
    * Failed construction leaves the zero descriptor safely destructible. */
-  if(out->state || out->owned_domains || out->instructions || out->symbols || out->uses ||
+  if(out->storage_arena || out->state || out->owned_domains || out->instructions || out->symbols || out->uses ||
       out->globals.expressions || out->globals.declarations || out->globals.labels)return -1;
   if((in->expression_count&&!in->expressions)||(in->declaration_count&&!in->declarations)||(in->label_count&&!in->labels))return -1;
   for(size_t i=0;i<ni;++i) {
@@ -955,13 +955,20 @@ int m68k_render_source_generation_create_v2(const M68kAcceptedSourceGlobals *in,
   if(cap>SIZE_MAX/sizeof(M68kAcceptedSourceSymbol) || ni>SIZE_MAX/sizeof(*instructions))return -1;
   size_t maxuses=in->expression_count*3+in->declaration_count*2+in->label_count*2+ni*12;
   if(maxuses>SIZE_MAX/sizeof(M68kAcceptedSourceSymbolUse))return -1;
-  M68kAcceptedSourceSymbol *symbols=calloc(cap?cap:1,sizeof(*symbols));
-  M68kAcceptedSourceSymbolUse *uses=calloc(maxuses?maxuses:1,sizeof(*uses));
-  M68kRenderPlannedExpression *e=malloc((in->expression_count?in->expression_count:1)*sizeof(*e));
-  M68kRenderPlannedDeclaration *d=malloc((in->declaration_count?in->declaration_count:1)*sizeof(*d));
-  M68kRenderPlannedLabel *l=malloc((in->label_count?in->label_count:1)*sizeof(*l));
-  M68kAcceptedInstructionDefinition *ins=malloc((ni?ni:1)*sizeof(*ins));
+  /* One ownership policy, shared by full and selected capture. Arena loans
+   * remove per-column heap lifetimes; all canonicalization still happens on
+   * private arrays, never on accepted/imported input. */
+#define SOURCE_ARRAY(type,n) ((type *)(storage?arena_alloc(storage,((n)?(n):1)*sizeof(type)):malloc(((n)?(n):1)*sizeof(type))))
+  M68kAcceptedSourceSymbol *symbols=SOURCE_ARRAY(M68kAcceptedSourceSymbol,cap);
+  M68kAcceptedSourceSymbolUse *uses=SOURCE_ARRAY(M68kAcceptedSourceSymbolUse,maxuses);
+  M68kRenderPlannedExpression *e=SOURCE_ARRAY(M68kRenderPlannedExpression,in->expression_count);
+  M68kRenderPlannedDeclaration *d=SOURCE_ARRAY(M68kRenderPlannedDeclaration,in->declaration_count);
+  M68kRenderPlannedLabel *l=SOURCE_ARRAY(M68kRenderPlannedLabel,in->label_count);
+  M68kAcceptedInstructionDefinition *ins=SOURCE_ARRAY(M68kAcceptedInstructionDefinition,ni);
+#undef SOURCE_ARRAY
   if(!symbols||!uses||!e||!d||!l||!ins)goto done;
+  memset(symbols,0,(cap?cap:1)*sizeof(*symbols));
+  memset(uses,0,(maxuses?maxuses:1)*sizeof(*uses));
   if(in->expression_count)memcpy(e,in->expressions,in->expression_count*sizeof(*e));
   if(in->declaration_count)memcpy(d,in->declarations,in->declaration_count*sizeof(*d));
   if(in->label_count)memcpy(l,in->labels,in->label_count*sizeof(*l));
@@ -1013,20 +1020,33 @@ int m68k_render_source_generation_create_v2(const M68kAcceptedSourceGlobals *in,
   owned+=m68k_source_bodies_owned_bytes(&g.source_bodies);
   *out=(M68kAcceptedSourceGeneration){.globals=g,.instructions=ins,.instruction_count=ni,
     .symbols=symbols,.symbol_count=ns,.uses=uses,.use_count=nu,.owned_array_bytes=owned,.owned_domains=owned_domains,
-    .state=((owned_domains&M68K_SOURCE_DOMAIN_INSTRUCTIONS && ni) ||
+    .storage_arena=storage,.state=((owned_domains&M68K_SOURCE_DOMAIN_INSTRUCTIONS && ni) ||
       (owned_domains&M68K_SOURCE_DOMAIN_EXPRESSIONS && g.expression_count) ||
       (owned_domains&M68K_SOURCE_DOMAIN_DECLARATIONS && g.declaration_count) ||
       (owned_domains&M68K_SOURCE_DOMAIN_LABELS && g.label_count) ||
       (owned_domains&M68K_SOURCE_DOMAIN_BODIES && g.source_bodies.count))?M68K_SOURCE_OUTPUT_PRESENT:M68K_SOURCE_OUTPUT_COMPLETE_EMPTY};
   return 0;
- done:free(symbols);free(uses);free(e);free(d);free(l);free(ins);return -1;
+ done:if(!storage){free(symbols);free(uses);free(e);free(d);free(l);free(ins);}return -1;
+}
+int m68k_render_source_generation_create_v2(const M68kAcceptedSourceGlobals *in,
+    const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t domains,M68kAcceptedSourceGeneration *out) {
+  return source_generation_create(in,instructions,ni,domains,NULL,out);
+}
+int m68k_render_source_generation_create_arena(const M68kAcceptedSourceGlobals *in,
+    const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t domains,Arena *arena,M68kAcceptedSourceGeneration *out) {
+  if(!arena)return -1;
+  return source_generation_create(in,instructions,ni,domains,arena,out);
 }
 
 void m68k_render_source_generation_destroy_v2(M68kAcceptedSourceGeneration *generation) {
   if(!generation)return;
-  free((void *)generation->globals.expressions);free((void *)generation->globals.declarations);
-  free((void *)generation->globals.labels);m68k_source_bodies_destroy(&generation->globals.source_bodies);free(generation->instructions);
-  free(generation->symbols);free(generation->uses);memset(generation,0,sizeof(*generation));
+  m68k_source_bodies_destroy(&generation->globals.source_bodies);
+  if(!generation->storage_arena) {
+    free((void *)generation->globals.expressions);free((void *)generation->globals.declarations);
+    free((void *)generation->globals.labels);free(generation->instructions);
+    free(generation->symbols);free(generation->uses);
+  }
+  memset(generation,0,sizeof(*generation));
 }
 
 uint32_t m68k_render_source_generation_state_v2(const M68kAcceptedSourceGeneration *generation,uint32_t domain) {

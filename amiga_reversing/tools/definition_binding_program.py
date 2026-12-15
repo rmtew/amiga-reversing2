@@ -100,21 +100,26 @@ def _metadata(value,names,*,encode):
                 use['binding_subject']=ident
             elif not encode and 'binding_subject' in use:use['spelling']=names[use.pop('binding_subject')]
 
+def operation_inputs(current):
+    frame=_frame()
+    if not hasattr(frame,'accepted_binding_inputs'):frame.accepted_binding_inputs={}
+    if id(current) not in frame.accepted_binding_inputs:frame.accepted_binding_inputs[id(current)]=AcceptedBindingInputs(current)
+    return frame.accepted_binding_inputs[id(current)]
+
+
 def resolve(current,value):
     if value[6].get('binding_schema')!=SCHEMA:return value
     refs=value[6].get('binding_uses',[])
     if not refs:return value
-    result=copy.deepcopy(value);names={}
+    result=copy.deepcopy(value);names={};inputs=operation_inputs(current)
     for kind,row,field,operand,ident in refs:
-        if ident not in names:names[ident]=binding(current,ident)[1]
+        if ident not in names:names[ident]=inputs.resolved(current,ident)[1]
         obj,key=slot(result,kind,row,field,operand)
         if obj.get(key):raise ValueError('normalized source contains competing spelling')
         obj[key]=names[ident]
         if kind==4 and field in (0,1):
-            loc,_=binding(current,ident)
+            loc,_,definition=inputs.resolved(current,ident)
             if loc['group']==LABELS:
-                from .definition_append_current import rk
-                definition=current.store.get(current.tree,rk(current.owner,LABELS,loc['key']))['body']
                 source=definition[int(loc['role'].split(':')[0])]
                 if source.get('name_is_generated'):obj['name_is_generated']=1
                 else:obj.pop('name_is_generated',None)
@@ -140,9 +145,80 @@ def uses(value):
 def routes(owner,key,value):
     return {rprefix(owner,ident)+key:dc.sha(dc.canonical(slots)) for ident,slots in uses(value).items()}
 
+class AcceptedBindingInputs:
+    """One exact input-definition loan shared by a generation's producers.
+
+    Only native defining roles/import names can request these primary facts.
+    Neither this loan nor its resolved values authorize another root/frame;
+    publication still authenticates the original consumed extents freshly.
+    """
+    def __init__(self,current):
+        self.current=current;self.frame=_frame();self.pin=current.root_binding
+        self.headers={};self.locations={};self.imports={};self.definitions={}
+        self.coverage=current.store.get(current.tree,marker(current.owner))
+        self.closed=False
+    def require(self,current):
+        if self.closed or current is not self.current or _frame() is not self.frame or current.root_binding!=self.pin:
+            raise ValueError('binding input generation owner/root/lifetime differs')
+    def close(self):
+        self.closed=True
+        self.headers.clear();self.locations.clear();self.imports.clear();self.definitions.clear()
+    def subject(self,current,owner,name,key,role):
+        self.require(current)
+        from .definition_append_current import mk
+        if (name,key) not in self.headers:self.headers[name,key]=current.store.metadata(current.tree,mk(owner,name,key))
+        metadata=self.headers[name,key]
+        scope=(*_scope(owner,current),name,key,role)
+        if scope not in self.frame.binding_ids:
+            self.frame.binding_ids[scope]=(metadata or {}).get('binding_ids',{}).get(role) or uuid.uuid4().hex
+        return self.frame.binding_ids[scope]
+    def location(self,current,ident):
+        self.require(current)
+        if ident not in self.locations:self.locations[ident]=current.store.get(current.tree,bkey(current.owner,ident))
+        return self.locations[ident]
+    def imported(self,current,name):
+        self.require(current)
+        if name not in self.imports:self.imports[name]=current.logical_namespace(name)
+        return self.imports[name]
+    def resolved(self,current,ident):
+        self.require(current)
+        from .definition_append_current import rk
+        loc=self.location(current,ident)
+        if loc is None:raise ValueError('missing accepted binding subject')
+        key=(loc['group'],loc['key'])
+        if key not in self.definitions:self.definitions[key]=current.store.get(current.tree,rk(current.owner,*key))
+        value=self.definitions[key]
+        if value is None or value['header'].get('binding_ids',{}).get(loc['role'])!=ident:
+            raise ValueError('binding owner/definition differs')
+        return loc,definition_name(value['body'],loc['role']),value['body']
+
+
 class NativePlan:
-    def __init__(self,owner,generation,types,current=None,*,owns_definitions=False):
+    def __init__(self,owner,generation,types,current=None,*,owns_definitions=False,inputs=None):
         from .definition_append_current import stable_key,canonical_declaration
+        slots=set()
+        rows={1:generation['globals']['expressions'],2:generation['globals']['declarations'],
+            3:generation['globals']['labels'],4:generation['instructions']}
+        for use in generation['uses']:
+            if set(use)!={'kind','row','field','operand','symbol'} or any(type(v) is not int or v<0 for v in use.values()):
+                raise ValueError('invalid native binding use')
+            kind,row,field,operand,symbol=(use[k] for k in ('kind','row','field','operand','symbol'))
+            slot=(kind,row,field,operand)
+            if kind not in rows or row>=len(rows[kind]) or symbol>=len(generation['symbols']) or slot in slots:
+                raise ValueError('invalid or duplicate native binding use')
+            slots.add(slot)
+        required=set()
+        for row,value in enumerate(rows[4]):
+            for field,name in enumerate(('encoding_operands','display_operands')):
+                required.update((4,row,field,n) for n,operand in enumerate(value.get(name,[]))
+                    if operand.get('symbol_ref',{}).get('has_name'))
+            required.update((4,row,2,n) for n,_ in enumerate(value.get('symbol_accesses',[])))
+        required.update((2,row,0,0) for row in range(len(rows[2])))
+        for row,value in enumerate(rows[3]):
+            required.add((3,row,0,0))
+            if value.get('has_storage_label'):required.add((3,row,1,0))
+        required.update((1,row,0,0) for row,value in enumerate(rows[1]) if value.get('outcome')==1 and not value.get('expression'))
+        if not required<=slots:raise ValueError('incomplete native binding producer use coverage')
         self.owner,self.current=owner,current;self.generation=generation
         self.names={};self.ids={};self.cells=defaultdict(list);self.body_complete=False;self.nominal_symbols={};self.unknown_bodies=set()
         # The kernel reports these real declaration consumers, but this
@@ -162,16 +238,16 @@ class NativePlan:
             if not claims:
                 # Selected generations import declarations; exact namespace is
                 # authenticated by the producer read set and checked again here.
-                claim=current.logical_namespace(symbol['name']) if current is not None else None
+                claim=(inputs.imported(current,symbol['name']) if inputs is not None else current.logical_namespace(symbol['name'])) if current is not None else None
                 if not isinstance(claim,dict):raise ValueError('native binding has no defining producer/import')
                 ident=claim['binding_subject']
             else:
-                candidates=[identity(owner,*claim,current) for claim in claims]
+                candidates=[inputs.subject(current,owner,*claim) if inputs is not None else identity(owner,*claim,current) for claim in claims]
                 if current is not None and len(set(candidates))!=1:
                     raise ValueError('shared native definition needs explicit joint binding ownership')
                 ident=candidates[0]
                 for claim in claims:_frame().binding_ids[(*_scope(owner,current),*claim)]=ident
-                previous=current.store.get(current.tree,bkey(owner,ident)) if current is not None else None
+                previous=(inputs.location(current,ident) if inputs is not None else current.store.get(current.tree,bkey(owner,ident))) if current is not None else None
                 if owns_definitions and previous is not None and (previous['group'],previous['key'],previous['role']) not in claims:
                     raise ValueError('withdrawn defining owner requires complete binding replacement')
                 selected=(previous['group'],previous['key'],previous['role']) if previous else min(claims,key=lambda c:(c[0]!=LABELS,c))
@@ -237,42 +313,14 @@ class NativePlan:
             raise ValueError('owned expressions differ from native canonical payload')
         return normalized
 
-def register(current,programs,policies):
+def register(current,programs,policies,*,inputs=None):
     if not hasattr(current,'store') or getattr(current.store,'backend',None)!='append-first':return ()
-    state=current.store.get(current.tree,marker(current.owner))
+    state=inputs.coverage if inputs is not None else current.store.get(current.tree,marker(current.owner))
     if state is None or state.get('source_names')!='complete':return ()
     if not programs:return ()
     plans=_frame().binding_plans.setdefault(_scope(current.owner,current),[])
-    added=[NativePlan(current.owner,program,policy['custom_structs'],current) for program,policy in zip(programs,policies,strict=True)]
+    added=[NativePlan(current.owner,program,policy['custom_structs'],current,inputs=inputs) for program,policy in zip(programs,policies,strict=True)]
     plans.extend(added);return tuple(added)
-
-def register_resolved(current,result,policies,dll,before_units):
-    """Canonicalize the existing selected producer's owned, named output.
-
-    This is the same native accepted-program producer used on admission,
-    bounded by the selected output. It neither analyses nor reads a document.
-    Charge the temporary wire conversion until the native bundle returns this
-    generation directly; it is not free preparation or a saved authority.
-    """
-    if not hasattr(current,'store') or getattr(current.store,'backend',None)!='append-first':return ()
-    state=current.store.get(current.tree,marker(current.owner))
-    if state is None or state.get('source_names')!='complete':return ()
-    from . import source_definition_records as sr,definition_type_scopes as scopes
-    import ctypes as C
-    before=scopes.native_allocation_snapshot(dll);programs=[];borrowed=serialized=0
-    for phase,policy in zip(('baseline','candidate'),policies,strict=True):
-        globals_=result[phase+'_globals']
-        g,keep=sr.borrow_source_globals(globals_)
-        rows=before_units if phase=='baseline' else result['instructions']
-        ins=(sr.Instruction*len(rows))(*(sr.instruction(r['instruction_definition']) for r in rows))
-        generation=sr.AcceptedProgramInput({k:current.manifest['header'][k] for k in ('member','input','context','backend_sha256')},g,ins,len(ins),(*keep,ins)).capture(dll,owned_domains=9)
-        programs.append(generation);borrowed+=generation['work']['borrowed_ffi_bytes'];serialized+=generation['work']['serialized_output_bytes']
-    after=scopes.native_allocation_snapshot(dll)
-    result['binding_capture_work']={'calls':after.calls-before.calls,'requested_bytes':after.requested_bytes-before.requested_bytes,'borrowed_ffi_bytes':borrowed,'serialized_output_bytes':serialized}
-    if 'native_allocator' in result:
-        result['native_allocator']['calls']+=after.calls-before.calls
-        result['native_allocator']['requested_bytes']+=after.requested_bytes-before.requested_bytes
-    return register(current,programs,policies)
 
 def normalize(owner,value,current=None,plan=None):
     state=current.store.get(current.tree,marker(owner)) if current is not None else None
@@ -283,6 +331,12 @@ def normalize(owner,value,current=None,plan=None):
         # permission is granted; normal naming explicitly refuses this state.
         if value[6].get('binding_schema'):raise ValueError('mixed binding coverage requires a complete producer')
         return value
+    candidates=[plan] if plan is not None else _frame().binding_plans.get(_scope(owner,current),[])
+    errors=[]
+    for candidate in reversed(candidates):
+        if value[3]==1 and (value[0],value[1]) not in candidate.instructions:continue
+        try:return candidate.normalize(value)
+        except (ValueError,KeyError) as error:errors.append(str(error))
     if value[6].get('binding_schema')==SCHEMA:
         refs=value[6].get('binding_uses',[])
         if current is not None:
@@ -297,11 +351,6 @@ def normalize(owner,value,current=None,plan=None):
                 candidate=_strip(value,refs,names)
                 if accepted is not None and accepted['body']==candidate:return candidate
             except ValueError:pass
-    candidates=[plan] if plan is not None else _frame().binding_plans.get(_scope(owner,current),[])
-    errors=[]
-    for candidate in reversed(candidates):
-        try:return candidate.normalize(value)
-        except (ValueError,KeyError) as error:errors.append(str(error))
     raise ValueError('source output lacks complete native binding contribution: '+str(errors[-1:]))
 
 def require_routes(current,changes):

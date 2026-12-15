@@ -14599,19 +14599,33 @@ int platform_file_routine_storage_boundary(const void *raw,uint32_t size,
   return routine_boundary_solve(raw,size,definitions,count,metadata,start,end,registers,register_count,load,imports,import_count,1,out,error);
 }
 
-int platform_file_region_source_bundle_v4(const void *raw,uint32_t size,
+static int platform_region_source_bundle(const void *raw,uint32_t size,
  const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *before_metadata,const char *after_metadata,
  uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before,const M68kRoutineInputDefinition *after,
- M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out,char **error) {
+ M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,uint32_t output_domains,char **out,char **error) {
   if(!out || !error) return -1;
   *out=NULL;*error=NULL;
   M68kDiagList diagnostics={0};M68kAnalysisPolicy a,b;int rc=-1;
   m68k_analysis_policy_init_default(&a);m68k_analysis_policy_init_default(&b);
   if(!configure_analysis_policy_for_alloc(&a,"amiga-raw",before_metadata,NULL,&diagnostics) &&
      !configure_analysis_policy_for_alloc(&b,"amiga-raw",after_metadata,NULL,&diagnostics))
-    rc=m68k_render_region_bundle(raw,size,definitions,count,&a,&b,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,out);
+    rc=m68k_render_region_bundle_shared(raw,size,definitions,count,&a,&b,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,out,NULL,output_domains);
   m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
   return rc ? listing_artifact_set_error(error,&diagnostics,"region source bundle requires wider analysis") : 0;
+}
+
+int platform_file_region_source_bundle_v4(const void *raw,uint32_t size,
+ const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *before_metadata,const char *after_metadata,
+ uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before,const M68kRoutineInputDefinition *after,
+ M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out,char **error) {
+  return platform_region_source_bundle(raw,size,definitions,count,before_metadata,after_metadata,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,0,out,error);
+}
+
+int platform_file_region_source_bundle_v5(const void *raw,uint32_t size,
+ const M68kAcceptedInstructionDefinition *definitions,size_t count,const char *before_metadata,const char *after_metadata,
+ uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before,const M68kRoutineInputDefinition *after,
+ M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,uint32_t output_domains,char **out,char **error) {
+  return platform_region_source_bundle(raw,size,definitions,count,before_metadata,after_metadata,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,output_domains,out,error);
 }
 
 /* Synchronous operation lifetime. A callback cannot retain this stack pin.
@@ -14679,6 +14693,27 @@ static int region_policy_view(M68kAnalysisPolicy *base,const uint16_t *seeds,siz
   return 0;
 }
 
+static int platform_region_generation_bundle(void *handle,
+ const uint16_t *seed0,size_t ns0,const uint16_t *call0,size_t nc0,
+ const uint16_t *seed1,size_t ns1,const uint16_t *call1,size_t nc1,
+ const void *raw,uint32_t size,const M68kAcceptedInstructionDefinition *definitions,size_t count,
+ uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before,const M68kRoutineInputDefinition *after,
+ M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,
+ const M68kAcceptedSourceGlobals *source_imports,const uint32_t *nominal_ids,size_t nominal_count,
+ const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,uint32_t output_domains,char **out,char **error) {
+  PlatformRegionGeneration *g=handle;if(!g||g->busy||!out||!error||raw!=g->raw||size!=g->size||load!=g->load)return -1;
+  *out=NULL;*error=NULL;g->busy=1;int rc=-1;
+  RegionPolicySelection a={0},b={0};Arena *views=m68k_region_pipeline_views(&g->workspace,raw,size,load);
+  g->workspace.policy_view_copy_bytes=(ns0+ns1)*sizeof(M68kAnalysisRegisterSeed)+(nc0+nc1)*sizeof(M68kAnalysisFunctionSummary);
+  if(views&&!region_policy_view(g->policies[0],seed0,ns0,call0,nc0,&a,views)&&
+      !region_policy_view(g->policies[1],seed1,ns1,call1,nc1,&b,views))
+    rc=m68k_render_region_bundle_shared(raw,size,definitions,count,g->policies[0],g->policies[1],load,start,end,before,after,
+      before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,out,&g->workspace,output_domains);
+  region_policy_restore(g->policies[0],&a);region_policy_restore(g->policies[1],&b);
+  arena_reset_reuse(views);g->busy=0;g->workspace.policy_parse_passes=0;
+  if(rc)*error=m68k_platform_dup_string("affected region view requires wider analysis");return rc;
+}
+
 int platform_file_region_generation_bundle_v1(void *handle,
  const uint16_t *seed0,size_t ns0,const uint16_t *call0,size_t nc0,
  const uint16_t *seed1,size_t ns1,const uint16_t *call1,size_t nc1,
@@ -14687,17 +14722,18 @@ int platform_file_region_generation_bundle_v1(void *handle,
  M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,
  const M68kAcceptedSourceGlobals *source_imports,const uint32_t *nominal_ids,size_t nominal_count,
  const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out,char **error) {
-  PlatformRegionGeneration *g=handle;if(!g||g->busy||!out||!error||raw!=g->raw||size!=g->size||load!=g->load)return -1;
-  *out=NULL;*error=NULL;g->busy=1;int rc=-1;
-  RegionPolicySelection a={0},b={0};Arena *views=m68k_region_pipeline_views(&g->workspace,raw,size,load);
-  g->workspace.policy_view_copy_bytes=(ns0+ns1)*sizeof(M68kAnalysisRegisterSeed)+(nc0+nc1)*sizeof(M68kAnalysisFunctionSummary);
-  if(views&&!region_policy_view(g->policies[0],seed0,ns0,call0,nc0,&a,views)&&
-      !region_policy_view(g->policies[1],seed1,ns1,call1,nc1,&b,views))
-    rc=m68k_render_region_bundle_shared(raw,size,definitions,count,g->policies[0],g->policies[1],load,start,end,before,after,
-      before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,out,&g->workspace);
-  region_policy_restore(g->policies[0],&a);region_policy_restore(g->policies[1],&b);
-  arena_reset_reuse(views);g->busy=0;g->workspace.policy_parse_passes=0;
-  if(rc)*error=m68k_platform_dup_string("affected region view requires wider analysis");return rc;
+  return platform_region_generation_bundle(handle,seed0,ns0,call0,nc0,seed1,ns1,call1,nc1,raw,size,definitions,count,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,0,out,error);
+}
+
+int platform_file_region_generation_bundle_v2(void *handle,
+ const uint16_t *seed0,size_t ns0,const uint16_t *call0,size_t nc0,
+ const uint16_t *seed1,size_t ns1,const uint16_t *call1,size_t nc1,
+ const void *raw,uint32_t size,const M68kAcceptedInstructionDefinition *definitions,size_t count,
+ uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before,const M68kRoutineInputDefinition *after,
+ M68kRoutineDependencySink before_sink,void *before_user,M68kRoutineDependencySink after_sink,void *after_user,
+ const M68kAcceptedSourceGlobals *source_imports,const uint32_t *nominal_ids,size_t nominal_count,
+ const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,uint32_t output_domains,char **out,char **error) {
+  return platform_region_generation_bundle(handle,seed0,ns0,call0,nc0,seed1,ns1,call1,nc1,raw,size,definitions,count,load,start,end,before,after,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,accepted_calls,accepted_call_count,output_domains,out,error);
 }
 
 /* ABI compatibility only: the v3 entry structure is unchanged. Both symbols

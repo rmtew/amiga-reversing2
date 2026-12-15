@@ -453,12 +453,12 @@ def measured(*, read_sets=False, allocation_counts=False):
         phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
         with guard:result.setdefault(phase,{}).setdefault('owner_names',[]).append(args[1])
         return owner(*args,**kwargs)
-    def measured_recover(plan,paths):
+    def measured_recover(plan,paths,**kwargs):
         add('recoveries',1)
         before=getattr(_LOCAL,'images',None)
         _LOCAL.images={str(Path(p).resolve()):m['size'] for m in plan.manifest['media']
                        for k,p in paths.items() if k==m['id'] and isinstance(p,(str,os.PathLike))}
-        try:return recover(plan,paths)
+        try:return recover(plan,paths,**kwargs)
         finally:_LOCAL.images=before
     media_reader=disk_set.DiskSet._authenticated_media
     def measured_media_reader(plan,paths):

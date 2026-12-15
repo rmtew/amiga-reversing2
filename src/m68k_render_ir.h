@@ -399,9 +399,14 @@ typedef struct M68kAcceptedSourceGeneration {
   size_t owned_array_bytes;
   uint32_t owned_domains;
   uint32_t state;
+  Arena *storage_arena; /* NULL: individually owned; otherwise operation loan. */
 } M68kAcceptedSourceGeneration;
 int m68k_render_source_generation_create_v2(const M68kAcceptedSourceGlobals *,
   const M68kAcceptedInstructionDefinition *,size_t,uint32_t,M68kAcceptedSourceGeneration *);
+/* Same capture semantics; arrays live until the caller rewinds its operation
+ * arena. Destroy releases sparse body ownership and clears the loan. */
+int m68k_render_source_generation_create_arena(const M68kAcceptedSourceGlobals *,
+  const M68kAcceptedInstructionDefinition *,size_t,uint32_t,Arena *,M68kAcceptedSourceGeneration *);
 void m68k_render_source_generation_destroy_v2(M68kAcceptedSourceGeneration *);
 uint32_t m68k_render_source_generation_state_v2(const M68kAcceptedSourceGeneration *,uint32_t);
 /* Source producer IDs are coordinates, never the emission row passed here.

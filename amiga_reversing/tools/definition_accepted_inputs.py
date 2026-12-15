@@ -47,13 +47,24 @@ class AcceptedInputs(IndexedInputPlan):
                     if root==owner:aliases.append([name,bias])
             rows[P+'assembly/'+owner]=aliases
         return rows
-    def __init__(self,store,tree,directory,project_root):
+    def __init__(self,store,tree,directory,project_root,*,subject=None):
         auth();self.store,self.tree=store,tree;self.root=Path(directory);self.project_root=Path(project_root)
         self.record=resources.freeze(store.get(tree,P+'header'));self.current_input_definitions=self.record;self.package=None
         self.authentication_identity=store.subtree(tree,P).meaning.hex()
+        if subject is None:subject=store.get(tree,'@subject')
+        if not subject or subject.get('input_meaning')!=self.authentication_identity:
+            raise ValueError('admitted input root changed or lacks checked ownership')
         self._bindings=Records(self,'member');self._links=Records(self,'relationship/embedded')
         self.manifest={**self.record['manifest'],'members':self._bindings.values(),
-            'media':[{k:v for k,v in store.get(tree,P+'media/'+name).items() if k!='outputs'} for name in self.record['media']]}
+            'media':[store.get(tree,P+'media/'+name) for name in self.record['media']]}
+    def _recipe(self,media):
+        self._require_input_definitions()
+        return self.store.get(self.tree,P+'recipe/'+media['id'])
+    def recover(self,paths):
+        # Full media/path/codec authentication remains mandatory. Selected
+        # member/alias definitions come from this same immutable admitted root,
+        # rather than reconstructing and revalidating all unrelated members.
+        return DiskSet.recover(self,paths,_defer_members=True)
     def _require_input_definitions(self):
         auth()
         if self.current_input_definitions is not self.record or self.package is not None:raise ValueError('accepted input capability rebound')

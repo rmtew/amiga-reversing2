@@ -1079,7 +1079,7 @@ int m68k_render_region_bundle(const uint8_t *,uint32_t,const M68kAcceptedInstruc
 int m68k_render_region_bundle_shared(const uint8_t *,uint32_t,const M68kAcceptedInstructionDefinition *,size_t,
  const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,uint32_t,uint32_t,uint32_t,
  const M68kRoutineInputDefinition *,const M68kRoutineInputDefinition *,
- M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,const M68kAcceptedSourceGlobals *,const uint32_t *,size_t,const M68kRoutineAcceptedCall *,size_t,char **,M68kRoutineNodeWorkspace *);
+ M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,const M68kAcceptedSourceGlobals *,const uint32_t *,size_t,const M68kRoutineAcceptedCall *,size_t,char **,M68kRoutineNodeWorkspace *,uint32_t);
 int m68k_render_routine_source_definitions(const uint8_t *,uint32_t,
   const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
   const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);

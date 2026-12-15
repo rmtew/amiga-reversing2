@@ -44,6 +44,7 @@ class GroupMutation:
     records:object
     payloads:tuple
     logical_expected:object
+    accepted_inputs:object=None
 
     @classmethod
     def prepare(cls,current,path,header,updates,removed,expected,records,payloads,*,working_set=None):
@@ -58,7 +59,21 @@ class GroupMutation:
         return cls(owner(current),current.revision,current.root_binding,path,resources.current(),
             resources.freeze(header),resources.freeze(updates),frozenset(removed),
             resources.freeze(expected),resources.freeze(records),tuple(payloads.values.items()),
-            resources.freeze({k:(current.logical_claim(path,k) if working_set is None else working_set.logical_claim(current,path,k)) for k in expected}) if hasattr(current,"logical_claim") else None)
+            resources.freeze({k:(current.logical_claim(path,k) if working_set is None else working_set.logical_claim(current,path,k)) for k in expected}) if hasattr(current,"logical_claim") else None,
+            working_set)
+    def typed_before(self,key,actual):
+        """Borrow the exact typed view derived from the sealed raw preimage.
+
+        Rebase must first authenticate/compare actual to logical_expected.
+        This preserves canonical binding IDs without resolving the same names
+        again or confusing the resolved native view with a physical record.
+        """
+        if self.accepted_inputs is None:
+            return actual.get('body') if actual is not None and 'alias_of' not in actual['header'] else None
+        inputs=self.accepted_inputs;inputs.require(inputs.current)
+        if inputs.logical_claim(inputs.current,self.path,key)!=actual:
+            raise ValueError('accepted typed/raw preimage differs')
+        return inputs.acquire(inputs.current,self.path,key)[1]
     def require(self,current):
         if self.frame is not resources.current():raise ValueError('prepared record lifetime ended')
         if owner(current)!=self.owner or current.revision!=self.revision or current.root_binding!=self.pin:

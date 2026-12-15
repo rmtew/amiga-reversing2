@@ -827,7 +827,9 @@ class AcceptedRegionInput:
         result=scopes.region_bundle(self.raw,self.units,self.before_policy,self.after_policy,
             self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions,source_imports=source_imports,
             call_targets=targets,call_target_definitions=target_definitions,
-            nominal_type_ids=inputs.nominal_type_ids if inputs is not None else (),accepted_calls=tuple(accepted_calls.values()))
+            nominal_type_ids=inputs.nominal_type_ids if inputs is not None else (),accepted_calls=tuple(accepted_calls.values()),
+            output_domains=9 if getattr(inputs,'binding_inputs',None) is not None and
+                (inputs.binding_inputs.coverage or {}).get('source_names')=='complete' else 0)
         if hasattr(self.accepted_subject,'logical_claim'):
             from .definition_owned_program import canonical_observation_types
             for phase,policy in (('baseline',self.before_policy),('candidate',self.after_policy)):
@@ -839,9 +841,9 @@ class AcceptedRegionInput:
                 raise WiderAnalysisRequired('region call-use contribution is missing or changed')
         from . import definition_binding_program as bindings
         if result.get('canonical_programs'):
-            binding_plans=bindings.register(self.accepted_subject,result['canonical_programs'],(self.before_policy,self.after_policy))
+            binding_plans=bindings.register(self.accepted_subject,result['canonical_programs'],(self.before_policy,self.after_policy),inputs=getattr(inputs,'binding_inputs',None))
         else:
-            binding_plans=bindings.register_resolved(self.accepted_subject,result,(self.before_policy,self.after_policy),dll,self.units)
+            binding_plans=() # Unknown naming coverage stays unknown, never recaptured.
         output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports,effect_import=self.effect_import)
         output.binding_plans=binding_plans
         output.source_inputs=inputs
@@ -1005,7 +1007,7 @@ class ProgramGeneration(C.Structure):
     """
     _fields_=[('globals',Globals),('instructions',C.POINTER(Instruction)),('instruction_count',SIZE),
         ('symbols',C.c_void_p),('symbol_count',SIZE),('uses',C.c_void_p),('use_count',SIZE),
-        ('owned_array_bytes',SIZE),('owned_domains',U32),('state',U32)]
+        ('owned_array_bytes',SIZE),('owned_domains',U32),('state',U32),('storage_arena',C.c_void_p)]
 
     @contextlib.contextmanager
     def owned(self,dll):

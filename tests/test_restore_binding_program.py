@@ -93,20 +93,24 @@ def test_normal_retarget_cold_rename_preserves_binding_consumers(tmp_path,disk,c
         assert not violations(rename_work),violations(rename_work)
 
 
-@pytest.mark.parametrize('damage',['native_use','reverse_route'])
+@pytest.mark.parametrize('damage',['native_use','native_before_use','reverse_route'])
 def test_normal_retarget_refuses_incomplete_owned_contribution(tmp_path,damage,monkeypatch):
     from tests.restore_workflow.cases import OperationRefusal
     from amiga_reversing.tools import source_definition_records as sr,definition_append_current as primary
     seeds=({'entry_offset':12,'register':'A1','struct_name':'Pair'},)
     with fixture_case(tmp_path,False,additional_entry_register_seeds=seeds) as (fixture,route),real_server() as origin:
         c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
-        if damage=='native_use':
-            capture=sr.AcceptedProgramInput.capture
+        if damage in ('native_use','native_before_use'):
+            from amiga_reversing.tools import definition_type_scopes as scopes
+            capture=scopes.region_bundle;removed=[]
             def omitted(*a,**kw):
                 result=capture(*a,**kw)
-                result['uses']=[u for u in result['uses'] if u['kind']!=4]
+                for program in (result['canonical_programs'][:1] if damage=='native_before_use' else result['canonical_programs']):
+                    removed.extend(u for u in program['uses'] if u['kind']==4)
+                    program['uses']=[u for u in program['uses'] if u['kind']!=4]
+                assert removed,'negative must damage actual native output'
                 return result
-            monkeypatch.setattr(sr.AcceptedProgramInput,'capture',omitted)
+            monkeypatch.setattr(scopes,'region_bundle',omitted)
         else:
             replace=primary.selected_replacement
             def omitted(current,name,*a,**kw):
@@ -266,12 +270,15 @@ def test_shared_input_claims_do_not_hide_an_omitted_participant(tmp_path,monkeyp
                 with pytest.raises(ValueError):scopes._check_input_generation(current,changed)
             inputs=owned.AcceptedGenerationInputs.selected(current,[(0,6),(6,12)])
             assert inputs.units(current,0,6)[0]['source_offset']==0
+            from amiga_reversing.tools.definition_binding_program import operation_inputs
+            definitions=operation_inputs(current);assert definitions.definitions
             with pytest.raises(ValueError,match='unowned'):
                 inputs.at(current,12)
             with pytest.raises(ValueError,match='owner/root/lifetime'):
                 inputs.require(copy.copy(current))
         with resources.operation(),pytest.raises(ValueError,match='owner/root/lifetime'):
             inputs.require(current)
+        assert definitions.closed and not definitions.definitions and not definitions.locations
 
 
 @pytest.mark.parametrize('disk',[False,True])
@@ -287,6 +294,115 @@ def test_shared_four_reader_frozen_bytes(tmp_path,disk,monkeypatch,record_proper
         assert proof['exact'] and proof['definition_root_pin']['revision']==saved['revision']
         record_property('shared_frozen_bytes',json.dumps(proof))
         assert c.call('rollback',expected_revision=saved['revision'],action_id=saved['action']['action_id'],**route)['revision']==base
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_shared_outputs_do_not_reenter_native_capture(tmp_path,disk,monkeypatch):
+    from tests.restore_workflow import persistent_session as fixtures
+    from amiga_reversing.tools import source_definition_records as source
+    monkeypatch.setattr(fixtures,'_fixture_source',_fanout_source(4))
+    with fixture_case(tmp_path,disk) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture)
+        c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)
+        def forbidden(*a,**kw):raise AssertionError('selected output re-entered native capture through named interchange')
+        with monkeypatch.context() as local:
+            local.setattr(source.AcceptedProgramInput,'capture',forbidden)
+            saved=edit(c,route,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
+        assert saved['job']['reconciliation']['generation_handoff']['named_recapture_pairs']==0
+        for offset in range(0,24,6):
+            assert 'RenamedPair_second' in str(c.call('inspect',source_offset=offset,include_outgoing_references=True,expected_revision=saved['revision'],**route))
+        full_oracle(fixture,route)
+
+
+def test_operation_capture_arena_matches_owned_kernel_and_discards_failed_loans(tmp_path):
+    import ctypes as C
+    from amiga_reversing.tools import source_definition_records as source
+    with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True,storage_backend='append-first')
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT);document=current.document()
+            dll=dc.cb._platform_file_dll(ROOT);program,keep=source.prepare_program(dll,document)
+            heap=source.ProgramGeneration()
+            create=dll.m68k_render_source_generation_create_v2
+            create.argtypes=[C.POINTER(source.Globals),C.POINTER(source.Instruction),C.c_size_t,C.c_uint32,C.POINTER(source.ProgramGeneration)]
+            create.restype=C.c_int
+            assert create(C.byref(program.globals),program.instructions,program.instruction_count,31,C.byref(heap))==0
+            with heap.owned(dll):expected=heap.encoded(dll)
+            dll.arena_create.argtypes=[C.c_size_t];dll.arena_create.restype=C.c_void_p
+            dll.arena_destroy.argtypes=[C.c_void_p];dll.arena_reset_reuse.argtypes=[C.c_void_p]
+            loan=dll.m68k_render_source_generation_create_arena
+            loan.argtypes=create.argtypes[:-1]+[C.c_void_p,C.POINTER(source.ProgramGeneration)];loan.restype=C.c_int
+            failures=successes=0
+            for threshold in range(1,13):
+                arena=dll.arena_create(4096);assert arena
+                value=source.ProgramGeneration()
+                try:
+                    dll.m68k_allocation_fail_after(C.c_size_t(threshold))
+                    rc=loan(C.byref(program.globals),program.instructions,program.instruction_count,31,arena,C.byref(value))
+                    dll.m68k_allocation_fail_after(C.c_size_t(0));dll.m68k_allocation_clear_failure()
+                    if rc:
+                        failures+=1;assert not value.state and not value.instructions and not value.storage_arena
+                    else:
+                        successes+=1;assert value.storage_arena==arena
+                        assert value.encoded(dll)==expected
+                    with value.owned(dll):pass
+                    dll.arena_reset_reuse(arena)
+                    assert expected==heap_bytes(program,dll)
+                finally:
+                    dll.m68k_allocation_fail_after(C.c_size_t(0));dll.m68k_allocation_clear_failure();dll.arena_destroy(arena)
+            assert failures and successes
+
+
+def heap_bytes(program,dll):
+    """Independent owning capture of the original borrowed input after failure."""
+    import ctypes as C
+    from amiga_reversing.tools import source_definition_records as source
+    value=source.ProgramGeneration()
+    assert dll.m68k_render_source_generation_create_v2(C.byref(program.globals),program.instructions,program.instruction_count,31,C.byref(value))==0
+    with value.owned(dll):return value.encoded(dll)
+
+
+def test_selected_mutable_media_keeps_final_full_original_check(tmp_path,monkeypatch):
+    from pathlib import Path
+    from tests.restore_workflow import persistent_session as fixtures
+    from tests.restore_workflow.cases import OperationRefusal
+    from amiga_reversing.tools import definition_region_storage as regions
+    monkeypatch.setattr(fixtures,'_fixture_source',_fanout_source(4))
+    with fixture_case(tmp_path,True,extra_owners=2) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        path=Path(next(iter(route['media_paths'].values())));original=path.read_bytes()
+        evaluate=regions.evaluate;changed=[]
+        def late(*a,**kw):
+            result=evaluate(*a,**kw)
+            if not changed:
+                path.write_bytes(original[:-1]+bytes([original[-1]^1]));changed.append(True)
+            return result
+        try:
+            with monkeypatch.context() as local:
+                local.setattr(regions,'evaluate',late)
+                with pytest.raises(OperationRefusal,match='original|media|identity|bytes|sha'):
+                    edit(c,route,'target.custom_struct.rename',{'previous_name':'Pair','name':'RenamedPair'})
+            assert changed
+            with fresh_server() as (fresh,_),pytest.raises(OperationRefusal,match='media|identity|bytes|sha'):
+                Session(fresh,fixture).call('inspect',expected_revision=base,source_offset=0,**route)
+        finally:path.write_bytes(original)
+        assert c.call('state',**route)['revision']==base
+
+
+def test_selected_input_root_cannot_rebind_unrelated_member_metadata(tmp_path):
+    from tests.restore_workflow.cases import OperationRefusal
+    with fixture_case(tmp_path,True,extra_owners=1) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first',**route)['revision']
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT)
+            key='@plan/member/extra_0';before=current.store.get(current.tree,key);assert before is not None
+            bad=current.store.commit({key:{**before,'sha256':'f'*64}},expected=current.root_binding)
+        # Fault injection publishes a syntactically valid tree, not an admitted
+        # input root. Neither a warm nor a cold normal consumer may bless it.
+        with pytest.raises(OperationRefusal,match='input root'):
+            c.call('inspect',expected_revision=bad.revision,source_offset=6,**route)
+        with fresh_server() as (fresh,_),pytest.raises(OperationRefusal,match='input root'):
+            Session(fresh,fixture).call('inspect',expected_revision=bad.revision,source_offset=6,**route)
 
 
 @pytest.mark.parametrize('disk',[False,True])

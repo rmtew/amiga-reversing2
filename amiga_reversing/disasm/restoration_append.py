@@ -43,9 +43,9 @@ def inputs(directory,body,project_root):
     return source,owner,disk,values,tuple(claims)
 
 
-def _plan(store,tree,directory,project_root):
+def _plan(store,tree,directory,project_root,subject):
     from amiga_reversing.tools.definition_accepted_inputs import AcceptedInputs
-    return AcceptedInputs(store,tree,directory,project_root)
+    return AcceptedInputs(store,tree,directory,project_root,subject=subject)
 
 
 def open_current(directory,body,project_root,*,selection=None):
@@ -64,7 +64,7 @@ def open_current(directory,body,project_root,*,selection=None):
         from .restoration_current_disk import _paths
         from .authenticated_media import recover
         if body.get('member_id',subject['owner'])!=owner:raise ValueError('append requires its exact admitted canonical owner')
-        plan=_plan(store,tree,directory,project_root);paths,_=_paths(directory,body,project_root)
+        plan=_plan(store,tree,directory,project_root,subject);paths,_=_paths(directory,body,project_root)
         media_authority=authority.get('input_authority')
         if media_authority is None:
             aliases=store.get(tree,'@input_aliases') or []
@@ -81,7 +81,12 @@ def open_current(directory,body,project_root,*,selection=None):
             proof=recover(plan,paths,authority=media_authority)
             store.input_lease=proof;values=proof.values
         store.plan=plan;store.media_paths=paths
-        source=plan._member_source(owner,values);store.input_revision=plan.revision
+        # AcceptedProject.open_owner owns selected member validation and its
+        # source capability. Do not materialize/authenticate it a second time
+        # before entering that same owner. Media authentication above remains
+        # independently fresh for every request.
+        source=None if 'owners' in subject else plan._member_source(owner,values)
+        store.input_revision=plan.revision
     else:
         from .restoration_current import _source
         if body.get('member_id') is not None:raise ValueError('raw append subject has no member_id')
@@ -148,6 +153,9 @@ def admit(directory,body,project_root):
     store.original_claims=claims;store.input_revision=disk.input_definitions()['revision'] if disk else None
     store.bound_source=source;store.target_directory=Path(directory)
     tree=store.stage(records)
+    if disk:
+        records['@subject']={**records['@subject'],'input_meaning':store.subtree(tree,'@plan/').meaning.hex()}
+        tree=store.stage({'@subject':records['@subject']},tree=tree)
     from amiga_reversing.tools.definition_generation_proof import consolidate_admission
     if disk:
         store.plan=disk;store.media_paths={k:Path(v) for k,v in body['media_paths'].items()};store.input_revision=disk.input_definitions()['revision']

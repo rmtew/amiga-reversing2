@@ -17,6 +17,34 @@ import subprocess
 import tempfile
 from dataclasses import dataclass
 from pathlib import Path
+from collections.abc import Mapping
+
+
+class RecoveredMembers(Mapping):
+    """Authenticated media outputs, validating selected member/alias claims.
+
+    This is an operation's immutable extracted bytes, not an input lease.
+    The caller still authenticates complete original media on every recovery
+    and at publication. Iterating is explicitly whole-member validation.
+    """
+    def __init__(self,plan,outputs):self.plan,self.outputs,self.checked,self.definitions=plan,outputs,{},{}
+    def __iter__(self):return iter(self.plan.members)
+    def __len__(self):return len(self.plan.members)
+    def __getitem__(self,name):
+        if name in self.checked:return self.checked[name]
+        member=self.plan.members[name]
+        self.definitions[name]=member
+        owner,offset=self.plan.owner(name)
+        if name in self.outputs:data=self.outputs[name]
+        else:
+            if owner==name:raise ValueError('missing canonical media output')
+            data=self[owner][offset:offset+member['size']]
+        if owner!=name and data!=self[owner][offset:offset+member['size']]:
+            raise ValueError('selected embedded placement differs')
+        if len(data)!=member['size'] or digest(data)!=member['sha256']:
+            raise ValueError('selected extracted member identity differs')
+        self.checked[name]=data
+        return data
 
 from amiga_reversing.disasm.disk_codecs import CODECS, digest, verify_write_coverage
 from amiga_reversing.disasm.source_package import (
@@ -744,7 +772,7 @@ class DiskSet:
                 raise ValueError("private disk-set media identity differs")
             yield m, image
 
-    def recover(self, media_paths):
+    def recover(self, media_paths, *, _defer_members=False):
         values, images, receipts = {}, {}, {}
         for m, image in self._authenticated_media(media_paths):
             recipe = self._recipe(m)
@@ -755,13 +783,21 @@ class DiskSet:
                 raise ValueError("codec output/member inventory differs")
             for filename, data in outputs.items():
                 name = m["outputs"][filename]
-                member = self.members[name]
-                if len(data) != member["size"] or digest(data) != member["sha256"]:
-                    raise ValueError("extracted member identity differs")
+                if not _defer_members:
+                    member = self.members[name]
+                    if len(data) != member["size"] or digest(data) != member["sha256"]:
+                        raise ValueError("extracted member identity differs")
                 if name in values and values[name] != data:
                     raise ValueError("replicated member content differs")
                 values[name] = data
             images[m["id"]], receipts[m["id"]] = image, receipt
+        if _defer_members:
+            # Only the admitted primary plan has independently authenticated
+            # keyed membership/relationship claims. Legacy recovery continues
+            # checking its complete manifest, as before.
+            if not hasattr(self,'authentication_identity'):
+                raise ValueError('selected recovery requires an admitted input root')
+            return RecoveredMembers(self,values),images,receipts
         for name, member in self.members.items():
             if name not in values:
                 owner, offset = self.owner(name)
@@ -839,13 +875,15 @@ class DiskSet:
         )
 
         owner, _ = self.owner(member_id)
-        if len(values[owner]) != self.members[owner]['size'] or digest(values[owner]) != self.members[owner]['sha256']:
+        data=values[owner]
+        member=values.definitions[owner] if isinstance(values,RecoveredMembers) and values.plan is self else self.members[owner]
+        if len(data) != member['size'] or digest(data) != member['sha256']:
             raise ValueError('recovered canonical member identity differs')
         cache = self.project_root / ".amiga_reversing/disk-set-artifacts"
         if any(p.is_symlink() for p in (cache, *cache.parents)):
             raise ValueError("private member cache cannot traverse symlinks")
         cache.mkdir(parents=True, exist_ok=True)
-        path = cache / (self.members[owner]["sha256"] + ".bin")
+        path = cache / (member["sha256"] + ".bin")
         if path.is_symlink():
             raise ValueError("private member cache cannot be a symlink")
         if path.exists() and path.read_bytes() != values[owner]:
@@ -869,7 +907,7 @@ class DiskSet:
             def backend_name(self):
                 return self.platform + "-raw"
 
-        c = self.members[owner]["context"]
+        c = member["context"]
         return MemberSource(
             kind=BinarySourceKind.RAW_BINARY,
             path=path,

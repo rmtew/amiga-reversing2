@@ -502,6 +502,10 @@ def _check_input_generation(current,records):
             or any(r.get('dependencies')!=records[0].get('dependencies') for r in records)):
         if not all(current_dependencies(r,current) for r in records):
             raise ValueError('accepted input generation changed')
+        markers=[r.get('proof_generation') for r in records]
+        if markers[0] is not None and all(marker==markers[0] for marker in markers):
+            from .definition_generation_proof import reader
+            return reader(current,markers[0]['name']).record['claims']['dependencies']
         return dependencies(current.manifest['groups'],record=records[0])
     binding={k:current.manifest['header'][k] for k in ('input','backend_sha256','context')}
     if any(r.get('binding')!=binding for r in records):raise ValueError('accepted input owner changed')
@@ -540,10 +544,16 @@ def _check_input_generation(current,records):
 
 def _type_boundaries(current,record,starts):
     participants={}
+    generation=None
+    if record.get('proof_generation'):
+        from .definition_generation_proof import reader
+        marker=record['proof_generation'];generation=reader(current,marker['name']);generation.require(current,marker)
     for start in sorted(starts):
         key=ROUTINES+f'{start:08x}'
-        if key not in current.manifest['groups']:raise WiderAnalysisRequired('no proved closed routine entry')
-        value=current._borrow_value(key)
+        if generation is not None:value=generation.member(current,key)
+        else:
+            if key not in current.manifest['groups']:raise WiderAnalysisRequired('no proved closed routine entry')
+            value=current._borrow_value(key)
         if value.get('schema')!=ROUTINE_SCHEMA or not value.get('closed'):
             raise WiderAnalysisRequired('control extent is not scalar semantic-edit ownership')
         participants[start]=value
@@ -629,9 +639,12 @@ def dependencies(groups,*,record=None):
 
 def current_dependencies(record,current):
     if 'proof_generation' in record:
-        from .definition_generation_proof import require
-        try:require(current,record['proof_generation'])
-        except ValueError:return False
+        from .definition_generation_proof import reader
+        try:
+            marker=record['proof_generation'];generation=reader(current,marker['name']);generation.require(current,marker)
+            key=PREFIX+record['name'] if 'name' in record else ROUTINES+f"{record['start']:08x}"
+            if generation.member(current,key)!=record:return False
+        except (ValueError,KeyError,TypeError):return False
         return True
     if record.get('binding')!={k:current.manifest['header'][k] for k in ('input','backend_sha256','context')}:return False
     from . import definition_policy_records as policies
@@ -818,6 +831,24 @@ def _source_cells(current,start,end,*,working_set=None):
 
 def _dependency_guard(base,roots,type_names,field_names,comments=(),*,working_set=None):
     from . import definition_policy_records as policies
+    markers=[r.get('proof_generation') for r in roots]
+    if markers and markers[0] is not None and all(marker==markers[0] for marker in markers):
+        from .definition_generation_proof import reader
+        marker=markers[0];generation=reader(base,marker['name']);generation.require(base,marker)
+        if not {PREFIX+name for name in field_names}<=generation.record['members'].keys():
+            raise WiderAnalysisRequired('edited type is outside the owning generation')
+        comment_cells={key:desc for offset,_ in comments for key,desc in _source_cells(base,offset,offset+1)}
+        def check(_base,live):
+            from .definition_components import DefinitionDependencyConflict
+            try:reader(live,marker['name']).require(live,marker)
+            except ValueError as error:raise DefinitionDependencyConflict(['accepted input generation']) from error
+            from . import definition_owned_program as primary
+            chunks=live.manifest['groups'][primary.GROUP]['chunks']
+            if any(chunks.get(key)!=desc for key,desc in comment_cells.items()):
+                raise DefinitionDependencyConflict(['comment source boundary'])
+        check.publication_inputs=('accepted-scalar-generation-v1',marker,comment_cells)
+        check.strict_names=();check.primary_policy_reads=True;check.primary_label_reads=True
+        return check
     scoped=all('policy_reads' in r for r in roots)
     labels=all('label_reads' in r for r in roots)
     frontier=all(complete_frontier(r) for r in roots)
@@ -1168,7 +1199,11 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
     after_roles=baseline_roles if fields and not rename else {start:nominal_inputs(policy['entry_register_seeds'],start) for start in roots}
     working_set=shared_inputs=None
     if getattr(current.store,'backend',None)=='append-first' and primary.present(current) and not canonical:
-        working_set=primary.AcceptedGenerationInputs.selected(current,[(r['start'],r['end']) for r in roots.values()])
+        markers=[r.get('proof_generation') for r in roots.values()]
+        if markers and markers[0] is not None and all(marker==markers[0] for marker in markers):
+            from .definition_generation_proof import reader
+            working_set=primary.AcceptedGenerationInputs(current,reader(current,markers[0]['name']))
+        else:working_set=primary.AcceptedGenerationInputs.selected(current,[(r['start'],r['end']) for r in roots.values()])
         all_units=[u for r in roots.values() for u in working_set.units(current,r['start'],r['end'])]
         shared_inputs=primary.SelectedSourceInputs(current,all_units,old,dll,working_set=working_set)
     guard=_dependency_guard(current,list(roots.values()),type_names,field_names,comments,working_set=working_set)
@@ -1275,20 +1310,36 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         source_delta,_=primary.prepare_replace(current,updates,old_expr,new_expr,working_set=working_set)
         mutations=[policy_delta,source_delta]
         nominal_proofs=[]
+        from .definition_generation_proof import reader as generation_reader
+        markers=[r.get('proof_generation') for r in roots.values()]
+        proof_owner=(generation_reader(current,markers[0]['name']) if markers and markers[0] is not None and all(m==markers[0] for m in markers) else None)
+        generation_replacements={}
+        def input_proof(path):
+            return proof_owner.member(current,path) if proof_owner is not None and path in proof_owner.record['members'] else current.value(path)
+        def contribute(path,after):
+            from .definition_mutation_batch import proof_contribution
+            if proof_owner is not None and (path in proof_owner.record['members'] or isinstance(after,dict) and after.get('proof_generation')==proof_owner.marker):
+                generation_replacements[path]=after
+            else:mutations.append(proof_contribution(current,path,after))
+        if proof_owner is not None and fields and not rename:
+            # The same complete paired producer just re-established these
+            # regions. Bind its changed inputs once in the generation, rather
+            # than leave stale pointers or manufacture scalar certificates.
+            for path in [PREFIX+name for name in type_names]+[ROUTINES+f'{start:08x}' for start in roots]:
+                if path in proof_owner.record['members']:contribute(path,input_proof(path))
         if nominal:
             if any(not getattr(result,'binding_plans',()) for result in region_results):
                 raise WiderAnalysisRequired('nominal binding consumer coverage is unknown')
-            from .definition_mutation_batch import proof_contribution
             # The existing native readonly producer replaces this region's
             # contribution. Retain only independently certified old regions;
             # an unused declaration permission is NOT evidence of a newly
             # complete consumer universe for the destination type.
             consumed={};input_guard=guard
             for name in sorted(type_names):
-                path=PREFIX+name;prior=current.value(path)
+                path=PREFIX+name;prior=input_proof(path)
                 consumed[path]=current.logical_claim(path,'$') if hasattr(current,'logical_claim') else groups[path]
                 if not complete_frontier(prior) or not current_dependencies(prior,current):
-                    mutations.append(proof_contribution(current,path,None));continue
+                    contribute(path,None);continue
                 retained=[]
                 for root in prior['roots']:
                     roles=after_roles.get(root['start'],root['inputs'])
@@ -1298,7 +1349,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 # complete ownership contribution, not a copied template.
                 old_starts={r['start'] for r in prior['roots']}
                 if any(start not in old_starts and any(r.get('struct_name')==name for r in roles) for start,roles in after_roles.items()):
-                    mutations.append(proof_contribution(current,path,None));continue
+                    contribute(path,None);continue
                 within=lambda offset:any(start<=offset<root['end'] for start,root in roots.items())
                 sites=sorted({s for s in prior['lookup_consumers'] if not within(s)}|{
                     r['consumer'] for result in region_results for r in result.native['candidate_dependencies']
@@ -1317,11 +1368,11 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                     for family,kinds in selected.items():
                         for kind,values in kinds.items():selectors[family][kind]=sorted(set(selectors[family][kind])|set(values))
                 successor['policy_selectors']=selectors
-                mutations.append(proof_contribution(current,path,successor));nominal_proofs.append(path)
+                contribute(path,successor);nominal_proofs.append(path)
             for start,root in roots.items():
                 successor={**root,'input_roles':after_roles[start],
                     'policy_selectors':records.region_selectors(start,root['end'],{r['struct_name'] for r in after_roles[start]},[])}
-                path=ROUTINES+f'{start:08x}';mutations.append(proof_contribution(current,path,successor));nominal_proofs.append(path)
+                path=ROUTINES+f'{start:08x}';contribute(path,successor);nominal_proofs.append(path)
             def guard(base,live):
                 input_guard(base,live)
                 for path,wanted in consumed.items():
@@ -1331,9 +1382,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             guard.strict_names=tuple(strict)
         if rename:
             mutations.append(records.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],[r for start,root in roots.items() for r in seed_rows(current,start,root['end'])]))
-            from .definition_mutation_batch import proof_contribution,scalar_replacement
             for name in field_names:
-                prior=current.value(PREFIX+name)
+                prior=input_proof(PREFIX+name)
                 successor={**prior,'name':new_name,'lookup_consumers':sorted({r['consumer'] for result in region_results for r in result.native['candidate_dependencies'] if r['kind']==11 and new_name in (r.get('name'),r.get('result_name'))})}
                 successor['roots']=[{**r,'inputs':after_roles[r['start']]} for r in prior['roots']]
                 inventory=prior['type_consumers']
@@ -1344,23 +1394,27 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                     for family,kinds in selected.items():
                         for kind,values in kinds.items():selectors[family][kind]=sorted(set(selectors[family][kind])|set(values))
                 successor['policy_selectors']=selectors
-                mutations.extend((proof_contribution(current,PREFIX+name,None),proof_contribution(current,PREFIX+new_name,successor)))
+                contribute(PREFIX+name,None);contribute(PREFIX+new_name,successor)
             for start,root in roots.items():
                 successor={**root,'input_roles':after_roles[start],'policy_selectors':records.region_selectors(start,root['end'],{r['struct_name'] for r in after_roles[start]},[])}
-                mutations.append(proof_contribution(current,ROUTINES+f'{start:08x}',successor))
+                contribute(ROUTINES+f'{start:08x}',successor)
         if hasattr(current,'logical_claim'):
             contributions=[(start,root['end'],r.native['baseline_dependencies'],r.native['candidate_dependencies']) for (start,root),r in zip(sorted(roots.items()),region_results)]
             try:observations,_=primary.prepare_observations(current,contributions,regions.MODEL,working_set=working_set)
             except primary.ObservationBoundaryMismatch as error:
                 raise WiderAnalysisRequired('selected type entry lacks accepted address/value-origin imports') from error
             if observations.records:mutations.append(observations)
+        affected_proof=None
+        if generation_replacements:
+            from .definition_generation_proof import GenerationReplacement
+            affected_proof=GenerationReplacement(current,proof_owner.marker,generation_replacements,groups=mutations)
         batch=MutationBatch.prepare(current,mutations,{
             'positive_and_absence':getattr(guard,'publication_inputs',None),
             'strict_groups':strict,'namespace':namespace if all(complete_frontier(r) for r in roots.values()) else None},
             annotations=prepare_comments() if comments else None,
             semantic={'declaration_order_blocks':declaration_order_blocks,'ordered_rekeys':ordered_rekeys,'declarations':{'before':old_declarations,'after':new_declarations},
                 'proof_keys':nominal_proofs if nominal else [PREFIX+name for name in ((type_names-field_names)|{new_name} if rename else type_names)]+[ROUTINES+f'{start:08x}' for start in roots],
-                'authored':authored},reconcile=guard,native_results=region_results)
+                'authored':authored},reconcile=guard,native_results=region_results,affected_proof=affected_proof)
 
     def publication_profile(source_descriptor_bytes):
         allocator_after=native_allocation_snapshot(dll)
@@ -1463,7 +1517,7 @@ class _NativeRegionGeneration:
                 try:rows=(C.c_uint16*len(policy[family]))(*(ids[dc.canonical(r)] for r in policy[family]))
                 except KeyError as error:raise WiderAnalysisRequired('affected generation input was not claimed') from error
                 selections.extend((rows,len(rows)))
-        f=self.dll.platform_file_region_generation_bundle_v1
+        f=self.dll.platform_file_region_generation_bundle_v2
         f.argtypes=[C.c_void_p,*([C.POINTER(C.c_uint16),C.c_size_t]*4),*self.bundle_args]
         f.restype=C.c_int
         rc=f(self.handle,*selections,*args)
@@ -1518,12 +1572,12 @@ def with_region_generation(before,after,dll,raw,load,run,*,prepared_calls):
         if error.value:dll.platform_file_free_text(error)
 
 
-def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None,nominal_type_ids=(),accepted_calls=()):
+def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None,nominal_type_ids=(),accepted_calls=(),output_domains=0):
     """Complete selected source cells via the existing native projector."""
     import ctypes as C,json,tempfile
     from pathlib import Path
     from . import source_definition_records as sr
-    if not hasattr(dll,'platform_file_region_source_bundle_v4'):
+    if not hasattr(dll,'platform_file_region_source_bundle_v5'):
         raise WiderAnalysisRequired('native region generation identity contract needs matching-engine re-admission')
     defs=definitions if definitions is not None else (sr.Instruction*len(units))(*(sr.instruction(u['instruction_definition']) for u in units))
     heads=call_target_definitions if call_target_definitions is not None else (sr.Instruction*len(call_targets))(*(sr.instruction(u['instruction_definition']) for u in call_targets))
@@ -1552,12 +1606,12 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
     nominal_ids=None if nominal_type_ids is None else (C.c_uint32*len(nominal_type_ids))(*nominal_type_ids)
     bundle_args=[C.c_void_p,C.c_uint32,C.POINTER(sr.Instruction),C.c_size_t,
         C.c_uint32,C.c_uint32,C.c_uint32,C.POINTER(routines.EntryInput),C.POINTER(routines.EntryInput),
-        dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(sr.Globals),C.POINTER(C.c_uint32),C.c_size_t,C.POINTER(routines.AcceptedCall),C.c_size_t,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+        dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(sr.Globals),C.POINTER(C.c_uint32),C.c_size_t,C.POINTER(routines.AcceptedCall),C.c_size_t,C.c_uint32,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
     generation=_REGION_GENERATION.get()
     args=(C.c_char_p(raw),len(raw),defs,len(units),load,
         units[0]['source_offset'] if units else 0,units[-1]['source_offset']+units[-1]['source_size'] if units else 0,
         C.byref(a),C.byref(b),sa,None,sb,None,C.byref(source_imports) if source_imports is not None else None,
-        nominal_ids,0 if nominal_ids is None else len(nominal_ids),imported,len(imported),C.byref(output),C.byref(error))
+        nominal_ids,0 if nominal_ids is None else len(nominal_ids),imported,len(imported),output_domains,C.byref(output),C.byref(error))
     try:
         allocation_before=native_allocation_snapshot(dll)
         allocation_failure=getattr(dll,'m68k_allocation_failed',None)
@@ -1569,7 +1623,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
             policy_serialized_bytes=generation.serialized if not generation.used else 0
             rc=generation.invoke((before_policy,after_policy),args)
         else:
-            function=dll.platform_file_region_source_bundle_v4
+            function=dll.platform_file_region_source_bundle_v5
             function.argtypes=bundle_args[:4]+[C.c_char_p,C.c_char_p]+bundle_args[4:]
             function.restype=C.c_int
             with tempfile.TemporaryDirectory(prefix='region-bundle-') as folder:

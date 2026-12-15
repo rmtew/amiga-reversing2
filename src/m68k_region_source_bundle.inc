@@ -157,7 +157,8 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
     uint32_t load,uint32_t start,uint32_t end,const M68kRoutineInputDefinition *before_entry,
     const M68kRoutineInputDefinition *after_entry,M68kRoutineDependencySink before_sink,void *before_user,
     M68kRoutineDependencySink after_sink,void *after_user,const M68kAcceptedSourceGlobals *source_imports,
-    const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out,M68kRoutineNodeWorkspace *shared_workspace) {
+    const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out,M68kRoutineNodeWorkspace *shared_workspace,uint32_t output_domains) {
+  if(output_domains && output_domains!=(M68K_SOURCE_DOMAIN_INSTRUCTIONS|M68K_SOURCE_DOMAIN_EXPRESSIONS))return -1;
   if(!count) {
     if(!raw || !size || start || end || !before_policy || !after_policy || !out || source_imports ||
         nominal_count || accepted_call_count || !region_empty_entry(before_entry) || !region_empty_entry(after_entry))return -1;
@@ -171,7 +172,7 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
   *out=NULL;int rc=-1;M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
   M68kRenderLookup lookup={0},old={0};M68kRenderTypedAccess *old_accesses=NULL;
   M68kRegionStorage storage={0};M68kRegionEffects effects[2]={{0}};M68kRoutineSolveReport report[2]={{0}};
-  JsonBuilder result={0};char *storage_json=NULL;
+  JsonBuilder result={0},resolved_instructions={0},resolved_globals[2]={{0}};char *storage_json=NULL;
   M68kRoutineNodeWorkspace local_workspace={0};
   M68kRoutineNodeWorkspace *workspace=shared_workspace?shared_workspace:&local_workspace;
   size_t initial_allocations=workspace->allocations,initial_initialized=workspace->initialized_bytes;
@@ -248,7 +249,10 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
   /* The same imported source records feed both storage forms. A non-NULL
    * nominal map additionally requests canonical identifier generations; NULL
    * preserves resolved accepted cells without inventing a symbol authority. */
-  if(source_imports && nominal_ids) {
+  if(source_imports && (nominal_ids || output_domains)) {
+    if(!nominal_ids && (json_builder_create(&resolved_instructions) ||
+        json_builder_create(&resolved_globals[0]) || json_builder_create(&resolved_globals[1])))goto done;
+    if(nominal_ids) {
     /* Portable type identity belongs to accepted definitions, not the ordinal
      * in a selected policy array. Both phases use this same explicit mapping. */
     if(nominal_count>M68K_ANALYSIS_CUSTOM_STRUCT_LIMIT || nominal_count!=before_policy->custom_struct_count || nominal_count!=after_policy->custom_struct_count ||
@@ -273,6 +277,7 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
       }
     }
     for(size_t i=0;i<nominal_count;++i) if(!imported_types[i]) goto done;
+    }
     int same_nominal_definitions=region_nominal_definitions_equal(before_policy,after_policy);
     /* One affected-set array. No named JSON -> Python -> C round trip. The
      * common capture owns its temporary canonical copies, never this buffer. */
@@ -288,6 +293,10 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
       if(m68k_diag_has_errors(&diagnostics) || !rendered.text[0]) goto done;
       planned.rendered_operand_symbol_mask=rendered.rendered_operand_symbol_mask;
       if(!m68k_render_instruction_definition_extract(&decode.sections[0],&planned,projected+n)) goto done;
+      /* The ordinary source metadata is a view of this same projected record;
+       * it never travels back through Python/FFI to become accepted output. */
+      if(!nominal_ids && ((n && json_builder_append(&resolved_instructions,",")) ||
+          render_accepted_instruction_selection_append(&decode.sections[0],definitions+n,&planned,&resolved_instructions))) goto done;
     }
     if(json_builder_append(&result,"{\"canonical_programs\":[")) goto done;
     const M68kRenderLookup *views[]={&old,&lookup};
@@ -300,10 +309,10 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
        * checks their namespace and exact selected instruction coordinates. */
       /* Before definitions are the authenticated imported contribution. An
        * unchanged after contribution is the same input, not a second emitter. */
-      int new_declarations=phase && !same_nominal_definitions;
+      int new_declarations=!nominal_ids || (phase && !same_nominal_definitions);
       if(new_declarations) {
         failed=failed || !render_asm_declare_custom_struct_layouts(&globals,policies[phase]);
-        for(size_t n=0;n<globals.asm_source_plan.declaration_count && !failed;++n) {
+        for(size_t n=0;nominal_ids && n<globals.asm_source_plan.declaration_count && !failed;++n) {
           M68kRenderPlannedDeclaration *d=globals.asm_source_plan.declarations+n;
           if(d->kind!=3 || !d->nominal_type_plus_one || d->nominal_type_plus_one>nominal_count) failed=1;
           else d->nominal_type_plus_one=nominal_ids[d->nominal_type_plus_one-1];
@@ -320,8 +329,10 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
        * global body coverage is never inherited as an output contribution. */
       input.source_bodies=(M68kSourceBodySet){.section_index=0,.start=start,.end=end,.complete=1};
       M68kAcceptedSourceGeneration generation={0};
-      failed=failed || m68k_render_source_generation_create_v2(&input,phase?projected:definitions,count,
-        M68K_SOURCE_DOMAIN_INSTRUCTIONS|M68K_SOURCE_DOMAIN_EXPRESSIONS,&generation);
+      if(!nominal_ids)failed=failed || m68k_render_global_definitions_json_append(&resolved_globals[phase],&globals.asm_source_plan);
+      int capture_rc=m68k_render_source_generation_create_arena(&input,phase?projected:definitions,count,
+        M68K_SOURCE_DOMAIN_INSTRUCTIONS|M68K_SOURCE_DOMAIN_EXPRESSIONS,pipeline->capture,&generation);
+      failed=failed || capture_rc;
       failed=failed || (phase && json_builder_append(&result,","));
       size_t output_begin=result.size;
       if(!failed)failed=m68k_render_source_generation_json_append_v2(&result,&generation);
@@ -330,10 +341,16 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
       region_capture_end(&globals,pipeline->capture);if(failed) goto done;
     }
     if(json_builder_append(&result,"],\"instructions\":[")) goto done;
-    for(size_t n=0;n<count;++n) if((n && json_builder_append(&result,",")) ||
-        json_builder_appendf(&result,"{\"section_index\":0,\"source_offset\":%u,\"source_size\":%u}",
-          definitions[n].source_offset,definitions[n].source_size)) goto done;
+    if(nominal_ids) {
+      for(size_t n=0;n<count;++n) if((n && json_builder_append(&result,",")) ||
+          json_builder_appendf(&result,"{\"section_index\":0,\"source_offset\":%u,\"source_size\":%u}",
+            definitions[n].source_offset,definitions[n].source_size)) goto done;
+    } else if(json_builder_append_builder(&result,&resolved_instructions)) goto done;
     if(json_builder_append(&result,"]")) goto done;
+    if(!nominal_ids && (json_builder_append(&result,",\"baseline_globals\":") ||
+        json_builder_append_builder(&result,&resolved_globals[0]) ||
+        json_builder_append(&result,",\"candidate_globals\":") ||
+        json_builder_append_builder(&result,&resolved_globals[1]))) goto done;
   } else {
   if(json_builder_append(&result,"{\"instructions\":[")) goto done;
   for(size_t n=0;n<count;++n) {
@@ -346,7 +363,7 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
       region_type_globals_json(&result,policies[phase],views[phase],source_imports,definitions,count,pipeline->capture))goto done;
   }
   }
-  if(source_imports && nominal_ids && json_builder_appendf(&result,",\"capture_serialized_bytes\":[%zu,%zu],\"projected_definition_buffer_bytes\":%zu,\"named_output_repack_bytes\":0",
+  if(source_imports && (nominal_ids || output_domains) && json_builder_appendf(&result,",\"capture_serialized_bytes\":[%zu,%zu],\"projected_definition_buffer_bytes\":%zu,\"named_output_repack_bytes\":0",
       capture_bytes[0],capture_bytes[1],count*sizeof(*projected))) goto done;
   if(json_builder_append(&result,",\"effect_contract\":{\"schema\":\"paired-region-effects-v1\",\"before\":")) goto done;
   for(size_t phase=0;phase<2;++phase) {
@@ -408,6 +425,7 @@ done:
   assert(!workspace->borrowed);
 
   free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
+  json_builder_destroy(&resolved_instructions);json_builder_destroy(&resolved_globals[0]);json_builder_destroy(&resolved_globals[1]);
   m68k_render_lookup_destroy(&lookup);m68k_decode_ir_destroy(&decode);
   if(!shared_workspace)m68k_routine_workspace_destroy(workspace);return rc;
 }
@@ -421,7 +439,7 @@ int m68k_render_region_bundle(const uint8_t *raw,uint32_t size,
     const uint32_t *nominal_ids,size_t nominal_count,const M68kRoutineAcceptedCall *accepted_calls,size_t accepted_call_count,char **out) {
   return m68k_render_region_bundle_shared(raw,size,definitions,count,before_policy,after_policy,load,start,end,
     before_entry,after_entry,before_sink,before_user,after_sink,after_user,source_imports,nominal_ids,nominal_count,
-    accepted_calls,accepted_call_count,out,NULL);
+    accepted_calls,accepted_call_count,out,NULL,0);
 }
 
 static int region_program_selection(const M68kRenderSourceSelection *selection,void *user) {

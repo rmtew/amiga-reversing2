@@ -325,6 +325,11 @@ class OperationFrame:
         return self.tools[key].identity
 
     def close(self):
+        bindings=getattr(self,'accepted_binding_inputs',{})
+        for inputs in bindings.values():inputs.close()
+        bindings.clear()
+        for name in ('binding_plans','binding_ids','binding_owners'):
+            if hasattr(self,name):getattr(self,name).clear()
         owned=getattr(self,'generated_roots',None)
         if owned is not None:owned.clear()
         if hasattr(self,'extents'):self.extents.clear()

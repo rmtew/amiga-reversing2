@@ -77,21 +77,32 @@ def encode(current,records,*,update=None,before=None):
         return result
     members={name:compact(value) for name,value in records.items()}
     type_members=[value for value in records.values() if 'region_type_frontier' in value]
-    if len(type_members)!=1:raise ValueError('generation needs one complete nominal consumer frontier')
-    frontier=type_members[0]['region_type_frontier']
-    # Type-consumer closure is an authenticated positive/negative namespace
-    # claim, not a per-save scan followed by a refreshed scalar fingerprint.
-    type_name=type_members[0]['name']
-    global_type={family:{'keys':[],'prefixes':[]} for family in policies.FAMILIES}
-    global_type['custom_structs']['prefixes']=['ref:'+type_name+':']
-    global_type['entry_register_seeds']['prefixes']=['type:'+type_name+':']
-    global_type['function_summaries']['prefixes']=['type:'+type_name+':']
-    policy_view(global_type)
-    if frontier.get('state')!='complete':raise ValueError('unknown generation consumer closure')
-    for key,definition in (frontier['regions']|frontier.get('input_only',{})).items():
+    if type_members:
+        if len(type_members)!=1:raise ValueError('generation needs one complete nominal consumer frontier')
+        frontier=type_members[0]['region_type_frontier']
+        if frontier.get('state')!='complete':raise ValueError('unknown generation consumer closure')
+        definitions=frontier['regions']|frontier.get('input_only',{})
+        type_names=[type_members[0]['name']]
+    else:
+        from . import definition_type_scopes as scopes
+        if not records or not all(scopes.complete_frontier(value) for value in records.values()):
+            raise ValueError('unknown scalar generation coverage')
+        definitions={name[len(scopes.ROUTINES):]:{**value,'source_owner':current.owner}
+            for name,value in records.items() if name.startswith(scopes.ROUTINES)}
+        if not definitions:raise ValueError('scalar generation has no owned regions')
+        type_names=[value['name'] for name,value in records.items() if name.startswith(scopes.PREFIX)]
+    # Complete consumer membership, including absence of new outside readers,
+    # belongs to the SAME generation as its source contributions.
+    for type_name in type_names:
+        global_type={family:{'keys':[],'prefixes':[]} for family in policies.FAMILIES}
+        global_type['custom_structs']['prefixes']=['ref:'+type_name+':']
+        global_type['entry_register_seeds']['prefixes']=['type:'+type_name+':']
+        global_type['function_summaries']['prefixes']=['type:'+type_name+':']
+        policy_view(global_type)
+    for key,definition in definitions.items():
         name='source_routine_boundaries/'+key
         if name not in records or definition['source_owner']!=current.owner:raise ValueError('omitted generation participant')
-        for group in (owned.GROUP,owned.PROOFS):
+        for group in (owned.GROUP,owned.PROOFS,*(() if type_members else ('source_globals/labels',))):
             selected=cells.setdefault(group,{})
             for prefix in policies.interval_prefixes(definition['start'],definition['end']):
                 selected['00000000:'+prefix.removesuffix(':')]={}
@@ -240,6 +251,29 @@ def consolidate_admission(current,records):
         generation=encode(current,members)
         result.update(group_values(current.owner,gid,generation))
         for member in members:result.update(group_values(current.owner,member,pointer(gid,member)))
+    # Closed scalar participants already have one native producer contract.
+    # Connect overlapping type/entry ownership once at admission; no live scan
+    # or independent graph is persisted or reconstructed during an edit.
+    from . import definition_type_scopes as scopes
+    candidates={name:record for name,record in records.items() if name.startswith(scopes.PREFIX)
+        and scopes.complete_frontier(record) and name not in owned_members}
+    while candidates:
+        name,record=candidates.popitem();members={name:record};starts={r['start'] for r in record['roots']}
+        changed=True
+        while changed:
+            changed=False
+            for other,value in list(candidates.items()):
+                roots={r['start'] for r in value['roots']}
+                if roots&starts:
+                    members[other]=candidates.pop(other);starts|=roots;changed=True
+        names=[scopes.ROUTINES+f'{start:08x}' for start in sorted(starts)]
+        if (not names or any(n not in records or n in owned_members or not scopes.complete_frontier(records[n])
+                or 'region_storage' in records[n] or 'entry_import' in records[n] for n in names)):
+            continue # unknown/other producer ownership retains conservative analysis
+        members.update({n:records[n] for n in names});gid=PREFIX+'scalar_'+f'{min(starts):08x}'
+        result.update(group_values(current.owner,gid,encode(current,members)))
+        for member in members:
+            owned_members[member]=gid;result.update(group_values(current.owner,member,pointer(gid,member)))
     return result
 
 
@@ -329,7 +363,7 @@ class GenerationReplacement:
                 if actual!=expected:raise ValueError('generation consumed before-value changed')
                 local=key.rsplit('\x1f',1)[1]
                 pair=group.records.get(local)
-                if pair is not None and pair['before']!=(actual.get('body') if actual is not None and 'alias_of' not in actual['header'] else None):
+                if pair is not None and pair['before']!=group.typed_before(local,actual):
                     raise ValueError('generation typed before/absence differs')
             self.actual_records[group.path]=actual_records
         self.validated_tree=current.tree
