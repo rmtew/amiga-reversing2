@@ -327,7 +327,8 @@ def test_source_operand_abi_refuses_before_ffi(damage):
     with pytest.raises(ValueError,match='ABI.*re-admission'):records.require_body_abi(image)
 
 
-def test_operation_native_preparation_fault_releases_owned_input(tmp_path,monkeypatch):
+@pytest.mark.parametrize('fault_position',[1,100,220])
+def test_operation_native_preparation_fault_releases_owned_input(tmp_path,monkeypatch,fault_position):
     """A real worker failure after input admission owns no accepted output."""
     import ctypes as C
     init=records.AcceptedProgramPreparation.__init__;close=records.AcceptedProgramPreparation.close
@@ -338,7 +339,7 @@ def test_operation_native_preparation_fault_releases_owned_input(tmp_path,monkey
         with pytest.raises(ValueError,match='subject/control/lifetime'):
             self.require({**before,'member':'wrong-owner'},selected,lo,hi)
         self.require(before,selected,lo,hi)
-        injected.append(True);self.dll.m68k_allocation_fail_after(C.c_size_t(1))
+        injected.append(True);self.dll.m68k_allocation_fail_after(C.c_size_t(fault_position))
     def run(*args,**kw):
         try:return kernel(*args,**kw)
         finally:
