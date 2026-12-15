@@ -1172,5 +1172,53 @@
     "catalog_review": "docs/validation/restore-authored-subject-catalog-review-v1.json",
     "performance": "No new timing claim; mutable325\u2013526ms remains red. Shared policy validation/projection has extra transient Python copies, not a solver/cache win.",
     "next_boundary": "Complete typed authored-reference/import ownership for remaining record/runtime/equate/RSSET and canonical retained query consumers; repair only discriminating append fixture observers. Unsupported endpoints/machine execution stay red."
+  },
+  "latest_typed_contribution_checkpoint": {
+    "runtime": "30269c59495c2c177c7f28ac93e08e4e9315bb0d",
+    "qualification_source": "3880dbf2e2555fc38088fd8aed5b0e0105b1945f",
+    "engine": "e91fe5986bb37256e9b83b1bbaee4c9db07b9a7a018d4fd205dff60996622ece",
+    "receipt": "docs/validation/restore-typed-contribution-v1.json",
+    "integrated_receipt": "docs/validation/restore-typed-integrated-3880dbf2.json",
+    "qualified": [
+      "retained_equates",
+      "retained_rsset",
+      "retained_runtime_ranges",
+      "retained_memory_regions",
+      "retained_record_ranges"
+    ],
+    "functional_contract": "Existing typed factories own declaration subjects and runtime/reference bindings; shared full/selected native slots own record field/stride references; canonical memory report uses exact source snapshot. One producer/publisher authority, no endpoint fallback.",
+    "selectors": [
+      "tests/test_restore_typed_contribution_contract.py",
+      "tests/test_restore_memory_region_read_contract.py",
+      "tests/test_restore_authored_mutation_contract.py::test_normal_static_expression_owned_lifecycle",
+      "tests/test_restore_binding_program.py::test_shared_rename_separates_unrelated_growth",
+      "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline"
+    ],
+    "focused": "40 final-source assertions plus3 missing/stale memory report negatives pass. Normal raw/disk identity, cold inverse, guarded overlap/refusal, fault/cleanup and independent raw/disk bytes retained.",
+    "caps": {
+      "unchanged": true,
+      "raw_four_reader_routes": 891,
+      "disk_four_reader_routes": 998,
+      "max_nodes": 5917,
+      "nominal_requests": 334,
+      "heavy_active_requests": 348,
+      "heavy_active_requested_bytes": 1762354,
+      "entry_requests": 46,
+      "entry_requested_bytes": 350035
+    },
+    "integrated": "26/52, compatibility159/159, inventory/entry pass, clean source/engine stable,369.8s. Five improved, none regressed. Full correctness/coverage/latency remain red.",
+    "introduced_cost": "Subjects/references add serialized identity bytes and real stride slots. Broad declaration/record reducers still materialize candidates and search prior rows; no broad type-count/resource/latency win claimed.",
+    "retired": [
+      "Full-policy deepcopy-and-rebind equality validation on every readonly policy check",
+      "Retired source_selections/family reconstruction in memory-region query",
+      "Blanket native refusal of owned RSSET declarations and nominal record stride references"
+    ],
+    "unknown": [
+      "General record-body/names-only rename completeness is not inferred from paired instruction slots",
+      "Selected non-nominal imports without authenticated producer records remain incomplete/refuse",
+      "Opaque/unowned expressions, unclassified tails, missing or genuinely external ownership are not empty",
+      "Memory-region whole-report construction, broad record reconciliation and declaration-family/type-count growth are not newly qualified as bounded"
+    ],
+    "remaining": "3 product contract reds,14 unsupported/prerequisite boundaries,9 fixture/observer blocks; exact causes in receipt. Mutable325\u2013526ms prior tail, general broad work and Python peak/cache remain independently unqualified. No old-store/migration/default/authority change."
   }
 }
