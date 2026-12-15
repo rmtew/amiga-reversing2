@@ -65,6 +65,24 @@ class AcceptedInputs(IndexedInputPlan):
         # member/alias definitions come from this same immutable admitted root,
         # rather than reconstructing and revalidating all unrelated members.
         return DiskSet.recover(self,paths,_defer_members=True)
+    def analysis_values(self,member_id,body):
+        """Selected canonical file and its admitted aliases, never all owners."""
+        self._require_input_definitions()
+        if body.get('input_mode')!='member' or body.get('media_paths'):
+            raise ValueError('select exactly one input_mode: media or member')
+        owner,_=self.owner(member_id);paths=body.get('member_paths')
+        if not isinstance(paths,dict) or set(paths)!={owner}:raise ValueError('supply exactly the canonical owner file')
+        path=Path(paths[owner]).resolve()
+        if path.is_relative_to(self.root.resolve()):raise ValueError('member input must be outside analysis owner')
+        member,aliases=self.assembly_record(owner)
+        data=resources.read(path,sha256=member['sha256'],category='original-input')
+        if len(data)!=member['size']:raise ValueError('member input extent differs')
+        values={owner:data}
+        for name,bias,record in aliases:
+            child=data[bias:bias+record['size']]
+            if len(child)!=record['size'] or dc.sha(child)!=record['sha256']:raise ValueError('linked member identity differs')
+            values[name]=child
+        return values
     def _require_input_definitions(self):
         auth()
         if self.current_input_definitions is not self.record or self.package is not None:raise ValueError('accepted input capability rebound')
@@ -87,3 +105,11 @@ class AcceptedInputs(IndexedInputPlan):
             'recipes':dict(Records(self,'recipe'))})
         if result['revision']!=self.revision:raise ValueError('accepted cold input reconstruction differs')
         return result
+    def full(self):
+        # Explicit cold consumers share one materialization within this exact
+        # operation/pin. It is not retained by another request or writer.
+        self._require_input_definitions()
+        if not hasattr(self,'_cold_plan'):
+            self._cold_plan=DiskSet.from_input_definitions(self.root,self.input_definitions(),project_root=self.project_root)
+        return self._cold_plan
+    def full_manifest(self):return self.full().manifest

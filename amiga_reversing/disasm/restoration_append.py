@@ -55,31 +55,44 @@ def open_current(directory,body,project_root,*,selection=None):
     authority=store.get(tree,'@authority') or {};store.bound_authority=authority
     if authority.get('tool_authority') is not None:resources.current().bind_tool_authority(authority['tool_authority'])
     owner=body.get('member_id',subject['owner']);disk=subject['kind']=='disk'
-    if disk and 'owners' in subject and owner not in subject['owners']:
-        raise ValueError('append requires an accepted canonical owner')
+    member=owner
+    if disk:
+        plan=_plan(store,tree,directory,project_root,subject)
+        if member not in plan.members:raise ValueError('append requires an admitted member')
+        owner,bias=plan.owner(member)
+        if owner not in subject.get('owners',[subject['owner']]):raise ValueError('append requires an accepted canonical owner')
     store.logical_owner=owner;store.owner=owner if disk else None
     store.target_directory=Path(directory);store.job_identity=str(store.root.resolve())+(':'+owner if disk else '')
     store.original_claims=();store.input_revision=None
     if disk:
         from .restoration_current_disk import _paths
         from .authenticated_media import recover
-        if body.get('member_id',subject['owner'])!=owner:raise ValueError('append requires its exact admitted canonical owner')
-        plan=_plan(store,tree,directory,project_root,subject);paths,_=_paths(directory,body,project_root)
+        mode=body.get('input_mode','media')
+        if mode not in ('media','member'):raise ValueError('invalid input mode')
+        if mode=='media' and body.get('member_paths'):raise ValueError('member paths require member input mode')
+        paths={} if mode=='member' else _paths(directory,body,project_root)[0]
         media_authority=authority.get('input_authority')
-        if media_authority is None:
-            aliases=store.get(tree,'@input_aliases') or []
+        if mode=='member':
+            if media_authority is not None:raise ValueError('sealed media authority requires media input mode')
+            values=plan.analysis_values(member,body)
+            store.original_claims=((str(Path(body['member_paths'][owner]).resolve()),plan.members[owner]['sha256'],'original-input'),)
+        elif media_authority is None:
+            if body.get('member_paths'):raise ValueError('member paths require member input mode')
+            # The immutable admitted descriptor replaces mutable manifest and
+            # recipe copies. Actual original media remains freshly checked.
             claims=[]
-            for relative,expected,category in aliases:
-                path=Path(directory)/relative;resources.read(path,sha256=expected,category=category)
-                claims.append((str(path.absolute()),expected,category))
             claims.extend((str(Path(path).absolute()),m['sha256'],'original-input') for name,path in paths.items()
                 for m in plan.manifest['media'] if m['id']==name)
             store.original_claims=tuple(claims)
-        if media_authority is None:
+        if mode=='member':pass
+        elif media_authority is None:
             values,_,_=plan.recover(paths)
         else:
             proof=recover(plan,paths,authority=media_authority)
             store.input_lease=proof;values=proof.values
+        # RecoveredMembers authenticates this exact alias and placement lazily;
+        # opening its canonical source alone would not consume the view claim.
+        values[member]
         store.plan=plan;store.media_paths=paths
         # AcceptedProject.open_owner owns selected member validation and its
         # source capability. Do not materialize/authenticate it a second time
@@ -94,7 +107,10 @@ def open_current(directory,body,project_root,*,selection=None):
     store.bound_source=source
     if disk and 'owners' in subject:
         from amiga_reversing.tools.definition_accepted_project import AcceptedProject
-        return AcceptedProject(store,tree,plan,values).open_owner(owner)
+        current=AcceptedProject(store,tree,plan,values).open_owner(owner)
+        current.selected_member=member;current.owner_bias=bias;current.view_size=plan.members[member]['size']
+        current.input_mode=body.get('input_mode','media')
+        return current
     return AppendCurrent(store,tree,owner,source)
 
 
@@ -148,7 +164,6 @@ def admit(directory,body,project_root):
     if disk:
         from amiga_reversing.tools.definition_accepted_inputs import AcceptedInputs
         records.update(AcceptedInputs.encode(disk.input_definitions(),disk))
-        records['@input_aliases']=[[str(Path(path).relative_to(directory)),expected,category] for path,expected,category in claims if category=='input-manifest']
     store=AppendStore.create(root);store.logical_owner=owner;store.owner=owner if disk else None
     store.original_claims=claims;store.input_revision=disk.input_definitions()['revision'] if disk else None
     store.bound_source=source;store.target_directory=Path(directory)
@@ -233,7 +248,8 @@ def catalog(directory,target_id,parameters,*,project_root):
     LOADED_SOURCE.require_current()
     if set(parameters)-{'context','locator','locators','member_id'}:raise ValueError('unsupported accepted catalog parameters')
     current=open_current(directory,parameters,project_root)
-    result=normal._catalog(current,_selection_target(current,target_id),parameters)
+    bounds=(current.owner_bias,current.owner_bias+current.view_size) if hasattr(current,'selected_member') else None
+    result=normal._catalog(current,_selection_target(current,target_id),parameters,source_bounds=bounds)
     normal._check_current_inspect(current)
     if current.store.owner is not None:
         result.update(member_id=current.owner,canonical_owner=current.owner,owner_revision=current.owner_revision)
@@ -266,12 +282,19 @@ def execute(directory,target_id,body,*,project_root):
         from .restoration_current_semantics import job
         return {**normal._revision(current),'ready':True,'job':job(current,body.get('job_id')),
                 'admission':receipt,'semantic_analysis_runs':0,'storage_backend':'append-first',
-                **({'owners':dict(current.store.project.manifest['owners'])} if getattr(current.store,'project',None) is not None else {})}
+                **({'owners':dict(current.store.project.manifest['owners']),'linked_views':current.store.plan.linked_views()} if getattr(current.store,'project',None) is not None else {})}
+    if getattr(current.store,'project',None) is not None:
+        from .restoration_current_disk import _body
+        body=_body(body,current.owner_bias,current.view_size)
+        if operation in ('interpret','interpret_batch'):
+            for entry in (body.get('entries',[]) if operation=='interpret_batch' else [body]):
+                normal._check_source_context_bounds(entry.get('context'),(current.owner_bias,current.owner_bias+current.view_size))
     if operation=='inspect':
         result=normal._inspect(current,selection_target,body)
         if getattr(current.store,'project',None) is not None:
             result.update(target_context={'kind':'target','canonical_owner':current.owner,'owner_revision':current.owner_revision},
-                comment=normal._comment(current,body['source_offset']),owner_revision=current.owner_revision)
+                comment=normal._comment(current,body['source_offset']),owner_revision=current.owner_revision,
+                member_id=current.selected_member,canonical_owner=current.owner,owner_source_offset=body['source_offset'])
         if body.get('include_outgoing_references'):normal._require(current,body.get('expected_revision'))
         normal._check_current_inspect(current)
         return result
@@ -282,9 +305,21 @@ def execute(directory,target_id,body,*,project_root):
         after=open_current(directory,body,project_root,selection=body['revision'])
         return compare(before,after)
     if operation=='query':
-        result=normal._query(current,{k:v for k,v in body.items() if k not in ('member_id','media_paths','storage_backend')})
+        query={k:v for k,v in body.items() if k not in ('member_id','media_paths','storage_backend','input_mode','member_paths')}
+        if hasattr(current,'selected_member') and query.get('kind')=='instructions':
+            query.setdefault('source_offset',current.owner_bias);query.setdefault('end_offset',current.owner_bias+current.view_size)
+        result=normal._query(current,query)
         normal._check_current_inspect(current);return result
+    if operation=='build':
+        from .restoration_current_disk import build
+        if getattr(current.store,'project',None) is None:raise ValueError('whole-media build requires an accepted disk project')
+        return build(current.store.project,current.store.project.callable_owner_values,current.store.media_paths,target_id,body)
+    if operation=='regenerate':
+        from .restoration_current_disk import regenerate
+        if getattr(current.store,'project',None) is None:raise ValueError('regeneration requires accepted project')
+        return regenerate(current.store.project,current.store.project.callable_owner_values,body)
     if operation=='verify':
+        if getattr(current,'input_mode','media')=='member':raise ValueError('member inputs cannot verify whole media')
         if current.store.owner is not None:
             from . import restoration_current_disk as disk_current
             project=current.store.project
@@ -296,6 +331,14 @@ def execute(directory,target_id,body,*,project_root):
             return disk_current._verify(project,project.callable_owner_values,current.store.media_paths,target_id)
         normal._require(current,body.get('expected_revision'))
         return normal._verify(current,target_id,project_root=project_root,directory=directory,options=body)
+    if operation=='verify_member':
+        from .restoration_current_disk import _verify_member
+        return _verify_member(current.store.project,current.store.project.callable_owner_values,body,target_id,normal)
+    if operation in ('review','review_batch'):
+        if getattr(current.store,'project',None) is not None:
+            from .restoration_current_disk import _review
+            return _review(current.store.project,current,current.owner,body,target_id,batch=operation=='review_batch')
+        return normal._review(current,target_id,body,batch=operation=='review_batch')
     if operation=='rollback':
         normal._require(current,body.get('expected_revision'))
         from amiga_reversing.tools.definition_append_current import inverse
@@ -313,11 +356,13 @@ def execute(directory,target_id,body,*,project_root):
             normalized.append(entry)
         body=normalized[0] if operation=='interpret' else {**body,'entries':normalized}
     if operation=='interpret':
-        if body.get('command_id')=='comment.edit':return normal._interpret(current,selection_target,body)
+        def selected_result(result):
+            return {**result,**({'member_id':current.selected_member,'canonical_owner':current.owner} if hasattr(current,'selected_member') else {})}
+        if body.get('command_id')=='comment.edit':return selected_result(normal._interpret(current,selection_target,body))
         from . import restoration_current_semantics as semantics
         if body.get('command_id') not in semantics.COMMANDS|set(normal.SCOPED_OWNERS)|normal.SCOPED_SEEDS|{'label.rename'}:
             raise ValueError('append intent has no owned semantic generation; no storage fallback')
-        return normal._semantic_interpret(current,selection_target,body)
+        return selected_result(normal._semantic_interpret(current,selection_target,body))
     if operation=='interpret_batch':
         normal._require(current,body.get('expected_revision'))
         entries=body.get('entries',[])

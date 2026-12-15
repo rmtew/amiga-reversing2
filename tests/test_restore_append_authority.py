@@ -231,7 +231,8 @@ def test_append_pinned_plan_corruption_is_not_hidden_by_live_lease(tmp_path):
         c.call('inspect',source_offset=6,expected_revision=pin['revision'],**route)
         with resources.operation():
             store=AppendStore(fixture['root']/'.restore-current')
-            ref=store.find(store.resolve(),'@disk_inputs')
+            ref=store.find(store.resolve(),'@plan/header')
+            assert ref is not None,'corruption control must bind the actual admitted descriptor'
         head=store.head.read_bytes()
         with store.data.open('r+b') as stream:
             stream.seek(ref.offset+ref.size-1);original=stream.read(1)

@@ -785,8 +785,9 @@ def export(directory, target_id, parameters, *, project_root):
     from amiga_reversing.disasm import restoration_current_disk as disk
     from . import restoration_append as append
     from .disk_set import is_disk_set
-    if (append.installed(directory) and is_disk_set(directory)) or (not append.installed(directory) and disk.is_current(directory)):
-        return disk.export(directory,target_id,parameters,project_root=project_root)
+    admitted=append.open_frozen(directory,project_root,selection=parameters.get('revision')) if append.installed(directory) else None
+    if (admitted is not None and getattr(admitted.store,'project',None) is not None) or (admitted is None and disk.is_current(directory)):
+        return disk.export(directory,target_id,parameters,project_root=project_root,current=admitted)
     from amiga_reversing.disasm.source_export import (
         _join_header_and_source,
         _source_export_header,
@@ -798,7 +799,7 @@ def export(directory, target_id, parameters, *, project_root):
         raise ValueError('unsupported current-definition export options')
     if parameters.get('assembler_profile', 'vasm') != 'vasm' or parameters.get('structure_macros', 'false') not in (False, 'false'):
         raise ValueError('current-definition export currently supports canonical vasm output only')
-    current = open_current(directory, project_root=project_root, revision=parameters.get('revision'))
+    current = admitted or open_current(directory, project_root=project_root, revision=parameters.get('revision'))
     output_policy=(current.value('policy/source_output_policy') if 'policy/source_output_policy' in current.manifest['groups'] else {})
     binary_assets = parameters.get('binary_assets', output_policy.get('mode')=='binary_assets')
     if not (type(binary_assets) is bool or type(binary_assets) is str and binary_assets in ('false', 'true')):
@@ -1260,9 +1261,11 @@ def _query(current,body):
 
 
 def _instructions(current,body):
-    if set(body)-{'operation','kind','expected_revision','section_index','source_offset','end_offset'}:
+    if set(body)-{'operation','kind','expected_revision','section_index','source_offset','end_offset','limit'}:
         raise ValueError('unsupported current instruction filter')
     start,end=body.get('source_offset',0),body.get('end_offset',len(current.raw))
+    limit=body.get('limit')
+    if limit is not None and (type(limit) is not int or not 1<=limit<=512):raise ValueError('instruction limit must be1..512')
     if (body.get('section_index',0)!=0 or type(start) is not int or type(end) is not int
             or not 0<=start<end<=len(current.raw)):
         raise ValueError('instructions require a valid current-member half-open range')
@@ -1274,6 +1277,7 @@ def _instructions(current,body):
     for unit in units:
         if unit['kind']=='instruction' and start<=unit['source_offset']<end:
             offsets.append(unit['source_offset'])
+            if limit is not None and len(offsets)==limit:break
             if len(offsets)>512:raise ValueError('instruction query exceeds bounded view; select at most 512 accepted instructions')
     return {**_revision(current),'items':[_instruction(current,offset) for offset in offsets]}
 

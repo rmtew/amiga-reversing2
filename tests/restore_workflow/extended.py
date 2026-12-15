@@ -123,19 +123,26 @@ def normal_atomic_publication(session):
    context=row['commands']['context'],parameters={'text':text},evidence={'reason':'Atomic publication control.','evidence_refs':[row['locator']['row_key']]})
  seed=edit('Complete baseline before interruption.')
  baseline=session.call('state');basepackage=session.call('export')['package']
- replace=CurrentDefinitions.replace_comment
+ from amiga_reversing.tools.definition_append_store import AppendStore
+ append=initial.get('storage_backend')=='append-first'
+ owner_type=AppendStore if append else CurrentDefinitions
+ method='commit' if append else 'replace_comment'
+ replace=getattr(owner_type,method)
+ stages=('data_synced','head_synced','checked','replaced') if append else ('objects_durable','manifest_durable','head_pending_durable','head_published')
  seen=[]
- for stage in ('objects_durable','manifest_durable','head_pending_durable','head_published'):
-  def wrapped(current,*,stage=stage,**kwargs):
+ for stage in stages:
+  def wrapped(current,*args,stage=stage,**kwargs):
+   existing=kwargs.get('gate',lambda phase:None)
    def fault(event):
+    existing(event)
     if event==stage:seen.append(event);raise InterruptedError('normal-route-'+event)
-   return replace(current,**kwargs,fault=fault)
-  with patch.object(CurrentDefinitions,'replace_comment',wrapped):
+   return replace(current,*args,**{**kwargs,'gate' if append else 'fault':fault})
+  with patch.object(owner_type,method,wrapped):
    try:edit('Only a complete new revision may be visible.')
    except OperationRefusal as exc:check('normal-route-'+stage in str(exc),'failure was not injected at writer stage')
    else:raise AssertionError('interruption did not reach normal writer')
   state=session.call('state')
-  if stage!='head_published':check(state['revision']==baseline['revision'] and state['owners']==baseline['owners'] and session.call('export')['package']==basepackage,'partial state exposed')
+  if stage!=('replaced' if append else 'head_published'):check(state['revision']==baseline['revision'] and state['owners']==baseline['owners'] and session.call('export')['package']==basepackage,'partial state exposed')
   else:
    check(state['revision']!=baseline['revision'] and state['owners']['main']!=baseline['owners']['main'],'post-publication state absent')
    check(all(state['owners'][k]==v for k,v in baseline['owners'].items() if k!='main'),'sibling exposed changed state')
@@ -150,6 +157,6 @@ def normal_atomic_publication(session):
    check(session.call('state')['revision']==baseline['revision'],'normal restore not exact')
  session.call('rollback',member_id='main',expected_revision=baseline['revision'],action_id=seed['action']['action_id'])
  check(session.call('state')['revision']==initial['revision'] and session.call('export')['package']==original,'atomic fixture did not restore')
- check(seen==['objects_durable','manifest_durable','head_pending_durable','head_published'],'publication stages not fully exercised')
+ check(seen==list(stages),'publication stages not fully exercised')
  return {'normal_cli':True,'stages':seen,'exact_inverse':True}
 

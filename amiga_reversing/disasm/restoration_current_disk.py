@@ -289,7 +289,7 @@ def _render(project,values):
     return compose_source_package(project.plan.full_manifest() if hasattr(project.plan,'full_manifest') else project.plan.manifest,packages)
 
 @resource_scoped
-def export(directory,target_id,parameters,*,project_root):
+def export(directory,target_id,parameters,*,project_root,current=None):
     LOADED_SOURCE.require_current()
     from amiga_reversing.disasm.source_package import validate_source_package
     if set(parameters)-{'revision','assembler_profile','binary_assets','minimum_asset_size','structure_macros'}:
@@ -301,8 +301,8 @@ def export(directory,target_id,parameters,*,project_root):
     if 'binary_assets' in parameters and parameters['binary_assets'] not in (True,'true'):
         raise ValueError('current disk export is a complete source/assets package')
     from . import restoration_append as append
-    if append.installed(directory):
-        current=append.open_current(directory,{},project_root,selection=parameters.get('revision'))
+    if current is not None or append.installed(directory):
+        current=current or append.open_current(directory,{},project_root,selection=parameters.get('revision'))
         project=current.store.project;values=project.callable_owner_values;paths=current.store.media_paths
     else:
         project,values,paths=_open(directory,{},project_root,revision=parameters.get('revision'))
@@ -342,6 +342,35 @@ def _verify(project,values,paths,target_id,*,output=None,source_directory=None):
         'subject_revision':project.revision,'definition_root_pin':_root_pin(project),'current_owner_revisions':dict(project.manifest['owners']),
         'source_package_sha256':package['sha256'],**({'source_publication':publication} if publication is not None else {}),'input_authority':project.record.get('input_authority',{'kind':'mutable'}),'tool_authority':project.record.get('tool_authority',{'kind':'mutable'}),**proof,'kind':'current_definition_disk_build','exact':True,
         'analysis_scope':'canonical_owner_local','cross_owner_semantic_completeness':'not_verified'},project_root=project.project_root)
+
+
+def build(project,values,paths,target_id,body):
+    if set(body)-{'operation','expected_revision','media_paths','input_mode','output','source_directory'}:
+        raise ValueError('whole-media build does not accept member selection or extra options')
+    if not isinstance(body.get('expected_revision'),str) or body['expected_revision']!=project.revision:
+        raise ValueError('build requires exact expected_revision of the frozen project')
+    if body.get('input_mode','media')!='media':
+        raise ValueError('whole-media build requires authenticated original media')
+    if not isinstance(body.get('output'),str) or not body['output']:
+        raise ValueError('build requires a fresh private output directory')
+    if 'source_directory' in body and (not isinstance(body['source_directory'],str) or not body['source_directory']):
+        raise ValueError('source_directory must name a frozen source publication')
+    result=_verify(project,values,paths,target_id,output=body['output'],source_directory=body.get('source_directory'))
+    return {**result,**_envelope(project),'frozen_revision':project.revision}
+
+
+def regenerate(project,values,body):
+    if set(body)-{'operation','expected_revision','media_paths','input_mode','member_id','output'}:
+        raise ValueError('unsupported frozen source regeneration options')
+    if body.get('expected_revision')!=project.revision or body.get('input_mode','media')!='media':
+        raise ValueError('regenerate requires frozen project revision and authenticated original media')
+    if not isinstance(body.get('output'),str) or not body['output']:
+        raise ValueError('regenerate requires an explicit fresh private output directory; no in-place legacy refresh')
+    _selected(project,values,body)
+    project.plan._private_build_output(body['output'],create=False)
+    from .restoration_source_publication import publish
+    result=publish(project,_render(project,values),body['output'])
+    return {**result,**_envelope(project),'frozen_revision':project.revision}
 
 
 def _source_producer():
@@ -696,30 +725,9 @@ def execute(directory,target_id,body,*,project_root):
         if 'job_id' in body:raise ValueError('disk semantic job state requires canonical member_id')
         return {**_envelope(project,inventory=True),'ready':True,'admission':admission,'semantic_analysis_runs':0}
     if operation=='build':
-        if set(body)-{'operation','expected_revision','media_paths','input_mode','output','source_directory'}:
-            raise ValueError('whole-media build does not accept member selection or extra options')
-        if not isinstance(body.get('expected_revision'),str) or body['expected_revision']!=project.revision:
-            raise ValueError('build requires exact expected_revision of the frozen project')
-        if body.get('input_mode','media')!='media':
-            raise ValueError('whole-media build requires authenticated original media')
-        if not isinstance(body.get('output'),str) or not body['output']:
-            raise ValueError('build requires a fresh private output directory')
-        if 'source_directory' in body and (not isinstance(body['source_directory'],str) or not body['source_directory']):
-            raise ValueError('source_directory must name a frozen source publication')
-        result=_verify(project,values,paths,target_id,output=body['output'],source_directory=body.get('source_directory'))
-        return {**result,**_envelope(project),'frozen_revision':project.revision}
+        return build(project,values,paths,target_id,body)
     if operation=='regenerate':
-        if set(body)-{'operation','expected_revision','media_paths','input_mode','member_id','output'}:
-            raise ValueError('unsupported frozen source regeneration options')
-        if body.get('expected_revision')!=project.revision or body.get('input_mode','media')!='media':
-            raise ValueError('regenerate requires frozen project revision and authenticated original media')
-        if not isinstance(body.get('output'),str) or not body['output']:
-            raise ValueError('regenerate requires an explicit fresh private output directory; no in-place legacy refresh')
-        _selected(project,values,body)
-        project.plan._private_build_output(body['output'],create=False)
-        from .restoration_source_publication import publish
-        result=publish(project,_render(project,values),body['output'])
-        return {**result,**_envelope(project),'frozen_revision':project.revision}
+        return regenerate(project,values,body)
     if operation=='verify' and body.get('input_mode')=='member':
         raise ValueError('full-media verification requires authenticated original media, not member inputs')
     if operation=='verify_member':

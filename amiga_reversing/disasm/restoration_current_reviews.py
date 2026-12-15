@@ -1,10 +1,12 @@
 """Current exact-source review selections; disposable evidence, never a journal."""
+import re
 from amiga_reversing.disasm.behaviour_validation import LoadedSource
 from amiga_reversing.disasm import restoration_verification as verification
 
 LOADED_SOURCE=LoadedSource(__file__)
 KINDS={'current_definition_review','current_definition_batch_review',
        'current_definition_disk_review','current_definition_disk_batch_review'}
+APPEND_ACTION=re.compile(r'definition-append-semantic:([0-9a-f]{64}):([0-9a-f]{64}):([0-9a-f]{64}):([0-9a-f]{64})\Z')
 
 
 def request(body,*,batch,routing=()):
@@ -18,7 +20,7 @@ def request(body,*,batch,routing=()):
         raise ValueError('review requires a nonempty reason of at most 4096 characters')
     ids=body.get('action_ids') if batch else [body.get('action_id')]
     if (not isinstance(ids,list) or not 1<=len(ids)<=100 or
-            any(not isinstance(i,str) or not i or len(i)>256 for i in ids) or len(set(ids))!=len(ids)):
+            any(not isinstance(i,str) or not i or len(i)>256 and APPEND_ACTION.fullmatch(i) is None for i in ids) or len(set(ids))!=len(ids)):
         raise ValueError('review requires 1..100 distinct current edit identities')
     return ids,reason
 
@@ -29,6 +31,27 @@ def selections(current,ids,*,bounds):
     from .restoration_current import _comment
     offsets=set()
     for identity in ids:
+        match=APPEND_ACTION.fullmatch(identity)
+        if match:
+            from amiga_reversing.tools.definition_root_selection import RootPin
+            from amiga_reversing.tools.definition_append_current import SEP,rk,sk,ok
+            group='policy/entry_comments';a,b,c,d=match.groups()
+            prior=current.store.open_current(current.original,revision=RootPin(a,b))
+            changed=current.store.open_current(current.original,revision=RootPin(c,d))
+            if prior.manifest['header']!=current.manifest['header'] or changed.manifest['header']!=current.manifest['header']:
+                raise ValueError('wrong_owner_or_stale_edit: annotation owner changed')
+            keys=list(current.store.diff(prior.tree,changed.tree,''))
+            base=rk(current.owner,group,'')
+            if any(k not in (sk(current.owner,group),ok(current.owner,group)) and not k.startswith(base) for k in keys):
+                raise ValueError('review currently qualifies annotation-only transactions')
+            sites=[int(k[len(base):].split(':')[1],16) for k in keys if k.startswith(base)]
+            if not sites:raise ValueError('review annotation contribution absent')
+            for offset in sites:
+                if offset in offsets or not bounds[0]<=offset<bounds[1]:raise ValueError('conflicting or out-of-view annotation selection')
+                offsets.add(offset)
+                if _comment(prior,offset)==_comment(changed,offset) or _comment(changed,offset)!=_comment(current,offset):
+                    raise ValueError('wrong_owner_or_stale_edit: reviewed annotation differs')
+            continue
         try:
             tag,before,after,offset=identity.split(':');offset=int(offset)
         except (ValueError,AttributeError) as exc:raise ValueError('review requires a current-definition edit receipt') from exc

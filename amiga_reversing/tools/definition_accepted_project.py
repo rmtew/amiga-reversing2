@@ -53,6 +53,14 @@ class AcceptedProject:
             require_current(current)
         return current
     def validate_inputs(self):self.store.authenticate_originals()
+    def current_head(self):
+        current=self.at(self.store.resolve())
+        if current.record!=self.record:
+            # Owner output changes are expected; input/authority changes are
+            # not interchangeable with a held project's exact capabilities.
+            if any(current.record.get(k)!=self.record.get(k) for k in ('inputs','input_authority','tool_authority')):
+                raise ValueError('current project input ownership changed')
+        return {'revision':current.revision,'owners':dict(current.manifest['owners'])}
     def fresh(self,*,owners=None):self.validate_inputs();return self
     def dependents(self,owner):
         prefix='@call/'+owner+'/'
