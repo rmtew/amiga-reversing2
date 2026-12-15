@@ -49,6 +49,14 @@ def test_normal_retarget_cold_rename_preserves_binding_consumers(tmp_path,disk,c
             results.append(time.perf_counter()-start)
         assert 'Other_extra' in str(retarget) and 'Pair_second' not in str(retarget)
         full_oracle(fixture,route)
+        from amiga_reversing.tools import definition_owned_program as owned,definition_binding_program as bindings
+        with resources.operation():
+            current=append.open_current(fixture['root'],route,ROOT)
+            normalized=[current.logical_claim(owned.GROUP,owned.key(0,o))['body'] for o in (6,12)]
+            left=current.logical_namespace('Pair_second')['binding_subject']
+            right=current.logical_namespace('Other_extra')['binding_subject']
+            assert left!=right
+            assert 'Pair_second' not in json.dumps(normalized[0]) and 'Other_extra' not in json.dumps(normalized[1])
         with fresh_server() as (fresh,_):
             cold=Session(fresh,fixture);start=time.perf_counter()
             cold.call('inspect',source_offset=12,expected_revision=changed['revision'],include_outgoing_references=True,**route)
@@ -66,6 +74,13 @@ def test_normal_retarget_cold_rename_preserves_binding_consumers(tmp_path,disk,c
         full_oracle(fixture,route)
         with resources.operation():
             current=append.open_current(fixture['root'],route,ROOT)
+            assert [current.logical_claim(owned.GROUP,owned.key(0,o))['body'] for o in (6,12)]==normalized
+            assert current.logical_namespace('Pair_second') is None
+            assert current.logical_namespace('RenamedPair_second')['binding_subject']==left
+            assert current.logical_namespace('Other_extra')['binding_subject']==right
+            for ident,offset in ((left,6),(right,12)):
+                prefix=bindings.rprefix(current.owner,ident)
+                assert list(current.store.keys(current.tree,prefix))==[prefix+owned.key(0,offset)]
             held=current.store.open_current(revision=pin).document()
             for name in ('policy','source_globals','source_selections'):assert held[name]==before[name]
         assert cold.call('rollback',expected_revision=renamed['revision'],action_id=renamed['action']['action_id'],**route)['revision']==changed['revision']
