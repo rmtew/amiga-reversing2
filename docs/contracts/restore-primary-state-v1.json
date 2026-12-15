@@ -1329,6 +1329,18 @@
     "verified": "Original shared Pair/Pair count/index and zero-discard/retry, both barriers; raw/disk0/64 no eager document/unrelated source; cold exact non-LIFO inverse; note during propagation; actual namespace/array withdrawal conflict; full/native+vasm frozen proof.",
     "work": "One foreground paired native run and two background runs explicitly charged. Routing/node and native request gates red, not regraded. Per-job and totals in receipt.",
     "blocker": "Native prepared-range source capture cannot publish newly valid displacement10 field despite complete correct analysis; preserves foreground and refuses. Shared-field-after-materialization and original code-label foreground separately blocked.",
-    "next": "Repair shared native owned source output for changed symbolic field before another broad claim; redesign repeated frontier proof ownership together, not per-prefix tuning. No integrated or timing claim."
+    "next": "Repair shared native owned source output for changed symbolic field before another broad claim; redesign repeated frontier proof ownership together, not per-prefix tuning. No integrated or timing claim.",
+    "superseded_source_boundary": "docs/validation/restore-shared-array-owned-source-v1.json; work/resource reds remain"
+  },
+  "latest_shared_array_owned_source": {
+    "implementation": "d50c6f7c46a6d1cf8037f3e9f3146bcdc47c33e8",
+    "receipt": "docs/validation/restore-shared-array-owned-source-v1.json",
+    "engine": "c722502cdb98923251fb3355d8e8bff726b0dbaeb262d95346bfe68f75d21e88",
+    "status": "Supported source-changing shared-array lifecycle GREEN; index/resource/250ms and broader endpoint gates remain RED or unqualified.",
+    "verified": "Displacement10 becomes typed Pair_second+2*Pair_SIZEOF; before/after native barriers, code64 raw/disk, exact source/full oracle, typed reference missing/duplicate/wrong/unknown/orphan guards, current diff and stale-current refusal, split/type change and exact cold inverse, independent frozen native+vasm, accepted foreground conflict safety.",
+    "ownership": "Full and selected producer transfer sole-owned extracted instructions into one canonicalizer; borrowed/arena API remains isolated.40 allocator fault positions preserve held plan. Same exact-root logical proof consumed once, final fresh guards unchanged.",
+    "resources": "Per paired pass87840-byte whole instruction clone removed; no zero-total-copy/peak/cache claim. Foreground333/351 requests at0/64, coupled background688/726 (bounds) or686/724 (source-change).350 and routing caps remain red.",
+    "separate_reds": "Materialized field and physical code-label foreground; retained record-range SelectedOwner input boundary exposed at intermediate; broader grammar, multi-owner/history, latency and integrated unqualified.",
+    "next": "The source-changing product boundary is closed for this lane. Remaining work is operation-wide cross-root dependency/frontier discovery and publication plus native input/lookup preparation; do not chase351 with a quota patch or skip required third propagation. No new storage/authority design adopted."
   }
 }
