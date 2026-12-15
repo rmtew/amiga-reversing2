@@ -94,6 +94,9 @@ def test_normal_plain_label_affected_work_remains_red(tmp_path,disk,count,monkey
             if '\x1fr\x1faccepted_source_program\x1f' in key:
                 offset=int(key.rsplit(':',1)[1],16);seen.append(offset)
                 assert offset==0,'unrelated source payload entered the selected naming workflow'
+            if '\x1fr\x1fsource_globals/labels\x1f' in key:
+                offset=int(key.rsplit(':',1)[1],16)
+                assert offset in (0,28),'unrelated definition payload entered label-row selection'
             return value(store,key,ref,**kwargs)
         monkeypatch.setattr(AppendStore,'value',selected)
         with measured(read_sets=True,allocation_counts=True) as work:
@@ -101,6 +104,8 @@ def test_normal_plain_label_affected_work_remains_red(tmp_path,disk,count,monkey
             saved=mutate(c,'label.rename',{'name':'bounded_records'},offset=28,row_kind='label')
             set_phase('normal_current_views')
             assert 'bounded_records' in str(c.call('inspect',expected_revision=saved['revision'],source_offset=0,include_outgoing_references=True))
+            selected_label=c.call('inspect',expected_revision=saved['revision'],source_offset=28,row_kind='label')
+            assert selected_label['source_definition_row']['label']=='bounded_records'
             incoming=c.call('query',expected_revision=saved['revision'],kind='references',source_offset=28,direction='incoming')
             assert incoming['reference_scope']=='selected_owned_bindings'
             assert any(r['source_offset']==0 for r in incoming['items'])

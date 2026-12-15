@@ -540,6 +540,11 @@ def _row(current, target_id, body):
         if 'source_globals/symbol_program' in current.manifest['groups']:
             from amiga_reversing.tools.source_symbol_program import label_at
             selected,names=label_at(current,offset);labels=[{**selected,**names}]
+        elif getattr(current.store,'backend',None)=='append-first':
+            from amiga_reversing.tools.definition_owned_program import key
+            name='source_globals/labels';identity=key(0,offset)
+            descriptor=current.manifest['groups'][name]['chunks'].get(identity)
+            labels=[] if descriptor is None else current.record(name,identity,descriptor=descriptor)
         else:
             labels = [r for r in current.value('source_globals/labels') if r.get('source_offset', 0) == offset]
         if len(labels) != 1:
@@ -548,7 +553,12 @@ def _row(current, target_id, body):
         # not two competing owners or a reason to rerun discovery.
         label = labels[0]
         name = label.get('storage_name') or label['name']
-        runtime_rows = current.value('policy/absolute_code_labels') if 'policy/absolute_code_labels' in current.manifest['groups'] else []
+        if getattr(current.store,'backend',None)=='append-first':
+            from amiga_reversing.tools.definition_owned_program import key
+            path='policy/absolute_code_labels';identity=key(0,label.get('runtime_address',offset))
+            descriptor=current.manifest['groups'][path]['chunks'].get(identity)
+            runtime_rows=[] if descriptor is None else [current.record(path,identity,descriptor=descriptor)]
+        else:runtime_rows = current.value('policy/absolute_code_labels') if 'policy/absolute_code_labels' in current.manifest['groups'] else []
         runtime_owner = any(r['name'] == name and r['addr'] == label.get('runtime_address') for r in runtime_rows)
         source_name = bool(label.get('storage_name')) or (not label.get('name_is_generated') and not runtime_owner)
         row = {'kind': 'label', 'label': name, 'text': name+':', 'end_offset': offset,
@@ -559,6 +569,13 @@ def _row(current, target_id, body):
             from amiga_reversing.tools.source_symbol_program import policy_rows_at
             declarations=[r for family in ('seeded_code_labels','seeded_code_entrypoints','seeded_entities')
                           for r in policy_rows_at(current,family,offset)]
+        elif source_name and getattr(current.store,'backend',None)=='append-first':
+            from amiga_reversing.tools import definition_policy_records as policies,definition_physical_policy as physical
+            path='policy/seeded_code_labels';identity=key(0,offset)
+            descriptor=current.manifest['groups'][path]['chunks'].get(identity)
+            declarations=([] if descriptor is None else [current.record(path,identity,descriptor=descriptor)])
+            declarations+=policies.coordinate_rows(current,'seeded_code_entrypoints',offset,offset+1)
+            declarations+=physical.intersect(current,'seeded_entities',0,offset,offset+1)
         else:
             declarations = runtime_rows if not source_name else [
                 r for family in ('seeded_code_labels', 'seeded_code_entrypoints', 'seeded_entities')
