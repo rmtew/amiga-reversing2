@@ -1508,5 +1508,68 @@
       "Index and native allocation ceilings unchanged; original exact-equality diagnostics remain separate.",
       "Literal body name0/64 trace forbids unrelated source payload/current.document/reanalysis; it is not a separate v27 full four-request cap qualification (budget instrumentation absent in that trace). Existing fully instrumented physical0/64/owner/history per-save caps are retained."
     ]
+  },
+  "latest_native_source_imports": {
+    "receipt": "docs/validation/restore-native-source-imports-v1.json",
+    "runtime": "eeb9f604fdad9797ab4a63e95d714be7f21022cf",
+    "integrated_runtime": "631d3d4c8411a3195a95f2926a217a91757feac1",
+    "native_engine": "ba4cc2d24c99afa866b5ed910515b9b29fc81e0c8c0d02cbe680f1204c5e6423",
+    "integrated": {
+      "counts": {
+        "pass": 43,
+        "fail": 9
+      },
+      "prior_counts": {
+        "pass": 40,
+        "fail": 12
+      },
+      "prior_source": "f573136da24795b205c03b2ab86265d8573dad9f",
+      "new_greens": [
+        "data_definition_lifecycle",
+        "retained_asset_pointer_selections",
+        "retained_local_scope_plans"
+      ],
+      "lost_greens": [],
+      "compatibility_status": "pass",
+      "compatibility_outcomes": {
+        "pass": 159
+      },
+      "inputs_stable": true,
+      "native_identity_stable": true,
+      "implementation_dirty": false,
+      "seconds": 671.020349258004,
+      "note": "One full run at631d3d4c. Final conservative include-export barrier was added afterwards and is covered by16 final controls and three original normal cases, not a second integrated tally."
+    },
+    "scope": "Typed include payload/identity, exact imported local owner role, normal planning and certified single-local apply/readback/inverse. Original asset/pointer and local-plan scenarios pass. SDK export namespace and joint owner replacement remain explicitly unknown/refused.",
+    "tests": {
+      "resource": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "109",
+        "time": "350.935",
+        "timestamp": "2026-12-15T20:05:53.755842+00:00",
+        "hostname": "382c2622567d"
+      },
+      "final": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "16",
+        "time": "40.739",
+        "timestamp": "2026-12-15T20:31:55.473818+00:00",
+        "hostname": "382c2622567d"
+      }
+    },
+    "remaining": [
+      "Joint rename/move/delete of a namespace owner with qualified children needs complete joint source/policy/namespace replacement. Current default two-entry owner/local proposal is read-only qualified; its application remains refused, never credited by the single-local test.",
+      "SDK exported-definition/name coverage remains unknown; include-bearing name-only edits refuse. No claim for arbitrary external includes or unknown dynamic dependency grammar.",
+      "Allocation-plan endpoint, review/behaviour/history and live strict diagnostics remain red.",
+      "Reviewed Copperline/Kickstart inputs unavailable; machine cases unexecuted. No substitute media.",
+      "250ms usable-view and broader mutable/pinned timings remain separate reds; no matched timing or cache/memory improvement claim.",
+      "No existing-store access/migration/history policy, default/authority change, target/private-media/FOFT work or merge."
+    ]
   }
 }
