@@ -266,3 +266,23 @@ def test_complete_generation_cannot_inherit_a_withdrawn_definition_owner(tmp_pat
         with pytest.raises(ValueError,match='withdrawn defining owner'):
             bindings.NativePlan(current.owner,generation,current.value('policy/custom_structs'),current,owns_definitions=True)
         assert current.store.binding(current.store.resolve()).revision==base
+
+
+@pytest.mark.parametrize('domain',['declaration_value','presentation'])
+def test_full_native_names_do_not_certify_unowned_contribution_domains(tmp_path,domain,monkeypatch):
+    import copy
+    from tests.test_restore_authored_mutation_contract import scene
+    from amiga_reversing.tools import definition_binding_program as bindings
+    with scene(tmp_path,False,0,monkeypatch) as (c,route,base),resources.operation():
+        current=append.open_current(c.fixture['root'],route,ROOT);document=current.document()
+        assert bindings.full_input(document)[0].complete_names
+        changed=copy.deepcopy(document)
+        if domain=='declaration_value':
+            target=next(r['name'] for r in changed['source_globals']['labels'] if r.get('source_offset')==28)
+            changed['source_globals']['declarations'].append({'kind':2,'name':'NativeAliasConsumer','expression':target})
+        else:
+            changed['source_presentation']['base_layout']['slots']=[{'name':'UnownedNativePresentationName'}]
+        plan,_=bindings.full_input(changed)
+        if domain=='declaration_value':assert any(u['kind']==2 and u['field']==1 for u in plan.generation['uses'])
+        assert not plan.complete_names
+        assert current.store.binding(current.store.resolve()).revision==base

@@ -427,7 +427,7 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False,current
     for name in ('review_notes',):
         if name in document:add(name,document[name])
     add('source_scope_epoch',{'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
-    records[bindings.marker(owner)]={'schema':bindings.SCHEMA,'source_names':'unknown' if binding_plan.unknown_bodies else 'complete','imports':'owner-qualified','runtime_references':'complete_empty' if not document['policy'].get('manual_runtime_address_refs') else 'unknown'}
+    records[bindings.marker(owner)]={'schema':bindings.SCHEMA,'source_names':'complete' if binding_plan.complete_names else 'unknown','imports':'owner-qualified','runtime_references':'complete_empty' if not document['policy'].get('manual_runtime_address_refs') else 'unknown'}
     values={}
     def keep(v):
         identity=digest(v);values[identity]=v;return {'sha256':identity,'size':len(canonical(v))}

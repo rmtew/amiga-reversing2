@@ -145,6 +145,9 @@ class NativePlan:
         from .definition_append_current import stable_key,canonical_declaration
         self.owner,self.current=owner,current;self.generation=generation
         self.names={};self.ids={};self.cells=defaultdict(list);self.body_complete=False;self.nominal_symbols={};self.unknown_bodies=set()
+        # The kernel reports these real declaration consumers, but this
+        # source-cell slice does not yet own their replacement contribution.
+        self.complete_names=not any(u['kind']==2 and u['field']==1 for u in generation['uses'])
         by_symbol=defaultdict(list)
         for use in generation['uses']:
             if use['kind']==3:
@@ -273,7 +276,7 @@ def register_resolved(current,result,policies,dll,before_units):
 
 def normalize(owner,value,current=None,plan=None):
     state=current.store.get(current.tree,marker(owner)) if current is not None else None
-    if (plan is not None and plan.unknown_bodies or
+    if (plan is not None and not plan.complete_names or
             current is not None and state is not None and state.get('source_names')!='complete'):
         # The existing owned-body/source producer remains authoritative for
         # unclassified domains. No normalized-reference or reverse-completeness
@@ -332,6 +335,14 @@ def full_input(document,current=None):
         if unit['kind']=='instruction':continue
         try:symbols.require_source_bodies({'source_selections':[unit]},numeric_bodies_proved=True)
         except ValueError:plan.unknown_bodies.add((unit['section_index'],unit['source_offset']))
+    presentation=document.get('source_presentation',{})
+    base=presentation.get('base_layout',{})
+    if (plan.unknown_bodies or base.get('slots') or base.get('groups') or
+            presentation.get('absolute_ranges') or presentation.get('semantic_uses')):
+        # These typed emitter/observation fields may carry names outside the
+        # native instruction/expression slots. Exact payload coverage alone
+        # cannot turn their missing reverse ownership into complete-empty.
+        plan.complete_names=False
     _frame().binding_plans.setdefault(_scope(document['member'],current),[]).append(plan)
     return plan,(generation,program,keep)
 
