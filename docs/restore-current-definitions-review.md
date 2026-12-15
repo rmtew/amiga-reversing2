@@ -6,7 +6,7 @@ below supersedes the operational recommendations in the historical prototype
 sections. Those sections and receipts remain evidence, not a recommendation to
 keep multiple authoring clients or representations. No cutover is authorized.
 
-Latest checkpoint: [owner-bound retained primary reads](#owner-bound-retained-primary-reads--9a9fb5cb), source `9a9fb5cb`, unchanged engine `50da6aab…ef409`. Four normal retained execution/observation, scoped-route and code-selection scenes pass, with 33 focused integrity/resource/concurrency controls. [Exact receipt](validation/restore-retained-primary-reads-v1.json). This does **not** update the [7/52 /155/159 integrated baseline](validation/restore-publication-integrated-f186ff78.json) or qualify the prior [slower medians and251.1ms tail](validation/restore-publication-runtime-pairs-v1.json). No default, migration, authority or replacement-readiness credit.
+Latest checkpoint: [authored source-site mutation and inverse](#authored-source-site-mutation-and-inverse--6e7c4d09), source `6e7c4d09`, native `4021cc5f…401e4`. The original raw rename/static-expression/durable-inverse scenes and focused raw/disk ownership controls pass; general plain-label bounded-work remains four explicit reds. [Exact receipt](validation/restore-authored-mutation-ownership-v1.json). Integrated **7/52**, compatibility **155/159**, prior slower medians and the **251.1ms** tail remain unchanged. No default, migration, authority or readiness credit.
 
 This is an opt-in review prototype, **not the production Restore default**. It is
 useful now for browsing accepted source, annotations, and the qualified bounded
@@ -17291,3 +17291,76 @@ inputs remain unqualified. Existing frozen all-member linked behavior is retaine
 new current disk selection remains canonical-owner qualified. No existing store,
 legacy history/migration decision, default/input authority, targets, private
 media/FOFT, Pandora specialist tool or merge changed.
+
+## Authored source-site mutation and inverse — 6e7c4d09
+
+[Receipt](validation/restore-authored-mutation-ownership-v1.json), implementation
+`6e7c4d09` (core `90c6e725`), native `4021cc5f…401e4`, vasm `413e2840…30825`. This is a functional
+ownership checkpoint on fresh public opt-in stores, not bounded general rename,
+new integrated coverage or timing qualification.
+
+The three original normal-CLI reds are reproduced and repaired. Static pointer
+expressions now carry the existing native producer coordinates from the common
+full/selected serializer into their owned source cell. The enclosing canonical
+owner/root supplies owner identity; section/offset/kind/operand supplies site
+identity. Native array position remains emission order only. Cold enumeration
+uses the same checked expression order as admission, rather than concatenating
+cells in address order. Missing or wrong-section producer contributions refuse
+before publication. No emitted-text scanner or separate writable expression map
+was introduced.
+
+Append plain-label reconciliation now hands its native owned generation to the
+existing logical publisher. The component writer retains its actual physical
+ObjectAccess; append still rejects such staging rather than accepting foreign
+physical objects. This closes functional rename and exact inverse, but **the
+four normal raw/disk ×0/64 no-whole-document assertions remain red**. The primary
+has owned outgoing expressions, not a complete keyed inbound name/target,
+namespace-absence and alias/entry consumer frontier. Incoming enumeration still
+walks the owner. A physical-layout/alias rename remains an explicit wider
+refusal. Neither string substitution nor optional symbol-program re-admission
+can stand in for that missing proof.
+
+Annotations now use keyed rows even at empty admission. Add/replace/inverse retraction,
+current inspection and selective inverse consume that same source-site
+ownership. Inverse checks current authored text and authenticated owner/extent/
+code-data kind, allowing a nominal spelling change to preserve the site. It
+rebuilds collection counts/order from touched rows instead of treating a whole
+annotation table as one subject. A changed annotation reports a real dependency
+conflict. Touched-key filtering preserves the authored row order; two supplemental
+raw/disk primary-publisher controls prove exact order and normal inverse. Explicit
+normal comment deletion is not exposed by the existing nonempty-text catalog;
+arbitrary internal removed-row ordering is unqualified, not a new endpoint. Type identity/name-reuse checks remain the existing authored-subject
+contract; no inverse digest refresh or new identity authority was added.
+
+Focused evidence:
+
+- All three original raw CLI scenes pass. New raw/disk static lifecycles agree
+  with clean full native analysis, survive reopen and exact inverse, and verify
+  the **changed pointer state** independently through native/vasm. Disk proof
+  includes all members, linked placement and untouched media; it does not claim
+  cross-owner semantic completeness.
+- Nine ownership lifecycle/unit checks and four real malformed-producer save
+  controls pass. Four stale/recreated-type subject controls pass. At the final
+  implementation pin, twelve selective-inverse, occupied-name, two-client
+  compose/refuse and component-comment controls pass. These groups overlap;
+  they are not an integrated tally.
+- Six unchanged work axes and native controls pass in the precursor; `90c6e725`
+  code64/entry sentinels pass again. Final raw/disk routes860/994, nodes4180/5251,
+  locked index hash225,462/212,246 bytes stay under1024/8704/262,144. Call requests
+ 350 /1,778,742 requested bytes and entry46 /350,035 stay under original ceilings.
+  No allocator, Python peak or hardware-cache improvement is claimed.
+- The durable observer now selects the actual indexed component or primary body.
+  Same-size wrong originals, actual touched primary extent corruption on warm
+  and cold requests, and healthy restoration are checked through normal entry.
+  The default component durable scene also passes; its obsolete revision-file
+  observer was a harness failure, not a product rollback failure. The new disk
+  fixture's omitted initial media paths were likewise corrected before credit.
+
+Two instrumented builds changed only the native serializer object; allocation
+flags and exported counters were checked. No build ran during qualification.
+No controlled timing or full integrated run was made. Original exact-equality
+work diagnostics, allocation/250ms requirements, slower matched medians and the
+251.1ms disk tail remain visible. Integrated7/52 and compatibility155/159 are
+unchanged. Static/label whole-owner cost and physical-layout/alias rename remain
+unqualified. Existing stores, legacy policy/migration, defaults, input authority,
+private media/FOFT, targets, Pandora tools and merge remain untouched.

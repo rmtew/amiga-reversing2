@@ -748,14 +748,63 @@
       ],
       "broad_read_boundary": "incoming and unanchored references explicitly enumerate owner cells; no bounded reverse index or general 250ms promise",
       "remaining": [
-        "static-expression producer ownership",
-        "plain-label physical staging",
-        "mixed semantic/comment inverse",
+        "authored_mutation_contract separately qualifies static producer/plain-label functional staging and mixed annotation inverse; bounded plain-label work remains red",
+        "physical-layout/alias plain-label composition remains conservative",
         "other setup/observer and machine prerequisites",
         "broader query/canonical-symbol/linked-current-view coverage",
         "unchanged 250ms regression/tail and integrated7/52 /compatibility155/159 baseline"
       ],
       "no_default_migration_or_authority_change": true
+    },
+    "authored_mutation_contract": {
+      "source": "6e7c4d0968b2d2bcf11a5dd1ae3685018afcfa45",
+      "receipt": "docs/validation/restore-authored-mutation-ownership-v1.json",
+      "status": "functional raw/disk producer/annotation inverse qualified; general plain-label affected-work explicitly red",
+      "authoritative_boundary": {
+        "annotations": "keyed source-site row even when empty; shared mutation reducer and current reader; removal retracts the row instead of storing a null tombstone",
+        "identity": "existing producer-qualified authored type subjects remain unchanged through rename/layout and exact inverse; delete/recreate creates a distinct subject, stale edits refuse",
+        "inverse": "restore touched note rows against actual current text and authenticated canonical source boundary; membership/count/order are collection state, not subjects. Nominal spelling changes preserve source site; code/data or extent change refuses. Semantic type/name inverse retains existing subject/namespace checks",
+        "labels": "append label-only reconciliation supplies the existing logical owned generation; physical component ObjectAccess retained only for the component writer, never accepted by append",
+        "ordering": "full cold expression enumeration uses shared checked native expression_order rather than cell-address append order",
+        "producer": "existing native full/selected global serializer emits [source section, source offset, expression kind, operand] under the canonical owner/root; source_symbol_row is emission order only",
+        "storage": "same owned source cell includes actual static expression payload and producer; one existing primary/root/publisher, no new writable projection",
+        "annotation_order": "Touched-key membership filters the supplied authoritative before/after row order; hash-set iteration never supplies authored order. Supplemental raw/disk primary publisher checks exact rows and normal current inspect/inverse."
+      },
+      "retired": [
+        "append label-only physical object staging wrapper",
+        "empty annotation scalar ownership",
+        "primary comment ordinal-page lookup",
+        "whole annotation collection inverse conflict",
+        "cold expression enumeration in cell-address order",
+        "durable observer reading obsolete revision JSON filename"
+      ],
+      "remaining_blocker": {
+        "name": "complete physical source-name consumer and namespace frontier",
+        "missing": "primary cells own outgoing static/instruction expressions; they do not certify the complete inbound target/name consumer set, alias/entry consumers or negative namespace closure for a plain label change. Current incoming query deliberately enumerates owner cells",
+        "exit": "shared native full/selected accepted producer must own complete keyed consumer/absence/namespace claims; then unchanged four no-document normal raw/disk 0/64 tests and source/reference/byte/undo/conflict oracles must pass",
+        "not_done": "no string replacement, optional symbol-program re-admission, second graph or fabricated empty consumer set"
+      },
+      "unchanged_caps": {
+        "routes": 1024,
+        "nodes": 8704,
+        "locked_index_hash_bytes": 262144,
+        "native_requests": 350,
+        "native_requested_bytes": 2768552,
+        "entry_requests": 49,
+        "entry_requested_bytes": 466630
+      },
+      "qualification_not_promoted": {
+        "integrated_runs": 0,
+        "controlled_timing_runs": 0,
+        "integrated_baseline": "7/52 unchanged",
+        "compatibility_baseline": "155/159 unchanged",
+        "old_slower_medians_and_251_1_ms_tail": "remain red; no inherited 250ms claim",
+        "hardware_cache_or_python_peak_claim": false,
+        "native_extra_metadata_cost": "static rows add inline producer+emission metadata; no separate authority or index; general static/label whole-owner resource cost remains unqualified"
+      },
+      "no_default_migration_or_authority_change": true,
+      "core_implementation": "90c6e725d49a9a7374618886a322853f7b6006e4",
+      "unqualified_annotation_scope": "An exploratory explicit comment.edit text:null control stops at the existing nonempty-text catalog contract before mutation; no deletion endpoint was added. Qualified normal inverse is addition/replacement and their row retraction, not arbitrary internal removed-row ordering."
     }
   }
 }
