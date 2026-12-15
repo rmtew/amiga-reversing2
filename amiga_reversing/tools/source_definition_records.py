@@ -1981,9 +1981,10 @@ class AcceptedProgramPreparation:
         except Exception:
             self.close();raise
         self.frame.policy_inputs.append(self)
-    def require(self,before,selected,lo,hi,coverage=None):
+    _coverage_unspecified=object()
+    def require(self,before,selected,lo,hi,coverage=_coverage_unspecified):
         from . import definition_resources as resources
-        if not self.handle.value or resources.current() is not self.frame or self.coverage!=coverage or self.signature!=self.subject(before,selected,lo,hi):
+        if not self.handle.value or resources.current() is not self.frame or (coverage is not self._coverage_unspecified and self.coverage!=coverage) or self.signature!=self.subject(before,selected,lo,hi):
             raise ValueError('accepted prepared input subject/control/lifetime changed')
     def close(self):
         if self.handle.value:

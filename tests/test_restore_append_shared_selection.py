@@ -203,3 +203,24 @@ def test_selected_frontier_distinguishes_two_physical_pins_of_one_logical_revisi
         assert store.get(other,keys[0],selection=current)=={'value':1}
         assert store.get(other,keys[1],selection=current) is None
         resources.before_publish()
+
+
+def test_owned_read_frontier_is_the_existing_changed_root_input(tmp_path):
+    from amiga_reversing.tools.definition_append_store import PrimaryRecord
+    with resources.operation():
+        store=AppendStore.create(tmp_path/'primary')
+        pin=store.commit({'owner/a':PrimaryRecord({'state':'complete'},[1]),
+                          'owner/c':PrimaryRecord({'state':'complete'},[3])})
+    with resources.operation():
+        tree=store.resolve(pin);reads=store.read_set(tree);ranges=reads.ranges(['owner/'])
+        for key in ('owner/a','owner/b','owner/c'):reads.metadata(tree,key)
+        update=store.stage({'owner/a':PrimaryRecord({'state':'complete'},[2]),'owner/c':None},tree=tree,with_witness=True)
+        selected=update.points(('owner/a','owner/b','owner/c'),before=reads)
+        changed=update.ranges(['owner/'],before=ranges,closed=True)
+        assert store.get(update.tree,'owner/a',selection=selected)['body']==[2]
+        assert store.get(update.tree,'owner/b',selection=selected) is None
+        assert store.get(update.tree,'owner/c',selection=selected) is None
+        assert [key for key,_ in changed.items(store,update.tree,'owner/')]==['owner/a']
+        assert store.get(tree,'owner/a')['body']==[1]
+        assert store.get(tree,'owner/c')['body']==[3]
+        resources.before_publish()

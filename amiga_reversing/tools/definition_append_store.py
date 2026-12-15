@@ -208,6 +208,10 @@ class RootReads:
     def __init__(self,store,tree):
         self.store,self.tree,self.frame=store,tree,store._frame()
         self.refs={};self.points={};self.headers={};self.values={};self.prefixes=set();self.floors={};self.observed=set()
+    @property
+    def root(self):return self.tree
+    @property
+    def keys(self):return self.refs.keys()  # Resolved positive AND absence claims.
     def require(self,tree):
         if tree!=self.tree or self.store._frame() is not self.frame:raise ValueError('selected input exact root/operation lifetime differs')
     def close(self):
@@ -287,6 +291,14 @@ class RootReads:
 
 class RootReadRanges:
     def __init__(self,reads,paths):self.reads,self.paths=reads,paths
+    @property
+    def store(self):return self.reads.store
+    @property
+    def root(self):return self.reads.tree
+    @property
+    def frame(self):return self.reads.frame
+    @property
+    def prefixes(self):return tuple(key_bytes(p) for p in self.paths)
     @property
     def references(self):
         self.reads.require(self.reads.tree)
