@@ -2056,7 +2056,7 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
             raise WiderAnalysisRequired('owned binding changes placement or namespace')
         for owner in (old[k],new[k]):
             if any(e.get('reference_interpretation') or e.get('representation') or
-                    not e.get('type_binding') or e['type_binding'].get('binding_kind')!='custom_struct'
+                    e.get('type_binding') and e['type_binding'].get('binding_kind')!='custom_struct'
                     for e in owner['elements']):
                 raise WiderAnalysisRequired('owned data has non-nominal value or alias interpretation')
     entry=before['context']['entry_address']-before['context']['load_address']

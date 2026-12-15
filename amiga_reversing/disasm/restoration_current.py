@@ -1124,7 +1124,9 @@ def _observed_inputs(current, body):
         return {**_revision(current), 'available':False, 'items':[], 'reason':group['observed_inputs_unavailable']}
     if any(start<=offset<end for start,end in group.get('unavailable_ranges',[])):
         return {**_revision(current),'available':False,'items':[], 'reason':'Scoped source update withdrew this optional converged observation.'}
-    if group.get('physical_policy_binding') is not None:
+    if primary.observation_authority(current,group):
+        policy_matches=True
+    elif group.get('physical_policy_binding') is not None:
         from amiga_reversing.tools.definition_physical_policy import dependency_binding_current
         policy_matches=dependency_binding_current(current,group)
     elif group.get('component_bound'):

@@ -137,8 +137,11 @@ def resolve(current,value):
             loc,_,definition=inputs.resolved(current,ident)
             if loc['group']==LABELS:
                 source=definition[int(loc['role'].split(':')[0])]
-                if source.get('name_is_generated'):obj['name_is_generated']=1
-                else:obj.pop('name_is_generated',None)
+                # A generated defining label does not imply that every use
+                # was generated (authored storage names are a real counter-
+                # example). Keep the producer's exact use provenance. An
+                # authored rename does explicitly withdraw generated spelling.
+                if not source.get('name_is_generated'):obj.pop('name_is_generated',None)
     _metadata(result,names,encode=False)
     return result
 
@@ -148,7 +151,10 @@ def _strip(value,refs,names):
         obj,key=slot(result,kind,row,field,operand)
         if obj.get(key)!=names[ident]:raise ValueError('native binding spelling/slot differs')
         obj.pop(key,None)
-        if kind==4 and field in (0,1):obj.pop('name_is_generated',None)
+        # This is native use provenance, not a second spelling. Declarations
+        # have no label-origin field from which it could be reconstructed.
+        # Label resolution still derives its current origin from the defining
+        # label (and can therefore change it on an authored rename).
     _metadata(result,{name:ident for ident,name in names.items()},encode=True)
     result[6].update(binding_schema=SCHEMA,binding_uses=refs)
     return result
@@ -344,9 +350,6 @@ class NativePlan:
             expected=self.instructions.get((section,start))
             if expected is not None:
                 expected=copy.deepcopy(expected)
-                for use,_ in self.cells.get((section,start),[]):
-                    if use['kind']==4 and use['field'] in (0,1):
-                        expected['encoding_operands' if use['field']==0 else 'display_operands'][use['operand']]['symbol_ref'].pop('name_is_generated',None)
             def payload(row):
                 # Emission ordinals are translated only at cold interchange.
                 return {k:v for k,v in row.items() if k!='source_symbol_row'}
@@ -702,7 +705,7 @@ def prepare_rename(current,directory,source,intents,comments,pending):
     changes=selected_replacement(current,LABELS,rows,after)
     family=next(iter(fields));name='policy/'+family
     changes.update(selected_replacement(current,name,before[family],fields[family],definition_outputs=changes))
-    claims={marker(current.owner):state,rk(current.owner,LABELS,key):current.logical_claim(LABELS,key),
+    claims={marker(current.owner):current.access.get(current.tree,marker(current.owner)),rk(current.owner,LABELS,key):current.logical_claim(LABELS,key),
         current.owner+SEP+'namespace'+SEP+new:None,current.owner+SEP+'namespace'+SEP+old:current.logical_namespace(old)}
     # Every consumed positive/absent policy row and unknown-domain header is
     # part of rebase, not just the source label that happened to be rendered.
@@ -711,7 +714,7 @@ def prepare_rename(current,directory,source,intents,comments,pending):
     for family,addr in (('seeded_code_labels',offset),('absolute_code_labels',label.get('runtime_address',offset))):
         k=rk(current.owner,'policy/'+family,owned.key(0,addr));claims[k]=current.access.get(current.tree,k)
     ranges={}
-    for prefix in (rprefix(current.owner,ident),):
+    for prefix in (rprefix(current.owner,ident),unknown_prefix(current.owner)):
         subtree=current.store.subtree(current.tree,prefix);ranges[prefix]=subtree.meaning.hex() if subtree else None
     result=AcceptedBindingReplacement(current,changes,claims,ranges,details={'binding_subject':ident,'old':old,'new':new},
         selector=lambda view:naming_inputs(view,offset,label.get('runtime_address',offset)),selected=before)

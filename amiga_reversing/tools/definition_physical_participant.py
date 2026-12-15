@@ -261,7 +261,18 @@ def prepare_input(self,current,parameters,directory,source):
     from .definition_region_storage import binding
     if wrapper.get('binding')!=binding(header) or wrapper.get('native_sha256')!=dc.sha(dc.canonical(program)):
         raise ValueError('physical caller identity differs')
-    if not program.get('complete'):raise ValueError('accepted physical preimage caller closure unknown')
+    if not program.get('complete'):
+        # An actual opaque native subject needs the complete producer. A lone
+        # incomplete program flag cannot authorize reconstruction over missing
+        # or inconsistent accepted ownership (including a forged known graph).
+        proofs=[ [r for r in (raw_observed if node['offset']==self.entry else
+                    sr.dependency_rows_at(current,0,node['offset'])) if r['kind']==9]
+                for node in program['code'] ]
+        if not proofs or any(len(rows)!=1 for rows in proofs):
+            raise ValueError('accepted physical preimage subject ownership incomplete')
+        if any(rows[0]['resolved_type']!=1 for rows in proofs):
+            raise scopes.WiderAnalysisRequired('accepted physical preimage caller closure unknown; complete generation required')
+        raise ValueError('accepted physical preimage caller closure unknown without an opaque subject')
     self.sites={r['offset'] for r in program['code']};self.units=[];rows=[];source_keys=set()
     for r in program['code']:
         k,d,value=owned.at(current,r['offset']);u=owned.unit(value)
@@ -270,7 +281,7 @@ def prepare_input(self,current,parameters,directory,source):
         observation=sr.dependency_rows_at(current,0,r['offset'])
         if not observation:raise ValueError('accepted physical preimage observations absent; not complete-empty effects')
         rows.extend(observation)
-    wanted=physical.owner(current,parameters['layout_id'])
+    wanted=physical.owner(current,parameters.get('layout_id'))
     if wanted is None:raise ValueError('physical layout absent')
     self.changed_span=(wanted['hunk'],wanted['source_start'],wanted['source_end'])
     consumers,range_claims=readers(current,[self.changed_span]);self.reader_sites=set(consumers)
@@ -752,6 +763,11 @@ def inverse_collections(current,before,after,changes,conflicts):
     same-subject adjacent arrays are genuine dependencies, not count merges.
     """
     if any(not key.startswith(current.owner+SEP) for key in changes):return None
+    # A full generation can change cold declaration membership. Its exact
+    # inverse remains the normal transaction inverse, not a physical-summary
+    # composition whose algebra only owns these two policy collections.
+    if any(key.startswith(current.owner+SEP+'o'+SEP) and
+            key.split(SEP,2)[2] not in ('policy/seeded_entities','policy/data_block_layouts') for key in changes):return None
     layouts=rk(current.owner,'policy/data_block_layouts','')
     rows=[(key,desired,current.store.get(after,key)) for key,desired in changes.items()
           if key.startswith(layouts) and not key[len(layouts):].startswith(('x:','n:','t:'))]

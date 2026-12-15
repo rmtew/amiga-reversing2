@@ -285,6 +285,25 @@ def observations(current,descriptor,*,fresh=False,name=PROOFS,group=None):
     return observation_rows(descriptor,value)
 
 
+def observation_authority(current,provenance):
+    """Recognize committed per-site evidence, not a refreshed family digest.
+
+    Full and selected publishers replace these native contributions atomically
+    with their policy/input claims. A current reader still authenticates its
+    selected body and finishes its independent input/HEAD guard. Missing or
+    incomplete coverage is never interpreted as an empty observation.
+    """
+    if provenance.get('primary_contributions')!='accepted-physical-participant-v1':return False
+    group=current.manifest['groups'].get(PROOFS)
+    if group is None:raise ValueError('accepted observation authority missing')
+    require_header(group,PROOFS)
+    header=current.manifest['header']
+    if (group.get('complete') is not True or group.get('scope')!=[0,header['input']['size']] or
+            provenance.get('input')!=header['input'] or provenance.get('backend_sha256')!=header['backend_sha256']):
+        raise ValueError('accepted observation authority incomplete or foreign')
+    return True
+
+
 def observation_rows(descriptor,value):
     """Same typed validation for a fetched or operation-owned contribution."""
     if (not isinstance(value,(tuple,list)) or len(value)!=4 or value[2] is not True or
