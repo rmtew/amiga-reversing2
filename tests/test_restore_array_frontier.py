@@ -170,6 +170,8 @@ def test_normal_array_frontier_propagates_without_discard(after_native,crosses_o
                 'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Other'})
             assert 'Pair_second' not in str(c.call('inspect',source_offset=24,expected_revision=split['revision'],include_outgoing_references=True))
             cases.clean_reopen_agreement(c)
+            from tests.test_restore_binding_program import full_oracle
+            full_oracle(f,{},compare_effect_sites=kernels[0]['preimage']['source_sites'])
             cases.undo(c,split['action']);assert c.ready()['revision']==a['revision']
         with fresh_server() as (fresh,_):
             cold=Session(fresh,f)
