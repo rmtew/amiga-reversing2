@@ -729,10 +729,49 @@ def durable_undo(session):
     try:
         session.fixture['original'].write_bytes(bytes([original[0]^1])+original[1:])
         try: session.call('inspect',source_offset=12)
-        except OperationRefusal as exc: check('original input' in str(exc),'wrong original refused for unrelated reason')
+        except OperationRefusal as exc:
+            check('original input' in str(exc) or 'append original changed' in str(exc),
+                  'wrong original refused for unrelated reason: '+str(exc))
         else: raise AssertionError('wrong same-size original accepted')
     finally: session.fixture['original'].write_bytes(original)
     root=session.fixture['root']/'.restore-current'
+    from amiga_reversing.disasm import restoration_current
+    from amiga_reversing.tools import definition_resources as resources,definition_owned_program as owned
+    from amiga_reversing.tools.definition_append_current import rk
+    from tests.restore_workflow.fixture import ROOT
+    with resources.operation():
+        current=restoration_current.open_current(session.fixture['root'],project_root=ROOT)
+        append_primary=getattr(current.store,'backend',None)=='append-first'
+        if append_primary:
+            key,_,cell=owned.at(current,0)
+            check(cell[1]==0 and cell[3]==1,'corruption control did not select touched instruction')
+            name=rk(current.owner,owned.GROUP,key)
+            ref=current.store.find(current.tree,name)
+            _,body=current.store.primary_header(name,ref)
+            path=current.store.data
+    if append_primary:
+        check(session.ready()['revision']==head,'wrong-original refusal moved HEAD')
+        check('instructions' in session.call('inspect',source_offset=0),'healthy touched-content positive control failed')
+        with path.open('r+b') as stream:
+            stream.seek(body.offset);saved=stream.read(body.size)
+            try:
+                stream.seek(body.offset);stream.write(bytes([saved[0]^1])+saved[1:]);stream.flush()
+                try:session.call('inspect',source_offset=0)
+                except OperationRefusal as exc:check('extent' in str(exc),'corrupt extent refused for unrelated reason: '+str(exc))
+                else:raise AssertionError('corrupt touched primary source accepted')
+                with fresh_server() as (origin,_):
+                    reopened=type(session)(origin,session.fixture)
+                    try:reopened.call('inspect',source_offset=0)
+                    except OperationRefusal as exc:check('extent' in str(exc),'cold corrupt extent refused for unrelated reason: '+str(exc))
+                    else:raise AssertionError('cold corrupt touched primary source accepted')
+                    session.requests.extend(reopened.requests)
+            finally:stream.seek(body.offset);stream.write(saved);stream.flush()
+        check(session.ready()['revision']==head and source(session)==before,'refusal lost current primary')
+        return {'unrelated_save_preserved':True,'fresh_process_exact_inverse':True,
+                'history_unavailable':True,'no_replay_or_discovery':True,
+                'wrong_input_and_corruption_refused':True,'actual_touched_content_corruption_refused':True,
+                'healthy_content_accepted':True,'same_size_wrong_original_refused':True,
+                'cold_corrupt_extent_refused':True,'cold_reopen_seconds':opened-started}
     manifest=json.loads((root/(head+'.json')).read_bytes())
     from amiga_reversing.tools.definition_group_index import opened as open_manifest
     manifest=open_manifest(root,manifest)

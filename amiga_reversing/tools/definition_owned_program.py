@@ -98,6 +98,8 @@ def expression_order(row):
     """
     if row['kind']==1:
         return (1,row.get('source_section_index',0),row.get('source_offset',0),row.get('operand_index',0))
+    from .source_definition_records import expression_producer
+    expression_producer(row,required=True)
     if type(row.get('source_symbol_row')) is not int:
         raise ValueError('static expression lacks native producer identity')
     return (0,row['source_symbol_row'])

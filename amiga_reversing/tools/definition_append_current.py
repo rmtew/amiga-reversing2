@@ -145,8 +145,11 @@ class AppendCurrent(cc.CurrentDefinitions):
         if expected_revision!=self.revision:raise ValueError('stale_revision')
         from .definition_mutation_batch import MutationBatch
         from .definition_comment_edit import set_comment
-        before=self.value('policy/entry_comments')
-        present=any(row['addr']==offset for row in before)
+        name='policy/entry_comments';key=owned.key(0,offset)
+        if self.manifest['groups'][name]['logical_mode']!='rows':raise ValueError('keyed annotation admission required')
+        descriptor=self.manifest['groups'][name]['chunks'].get(key)
+        before=[self.record(name,key,descriptor=descriptor)] if descriptor is not None else []
+        present=any(row['comment'] is not None for row in before)
         if present!=(mode!='add'):raise ValueError('comment presence changed')
         cell=owned.at(self,offset)[2]
         if cell[1]!=offset:raise ValueError('comment source boundary changed')
@@ -248,7 +251,8 @@ class AppendCurrent(cc.CurrentDefinitions):
         if self.store.get(self.tree,sk(self.owner,'source_policy_inputs')) is not None:
             d['source_policy_inputs']=self.record('source_policy_inputs','$')
         cells=self.value(owned.GROUP);d['source_selections']=[owned.unit(c) for c in cells]
-        d['source_globals']['expressions']=[e for c in cells for e in c[5]]
+        d['source_globals']['expressions']=sorted(
+            (e for c in cells for e in c[5]),key=owned.expression_order)
         rows=[dict(r) for c in self.value(owned.PROOFS) for r in c[3]]
         rows=owned.native_observation_types(rows,d['policy'].get('custom_structs',[]),self.owner)
         d['source_dependencies']={**d.get('source_dependencies',{}),'rows':rows}
@@ -406,7 +410,7 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False):
     for family in ('policy','definitions','source_globals'):
         for name,value in document[family].items():
             if family=='source_globals' and name=='expressions':continue
-            mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'control_sites' if family=='definitions' and name in ('facts','label_requests') else 'site_rows' if (family,name)==('source_globals','labels') else None
+            mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities'),('policy','entry_comments')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'control_sites' if family=='definitions' and name in ('facts','label_requests') else 'site_rows' if (family,name)==('source_globals','labels') else None
             if (family,name)==('source_globals','declarations'):value=[canonical_declaration(row,document['policy'].get('custom_structs',[])) for row in value]
             add(family+'/'+name,value,mode)
     for name in ('source_presentation',):add(name,document[name])
@@ -677,7 +681,11 @@ def _publish_batch(self,batch,*,publish=True,live=None):
             for key,descriptor in note['source_claims'].items():
                 if live.logical_claim(owned.GROUP,key)!=self.logical_claim(owned.GROUP,key):
                     raise cc.DefinitionDependencyConflict(['comment source '+key])
-            changes.update(selected_replacement(live,note['path'],note['before'],note['after']))
+            before_notes={stable_key(note['path'],r):r for r in note['before']}
+            after_notes={stable_key(note['path'],r):r for r in note['after']}
+            touched={key for key in before_notes.keys()|after_notes.keys() if before_notes.get(key)!=after_notes.get(key)}
+            changes.update(selected_replacement(live,note['path'],[before_notes[k] for k in touched if k in before_notes],
+                [after_notes[k] for k in touched if k in after_notes]))
     proposed=None;generation_proofs={}
     if batch.affected_proof is not None:
         proposed,generation_proofs=batch.affected_proof.publish(live,changes)
@@ -731,12 +739,39 @@ def inverse(current,action_id):
     if len(parts)!=5 or parts[0]!='definition-append-semantic':raise ValueError('append inverse needs its exact committed action')
     before_pin=RootPin(parts[1],parts[2]);after_pin=RootPin(parts[3],parts[4])
     before=current.store.resolve(before_pin);after=current.store.resolve(after_pin)
-    changes={};conflicts=[]
+    changes={};conflicts=[];annotations={}
     project=getattr(current.store,'project',None)
     for key in current.store.diff(before,after,'' if project is not None else current.owner+SEP):
         old=current.store.get(before,key);saved=current.store.get(after,key)
+        owner,sep,rest=key.partition(SEP)
+        path='policy/entry_comments'
+        if sep and (key in (sk(owner,path),ok(owner,path)) or key.startswith(rk(owner,path,''))):
+            # Counters/order describe the collection, not an authored subject.
+            # Rebuild them once from the actual inverse rows on the live root.
+            if key.startswith(rk(owner,path,'')):
+                site=key[len(rk(owner,path,'')):]
+                if current.store.get(current.tree,key)!=saved:
+                    raise cc.DefinitionDependencyConflict(['inverse annotation '+site])
+                source=rk(owner,owned.GROUP,site)
+                expected=current.store.get(after,source)
+                actual=current.store.get(current.tree,source)
+                # An annotation owns its accepted source boundary, not the
+                # nominal spelling/type emitted at that boundary. Both full
+                # cells are authenticated; input identity is checked by open.
+                # Retyping/renaming may replace derived text without deleting
+                # the site. Code/data or extent changes must still refuse.
+                if expected is None or actual is None or actual['body'][:4]!=expected['body'][:4]:
+                    raise cc.DefinitionDependencyConflict(['inverse annotation source '+site])
+                pair=annotations.setdefault(owner,{'before':[],'after':[]})
+                if saved is not None:pair['before'].append(saved['body'])
+                if old is not None:pair['after'].append(old['body'])
+            continue
         if current.store.get(current.tree,key)!=saved:conflicts.append(key)
         changes[key]=old
+    semantic=bool(changes)
+    for owner,pair in annotations.items():
+        view=current if owner==current.owner else project.at(current.tree).open_owner(owner)
+        changes.update(selected_replacement(view,'policy/entry_comments',pair['before'],pair['after']))
     # Namespace claims are semantic, not an invitation to overwrite a
     # different subject with identical bytes. Refuse before staging anything.
     type_prefix=rk(current.owner,'policy/custom_structs','')
@@ -772,10 +807,11 @@ def inverse(current,action_id):
         if any(k.startswith('@') and not k.startswith('@call/') for k in changes):raise ValueError('inverse cannot change admitted project inputs/authority')
         if conflicts:raise cc.DefinitionDependencyConflict(['project inverse changed output'])
         tree=current.store.stage(changes,expected=current.root_binding)
-        for owner in owners:
-            for key in current.store.diff(before,tree,owner+SEP):
-                if not any(key in (sk(owner,n),ok(owner,n)) or key.startswith(rk(owner,n,'')) for n in ('policy/entry_comments','review_notes')):
-                    raise cc.DefinitionDependencyConflict(['project inverse semantic dependency'])
+        if semantic:
+            for owner in owners:
+                for key in current.store.diff(before,tree,owner+SEP):
+                    if not any(key in (sk(owner,n),ok(owner,n)) or key.startswith(rk(owner,n,'')) for n in ('policy/entry_comments','review_notes')):
+                        raise cc.DefinitionDependencyConflict(['project inverse semantic dependency'])
         candidate=project.at(tree)
         checked=set(owners)
         for owner in owners:checked.update(candidate.dependents(owner))

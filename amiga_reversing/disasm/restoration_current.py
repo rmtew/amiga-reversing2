@@ -616,6 +616,9 @@ def _row(current, target_id, body):
             raise ValueError('ambiguous current data owner at selected source boundary')
         if owners:
             row['active_data_block_layout'] = owners[0]
+    annotation = _comment(current, offset)
+    if annotation is not None:
+        row['comment_text'] = annotation
     key = f's0:{offset:08X}:{row["kind"]}'
     row.update(section_index=0, addr=offset, start_offset=offset, stable_key=key, row_key=key)
     locator = {'target_id': target_id, 'projection_hash': current.revision, 'row_key': key,

@@ -76,6 +76,19 @@ class Instruction(C.Structure):
     ]
 
 
+def expression_producer(value,*,required=False):
+    """Native source-site identity; array position remains emission-only."""
+    producer=value.get('source_producer')
+    if producer is None:
+        if required:raise ValueError('static expression lacks native producer identity')
+        return None
+    expected=[value.get('source_section_index',0),value.get('source_offset',0),value['kind'],value.get('operand_index',0)]
+    if (not isinstance(producer,(list,tuple)) or len(producer)!=4 or
+            any(type(v) is not int or not 0<=v<2**32 for v in producer) or list(producer)!=expected):
+        raise ValueError('static expression producer/owner differs')
+    return tuple(producer)
+
+
 def _record(cls, value):
     # Native identifier metadata belongs to the same source label record, not
     # the C ABI struct. Its classifier is checked at import/publication below.
@@ -85,12 +98,14 @@ def _record(cls, value):
         raise ValueError("unrecognized accepted source field")
     unknown=set(value)-fields.keys()
     if cls is Expression:
+        expression_producer(value)
         unknown.discard("source_symbol_row")
+        unknown.discard('source_producer')
     if cls is Label:
         unknown.discard('identifier_definition');unknown.discard('source_symbol_row')
     if unknown:raise ValueError("unrecognized accepted source field")
     for name, item in value.items():
-        if cls is Label and name in ('identifier_definition','source_symbol_row') or cls is Expression and name=='source_symbol_row':continue
+        if cls is Label and name in ('identifier_definition','source_symbol_row') or cls is Expression and name in ('source_symbol_row','source_producer'):continue
         field = fields[name]
         if issubclass(field, C.Structure):
             item = _record(field, item)

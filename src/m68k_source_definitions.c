@@ -435,6 +435,13 @@ static int global_definitions_json_append_mode(JsonBuilder *json,const M68kRende
     const M68kRenderPlannedExpression *e = &plan->expressions[i];
     if ((i && json_builder_append(json, ",")) || json_builder_appendf(json,
         "{\"kind\":%u", e->kind)) goto failed;
+    /* Same source-site producer contract as generation_producer_v2. The row
+     * number is emission order only; it is not the identity of the producer.
+     * Instruction slots already carry their source/operand identity. */
+    if (e->kind != M68K_RENDER_PLANNED_EXPRESSION_INSTRUCTION_OPERAND &&
+        json_builder_appendf(json,
+          ",\"source_symbol_row\":%zu,\"source_producer\":[%u,%u,%u,%u]",
+          i,e->source_section_index,e->source_offset,e->kind,e->operand_index)) goto failed;
     if (number(json, "source_section_index", e->source_section_index) ||
         number(json, "source_offset", e->source_offset) ||
         number(json, "operand_index", e->operand_index) ||

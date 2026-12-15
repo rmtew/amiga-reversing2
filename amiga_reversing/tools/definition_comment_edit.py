@@ -28,7 +28,10 @@ def comment_at(current,offset):
     if group is None:return None
     if group['kind']=='value':rows=current._chunk(GROUP,group['object'])
     elif group['kind']=='paged-list':
-        key=f"{0:08x}:{offset//group.get('page_size',cc.PAGE):08x}"
+        # Accepted primary annotations are source-site keyed, while the
+        # retained component reader selects its admitted ordinal page.
+        index=offset if group.get('logical_mode')=='rows' else offset//group.get('page_size',cc.PAGE)
+        key=f"{0:08x}:{index:08x}"
         descriptor=group['chunks'].get(key)
         rows=[r for _,r in current._chunk(GROUP,descriptor)] if descriptor else []
     else:raise ValueError('incompatible comment owner; schema migration required')
@@ -43,6 +46,9 @@ def set_comment(rows, offset, text):
     require_current()
     matches=[i for i,row in enumerate(rows) if row.get('hunk') in (None,0) and row['addr']==offset]
     if len(matches)>1:raise ValueError('ambiguous current comment owner')
+    if text is None:
+        rows[:]=[row for i,row in enumerate(rows) if i not in matches]
+        return rows
     if matches:rows[matches[0]]={**rows[matches[0]],'comment':text}
     else:rows.append({'addr':offset,'hunk':0,'comment':text})
     return rows

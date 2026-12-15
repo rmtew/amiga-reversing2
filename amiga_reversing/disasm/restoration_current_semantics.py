@@ -274,7 +274,8 @@ def _save(current, directory, source, intents, comments, pending, *, prepare_onl
     # A rename still takes the conservative native source-planning route.
     # Retain that route's actual consumed/written objects rather than walking
     # the complete owner inventory again under the publication lock.
-    if not prepare_only and intents and all(command=='label.rename' for command,_ in intents):
+    if (getattr(current.store,'backend',None)!='append-first' and not prepare_only and
+            intents and all(command=='label.rename' for command,_ in intents)):
         from amiga_reversing.tools.definition_components import object_access
         with object_access(current.store.root) as objects:
             return _save_impl(current,directory,source,intents,comments,pending,
