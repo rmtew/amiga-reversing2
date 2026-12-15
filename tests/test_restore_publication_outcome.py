@@ -10,7 +10,7 @@ from tests.restore_workflow.run import Session
 def no_postpublication_reads(monkeypatch,*,enabled=True):
     from amiga_reversing.tools import definition_resources as resources
     from amiga_reversing.tools.definition_append_store import AppendStore
-    published={};checks=[];commit=AppendStore.commit;read=resources.OperationFrame.read;extent=resources.read_extent;check=resources.OperationFrame.check
+    published={};checks=[];commit=AppendStore.commit;read=resources.OperationFrame.read;extent=resources.read_extent;check=resources.OperationFrame.check;head=AppendStore.head_bytes
     def guard():
         frame=resources.current()
         if enabled and frame is not None and id(frame) in published:
@@ -25,11 +25,13 @@ def no_postpublication_reads(monkeypatch,*,enabled=True):
         return commit(store,*args,**{**kw,'gate':gate})
     def reading(frame,*a,**kw):guard();return read(frame,*a,**kw)
     def span(*a,**kw):guard();return extent(*a,**kw)
+    def head_bytes(*a,**kw):guard();return head(*a,**kw)
     def checking(frame):
         if id(frame) in published:checks.append((frame.generation,frame.published_generation))
         return check(frame)
     with monkeypatch.context() as patch:
         patch.setattr(AppendStore,'commit',committed);patch.setattr(resources.OperationFrame,'read',reading)
+        patch.setattr(AppendStore,'head_bytes',head_bytes)
         patch.setattr(resources,'read_extent',span);patch.setattr(resources.OperationFrame,'check',checking)
         yield published,checks
     if enabled:
@@ -146,3 +148,34 @@ def test_outcome_rejects_retained_live_capabilities():
     value={'nested':[{'field':'owned'}]};closed=owned(value)
     value['nested'][0]['field']='later mutation'
     assert closed['nested'][0]['field']=='owned'
+
+
+@pytest.mark.parametrize('disk',[False,True])
+@pytest.mark.parametrize('phase',['data_synced','head_synced','replaced','directory_synced'])
+def test_normal_interruption_never_fabricates_a_publication_receipt(tmp_path,monkeypatch,disk,phase):
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    from tests.restore_workflow.cases import OperationRefusal
+    with fixture_backend('append-first'),fixture_case(tmp_path,disk) as (f,route),real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True,**route)['revision']
+        row=c.call('inspect',expected_revision=base,source_offset=6,**route)
+        commit=AppendStore.commit;cuts=[]
+        def interrupted(store,*args,**kwargs):
+            previous=kwargs.get('gate',lambda phase:None)
+            def gate(at):
+                previous(at)
+                if at==phase:cuts.append(at);raise OSError('outcome crash cut '+at)
+            return commit(store,*args,**{**kwargs,'gate':gate})
+        with monkeypatch.context() as patch:
+            patch.setattr(AppendStore,'commit',interrupted)
+            with pytest.raises(OperationRefusal,match='outcome crash cut'):
+                c.complete(c.call('interpret_batch',expected_revision=base,entries=field_batch(row,'interrupted'),**route),**({'member_id':'main'} if disk else {}))
+        assert cuts==[phase]
+        with fresh_server() as (fresh,counts):
+            cold=Session(fresh,f);state=cold.call('state',**route)
+            actual=cold.call('inspect',expected_revision=state['revision'],source_offset=6,include_outgoing_references=True,**route)
+            if phase in ('replaced','directory_synced'):
+                assert state['revision']!=base and 'Pair_interrupted' in actual['source_definition_row']['text']
+            else:assert state['revision']==base
+        assert not any(counts.values())
+        with accepted_owner(f,member_id='main' if disk else None,revision=base) as held:
+            assert held.revision==base
