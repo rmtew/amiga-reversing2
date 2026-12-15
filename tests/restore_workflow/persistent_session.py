@@ -887,7 +887,7 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
         'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}
 
 
-async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False,trace_observer=None,storage_backend=None,pause_seconds=0):
+async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False,trace_observer=None,storage_backend=None,pause_seconds=0,peer_overlap=False,cold_selection=False):
     """Uninstrumented real CLI stdio sessions; one separate trace operation.
 
     New spellings/notes force real before/after analysis and new immutable
@@ -903,18 +903,48 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
     admission=time.perf_counter()-start;base=initial['revision']
     start=time.perf_counter();await asyncio.to_thread(cli.call,'inspect',source_offset=6,**route)
     cold_cli=time.perf_counter()-start
-    async with connected(origin,normal_cli=True) as (session,startup):
+    async with contextlib.AsyncExitStack() as sessions:
+        session,startup=await sessions.enter_async_context(connected(origin,normal_cli=True))
+        peer_requests=[];peer_startup=None;peer_session=None
+        if peer_overlap:
+            peer_session,peer_startup=await sessions.enter_async_context(connected(origin,normal_cli=True))
         async def call(op,**kw):
             return await request(session,requests,'restoration_'+op,{'project':project,**kw})
+        async def peer_call(op,**kw):
+            return await request(peer_session,peer_requests,'restoration_'+op,{'project':project,**kw},allow_error=True)
         start=time.perf_counter();await call('state',expected_revision=base,**route);first_access=time.perf_counter()-start
-        async def operation(base,row,name):
+        async def operation(base,row,name,*,with_peer=False):
             begin=len(requests);start=time.perf_counter();cpu=time.process_time()
             pending=await call('interpret_batch',expected_revision=base,entries=field_batch(row,name,comment='Warm actual note '+name+'.'),**route)
             foreground=time.perf_counter()-start
             assert pending['pending'] and not pending['saved'] and pending['current_evidence'] is False
             owner={'member_id':route['member_id']} if route else {}
+            peer_task=None
+            async def browse_peer():
+                began=len(peer_requests);peer_at=time.perf_counter()-start
+                view=await peer_call('inspect',expected_revision=base,source_offset=12,
+                    include_outgoing_references=True,**route)
+                ended=time.perf_counter()-start
+                accepted=isinstance(view,dict) and view.get('revision')==base
+                if accepted:
+                    assert view['outgoing_references']['revision']==base
+                    assert 'Pair_'+name not in str(view),'unrelated routine changed with field consumer'
+                # A real nonblocking job query establishes whether the worker
+                # was still unfinished AFTER the useful current read returned.
+                state=await peer_call('state',state_scope='job',job_id=pending['job']['job_id'],**owner)
+                finished=time.perf_counter()-start
+                status=state.get('job',{}).get('status') if isinstance(state,dict) else None
+                return {'operation':'inspect_source_and_outgoing_at_12','start_seconds':peer_at,
+                    'view_return_seconds':ended,'status_return_seconds':finished,
+                    'correct_base_view':accepted,'locator':view.get('locator') if accepted else None,'outgoing_items':view['outgoing_references']['items'] if accepted else None,'job_status_after_view':status,
+                    'overlap_qualified':accepted and status=='running',
+                    'proof_scope':'unfinished normal semantic job after useful read; not a claim that native CPU or disk sync overlapped',
+                    'refusal':None if accepted else str(view),'requests':peer_requests[began:]}
+            if with_peer:peer_task=asyncio.create_task(browse_peer())
             ack=await call('state',state_scope='job',job_id=pending['job']['job_id'],wait_seconds=10,**owner)
-            observed=time.perf_counter()-start;job=ack['job'];saved=job['result']
+            observed=time.perf_counter()-start;job=ack['job']
+            assert job['status']=='completed',repr(job)
+            saved=job['result']
             assert job['status']=='completed' and job['discarded_work']==job['retried_work']==0
             assert ack['current_evidence'] is False and 'revision' not in ack and saved['current_evidence'] is False
             assert saved['semantic_analysis_runs']==1,'timed semantic output was reused'
@@ -929,10 +959,14 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             assert source['revision']==refs['revision']==saved['revision']
             assert 'Pair_'+name in str(source) and 'Warm actual note '+name+'.' in str(source)
             assert any(r['symbol']=='Pair_'+name and r['source_offset']==6 for r in refs['items'])
+            peer=await peer_task if peer_task else None
             row={'foreground_seconds':foreground,'durable_observed_seconds':observed,'source_usable_seconds':source_at,
                 'usable_seconds':usable,'source_read_seconds':source_at-observed,'reference_read_seconds':usable-source_at,
                 'parent_process_cpu_seconds':cpu,'cpu_clock_scope':'aggregate_test_driver_server_process_not_attributed_worker_or_native','request_count':len(requests)-begin,'requests':requests[begin:],
-                'semantic_runs':saved['semantic_analysis_runs'],'ordinary_work':ordinary,'commit_profile':saved['commit_profile']}
+                'semantic_runs':saved['semantic_analysis_runs'],'ordinary_work':ordinary,'commit_profile':saved['commit_profile'],
+                'schedule':'peer' if with_peer else 'idle','peer':peer,
+                'durability_clock_scope':'client observation of completed job; includes final result freeze, reporting and transport after actual durable publication',
+                'client_events':{'submit_start':0,'pending_return':foreground,'completed_job_return':observed,'current_source_and_refs_return':usable}}
             return saved,row
         async def inverse(saved,base):
             started=time.perf_counter()
@@ -945,20 +979,46 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             started=time.perf_counter()
             actual=await asyncio.to_thread(cli.call,'state',expected_revision=current,**selector,
                 **({'media_paths':route['media_paths']} if route else {}))
-            setup.append({'mode':mode,'explicit_selector':selector,'seconds':time.perf_counter()-started,'revision':actual['revision']})
+            setup.append({'mode':mode,'explicit_selector':selector,'seconds':time.perf_counter()-started,'revision':actual['revision'],
+                'actual_tool_authority':actual.get('tool_authority'),'actual_input_authority':actual.get('input_authority')})
             assert (actual.get('tool_authority',{}).get('kind')=='sealed_native_v1')==(mode=='pinned')
             return actual['revision']
+        cold=[]
+        async def cold_read(mode,base):
+            from tests.restore_workflow.fixture import fresh_server
+            began=time.perf_counter()
+            with fresh_server() as (fresh,work):
+                server_startup=time.perf_counter()-began
+                async with connected(fresh,normal_cli=True) as (cold_session,cold_startup):
+                    cold_requests=[]
+                    async def invoke(op,**kw):
+                        return await request(cold_session,cold_requests,'restoration_'+op,{'project':project,**kw})
+                    started=time.perf_counter();await invoke('state',expected_revision=base,**route)
+                    access=time.perf_counter()-started
+                    started=time.perf_counter();view=await invoke('inspect',source_offset=6,expected_revision=base,include_outgoing_references=True,**route)
+                    selected=time.perf_counter()-started
+                    assert view['revision']==view['outgoing_references']['revision']==base
+            assert not any(work.values()),'cold current read replayed history or reanalysed source'
+            return {'mode':mode,'server_startup_seconds':server_startup,'normal_stdio_startup_seconds':cold_startup,
+                'first_exact_access_seconds':access,'first_selected_source_and_refs_seconds':selected,
+                'scope':'cold interpreter/native/current access, warm OS filesystem not controlled; read only, not cold save',
+                'requests':cold_requests,'analysis_counts':work}
         for mode in ((('pinned','mutable') if pinned_first else ('mutable','pinned')) if cycles else ()):
             base=await mode_base(mode,base)
+            if cold_selection:cold.append(await cold_read(mode,base))
+            if peer_session is not None:
+                peer_warm=await peer_call('inspect',expected_revision=base,source_offset=12,include_outgoing_references=True,**route)
+                assert isinstance(peer_warm,dict) and peer_warm['revision']==base
             row=await call('inspect',source_offset=6,expected_revision=base,**route)
             started=time.perf_counter();warm,_=await operation(base,row,prefix+mode+'_warm');await inverse(warm,base)
             setup[-1]['warmup_seconds']=time.perf_counter()-started
             for n in range(cycles):
                 if pause_seconds:await asyncio.sleep(pause_seconds)
                 row=await call('inspect',source_offset=6,expected_revision=base,**route)
-                saved,sample=await operation(base,row,prefix+mode+'_'+str(n).zfill(2))
-                sample.update(mode=mode,iteration=n,instrumented=False,undo_seconds=await inverse(saved,base))
-                samples.append(sample)
+                for schedule in (('peer','idle') if n%2 else ('idle','peer')) if peer_overlap else ('idle',):
+                    saved,sample=await operation(base,row,prefix+mode+'_'+str(n).zfill(2)+('_'+schedule if peer_overlap else ''),with_peer=schedule=='peer')
+                    sample.update(mode=mode,iteration=n,instrumented=False,undo_seconds=await inverse(saved,base))
+                    samples.append(sample)
         traced=None
         if trace:
             from tests.test_restore_save_timeline import Timeline
@@ -1032,7 +1092,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
                 # CPU/IO trace is deliberately separate from expensive read-set
                 # instrumentation; v27 work qualification has its own witness.
                 work={}
-                saved,observation=await operation(base,row,'trace_only')
+                saved,observation=await operation(base,row,'trace_only',with_peer=peer_overlap)
             stats=[]
             for (path,line,name),(ccalls,calls,self_time,total,_) in (pstats.Stats(profile).stats.items() if trace_profile else ()):
                 stats.append({'function':Path(path).name+':'+str(line)+':'+name,'calls':calls,'profile_self_seconds':self_time,'profile_inclusive_seconds':total})
@@ -1043,6 +1103,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
         assert final['revision']==base
     metrics=('foreground_seconds','durable_observed_seconds','usable_seconds','source_read_seconds','reference_read_seconds','parent_process_cpu_seconds','undo_seconds')
     return {'readback_mode':readback,'admission_seconds':admission,'cold_cli_inspect_seconds':cold_cli,'session_startup_seconds':startup,
-        'first_session_access_seconds':first_access,'authority_and_warmup':setup,'samples':samples,'trace':traced,
+        'first_session_access_seconds':first_access,'peer_session_startup_seconds':peer_startup,'cold_selections':cold,
+        'authority_and_warmup':setup,'samples':samples,'trace':traced,
         'summary':{mode:{metric:{'count':len(v),'median':statistics.median(v) if v else None,'min':min(v) if v else None,'max':max(v) if v else None}
             for metric in metrics for v in [[s[metric] for s in samples if s['mode']==mode]]} for mode in ('mutable','pinned')}}
