@@ -658,8 +658,17 @@ def measured(*, read_sets=False, allocation_counts=False):
                 _LOCAL.exclusive=old
                 add('append_publication_lock_held_seconds' if publication else 'append_reservation_lock_held_seconds',time.perf_counter()-at)
 
+    from amiga_reversing.tools.definition_accepted_project import AcceptedProject
+    accepted_owner=AcceptedProject.open_owner
+    def measured_accepted_owner(project,owner_id,*args,**kwargs):
+        add('canonical_owner_opens',1)
+        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+        with guard:result.setdefault(phase,{}).setdefault('owner_names',[]).append(owner_id)
+        return accepted_owner(project,owner_id,*args,**kwargs)
+
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
+        patches.enter_context(patch.object(AcceptedProject,'open_owner',measured_accepted_owner))
         for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock),('value',measured_append_value),('decode_index',measured_append_decode_index),('metadata',measured_append_metadata),('select_ranges',measured_append_ranges)):
             patches.enter_context(patch.object(AppendStore,name,observer))
         if allocation_counts:

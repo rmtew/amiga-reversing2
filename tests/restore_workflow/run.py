@@ -116,7 +116,7 @@ class Session:
     def call(self, operation, **parameters):
         backend=self.storage_backend
         if operation=='state' and parameters.get('migrate_current_definitions') and 'admission_member_id' in self.fixture:
-            parameters={'member_id':self.fixture['admission_member_id'],**parameters}
+            parameters={'member_id':self.fixture['admission_member_id'],'media_paths':self.fixture['media_paths'],**parameters}
         if backend:
             if parameters.get('storage_backend',backend)!=backend:
                 raise AssertionError('fixture cannot switch its authoritative backend')

@@ -55,6 +55,24 @@ def export_tree(exported,*,disk=False):
             for name,value in files.items()}
 
 
+def _metadata_inventory(fixture,*,disk=False):
+    from tests.restore_workflow.fixture import accepted_owner
+    from amiga_reversing.tools.definition_root_selection import RootPin
+    with accepted_owner(fixture,member_id='main' if disk else None) as owner:
+        manifest=owner.manifest
+        # The descriptor inventory is authenticated metadata, never a payload
+        # preload. Append bodies are independently observed by exact owner/key.
+        chunks=[chunk for group in manifest['groups'].values() if group['kind']=='paged-list'
+                for chunk in group['chunks'].values()]
+        unrelated={chunk['sha256'] for chunk in chunks if chunk.get('start',0)>=6}
+        unrelated_keys={owner.owner+'\x1fr\x1f'+chunk.group+'\x1f'+chunk.key
+            for chunk in chunks if chunk.get('start',0)>=6 and hasattr(chunk,'key')}
+        chunk_count=len(chunks)
+        metadata_pin=owner.root_binding.record() if isinstance(owner.root_binding,RootPin) else owner.root_binding
+        backend_sha256=manifest['header']['backend_sha256']
+    return dict(unrelated=unrelated,unrelated_keys=unrelated_keys,chunk_count=chunk_count,metadata_pin=metadata_pin,backend_sha256=backend_sha256)
+
+
 def _measure(parent,fixture,*,disk=False,authority=None,source_routing=None,read_sets=False):
     admitted=type(parent)(parent.origin,fixture)
     bindings={'member_id':'main'} if disk else {}
@@ -73,19 +91,8 @@ def _measure(parent,fixture,*,disk=False,authority=None,source_routing=None,read
         admitted.call('state',input_authority=authority,expected_revision=initial['revision'])
     admission=time.perf_counter()-start
     metadata_started=time.perf_counter()
-    from tests.restore_workflow.fixture import accepted_owner
-    with accepted_owner(fixture,member_id='main' if disk else None) as owner:
-        manifest=owner.manifest
-        # The descriptor inventory is authenticated metadata, never a payload
-        # preload. Append bodies are independently observed by exact owner/key.
-        chunks=[chunk for group in manifest['groups'].values() if group['kind']=='paged-list'
-                for chunk in group['chunks'].values()]
-        unrelated={chunk['sha256'] for chunk in chunks if chunk.get('start',0)>=0x4000}
-        unrelated_keys={owner.owner+'\x1fr\x1f'+chunk.group+'\x1f'+chunk.key
-            for chunk in chunks if chunk.get('start',0)>=0x4000 and hasattr(chunk,'key')}
-        chunk_count=len(chunks)
-        metadata_pin=owner.root_binding
-        backend_sha256=manifest['header']['backend_sha256']
+    inventory=_metadata_inventory(fixture,disk=disk)
+    unrelated,unrelated_keys,chunk_count,metadata_pin,backend_sha256=(inventory[k] for k in ('unrelated','unrelated_keys','chunk_count','metadata_pin','backend_sha256'))
     metadata_observer_seconds=time.perf_counter()-metadata_started
     control={}
     with fresh_server(profile_scope='read_sets' if read_sets else True,scope_control=control) as (origin,statistics):
