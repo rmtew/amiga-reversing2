@@ -1,0 +1,175 @@
+"""Real physical layout participants compose only on complete keyed claims."""
+import json
+import pytest
+from tests.restore_workflow.fixture import fixture_backend,project_fixture,real_server,SOURCE
+from tests.restore_workflow.run import Session
+from tests.restore_workflow.cases import concurrent_semantic_independent,concurrent_conflict
+
+@pytest.mark.parametrize('conflict',[False,True],ids=['independent','shared'])
+def test_normal_physical_binding_participants(conflict,record_property):
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as fixture,real_server() as origin:
+        client=Session(origin,fixture);client.call('state',migrate_current_definitions=True)
+        try:result=(concurrent_conflict if conflict else concurrent_semantic_independent)(client)
+        except Exception as e:
+            record_property('first_failure',json.dumps({'reason':str(e),'evidence':getattr(e,'evidence',{})}))
+            raise
+        record_property('physical_participants',json.dumps(result))
+
+
+def test_native_owned_body_reference_follows_its_renamed_definition(record_property):
+    """Owned body presence is not a complete reference/import contribution.
+
+    Drive the real native capture/resolver. No rendered text, independent
+    scanner or guessed local label supplies the expected physical identity.
+    """
+    import ctypes as C
+    from amiga_reversing.tools.source_symbol_program import Symbol,Use
+    from tests.restore_workflow.concurrency import prepare_owner_jobs
+    from tests.restore_workflow.cases import mutate
+    from tests.restore_workflow.fixture import accepted_owner
+    from amiga_reversing.tools import definition_binding_program as bindings,source_definition_records as sr,definition_checkpoint as dc
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as fixture,real_server() as origin:
+        client=Session(origin,fixture);client.call('state',migrate_current_definitions=True);prepare_owner_jobs(client)
+        saved=mutate(client,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
+            'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        with accepted_owner(fixture) as current:
+            before=current.document();plan,(generation,program,keep)=bindings.full_input(before,current)
+            assert generation['body_scope']['complete'] is True
+            candidates=[(n,s) for n,s in enumerate(generation['symbols']) if s['origin']==1 and s['name']=='tail_record']
+            assert len(candidates)==1
+            ident,symbol=candidates[0];offset=symbol['offset']
+            body=next(r for r in generation['body_units'] if r['source_offset']==offset)
+            assert body['kind']=='structured_data' and body['selected_owner']['struct_name']=='Pair'
+            assert body['selected_owner']['label']=='tail_record'
+            assert not plan.complete_names and (0,offset) in plan.unknown_bodies
+            # Capture owns all body extents, but current Use.kind covers only
+            # globals/instructions. Resolve a valid symbol rename in those
+            # same arrays while retaining the actual owned native body set.
+            globals_,global_keep=sr.borrow_source_globals(generation['globals'])
+            globals_.source_bodies=program.globals.source_bodies
+            ins=(sr.Instruction*len(generation['instructions']))(*(sr.instruction(r,_unresolved_symbols=True) for r in generation['instructions']))
+            desired='renamed_tail_record'
+            symbols=(Symbol*len(generation['symbols']))(*(sr._record(Symbol,{**r,**({'name':desired} if n==ident else {})}) for n,r in enumerate(generation['symbols'])))
+            uses=(Use*len(generation['uses']))(*(sr._record(Use,r) for r in generation['uses']))
+            dll=dc.cb._platform_file_dll(dc.ROOT);resolve=dll.m68k_render_source_symbols_resolve
+            resolve.argtypes=[C.POINTER(sr.Globals),C.POINTER(sr.Instruction),C.c_size_t,C.POINTER(Symbol),C.c_size_t,C.POINTER(Use),C.c_size_t]
+            resolve.restype=C.c_int
+            assert resolve(C.byref(globals_),ins,len(ins),symbols,len(symbols),uses,len(uses))==0
+            instruction_names=[o.symbol_ref.name.decode() for i in ins for o in i.encoding_operands[:i.encoding_operand_count]]
+            assert desired in instruction_names,'control: real instruction consumers must follow the resolved definition'
+            actual=next(globals_.source_bodies.owners[n].label.decode() for n in range(globals_.source_bodies.owner_count)
+                        if globals_.source_bodies.owners[n].offset==offset)
+            record_property('native_body_reference',json.dumps({'body_scope':generation['body_scope'],
+                'producer':{'owner':current.owner,'section':0,'offset':offset,'size':body['source_size']},
+                'use_kinds':sorted({r['kind'] for r in generation['uses']}),'global_name_coverage':plan.complete_names,
+                'actual_body_reference':actual,'expected_body_reference':desired,'instruction_control':desired in instruction_names}))
+            assert actual==desired,'native owned body reference is outside the shared definition/use resolver contract'
+
+
+@pytest.mark.parametrize('interference',['independent','shared_type','namespace'])
+def test_post_native_physical_participant_rebase_or_refusal(interference,monkeypatch,record_property):
+    from threading import Event,Lock
+    from tests.restore_workflow.concurrency import prepare_owner_jobs
+    from tests.restore_workflow.cases import mutate,source,OperationRefusal
+    from tests.restore_workflow.fixture import fresh_server
+    from tests.test_restore_binding_program import full_oracle
+    from amiga_reversing.tools import definition_checkpoint as dc
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as fixture,real_server() as origin:
+        first=Session(origin,fixture);second=Session(origin,fixture)
+        first.call('state',migrate_current_definitions=True);prepare_owner_jobs(first)
+        base=first.ready()['revision'];frozen=first.call('export',revision=base,binary_assets=True)['package']
+        entered,release=Event(),Event();lock=Lock();native=dc.reconcile_artifact;calls=[];outputs=[]
+        def retained(*args,**kwargs):
+            value=native(*args,**kwargs)
+            with lock:
+                calls.append(True);initial=len(calls)==1
+                if initial:outputs.append(value[1])
+            if initial:entered.set();assert release.wait(30)
+            return value
+        pending=None;failure=None;saved=None;foreground_failure=None;foreground=None
+        with monkeypatch.context() as patch:
+            patch.setattr(dc,'reconcile_artifact',retained)
+            pending=mutate(first,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+                'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'},wait_ready=False)
+            assert entered.wait(15),'gate must follow the real native result'
+            try:
+                if interference=='independent':
+                    foreground=mutate(second,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
+                        'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+                    assert 'Pair_second(a1)' in source(second)
+                elif interference=='shared_type':
+                    foreground=mutate(second,'target.custom_struct_field.rename',{'struct_name':'Pair','offset':2,'name':'changed_shared'})
+                    assert 'Pair_changed_shared' in source(second)
+                else:
+                    foreground=mutate(second,'target.code_label.add',{'hunk':0,'addr':24,'name':'record_pairs'})
+                    assert 'record_pairs' in source(second)
+                foreground_text=source(second)
+                assert not release.is_set() and first.ready()['revision']==foreground['revision']
+                assert first.call('export',revision=base,binary_assets=True)['package']==frozen
+            except OperationRefusal as error:
+                # Unsupported foreground ownership is a real precondition
+                # failure, not conflict evidence. Drain the real background
+                # job before fixture cleanup, then preserve the same refusal.
+                foreground_failure=error
+            finally:release.set()
+            try:saved=first.complete(pending)
+            except OperationRefusal as error:failure=str(error)
+        record_property('post_native_result',json.dumps({'interference':interference,'native_calls':len(calls),
+            'foreground_before_release':True,'captured_output_retained':len(outputs)==1,'background_refusal':failure,
+            'accepted_foreground_revision':foreground['revision'] if foreground else None,'foreground_refusal':str(foreground_failure) if foreground_failure else None,'background_saved':saved is not None}))
+        if foreground_failure is not None:raise foreground_failure
+        if interference=='independent':
+            assert failure is None,'real disjoint post-native participant still refused: '+str(failure)
+            assert saved['job']['discarded_work']==saved['job']['retried_work']==0 and len(calls)==2
+            assert 'Pair_second(a0)' in source(first) and 'Pair_second(a1)' in source(first)
+            full_oracle(fixture,{})
+        else:
+            assert failure is not None and 'conflict' in failure
+            assert first.ready()['revision']==foreground['revision'] and source(first)==foreground_text
+            assert 'Pair_second(a0)' not in source(first),'refused background left a partial derived consumer'
+            full_oracle(fixture,{})
+            with fresh_server() as (fresh,_):
+                reopened=Session(fresh,fixture)
+                assert reopened.ready()['revision']==foreground['revision'] and source(reopened)==foreground_text
+                assert reopened.call('export',revision=base,binary_assets=True)['package']==frozen
+                inverse=reopened.call('rollback',expected_revision=foreground['revision'],action_id=foreground['action']['action_id'])
+                assert inverse['revision']==base
+
+
+@pytest.mark.parametrize('count',[0,64])
+def test_physical_participant_preparation_does_not_read_unrelated_source(tmp_path,count,monkeypatch,record_property):
+    import hashlib
+    from tests.restore_workflow.scope import measured,set_phase
+    from tests.restore_workflow import concurrency
+    original=SOURCE.with_name('two-owners.s').read_text();text=original
+    roots=[]
+    for n in range(count):
+        roots.append({'hunk':0,'addr':46+4*n,'name':'unrelated_'+str(n),
+            'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent public code-root growth.'})
+        text+=' moveq #0,d3\n rts\n'
+    path=tmp_path/'physical-growth.s';path.write_text(text)
+    real=concurrency.prepare_owner_jobs
+    def prepared(client,**kwargs):
+        result=real(client,**kwargs);set_phase('physical_overlap');return result
+    with fixture_backend('append-first'),project_fixture(source_path=path,metadata_fields={'seeded_code_entrypoints':roots}) as fixture,real_server() as origin:
+        # The original two-owner prefix and its canonical coordinates do not
+        # change. These are real additional native entry roots, not padding.
+        fixture['offsets']={'records':30,'candidate':38}
+        c=Session(origin,fixture);c.call('state',migrate_current_definitions=True)
+        monkeypatch.setattr(concurrency,'prepare_owner_jobs',prepared)
+        set_phase('physical_setup');failure=None
+        with measured(read_sets=True,allocation_counts=True) as work:
+            try:concurrent_semantic_independent(c)
+            except Exception as error:failure={'reason':str(error),'evidence':getattr(error,'evidence',{})}
+        selected={phase:row for phase,row in work.items() if phase.startswith('physical_overlap:semantic_job')}
+        unrelated=[]
+        for row in selected.values():
+            for key in row.get('append_body_keys',{}):
+                parts=key.split('\x1f')
+                if len(parts)==4 and parts[2]=='accepted_source_program' and int(parts[3].split(':')[1],16)>=46:unrelated.append(parts[3])
+        record_property('physical_preparation',json.dumps({'unrelated_roots':count,
+            'source_sha256':hashlib.sha256(text.encode()).hexdigest(),'payload_prefix_sha256':hashlib.sha256(fixture['raw'][:46]).hexdigest(),
+            'semantic_work':selected,'original_case_failure':failure,'unrelated_source_keys':sorted(set(unrelated))}))
+        assert selected,'physical job scope was not observed'
+        assert not unrelated,'physical participant preparation still hydrates unrelated accepted source'
+        assert failure is None,'original independent physical transaction remains red: '+str(failure)

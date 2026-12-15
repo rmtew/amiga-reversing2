@@ -79,3 +79,18 @@ def test_canonical_disk_admission_is_explicit_and_normal(tmp_path):
                 assert owner.owner=='palette'
             assert any('palette' in row.get('owner_names',[]) for row in owners.values())
     finally:shutil.rmtree(target,ignore_errors=True)
+
+
+def test_append_document_override_is_counted_once_per_nested_scope():
+    with fixture_backend('append-first'),project_fixture() as fixture,real_server() as origin:
+        client=Session(origin,fixture);client.call('state',migrate_current_definitions=True)
+        with measured() as outer,measured() as inner:
+            with accepted_owner(fixture) as current:
+                current.value('policy/target_type')
+                assert not sum(row.get('document_calls',0) for row in inner.values())
+                document=current.document()
+            assert document['source_selections']
+        for work in (outer,inner):
+            assert work['__coverage__']['append_whole_document'] is True
+            assert sum(row.get('document_calls',0) for row in work.values())==1
+            assert sum(row.get('document_definition_rows',0) for row in work.values())>len(document['source_selections'])
