@@ -26,7 +26,9 @@
       "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow"
     ],
     "existing_selector_role": "append normal two-owner propagation, four canonical source owners, same-address isolation, note composition, stale evidence, exact project inverse and full native+vasm bytes; not integrated coverage",
-    "counts_as_pass": false
+    "counts_as_pass": false,
+    "latest_control_source": "1cf38db9",
+    "latest_control_receipt": "docs/validation/restore-normalized-binding-workflow-v1.json"
   },
   "sequence": [
     "cheap whole-generation identity/output contract",
@@ -807,7 +809,7 @@
       "unqualified_annotation_scope": "An exploratory explicit comment.edit text:null control stops at the existing nonempty-text catalog contract before mutation; no deletion endpoint was added. Qualified normal inverse is addition/replacement and their row retraction, not arbitrary internal removed-row ordering."
     },
     "reverse_namespace_replacement": {
-      "status": "chosen replacement contract and deciding tests; no runtime/schema adoption or closed workflow gate",
+      "status": "connected normal raw/disk normalized binding slice qualified; broader consumers and timing still red",
       "decision": "normalize the single accepted primary around binding definitions and owned typed use slots; reverse aliases are authenticated routes to those same contributions, not independently writable facts",
       "comparison": {
         "retain_current": "correct functional owned-cell workflow; label save still materializes 55 to 631 definition rows, replans 12 to 140 cells and supplies 9 to 137 CFG instructions; selected incoming query enumerates all owner cells",
@@ -863,15 +865,119 @@
         "independent code/owner/history and genuinely broad controls, current/frozen mutation/corruption/absence/pin/crash and original resource/index gates pass before retaining the new layout",
         "then one frozen all-member native/vasm proof and matched paced live/cold heavy disk64 timings with CPU/allocation/copy/index/I/O phases; integrated qualification once intended scenarios actually reach assertions"
       ],
-      "precise_current_boundary": "native defining slots and bare numeric-body kernel provide the prerequisites for the simple scene. The missing subsystem is the shared portable definition/contribution authority through full/selected writers, atomic publication and readers. No native missing-field or inline-ID obstacle is invented; owner-backed bodies/aliases/entries still need explicit producer completeness and authenticated imports",
-      "runtime_change_this_checkpoint": false,
+      "precise_current_boundary": "Known native instruction/expression and supported literal/source-body domains are connected through one primary and publisher. Unowned declaration-value, body/presentation and runtime/alias/entry contributions remain explicit unknown; no inferred empty or guessed rebind. Actual fanout4 and active warm64 tails still violate unchanged caps. Independent owner/history/authored-label/type-count scaling, broad normalized semantics and current integrated qualification remain open.",
+      "runtime_change_this_checkpoint": true,
       "test_contract_source": "507dfa57bd8a13bc705b3fd5d3953c6f1ab02a33",
-      "receipt": "docs/validation/restore-reverse-namespace-architecture-v1.json",
+      "receipt": "docs/validation/restore-normalized-binding-workflow-v1.json",
       "selectors": [
         "PYTHONPATH=. python -m pytest -q tests/test_restore_authored_mutation_contract.py::test_normal_plain_label_affected_work_remains_red",
-        "PYTHONPATH=. python -m pytest -q tests/test_restore_reverse_dependency_contract.py"
+        "PYTHONPATH=. python -m pytest -q tests/test_restore_reverse_dependency_contract.py",
+        "python -m pytest -q tests/test_restore_binding_program.py",
+        "python -m pytest -q tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views"
       ],
       "observed": {
+        "original_four_label_reds": "4 pass plus strict unrelated payload negatives",
+        "reverse_contract_controls": "32 pass at25e5dd4c",
+        "connected_lifecycle": "4 pass with stable raw cells/UUIDs and exact routes atd129a0a0",
+        "retained_multi_owner": "1 pass at1cf38db9",
+        "integrated": "not rerun; historical7/52, compatibility155/159 unchanged",
+        "native_builds": 0
+      },
+      "historical_status_3cf30f64": "chosen replacement contract and deciding tests; no runtime/schema adoption or closed workflow gate",
+      "previous_contract_receipt": "docs/validation/restore-reverse-namespace-architecture-v1.json",
+      "production_source": "1cf38db9",
+      "test_source": "d129a0a0",
+      "qualified_slice": {
+        "logical_admission": "accepted-program-family-v2, fresh disposable fixtures only; v1 refuses without conversion; append file protocol unchanged",
+        "authoritative": "Native defining/use slots bind producer-qualified UUIDs. Label/declaration owns spelling once; secondary names and source slots refer to it; namespace distinguishes binding and target; reverse routes digest the same cell contribution.",
+        "normal_operations": "existing CLI/server admission, selected physical label rename, nominal input retarget then continuing-type rename, source/outgoing/incoming where certified, cold reopen, exact held roots and selective inverse",
+        "normal_payload_contract": "four unchanged raw/disk0/64 no-document assertions pass; additionally fail on unrelated definition or source-cell payload. Label inspect/interpret use keyed definition plus coordinate policy/extent records; no full-label-family row adapter.",
+        "lifecycle": "two Pair users -> retarget one to Other -> cold reopen -> Pair rename. Source cells and binding IDs stay identical during rename; reverse routes contain only their true users; every committed root agrees with independent full analysis; held original still sees both Pair users.",
+        "concurrency": "normal independent annotation/Other binding composes; new consumer, destination occupation and shared type changes refuse under fresh-root checks",
+        "independent_bytes": "raw and canonical-disk normal verify pass native+vasm exact bytes at1cf38db9; retained positive multi-owner normal/frozen control passes",
+        "not_integrated_credit": true
+      },
+      "retired_this_slice": [
+        "append certified label-only whole document/native regeneration preparation",
+        "selected incoming owner-wide source interchange for complete native-name and complete-empty runtime domains",
+        "append label-row whole source_globals/labels and broad naming-policy list reads in normal inspect/interpret",
+        "location-only append namespace population, replaced by shared definition contributions",
+        "flattened generic-DOM transport of typed primary replacements"
+      ],
+      "remaining_retirement": [
+        "unclassified body/declaration-value/presentation name fields and runtime/alias/entry selected coverage: no fast naming permission; same-primary broader reads remain explicitly scoped",
+        "old named selected native bundle -> canonical generation rehydration for eligible nominal source. Existing producer is shared and costs charged, but direct native handoff retirement remains.",
+        "complete destination-type edit permission after first new consumer: currently withdrawn instead of falsely refreshed; no general new-consumer workflow claim",
+        "general field/call/control and multi-owner scale proof beyond retained controls; no optional symbol-program or legacy migration retirement claimed"
+      ],
+      "measured_current": {
+        "label_routes_raw_0_64": [
+          328,
+          328
+        ],
+        "label_routes_disk_0_64": [
+          545,
+          545
+        ],
+        "label_nodes_raw_0_64": [
+          1768,
+          1854
+        ],
+        "label_nodes_disk_0_64": [
+          3351,
+          3449
+        ],
+        "label_locked_index_hash_raw_0_64": [
+          33711,
+          40628
+        ],
+        "label_locked_index_hash_disk_0_64": [
+          33315,
+          40410
+        ],
+        "label_data_file_syncs": 2,
+        "label_source_payload_rewrites": 0,
+        "label_native_analysis_runs": 0,
+        "nominal_each_leg_native_requests_0_64": 118,
+        "active_type_code64_native_requests": 350,
+        "active_type_code64_native_requested_bytes": 1778742,
+        "genuine_four_reader_fanout_routes": 1179,
+        "route_cap_unchanged": 1024,
+        "active_type_paced_ms_parent_candidate": {
+          "raw0": [
+            158.97,
+            158.91
+          ],
+          "raw64": [
+            155.75,
+            172.97
+          ],
+          "disk0": [
+            170.39,
+            174.99
+          ],
+          "disk64": [
+            203.72,
+            241.21
+          ]
+        },
+        "active_type_candidate_64_tails_ms": {
+          "raw": 265.74,
+          "disk": 272.17
+        },
+        "timing_source": "25e5dd4c, three paced warm samples per cohort, raw parent/candidate and disk reverse order; ordering/host variance limits causal inference. Preliminary7cb raw64 run retained, no cherry-pick.",
+        "250ms_gate": "red; all tails matter, no counter-based speed pass",
+        "memory_limits": "requested/count and existing FFI capacity measured; Python live/peak/copy bytes and hardware cache not measured; no hand-made efficiency claim"
+      },
+      "observed_current": {
+        "original_four_label_reds": "4 pass plus strict unrelated payload negatives",
+        "reverse_contract_controls": "32 pass at25e5dd4c",
+        "connected_lifecycle": "4 pass with stable raw cells/UUIDs and exact routes atd129a0a0",
+        "retained_multi_owner": "1 pass at1cf38db9",
+        "integrated": "not rerun; historical7/52, compatibility155/159 unchanged",
+        "native_builds": 0
+      },
+      "historical_observed_3cf30f64": {
         "original_label_reds": 4,
         "deciding_primary_reds": 8,
         "native_and_normal_controls_pass": 24,
