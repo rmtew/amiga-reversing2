@@ -1824,5 +1824,106 @@
       },
       "disposition": "Keep both selectors red and unchanged. Broader native binding ownership is a separate open boundary; no fallback or fixture weakening. Original integrated type workflows remain passing."
     }
+  },
+  "latest_current_latency_baseline": {
+    "receipt": "docs/validation/restore-current-latency-v1.json",
+    "decision": "docs/validation/restore-current-latency-v1.md",
+    "production_source": "860fe9b31b62957070d98afd24773ba2a423f54f",
+    "harness_source": "6583e0ac93284e1970578e388b1bbfb44bd47069",
+    "native": "76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb",
+    "production_changed": false,
+    "qualified_scope": "Recorded warm nominal field+note primary source and references at exact saved revision, explicit append-first fresh public raw/disk code0/code64 and disk-owner64, mutable and existing explicit pinned modes. Latency gate red at 299.1 ms; no replacement pass.",
+    "outcome": {
+      "final_primary_correct_views": 100,
+      "final_primary_latency_misses": 1,
+      "final_max_usable_seconds": 0.29911233800521586,
+      "initial_max_usable_seconds": 0.22999998400337063,
+      "peer_attempts": 50,
+      "useful_unfinished_job_overlap": 41,
+      "peer_stale_refusals": 9,
+      "correct_peer_but_job_completed_before_status": 0,
+      "edit_discard_retry": "all normal harness assertions require zero discard/retry; no automatic retry",
+      "status": "RED: one mutable owner64 idle primary sample exceeds 250 ms; all 100 readbacks correct; multiple concurrent cohorts unqualified; no blanket latency/replacement pass",
+      "semantic_analysis_runs_per_save": 1,
+      "cold_end_to_end_status": "Not qualified: startup+first access+selected views exceed250ms in all ten observations; cold save not measured. First exact state access also exceeds250ms at pinned disk-owner64 (252.8ms)."
+    },
+    "concurrency": "41/50 useful unfinished-job peer overlaps; nine stale-current refusals retained. Mutable disk64 final0/5, raw64 mutable4/5, disk0 mutable4/5 and disk-owner64 mutable3/5: these concurrent cohorts remain unqualified. Independent semantic writer latency not timed.",
+    "cold": "Separate fresh process/normal stdio startup, first exact state and selected both-view reads; one observation per mode/cohort with warm OS cache, not cold save qualification.",
+    "architecture_decision": {
+      "selected": "Keep solver, primary format, publisher and all fresh guards. The next coherent candidate, if pursued, is one operation-owned published-result/receipt handoff instead of reopening Current after commit. No production optimization in this checkpoint.",
+      "evidence": "Same frame is published at generation340/342 and exits at351/354 in the disk mutable/pinned lifetime traces, with unchanged file/extent counts. Existing read_extent increments generation for every actual span read, even known spans. _publish_batch resolves the just-committed pin and opens an owner; the outer operation therefore correctly revalidates at exit. This is a result-ownership boundary, not evidence that any current guard can be skipped.",
+      "measured_opportunity": "Independent high-level traces show post-save worker checks about13\u201320ms mutable and1.7\u20133.2ms pinned; final lifetime controls14.9/2.2ms. Potential is bounded and not a promised speedup. Native calls about3\u20137ms; three barriers about1.4\u20134.3ms. No justification for solver/storage/barrier redesign or removing53 reservations for this workload. Owner64 idle causal control 172.1 ms has a 13.7 ms post-save check; it does not reproduce the 299.1 ms tail and cannot establish that cause.",
+      "proposed_ownership": "Existing atomic commit returns exact committed pin plus operation-owned producer-qualified outcome: effective parent, owner/project pin, immutable authority/header inputs, authored action details and complete public result/profile inputs already owned before sealing. Freeze/charge non-live result data off-lock before publication where possible. Return published_revision/current_evidence=false without fresh owner reconstruction. All independently requested current/frozen views retain separate fresh guards. No second store/cache/catalogue or guessed missing output.",
+      "retirement": "Only after parity: replace _publish_batch post-commit resolve/open_owner and worker accesses requiring a live Current with the same typed publication outcome, including selective inverse and coupled owner/project semantics. Keep complete existing public fields; do not delete diagnostics or keep a permanent alternate lane.",
+      "deciding_red_green": "Normal raw/disk field+note save and inverse: trap new same-frame reads/Current construction after directory_synced and assert frame generation stays equal to published_generation until result handoff. Current implementation is structurally red. Candidate must avoid reads by owning complete outcome before publication; never reset generation or suppress check. Missing before/after/outcome/namespace claims must refuse or widen before HEAD. Exact pins, first committed root, byte oracle, conflict/rebase, cold inverse, mutation/abort and wrong-owner controls unchanged.",
+      "safety_kill": "Before-final-check corruption/tool/original changes must still refuse without HEAD advance. Post-publication result stays a historical published receipt; independent current reads must refuse changed inputs or moved HEAD. Verify existing late-mutation observers explicitly: if any required promise relies on new post-commit consumption, retain that check/refuse the candidate rather than silently weakening it.",
+      "concurrency_choice": "A current read crossing publication must refuse under the existing exact expected-HEAD contract even when selected payload is unrelated. Do not turn it into a stale success. Useful browsing may use an explicitly held/frozen view or an explicitly counted refresh; deciding/qualifying that normal-client workflow is separate. This measurement adds no hidden retry and does not qualify concurrent semantic writers. Where normal interactive frozen reading is not already supported, do not imply a new historical-browse endpoint: only an explicitly counted current refresh can be tested through the existing route. Neither new feature is implemented here.",
+      "priority": "Keep the 250 ms red and concurrent usefulness gaps. Only conditional next coherent candidate is commit-owned published outcome with exact tests, not a claimed fix: the single 299.1 ms tail is not reproduced/attributed within worker stages and its required 49.1 ms improvement exceeds the representative post-check opportunity. No production change from this report. Broader physical/shared/active edits still unmeasured."
+    },
+    "unchanged": [
+      "47/52 integrated baseline and159/159 compatibility at0790ca2d; no new integrated run.",
+      "Exact aggregate hash/parse assertions and both native type-identity selector reds unchanged.",
+      "250ms, hard index and allocation limits, final fresh guards, exact pins/inverse/cold/current/frozen semantics unchanged.",
+      "No production default/authority/migration/history/FOFT/existing/private/machine/merge change."
+    ],
+    "tail_attribution": {
+      "cohort": "canonical disk owner64, mutable idle, measured iteration0 after explicit transition and warm-up",
+      "seconds": {
+        "foreground_seconds": 0.05688323600043077,
+        "durable_observed_seconds": 0.2520952920021955,
+        "usable_seconds": 0.29911233800521586,
+        "source_read_seconds": 0.04701638300321065,
+        "parent_process_cpu_seconds": 0.299844534
+      },
+      "post_submit_to_completion_observation_seconds": 0.19521205600176472,
+      "actual_commit_work": {
+        "abandoned_bytes": 0,
+        "data_syncs": 1,
+        "directory_syncs": 1,
+        "head_syncs": 1,
+        "nodes": 260,
+        "publication_locks": 1,
+        "read_bytes": 113114,
+        "reservation_locks": 53,
+        "reservations": 53,
+        "reserved_bytes": 16600,
+        "retries": 0,
+        "value_parse_bytes": 27150,
+        "written_bytes": 16600
+      },
+      "causal_control_usable_seconds": 0.17210783199698199,
+      "exact_cause": "unresolved: separate same-kind owner64 trace did not reproduce299.1ms. Excess is before completion observation, not a long view read. No per-outlier worker/native/thread or barrier timing; aggregate parent CPU is not solver CPU. Do not assign to owner scanning, filesystem/host noise or a specific function.",
+      "disposition": "Keep original299.1ms and red; no repeat to replace it, no relabel as admission/authority cost because it was first measured warm sample after the recorded warm-up.",
+      "architecture_limit": "Observed post-publication check opportunity ~14ms cannot explain49.1ms budget miss by itself. No validated performance remedy for the tail; implementing the owned-result candidate would require actual same-scene end-to-end evidence."
+    },
+    "architecture_discriminator": [
+      {
+        "mode": "mutable",
+        "published_frame": 140270499421520,
+        "published_generation": 340,
+        "exit_generation": 351,
+        "no_postpublication_consumption_gate": "red",
+        "note": "Same exact operation frame; this is not a second independent safety lifetime or permission to skip its current check."
+      },
+      {
+        "mode": "pinned",
+        "published_frame": 140270140940624,
+        "published_generation": 342,
+        "exit_generation": 354,
+        "no_postpublication_consumption_gate": "red",
+        "note": "Same exact operation frame; this is not a second independent safety lifetime or permission to skip its current check."
+      }
+    ],
+    "cold_over250_observations": [
+      {
+        "disk": true,
+        "unrelated_code": 0,
+        "unrelated_owners": 64,
+        "mode": "pinned",
+        "metric": "first_exact_access_seconds",
+        "seconds": 0.2527873199869646,
+        "note": "recorded separately from warm clock; not rounded away or reclassified as a passing cold gate"
+      }
+    ]
   }
 }
