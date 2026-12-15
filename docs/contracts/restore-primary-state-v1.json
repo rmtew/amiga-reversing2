@@ -184,7 +184,8 @@
       ],
       "selectors": [
         "tests/test_restore_append_cold_order.py::test_normal_cold_occurrences_prior_pin_and_inverse",
-        "tests/test_restore_append_cold_order.py::test_cold_and_selected_proofs_reject_false_ownership_or_order"
+        "tests/test_restore_append_cold_order.py::test_cold_and_selected_proofs_reject_false_ownership_or_order",
+        "tests/test_restore_owned_source_diff.py::test_root_diff_is_a_normal_cold_held_and_inverse_consumer"
       ],
       "falsifiers": [
         "duplicate/omitted occurrence",
@@ -293,7 +294,8 @@
       ],
       "selectors": [
         "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap",
-        "tests/test_restore_append_primary_handoff.py::test_append_unrelated_payload_observer_is_discriminating"
+        "tests/test_restore_append_primary_handoff.py::test_append_unrelated_payload_observer_is_discriminating",
+        "tests/test_restore_owned_source_diff.py::test_normal_declaration_diff_uses_owned_consumer_frontier"
       ],
       "falsifiers": [
         "base/code64/storage64/owner64/history growth",
@@ -1250,5 +1252,37 @@
     ],
     "performance": "No new paced warm/cold or integrated latency pass. Mutable usable-loop250ms gate remains red/unqualified; prior timings retain their own source/engine pin.",
     "scope": "Same draft explicit opt-in fresh public/synthetic only. No existing stores, migration, authority/default, target/private media/FOFT or merge."
+  },
+  "latest_semantic_diff_checkpoint": {
+    "runtime": "2db770d9",
+    "receipt": "docs/validation/restore-owned-semantic-diff-v1.json",
+    "integrated_receipt": "docs/validation/restore-owned-diff-integrated-2db770d9.json",
+    "status": "normal current/frozen semantic delta correctness qualified in tested raw/disk lane; exact equality diagnostic, wider composition and full replacement remain red",
+    "primary_contract": "one operation-owned exact-root changed-record frontier plus existing producer-owned binding consumers and routine extent contributions; no source text diff/replay, parallel writable index or cold proof on selected attribution",
+    "tests": {
+      "focused": "39 passed at 9c3207d0",
+      "missing_admission": "1 passed at 2db770d9",
+      "unchanged_entry_caps": "4 passed at 2db770d9",
+      "integrated": "28/52; compatibility 159/159; stable source/engine; 480.56s"
+    },
+    "negative_controls": [
+      "unknown/stale/missing extent admission",
+      "actual selected body/interval corruption",
+      "omitted or forged interval contributions",
+      "overlapping and moved actual native suffixes",
+      "code/data and nominal field withdrawal",
+      "cold held pins and exact inverse after independent note"
+    ],
+    "strict_diagnostic": "original raw/disk hash and parse equality failures retained; no criteria or thresholds changed",
+    "hard_cap": "original six save/current/diff axes pass; native 350-request and entry 49-request/466630-byte limits unchanged",
+    "new_cost": "bounded dyadic geometry contributions at admission/generation replacement; selected point checks 33 coordinate prefixes per root; affected Python payload resolution still copies. Python peak and cache effects unmeasured.",
+    "parent_blocker": "independent physical-binding whole-owner guard red reproduced at 769e3d85 and 2db770d9; first actual mismatch binding_program.source_names complete -> unknown",
+    "unverified": [
+      "matched new 250ms timing",
+      "canonical linked/member ownership",
+      "deleted-manifest frozen build and frozen overlap",
+      "machine execution",
+      "existing-store/migration/default cutover"
+    ]
   }
 }
