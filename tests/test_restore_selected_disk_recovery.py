@@ -26,7 +26,7 @@ def test_normal_selected_recovery_never_calls_whole_codec_or_recovery(tmp_path,m
             assert c.call('state',**route)['revision']==base
 
 
-@pytest.mark.parametrize('damage',['same_size','truncate','missing','unrelated','after_auth'])
+@pytest.mark.parametrize('damage',['same_size','truncate','missing','unrelated','after_auth','after_auth_unrelated'])
 def test_normal_selected_recovery_refuses_changed_original(tmp_path,monkeypatch,damage):
     from pathlib import Path
     from tests.restore_workflow.cases import OperationRefusal
@@ -35,10 +35,10 @@ def test_normal_selected_recovery_refuses_changed_original(tmp_path,monkeypatch,
         c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,**route)['revision']
         path=Path(route['media_paths']['dos']);raw=path.read_bytes()
         def change():
-            data=bytearray(raw);data[910*512 if damage!='unrelated' else 0]^=1;path.write_bytes(data)
+            data=bytearray(raw);data[910*512 if damage not in ('unrelated','after_auth_unrelated') else 0]^=1;path.write_bytes(data)
         if damage=='missing':path.unlink()
         elif damage=='truncate':path.write_bytes(raw[:-1])
-        elif damage!='after_auth':change()
+        elif not damage.startswith('after_auth'):change()
         else:
             read=SelectedRecoveredMembers._read
             def changed(values,media,offset,size):
@@ -47,6 +47,8 @@ def test_normal_selected_recovery_refuses_changed_original(tmp_path,monkeypatch,
             monkeypatch.setattr(SelectedRecoveredMembers,'_read',changed)
         with pytest.raises(OperationRefusal,match='identity|extent|No such|short|bytes'):
             c.call('inspect',source_offset=0,**route)
+        with pytest.raises(OperationRefusal):
+            c.call('export',revision=base,media_paths=route['media_paths'])
         path.write_bytes(raw)
         # HEAD did not move. A new normal request, not old extracted bytes,
         # authenticates the restored input and sees the original revision.
