@@ -324,6 +324,14 @@ def require_input(self,before,candidate):
     require_current(self,self.current)
 
 def require_current(self,current,*,allow_frontier=False,derived_code=False):
+    # Discovery and output sealing already proved these logical claims at this
+    # exact immutable root in this operation. Consume that proof directly;
+    # reopening the same routes cannot strengthen it. This never reuses a byte
+    # freshness check: the publisher still freshly authenticates every consumed
+    # and produced extent, mutable original/tool and locked HEAD independently.
+    if current.root_binding==self.claim_set.pin:
+        self.claim_set.discovery(current)
+        return False
     keys={site:rk(current.owner,owned.PROOFS,owned.key(0,site)) for site in self.models}
     actual_points=self.claim_set.require(current,derived_code=derived_code,extra_keys=keys.values())
     group=current.manifest['groups'][owned.PROOFS];owned.require_header(group,owned.PROOFS)

@@ -1068,6 +1068,9 @@ typedef struct M68kSymbolRefIR {
   int32_t symbolic_addend_value;
   char name[M68K_IR_SYMBOL_NAME_SIZE];
   char symbolic_addend_name[64];
+  /* Typed coefficient of one referenced declaration; zero preserves the
+   * historical implicit one. Never encode a stride expression in its name. */
+  uint32_t symbolic_addend_multiplier;
 } M68kSymbolRefIR;
 
 typedef struct M68kOperandIR {

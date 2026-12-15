@@ -36,6 +36,7 @@ class Symbol(C.Structure):
         ("symbolic_addend_value", I32),
         ("name", C.c_char * 256),
         ("symbolic_addend_name", C.c_char * 64),
+        ("symbolic_addend_multiplier", U32),
     ]
 
 

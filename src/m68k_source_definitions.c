@@ -19,7 +19,8 @@ static void extract_decoration(M68kAcceptedOperandDecoration *out, const M68kOpe
 static int apply_decoration(M68kOperandIR *operand, const M68kAcceptedOperandDecoration *decoration) {
   if (!memchr(decoration->symbol_ref.name, '\0', sizeof(decoration->symbol_ref.name)) ||
       !memchr(decoration->symbol_ref.symbolic_addend_name, '\0', sizeof(decoration->symbol_ref.symbolic_addend_name)) ||
-      operand->kind != decoration->operand_kind) return 0;
+      operand->kind != decoration->operand_kind ||
+      (decoration->symbol_ref.symbolic_addend_multiplier && !decoration->symbol_ref.has_symbolic_addend)) return 0;
   operand->manual_representation_style_id = decoration->manual_representation_style_id;
   operand->symbol_ref = decoration->symbol_ref;
   return 1;
@@ -165,7 +166,8 @@ static int symbol_json(JsonBuilder *json, const M68kSymbolRefIR *symbol) {
   if (symbol->has_name || symbol->has_symbol || symbol->has_section || symbol->has_section_offset ||
       symbol->has_symbolic_addend) DEF_S(symbol, addend);
   if (symbol->has_name) DEF_TEXT(symbol, name);
-  if (symbol->has_symbolic_addend) {DEF_S(symbol, symbolic_addend_value); DEF_TEXT(symbol, symbolic_addend_name);}
+  if (symbol->has_symbolic_addend) {DEF_S(symbol, symbolic_addend_value); DEF_TEXT(symbol, symbolic_addend_name);
+    if(symbol->symbolic_addend_multiplier) DEF_U(symbol, symbolic_addend_multiplier);}
   return json_builder_append(json, "}");
 }
 
@@ -779,6 +781,8 @@ static int source_symbol_addends_match(const M68kAcceptedInstructionDefinition *
   for(size_t i=0;i<ni;++i)for(uint32_t field=0;field<2;++field) {
     const M68kAcceptedOperandDecoration *operands=field?ins[i].display_operands:ins[i].encoding_operands;
     size_t count=field?ins[i].display_operand_count:ins[i].encoding_operand_count;
+    for(size_t j=0;j<count;++j)
+      if(operands[j].symbol_ref.symbolic_addend_multiplier && !operands[j].symbol_ref.has_symbolic_addend)return 0;
     for(size_t j=0;j<count;++j)if(operands[j].symbol_ref.has_symbolic_addend) {
       const M68kAcceptedSourceSymbol *base=NULL,*stride=NULL;
       for(size_t k=0;k<nu;++k)if(uses[k].kind==4 && uses[k].row==i && uses[k].operand==j) {

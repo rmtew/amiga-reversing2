@@ -506,6 +506,7 @@ int m68k_render_accepted_region_program(const uint8_t *raw,uint32_t size,uint32_
       const M68kAnalysisFunctionSummary *c=lookup_configured_direct_function_summary(&lookup,calls[n].section,calls[n].entry);
       if(!c || !calls[n].function_summary_id || strcmp(c->function_summary_id,calls[n].function_summary_id))failed=1;
     }
+    rc=-2;
     failed=failed || m68k_analysis_render_lookup_run_platform_passes(&lookup,&decode,presence,bytes,&stats) ||
       lookup.typed_flow_incomplete_count || lookup.source_domain_error || m68k_ir_source_analysis_create(&analysis) ||
       !preview.render_evidence || m68k_ir_source_analysis_set_policy(&analysis,policies[phase]) ||
@@ -513,8 +514,15 @@ int m68k_render_accepted_region_program(const uint8_t *raw,uint32_t size,uint32_
     analysis.platform_backend_kind=object.platform_backend_kind;
     analysis.file_kind=object.platform_file_kind;
     m68k_render_ir_preview_set_source_selection_sink(&preview,region_program_selection,NULL);
-    failed=failed || m68k_render_ir_preview_emit_prepared_range(&object,&decode,&lookup,policies[phase],presence,bytes,
-      begin,end,&preview,&analysis) || m68k_render_source_plan_generation_json_alloc_v2(&object,&preview.asm_source_plan,1,&program);
+    if(!failed) {
+      rc=-3;
+      failed=m68k_render_ir_preview_emit_prepared_range(&object,&decode,&lookup,policies[phase],presence,bytes,
+        begin,end,&preview,&analysis);
+    }
+    if(!failed) {
+      rc=-4;
+      failed=m68k_render_source_plan_generation_json_alloc_v2(&object,&preview.asm_source_plan,1,&program);
+    }
     if(!failed) {
       failed=failed || (phase && json_builder_append(&result,",")) || json_builder_append(&result,"{\"generation\":") ||
         json_builder_append(&result,program) || json_builder_appendf(&result,",\"source_rows_built\":%zu,\"source_text_bytes\":%zu,\"labels\":[",preview.asm_source_plan.row_count,preview.asm_source_text?strlen(preview.asm_source_text):0);

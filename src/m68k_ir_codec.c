@@ -432,13 +432,17 @@ static int append_symbolic_ea_text(char *out_text, size_t out_text_size, size_t 
   name = operand->symbol_ref.name;
   if (operand->symbol_ref.has_symbolic_addend != 0U &&
       operand->symbol_ref.symbolic_addend_name[0] != '\0') {
+    char term[96];
+    if(operand->symbol_ref.symbolic_addend_multiplier>1)
+      snprintf(term,sizeof(term),"%u*%s",operand->symbol_ref.symbolic_addend_multiplier,operand->symbol_ref.symbolic_addend_name);
+    else snprintf(term,sizeof(term),"%s",operand->symbol_ref.symbolic_addend_name);
     if (operand->symbol_ref.addend != 0) {
       snprintf(name_with_addend, sizeof(name_with_addend), "%s%c%s%+d", operand->symbol_ref.name,
-        operand->symbol_ref.symbolic_addend_value < 0 ? '-' : '+', operand->symbol_ref.symbolic_addend_name,
+        operand->symbol_ref.symbolic_addend_value < 0 ? '-' : '+', term,
         (int)operand->symbol_ref.addend);
     } else {
       snprintf(name_with_addend, sizeof(name_with_addend), "%s%c%s", operand->symbol_ref.name,
-        operand->symbol_ref.symbolic_addend_value < 0 ? '-' : '+', operand->symbol_ref.symbolic_addend_name);
+        operand->symbol_ref.symbolic_addend_value < 0 ? '-' : '+', term);
     }
     name = name_with_addend;
   } else if (operand->symbol_ref.addend != 0) {

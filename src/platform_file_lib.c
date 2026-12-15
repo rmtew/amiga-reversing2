@@ -14757,7 +14757,11 @@ int platform_file_accepted_region_program_v1(const void *raw,uint32_t size,uint3
       !configure_analysis_policy_for_alloc(&b,"amiga-raw",after_metadata,NULL,&diagnostics))
     rc=m68k_render_accepted_region_program(raw,size,load,definitions,count,io,begin,end,&a,&b,calls,ncalls,sink0,user0,sink1,user1,out);
   m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
-  if(rc)return listing_artifact_set_error(error,&diagnostics,"accepted region program requires wider analysis");return 0;
+  if(rc)return listing_artifact_set_error(error,&diagnostics,
+    rc==-2?"accepted region source analysis requires wider analysis":
+    rc==-3?"accepted region prepared-range emission requires wider analysis":
+    rc==-4?"accepted region canonical source capture requires wider analysis":
+    "accepted region program requires wider analysis");return 0;
 }
 
 int platform_file_routine_source_definitions(const void *raw,uint32_t size,

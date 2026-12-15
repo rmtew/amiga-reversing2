@@ -7092,9 +7092,8 @@ static int attach_amiga_typed_struct_field_symbols(const M68kRenderLookup *looku
         snprintf(operand->symbol_ref.symbolic_addend_name, sizeof(operand->symbol_ref.symbolic_addend_name), "%s_SIZEOF",
           access->root_struct_name);
       } else {
-        snprintf(operand->symbol_ref.symbolic_addend_name, sizeof(operand->symbol_ref.symbolic_addend_name), "%u*%s_SIZEOF",
-          (unsigned)(access->array_element_addend < 0 ? -access->array_element_addend : access->array_element_addend),
-          access->root_struct_name);
+        operand->symbol_ref.symbolic_addend_multiplier=(uint32_t)(access->array_element_addend < 0 ? -access->array_element_addend : access->array_element_addend);
+        snprintf(operand->symbol_ref.symbolic_addend_name, sizeof(operand->symbol_ref.symbolic_addend_name), "%s_SIZEOF",access->root_struct_name);
       }
     }
     attached = 1;

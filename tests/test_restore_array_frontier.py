@@ -16,6 +16,13 @@ def test_normal_array_frontier_propagates_without_discard(after_native,crosses_o
         try:value=kernel(*a,**kw)
         except Exception as exc:
             kernels.append({'refusal':str(exc)});raise
+        if crosses_old_bound:
+            from tests.test_restore_typed_contribution_contract import _check_paired_record_uses
+            raw=kw['accepted_inputs'].native_output[0]
+            for program in raw['programs']:
+                generation=program['generation']
+                if any(o['symbol_ref'].get('symbolic_addend_multiplier')==2 for i in generation['instructions'] for o in i['encoding_operands']):
+                    _check_paired_record_uses(dc.cb._platform_file_dll(dc.ROOT),generation)
         kernels.append(value[1]);return value
     def gate(*a,**kw):
         jobs.append(True);first=len(jobs)==1
@@ -48,17 +55,26 @@ def test_normal_array_frontier_propagates_without_discard(after_native,crosses_o
         frontier=a['job']['reconciliation']['array_frontier_reconciliation']
         assert frontier['retained_records']>0 and frontier['changed_projection_records']>0
         assert frontier['whole_owner_document_materialized'] is False
-        if crosses_old_bound:assert 'Pair_second' in str(c.call('inspect',source_offset=24,include_outgoing_references=True))
+        if crosses_old_bound:assert 'Pair_second' in str(c.call('inspect',source_offset=24,expected_revision=a['revision'],include_outgoing_references=True))
+        if crosses_old_bound:
+            delta=c.call('query',kind='source_diff',base_revision=b['revision'],revision=a['revision'])
+            assert any(row['source_offset']==24 for row in delta['source_decisions'])
         cases.clean_reopen_agreement(c)
         with accepted_owner(f) as current:
             actual={r['consumer']:(r['array_count'],r['array_index']) for r in current.document()['source_dependencies']['rows'] if r['kind']==11}
         assert {k:actual[k] for k in (12,20,24)}=={12:(3,2),20:(3,0),24:(3,0)}
         assert c.call('export',revision=base,binary_assets=True)['package']==held
+        if crosses_old_bound and after_native:
+            split=cases.mutate(c,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
+                'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Other'})
+            assert 'Pair_second' not in str(c.call('inspect',source_offset=24,expected_revision=split['revision'],include_outgoing_references=True))
+            cases.clean_reopen_agreement(c)
+            cases.undo(c,split['action']);assert c.ready()['revision']==a['revision']
         with fresh_server() as (fresh,_):
             cold=Session(fresh,f)
             cases.undo(cold,b['action']);cases.clean_reopen_agreement(cold)
             assert 'Pair_second(a1)' not in cases.source(cold)
-            if crosses_old_bound:assert 'Pair_second' not in str(cold.call('inspect',source_offset=24))
+            if crosses_old_bound:assert 'Pair_second' not in str(cold.call('inspect',source_offset=24,expected_revision=cold.ready()['revision']))
             else:assert 'Pair_second(a0)' in cases.source(cold)
             cases.undo(cold,a['action']);assert cold.ready()['revision']==base
         record_property('array_frontier',json.dumps({'after_native':after_native,'jobs':len(jobs),'native_paired_kernels':len(kernels),
@@ -131,43 +147,48 @@ def test_array_frontier_keeps_real_foreground_conflict(monkeypatch,interference,
         record_property('array_true_conflict',json.dumps({'kind':interference,'foreground_revision':foreground['revision'],'background_published':False}))
 
 
-def test_out_of_bound_to_field_refuses_without_stale_success(tmp_path,monkeypatch,record_property):
-    """Full producer knows the new source; regional capture must own it or refuse."""
-    import contextlib
-    from amiga_reversing.disasm import restoration_owner_definitions as owners
-    source=tmp_path/'source.s';source.write_text(SOURCE.with_name('two-owners.s').read_text().replace('move.w 2(a0),d1','move.w 10(a0),d1'))
-    entered,release=Event(),Event();native=dc.reconcile_artifact;calls=[]
-    def gate(*a,**kw):
-        result=native(*a,**kw);calls.append(True)
-        if len(calls)==1:entered.set();assert release.wait(20)
-        return result
-    with fixture_backend('append-first'),project_fixture(source_path=source) as f,real_server() as origin:
-        f['offsets']={'records':30,'candidate':38};c=Session(origin,f);other=Session(origin,f)
-        c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
-        params={'layout_id':'pairs','offset':0,'width':8,'kind':'array','array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'}
-        with monkeypatch.context() as patch:
-            patch.setattr(dc,'reconcile_artifact',gate)
-            a=cases.mutate(c,'target.data_block.element.set',params,wait_ready=False);assert entered.wait(15)
-            try:b=cases.mutate(other,'target.data_block.element.set',{'layout_id':'tail','offset':0,'width':4,'kind':'array',
-                'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
-            finally:release.set()
-            with pytest.raises(cases.OperationRefusal,match='array frontier incomplete') as refusal:c.complete(a)
-        assert c.ready()['revision']==b['revision'] and 'Pair_second(a0)' not in cases.source(c)
-        with accepted_owner(f) as current:
-            doc=current.document()
-            candidate=owners.apply(doc,current.store.target_directory,current.store.bound_source,'target.data_block.element.set',params,
-                intent_identity='current_definition:'+current.revision,accepted_owner=current.owner)
-            clean,artifact,_=dc.migrate(current.original,candidate['policy'],member=current.owner,load_address=0x1000,entry_address=0x1000,
-                source_revision='independent-coalescing-source-oracle',capture_source_definitions=True)
-            with contextlib.closing(artifact):text,_=artifact.inline_source_text_with_profile()
-        assert 'Pair_second' in text and 'Pair_SIZEOF' in text
-        record_property('array_source_refusal',json.dumps({'native_failure':refusal.value.payload.get('reconciliation'),
-            'foreground_retained':True,'full_native_source':text,'full_array_count':{r['consumer']:r['array_count'] for r in clean['source_dependencies']['rows'] if r['kind']==11}}))
+def test_same_root_proof_keeps_fresh_consumed_extent_guard(monkeypatch):
+    from amiga_reversing.tools import definition_physical_participant as participant,definition_owned_program as owned
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    from amiga_reversing.tools.definition_append_current import rk
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as f,real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
+        base=c.ready()['revision'];sealed=[];restores=[]
+        publication=participant.Result.publication_changes;commit=AppendStore.commit;require=participant.Claims.require
+        def proof(claims,current,**kw):
+            assert claims.pin!=current.root_binding,'same-root logical proof was redundantly reconstructed'
+            return require(claims,current,**kw)
+        def publish(result,current,batch):
+            value=publication(result,current,batch)
+            sealed.append(current.store.find(current.tree,rk(current.owner,owned.PROOFS,owned.key(0,24))))
+            return value
+        def intercepted(store,*args,**kwargs):
+            gate=kwargs.get('gate',lambda phase:None)
+            def corrupt(phase):
+                gate(phase)
+                if phase!='head_synced':return
+                ref=sealed[-1]
+                with store.data.open('r+b') as stream:
+                    stream.seek(ref.offset);old=stream.read(1);stream.seek(ref.offset);stream.write(bytes([old[0]^1]));stream.flush()
+                restores.append((store.data,ref.offset,old))
+            return commit(store,*args,**{**kwargs,'gate':corrupt})
+        try:
+            with monkeypatch.context() as patch:
+                patch.setattr(participant.Claims,'require',proof);patch.setattr(participant.Result,'publication_changes',publish)
+                patch.setattr(AppendStore,'commit',intercepted)
+                with pytest.raises(cases.OperationRefusal,match='changed|digest|identity|bytes differ'):
+                    cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+                        'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        finally:
+            for path,offset,old in restores:
+                with path.open('r+b') as stream:stream.seek(offset);stream.write(old);stream.flush()
+        assert restores and c.ready()['revision']==base
 
 
+@pytest.mark.parametrize('source_change',[False,True],ids=['bounds','source-change'])
 @pytest.mark.parametrize('disk',[False,True],ids=['raw','canonical-disk'])
 @pytest.mark.parametrize('count',[0,64])
-def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,monkeypatch,record_property):
+def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_change,monkeypatch,record_property):
     from tests.restore_workflow import persistent_session as fixtures
     from tests.test_restore_append_region_frontier import Client
     from tests.test_restore_binding_program import full_oracle
@@ -176,6 +197,7 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,monkeyp
     from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
     from tests import test_disk_set
     text=SOURCE.with_name('two-owners.s').read_text()+' moveq #0,d3\n rts\n'*count
+    if source_change:text=text.replace('move.w 2(a0),d1','move.w 10(a0),d1')
     metadata=target_metadata_json_payload(TargetMetadata(target_type='raw_binary',entry_register_seeds=()))
     metadata['seeded_code_entrypoints']=[{'hunk':0,'addr':46+4*n,'name':'unrelated_'+str(n),
         'seed_origin':'manual_analysis','review_status':'seeded','citation':'Independent code root.'} for n in range(count)]
@@ -222,4 +244,4 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,monkeyp
                 'allocation_requests':sum(p['native_allocation_calls'] for p in passes),
                 'requested_bytes':sum(p['native_allocation_requested_bytes'] for p in passes),
                 'per_pass':passes,'response_analysis_runs':saved['semantic_analysis_runs']}
-        record_property('array_work',json.dumps({'disk':disk,'code_roots':count,'per_job':profiles,'work':work,'cap_failures':violations(work)}))
+        record_property('array_work',json.dumps({'disk':disk,'code_roots':count,'source_change':source_change,'per_job':profiles,'work':work,'cap_failures':violations(work)}))
