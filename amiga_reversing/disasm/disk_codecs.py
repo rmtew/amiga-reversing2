@@ -118,14 +118,22 @@ class ByteRanges:
         cls.validate_definition(recipe, len(image))
         if digest(image) != recipe["image_sha256"]:
             raise ValueError("invalid byte-range recipe or media identity")
-        outputs = {}
-        for a in recipe["actions"]:
-            data = b"".join(image[s["offset"]:s["offset"] + s["length"]]
-                            for s in a["spans"])
-            if digest(data) != a["sha256"]:
-                raise ValueError("byte-range resource identity differs")
-            outputs[a["file"]] = data
+        outputs = {a['file']:cls.extract_action(lambda at,size:image[at:at+size],
+            recipe,a,image_size=len(image),project_root=project_root) for a in recipe['actions']}
         return {"kind": "byte_range_extraction", "image_sha256": digest(image)}, outputs
+
+    @classmethod
+    def extract_action(cls, read, recipe, action, *, image_size, project_root):
+        """One authenticated recipe action; same span/hash semantics as full extraction.
+
+        The caller authenticates the image separately. This does not certify
+        whole-media identity from a member hash or invent filesystem coverage.
+        """
+        cls.validate_definition({**recipe,'actions':[action]}, image_size)
+        data=b''.join(read(s['offset'],s['length']) for s in action['spans'])
+        if len(data)!=action['size'] or digest(data)!=action['sha256']:
+            raise ValueError('byte-range resource identity differs')
+        return data
 
     @classmethod
     def rebuild(cls, image, recipe, outputs, *, project_root):

@@ -471,6 +471,38 @@ def measured(*, read_sets=False, allocation_counts=False, separate_jobs=False):
         phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
         with guard:result.setdefault(phase,{}).setdefault('owner_names',[]).append(args[1])
         return owner(*args,**kwargs)
+    selected_init=disk_set.SelectedRecoveredMembers.__init__
+    selected_get=disk_set.SelectedRecoveredMembers.__getitem__
+    def measured_selected_init(values,*args,**kwargs):
+        add('selected_recoveries',1)
+        try:return selected_init(values,*args,**kwargs)
+        finally:
+            work=getattr(values,'work',{})
+            add('image_read_bytes',work.get('auth_read_bytes',0))
+            add('image_hash_bytes',work.get('auth_hash_bytes',0))
+            add('selected_auth_stream_read_bytes',work.get('auth_read_bytes',0))
+            add('selected_auth_stream_hash_bytes',work.get('auth_hash_bytes',0))
+            phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+            with guard:
+                row=result.setdefault(phase,{})
+                row['selected_auth_max_buffer_bytes']=max(row.get('selected_auth_max_buffer_bytes',0),work.get('auth_buffer_peak',0))
+    def measured_selected_get(values,name):
+        depth=getattr(_LOCAL,'selected_depth',0);_LOCAL.selected_depth=depth+1
+        before=dict(values.work);outputs=set(values.outputs)
+        try:return selected_get(values,name)
+        finally:
+            _LOCAL.selected_depth=depth
+            if not depth:
+                read=values.work['payload_bytes']-before['payload_bytes']
+                extracted=sum(len(v) for k,v in values.outputs.items() if k not in outputs)
+                add('image_read_bytes',read);add('selected_payload_read_bytes',read)
+                add('selected_codec_actions',values.work['actions']-before['actions'])
+                add('selected_extraction_bytes',extracted);add('extraction_bytes',extracted)
+                phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+                with guard:
+                    row=result.setdefault(phase,{})
+                    row.setdefault('selected_members',[]).extend(sorted(set(values.outputs)-outputs))
+    result['__coverage__']['selected_codec_recovery']=True
     def measured_recover(plan,paths,**kwargs):
         add('recoveries',1)
         before=getattr(_LOCAL,'images',None)
@@ -734,6 +766,8 @@ def measured(*, read_sets=False, allocation_counts=False, separate_jobs=False):
 
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
+        patches.enter_context(patch.object(disk_set.SelectedRecoveredMembers,'__init__',measured_selected_init))
+        patches.enter_context(patch.object(disk_set.SelectedRecoveredMembers,'__getitem__',measured_selected_get))
         patches.enter_context(patch.object(AcceptedProject,'open_owner',measured_accepted_owner))
         for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock),('value',measured_append_value),('decode_index',measured_append_decode_index),('primary_header',measured_append_header),('metadata',measured_append_metadata),('select_ranges',measured_append_ranges)):
             patches.enter_context(patch.object(AppendStore,name,observer))

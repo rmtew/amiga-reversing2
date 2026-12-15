@@ -86,7 +86,7 @@ def open_current(directory,body,project_root,*,selection=None):
             store.original_claims=tuple(claims)
         if mode=='member':pass
         elif media_authority is None:
-            values,_,_=plan.recover(paths)
+            values=plan.recover_selected(paths)
         else:
             proof=recover(plan,paths,authority=media_authority)
             store.input_lease=proof;values=proof.values

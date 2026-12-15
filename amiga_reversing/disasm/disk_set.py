@@ -46,6 +46,65 @@ class RecoveredMembers(Mapping):
         self.checked[name]=data
         return data
 
+class SelectedRecoveredMembers(RecoveredMembers):
+    """One request/held generation's selected bytes, never an input lease.
+
+    Fresh full-image hashing is a separate mutable custody obligation. Only a
+    fixed hash buffer and selected payloads are materialized; no images, global
+    output dictionary or recipe enumeration survives authentication. Existing
+    publication/current-read original guards independently remain fresh.
+    """
+    AUTH_CHUNK=64*1024
+    def __init__(self,plan,paths):
+        import hashlib
+        plan._require_input_definitions()
+        super().__init__(plan,{})
+        self.paths=dict(paths);self.media={m['id']:m for m in plan.manifest['media']}
+        self.work={'auth_read_bytes':0,'auth_hash_bytes':0,'auth_buffer_peak':0,'payload_bytes':0,'actions':0}
+        if set(paths)!=set(self.media):raise ValueError('supply exactly the declared private media bindings')
+        for name,media in self.media.items():
+            h=hashlib.sha256();total=0
+            with self._path(name).open('rb') as stream:
+                while chunk:=stream.read(self.AUTH_CHUNK):
+                    total+=len(chunk);self.work['auth_read_bytes']+=len(chunk)
+                    self.work['auth_buffer_peak']=max(self.work['auth_buffer_peak'],len(chunk))
+                    if total>media['size']:raise ValueError('private disk-set media extent differs')
+                    h.update(chunk);self.work['auth_hash_bytes']+=len(chunk)
+            if total!=media['size'] or h.hexdigest()!=media['sha256']:
+                raise ValueError('private disk-set media identity differs')
+    def _path(self,media):
+        path=Path(self.paths[media]).resolve()
+        if path.is_relative_to(self.plan.root.resolve()):raise ValueError('original media must remain outside owned source')
+        return path
+    def _read(self,media,offset,size):
+        if not 0<=offset<offset+size<=self.media[media]['size']:raise ValueError('selected media extent differs')
+        with self._path(media).open('rb') as stream:
+            stream.seek(offset);data=stream.read(size)
+        self.work['payload_bytes']+=len(data)
+        if len(data)!=size:raise ValueError('short selected media extent')
+        return data
+    def __getitem__(self,name):
+        if name not in self.checked and name not in self.outputs:
+            record=self.plan.recovery_record(name);member=record['definition']
+            if member['id']!=name:raise ValueError('selected member owner identity differs')
+            seen=set()
+            for placement in record['placements']:
+                media_id=placement['media'];media=self.media[media_id];action=placement['action']
+                coordinate=(media_id,action['file'])
+                if coordinate in seen:raise ValueError('duplicate selected placement')
+                seen.add(coordinate)
+                header=self.plan.recipe_header(media_id)
+                if (media['codec']!='byte_ranges' or header['kind']!=media['codec'] or
+                        header['image_sha256']!=media['sha256'] or action['size']!=member['size'] or
+                        action['sha256']!=member['sha256']):raise ValueError('selected codec/placement identity differs')
+                data=CODECS[media['codec']].extract_action(lambda at,size:self._read(media_id,at,size),
+                    header,action,image_size=media['size'],project_root=self.plan.project_root)
+                self.work['actions']+=1
+                if name in self.outputs and self.outputs[name]!=data:raise ValueError('replicated member content differs')
+                self.outputs[name]=data
+        return super().__getitem__(name)
+
+
 from amiga_reversing.disasm.disk_codecs import CODECS, digest, verify_write_coverage
 from amiga_reversing.disasm.source_package import (
     _json as package_manifest_bytes,

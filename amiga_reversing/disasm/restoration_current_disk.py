@@ -682,7 +682,8 @@ def _complete_build_evidence(project,proof):
             if row.get('kind')!='independent_assembly' or row.get('native_exact') is not True or row.get('vasm_exact') is not True:refuse()
         elif (row.get('kind')!='assembled_owner_slice' or row.get('owner')!=owner or row.get('offset')!=bias or row.get('separate_analysis_owner') is not False):refuse()
     direct=coverage.get('direct_placements',[]);embedded=coverage.get('embedded_placements',[])
-    expected={(m['id'],file,name) for m in project.plan.manifest['media'] for file,name in m['outputs'].items()}
+    full_media=project.plan.full().manifest['media'] if hasattr(project.plan,'full') else project.plan.manifest['media']
+    expected={(m['id'],file,name) for m in full_media for file,name in m['outputs'].items()}
     if len(direct)!=len(expected) or {(r.get('media'),r.get('file'),r.get('member')) for r in direct}!=expected:refuse()
     if {r.get('member') for r in direct+embedded}!=set(members):refuse()
     for row in direct+embedded:
