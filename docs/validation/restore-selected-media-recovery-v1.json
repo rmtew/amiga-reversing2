@@ -2020,5 +2020,6 @@
       "uncompressed_sha256": "a820af45885306630aa06b3dbe30c6e2922957bde57ac0bf732a9a458d4c7974"
     }
   },
-  "scale_summary_note": "Zero-only phase rows/metric fields omitted in this summary; exact complete phase/event counters remain in integrated artifacts. Measurements are actual event-attributed phases, not a summed nested timing claim."
+  "scale_summary_note": "Zero-only phase rows/metric fields omitted in this summary; exact complete phase/event counters remain in integrated artifacts. Measurements are actual event-attributed phases, not a summed nested timing claim.",
+  "io_measurement_scope": "Read counters measure bytes returned by Python file APIs; stream hash counters measure bytes actually passed to the hash. Selected payload/read counts are not observed kernel/device traffic: buffered I/O may prefetch beyond a selected span. No filesystem-block, device-I/O or hardware-cache claim is made. Full original/tool resource-frame read/hash costs remain independently charged."
 }
