@@ -584,9 +584,9 @@ def prepare_result(inputs,updated,comments):
     # The sealed typed changes/read set own publication now. Neither the
     # original nor a late solve retains competing named programs or candidate
     # documents through durability. The immutable input root remains held.
+    inputs.preimage.close()
     inputs.native_output=None;inputs.before=None;inputs.candidate=None
     inputs.units=None;inputs.observed=None
-    inputs.preimage.close()
     result=Result(current,changes,inputs)
     batch=MutationBatch.prepare(current,(),{},semantic={'binding_replacements':True,'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[]},native_results=(result,))
     return batch,{'scope':SCHEMA,'code_sites':len(inputs.sites),'reader_sites':sorted(inputs.reader_sites),'source_cells':len(affected),'materialized_definition_rows':materialized_rows,'changed_records':len(changes),'whole_owner_document_materialized':False}
