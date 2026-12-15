@@ -1415,5 +1415,14 @@
     "timing": "Alternating real CLI/server physical raw0/disk64, mutable/pinned, warm and cold samples retained incl disk reverse-order control. Mutable and disk-pinned250ms remain red; active usable timing blocked. No causal runtime regression/improvement claim.",
     "machine": "Reviewed Kickstart/Copperline identities unavailable; two cases unexecuted. No AROS substitute.",
     "next": "Complete native contribution/physical contextual preimage and retained normal consumer contracts, before another integrated run. No new performance pass or defaults."
+  },
+  "latest_workflow_regression_restoration": {
+    "implementation": "8b8aeb0da8e9bc017d62d4aa87126e3993629bc4",
+    "receipt": "docs/validation/restore-workflow-regression-restoration.json",
+    "status": "Eleven lost workflows restored; independent composition remains green. Clean integrated 29/52, compatibility 159/159; NOT readiness.",
+    "causal_control": "Exact2db770d9+bd7b56f7 source/engine all11 pass, candidate9cdf all11 fail; no old assertion weakened.",
+    "contract": "Actual primary marker/unknown namespace claims; per-site native observation authority; complete native source-use provenance; explicit recorded-opacity widening; typed owner/inverse boundaries. Same producer, reducer and atomic publisher.",
+    "work": "Original eight physical raw/disk base/code64 rows and owner64/history8 under unchanged350/1024/8704/hash/parse/lock caps. Exact equality diagnostic and broad resource/latency gates unchanged.",
+    "blocked": "Materialized shared physical field rename pre-exists on exact2db; concurrent shared_type test remains blocked before foreground commit. Machine reviewed inputs unavailable; no substitute. Other canonical disk/endpoint/frozen-overlap and250ms gates remain in integrated dispositions."
   }
 }
