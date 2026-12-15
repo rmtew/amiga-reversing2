@@ -804,6 +804,17 @@ def _declarations(current,spans,types):
 
 class AcceptedPhysicalBinding:
     """One operation's selected canonical input, not a saved native packet."""
+    @property
+    def preimage(self):
+        # Historical inverse probes only need keyed policy/adjacency claims;
+        # they must not construct an unused source snapshot. A producer takes
+        # ownership once, at the actual native handoff, on this exact root.
+        if not getattr(self,'primary',False) or self.before is None:
+            raise ValueError('accepted physical preimage has no current typed producer')
+        if not hasattr(self,'_preimage'):
+            from .definition_physical_participant import AcceptedPhysicalPreimage
+            self._preimage=AcceptedPhysicalPreimage(self)
+        return self._preimage
     def __init__(self,current,parameters,directory,source,*,origin_revision=None):
         self.origin_revision=origin_revision or current.revision
         from . import definition_policy_records as policies,source_definition_records as sr

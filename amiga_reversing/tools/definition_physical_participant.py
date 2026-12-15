@@ -164,9 +164,6 @@ class AcceptedPhysicalPreimage:
             if record is None:raise ValueError('accepted physical observation preimage absent')
             owned.observation_rows({'start':site,'end':site+1},record['body'])
         self.source_plan=bindings.AcceptedSourcePreimage(current,cells)
-        aliases=current.access.get(current.tree,rk(current.owner,'source_globals/runtime_aliases','$'))
-        if aliases is None or aliases['body']!=[]:
-            raise ValueError('accepted physical preimage runtime alias contribution is not complete-empty')
         self.details={'schema':'accepted-physical-preimage-v1','physical_pin':self.pin.record(),
             'owner':current.owner,'region':[inputs.lo,inputs.hi],'reader_sites':sorted(inputs.reader_sites),'source_sites':sorted(inputs.sites),
             'owned_source_cells':len(cells),'owned_observation_sites':len(inputs.sites),
@@ -357,9 +354,10 @@ def prepare_input(self,current,parameters,directory,source):
     for name in ('source_globals/schema','source_dependencies'):
         self.claim_set.get(current,rk(current.owner,name,'$'))
     self.claim_set.get(current,rk(current.owner,'source_presentation','$'))
-    self.claim_set.get(current,rk(current.owner,'source_globals/runtime_aliases','$'))
+    aliases=self.claim_set.get(current,rk(current.owner,'source_globals/runtime_aliases','$'))
+    if aliases is None or aliases['body']!=[]:
+        raise ValueError('accepted physical preimage runtime alias contribution is not complete-empty')
     self.claim_set.get(current,bindings.marker(current.owner))
-    self.preimage=AcceptedPhysicalPreimage(self)
 
 
 def projected_claims(self,current,spans):
