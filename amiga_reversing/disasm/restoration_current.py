@@ -1312,9 +1312,12 @@ def _behaviour(current,target_id,body):
     _require(current,body.get('expected_revision'))
     result=verification.run_behaviour(target_id,current.revision,body,current=current)
     current._fresh_export_subject(current.original)
-    current.authenticate_objects()
-    with current.store._lock(exclusive=False):
-        if current.store._head_unlocked()!=current.revision:raise ValueError('stale_revision: source changed during evidence evaluation')
+    if getattr(current.store,'backend',None)=='append-first':
+        _check_current_inspect(current)
+    else:
+        current.authenticate_objects()
+        with current.store._lock(exclusive=False):
+            if current.store._head_unlocked()!=current.revision:raise ValueError('stale_revision: source changed during evidence evaluation')
     return {**_revision(current),**result,'source_definitions_changed':False}
 
 
@@ -1326,7 +1329,8 @@ def _probe(current,target_id,body):
     saved=verification.load_receipt(target_id,body.get('verification_id'))
     result=verification.run_probe(target_id,current.revision,body.get('question'),body.get('scenario'),saved,current=current)
     current._fresh_export_subject(current.original)
-    current.authenticate_objects()
+    if getattr(current.store,'backend',None)=='append-first':_check_current_inspect(current)
+    else:current.authenticate_objects()
     with current.store._lock(exclusive=False):
         is_current=current.store._head_unlocked()==current.revision
         if 'source_binding' not in result and not is_current:
@@ -1358,6 +1362,7 @@ def _review(current,target_id,body,*,batch=False):
                 or saved.get('original_sha256')!=current.manifest['header']['input']['sha256']):
             raise ValueError('stale_verification: proof does not match current source subject')
         reviews.selections(current,ids,bounds=(0,len(current.raw)))
+        if getattr(current.store,'backend',None)=='append-first':_check_current_inspect(current)
         current.store.open_current(current.original,revision=current.root_binding or current.revision)
         return {**_revision(current),**reviews.publish(target_id,current.revision,_review_identity(current),ids,reason,saved,batch=batch)}
 

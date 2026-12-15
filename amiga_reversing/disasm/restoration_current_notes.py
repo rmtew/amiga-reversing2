@@ -24,7 +24,7 @@ def rows(current):
     if GROUP in current.manifest['groups']:
         group=current.manifest['groups'][GROUP]
         if (group['kind']!='ordered-list' or group.get('scope_keys')!='note_id' or
-                [n.get('note_id') for n in values]!=group['order']):
+                [n.get('note_id') for n in values]!=(current.cold_order(GROUP)['order'] if group.get('logical_records') else group['order'])):
             raise ValueError('review-note identity index differs from current definitions')
     seen=set()
     for n in values:
@@ -111,7 +111,7 @@ def interpret(current,target_id,body):
         nid=(n or prior)['note_id']
         changed=current.update_review_note(nid,prior,n,objects=objects)
     return {'revision':changed.revision,'subject_revision':changed.revision,'authority':'current_definitions_review_v1',
-        'action':{'action_id':f'definition-note:{current.revision}:{changed.revision}:{nid}','kind':'current_review_note','note_id':nid},
+        'action':{'action_id':changed.commit_profile.get('action_id',f'definition-note:{current.revision}:{changed.revision}:{nid}'),'kind':'current_review_note','note_id':nid},
         'semantic_analysis_runs':0,'commit_profile':changed.commit_profile}
 
 

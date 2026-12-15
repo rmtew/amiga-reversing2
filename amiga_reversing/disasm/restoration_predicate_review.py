@@ -63,11 +63,15 @@ def review(current,target,body):
                        model_sha256=evidence.digest(evaluated['result']['model']))
         elif key not in current.manifest['groups']:
             raise ValueError('no authored bounded review to withdraw')
-        expected={k:current.manifest['groups'].get(k) for k in (
-            key,'policy/function_summaries','source_selections')}
-        group=cc._group(current.store.root,['predicate_reviews',key.split('/')[1]],row)
-        update=cc.ScopedComponentUpdate(current,{key:group},expected,objects=objects)
-        saved=update.commit()
+        if getattr(current.store,'backend',None)=='append-first':
+            before=current.value(key) if key in current.manifest['groups'] else None
+            saved=current.update_review_fact(key,'$',before,row)
+        else:
+            expected={k:current.manifest['groups'].get(k) for k in (
+                key,'policy/function_summaries','source_selections')}
+            group=cc._group(current.store.root,['predicate_reviews',key.split('/')[1]],row)
+            update=cc.ScopedComponentUpdate(current,{key:group},expected,objects=objects)
+            saved=update.commit()
     return {'revision':saved.revision,'subject_revision':saved.revision,
             'authority':'current_definitions_review_v1','decision':row,
             'review_definitions_changed':True,'source_definitions_changed':False,

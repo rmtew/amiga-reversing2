@@ -168,6 +168,40 @@ class AppendCurrent(cc.CurrentDefinitions):
     def add_comment(self,*,offset,text,expected_revision):return self._comment_update(offset,text,expected_revision,mode='add')
     def replace_comment(self,*,offset,text,expected_revision):return self._comment_update(offset,text,expected_revision,mode='replace')
     def remove_comment(self,*,offset,expected_revision):return self._comment_update(offset,None,expected_revision,mode='remove')
+    def update_review_fact(self,path,key,expected,replacement,*,source_keys=()):
+        """A cold authored contribution; never a native conclusion or receipt log.
+
+        One selected preimage and its source anchors survive preparation. The
+        publisher checks them again on a moved parent and freshly seals bytes.
+        Predicate reviews conservatively require their exact prepared parent.
+        """
+        from .definition_mutation_batch import MutationBatch
+        from amiga_reversing.disasm.restoration_current_notes import binding
+        note=path=='review_notes'
+        if not note and not (path.startswith('predicate_reviews/') and key=='$'):
+            raise ValueError('unsupported authored review contribution')
+        if replacement is not None:
+            if note:
+                if replacement.get('schema')!='restore-current-review-note-v1' or replacement.get('note_id')!=key or replacement.get('binding')!=binding(self):
+                    raise ValueError('review-note owner/identity mismatch')
+            elif replacement.get('schema')!='restore-bounded-predicate-review-v1':
+                raise ValueError('unsupported predicate contribution')
+        actual=self.logical_claim(path,key)
+        if (actual['body'] if actual is not None else None)!=expected:
+            raise cc.DefinitionDependencyConflict(['authored review '+path+'/'+key])
+        batch=MutationBatch.prepare(self,(),{},annotations={
+            'path':path,'keys':[key],'before':([expected] if note and expected is not None else [] if note else expected),
+            'after':([replacement] if note and replacement is not None else [] if note else replacement),
+            'source_claims':dict.fromkeys(source_keys),'authored_review':True,'exact_parent':not note},
+            semantic={'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[]})
+        return self.publish_batch(batch)
+
+    def update_review_note(self,note_id,expected,replacement,*,objects):
+        if objects.written:raise ValueError('authored review must not stage component objects')
+        row=replacement or expected
+        keys=[owned.key(0,r['start']) for r in row.get('source_rows',())]
+        return self.update_review_fact('review_notes',note_id,expected,replacement,source_keys=keys)
+
     def logical_namespace(self,name):return self.access.get(self.tree,self.owner+SEP+'namespace'+SEP+name)
     def authenticate_objects(self,*,definitions_only=False):
         # Explicit full/frozen validation only. Ordinary consumers select spans.
@@ -378,6 +412,7 @@ def declaration_aliases(row,key):
 
 
 def stable_key(name,row):
+    if name=='review_notes':return row['note_id']
     if name=='source_globals/labels':return owned.key(row.get('source_section_index',0),row.get('source_offset',0))
     if name=='source_globals/declarations':
         return declaration_key(row)
@@ -446,6 +481,7 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
     for key,m in metadata.items():
         entry=result[rk(owner,name,key)]
         result[rk(owner,name,key)]=PrimaryRecord(m,None if entry['kind']=='alias' else entry['value'])
+    if name=='review_notes':header={'path':[name],'kind':'ordered-list','scope_keys':'note_id','count':len(value)}
     h=header or {'path':name.split('/'),'kind':'value' if mode=='scalar' else 'paged-list','count':len(value) if mode!='scalar' else 1,'page_size':1}
     if mode=='policy':
         family=name.split('/')[1];h={**h,'policy_records':policies.SCHEMA,'scope_keys':{'custom_structs':'name','entry_register_seeds':'register-seed','function_summaries':'callable','seeded_code_entrypoints':'code-entry'}[family],'next_ordinal':len(value)}
@@ -719,6 +755,37 @@ def generation_changes(current,batch):
         'retractions':len(before.keys()-after.keys()),'source_units':len(document['source_selections'])}
 
 
+def annotation_replacement(live,note):
+    before_notes={stable_key(note['path'],r):r for r in note['before']}
+    after_notes={stable_key(note['path'],r):r for r in note['after']}
+    touched={key for key in before_notes.keys()|after_notes.keys() if before_notes.get(key)!=after_notes.get(key)}
+    return selected_replacement(live,note['path'],
+        [r for r in note['before'] if stable_key(note['path'],r) in touched],
+        [r for r in note['after'] if stable_key(note['path'],r) in touched])
+
+
+def review_replacement(current,path,before,after):
+    spec=current.access.get(current.tree,sk(current.owner,path))
+    if path!='review_notes':
+        if not path.startswith('predicate_reviews/'):raise ValueError('not an authored review family')
+        if after is None:raise ValueError('predicate withdrawal must retain explicit decision')
+        return group_values(current.owner,path,after) if spec is None else selected_replacement(current,path,before,after)
+    if spec is None:
+        if before:raise ValueError('missing review-note preimage')
+        return group_values(current.owner,path,after,'rows') if after else {}
+    if spec['mode']!='rows':raise ValueError('review-note identity admission differs')
+    if spec['primary_count']==len(before) and not after:
+        # Complete-empty is represented by absence of this authored collection.
+        return {k:None for k in (sk(current.owner,path),ok(current.owner,path),*(rk(current.owner,path,r['note_id']) for r in before))}
+    result=selected_replacement(current,path,before,after)
+    # Notes have stable IDs and canonical cold order, never authoring sequence.
+    cold=result.get(ok(current.owner,path))
+    if cold is not None:
+        cold={'order':sorted(cold['order'])};result[ok(current.owner,path)]=cold
+        result[sk(current.owner,path)]['order_identity']=digest(cold)
+    return result
+
+
 def _publish_batch(self,batch,*,publish=True,live=None):
     """One typed semantic generation, one direct-extent root, no materializer."""
     from . import definition_physical_policy as physical
@@ -735,7 +802,7 @@ def _publish_batch(self,batch,*,publish=True,live=None):
     if live.root_binding!=self.root_binding:
         # Rebase is admitted only by the same exact canonical dependency guard.
         if batch.generation is not None:PreparedGeneration(self,batch).require_parent(live)
-        elif batch.reconcile is None and binding_result is None:raise cc.DefinitionDependencyConflict(['exact parent'])
+        elif batch.reconcile is None and binding_result is None and not (batch.annotations and not batch.annotations.get('exact_parent',False)):raise cc.DefinitionDependencyConflict(['exact parent'])
     else:live=self
     if batch.reconcile is not None and (live is not self or getattr(batch.reconcile,'owned_region_outputs',None) is not None):batch.reconcile(self,live)
     if batch.generation is not None:
@@ -791,12 +858,17 @@ def _publish_batch(self,batch,*,publish=True,live=None):
             for key,descriptor in note['source_claims'].items():
                 if live.logical_claim(owned.GROUP,key)!=self.logical_claim(owned.GROUP,key):
                     raise cc.DefinitionDependencyConflict(['comment source '+key])
-            before_notes={stable_key(note['path'],r):r for r in note['before']}
-            after_notes={stable_key(note['path'],r):r for r in note['after']}
-            touched={key for key in before_notes.keys()|after_notes.keys() if before_notes.get(key)!=after_notes.get(key)}
-            changes.update(selected_replacement(live,note['path'],
-                [r for r in note['before'] if stable_key(note['path'],r) in touched],
-                [r for r in note['after'] if stable_key(note['path'],r) in touched]))
+            if note.get('authored_review'):
+                path=note['path'];key=note['keys'][0]
+                if path!='review_notes' and not (path.startswith('predicate_reviews/') and key=='$' and note.get('exact_parent')):
+                    raise ValueError('unowned review contribution')
+                actual=live.logical_claim(path,key)
+                expected=next(iter(note['before']),None) if path=='review_notes' else note['before']
+                if (actual['body'] if actual is not None else None)!=expected:
+                    raise cc.DefinitionDependencyConflict(['authored review preimage '+path+'/'+key])
+                changes.update(review_replacement(live,path,note['before'],note['after']))
+            else:
+                changes.update(annotation_replacement(live,note))
     from .definition_binding_program import require_routes
     require_routes(live,changes)
     from .definition_physical_participant import require_contributions
@@ -862,34 +934,37 @@ def inverse(current,action_id):
     for key in current.store.diff(before,after,'' if project is not None else current.owner+SEP):
         old=current.store.get(before,key);saved=current.store.get(after,key)
         owner,sep,rest=key.partition(SEP)
-        path='policy/entry_comments'
-        if sep and (key in (sk(owner,path),ok(owner,path)) or key.startswith(rk(owner,path,''))):
+        path=next((name for name in ('policy/entry_comments','review_notes')
+            if key in (sk(owner,name),ok(owner,name)) or key.startswith(rk(owner,name,''))),None)
+        if sep and path is not None:
             # Counters/order describe the collection, not an authored subject.
             # Rebuild them once from the actual inverse rows on the live root.
             if key.startswith(rk(owner,path,'')):
                 site=key[len(rk(owner,path,'')):]
                 if current.access.get(current.tree,key)!=saved:
                     raise cc.DefinitionDependencyConflict(['inverse annotation '+site])
-                source=rk(owner,owned.GROUP,site)
-                expected=current.store.get(after,source)
-                actual=current.access.get(current.tree,source)
-                # An annotation owns its accepted source boundary, not the
-                # nominal spelling/type emitted at that boundary. Both full
-                # cells are authenticated; input identity is checked by open.
-                # Retyping/renaming may replace derived text without deleting
-                # the site. Code/data or extent changes must still refuse.
-                if expected is None or actual is None or actual['body'][:4]!=expected['body'][:4]:
-                    raise cc.DefinitionDependencyConflict(['inverse annotation source '+site])
-                pair=annotations.setdefault(owner,{'before':[],'after':[]})
+                if path=='policy/entry_comments':
+                    source=rk(owner,owned.GROUP,site)
+                    expected=current.store.get(after,source)
+                    actual=current.access.get(current.tree,source)
+                    # An annotation owns its accepted source boundary, not the
+                    # nominal spelling/type emitted at that boundary. Both full
+                    # cells are authenticated; input identity is checked by open.
+                    # Retyping/renaming may replace derived text without deleting
+                    # the site. Code/data or extent changes must still refuse.
+                    if expected is None or actual is None or actual['body'][:4]!=expected['body'][:4]:
+                        raise cc.DefinitionDependencyConflict(['inverse annotation source '+site])
+                pair=annotations.setdefault((owner,path),{'before':[],'after':[]})
                 if saved is not None:pair['before'].append(saved['body'])
                 if old is not None:pair['after'].append(old['body'])
             continue
         if current.access.get(current.tree,key)!=saved:conflicts.append(key)
         changes[key]=old
     semantic=bool(changes)
-    for owner,pair in annotations.items():
+    for (owner,path),pair in annotations.items():
         view=current if owner==current.owner else project.at(current.tree).open_owner(owner)
-        changes.update(selected_replacement(view,'policy/entry_comments',pair['before'],pair['after']))
+        changes.update(review_replacement(view,path,pair['before'],pair['after']) if path=='review_notes'
+            else selected_replacement(view,path,pair['before'],pair['after']))
     # Namespace claims are semantic, not an invitation to overwrite a
     # different subject with identical bytes. Refuse before staging anything.
     type_prefix=rk(current.owner,'policy/custom_structs','')

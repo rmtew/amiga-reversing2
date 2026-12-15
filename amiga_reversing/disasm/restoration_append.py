@@ -312,6 +312,23 @@ def execute(directory,target_id,body,*,project_root):
         before=open_current(directory,body,project_root,selection=body['base_revision'])
         after=open_current(directory,body,project_root,selection=body['revision'])
         return compare(before,after)
+    if operation=='query' and body.get('kind') in ('review_notes','review_receipt'):
+        if body['kind']=='review_notes':
+            from .restoration_current_notes import query
+            result=query(current,{k:v for k,v in body.items() if k not in ('member_id','media_paths','input_mode','member_paths')})
+        else:
+            from .restoration_current_reviews import read
+            project=getattr(current.store,'project',None)
+            if project is None:result=read(target_id,body,current.revision,normal._review_identity(current))
+            else:
+                from .restoration_current_disk import _review_identity,_REVIEW_ROUTING
+                result=read(target_id,body,current.revision,_review_identity(project,current,current.owner,body),routing=_REVIEW_ROUTING,project_root=project.project_root)
+        normal._check_current_inspect(current)
+        return {**normal._revision(current),**result}
+    if operation in ('behaviour','probe'):
+        if getattr(current.store,'project',None) is not None:
+            raise ValueError('native evidence requires an explicit canonical execution-input contract for disk')
+        return (normal._behaviour if operation=='behaviour' else normal._probe)(current,target_id,body)
     if operation=='query':
         query={k:v for k,v in body.items() if k not in ('member_id','media_paths','storage_backend','input_mode','member_paths')}
         if hasattr(current,'selected_member') and query.get('kind')=='instructions':
@@ -366,7 +383,7 @@ def execute(directory,target_id,body,*,project_root):
     if operation=='interpret':
         def selected_result(result):
             return {**result,**({'member_id':current.selected_member,'canonical_owner':current.owner} if hasattr(current,'selected_member') else {})}
-        if body.get('command_id')=='comment.edit':return selected_result(normal._interpret(current,selection_target,body))
+        if body.get('command_id') in {'comment.edit','review_note.add','review_note.edit','review_note.clear','range.review_note.add'}:return selected_result(normal._interpret(current,selection_target,body))
         from . import restoration_current_semantics as semantics
         if body.get('command_id') not in semantics.COMMANDS|set(normal.SCOPED_OWNERS)|normal.SCOPED_SEEDS|{'label.rename'}:
             raise ValueError('append intent has no owned semantic generation; no storage fallback')

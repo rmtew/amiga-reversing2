@@ -19,6 +19,13 @@ def review_key(contract_id):
 
 
 def accepted_code(current):
+    if getattr(current.store,'backend',None)=='append-first':
+        from amiga_reversing.tools import definition_owned_program as owned
+        # Execution's fetch allow-list is an explicit whole-owner obligation.
+        # Consume canonical cell headers, not retired source DTOs or rendered text.
+        return sorted((d['start'],d['start']+d['source_site_size'])
+            for _,d in current.manifest['groups'][owned.GROUP]['chunks'].prefix_items('')
+            if 'source_site_size' in d)
     return sorted((r['source_offset'],r['source_offset']+r['source_size'])
         for r in current._iter_rows('source_selections') if r['kind']=='instruction')
 

@@ -86,7 +86,7 @@ def disk_scope(parent):
         target=Path(tempfile.mkdtemp(prefix='restore_notes_',dir=ROOT/'targets'));target.rmdir()
         _,target,paths,_=fixture(Path(folder),project_root=ROOT,target_name=target.name)
         try:
-            c=type(parent)(parent.origin,{'target':target.name,'root':target});c.requests=parent.requests
+            c=type(parent)(parent.origin,dict(root=target,target=target.name,media_paths=paths,admission_member_id='main'));c.requests=parent.requests
             c.call('state',migrate_current_definitions=True,media_paths=paths);base=c.ready()['revision'];before=c.call('export',revision=base)['package']
             saved=note(c,0,'review_note.add',{'title':'Main return'},member='return_view')
             current=notes(c,'main')[0]
@@ -157,7 +157,17 @@ def shape_and_failure(parent):
             def fault(stage):
                 if stage=='head_pending_durable':raise ValueError('intentional note publication interruption')
             return real(store,manifest,fault=fault)
-        with patch.object(cc,'_publish',fail_publish):
+        from contextlib import ExitStack
+        from amiga_reversing.tools.definition_append_store import AppendStore
+        from .fixture import REQUESTED_BACKEND
+        real_commit=AppendStore.commit
+        def fail_append(store,*args,**kwargs):
+            def gate(stage):
+                if stage=='head_synced':raise ValueError('intentional note publication interruption')
+            return real_commit(store,*args,**{**kwargs,'gate':gate})
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(AppendStore,'commit',fail_append) if REQUESTED_BACKEND.get()=='append-first'
+                else patch.object(cc,'_publish',fail_publish))
             try:note(c,0,'review_note.add',{'title':'Must not become current'})
             except OperationRefusal:pass
             else:raise AssertionError('injected publication failure unexpectedly succeeded')

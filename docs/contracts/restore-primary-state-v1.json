@@ -1571,5 +1571,37 @@
       "250ms usable-view and broader mutable/pinned timings remain separate reds; no matched timing or cache/memory improvement claim.",
       "No existing-store access/migration/history policy, default/authority change, target/private-media/FOFT work or merge."
     ]
+  },
+  "review_evidence_contract": {
+    "status": "focused normal append controls pass; integrated qualification pending",
+    "authority": "Selected cold authored facts in the same accepted primary and MutationBatch; existing immutable receipt service supplies evidence, never authored acceptance by replay.",
+    "note": {
+      "key": "canonical owner + review_notes + stable note_id",
+      "owns": "Authored observation and original input/source anchors; never an analysis conclusion. Rebase requires the same selected source cells and note preimage. Selective inverse owns its note ID, rebuilding collection metadata against live siblings."
+    },
+    "predicate": {
+      "key": "canonical owner + predicate_reviews + contract digest",
+      "owns": "One explicit accept/defer/reject fact bound to contract, input/backend, execution model, accepted code coverage and real persisted evaluation plus independent frozen proof. Exact prepared parent required at publication; no logical proof refresh."
+    },
+    "receipts": "Exact-source batch acceptance is one immutable receipt after every selection/proof is validated against one current exact root under the existing lock. Behaviour evaluation and native probe use the existing runner; pass does not self-accept. Normal readback authenticates receipt bytes and owner identity.",
+    "lifetimes": "Reducer creates selected before/after note or predicate row; MutationBatch freezes it until sealing. Existing operation frame owns consumed extents and final fresh checks; no cross-request reuse. Existing typed current/frozen reader supplies accepted instruction headers for the explicit global CPU fetch allow-list. No emitted text, retired source_selections, additional writer or review/history store.",
+    "retired_for_covered_append_paths": [
+      "Component review-note writer and logical-only note action token",
+      "ScopedComponentUpdate predicate review staging",
+      "Retired source_selections evidence fetch-mask adapter",
+      "Whole-object evidence reread in place of the existing exact-root consumed-input final guard"
+    ],
+    "limits": [
+      "Original native_evidence_operations legacy reviewed-contract migration assertion remains separate and unchanged; no migration credit from authored acceptance.",
+      "Native CPU fetch allow-list and review binding enumerate all accepted instruction headers; whole-owner execution-coverage cost remains explicit.",
+      "Canonical disk evidence execution needs its own admitted execution-input contract and explicitly refuses; disk notes and exact-source review receipts share canonical owner routing.",
+      "No 250ms, allocation-plan, machine, history or replacement readiness claim."
+    ],
+    "controls": [
+      "tests/test_restore_append_reviews.py",
+      "tests/restore_workflow/review_notes.py",
+      "tests/restore_workflow/atomic_reviews.py",
+      "tests/restore_workflow/predicate_review.py"
+    ]
   }
 }

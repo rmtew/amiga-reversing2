@@ -96,7 +96,7 @@ def disk_route(parent):
         root=Path(tempfile.mkdtemp(prefix='restore_reviews_',dir=ROOT/'targets'));root.rmdir()
         _,root,paths,_=fixture(Path(folder),project_root=ROOT,target_name=root.name)
         try:
-            c=type(parent)(parent.origin,{'root':root,'target':root.name});c.requests=parent.requests;c.call('state',migrate_current_definitions=True,media_paths=paths)
+            c=type(parent)(parent.origin,dict(root=root,target=root.name,media_paths=paths,admission_member_id='main'));c.requests=parent.requests;c.call('state',migrate_current_definitions=True,media_paths=paths)
             base=c.ready()['revision'];before=c.call('export',revision=base)['package']
             a=disk_note(c,'main',0,'Main caller.');b=disk_note(c,'return_view',0,'Linked Main return.')
             overlay=disk_note(c,'overlay',0,'Independent same-address overlay.')

@@ -27,20 +27,20 @@ def legacy_reviewed_contract(c):
         return proof
     finally:c.phase=phase
 
-def behaviour_and_probe(parent):
+def behaviour_and_probe(parent,*,reviewed_setup=legacy_reviewed_contract,review_authority='current_definition_migrated_review',already_admitted=False):
     from tests.restore_workflow.cases import OperationRefusal, check, mutate, source, undo
     from amiga_reversing.disasm.behaviour_validation import CONTRACT_PREFIX
     with project_fixture() as fixture:
         c=type(parent)(parent.origin,fixture);c.requests=parent.requests
         # Genuine legacy author/review is a one-time migration input. It is
         # never used to read, execute or save the admitted current revision.
-        proof=legacy_reviewed_contract(c)
-        admitted=c.call('state',migrate_current_definitions=True);head=admitted['revision']
+        proof=reviewed_setup(c)
+        admitted=c.ready() if already_admitted else c.call('state',migrate_current_definitions=True);head=admitted['revision']
         baseline=source(c)
         r=c.call('behaviour',expected_revision=head,contract_id='synthetic.helper.word.v1',manifest=None,capture=None,previous_receipt_id=None)
         check(r['status']=='pass' and r['evaluation_outcome']['status']=='pass','reviewed bounded predicate did not pass')
         check(r['result']['registers']['d1']==0x2222 and r['result']['stop_source']==20,'CPU did not execute helper return and read original second word')
-        check(r['contract']['review_status']=='accepted' and r['contract']['authority']=='current_definition_migrated_review','legacy acceptance not carried as exact current facts')
+        check(r['contract']['review_status']=='accepted' and r['contract']['authority']==review_authority,'legacy acceptance not carried as exact current facts')
         check(r['source_definitions_changed'] is False and c.ready()['revision']==head,'evaluation mutated source')
         for path in (manual_action_log_path(fixture['root']),decision_journal_path(fixture['root'])):
             if path.exists():path.unlink()
@@ -102,3 +102,22 @@ def behaviour_and_probe(parent):
 
         return {'reviewed_native_predicate':True,'original_word_and_return':True,'fresh_no_history':True,
                 'readonly':True,'probe_verified_bytes':True,'negative_predicates':True,'contract_review_invalidation':True,'annotation_composition':True,'exact_undo':True,'scope':'Native modeled CPU fixture; no machine, audible, IRQ, DMA or all-input equivalence.'}
+
+
+def authored_reviewed_contract(c):
+    """Explicit actual evaluation + frozen proof + bounded authored acceptance."""
+    from tests.restore_workflow.cases import mutate,OperationRefusal,check
+    from amiga_reversing.disasm.behaviour_validation import CONTRACT_PREFIX
+    c.call('state',migrate_current_definitions=True)
+    mutate(c,'target.function_summary.add',{'hunk':0,'callable_kind':'direct','entry_offset':22,
+        'inputs':[],'note':CONTRACT_PREFIX+json.dumps(cpu_contract(),sort_keys=True)})
+    head=c.ready()['revision']
+    try:c.call('behaviour',expected_revision=head,contract_id=cpu_contract()['contract_id'])
+    except OperationRefusal as refusal:evaluated=refusal.payload
+    else:raise AssertionError('evaluation self-accepted')
+    check(evaluated['evaluation_outcome']['status']=='pass','actual evaluation did not pass')
+    proof=c.call('verify',expected_revision=head)
+    c.call('review',expected_revision=head,review_scope='bounded_predicate',
+        action_id='predicate:'+cpu_contract()['contract_id'],decision='accept',reason='This modeled CPU context only.',
+        evaluation_id=evaluated['receipt_id'],verification_id=proof['receipt_id'])
+    return proof

@@ -709,6 +709,9 @@ def _review(project,current,owner,body,target_id,*,batch=False):
         _complete_build_evidence(project,proof)
         reviews.selections(current,ids,bounds=identity['source_bounds'])
         project.validate_inputs();project.fresh()
+        if getattr(current.store,'backend',None)=='append-first':
+            from .restoration_current import _check_current_inspect
+            _check_current_inspect(current)
         return reviews.publish(target_id,project.revision,identity,ids,reason,proof,batch=batch,disk=True,project_root=project.project_root)
 
 
