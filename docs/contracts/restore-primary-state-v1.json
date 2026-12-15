@@ -982,6 +982,14 @@
         "deciding_primary_reds": 8,
         "native_and_normal_controls_pass": 24,
         "new_workflow_gate_closed": false
+      },
+      "shared_generation_checkpoint": {
+        "implementation": "ce5d5c722fd3df8d02ccb2e63b5bf0c253163779",
+        "receipt": "docs/validation/restore-shared-binding-generation-v1.json",
+        "status": "one/two-reader work green; four-reader functionality/frozen bytes green, original routing/native ceilings red",
+        "baseline_correction": "native default-zero label must authenticate as coordinate0; original1179 is whole-owner fallback, zero-only selected2096 routes",
+        "owned_once": "selected accepted source/observation records, input claim discovery, native policy/pipeline lifetime and staged proof discovery; final fresh publication and each new current read stay independent",
+        "remaining": "direct owned native output handoff still named recapture; persisted scalar proof claims and mutable disk recovery remain separately charged. No 250ms or integrated credit."
       }
     }
   }
