@@ -1456,5 +1456,23 @@
       "Materialized shared physical fields/new-reader admission and retained admission/endpoint gaps remain explicit product boundaries.",
       "No live/peak/cache-locality improvement claim; no existing stores, migration, defaults/authority change, private media, FOFT or merge."
     ]
+  },
+  "latest_selected_media_recovery": {
+    "runtime": "7e36d790",
+    "final_source": "5b9e295434a93f747be32c4470911fc1f0c29487",
+    "receipt": "docs/validation/restore-selected-media-recovery-v1.json",
+    "status": "Original disk_work_scale now passes unchanged. Clean integrated36/52 vs35/52,159/159 compatibility, no lost greens. NOT replacement readiness or250ms qualification.",
+    "authority": "One committed member-recovery-v1 plan: member owns definition+placement/actions; media outputs maps and whole recipe action copies removed. Cold ordering stores coordinates and reconstructs exact original input definition/revision. Shared full/selected codec span/hash kernel; no second authority, legacy-store access or fallback.",
+    "ordinary": "Mutable ordinary open constructs one request/held-generation selected recovery: freshly streams all originals, lazily decodes requested canonical placements/aliases/replicas only. Normal inspect\u2192field save\u2192current view\u2192exact inverse works with full recovery, whole codec extraction and cold reconstruction executable failures.",
+    "qualification": "77/77 focused checks at7e36 including selected/canonical/physical0/64/owner64/history8 caps, current refs, crash/pins and independent frozen bytes.6/6 final current+frozen mutation modes at5b9, incl unselected byte changed after streamed authentication. Actual whole-recovery negative still fails original evaluator. Existing new-reader/shared-physical-field boundaries remain separately red.",
+    "measurements": "Original0/8/32 owners and1.8/2.7/4.5MB media axes: one action,6 bytes extracted/read per normal browse or save dispatch;0 whole recoveries. Streamed image hash remains proportional to full media; original/tool final auth bytes retained and charged under lock. Per-save native/index caps unchanged; aggregate schedule diagnostics and exact-equality reds distinct.",
+    "limits": "No bounded total media authentication, process-memory, cache-locality or matched uninstrumented timing claim. Full source export/rebuild/sealed admission remain legitimate explicit cold workloads. Reviewed machine inputs absent, machine cases unexecuted.",
+    "retired": "Hot all-output DiskSet.recover path for mutable append reads; duplicated primary recipe action/output mappings. Default writer/input authority, native solver, semantic producer, atomic publisher, final integrity and crash protocol unchanged.",
+    "remaining": [
+      "Mutable and disk-pinned250ms usability and live-session strict diagnostics remain open.",
+      "New physical-reader admission/materialized shared-field and retained admission/endpoint gaps remain red.",
+      "Selected streaming buffer does not remove full original/tool bytes retained/read by approved resource safety lifetimes.",
+      "No migration/history policy/default/authority change, existing stores, private media, FOFT or merge."
+    ]
   }
 }
