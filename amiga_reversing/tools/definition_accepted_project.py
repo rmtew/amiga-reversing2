@@ -105,13 +105,15 @@ class AcceptedProject:
             tree=self.store.stage(relations,tree=proposed.tree)
         candidate=live.at(tree)
         for owner in updates:candidate.open_owner(owner)
-        pin=self.store.commit({},expected=live.root_binding,staged=tree)
-        changed=live.at(self.store.resolve(pin)).open_owner(callee)
-        changed.commit_profile={'effective_parent_revision':live.revision,'coupled_project':{'before':live.revision,'after':pin.revision},
+        from .definition_publication_outcome import PreparedOutcome
+        profile={'effective_parent_revision':live.revision,
             'canonical_owners_prepared':sorted(updates),'publication_roots':1,'reconciled_components':0,
-            'action_id':f'definition-append-semantic:{live.revision}:{live.root_binding.snapshot}:{pin.revision}:{pin.snapshot}',
-            'work':dict(self.store.work)}
-        changed.intent_details=result['authored']
+            'effective_parent_pin':live.root_binding.record()}
+        # Both logical revisions are known before sealing. Physical pin comes
+        # only from the successful atomic commit, never from a reopened view.
+        profile['coupled_project']={'before':live.revision,'after':tree.meaning.hex()}
+        result_outcome=PreparedOutcome.capture(candidate.open_owner(callee),tree,parent=live.root_binding,profile=profile,details=result['authored'])
+        changed=self.store.commit({},expected=live.root_binding,staged=tree,outcome=result_outcome)
         pending.update(outcome='accepted',scope='canonical_callable_dependency_cone',result_revision=changed.revision,
             reconciliation={'scope':'canonical_callable_dependency_cone','owners':profiles},reconciled_components=0)
         return changed

@@ -914,14 +914,16 @@ def _publish_batch(self,batch,*,publish=True,live=None):
         tree=self.store.stage(relationships,tree=tree)
         project.at(tree).open_owner(self.owner)
     require_append_contributions(proposed,proof_changes)
-    pin=self.store.commit(proof_changes,expected=live.root_binding,staged=tree)
-    changed=(project.at(self.store.resolve(pin)).open_owner(self.owner) if project is not None else AppendCurrent(self.store,self.store.resolve(pin),self.owner,self.store.bound_source))
-    changed.commit_profile={'scope':('append_complete_owned_generation' if batch.generation is not None else 'append_owned_annotation' if not batch.groups else 'append_owned_field_note'),'effective_parent_revision':live.revision,
-        'reconciled_components':len(batch.groups),'work':dict(self.store.work),'logical_batch':batch.ledger(),
-        'action_id':f'definition-append-semantic:{live.revision}:{live.root_binding.snapshot}:{pin.revision}:{pin.snapshot}'}
-    changed.commit_profile['generation_work']=(generation_work if batch.generation is not None else {'scope':'selected_owned_contributions','changed_records':len(changes)})
-    changed.intent_details=batch.semantic['authored'] if batch.semantic is not None else []
-    return changed
+    # Seal one final logical tree, including proof replacements, before
+    # constructing its owned publication result. No post-commit owner reopen.
+    from .definition_publication_outcome import PreparedOutcome
+    tree=self.store.stage(proof_changes,expected=live.root_binding,tree=tree)
+    profile={'scope':('append_complete_owned_generation' if batch.generation is not None else 'append_owned_annotation' if not batch.groups else 'append_owned_field_note'),
+        'effective_parent_revision':live.revision,'effective_parent_pin':live.root_binding.record(),
+        'reconciled_components':len(batch.groups),'logical_batch':batch.ledger(),
+        'generation_work':(generation_work if batch.generation is not None else {'scope':'selected_owned_contributions','changed_records':len(changes)})}
+    result=PreparedOutcome.capture(proposed,tree,parent=live.root_binding,profile=profile,details=batch.semantic['authored'] if batch.semantic is not None else ())
+    return self.store.commit({},expected=live.root_binding,staged=tree,outcome=result)
 
 
 
@@ -1018,8 +1020,9 @@ def inverse(current,action_id):
         checked=set(owners)
         for owner in owners:checked.update(candidate.dependents(owner))
         for owner in checked:candidate.open_owner(owner)
-        pin=current.store.commit({},expected=current.root_binding,staged=tree)
-        return project.at(current.store.resolve(pin)).open_owner(current.owner)
+        from .definition_publication_outcome import PreparedOutcome
+        result=PreparedOutcome.capture(candidate.open_owner(current.owner),tree,parent=current.root_binding)
+        return current.store.commit({},expected=current.root_binding,staged=tree,outcome=result)
     if conflicts:return composed_inverse()
     if not changes:raise ValueError('append inverse has no committed delta')
     tree=current.store.stage(changes,expected=current.root_binding)
@@ -1030,8 +1033,9 @@ def inverse(current,action_id):
     # root; revalidating it as newly produced evidence would reject exact undo.
     # Moved-parent composition below still requires current dependency proofs.
     if tree.meaning==before.meaning:
-        pin=current.store.commit({},expected=current.root_binding,staged=tree)
-        return AppendCurrent(current.store,current.store.resolve(pin),current.owner,current.store.bound_source)
+        from .definition_publication_outcome import PreparedOutcome
+        result=PreparedOutcome.capture(proposed,tree,parent=current.root_binding)
+        return current.store.commit({},expected=current.root_binding,staged=tree,outcome=result)
     proof_keys={key.split(SEP,3)[2] for key in changes if key.startswith(current.owner+SEP+'r'+SEP) and key.split(SEP,3)[2].startswith((scopes.PREFIX,scopes.ROUTINES))}
     for name in proof_keys:
         if name not in proposed.manifest['groups']:continue
@@ -1042,5 +1046,6 @@ def inverse(current,action_id):
         if not scopes.current_dependencies(record,proposed):
             if current.revision!=after_pin.revision:return composed_inverse()
             raise cc.DefinitionDependencyConflict(['inverse proof '+name])
-    pin=current.store.commit({},expected=current.root_binding,staged=tree)
-    return AppendCurrent(current.store,current.store.resolve(pin),current.owner,current.store.bound_source)
+    from .definition_publication_outcome import PreparedOutcome
+    result=PreparedOutcome.capture(proposed,tree,parent=current.root_binding)
+    return current.store.commit({},expected=current.root_binding,staged=tree,outcome=result)

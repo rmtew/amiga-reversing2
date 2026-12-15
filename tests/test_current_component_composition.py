@@ -663,7 +663,7 @@ def require_coupled_project_publication(f,base):
     from amiga_reversing.tools.definition_project_index import OwnerIndex
     real_replace=os.replace
     observed={'foreground_main':base['owners']['main'],'coupled_roots':[]}
-    def atomic_replace(source,destination,*args,**kwargs):
+    def observe_replace(source,destination):
         if Path(destination)==f['root']/'.restore-current'/'HEAD':
             root=f['root']/'.restore-current';raw=Path(source).read_bytes()
             if raw.lstrip().startswith(b'{'):
@@ -689,6 +689,13 @@ def require_coupled_project_publication(f,base):
             if owners['overlay']!=base['owners']['overlay']:
                 assert owners['main']!=observed['foreground_main'],'callee published before dependent caller'
                 observed['coupled_roots'].append(revision)
+    def atomic_replace(source,destination,*args,**kwargs):
+        if Path(destination)==f['root']/'.restore-current'/'HEAD':
+            # This is independent test evidence about the pending root, not
+            # an input consumed by the writer after its final fresh guard.
+            # Authenticate it completely before performing the real replace.
+            from amiga_reversing.tools import definition_resources as resources
+            with resources.detached_operation():observe_replace(source,destination)
         return real_replace(source,destination,*args,**kwargs)
     with patch.object(os,'replace',atomic_replace):yield observed
 

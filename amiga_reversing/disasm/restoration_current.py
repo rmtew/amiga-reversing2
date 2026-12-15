@@ -115,6 +115,8 @@ def open_current(directory, *, project_root, revision=None):
 
 
 def _revision(current):
+    from amiga_reversing.tools.definition_publication_outcome import PublishedOutcome
+    if isinstance(current,PublishedOutcome):return current.revision_fields()
     return {'revision': current.revision, 'subject_revision': current.revision,
             **({'owner_revision':current.owner_revision,'canonical_owner':current.manifest['header']['member']}
                if getattr(current.store,'project',None) is not None and hasattr(current,'owner_revision') else {}),

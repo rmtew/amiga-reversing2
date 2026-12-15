@@ -195,7 +195,9 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
     def worker():
         try:
             from amiga_reversing.tools.definition_resources import operation
-            with operation():
+            with operation() as frame:
+                from amiga_reversing.tools.definition_publication_outcome import OutcomeRequest
+                frame.publication_request=OutcomeRequest.for_intents(intents,single)
                 changed = _save(current, directory, source, intents, comments, pending)
                 tag = 'definition-semantic-with-comments' if comments else 'definition-semantic'
                 parent = changed.commit_profile.get('effective_parent_revision', current.revision)
@@ -213,25 +215,33 @@ def start(current, directory, source, intents, *, comments=(), single=True, entr
                         ids = {row['layout_id'] for row in parameters.get('renames', [])}
                         owner_id = next(iter(ids)) if len(ids) == 1 else None
                     from amiga_reversing.tools import definition_physical_policy as physical
-                    group=changed.manifest['groups'].get('policy/data_block_layouts')
-                    action['data_block_layout'] = (physical.owner(changed,owner_id) if physical.present(group) and owner_id is not None else
-                        next((row for row in changed.value('policy/data_block_layouts') if row['layout_id']==owner_id),None))
+                    from amiga_reversing.tools.definition_publication_outcome import PublishedOutcome
+                    if isinstance(changed,PublishedOutcome):
+                        if not changed.layout_requested:raise ValueError('publication outcome lacks requested layout')
+                        action['data_block_layout']=changed.data_block_layout
+                    else:
+                        group=changed.manifest['groups'].get('policy/data_block_layouts')
+                        action['data_block_layout'] = (physical.owner(changed,owner_id) if physical.present(group) and owner_id is not None else
+                            next((row for row in changed.value('policy/data_block_layouts') if row['layout_id']==owner_id),None))
                 result = {'revision': changed.revision, 'subject_revision': changed.revision,
                           'current_evidence':False,'evidence_scope':'published_revision',
                           'authority': 'current_definitions_review_v1',
                           **({'action': action} if single else {'actions': [action]}),
                           'semantic_analysis_runs': 0 if changed.commit_profile.get('canonical_symbol_replacement') else changed.commit_profile.get('semantic_analysis_runs',1), 'commit_profile': changed.commit_profile}
-                if getattr(changed.store,'project',None) is not None and hasattr(changed,'owner_revision'):result['owner_revision']=changed.owner_revision
-                if getattr(changed,'input_authority',None) is not None:
-                    result['input_authority']=changed.input_authority
-                if changed.tool_authority is not None:
-                    result['tool_authority']=changed.tool_authority
-                project_revision=getattr(changed.store,'published_project_revision',None)
-                if project_revision is not None:
-                    project=changed.store.project
-                    result.update(owner_revision=changed.revision,revision=project_revision,subject_revision=project_revision,
-                        input_authority=project.record.get('input_authority',{'kind':'mutable'}),
-                        tool_authority=project.record.get('tool_authority',{'kind':'mutable'}))
+                from amiga_reversing.tools.definition_publication_outcome import PublishedOutcome
+                if isinstance(changed,PublishedOutcome):result.update(changed.revision_fields(semantic=True))
+                else:
+                    if getattr(changed.store,'project',None) is not None and hasattr(changed,'owner_revision'):result['owner_revision']=changed.owner_revision
+                    if getattr(changed,'input_authority',None) is not None:
+                        result['input_authority']=changed.input_authority
+                    if changed.tool_authority is not None:
+                        result['tool_authority']=changed.tool_authority
+                    project_revision=getattr(changed.store,'published_project_revision',None)
+                    if project_revision is not None:
+                        project=changed.store.project
+                        result.update(owner_revision=changed.revision,revision=project_revision,subject_revision=project_revision,
+                            input_authority=project.record.get('input_authority',{'kind':'mutable'}),
+                            tool_authority=project.record.get('tool_authority',{'kind':'mutable'}))
             with _lock:
                 pending.update(_terminal='completed', result=result)
         except BaseException as exc:

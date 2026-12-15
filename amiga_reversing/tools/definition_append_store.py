@@ -650,11 +650,15 @@ class AppendStore:
         tree=self.changed_many(tree,changes,capture=references) if with_witness else self.changed_many(tree,changes)
         if tree is None:raise ValueError('append empty primary')
         return StagedUpdate(self,parent,tree,resources.freeze(changes),resources.freeze(references),self._frame()) if with_witness else tree
-    def commit(self,changes,*,expected=None,validate=lambda tree:None,gate=lambda phase:None,staged=None):
+    def commit(self,changes,*,expected=None,validate=lambda tree:None,gate=lambda phase:None,staged=None,outcome=None):
         start=len(self.written);published=False
         try:
             before=self.head_bytes();_,history=self.state(before)
             tree=self.stage(changes,expected=expected,validate=validate,tree=staged)
+            if outcome is not None:
+                from .definition_publication_outcome import PreparedOutcome
+                if type(outcome) is not PreparedOutcome:raise ValueError('unowned publication outcome')
+                outcome.require(tree,expected)
             tree=self.seal(tree)
             pin=self.pin(tree);entry={'pin':pin.record(),'tree':tree.row()}
             archive={'S/'+pin.snapshot:entry}
@@ -676,7 +680,7 @@ class AppendStore:
                     resources.before_publish();gate('checked')
                     os.replace(name,self.head);published=True;gate('replaced');self.directory_sync();gate('directory_synced')
                 finally:Path(name).unlink(missing_ok=True)
-            return pin
+            return pin if outcome is None else outcome.complete(pin,tree,self.work)
 
         except BaseException:
             if not published:self.work['abandoned_bytes']+=sum(ref.size for ref in self.written[start:])
