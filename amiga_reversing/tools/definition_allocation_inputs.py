@@ -121,14 +121,19 @@ def plan(current,region_id,layout_id,actual_base,*,work=None):
         before=native_allocation_snapshot(dll)
         status=function(context['platform'].encode(),str(current.original).encode(),context['entry_address'] or 0,1,context['load_address'],
             str(metadata).encode(),C.byref(program),region_id.encode(),layout_id.encode(),int(actual_base is not None),actual_base or 0,C.byref(out),C.byref(error))
+        # Operation-owned native input is checked before its lifetime ends.
+        # It cannot be registered as a durable frame resource after deletion.
+        try:policy_unchanged=metadata.read_bytes()==policy_bytes
+        except OSError:policy_unchanged=False
     after=native_allocation_snapshot(dll)
     if work is not None:
         work.update(scope='accepted_reference_closure',source_cells=len(cells),instruction_records=len(ins),expression_records=len(expressions),
-            policy_families=sorted(policy),policy_bytes=len(policy_bytes),original_bytes=len(current.raw),
+            policy_families=sorted(policy),policy_bytes=len(policy_bytes),policy_verification_bytes=len(policy_bytes),original_bytes=len(current.raw),
             ffi_array_bytes=sum(C.sizeof(x) for x in keep)+C.sizeof(ins)+C.sizeof(program),
             native_allocator={'enabled':bool(before.enabled and after.enabled),'calls':after.calls-before.calls,'requested_bytes':after.requested_bytes-before.requested_bytes},
             declared_regions=len(geometry),runtime_equates=len(policy.get('target_equates',[])),reference_inventory_rows=sum(len(row['references'])+len(row['typed_data_pointer_sites']) for row in report.get('memory_regions',{}).get('items',[])))
     try:
+        if not policy_unchanged:raise ValueError('accepted allocation policy input changed during native planning')
         message=C.string_at(error).decode() if error.value else ''
         if status or not out.value:raise ValueError('accepted allocation input refused: '+message)
         return json.loads(C.string_at(out).decode())

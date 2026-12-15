@@ -272,3 +272,28 @@ def test_planned_root_frozen_native_and_vasm_bytes_are_exact(tmp_path,disk):
             assert proof['framework_exact'] is True
             assert proof['original_sha256']==proof['output_sha256']==proof['oracle']['output_sha256']==hashlib.sha256(data).hexdigest()
         assert c.ready()['revision']==base
+
+
+def test_native_policy_loan_is_authenticated_before_its_lifetime_ends(tmp_path,monkeypatch):
+    from amiga_reversing.tools import definition_checkpoint as dc
+    with fixture_backend('append-first'),fixture(tmp_path,False) as (f,route,m,data),real_server() as origin:
+        c=Session(origin,f);base=c.call('state',migrate_current_definitions=True)['revision']
+        expected=c.call('allocation_plan',expected_revision=base,region_id='body',layout_id='diagnostic')['plan']
+        load=dc.cb._platform_file_dll;dll=load(ROOT);native=dll.platform_file_accepted_runtime_allocation_v1;seen=[]
+        class Mutated:
+            def __call__(self,*args):
+                path=Path(args[5].decode());before=path.read_bytes()
+                after=before.replace(b'"region_id":"body"',b'"region_id":"b0dy"')
+                assert after!=before and len(after)==len(before)
+                path.write_bytes(after);seen.append(True)
+                return native(*args)
+        changed=Mutated()
+        class Library:
+            def __getattr__(self,name):
+                return changed if name=='platform_file_accepted_runtime_allocation_v1' else getattr(dll,name)
+        with monkeypatch.context() as patch:
+            patch.setattr(dc.cb,'_platform_file_dll',lambda *a,**kw:Library())
+            with pytest.raises(OperationRefusal,match='policy input changed during native planning'):
+                c.call('allocation_plan',expected_revision=base,region_id='body',layout_id='diagnostic')
+        assert seen==[True] and c.ready()['revision']==base
+        assert c.call('allocation_plan',expected_revision=base,region_id='body',layout_id='diagnostic')['plan']==expected
