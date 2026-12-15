@@ -716,6 +716,40 @@ static int source_symbol_identity_equal(const M68kAcceptedSourceSymbol *a,const 
   return a->origin==b->origin && a->section==b->section && a->offset==b->offset &&
     a->declaration_kind==b->declaration_kind && a->declaration_ordinal==b->declaration_ordinal;
 }
+/* Names carry an explicit grammar role. Qualified source names must join
+ * an earlier physical defining owner; INCLUDE paths never become identifiers. */
+static int source_qualified_name(const char *s) {
+  const char *q=strchr(s,'\\');
+  if(!q)return simple_source_name(s);
+  char owner[128];size_t n=(size_t)(q-s);
+  if(!n||n>=sizeof(owner)||q[1]!='.'||!simple_source_name(q+2))return 0;
+  memcpy(owner,s,n);owner[n]=0;return simple_source_name(owner);
+}
+static int source_include_path(const char *s) {
+  if(!s||!*s||*s=='/')return 0;
+  const char *part=s;
+  for(const char *p=s;;++p) {
+    if(!*p||*p=='/') {
+      size_t n=(size_t)(p-part);
+      if(!n||(n==1&&*part=='.')||(n==2&&part[0]=='.'&&part[1]=='.'))return 0;
+      if(!*p)return 1;
+      part=p+1;
+    } else if(!((*p>='a'&&*p<='z')||(*p>='A'&&*p<='Z')||(*p>='0'&&*p<='9')||*p=='_'||*p=='-'||*p=='.'))return 0;
+  }
+}
+static int source_symbol_name(const M68kAcceptedSourceSymbol *s) {
+  return s->origin==2&&s->declaration_kind==M68K_RENDER_PLANNED_DECLARATION_INCLUDE?
+    source_include_path(s->name):source_qualified_name(s->name);
+}
+static const M68kAcceptedSourceSymbol *source_scope_owner(const M68kAcceptedSourceSymbol *s,
+    const M68kAcceptedSourceSymbol *symbols,size_t count) {
+  const char *q=strchr(s->name,'\\');if(!q)return NULL;
+  M68kAcceptedSourceSymbol key={0};size_t n=(size_t)(q-s->name);
+  if(n>=sizeof(key.name))return NULL;
+  memcpy(key.name,s->name,n);
+  const M68kAcceptedSourceSymbol *owner=bsearch(&key,symbols,count,sizeof(*symbols),source_symbol_compare);
+  return owner&&owner->origin==1&&s->origin==1&&owner->section==s->section&&owner->offset<s->offset?owner:NULL;
+}
 static int source_scalar_literal(const char *s) {
   if(*s=='-') ++s;
   int hex=*s=='$',binary=*s=='%';if(hex||binary) ++s;
@@ -822,11 +856,12 @@ static int source_symbols_resolve_mode(M68kAcceptedSourceGlobals *g,M68kAccepted
   if(ns&&!sorted)return -1;
   for(size_t i=0;i<ns;++i) {
     const M68kAcceptedSourceSymbol *s=symbols+i;
-    if(!memchr(s->name,0,sizeof(s->name)) || !simple_source_name(s->name) || (s->origin!=1 && s->origin!=2)) {free(sorted);return -1;}
+    if(!memchr(s->name,0,sizeof(s->name)) || !source_symbol_name(s) || (s->origin!=1 && s->origin!=2)) {free(sorted);return -1;}
     sorted[i]=*s;
   }
   if(ns)qsort(sorted,ns,sizeof(*sorted),source_symbol_compare);
   for(size_t i=1;i<ns;++i)if(!strcmp(sorted[i-1].name,sorted[i].name)){free(sorted);return -1;}
+  for(size_t i=0;i<ns;++i)if(strchr(sorted[i].name,'\\')&&!source_scope_owner(sorted+i,sorted,ns)){free(sorted);return -1;}
   for(size_t i=0;i<ns;++i)sorted[i].declaration_ordinal=0;
   for(size_t i=0;i<nu;++i){const M68kAcceptedSourceSymbolUse *u=uses+i;size_t cap=0;
     char *slot=source_symbol_slot(g,ins,ni,u,&cap);
@@ -1034,11 +1069,11 @@ static int source_generation_create(const M68kAcceptedSourceGlobals *in,
   for(size_t i=0;i<g.label_count;++i)for(size_t k=0;k<(l[i].has_storage_label?2U:1U);++k){
     M68kAcceptedSourceSymbol s={0};s.origin=1;s.section=l[i].source_section_index;s.offset=l[i].source_offset;
     const char *name=k?l[i].storage_name:l[i].name;
-    if(!simple_source_name(name))goto done;
+    if(!source_qualified_name(name))goto done;
     snprintf(s.name,sizeof(s.name),"%s",name);symbols[ns++]=s;
   }
   for(size_t i=0;i<g.declaration_count;++i){
-    if(d[i].kind==M68K_RENDER_PLANNED_DECLARATION_INCLUDE || !simple_source_name(d[i].name) || d[i].has_runtime_target)goto done;
+    if(!(d[i].kind==M68K_RENDER_PLANNED_DECLARATION_INCLUDE?source_include_path(d[i].name):source_qualified_name(d[i].name)) || d[i].has_runtime_target)goto done;
     M68kAcceptedSourceSymbol s={0};s.origin=d[i].has_source_target?1:2;
     if(s.origin==1){s.section=d[i].section_index;s.offset=d[i].offset;}
     else{s.declaration_kind=d[i].kind;s.declaration_ordinal=(uint32_t)i;
@@ -1051,6 +1086,7 @@ static int source_generation_create(const M68kAcceptedSourceGlobals *in,
   for(size_t i=0;i<ns;++i){if(unique&&!strcmp(symbols[unique-1].name,symbols[i].name)){
       if(!source_symbol_identity_equal(symbols+unique-1,symbols+i))goto done;
     }else symbols[unique++]=symbols[i];}ns=unique;
+  for(size_t i=0;i<ns;++i)if(strchr(symbols[i].name,'\\')&&!source_scope_owner(symbols+i,symbols,ns))goto done;
   /* Enumerate exactly the native fields consumed by this closed grammar. */
   for(uint32_t kind=1;kind<=4;++kind){size_t n=kind==1?g.expression_count:kind==2?g.declaration_count:kind==3?g.label_count:ni;
     for(size_t row=0;row<n;++row)for(uint32_t field=0;field<(kind==4?5U:kind==1?3U:2U);++field)
@@ -1173,6 +1209,21 @@ static int source_body_bindings_json(JsonBuilder *b,const M68kAcceptedSourceGene
   return json_builder_append(b,"]}");
 }
 
+static int source_bindings_json(JsonBuilder *b,const M68kAcceptedSourceGeneration *g) {
+  if(json_builder_append(b,",\"source_bindings\":{\"schema\":\"native-source-bindings-v1\",\"rows\":["))return -1;
+  size_t written=0;
+  for(size_t n=0;n<g->symbol_count;++n) {
+    const M68kAcceptedSourceSymbol *s=g->symbols+n;
+    const M68kAcceptedSourceSymbol *owner=source_scope_owner(s,g->symbols,g->symbol_count);
+    int include=s->origin==2&&s->declaration_kind==M68K_RENDER_PLANNED_DECLARATION_INCLUDE;
+    if(!owner&&!include)continue;
+    if((written++&&json_builder_append(b,","))||json_builder_appendf(b,"{\"symbol\":%zu,\"kind\":\"%s\"",n,include?"include":"local"))return -1;
+    if(owner&&json_builder_appendf(b,",\"owner_symbol\":%zu",(size_t)(owner-g->symbols)))return -1;
+    if(json_builder_append(b,"}"))return -1;
+  }
+  return json_builder_append(b,"]}");
+}
+
 static int source_generation_json_append(JsonBuilder *b,const M68kAcceptedSourceGeneration *generation,
     const M68kRenderPlan *identifiers,const SourceInstructionOwnership *ownership) {
   if(!generation||!b||!generation->owned_domains||generation->state==M68K_SOURCE_OUTPUT_UNKNOWN)return -1;
@@ -1210,7 +1261,7 @@ static int source_generation_json_append(JsonBuilder *b,const M68kAcceptedSource
   const M68kSourceBodySet *bodies=&generation->globals.source_bodies;
   if((generation->owned_domains&M68K_SOURCE_DOMAIN_BODIES) &&
       (json_builder_append(b,",") || source_bodies_json_append(b,bodies)))goto done;
-  if(source_body_bindings_json(b,generation))goto done;
+  if(source_body_bindings_json(b,generation)||source_bindings_json(b,generation))goto done;
   size_t owned=generation->owned_array_bytes;
   size_t arrays=6+(bodies->count!=0)+(bodies->owner_count!=0)+(bodies->relocation_count!=0);
   if(json_builder_appendf(b,",\"work\":{\"owned_array_requested_bytes\":%zu,\"symbols\":%zu,\"uses\":%zu,\"arrays\":%zu",owned,ns,nu,arrays))goto done;

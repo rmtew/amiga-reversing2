@@ -88,7 +88,8 @@ def disk_route(parent):
         _,root,paths,_=fixture(Path(folder),project_root=ROOT,target_name=root.name,main_data=raw,main_text=ASM,return_offset=6,
             main_metadata={**target_metadata_json_payload(TargetMetadata(target_type='raw_binary',entry_register_seeds=())),**FIELDS})
         try:
-            c=type(parent)(parent.origin,{'root':root,'target':root.name});c.requests=parent.requests;c.call('state',migrate_current_definitions=True,media_paths=paths)
+            from tests.restore_workflow.fixture import disk_session_fixture
+            c=type(parent)(parent.origin,disk_session_fixture(root,paths,member_id='main'));c.requests=parent.requests;c.call('state',migrate_current_definitions=True,media_paths=paths)
             namespace=c.ready()['revision']
             for child in root.iterdir():
                 if child.name=='.restore-current':continue

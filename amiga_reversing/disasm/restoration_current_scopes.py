@@ -28,6 +28,30 @@ def accepted_boundary(snapshot,offset):
     return span is not None and span['offset']==offset
 
 
+def accepted_scope_inputs(snapshot,offset):
+    """The native-proved qualified namespace, selected from primary facts."""
+    from amiga_reversing.tools import definition_owned_program as owned,definition_physical_policy as physical
+    from amiga_reversing.tools.definition_binding_program import SEP
+    name='policy/seeded_code_labels';key=owned.key(0,offset)
+    descriptor=snapshot.manifest['groups'][name]['chunks'].get(key)
+    rows=[snapshot.record(name,key,descriptor=descriptor)] if descriptor is not None else []
+    if len(rows)!=1 or '\\' in rows[0]['name']:raise ValueError('ambiguous current source namespace owner')
+    prefix=snapshot.owner+SEP+'namespace'+SEP+rows[0]['name']+'\\'
+    for _,claim in snapshot.store.items(snapshot.tree,prefix):
+        target=claim['target_subject']
+        if target[0]!='source' or target[1]!=0 or target[2]<=offset:raise ValueError('unresolved qualified namespace target')
+        child=owned.key(0,target[2]);d=snapshot.manifest['groups']['source_globals/labels']['chunks'][child]
+        if d.get('scope')!=[key,0]:raise ValueError('native qualified namespace owner differs')
+        owner_claim=snapshot.logical_namespace(rows[0]['name'])
+        if owner_claim is None or d.get('scope_binding')!=owner_claim['binding_subject']:raise ValueError('native local defining role differs')
+        policy=snapshot.manifest['groups'][name]['chunks'].get(child)
+        if policy is None:raise ValueError('qualified namespace lacks authored ownership')
+        row=snapshot.record(name,child,descriptor=policy)
+        if row['name']!=snapshot.record('source_globals/labels',child,descriptor=d)[0]['name']:raise ValueError('stale local source binding')
+        rows.append(row)
+    return {'seeded_code_labels':rows,'seeded_entities':physical.intersect(snapshot,'seeded_entities',0,offset,offset+1)}
+
+
 def plan(current,namespace,target_id,body,*,owner,subject,bounds):
     """Use namespace/label codecs and bounded views, not full projection or analysis."""
     LOADED_SOURCE.require_current()
@@ -48,18 +72,24 @@ def plan(current,namespace,target_id,body,*,owner,subject,bounds):
         if row['canonical_label_address_domain']!='source' or row['canonical_label_address']!=offset:
             raise ValueError('local scope requires a unique source-domain owner')
         owner_rows.append(inspected)
-    def policy(snapshot):return {k:snapshot.value('policy/'+k) if 'policy/'+k in snapshot.manifest['groups'] else []
+    def policy(snapshot):
+        if getattr(snapshot.store,'backend',None)=='append-first':return accepted_scope_inputs(snapshot,offset)
+        return {k:snapshot.value('policy/'+k) if 'policy/'+k in snapshot.manifest['groups'] else []
         for k in ('seeded_code_labels','seeded_entities')}
     origin=policy(namespace)
     live=origin if namespace is current else policy(current)
     family=imported_local_family(origin,live,owner_offset=offset,member_start=bounds[0],member_end=bounds[1],name=body.get('name'))
     desired=family['owner_name']
-    if any(desired in {r.get('name'),r.get('storage_name')} and
-           (r.get('source_section_index',0)!=0 or r.get('source_offset')!=offset)
-           for r in current.value('source_globals/labels')):
-        raise ValueError('source-local owner name collides with another accepted source identity')
-    if any(r['name']==desired for r in current.value('source_globals/declarations')):
-        raise ValueError('source-local owner name collides with an accepted declaration')
+    if getattr(current.store,'backend',None)=='append-first':
+        claim=current.logical_namespace(desired)
+        if claim is not None and claim['target_subject']!=['source',0,offset]:raise ValueError('source-local owner name collides with an accepted definition')
+    else:
+        if any(desired in {r.get('name'),r.get('storage_name')} and
+               (r.get('source_section_index',0)!=0 or r.get('source_offset')!=offset)
+               for r in current.value('source_globals/labels')):
+            raise ValueError('source-local owner name collides with another accepted source identity')
+        if any(r['name']==desired for r in current.value('source_globals/declarations')):
+            raise ValueError('source-local owner name collides with an accepted declaration')
     entries=[]
     def entry(at,parameters,inspected=None):
         # A proposal needs the ordinary row/catalog contract, not inspect's

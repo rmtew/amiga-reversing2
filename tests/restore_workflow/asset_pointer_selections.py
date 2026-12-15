@@ -99,7 +99,8 @@ def disk_route(parent):
         root=Path(tempfile.mkdtemp(prefix='restore_assets_',dir=ROOT/'targets'));root.rmdir()
         _,root,paths,_=fixture(Path(folder),project_root=ROOT,target_name=root.name)
         try:
-            c=type(parent)(parent.origin,{'root':root,'target':root.name});c.requests=parent.requests
+            from tests.restore_workflow.fixture import disk_session_fixture
+            c=type(parent)(parent.origin,disk_session_fixture(root,paths,member_id='palette'));c.requests=parent.requests
             c.call('state',migrate_current_definitions=True,media_paths=paths);base=c.ready()['revision']
             baseline=c.call('export',revision=base)['package'];before=validate_source_package(baseline)
             for mode,role in (('range','opaque_data'),('row','pointer_table')):

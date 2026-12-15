@@ -129,6 +129,8 @@ class AppendCurrent(cc.CurrentDefinitions):
         if dc.cb.native_backend_identity(dc.ROOT)['sha256']!=header['backend_sha256']:raise ValueError('append tool changed')
         resources.read(self.original,sha256=header['input']['sha256'],category='original-input')
         self.manifest={'schema':'append-logical-subject-v1','header':header,'groups':Groups(self),'revision':self.revision}
+        from .definition_binding_program import require_source_imports
+        require_source_imports(header.get('source_imports',[]))
         self._loaded={};self._prepared_root=False
     @property
     def owner_revision(self):
@@ -437,7 +439,7 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
         scope=None
         for key in sorted(order):
             row=rows[key][0] if mode=='site_rows' else rows[key]
-            if row.get('name') and not row['name'].startswith('.'):scope=key
+            if row.get('name') and not row['name'].startswith('.') and '\\' not in row['name']:scope=key
             metadata[key]['scope_key']=scope
     from . import definition_binding_program as bindings
     bindings.finish(owner,name,rows,metadata,result,current=current,plan=binding_plan,definition_outputs=definition_outputs)
@@ -480,6 +482,8 @@ def generation_records(document,owned_bodies,raw,*,current=None):
     contribution=sr.require_owned_source_contribution(document,owned_bodies,binding_input[0])
     from .definition_routine_index import APPEND_SCHEMA
     owner=document['member'];records={owner+SEP+'routine_extent_schema':APPEND_SCHEMA,owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}}
+    imports=bindings.source_imports(binding_plan)
+    if imports:records[owner+SEP+'header']['source_imports']=imports
     def add(name,value,mode=None,header=None,shape=None):
         if name in ('definitions/spans','definitions/labels'):value=sorted(value,key=lambda r:(r.get('section_index',0),r['offset']))
         if name=='source_policy_inputs' and isinstance(value,dict) and value.get('schema')=='restore-independent-data-policy-v1':

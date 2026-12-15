@@ -177,10 +177,11 @@ def real_server():
         httpd.shutdown();httpd.server_close();worker.join()
 
 
-def _serve_fresh(connection, profile_scope=False):
+def _serve_fresh(connection, profile_scope=False, include_root=None):
     # Spawn, not fork: no resident native artifacts or parent's disposable indexes.
     from tests.restore_workflow.scope import measured, set_phase
-    with watch_ordinary_work() as calls, (measured(read_sets=profile_scope=='read_sets') if profile_scope else contextlib.nullcontext({})) as scope, real_server() as origin:
+    sdk=(patch.object(c_backend,'_platform_include_dir_for_listing',lambda *args:Path(include_root)) if include_root is not None else contextlib.nullcontext())
+    with sdk, watch_ordinary_work() as calls, (measured(read_sets=profile_scope=='read_sets') if profile_scope else contextlib.nullcontext({})) as scope, real_server() as origin:
         from tests.restore_workflow.resource_control import ResourceControl
         control=ResourceControl()
         connection.send(origin)
@@ -200,11 +201,11 @@ def _serve_fresh(connection, profile_scope=False):
 
 
 @contextlib.contextmanager
-def fresh_server(*, profile_scope=False, scope_control=None):
+def fresh_server(*, profile_scope=False, scope_control=None, include_root=None):
     """A genuine new interpreter; statistics count real work, not fake results."""
     context = multiprocessing.get_context('spawn')
     parent, child = context.Pipe()
-    process = context.Process(target=_serve_fresh, args=(child,profile_scope))
+    process = context.Process(target=_serve_fresh, args=(child,profile_scope,include_root))
     process.start()
     child.close()
     statistics = {}

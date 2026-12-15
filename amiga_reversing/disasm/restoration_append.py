@@ -289,6 +289,14 @@ def execute(directory,target_id,body,*,project_root):
         if operation in ('interpret','interpret_batch'):
             for entry in (body.get('entries',[]) if operation=='interpret_batch' else [body]):
                 normal._check_source_context_bounds(entry.get('context'),(current.owner_bias,current.owner_bias+current.view_size))
+    if operation=='plan_local_scopes':
+        from . import restoration_current_scopes as scopes
+        revision=scopes.validate_request(body,current.owner,routing={'member_id','media_paths','input_mode','member_paths'})
+        namespace=current if revision==current.revision else current.store.open_current(revision=revision)
+        result=scopes.plan(current,namespace,selection_target,body,owner=current.owner,subject=current.revision,
+            bounds=(getattr(current,'owner_bias',0),getattr(current,'owner_bias',0)+getattr(current,'view_size',len(current.raw))))
+        normal._check_current_inspect(current)
+        return {**normal._revision(current),**result}
     if operation=='inspect':
         result=normal._inspect(current,selection_target,body)
         if getattr(current.store,'project',None) is not None:

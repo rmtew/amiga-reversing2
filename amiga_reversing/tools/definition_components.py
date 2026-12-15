@@ -2275,6 +2275,11 @@ class ComponentView(ImmutableDefinitionView):
                         raise ValueError("invalid source-scope owner index")
                     label = matches[0]
                     name = label.get("name", "")
+                    if nearest.get('scope_binding'):
+                        from .definition_binding_program import binding
+                        location,name=binding(self.current,nearest['scope_binding'])
+                        if location['target']!=['source',0,label.get('source_offset',0)]:
+                            raise ValueError('source-scope owner role differs')
                     if not name or name.startswith(".") or "\\" in name or label.get("source_offset", 0) > offset:
                         raise ValueError("invalid source-scope owner")
                     self._source_scopes.append((label.get("source_offset", 0), name[:63]))

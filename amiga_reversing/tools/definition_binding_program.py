@@ -23,6 +23,8 @@ def rprefix(owner,identity):return owner+SEP+'consumers'+SEP+identity+SEP
 
 def target_prefix(owner,section,offset):return owner+SEP+'targets'+SEP+f'{section:08x}:{offset:08x}'+SEP
 
+def namespace_prefix(owner,target):return owner+SEP+('source_import' if target[0]=='source-include' else 'namespace')+SEP
+
 def marker(owner):return owner+SEP+'binding_program'
 def unknown_prefix(owner):return owner+SEP+'binding_unknown'+SEP
 
@@ -44,6 +46,7 @@ def _scope(owner,current):return (str(current.store.root) if current is not None
 
 def definition_target(name,row):
     if name==LABELS:return ['source',row.get('source_section_index',0),row.get('source_offset',0)]
+    if row.get('kind')==4:return ['source-include',row['name']]
     if row.get('definition_subject'):return ['authored-declaration',row['definition_subject']]
     if row.get('definition_owner'):return ['program-declaration',row['definition_owner']]
     if row.get('has_source_target'):return ['source',row.get('section_index',0),row.get('offset',0)]
@@ -77,7 +80,7 @@ def definition(owner,name,key,row,current=None):
         selected=_frame().binding_owners.get((*_scope(owner,current),ident),(name,key,role))
         result[bkey(owner,ident)]={'group':selected[0],'key':selected[1],'role':selected[2],'target':target}
         claim={'binding_subject':ident,'target_subject':target}
-        result[owner+SEP+'namespace'+SEP+spelling]=claim
+        result[namespace_prefix(owner,target)+spelling]=claim
         if target[0]=='source':result[target_prefix(owner,*target[1:])+ident]=ident
     return ids,result
 
@@ -221,6 +224,56 @@ class AcceptedBindingInputs:
         return loc,definition_name(value['body'],loc['role']),value['body']
 
 
+def source_binding_contribution(generation):
+    """Typed native joins; source globals and imports have distinct roles."""
+    proof=generation.get('source_bindings')
+    if not isinstance(proof,dict) or proof.get('schema')!='native-source-bindings-v1' or not isinstance(proof.get('rows'),list):
+        raise ValueError('native source import/binding ownership unavailable')
+    symbols=generation['symbols'];expected={}
+    for n,symbol in enumerate(symbols):
+        if symbol['origin']==2 and symbol['declaration_kind']==4:expected[n]='include'
+        elif '\\' in symbol['name']:expected[n]='local'
+    seen=set();includes=[];locals_={}
+    for row in proof['rows']:
+        n=row.get('symbol')
+        if type(n) is not int or n in seen or n not in expected or row.get('kind')!=expected[n]:raise ValueError('missing/duplicate/foreign source binding')
+        seen.add(n)
+        if row['kind']=='include':
+            if set(row)!={'kind','symbol'}:raise ValueError('invalid native include ownership')
+            includes.append(symbols[n]['name'])
+        else:
+            owner=row.get('owner_symbol')
+            if set(row)!={'kind','symbol','owner_symbol'} or type(owner) is not int or not 0<=owner<len(symbols):raise ValueError('local owner import unavailable')
+            parent,child=symbols[owner],symbols[n]
+            if (child['origin']!=1 or parent['origin']!=1 or parent['section']!=child['section'] or parent['offset']>=child['offset'] or
+                    child['name'].partition('\\')[0]!=parent['name'] or '\\' in parent['name']):raise ValueError('local namespace owner/target differs')
+            locals_[n]=owner
+    if seen!=set(expected):raise ValueError('incomplete native source import/binding contribution')
+    return includes,locals_
+
+
+def source_imports(plan):
+    from amiga_reversing.disasm.source_package import source_include_inputs
+    if type(plan) is not NativePlan or plan not in _frame().binding_plans.get(_scope(plan.owner,plan.current),[]):raise ValueError('source import plan lifetime differs')
+    paths=plan.include_paths
+    if not paths:return []
+    root=dc.cb._platform_include_dir_for_listing('amiga-raw',dc.ROOT)
+    rows=source_include_inputs('',root,literal_paths=paths,
+        read=lambda path:resources.read(path,category='source-import'))
+    return [{'path':path,'size':len(data),'sha256':dc.sha(data)} for path,data,_ in rows]
+
+
+def require_source_imports(rows):
+    root=dc.cb._platform_include_dir_for_listing('amiga-raw',dc.ROOT).resolve()
+    seen=set()
+    from amiga_reversing.disasm.source_package import _path
+    for row in rows:
+        if set(row)!={'path','size','sha256'} or row['path'] in seen:raise ValueError('invalid source import identity')
+        seen.add(row['path']);path=(root/_path(row['path'])).resolve()
+        if not path.is_relative_to(root):raise ValueError('source import escapes configured SDK')
+        resources.read(path,size=row['size'],sha256=row['sha256'],category='source-import')
+
+
 def body_binding_uses(generation):
     """Consume native source-site import classification, never parse spelling."""
     bodies=generation.get('body_units',[])
@@ -255,6 +308,7 @@ def body_binding_uses(generation):
 class NativePlan:
     def __init__(self,owner,generation,types,current=None,*,owns_definitions=False,inputs=None,declaration_producers=None):
         from .definition_append_current import stable_key,canonical_declaration
+        self.include_paths,self.local_symbols=source_binding_contribution(generation)
         body_uses,unknown_bodies=body_binding_uses(generation)
         native_uses=(*generation['uses'],*body_uses)
         slots=set()
@@ -347,6 +401,8 @@ class NativePlan:
             row=rows[use['row']];key=(row.get('source_section_index',row.get('section_index',0)),row.get('source_offset',0))
             self.cells[key].append((use,self.ids[use['symbol']]))
         self.global_names_complete=self.complete_names
+        self.scope_owners={self.ids[child]:generation['symbols'][parent] for child,parent in self.local_symbols.items()}
+        self.scope_bindings={self.ids[child]:self.ids[parent] for child,parent in self.local_symbols.items()}
         self.positions=sorted(self.cells)
         self.instructions={(r.get('source_section_index',0),r.get('source_offset',0)):r for r in generation['instructions']}
     def nominal_uses(self,name):
@@ -511,21 +567,27 @@ def require_definition_outputs(current,changes):
         target=definition_target(location['group'],row)
         if target!=location['target']:raise ValueError('owned definition target differs')
         return spelling,{'binding_subject':ident,'target_subject':target}
-    namespace=owner+SEP+'namespace'+SEP
+    namespaces=(owner+SEP+'namespace'+SEP,owner+SEP+'source_import'+SEP)
     for key,value in changes.items():
-        if key.startswith(namespace):
+        namespace=next((p for p in namespaces if key.startswith(p)),None)
+        if namespace is not None:
             ident=value['binding_subject'] if value is not None else (before(key) or {}).get('binding_subject')
             resolved=definition(ident) if ident else None
             if value is not None:
-                if resolved!=(key[len(namespace):],value):raise ValueError('namespace lacks its exact defining output')
+                if resolved!=(key[len(namespace):],value) or namespace!=namespace_prefix(owner,value['target_subject']):raise ValueError('namespace lacks its exact defining output')
             elif resolved is not None and resolved[0]==key[len(namespace):]:
                 raise ValueError('namespace removal retains a defining output')
         elif value is not None and any(key.startswith(rk(owner,family,'')) for family in DEFINITIONS):
             if 'alias_of' in value['header']:continue
             for ident in value['header'].get('binding_ids',{}).values():
                 resolved=definition(ident)
-                if resolved is None or after(namespace+resolved[0])!=resolved[1]:
+                if resolved is None or after(namespace_prefix(owner,resolved[1]['target_subject'])+resolved[0])!=resolved[1]:
                     raise ValueError('defining output lacks complete namespace contribution')
+                if key.startswith(rk(owner,LABELS,'')) and resolved is not None and '\\' in resolved[0]:
+                    parent=value['header'].get('scope_binding');owner_definition=definition(parent) if parent else None
+                    target=resolved[1]['target_subject']
+                    if owner_definition is None or owner_definition[0]!=resolved[0].partition('\\')[0] or owner_definition[1]['target_subject'][:2]!=target[:2] or owner_definition[1]['target_subject'][2]>=target[2]:
+                        raise ValueError('local defining output lacks exact namespace owner')
 
 def full_input(document,current=None):
     from . import source_definition_records as sr,source_symbol_program as symbols
@@ -568,6 +630,20 @@ def finish(owner,name,rows,metadata,result,*,current=None,plan=None,definition_o
                     else:
                         index,field=role.split(':');value[int(index)].pop(field,None)
             if references:m['binding_name_refs']=references
+            if name==LABELS and plan is not None:
+                parents=[plan.scope_owners[i] for i in ids.values() if i in plan.scope_owners]
+                if parents:
+                    if any((p['section'],p['offset'])!=(parents[0]['section'],parents[0]['offset']) for p in parents):raise ValueError('ambiguous native local source owner')
+                    m['scope_key']=owned.key(parents[0]['section'],parents[0]['offset'])
+                    subjects={plan.scope_bindings[i] for i in ids.values() if i in plan.scope_bindings}
+                    if len(subjects)!=1:raise ValueError('ambiguous native local defining role')
+                    m['scope_binding']=subjects.pop()
+            elif name==LABELS and current is not None and any('\\' in r.get('name','') for r in row):
+                prior=current.access.metadata(current.tree,rk(owner,name,key))
+                if not isinstance(prior,dict) or prior.get('scope_key') is None:raise ValueError('qualified source lacks accepted owner contribution')
+                m['scope_key']=prior['scope_key']
+                if not prior.get('scope_binding'):raise ValueError('local source owner role unavailable')
+                m['scope_binding']=prior['scope_binding']
             if name==LABELS:
                 for item in value:
                     if item.get('identifier_definition'):item['identifier_definition'].pop('spelling',None)
@@ -692,6 +768,27 @@ class AcceptedBindingReplacement:
         return True
 
 
+class AcceptedLocalBinding:
+    """Exact native defining-role loan for the shared authored reducer."""
+    def __init__(self,current,policy,offset,parent,subject):
+        self.current,self.frame,self.root=current,_frame(),current.root_binding
+        self.policy,self.offset,self.parent,self.subject=policy,offset,parent,subject
+    def require(self,metadata,payload,binary_source):
+        from .definition_owned_program import key
+        current=self.current;label=payload['label']
+        if _frame() is not self.frame or current.root_binding!=self.root or metadata is not self.policy.metadata:
+            raise ValueError('local binding lifetime/root/policy differs')
+        at=label.get('owner_offset');d=current.manifest['groups'][LABELS]['chunks'][key(0,self.offset)]
+        if label.get('scope')!='local' or label.get('hunk',0)!=0 or label.get('addr')!=self.offset or type(at) is not int or d.get('scope')!=[key(0,at),0] or d.get('scope_binding')!=self.parent:
+            raise ValueError('local binding source/owner claim differs')
+        parent,name=binding(current,self.parent);child,old=binding(current,self.subject)
+        if parent['target']!=['source',0,at] or child['target']!=['source',0,self.offset] or old.partition('\\')[0]!=name:
+            raise ValueError('local binding defining roles differ')
+        rows=[r for r in metadata.seeded_code_labels if r.hunk==0 and r.addr==at]
+        if len(rows)!=1 or rows[0].name!=name:raise ValueError('local namespace policy owner is incomplete')
+        return True
+
+
 def naming_inputs(current,offset,runtime):
     from .definition_append_current import sk,rk
     from . import definition_owned_program as owned,definition_physical_policy as physical,definition_policy_records as policies
@@ -714,6 +811,14 @@ def naming_inputs(current,offset,runtime):
     if spec['mode']!='scalar' or not current.access.metadata(current.tree,rk(current.owner,'policy/suppressed_seeded_items','$')).get('complete_empty'):
         raise ValueError('suppressed source names require explicit producer closure')
     before['suppressed_seeded_items']=[]
+    # A qualified source site imports exactly its native-certified owner. This
+    # is not nearest-label discovery or a whole policy family materialization.
+    d=current.manifest['groups'][LABELS]['chunks'].get(owned.key(0,offset))
+    scope=d.get('scope') if d else None
+    if scope is not None and scope[0]!=owned.key(0,offset):
+        parent=current.manifest['groups']['policy/seeded_code_labels']['chunks'].get(scope[0])
+        if parent is None:raise ValueError('native local owner lacks authored namespace')
+        before['seeded_code_labels'].append(current.record('policy/seeded_code_labels',scope[0],descriptor=parent))
     return before
 
 
@@ -753,15 +858,30 @@ def prepare_rename(current,directory,source,intents,comments,pending):
     ident=descriptor.get('binding_ids',{}).get('0:'+field)
     if not ident:raise ValueError('label has no stable binding subject')
     new=request['name'];old=label[field]
-    if new==old:raise ValueError('binding spelling unchanged')
+    local=request.get('scope')=='local'
+    if not local and current.store.subtree(current.tree,current.owner+SEP+'namespace'+SEP+old+'\\') is not None:
+        raise ValueError('joint source namespace replacement required for owner rename')
+    if local:
+        import re
+        at=request.get('owner_offset')
+        if type(at) is not int or descriptor.get('scope')!=[owned.key(0,at),0] or at>=offset or not re.fullmatch(r'\.[A-Za-z_][A-Za-z0-9_]*',new):
+            raise ValueError('local rename lacks its exact native namespace owner')
+        parent_id=descriptor.get('scope_binding')
+        if parent_id is None:raise ValueError('native local owner role unavailable')
+        location,parent_name=binding(current,parent_id)
+        if location['target']!=['source',0,at] or '\\' in parent_name or old.partition('\\')[0]!=parent_name:
+            raise ValueError('stale or ambiguous local namespace binding')
+        new=parent_name+'\\'+new
+    if new==old and not local:raise ValueError('binding spelling unchanged')
     destination=current.logical_namespace(new)
-    if destination is not None:raise DefinitionDependencyConflict(['occupied destination name '+new])
+    if destination is not None and (new!=old or destination['binding_subject']!=ident):raise DefinitionDependencyConflict(['occupied destination name '+new])
     empty=('custom_structs','entry_register_seeds','function_summaries','runtime_observation_views','runtime_data_ranges','memory_regions')
     before=naming_inputs(current,offset,label.get('runtime_address',offset))
     identities={k:dc.sha(dc.canonical(before[k])) for k in LABEL_DATA_POLICY_KEYS}
     policy=PolicyInputs(before,before,{},identities)
     fields=reduce_definition_label_intent(directory,policy.metadata,intents[0][1],binary_source=source,
-        intent_identity='current_definition:'+current.revision,policy_scope=policy)
+        intent_identity='current_definition:'+current.revision,policy_scope=policy,
+        local_binding=AcceptedLocalBinding(current,policy,offset,parent_id,ident) if local else None)
     if len(fields)!=1 or next(iter(fields)) not in NAMING:raise ValueError('naming intent changes semantic owner/extent; broader producer required')
     if 'seeded_entities' in fields:
         a,b=before['seeded_entities'],fields['seeded_entities']

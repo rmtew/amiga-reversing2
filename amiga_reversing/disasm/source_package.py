@@ -48,7 +48,7 @@ def _path(value: object) -> str:
     return value
 
 
-def collect_package_includes(source_text: str, include_root: Path, *, provided: dict[str, bytes] | None = None) -> list[dict[str, Any]]:
+def source_include_inputs(source_text: str, include_root: Path, *, provided: dict[str, bytes] | None = None, literal_paths=(), read=None):
     """Collect literal SDK INCLUDE dependencies using the configured include root.
 
     This does not interpret data or change the rendered source. Conditional
@@ -60,10 +60,11 @@ def collect_package_includes(source_text: str, include_root: Path, *, provided: 
         if not isinstance(data,bytes):raise ValueError('Provided INCLUDE must be bytes')
         if (include_root/name).exists():raise ValueError('Provided INCLUDE may not shadow the configured SDK')
     pending = [source_text]
-    found: dict[str, dict[str, Any]] = {}
+    paths = list(literal_paths)
+    found = {}
     root = include_root.resolve()
-    while pending:
-        text = pending.pop()
+    while pending or paths:
+        text = pending.pop() if pending else ""
         for line in text.splitlines():
             directive = re.match(r"^\s*include\s+(.+)$", line, re.IGNORECASE)
             if directive is None:
@@ -71,18 +72,24 @@ def collect_package_includes(source_text: str, include_root: Path, *, provided: 
             match = re.fullmatch(r'''(["'])([^"'\r\n]+)\1\s*(?:;.*)?''', directive[1])
             if match is None:
                 raise ValueError("Package requires literal quoted INCLUDE paths")
-            path = _path(match[2])
+            paths.append(match[2])
+        while paths:
+            path = _path(paths.pop())
             if path in found:
                 continue
             resolved = (root / path).resolve()
             if not resolved.is_relative_to(root):
                 raise ValueError("INCLUDE dependency escapes configured SDK root")
-            data = provided[path] if path in provided else resolved.read_bytes()
+            data = provided[path] if path in provided else (read(resolved) if read is not None else resolved.read_bytes())
             provenance = 'provided-application-source' if path in provided else 'configured-platform-sdk'
-            found[path] = {"path": path, "data_hex": data.hex(), "kind": "include",
-                           "size": len(data), "provenance": provenance}
+            found[path] = (path,data,provenance)
             pending.append(data.decode("latin-1"))
     return [found[path] for path in sorted(found)]
+
+
+def collect_package_includes(source_text: str, include_root: Path, *, provided: dict[str,bytes] | None = None) -> list[dict[str,Any]]:
+    return [{'path':path,'data_hex':data.hex(),'kind':'include','size':len(data),'provenance':provenance}
+        for path,data,provenance in source_include_inputs(source_text,include_root,provided=provided)]
 
 
 def collect_native_package_includes(payload: dict[str, Any], include_root: Path) -> list[dict[str, Any]]:

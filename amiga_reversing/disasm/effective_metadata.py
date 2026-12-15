@@ -382,7 +382,7 @@ LABEL_DATA_POLICY_KEYS=frozenset(('target_type','seeded_code_labels','absolute_c
 LABEL_DATA_POLICY_EMPTY=frozenset(('data_block_layouts','suppressed_seeded_items'))
 
 
-def reduce_definition_label_intent(target_dir, metadata, payload, *, binary_source, intent_identity, policy_scope=None):
+def reduce_definition_label_intent(target_dir, metadata, payload, *, binary_source, intent_identity, policy_scope=None, local_binding=None):
     """One exact current label action through the existing label projector.
 
     Physical owner expansion needs its independent assertion inputs; callers
@@ -409,7 +409,9 @@ def reduce_definition_label_intent(target_dir, metadata, payload, *, binary_sour
     payload = copy.deepcopy(payload)
     validate_manual_action_payload(payload)
     if payload['label'].get('scope', 'global') != 'global':
-        raise ValueError('wider label analysis required: source-local ownership')
+        from amiga_reversing.tools.definition_binding_program import AcceptedLocalBinding
+        if type(local_binding) is not AcceptedLocalBinding:raise ValueError('wider label analysis required: source-local ownership')
+        local_binding.require(metadata,payload,binary_source)
     payload['label'].update(label_id=intent_identity, _current_definition_intent=True)
     identity = build_target_identity(binary_source)
     projection = _reduce_action_records(Path(target_dir), pinned_target_identity=identity,
