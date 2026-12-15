@@ -133,12 +133,12 @@ def test_normal_new_physical_reader_refuses_staged_preimage_without_losing_foreg
             cold=Session(fresh,f);cases.undo(cold,foreground['action']);assert cold.ready()['revision']==base
 
 
-def test_incomplete_after_contribution_refuses_without_owner_replay_and_preserves_note(monkeypatch):
+def test_incomplete_after_contribution_refuses_without_owner_replay_and_preserves_note(monkeypatch,record_property):
     from amiga_reversing.tools.definition_type_scopes import WiderAnalysisRequired
     from amiga_reversing.tools.definition_append_current import AppendCurrent
     entered,release=Event(),Event();kernel=records.reconcile_owned_binding;calls=[]
     def missing(*args,**kw):
-        kernel(*args,**kw);calls.append(True);entered.set();assert release.wait(30)
+        value=kernel(*args,**kw);calls.append(value[1]);entered.set();assert release.wait(30)
         raise WiderAnalysisRequired('injected incomplete after-state contribution')
     def no_document(*args,**kw):raise AssertionError('incomplete accepted output attempted owner replay')
     with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as f,real_server() as origin:
@@ -151,13 +151,16 @@ def test_incomplete_after_contribution_refuses_without_owner_replay_and_preserve
                 'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'},wait_ready=False)
             assert entered.wait(15)
             try:
-                foreground=cases.mutate(other,'comment.add',{'text':'Retained while after-state ownership is incomplete.'},offset=12)
+                foreground=cases.mutate(other,'comment.edit',{'text':'Retained while after-state ownership is incomplete.'},offset=12)
                 view=other.call('inspect',source_offset=12,expected_revision=foreground['revision'],include_outgoing_references=True)
             finally:release.set()
-            with pytest.raises(cases.OperationRefusal,match='accepted physical producer output is incomplete'):c.complete(pending)
-        assert calls==[True] and c.ready()['revision']==foreground['revision']
+            with pytest.raises(cases.OperationRefusal,match='accepted physical producer output is incomplete') as refused:c.complete(pending)
+        assert len(calls)==1 and c.ready()['revision']==foreground['revision']
         assert c.call('inspect',source_offset=12,expected_revision=foreground['revision'],include_outgoing_references=True)==view
         cases.undo(c,foreground['action']);assert c.ready()['revision']==base
+        record_property('incomplete_after',json.dumps({'fault':'injected ownership refusal after actual native output',
+            'native_work':calls[0],'failed_job_discarded':refused.value.payload['discarded_work'],
+            'failed_job_retried':refused.value.payload['retried_work'],'foreground_note_preserved':True,'exact_inverse':True}))
 
 
 @pytest.mark.parametrize('after_native',[False,True],ids=['before-native','after-native'])
