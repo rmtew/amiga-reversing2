@@ -24,6 +24,14 @@ def rprefix(owner,identity):return owner+SEP+'consumers'+SEP+identity+SEP
 def target_prefix(owner,section,offset):return owner+SEP+'targets'+SEP+f'{section:08x}:{offset:08x}'+SEP
 
 def marker(owner):return owner+SEP+'binding_program'
+def unknown_prefix(owner):return owner+SEP+'binding_unknown'+SEP
+
+def state(current):
+    value=current.store.get(current.tree,marker(current.owner))
+    if value is None:return None
+    if value.get('coverage')!='owned-sites-v1':raise ValueError('binding contributions require fresh admission')
+    unknown=current.store.subtree(current.tree,unknown_prefix(current.owner))
+    return {**value,'source_names':'unknown' if value.get('global_names')!='complete' or unknown is not None else 'complete'}
 
 def _frame():
     resources.read(LOADED_SOURCE.path,sha256=LOADED_SOURCE.sha256,category='tool-source')
@@ -151,7 +159,11 @@ def uses(value):
     return found
 
 def routes(owner,key,value):
-    return {rprefix(owner,ident)+key:dc.sha(dc.canonical(slots)) for ident,slots in uses(value).items()}
+    result={rprefix(owner,ident)+key:dc.sha(dc.canonical(slots)) for ident,slots in uses(value).items()}
+    coverage=value[6].get('binding_coverage')
+    if coverage not in ('complete','unknown'):raise ValueError('source producer naming coverage absent')
+    if coverage=='unknown':result[unknown_prefix(owner)+key]={'state':'unknown','source_meaning':dc.sha(dc.canonical(value))}
+    return result
 
 class AcceptedBindingInputs:
     """One exact input-definition loan shared by a generation's producers.
@@ -163,7 +175,7 @@ class AcceptedBindingInputs:
     def __init__(self,current):
         self.current=current;self.frame=_frame();self.pin=current.root_binding
         self.headers={};self.locations={};self.imports={};self.definitions={}
-        self.coverage=current.store.get(current.tree,marker(current.owner))
+        self.coverage=state(current)
         self.closed=False
     def require(self,current):
         if self.closed or current is not self.current or _frame() is not self.frame or current.root_binding!=self.pin:
@@ -292,6 +304,7 @@ class NativePlan:
             rows=generation['instructions'] if kind==4 else generation['globals']['expressions']
             row=rows[use['row']];key=(row.get('source_section_index',0),row.get('source_offset',0))
             self.cells[key].append((use,self.ids[use['symbol']]))
+        self.global_names_complete=self.complete_names
         self.positions=sorted(self.cells)
         self.instructions={(r.get('source_section_index',0),r.get('source_offset',0)):r for r in generation['instructions']}
     def nominal_uses(self,name):
@@ -348,27 +361,29 @@ class NativePlan:
 
 def register(current,programs,policies,*,inputs=None):
     if not hasattr(current,'store') or getattr(current.store,'backend',None)!='append-first':return ()
-    state=inputs.coverage if inputs is not None else current.store.get(current.tree,marker(current.owner))
-    if state is None or state.get('source_names')!='complete':return ()
+    coverage=inputs.coverage if inputs is not None else state(current)
+    if coverage is None or coverage.get('source_names')!='complete':return ()
     if not programs:return ()
     plans=_frame().binding_plans.setdefault(_scope(current.owner,current),[])
     added=[NativePlan(current.owner,program,policy['custom_structs'],current,inputs=inputs) for program,policy in zip(programs,policies,strict=True)]
     plans.extend(added);return tuple(added)
 
 def normalize(owner,value,current=None,plan=None):
-    state=current.store.get(current.tree,marker(owner)) if current is not None else None
-    if (plan is not None and not plan.complete_names or
-            current is not None and state is not None and state.get('source_names')!='complete'):
-        # The existing owned-body/source producer remains authoritative for
-        # unclassified domains. No normalized-reference or reverse-completeness
-        # permission is granted; normal naming explicitly refuses this state.
-        if value[6].get('binding_schema'):raise ValueError('mixed binding coverage requires a complete producer')
-        return value
+    if plan is not None:
+        point=(value[0],value[1])
+        opaque=(point in plan.unknown_bodies or
+            any(u['kind']==4 and u['field'] in (3,4) for u,_ in plan.cells.get(point,[])))
+        if opaque:
+            result=copy.deepcopy(value);result[6]['binding_coverage']='unknown'
+            result[6].pop('binding_schema',None);result[6].pop('binding_uses',None)
+            return result
+        result=plan.normalize(value);result[6]['binding_coverage']='complete';return result
     candidates=[plan] if plan is not None else _frame().binding_plans.get(_scope(owner,current),[])
     errors=[]
     for candidate in reversed(candidates):
         if value[3]==1 and (value[0],value[1]) not in candidate.instructions:continue
-        try:return candidate.normalize(value)
+        try:
+            result=candidate.normalize(value);result[6]['binding_coverage']='complete';return result
         except (ValueError,KeyError) as error:errors.append(str(error))
     if value[6].get('binding_schema')==SCHEMA:
         refs=value[6].get('binding_uses',[])
@@ -472,6 +487,7 @@ def full_input(document,current=None):
         # native instruction/expression slots. Exact payload coverage alone
         # cannot turn their missing reverse ownership into complete-empty.
         plan.complete_names=False
+        if base.get('slots') or base.get('groups') or presentation.get('absolute_ranges') or presentation.get('semantic_uses'):plan.global_names_complete=False
     _frame().binding_plans.setdefault(_scope(document['member'],current),[]).append(plan)
     return plan,(generation,program,keep)
 
@@ -620,8 +636,8 @@ def prepare_rename(current,directory,source,intents,comments,pending):
     from .source_symbol_program import PolicyInputs
     from amiga_reversing.disasm.effective_metadata import reduce_definition_label_intent,LABEL_DATA_POLICY_KEYS
     if comments or len(intents)!=1 or intents[0][0]!='label.rename':raise ValueError('binding replacement requires one authored naming intent')
-    state=current.store.get(current.tree,marker(current.owner))
-    if state is None or state.get('source_names')!='complete' or state.get('runtime_references')!='complete_empty':
+    coverage=state(current)
+    if coverage is None or coverage.get('source_names')!='complete' or coverage.get('runtime_references')!='complete_empty':
         raise ValueError('unknown source-name/runtime contribution; explicit wider producer required')
     request=intents[0][1]['label'];domain=request.get('address_domain','source');address=request['addr']
     offset=address if domain=='source' else address-current.manifest['header']['context']['load_address']

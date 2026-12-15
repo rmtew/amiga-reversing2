@@ -708,6 +708,16 @@ def _selected_rows(current,name,spans):
                 chosen[k]=(d,value);offset=d['end']
         return [primary.unit(v) for _,v in sorted(chosen.values(),key=lambda p:p[1][1])],{k:d for k,(d,_) in chosen.items()}
     group=current.manifest['groups'][name]
+    if hasattr(current,'logical_claim'):
+        if group.get('logical_mode') not in ('site_rows','control_sites'):
+            raise ValueError('physical participant requires owned coordinate contributions: '+name)
+        chosen={}
+        for section,start,end in spans:
+            for p in prefixes(start,end):
+                for k,d in group['chunks'].prefix_items(f'{section:08x}:'+p):chosen[k]=d
+        rows=[]
+        for k,d in sorted(chosen.items()):rows.extend(current.record(name,k,descriptor=d))
+        return rows,chosen
     if group['kind']=='value':
         value=current._chunk(name,group['object'])
         if value:raise ValueError('selected source family needs keyed admission: '+name)
@@ -801,6 +811,11 @@ class AcceptedPhysicalBinding:
         from amiga_reversing.disasm.target_metadata import TargetMetadata,target_metadata_json_payload
         from amiga_reversing.disasm.effective_metadata import reduce_definition_layout_intent
         self.current=current;self.raw=current.raw;self.directory=directory;self.source=source
+        if hasattr(current,'logical_claim'):
+            from . import definition_physical_participant as participant
+            self.projected_claims=lambda c,spans:participant.projected_claims(self,c,spans)
+            participant.prepare_input(self,current,parameters,directory,source)
+            return
         g=require(current);header=current.manifest['header'];groups=current.manifest['groups']
         from . import definition_owned_program as primary
         if not primary.present(current):raise scopes.WiderAnalysisRequired('source producer coverage requires wider generation')
@@ -948,6 +963,9 @@ class AcceptedPhysicalBinding:
         check(current,self.claims)
 
     def require(self,before,candidate):
+        if getattr(self,'primary',False):
+            from .definition_physical_participant import require_input
+            return require_input(self,before,candidate)
         from . import definition_policy_records as policies
         if before is not self.before or candidate is not self.candidate:raise ValueError('selected physical input lifetime/subject changed')
         check(self.current,self.claims);policies.check_reads(self.current,self.policy_reads)
@@ -960,6 +978,9 @@ class AcceptedPhysicalBinding:
         return value
 
     def require_namespace(self,document):
+        if getattr(self,'primary',False):
+            from .definition_physical_participant import namespace
+            return namespace(self,document)
         from amiga_reversing.disasm.restoration_owner_composition import _namespace
         for name,meaning in _namespace(document).items():
             if name not in self.claims['namespace']:
@@ -1138,6 +1159,19 @@ def save(current,directory,source,intents,comments,pending):
     if current.manifest['groups'].get(GROUP,{}).get('owner_policy_schema')!=SCHEMA:
         raise WiderAnalysisRequired('physical authority needs explicit admission or wider generation')
     started=time.perf_counter()
+    if hasattr(current,'logical_claim'):
+        from .definition_physical_participant import prepare_result
+        inputs=AcceptedPhysicalBinding(current,intents[0][1],directory,source)
+        artifact,captured,_=checkpoint.reconcile_artifact(inputs.candidate,current.original,accepted_preimage=inputs.before,accepted_inputs=inputs)
+        with contextlib.closing(artifact):profile=dict(artifact._definition_profile)
+        batch,work=prepare_result(inputs,captured['accepted_program_replacement'],comments)
+        if comments:raise WiderAnalysisRequired('physical annotation contribution not admitted')
+        changed=current.publish_batch(batch)
+        profile['ordinary_work']={**work,'materialized_definition_rows':sum(len(v) for v in inputs.before['definitions'].values()),'accepted_cfg_input_instructions':len(inputs.sites)}
+        profile['subject_accepted_instructions']=len(inputs.sites)
+        pending.update(outcome='accepted',result_revision=changed.revision,reconciled_components=len(batch.native_results),reconciliation=profile,seconds=time.perf_counter()-started)
+        changed.intent_details=[]
+        return changed
     with cc.object_access(current.store.root) as objects:
         try:inputs=AcceptedPhysicalBinding(current,intents[0][1],directory,source)
         except ValueError as error:

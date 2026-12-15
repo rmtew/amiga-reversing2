@@ -134,7 +134,8 @@ class MutationBatch:
         if len({g.path for g in groups})!=len(groups):raise ValueError('duplicate mutation family')
         if not groups and not annotations:
             from .definition_binding_program import AcceptedBindingReplacement
-            if len(native_results)!=1 or type(native_results[0]) is not AcceptedBindingReplacement:
+            from .definition_physical_participant import Result as PhysicalResult
+            if len(native_results)!=1 or type(native_results[0]) not in (AcceptedBindingReplacement,PhysicalResult):
                 raise ValueError('empty mutation lacks an owned binding result')
         if any(g.owner!=owner(current) or g.revision!=current.revision or g.pin!=current.root_binding for g in groups):
             raise ValueError('mixed prepared owners/revisions')

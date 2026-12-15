@@ -22,7 +22,7 @@ PROOFS='accepted_source_dependencies'
 SCHEMA='accepted-source-sites-v1'
 KINDS=('instruction','platform_opcode','relocation_anchor','relocation','structured_data','string','bytes','reserve')
 LEGACY=frozenset(('source_selections','source_globals/expressions','source_dependency_rows'))
-IDENTITY=frozenset(('identifier_contribution','source_symbol_row','complete_source_definition','schema','binding_schema','binding_uses'))
+IDENTITY=frozenset(('identifier_contribution','source_symbol_row','complete_source_definition','schema','binding_schema','binding_uses','binding_coverage'))
 BODY=frozenset(('selected_owner','fragment_context_owner','relocation'))
 
 
@@ -45,7 +45,7 @@ def _payload(unit,expressions):
     if kind not in KINDS or unit.get('unsupported'):
         raise ValueError('unknown accepted source producer')
     allowed={'section_index','source_offset','source_size','kind','instruction_definition',
-             'selected_owner','fragment_context_owner','relocation','identifier_contribution','source_symbol_row','complete_source_definition','schema','binding_schema','binding_uses'}
+             'selected_owner','fragment_context_owner','relocation','identifier_contribution','source_symbol_row','complete_source_definition','schema','binding_schema','binding_uses','binding_coverage'}
     if set(unit)-allowed:raise ValueError('unclassified accepted source cell fields: '+','.join(sorted(set(unit)-allowed)))
     if unit.get('schema') not in (None,'restore-source-selection-review-v1'):raise ValueError('unknown source selection schema')
     if kind=='instruction':
@@ -81,7 +81,7 @@ def unit(value):
     if not isinstance(identity,dict) or set(identity)-IDENTITY or not isinstance(payload,dict):
         raise ValueError('unknown accepted source cell identity/payload')
     if kind!=1 and set(payload)-BODY:raise ValueError('unknown accepted body payload')
-    row={'section_index':section,'source_offset':offset,'source_size':size,'kind':KINDS[kind-1],**{k:v for k,v in identity.items() if k not in ('binding_schema','binding_uses')}}
+    row={'section_index':section,'source_offset':offset,'source_size':size,'kind':KINDS[kind-1],**{k:v for k,v in identity.items() if k not in ('binding_schema','binding_uses','binding_coverage')}}
     if kind==1:row['instruction_definition']=payload
     else:row.update(payload)
     _payload(row,expressions)

@@ -302,7 +302,7 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         intents=callable_inputs.resolve_intents(current,intents)
         from amiga_reversing.tools import definition_physical_policy as physical
         from amiga_reversing.tools.definition_type_scopes import WiderAnalysisRequired
-        if getattr(current.store,'backend',None)!='append-first' and not prepare_only and len(intents)==1 and intents[0][0]=='target.data_block.element.set':
+        if not prepare_only and len(intents)==1 and intents[0][0]=='target.data_block.element.set':
             try:return physical.save(current,directory,source,intents,comments,pending)
             except WiderAnalysisRequired as refusal:pending['keyed_physical_refusal']=str(refusal)
         from amiga_reversing.tools import definition_type_scopes

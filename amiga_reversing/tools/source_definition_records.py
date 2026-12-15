@@ -2134,9 +2134,15 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
         if accepted_inputs is not None:value=accepted_inputs.resolve_output(value)
         return value
     a,b=(named(p['generation']) for p in result['programs'])
+    if accepted_inputs is not None and getattr(accepted_inputs,'primary',False):
+        from .definition_physical_participant import capture_output
+        capture_output(accepted_inputs,result,a,b,observed)
     def strip_unit(u):return {k:v for k,v in u.items() if k not in ('schema','complete_source_definition','identifier_contribution')}
     if [strip_unit(u) for u in previous]!=[strip_unit(u) for u in a['units']]:raise ValueError('owned program source preimage differs')
     def key(family,r):
+        if family=='declarations' and accepted_inputs is not None and getattr(accepted_inputs,'primary',False):
+            from .definition_append_current import declaration_key
+            return declaration_key(r)
         if family=='expressions':return (r.get('source_section_index',0),r.get('source_offset',0),r['kind'],r.get('operand_index',0))
         if family=='labels':return (r.get('source_section_index',0),r.get('source_offset',0))
         return (r['kind'],r.get('section_index',0),r.get('offset',0),r.get('nominal_type_plus_one',0),r.get('nominal_field_plus_one',0))

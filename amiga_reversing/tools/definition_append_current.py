@@ -252,13 +252,21 @@ class AppendCurrent(cc.CurrentDefinitions):
             for k in parts[:-1]:parent=parent.setdefault(k,{})
             parent[parts[-1]]=self.value(name)
         if self.store.get(self.tree,sk(self.owner,'source_policy_inputs')) is not None:
-            d['source_policy_inputs']=self.record('source_policy_inputs','$')
+            independent=self.record('source_policy_inputs','$')
+            if independent.get('schema')=='accepted-independent-physical-inputs-v1':
+                from amiga_reversing.disasm.restoration_owner_definitions import fingerprint
+                independent={**independent,'schema':'restore-independent-data-policy-v1','projected_sha256':fingerprint(d['policy'])}
+            d['source_policy_inputs']=independent
         cells=self.value(owned.GROUP);d['source_selections']=[owned.unit(c) for c in cells]
         d['source_globals']['expressions']=sorted(
             (e for c in cells for e in c[5]),key=owned.expression_order)
         rows=[dict(r) for c in self.value(owned.PROOFS) for r in c[3]]
         rows=owned.native_observation_types(rows,d['policy'].get('custom_structs',[]),self.owner)
         d['source_dependencies']={**d.get('source_dependencies',{}),'rows':rows}
+        if d['source_dependencies'].pop('primary_contributions',None)=='accepted-physical-participant-v1':
+            # Cold legacy interchange diagnostic only. Native per-site values
+            # and keyed input claims remain the accepted proof authority.
+            d['source_dependencies']['policy_sha256']=dc.sha(dc.canonical({k:v for k,v in d['policy'].items() if k!='entry_comments'}))
         d['admission_policy_sha256']=dc.sha(dc.canonical(d['policy']))
         d['source_definition_admission_sha256']=dc.sha(dc.canonical({k:d[k] for k in ('source_globals','source_selections','source_presentation')}))
         return dc.seal(d)
@@ -451,6 +459,9 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
     if mode!='scalar':
         spec['order_identity']=digest(cold);result[ok(owner,name)]=cold
     result[sk(owner,name)]=spec
+    if mode=='proofs':
+        from .definition_physical_participant import contributions
+        for key,row in rows.items():result.update(contributions(owner,key,row))
     from .definition_routine_index import append_contribution
     result.update(append_contribution(owner,name,value))
     return result
@@ -465,11 +476,14 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False,current
     from .definition_routine_index import APPEND_SCHEMA
     owner=document['member'];records={owner+SEP+'routine_extent_schema':APPEND_SCHEMA,owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}}
     def add(name,value,mode=None,header=None,shape=None):
+        if name in ('definitions/spans','definitions/labels'):value=sorted(value,key=lambda r:(r.get('section_index',0),r['offset']))
+        if name=='source_policy_inputs' and isinstance(value,dict) and value.get('schema')=='restore-independent-data-policy-v1':
+            value={k:v for k,v in value.items() if k!='projected_sha256'}|{'schema':'accepted-independent-physical-inputs-v1'}
         records.update(group_values(owner,name,value,mode,header,shape,current=current,binding_plan=binding_plan))
     for family in ('policy','definitions','source_globals'):
         for name,value in document[family].items():
             if family=='source_globals' and name=='expressions':continue
-            mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities'),('policy','entry_comments'),('policy','seeded_code_labels'),('policy','absolute_code_labels')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'control_sites' if family=='definitions' and name in ('facts','label_requests') else 'site_rows' if (family,name)==('source_globals','labels') else None
+            mode='rows' if (family,name) in (('source_globals','declarations'),('policy','data_block_layouts'),('policy','seeded_entities'),('policy','entry_comments'),('policy','seeded_code_labels'),('policy','absolute_code_labels')) else 'policy' if family=='policy' and name in policies.FAMILIES and isinstance(value,list) else 'control_sites' if family=='definitions' and name in ('facts','label_requests') else 'site_rows' if family=='definitions' and name in ('spans','labels') else 'site_rows' if (family,name)==('source_globals','labels') else None
             if (family,name)==('source_globals','declarations'):value=[canonical_declaration(row,document['policy'].get('custom_structs',[]),binding_plan.declaration_producers,required=True) for row in value]
             add(family+'/'+name,value,mode)
     for name in ('source_presentation',):add(name,document[name])
@@ -478,7 +492,7 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False,current
     for name in ('review_notes',):
         if name in document:add(name,document[name])
     add('source_scope_epoch',{'schema':'accepted-routine-scope-epoch-v1','admitted_entry_inputs':dc.sha(dc.canonical(document['policy'].get('entry_register_seeds',[])))})
-    records[bindings.marker(owner)]={'schema':bindings.SCHEMA,'source_names':'complete' if binding_plan.complete_names else 'unknown','imports':'owner-qualified','runtime_references':'complete_empty' if not document['policy'].get('manual_runtime_address_refs') else 'unknown'}
+    records[bindings.marker(owner)]={'schema':bindings.SCHEMA,'coverage':'owned-sites-v1','global_names':'complete' if binding_plan.global_names_complete else 'unknown','imports':'owner-qualified','runtime_references':'complete_empty' if not document['policy'].get('manual_runtime_address_refs') else 'unknown'}
     values={}
     def keep(v):
         identity=digest(v);values[identity]=v;return {'sha256':identity,'size':len(canonical(v))}
@@ -488,8 +502,12 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False,current
     for descriptor in cold['chunks'].values():
         cell=values[descriptor['sha256']]
         proof_cells.append([*cell[:3],owned.canonical_observation_types(cell[3],document['policy'].get('custom_structs',[]),owner)])
+    proof_sites={(v[0],v[1]) for v in proof_cells}
+    for unit in document['source_selections']:
+        point=(unit['section_index'],unit['source_offset'])
+        if unit['kind']=='instruction' and point not in proof_sites:proof_cells.append([*point,True,[]])
     add(owned.PROOFS,proof_cells,'proofs',shape=[0,len(raw)])
-    add('source_dependencies',{k:v for k,v in document.get('source_dependencies',{}).items() if k!='rows'})
+    add('source_dependencies',{**{k:v for k,v in document.get('source_dependencies',{}).items() if k!='rows'},'primary_contributions':'accepted-physical-participant-v1','policy_sha256':None})
     coverage,work=sr.nominal_frontier_coverage(document,binding_input=binding_input)
     add('append_coverage',coverage);add('append_policy_fields',sorted(document['policy']))
     inputs=scopes.capture(document,raw);boundaries=inputs.pop('__routines__',{})
@@ -584,7 +602,7 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
     return result
 
 
-def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=(),source_proof=None,record_proof=None,definition_outputs=None):
+def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=(),source_proof=None,record_proof=None,definition_outputs=None,binding_plans=None):
     """Replace keyed records; cold enumeration is touched only on membership/order changes."""
     spec=current.store.get(current.tree,sk(current.owner,name));mode=spec['mode'] if mode is None else mode
     if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required')
@@ -603,8 +621,8 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
         for row in before:
             key=owned.key(row[0],row[1])
             prior[key]=(source_proof.metadata(current,name,key) if source_proof is not None else current.store.metadata(current.tree,mk(current.owner,name,key)))
-    old=group_values(current.owner,name,before,mode,metadata=prior,current=current)
-    new=group_values(current.owner,name,after,mode,metadata=prior,current=current,definition_outputs=definition_outputs)
+    old=group_values(current.owner,name,before,mode,metadata=prior,current=current,binding_plan=binding_plans[0] if binding_plans else None)
+    new=group_values(current.owner,name,after,mode,metadata=prior,current=current,definition_outputs=definition_outputs,binding_plan=binding_plans[1] if binding_plans else None)
     result={};special={sk(current.owner,name),ok(current.owner,name)}
     if record_proof is not None:
         family=rk(current.owner,name,'')
@@ -717,8 +735,9 @@ def _publish_batch(self,batch,*,publish=True,live=None):
         changes={};generation_members={}
         if batch.semantic.get('binding_replacements'):
             from .definition_binding_program import AcceptedBindingReplacement
-            if len(batch.native_results)!=1 or type(batch.native_results[0]) is not AcceptedBindingReplacement:raise ValueError('unowned binding replacement')
-            result=batch.native_results[0];result.require(live,batch);changes.update(result.changes)
+            from .definition_physical_participant import Result as PhysicalResult
+            if len(batch.native_results)!=1 or type(batch.native_results[0]) not in (AcceptedBindingReplacement,PhysicalResult):raise ValueError('unowned binding replacement')
+            result=batch.native_results[0];result.require(live,batch);changes.update(result.publication_changes(live) if type(result) is PhysicalResult else result.changes)
         from .definition_generation_proof import is_pointer,MARKER
         for group in batch.groups:
             if group.logical_expected is None:raise ValueError('append batch lacks logical input claims')
@@ -767,6 +786,8 @@ def _publish_batch(self,batch,*,publish=True,live=None):
                 [r for r in note['after'] if stable_key(note['path'],r) in touched]))
     from .definition_binding_program import require_routes
     require_routes(live,changes)
+    from .definition_physical_participant import require_contributions
+    require_contributions(live,changes)
     from .definition_routine_index import require_append_contributions
     require_append_contributions(live,changes)
     proposed=None;generation_proofs={}
@@ -885,13 +906,16 @@ def inverse(current,action_id):
         changed=current.prepare_update(document,ignore_groups={'policy/entry_comments','review_notes'},owned_bodies=bodies).commit()
         changed.commit_profile['dependency_composition']=profile
         return changed
+    from .definition_physical_participant import inverse_collections
+    physical_inverse=inverse_collections(current,before,after,changes,conflicts)
+    if physical_inverse is not None:changes=physical_inverse;conflicts=[]
     if project is not None:
         owners={k.split(SEP,1)[0] for k in changes if SEP in k}
         if current.owner not in owners:raise ValueError('wrong canonical owner for inverse')
         if any(k.startswith('@') and not k.startswith('@call/') for k in changes):raise ValueError('inverse cannot change admitted project inputs/authority')
         if conflicts:raise cc.DefinitionDependencyConflict(['project inverse changed output'])
         tree=current.store.stage(changes,expected=current.root_binding)
-        if semantic:
+        if semantic and physical_inverse is None:
             for owner in owners:
                 for key in current.store.diff(before,tree,owner+SEP):
                     if not any(key in (sk(owner,n),ok(owner,n)) or key.startswith(rk(owner,n,'')) for n in ('policy/entry_comments','review_notes')):

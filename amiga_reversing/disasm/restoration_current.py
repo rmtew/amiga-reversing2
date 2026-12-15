@@ -1199,9 +1199,9 @@ def _references(current, body):
     reference_scope='accepted_owner'
     if (getattr(current.store,'backend',None)=='append-first' and direction=='incoming' and offset is not None):
         from amiga_reversing.tools.definition_binding_program import incoming_sources
-        from amiga_reversing.tools.definition_binding_program import marker
+        from amiga_reversing.tools.definition_binding_program import state as binding_state
         from amiga_reversing.tools import definition_physical_policy as physical
-        state=current.store.get(current.tree,marker(current.owner))
+        state=binding_state(current)
         if state is not None and state.get('source_names')=='complete' and state.get('runtime_references')=='complete_empty':
             cells=incoming_sources(current,section,offset,symbol=symbol)
             from amiga_reversing.tools.definition_owned_program import unit
