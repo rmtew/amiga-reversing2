@@ -192,6 +192,11 @@ def canonical(value):
     ).encode()
 
 
+def native_policy_bytes(policy,owner=None):
+    from amiga_reversing.disasm.authored_subjects import native_policy
+    return canonical(native_policy(policy,owner))
+
+
 def sha(raw):
     return hashlib.sha256(raw).hexdigest()
 
@@ -559,7 +564,7 @@ def _construct_artifact(document, original, *, capture, capture_source_selection
         snapshot = Path(tmp) / "original.bin"
         snapshot.write_bytes(authenticated)
         metadata = Path(tmp) / "metadata.json"
-        metadata.write_bytes(canonical(document["policy"]))
+        metadata.write_bytes(native_policy_bytes(document["policy"],document['member']))
         context = document["context"]
         parameters = [
             context["platform"].encode(),

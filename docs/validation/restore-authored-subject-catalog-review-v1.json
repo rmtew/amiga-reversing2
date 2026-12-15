@@ -1,0 +1,329 @@
+{
+  "schema": "restore-authored-subject-catalog-review-v1",
+  "source_change": "14e88b0480c5624b28cdf9f02a01eb29aa572daa",
+  "rule": "Approved stable subject through rename/move/layout; new subject on delete/recreate. Optional claim rejects stale identity; omission retains existing operation contract. No command or required-case mapping removed.",
+  "checks": "Each new definition with only optional authored_subject removed hashes exactly to the previous pin. All eight actual normal CLI stale-subject negative tests pass, HEAD unchanged. Existing original command-case coverage still required.",
+  "tests": "tests/test_restore_contribution_claims.py::test_normal_catalog_subject_claim_refuses_stale_identity",
+  "commands": [
+    {
+      "command": "target.custom_struct.add",
+      "old_sha256": "018f889a379a502960df1c231a08867342d15fc54a9dff9950f1f1c0ad2f729e",
+      "new_sha256": "ef3f15c96f21546f241310b7babe1659e9be89a25485e1be834fd0290bc916e0",
+      "change": "Only optional authored_subject property; existing required fields, action, defaults, role and mapping unchanged.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "custom_structs"
+                ]
+              }
+            },
+            "required": [
+              "owner",
+              "family"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "producer",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "command": "target.custom_struct.edit",
+      "old_sha256": "1b56d3d77d615c5b92a4a71634813e2e88351b85300a2bfb176b0d806ed4338b",
+      "new_sha256": "6ae630820ced46469110ad916b8fe7dca16a17d188049a650802718d95ed07f1",
+      "change": "Only optional authored_subject property; existing required fields, action, defaults, role and mapping unchanged.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "custom_structs"
+                ]
+              }
+            },
+            "required": [
+              "owner",
+              "family"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "producer",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "command": "target.custom_struct.rename",
+      "old_sha256": "c7843f4a3ec3d5bcc6e8630a13a7baa48fc847a56277809f45faa14e9d03d80b",
+      "new_sha256": "afbead129641305f21e3efa5e7d7143bbd2dbbc88a03d57a08c202f2fe1c91b4",
+      "change": "Only optional authored_subject property; existing required fields, action, defaults, role and mapping unchanged.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "custom_structs"
+                ]
+              }
+            },
+            "required": [
+              "owner",
+              "family"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "producer",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "command": "target.custom_struct.remove",
+      "old_sha256": "4f7d69653d2df431b04d08173dd7921418cdbebf58052961350879af1115e0ad",
+      "new_sha256": "fdee78dc4a0f48705368d10f244bae095757e1f33dde710ccc1650930f996d56",
+      "change": "Only optional authored_subject property; existing required fields, action, defaults, role and mapping unchanged.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "custom_structs"
+                ]
+              }
+            },
+            "required": [
+              "owner",
+              "family"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "producer",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "command": "target.custom_struct_field.add",
+      "old_sha256": "ea066f0e0113a26b35d34921ba55c4817213daa5ae492b41bad67de52e1dd3df",
+      "new_sha256": "0681211d7c9e22dc8433e5d643954dd6c9c391cb479967633a1fa276fb7a72b4",
+      "change": "Only optional authored_subject property; existing required fields, action, defaults, role and mapping unchanged.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "custom_structs"
+                ]
+              }
+            },
+            "required": [
+              "owner",
+              "family"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "producer",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "command": "target.custom_struct_field.edit",
+      "old_sha256": "a1bb4deb35ef159efa1f9e9bd2813cdd798f2c5f31e759436c80f87c260bb456",
+      "new_sha256": "b3ed144bceb9b2f59afe9df8ed33d5a3e5fc14bcab492ac74168826094010029",
+      "change": "Only optional authored_subject property; existing required fields, action, defaults, role and mapping unchanged.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "custom_structs"
+                ]
+              }
+            },
+            "required": [
+              "owner",
+              "family"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "producer",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "command": "target.custom_struct_field.rename",
+      "old_sha256": "dd7d89c2edac67c7c0f47863caedcb0ba2a15ca7b826869a0de449e4c91ae0c9",
+      "new_sha256": "1b8182428f1b688efbbc6c6e58889fdd6172cb02a2432182183ca651bec810ac",
+      "change": "Only optional authored_subject property; existing required fields, action, defaults, role and mapping unchanged.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "custom_structs"
+                ]
+              }
+            },
+            "required": [
+              "owner",
+              "family"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "producer",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "command": "target.custom_struct_field.remove",
+      "old_sha256": "f96a63006adf6a523ae2a097f4bdb77197f9687c5edb48e1aa7d78078dae1154",
+      "new_sha256": "8fca36e462ddd337f99e77091f5208efd3e9aea6c676ec0de79be71bde0df2eb",
+      "change": "Only optional authored_subject property; existing required fields, action, defaults, role and mapping unchanged.",
+      "schema": {
+        "type": "object",
+        "properties": {
+          "producer": {
+            "type": "object",
+            "properties": {
+              "owner": {
+                "type": "string",
+                "minLength": 1
+              },
+              "family": {
+                "type": "string",
+                "enum": [
+                  "custom_structs"
+                ]
+              }
+            },
+            "required": [
+              "owner",
+              "family"
+            ],
+            "additionalProperties": false
+          },
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{32}$"
+          }
+        },
+        "required": [
+          "producer",
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    }
+  ]
+}

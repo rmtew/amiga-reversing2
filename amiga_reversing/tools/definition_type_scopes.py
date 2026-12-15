@@ -1559,7 +1559,7 @@ def with_region_generation(before,after,dll,raw,load,run,*,prepared_calls):
     try:
         with tempfile.TemporaryDirectory(prefix='region-generation-') as folder:
             paths=[Path(folder)/f'{i}.json' for i in (0,1)]
-            for path,policy in zip(paths,common,strict=True):path.write_bytes(dc.canonical(policy))
+            for path,policy in zip(paths,common,strict=True):path.write_bytes(dc.native_policy_bytes(policy))
             allocation_failure=getattr(dll,'m68k_allocation_failed',None)
             if allocation_failure is not None:
                 dll.m68k_allocation_clear_failure();allocation_failure.restype=C.c_uint
@@ -1630,7 +1630,7 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
                 paths=[Path(folder)/f'{i}.json' for i in (0,1)]
                 policy_serialized_bytes=0
                 for path,policy in zip(paths,(before_policy,after_policy),strict=True):
-                    payload=dc.canonical(policy);policy_serialized_bytes+=len(payload);path.write_bytes(payload);del payload
+                    payload=dc.native_policy_bytes(policy);policy_serialized_bytes+=len(payload);path.write_bytes(payload);del payload
                 rc=function(*args[:4],*(str(path).encode() for path in paths),*args[4:])
         if rc:
             if allocation_failure is not None and allocation_failure():raise MemoryError('native region allocation failure; discard operation')

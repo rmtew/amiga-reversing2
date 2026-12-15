@@ -479,7 +479,10 @@ def test_complete_generation_cannot_inherit_a_withdrawn_definition_owner(tmp_pat
             if bindings.binding(current,ident)[0]['group']==bindings.LABELS
             and any(u['symbol']==symbol and u['kind']==2 for u in generation['uses']))
         generation['uses']=[u for u in generation['uses'] if not (u['symbol']==chosen and u['kind']==3)]
-        with pytest.raises(ValueError,match='withdrawn defining owner'):
+        # e913's mandatory native-use guard can reject the omitted defining
+        # role before the later retained-owner check. Both refuse publication;
+        # neither missing-use output may become an accepted empty contribution.
+        with pytest.raises(ValueError,match='incomplete native binding producer use coverage|withdrawn defining owner'):
             bindings.NativePlan(current.owner,generation,current.value('policy/custom_structs'),current,owns_definitions=True)
         assert current.store.binding(current.store.resolve()).revision==base
 

@@ -34,16 +34,21 @@ def _frame():
 
 def _scope(owner,current):return (str(current.store.root) if current is not None else 'admission',owner)
 
+def definition_target(name,row):
+    if name==LABELS:return ['source',row.get('source_section_index',0),row.get('source_offset',0)]
+    if row.get('has_source_target'):return ['source',row.get('section_index',0),row.get('offset',0)]
+    if row.get('nominal_subject'):return ['nominal',row['nominal_subject'],row.get('nominal_field_plus_one',0)]
+    return ['declaration',row.get('kind',0),row.get('logical_address',0)]
+
+
 def roles(name,row):
     if name==LABELS:
         for index,value in enumerate(row):
-            target=['source',value.get('source_section_index',0),value.get('source_offset',0)]
+            target=definition_target(name,value)
             for field in ('name','storage_name'):
                 if value.get(field):yield f'{index}:{field}',value[field],target
     elif name==DECLS and row.get('name'):
-        if row.get('has_source_target'):target=['source',row.get('section_index',0),row.get('offset',0)]
-        elif row.get('nominal_subject'):target=['nominal',row['nominal_subject'],row.get('nominal_field_plus_one',0)]
-        else:target=['declaration',row.get('kind',0),row.get('logical_address',0)]
+        target=definition_target(name,row)
         yield 'name',row['name'],target
 
 def identity(owner,name,key,role,current=None):
@@ -224,14 +229,17 @@ class NativePlan:
         # The kernel reports these real declaration consumers, but this
         # source-cell slice does not yet own their replacement contribution.
         self.complete_names=not any(u['kind']==2 and u['field']==1 for u in generation['uses'])
-        by_symbol=defaultdict(list)
+        by_symbol=defaultdict(list);claim_targets={};site_counts=defaultdict(int);label_roles={}
+        for index,row in enumerate(generation['globals']['labels']):
+            key=stable_key(LABELS,row);label_roles[index]=site_counts[key];site_counts[key]+=1
         for use in generation['uses']:
             if use['kind']==3:
                 row=generation['globals']['labels'][use['row']];key=stable_key(LABELS,row)
-                role='0:'+('name' if use['field']==0 else 'storage_name');by_symbol[use['symbol']].append((LABELS,key,role))
+                role=str(label_roles[use['row']])+':'+('name' if use['field']==0 else 'storage_name')
+                claim=(LABELS,key,role);by_symbol[use['symbol']].append(claim);claim_targets[claim]=definition_target(LABELS,row)
             elif use['kind']==2 and use['field']==0:
                 row=canonical_declaration(generation['globals']['declarations'][use['row']],types)
-                by_symbol[use['symbol']].append((DECLS,stable_key(DECLS,row),'name'))
+                claim=(DECLS,stable_key(DECLS,row),'name');by_symbol[use['symbol']].append(claim);claim_targets[claim]=definition_target(DECLS,row)
                 if row.get('nominal_type_name'):self.nominal_symbols[use['symbol']]=row['nominal_type_name']
         for index,symbol in enumerate(generation['symbols']):
             claims=by_symbol[index]
@@ -243,9 +251,24 @@ class NativePlan:
                 ident=claim['binding_subject']
             else:
                 candidates=[inputs.subject(current,owner,*claim) if inputs is not None else identity(owner,*claim,current) for claim in claims]
-                if current is not None and len(set(candidates))!=1:
-                    raise ValueError('shared native definition needs explicit joint binding ownership')
-                ident=candidates[0]
+                # One native symbol can have a label and a declaration (or
+                # two label roles). Co-own it only when their typed targets
+                # agree, never merely because their rendered spelling does.
+                targets=[];retained=set()
+                for family,key,role in claims:
+                    targets.append(claim_targets[family,key,role])
+                    if current is not None:
+                        from .definition_append_current import mk
+                        header=(inputs.headers.get((family,key)) if inputs is not None else current.store.metadata(current.tree,mk(owner,family,key))) or {}
+                        prior=header.get('binding_ids',{}).get(role)
+                        if prior is not None:retained.add(prior)
+                if any(target!=targets[0] for target in targets) or len(retained)>1:
+                    raise ValueError('shared native definition has incompatible target/subject ownership')
+                ident=next(iter(retained)) if retained else candidates[0]
+                if current is not None and retained:
+                    location=inputs.location(current,ident) if inputs is not None else current.store.get(current.tree,bkey(owner,ident))
+                    if location is None or location['target']!=targets[0]:
+                        raise ValueError('shared native definition changed accepted target')
                 for claim in claims:_frame().binding_ids[(*_scope(owner,current),*claim)]=ident
                 previous=(inputs.location(current,ident) if inputs is not None else current.store.get(current.tree,bkey(owner,ident))) if current is not None else None
                 if owns_definitions and previous is not None and (previous['group'],previous['key'],previous['role']) not in claims:
@@ -361,6 +384,7 @@ def require_routes(current,changes):
     """
     from .definition_append_current import rk
     from . import definition_owned_program as owned
+    require_definition_outputs(current,changes)
     prefix=rk(current.owner,owned.GROUP,'')
     for path,record in changes.items():
         if not path.startswith(prefix):continue
@@ -370,6 +394,50 @@ def require_routes(current,changes):
         for route in before.keys()|after.keys():
             actual=changes[route] if route in changes else current.store.get(current.tree,route)
             if actual!=after.get(route):raise ValueError('incomplete owned reverse contribution')
+
+
+def require_definition_outputs(current,changes):
+    """Seal names, co-definitions and their namespace as one contribution.
+
+    Borrow each needed exact-parent record once locally. No enumeration or
+    cross-request state; the original fresh consumed-byte guard still owns
+    these reads. Cold order is independent of symbol identity.
+    """
+    from .definition_append_current import rk
+    borrowed={};owner=current.owner
+    def before(key):
+        if key not in borrowed:borrowed[key]=current.store.get(current.tree,key)
+        return borrowed[key]
+    def after(key):return changes[key] if key in changes else before(key)
+    def definition(ident):
+        location=after(bkey(owner,ident))
+        if location is None:return None
+        value=after(rk(owner,location['group'],location['key']))
+        if value is None or value['header'].get('binding_ids',{}).get(location['role'])!=ident:
+            raise ValueError('owned definition contribution is missing or stale')
+        try:
+            spelling=definition_name(value['body'],location['role'])
+            row=value['body'] if location['role']=='name' else value['body'][int(location['role'].split(':')[0])]
+        except (KeyError,IndexError,TypeError,ValueError) as error:
+            raise ValueError('canonical defining spelling is absent') from error
+        target=definition_target(location['group'],row)
+        if target!=location['target']:raise ValueError('owned definition target differs')
+        return spelling,{'binding_subject':ident,'target_subject':target}
+    namespace=owner+SEP+'namespace'+SEP
+    for key,value in changes.items():
+        if key.startswith(namespace):
+            ident=value['binding_subject'] if value is not None else (before(key) or {}).get('binding_subject')
+            resolved=definition(ident) if ident else None
+            if value is not None:
+                if resolved!=(key[len(namespace):],value):raise ValueError('namespace lacks its exact defining output')
+            elif resolved is not None and resolved[0]==key[len(namespace):]:
+                raise ValueError('namespace removal retains a defining output')
+        elif value is not None and any(key.startswith(rk(owner,family,'')) for family in DEFINITIONS):
+            if 'alias_of' in value['header']:continue
+            for ident in value['header'].get('binding_ids',{}).values():
+                resolved=definition(ident)
+                if resolved is None or after(namespace+resolved[0])!=resolved[1]:
+                    raise ValueError('defining output lacks complete namespace contribution')
 
 def full_input(document,current=None):
     from . import source_definition_records as sr,source_symbol_program as symbols
@@ -395,7 +463,7 @@ def full_input(document,current=None):
     _frame().binding_plans.setdefault(_scope(document['member'],current),[]).append(plan)
     return plan,(generation,program,keep)
 
-def finish(owner,name,rows,metadata,result,*,current=None,plan=None):
+def finish(owner,name,rows,metadata,result,*,current=None,plan=None,definition_outputs=None):
     from .definition_append_current import rk,digest
     from . import definition_owned_program as owned
     auxiliary={}
@@ -424,10 +492,20 @@ def finish(owner,name,rows,metadata,result,*,current=None,plan=None):
             if active is None:
                 active=next((p for p in reversed(_frame().binding_plans.get(_scope(owner,current),[])) if row['name'] in p.names.values()),None)
             claim=current.logical_namespace(row['name']) if current is not None else None
+            if definition_outputs is not None:
+                proposed=definition_outputs.get(owner+SEP+'namespace'+SEP+row['name'])
+                if proposed is not None:
+                    location=definition_outputs.get(bkey(owner,proposed['binding_subject']))
+                    if location is None and current is not None:
+                        location=current.store.get(current.tree,bkey(owner,proposed['binding_subject']))
+                    if location is None or location['target']!=proposed['target_subject']:
+                        raise ValueError('naming contribution lacks its defining output')
+                    claim=proposed
             ident=next((i for i,n in active.names.items() if n==row['name']),None) if active is not None else None
             ident=ident or (claim.get('binding_subject') if isinstance(claim,dict) else None)
             value=copy.deepcopy(row)
-            if ident:m['name_binding']=ident;value.pop('name')
+            if ident is None:raise ValueError('authored name lacks an owned definition contribution')
+            m['name_binding']=ident;value.pop('name')
         else:value=row
         result[rk(owner,name,key)]['value']=value
         m.update(logical_record_meaning=digest(value),record_bytes=len(dc.canonical(value)))
@@ -540,12 +618,24 @@ def prepare_rename(current,directory,source,intents,comments,pending):
     descriptor=group['chunks'].get(key)
     if descriptor is None:raise ValueError('label definition absent')
     rows=current.record(LABELS,key,descriptor=descriptor)
-    if len(rows)!=1 or rows[0].get('has_storage_label'):raise ValueError('ambiguous storage/alias definition requires explicit producer closure')
+    if len(rows)!=1:raise ValueError('ambiguous definition requires explicit producer closure')
     label=rows[0]
+    # Both visible and storage roles must be owned by this exact source site.
+    # An unresolved/foreign alias cannot acquire rename permission from bytes.
+    for role,_,target in roles(LABELS,rows):
+        subject=descriptor.get('binding_ids',{}).get(role)
+        if subject is None:raise ValueError('incomplete source definition role ownership')
+        location,_=binding(current,subject)
+        if location!={'group':LABELS,'key':key,'role':role,'target':target}:
+            raise ValueError('alias definition requires explicit joint producer closure')
     if domain=='runtime' and label.get('runtime_address')!=address:raise ValueError('unresolved runtime/source binding')
-    ident=descriptor.get('binding_ids',{}).get('0:name')
+    # Source entry and runtime alias are distinct defining roles at the same
+    # physical site. The authored address domain selects the role; spelling
+    # and equal byte addresses cannot substitute for that distinction.
+    field='storage_name' if domain=='source' and label.get('has_storage_label') else 'name'
+    ident=descriptor.get('binding_ids',{}).get('0:'+field)
     if not ident:raise ValueError('label has no stable binding subject')
-    new=request['name'];old=label['name']
+    new=request['name'];old=label[field]
     if new==old:raise ValueError('binding spelling unchanged')
     destination=current.logical_namespace(new)
     if destination is not None:raise DefinitionDependencyConflict(['occupied destination name '+new])
@@ -556,11 +646,13 @@ def prepare_rename(current,directory,source,intents,comments,pending):
     fields=reduce_definition_label_intent(directory,policy.metadata,intents[0][1],binary_source=source,
         intent_identity='current_definition:'+current.revision,policy_scope=policy)
     if len(fields)!=1 or next(iter(fields)) not in NAMING:raise ValueError('naming intent changes semantic owner/extent; broader producer required')
-    after=copy.deepcopy(rows);after[0]['name']=new;after[0].pop('name_is_generated',None)
-    if after[0].get('identifier_definition'):after[0]['identifier_definition']['spelling']=new
+    after=copy.deepcopy(rows);after[0][field]=new
+    if field=='name':
+        after[0].pop('name_is_generated',None)
+        if after[0].get('identifier_definition'):after[0]['identifier_definition']['spelling']=new
     changes=selected_replacement(current,LABELS,rows,after)
     family=next(iter(fields));name='policy/'+family
-    changes.update(selected_replacement(current,name,before[family],fields[family]))
+    changes.update(selected_replacement(current,name,before[family],fields[family],definition_outputs=changes))
     claims={marker(current.owner):state,rk(current.owner,LABELS,key):current.logical_claim(LABELS,key),
         current.owner+SEP+'namespace'+SEP+new:None,current.owner+SEP+'namespace'+SEP+old:current.logical_namespace(old)}
     # Every consumed positive/absent policy row and unknown-domain header is

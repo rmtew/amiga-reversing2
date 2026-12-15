@@ -1429,7 +1429,7 @@ def _create_source_artifact(document, original):
         source = Path(tmp) / "original.bin"
         metadata = Path(tmp) / "metadata.json"
         source.write_bytes(authenticated)
-        metadata.write_bytes(dc.canonical(document["policy"]))
+        metadata.write_bytes(dc.native_policy_bytes(document["policy"],document["member"]))
         context = document["context"]
         status = function(
             context["platform"].encode(),
@@ -2080,7 +2080,7 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
             paths=[Path(folder)/f'{i}.json' for i in (0,1)]
             serialized_policy_bytes=0
             for path,policy in zip(paths,(before_policy,after_policy),strict=True):
-                payload=dc.canonical(policy);serialized_policy_bytes+=len(payload);path.write_bytes(payload);del payload
+                payload=dc.native_policy_bytes(policy);serialized_policy_bytes+=len(payload);path.write_bytes(payload);del payload
             if function(C.c_char_p(raw),len(raw),before['context']['load_address'],defs,len(defs),C.byref(io),lo,hi,
                     str(paths[0]).encode(),str(paths[1]).encode(),imported,len(imported),sa,None,sb,None,C.byref(output),C.byref(error)):
                 raise WiderAnalysisRequired(C.string_at(error.value).decode() if error.value else 'owned region output unknown')

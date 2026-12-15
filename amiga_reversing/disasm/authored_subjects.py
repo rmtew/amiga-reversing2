@@ -128,3 +128,27 @@ def require_policy(policy,owner,*,required=False):
     _auth()
     if not required and not any(row.get(SUBJECT) is not None for row in policy.get('custom_structs',[])):return
     if bind_policy(policy,owner)!=policy:raise ValueError('accepted policy lacks authored reference coverage')
+
+
+def native_policy(policy,owner=None):
+    """Validate subject bindings before borrowing their semantic ABI values.
+
+    Authored subjects remain in the canonical input and its read claims. They
+    are not semantic fields in the native policy ABI (whose nested records
+    deliberately reject unknown keys). Full and selected producers use this
+    same ephemeral lowering; effects/absence/unknown fields are unchanged.
+    """
+    subjects=[r[SUBJECT] for r in policy.get('custom_structs',[]) if SUBJECT in r]
+    if subjects and owner is None:owner=require(subjects[0])['producer']['owner']
+    def contains_reference(value):
+        if isinstance(value,dict):
+            return REFERENCES in value or any(contains_reference(v) for v in value.values())
+        if isinstance(value,(list,tuple)):return any(contains_reference(v) for v in value)
+        return False
+    require_policy(policy,owner,required=bool(subjects) or contains_reference(policy))
+    def lower(value):
+        if isinstance(value,dict):
+            return {k:lower(v) for k,v in value.items() if k not in (SUBJECT,REFERENCES)}
+        if isinstance(value,(list,tuple)):return [lower(v) for v in value]
+        return value
+    return lower(policy)

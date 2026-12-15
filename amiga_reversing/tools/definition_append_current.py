@@ -327,7 +327,7 @@ def stable_key(name,row):
     return digest(row)
 
 
-def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=None,symbol_base=None,current=None,binding_plan=None):
+def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=None,symbol_base=None,current=None,binding_plan=None,definition_outputs=None):
     """Logical rows + semantic routing summaries, never component descriptors."""
     prior_metadata=metadata or {};result={};keys=[];order=[];metadata={}
     if mode is None:mode='rows' if isinstance(value,list) and value and all(isinstance(r,dict) for r in value) else 'scalar'
@@ -380,7 +380,7 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
             if row.get('name') and not row['name'].startswith('.'):scope=key
             metadata[key]['scope_key']=scope
     from . import definition_binding_program as bindings
-    bindings.finish(owner,name,rows,metadata,result,current=current,plan=binding_plan)
+    bindings.finish(owner,name,rows,metadata,result,current=current,plan=binding_plan,definition_outputs=definition_outputs)
     for key,m in metadata.items():
         entry=result[rk(owner,name,key)]
         result[rk(owner,name,key)]=PrimaryRecord(m,None if entry['kind']=='alias' else entry['value'])
@@ -533,7 +533,7 @@ def bind_captured_proofs(current,keys,*,entry_epoch=False):
     return result
 
 
-def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=(),source_proof=None,record_proof=None):
+def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None,order_blocks=(),source_proof=None,record_proof=None,definition_outputs=None):
     """Replace keyed records; cold enumeration is touched only on membership/order changes."""
     spec=current.store.get(current.tree,sk(current.owner,name));mode=spec['mode'] if mode is None else mode
     if spec.get('schema')!=FAMILY_SCHEMA:raise ValueError('fresh keyed append family required')
@@ -552,7 +552,7 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
             key=owned.key(row[0],row[1])
             prior[key]=(source_proof.metadata(current,name,key) if source_proof is not None else current.store.metadata(current.tree,mk(current.owner,name,key)))
     old=group_values(current.owner,name,before,mode,metadata=prior,current=current)
-    new=group_values(current.owner,name,after,mode,metadata=prior,current=current)
+    new=group_values(current.owner,name,after,mode,metadata=prior,current=current,definition_outputs=definition_outputs)
     result={};special={sk(current.owner,name),ok(current.owner,name)}
     if record_proof is not None:
         family=rk(current.owner,name,'')
@@ -596,7 +596,10 @@ def selected_replacement(current,name,before,after,*,mode=None,order_rekeys=None
         if mode=='control_sites':raise ValueError('control occurrence topology needs complete native generation')
         cold={'order':order};result[ok(current.owner,name)]=cold;replacement['order_identity']=digest(cold)
     if replacement!=spec:result[sk(current.owner,name)]=replacement
-    return result
+    # The producer owns a complete before/after contribution, including
+    # unchanged co-definitions. Consume/check that preimage above, but do not
+    # claim unchanged binding/namespace outputs as independent writes.
+    return {key:value for key,value in result.items() if key not in old or old[key]!=value}
 
 
 class PreparedGeneration:

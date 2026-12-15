@@ -174,7 +174,7 @@ def _native_boundary(raw, units, policy, roots, dll, load_address=0, *, report=N
     function.restype=C.c_int
     try:
         with tempfile.TemporaryDirectory(prefix='routine-extent-') as folder:
-            metadata=Path(folder)/'policy.json';metadata.write_bytes(dc.canonical(policy))
+            metadata=Path(folder)/'policy.json';metadata.write_bytes(dc.native_policy_bytes(policy))
             if report is not None:report['native_c_calls']+=1
             args=[source,len(raw),definitions,len(units),str(metadata).encode(),units[0]['source_offset'],
                   units[-1]['source_offset']+units[-1]['source_size'],registers,len(roots),load_address]
@@ -261,7 +261,7 @@ def _native_call(raw, units, types, roots, dll, entry_context=None, load_address
     try:
         with tempfile.TemporaryDirectory(prefix="call-source-inputs-") as folder:
             metadata = Path(folder) / "types.json"
-            metadata.write_bytes(dc.canonical({"custom_structs": types} if semantic_policy is None else semantic_policy))
+            metadata.write_bytes(dc.native_policy_bytes({"custom_structs": types} if semantic_policy is None else semantic_policy))
             if function(
                 source,
                 len(raw),
