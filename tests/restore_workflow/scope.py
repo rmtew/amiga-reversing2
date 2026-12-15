@@ -264,6 +264,8 @@ def measured(*, read_sets=False, allocation_counts=False, separate_jobs=False):
             add('root_snapshot_hash_bytes',len(raw));add('root_snapshot_hash_calls',1)
         if category=='comment-code':add('comment_code_auth_bytes',len(raw))
         if category=='original-input':add('original_input_auth_bytes',len(raw))
+        if category=='source-import':
+            add('source_import_auth_bytes',len(raw));add('source_import_auth_calls',1)
         if category=='component-root':add('component_root_auth_bytes',len(raw))
         if category=='native-admission':add('native_alias_admission_auth_bytes',len(raw))
         if path is not None and Path(path).parent.name=='objects':
