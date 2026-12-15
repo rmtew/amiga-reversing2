@@ -352,7 +352,7 @@ def test_same_root_proof_keeps_fresh_consumed_extent_guard(monkeypatch):
 @pytest.mark.parametrize('source_change',[False,True],ids=['bounds','source-change'])
 @pytest.mark.parametrize('disk',[False,True],ids=['raw','canonical-disk'])
 @pytest.mark.parametrize('count',[0,64])
-def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_change,monkeypatch,record_property):
+def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_change,monkeypatch,record_property,unrelated_owners=0,unrelated_history=0):
     from tests.restore_workflow import persistent_session as fixtures
     from tests.test_restore_append_region_frontier import Client
     from tests.test_restore_binding_program import full_oracle
@@ -368,9 +368,10 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
     monkeypatch.setattr(fixtures,'_fixture_source',lambda *args:(text,metadata))
     disk_fixture=test_disk_set.fixture
     monkeypatch.setattr(test_disk_set,'fixture',lambda *a,**kw:disk_fixture(*a,**{**kw,'return_offset':22}))
-    with fixtures.fixture_case(tmp_path,disk) as (f,route),real_server() as origin:
+    with fixtures.fixture_case(tmp_path,disk,extra_owners=unrelated_owners) as (f,route),real_server() as origin:
         f={**f,'offsets':{'records':30,'candidate':38},'evidence_offset':0,**({'media_paths':route['media_paths']} if disk else {})}
         c=Client(origin,f);other=Client(origin,f);c.call('state',migrate_current_definitions=True,storage_backend='append-first');concurrency.prepare_owner_jobs(c)
+        for n in range(unrelated_history):cases.mutate(c,'comment.edit',{'text':'Independent history '+str(n)},offset=28)
         base=c.ready()['revision'];entered,release=Event(),Event();native=dc.reconcile_artifact;calls=[]
         def gate(*a,**kw):
             value=native(*a,**kw);calls.append(True)
@@ -394,11 +395,12 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
         assert a['job']['discarded_work']==a['job']['retried_work']==0 and len(calls)==2
         jobs={k:v for k,v in work.items() if k.endswith(':semantic_job')}
         assert jobs and not any(r.get('document_calls') for r in jobs.values())
+        semantic_owner=a['job']['reconciliation']['accepted_program_work']['preimage']['owner']
         for phase,row in work.items():
             if phase.startswith('__'):continue
             for key in row.get('append_body_keys',{}):
                 p=key.split('\x1f')
-                assert not (len(p)==4 and p[2]=='accepted_source_program' and int(p[3].split(':')[1],16)>=46),'unrelated source entered the frontier'
+                assert not (len(p)==4 and p[2]=='accepted_source_program' and (p[0]!=semantic_owner or int(p[3].split(':')[1],16)>=46)),'unrelated source entered the frontier'
         full_oracle(f,route,compare_effect_sites=a['job']['reconciliation']['accepted_program_work']['preimage']['source_sites'])
         if count==0:
             proof=c.call('verify',expected_revision=a['revision'],**({} if disk else {'binary_assets':True}))
@@ -433,6 +435,7 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
             saves[name]={'totals':totals,'index_cap_failures':violations(selected),
                 'native_request_cap':350,'native_request_cap_pass':profiles[name]['allocation_requests']<=350}
         record_property('array_work',json.dumps({'disk':disk,'code_roots':count,'source_change':source_change,
+            'unrelated_owners':unrelated_owners,'unrelated_history':unrelated_history,
             'per_job':profiles,'per_save':saves,'work':work,'schedule_diagnostic_cap_failures':violations(work),
             'schedule_commits':2,'schedule_native_invocations':3,'schedule_native_semantic_runs':sum(p['native_semantic_runs'] for p in profiles.values())}))
         failures={name:{'index':row['index_cap_failures'],
@@ -561,3 +564,9 @@ def test_incomplete_native_metadata_loan_refuses_without_owner_replay(monkeypatc
         assert loans and all(not loan.handle.value for loan in loans)
         assert c.ready()['revision']==base
         assert c.call('inspect',source_offset=24,expected_revision=base,include_outgoing_references=True)==view
+
+
+@pytest.mark.parametrize('disk,owners,history',[(True,64,0),(False,0,8)],ids=['disk-owner64','raw-history8'])
+def test_array_frontier_independent_owner_and_history_axes(tmp_path,disk,owners,history,monkeypatch,record_property):
+    test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,0,True,monkeypatch,record_property,
+        unrelated_owners=owners,unrelated_history=history)
