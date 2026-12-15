@@ -1,0 +1,92 @@
+{
+  "schema": "restore-live-loop-audit-v1",
+  "status": "Original live gate still RED; no production change justified by this audit.",
+  "production_source": "3d5b82c31cb18adebe580a30531a0573b063679c",
+  "native_backend": "ba4cc2d24c99afa866b5ed910515b9b29fc81e0c8c0d02cbe680f1204c5e6423",
+  "inputs_stable": true,
+  "native_identity_stable": true,
+  "integrated_baseline": {
+    "checkpoint": "3d5b82c31cb18adebe580a30531a0573b063679c",
+    "runtime": "5d9db3c9f3d1667325e2202c4d348c6de7855a42",
+    "passed": 46,
+    "required": 52,
+    "compatibility": 159,
+    "rerun": false,
+    "reason": "No runtime implementation changed; a second full run would not qualify a new product cut."
+  },
+  "unchanged_original_failures": [
+    "raw scoped diff object_hash_bytes grows with unrelated state",
+    "raw scoped diff object_json_bytes_parsed grows with unrelated state",
+    "disk scoped diff object_hash_bytes grows with unrelated state",
+    "disk scoped diff object_json_bytes_parsed grows with unrelated state"
+  ],
+  "ownership_path": [
+    "Normal CLI/server interpret_batch supplies a Pair field rename and one comment; a second actual client installs the independent Other register input while the first real native call is gated.",
+    "Selected accepted owner/type/declaration/source claims delimit each two-instruction cone. Each producer owns before/after policies and complete accepted contributions; both jobs visit four dependency nodes, without whole-owner materialization on the independent schedule.",
+    "The same MutationBatch and append publisher revalidate the moved parent and commit affected records. Unrelated progress preserves the original job with no discard/retry. Real overlap widens/refuses and preserves accepted foreground state; its broader work is separately charged.",
+    "Two real commits require two DATA and two pending-HEAD fsyncs plus two directory barriers in aggregate. Native tool authentication under lock is two independent 14814800-byte checks, one per commit. These are not redundant writes or a one-commit failure.",
+    "Independent fresh source/reference views and a cold server see the saved semantics. Root-to-root diff opens exact committed selections, follows changed primary records and authoritative reverse consumers, and checks routine coverage and typed owner binding.",
+    "AppendStore frame-owned bytes/node/primary/value views already read and parse each consumed physical extent once. A separately charged final fresh read is mandatory; no cache/proof permission crosses requests.",
+    "The full producer is an untimed independent source oracle; the original canonical-disk sample independently assembles native/vasm and verifies all media bytes. Exact held/cold and selective inverse plus corruption controls are separate passing original tests."
+  ],
+  "causal_result": {
+    "raw_code64": {
+      "aggregate_hash_growth": 29976,
+      "routing_hash_growth": 29944,
+      "other_metadata_hash_growth": 32,
+      "parse_growth": 16,
+      "exact_parse_decomposition": {
+        "owner_input_header_size_digit": 1,
+        "source_family_spec_counts": 6,
+        "declaration_family_spec_counts": 4,
+        "label_family_spec_counts": 3,
+        "two_routine_binding_input_size_digits": 2
+      },
+      "selected_semantic_payload_hash_growth": 0,
+      "selected_semantic_payload_parse_growth": 0
+    },
+    "raw_types16": {
+      "aggregate_hash_growth": 8790,
+      "routing_hash_growth": 9338,
+      "leaf_hash_change": -556,
+      "other_metadata_hash_growth": 8,
+      "parse_growth": 4,
+      "cause": "Declaration family primary/key/header count decimal widths; no unused type body is consumed."
+    },
+    "disk_owners8": {
+      "parse_growth": 80,
+      "cause": "@subject admitted canonical-owner roster, not source payload or whole-owner analysis. Routing can become shorter or longer with actual committed key distribution."
+    },
+    "native": "Each independent foreground/background job requests 122/120 native allocations and 465521/460855 bytes respectively across all five growth samples. Two distinct policy states/materializations are not duplicate same-input construction. Named-output repack bytes remain zero.",
+    "payload": "Diff consumes 9164 authenticated body bytes/3790 parsed body bytes for raw and 8516/3709 for disk, fixed within mode across the independent axes. No unrelated source body is consumed.",
+    "not_a_local_repair": "Even deleting all 15 other raw parse-growth bytes leaves the required owner input-size byte, plus authenticated adaptive ancestry. Exact total-byte equality cannot follow from bounded unchanged semantic work in this format. Dropping these checks, padding/geometry tuning or reclassifying a diagnostic as a pass would not be an architectural repair."
+  },
+  "membership_falsifier": "A real disposable root retains overlay media/recipe/member and valid accepted header while current admitted roster retracts overlay. Cold normal inspect must refuse overlay; exact prior held pin still opens it. Inferring admission from plan/header presence alone is unsound. This is a fault root, not a new owner-removal writer or supported operation.",
+  "checks": {
+    "audit": 1,
+    "original_owned_diff_and_live_oracle_controls": 21,
+    "membership_and_deliberate_unrelated_payload_controls": 2,
+    "total": 24,
+    "scope": "These checks verify attribution and retained safeguards, NOT a new live workflow acceptance pass. Original four equality assertions remain unchanged and failing."
+  },
+  "decision_boundary": {
+    "runtime_action": "None. No duplicate extent authentication/parse or unrelated semantic payload/solver work was found on this operation; do not add another request cache, codec wrapper or hot counter tweak.",
+    "contract": "Approved hard-cap ancestry and original exact-total diagnostics are different claims. Keep the latter red. A decision to change which one gates integrated readiness must be explicit and preserve zero unrelated payload, complete semantics, inverse/conflict and fresh integrity controls; this checkpoint makes no such change.",
+    "if_exact_total_remains_required": "Requires a different primary routing/summary representation with materially justified fixed cost, not deletion of independent owner/family obligations. Prior rejected fixed-depth/packed experiments are not revived.",
+    "timing": "No plausible runtime candidate was retained, so no candidate/parent warm-cold timing or integrated sweep is claimed. Source/reference/diff requests retain separate authenticated lifetimes. Original observer clocks and prior 250ms reds are not a new blanket latency result."
+  },
+  "constraints": "Fresh disposable public opt-in only. No runtime/default/authority change, old-store access, migration/history-policy change, private media, FOFT, targets or merge. Engine reused without rebuild.",
+  "commands": [
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m tests.restore_workflow.run --implementation append --case live_working_session --receipt /tmp/restore-live-red.json",
+    "RESTORE_LIVE_AUDIT_RECEIPTS=/tmp/restore-live-audit PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_live_work_audit.py::test_original_live_workflow_extent_ownership_audit",
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_owned_source_diff.py tests/test_restore_live_session_contract.py",
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_live_work_audit.py::test_media_plan_and_retained_header_do_not_prove_current_owner_admission tests/test_restore_append_primary_handoff.py::test_append_unrelated_payload_observer_is_discriminating"
+  ],
+  "artifacts": {
+    "original-red.json.gz": "e74d5b67d78a24d1b4260fd1ec1ed76390239220574afce2f39c5b3a218ac620",
+    "extent-audit.json.gz": "f63b8682b3de5b83659030115a743dd932389c667be8919918bbc586f2a99346",
+    "audit.xml.gz": "81fad6b3dccbf38db7353f19e558cd498ee160e73db43e3145f40f5536cb31aa",
+    "controls.xml.gz": "190a2d607a414934679a5ff54fc60885568afe484acb15beac73364dd3a3ea98",
+    "falsifiers.xml.gz": "887086e24f45ec9b1010ca6d297fe75230fed3de6b35c390a39ce0f3fcbf0730"
+  }
+}

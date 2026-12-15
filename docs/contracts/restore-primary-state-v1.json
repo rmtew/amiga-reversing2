@@ -1654,5 +1654,13 @@
         }
       ]
     }
+  },
+  "latest_live_loop_audit": {
+    "receipt": "docs/validation/restore-live-loop-audit-v1.json",
+    "runtime": "3d5b82c31cb18adebe580a30531a0573b063679c",
+    "production_changed": false,
+    "original_gate": "red: unchanged aggregate equality assertions",
+    "integrated_baseline": "46/52 at 3d5b82c3, not rerun",
+    "blocker": "No duplicated reads/parses or unrelated semantic payload found; bounded ancestry and required metadata width remain incompatible with exact total equality. No acceptance reclassification authorized here."
   }
 }
