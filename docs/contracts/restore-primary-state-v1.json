@@ -1474,5 +1474,39 @@
       "Selected streaming buffer does not remove full original/tool bytes retained/read by approved resource safety lifetimes.",
       "No migration/history policy/default/authority change, existing stores, private media, FOFT or merge."
     ]
+  },
+  "latest_native_body_contribution": {
+    "source": "3d1130f4398ea4567a056d8f4218918563d4f7b6",
+    "integrated_source": "f573136da24795b205c03b2ab86265d8573dad9f",
+    "engine": "f56a9b727d411346a918422da6b0b00d315efd741798c911c37aba736b13ac27",
+    "receipt": "docs/validation/restore-native-body-contributions-v1.json",
+    "integrated": {
+      "pass": 40,
+      "fail": 12
+    },
+    "new_greens": [
+      "references",
+      "retained_source_assets",
+      "retained_output_policy",
+      "retained_export_transport",
+      "retained_string_selections"
+    ],
+    "lost_greens_at_integrated_pin": [
+      "data_definition_lifecycle"
+    ],
+    "restored_after_integrated": [
+      "data_definition_lifecycle"
+    ],
+    "current_full_total": "Not rerun after targeted restoration; no41/52 integrated claim.",
+    "qualified": "Complete native literal body/source read admission, typed body name ownership, actual asset name lifecycle/output/export transport and strings. Existing primary/producer/publisher retained; unknown nominal edit proof unchanged.",
+    "remaining": [
+      "Copper/asset-pointer hardware/custom.i needs authenticated native include/import ownership; no include-as-empty.",
+      "Qualified local-scope names are refused by current native source-name grammar; no punctuation guessing or helper-only endpoint credit.",
+      "Allocation planning now reaches unsupported allocation_plan endpoint; admission is not endpoint coverage.",
+      "Review/behaviour/history and reviewed machine execution remain unqualified as recorded in integrated receipt.",
+      "Mutable source/tool whole-input safety and owner/view250ms remain independent; no new paced matched latency or peak/cache-locality claim.",
+      "Index and native allocation ceilings unchanged; original exact-equality diagnostics remain separate.",
+      "Literal body name0/64 trace forbids unrelated source payload/current.document/reanalysis; it is not a separate v27 full four-request cap qualification (budget instrumentation absent in that trace). Existing fully instrumented physical0/64/owner/history per-save caps are retained."
+    ]
   }
 }
