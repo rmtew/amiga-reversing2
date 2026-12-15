@@ -517,11 +517,11 @@ done:
   p->object=object;p->decode=decode;p->facts=facts;p->code_start=code_start;p->code_byte=code_byte;
   m68k_accepted_region_input_destroy(p);return NULL;
 }
-int m68k_render_accepted_region_program_prepared(void *handle,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
+static int render_accepted_region_program_prepared(void *handle,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
     const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
     M68kRoutineDependencySink sink1,void *user1,char **out) {
   M68kAcceptedProgramInput *p=handle;
-  if(!p || p->busy || !before || !after || !out || (ncalls&&!calls))return -1;
+  if(!p || p->busy || !after || !out || (ncalls&&!calls))return -1;
   p->busy=1;++p->uses;*out=NULL;int rc=-1;
   M68kObject object=p->object;M68kDecodeIR decode=p->decode;M68kFactIR facts=p->facts;
   uint32_t size=p->size,begin=p->begin,end=p->end;size_t count=p->count;
@@ -530,7 +530,8 @@ int m68k_render_accepted_region_program_prepared(void *handle,const M68kAnalysis
   if(json_builder_create(&result) || json_builder_append(&result,"{\"programs\":["))goto done;
   const M68kAnalysisPolicy *policies[]={before,after};
   M68kRoutineDependencySink sinks[]={sink0,sink1};void *users[]={user0,user1};
-  for(size_t phase=0;phase<2;++phase) {
+  size_t first=before?0:1;
+  for(size_t phase=first;phase<2;++phase) {
     M68kRenderIRPreview preview;M68kSourceAnalysisIR analysis;
     M68kPlatformAnalysisPassStats stats={0};M68kFactIR labels;char *program=NULL;
     /* The ordinary plan finalizer consumes its owning builder arena. Only
@@ -567,7 +568,7 @@ int m68k_render_accepted_region_program_prepared(void *handle,const M68kAnalysis
       failed=m68k_render_source_plan_generation_json_alloc_v2(&object,&preview.asm_source_plan,1,&program);
     }
     if(!failed) {
-      failed=failed || (phase && json_builder_append(&result,",")) || json_builder_append(&result,"{\"generation\":") ||
+      failed=failed || (phase!=first && json_builder_append(&result,",")) || json_builder_append(&result,"{\"generation\":") ||
         json_builder_append(&result,program) || json_builder_appendf(&result,",\"source_rows_built\":%zu,\"source_text_bytes\":%zu,\"labels\":[",preview.asm_source_plan.row_count,preview.asm_source_text?strlen(preview.asm_source_text):0);
       for(size_t n=0;n<labels.label_request_count && !failed;++n) {
         const M68kLabelRequest *r=labels.label_requests+n;
@@ -581,7 +582,7 @@ int m68k_render_accepted_region_program_prepared(void *handle,const M68kAnalysis
     m68k_ir_source_analysis_destroy(&analysis);m68k_render_lookup_destroy(&lookup);
     if(failed)goto done;
   }
-  if(json_builder_appendf(&result,"],\"nodes\":%zu,\"source_range\":[%u,%u],\"projection_code_map_bytes\":%zu",count,begin,end,(size_t)size*2))goto done;
+  if(json_builder_appendf(&result,"],\"semantic_runs\":%zu,\"nodes\":%zu,\"source_range\":[%u,%u],\"projection_code_map_bytes\":%zu",2-first,count,begin,end,(size_t)size*2))goto done;
   if(json_builder_appendf(&result,",\"input_preparation\":{\"uses\":%zu,\"workspace_allocations\":%zu,\"owned_requested_bytes\":%zu}",p->uses,p->workspace.allocations,
       sizeof(*p)+(size_t)size*2+p->workspace.node_owned_bytes+
       arena_owned_requested_bytes(p->object.arena)+arena_owned_requested_bytes(p->decode.arena)+arena_owned_requested_bytes(p->facts.arena)+
@@ -589,6 +590,16 @@ int m68k_render_accepted_region_program_prepared(void *handle,const M68kAnalysis
   *out=json_builder_build(&result);rc=*out?0:-1;
 done:
   free(points);json_builder_destroy(&result);m68k_render_lookup_destroy(&lookup);p->busy=0;return rc;
+}
+int m68k_render_accepted_region_program_prepared(void *handle,const M68kAnalysisPolicy *before,const M68kAnalysisPolicy *after,
+    const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
+    M68kRoutineDependencySink sink1,void *user1,char **out) {
+  if(!before)return -1;
+  return render_accepted_region_program_prepared(handle,before,after,calls,ncalls,sink0,user0,sink1,user1,out);
+}
+int m68k_render_accepted_region_program_update(void *handle,const M68kAnalysisPolicy *after,
+    const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink,void *user,char **out) {
+  return render_accepted_region_program_prepared(handle,NULL,after,calls,ncalls,NULL,NULL,sink,user,out);
 }
 int m68k_render_accepted_region_program(const uint8_t *raw,uint32_t size,uint32_t load,
     const M68kAcceptedInstructionDefinition *definitions,size_t count,const M68kDefinitionIO *io,

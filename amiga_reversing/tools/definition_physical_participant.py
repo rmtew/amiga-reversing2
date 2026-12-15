@@ -132,6 +132,59 @@ class RestoredOwner:
         raise KeyError(key)
 
 
+class AcceptedPhysicalPreimage:
+    """One exact-root complete selected contribution from the primary writer.
+
+    This imports accepted output, not a solver snapshot. Numeric/effect closure
+    is separately certified by prepare_input; optional unknown observations and
+    opaque name coverage are retained, never filled in from a missing record.
+    New output still comes only from the normal native producer.
+    """
+    def __init__(self,inputs):
+        current=inputs.current;self.frame=resources.current();self.pin=current.root_binding
+        self.inputs=inputs;self.before=inputs.before
+        inside=lambda r: r.get('source_section_index',0)==0 and inputs.lo<=r.get('source_offset',0)<inputs.hi
+        self.source={'globals':{**self.before['source_globals'],
+            'labels':[r for r in self.before['source_globals']['labels'] if inside(r)]},
+            'units':self.before['source_selections']}
+        self.labels=[r for r in self.before['definitions']['labels'] if r['section_index']==0 and inputs.lo<=r['offset']<inputs.hi]
+        self.observed=self.before['source_dependencies']['rows']
+        cells={};record_bytes=0
+        for u in self.source['units']:
+            key=owned.key(u['section_index'],u['source_offset'])
+            record=current.access.get(current.tree,rk(current.owner,owned.GROUP,key))
+            if record is None:raise ValueError('accepted physical source preimage absent')
+            expr=[r for r in self.source['globals']['expressions'] if u['source_offset']<=r.get('source_offset',0)<u['source_offset']+u['source_size']]
+            cells[u['section_index'],u['source_offset']]=(resources.freeze(owned.cell(u,expr)),record['body'])
+            record_bytes+=record['header']['record_bytes']
+        # Each site owns explicit complete contribution coverage; a missing
+        # record cannot stand in for complete-empty effects or observations.
+        for site in inputs.sites:
+            record=current.access.get(current.tree,rk(current.owner,owned.PROOFS,owned.key(0,site)))
+            if record is None:raise ValueError('accepted physical observation preimage absent')
+            owned.observation_rows({'start':site,'end':site+1},record['body'])
+        self.source_plan=bindings.AcceptedSourcePreimage(current,cells)
+        aliases=current.access.get(current.tree,rk(current.owner,'source_globals/runtime_aliases','$'))
+        if aliases is None or aliases['body']!=[]:
+            raise ValueError('accepted physical preimage runtime alias contribution is not complete-empty')
+        self.details={'schema':'accepted-physical-preimage-v1','physical_pin':self.pin.record(),
+            'owner':current.owner,'region':[inputs.lo,inputs.hi],'reader_sites':sorted(inputs.reader_sites),'source_sites':sorted(inputs.sites),
+            'owned_source_cells':len(cells),'owned_observation_sites':len(inputs.sites),
+            'owned_label_requests':len(self.labels),'unknown_name_cells':sum(v[1][6].get('binding_coverage')=='unknown' for v in cells.values()),
+            'retained_source_record_bytes':record_bytes,
+            'optional_observations':'unknown' if self.before['source_dependencies'].get('observed_inputs_unavailable') else 'present',
+            'numeric_closure':'complete-readonly','name_coverage':'preserved-per-cell'}
+        self.frame.policy_inputs.append(self)
+    def require(self,before):
+        if self.source is None or resources.current() is not self.frame or self.before is not before or self.pin!=self.inputs.current.root_binding:
+            raise ValueError('accepted physical preimage root/operation differs')
+        self.inputs.require(before,self.inputs.candidate)
+        return self
+    def close(self):
+        self.source_plan.close();self.source=None;self.observed=None;self.labels=None;self.before=None
+        self.inputs=None;self.frame=None
+
+
 def prepare_input(self,current,parameters,directory,source):
     """Borrow only the native-certified caller closure and physical inputs."""
     auth()
@@ -151,19 +204,19 @@ def prepare_input(self,current,parameters,directory,source):
     self.entry=header['context']['entry_address']-header['context']['load_address']
     raw_observed=sr.dependency_rows_at(current,0,self.entry)
     programs=[r for r in raw_observed if r['kind']==18]
-    if len(programs)!=1:raise scopes.WiderAnalysisRequired('native physical caller contribution absent')
+    if len(programs)!=1:raise ValueError('accepted physical preimage program ownership absent')
     wrapper=json.loads(programs[0]['semantic_inputs_json']);program=wrapper['native']
     from .definition_region_storage import binding
     if wrapper.get('binding')!=binding(header) or wrapper.get('native_sha256')!=dc.sha(dc.canonical(program)):
         raise ValueError('physical caller identity differs')
-    if not program.get('complete'):raise scopes.WiderAnalysisRequired('physical caller closure unknown')
+    if not program.get('complete'):raise ValueError('accepted physical preimage caller closure unknown')
     self.sites={r['offset'] for r in program['code']};self.units=[];rows=[];source_keys=set()
     for r in program['code']:
         k,d,value=owned.at(current,r['offset']);u=owned.unit(value)
         if u['kind']!='instruction' or u['source_size']!=r['size']:raise ValueError('physical caller accepted source differs')
         self.units.append(u);source_keys.add(k)
         observation=sr.dependency_rows_at(current,0,r['offset'])
-        if not observation:raise scopes.WiderAnalysisRequired('physical caller observations absent')
+        if not observation:raise ValueError('accepted physical preimage observations absent; not complete-empty effects')
         rows.extend(observation)
     wanted=physical.owner(current,parameters['layout_id'])
     if wanted is None:raise ValueError('physical layout absent')
@@ -306,6 +359,7 @@ def prepare_input(self,current,parameters,directory,source):
     self.claim_set.get(current,rk(current.owner,'source_presentation','$'))
     self.claim_set.get(current,rk(current.owner,'source_globals/runtime_aliases','$'))
     self.claim_set.get(current,bindings.marker(current.owner))
+    self.preimage=AcceptedPhysicalPreimage(self)
 
 
 def projected_claims(self,current,spans):
@@ -401,7 +455,8 @@ class Result:
                k.startswith(current.owner+SEP+'o'+SEP) for k in patch):
             raise DefinitionDependencyConflict(['array propagation changed authored or cold ownership'])
         merged={**original,**patch}
-        self.propagation={'native_paired_runs':1,'native_work':work,'root':current.root_binding.record(),
+        self.propagation={'native_paired_runs':1,'native_invocations':1,'native_semantic_runs':work['semantic_runs'],
+            'native_work':work,'root':current.root_binding.record(),
             'changed_projection_records':len(patch),'retained_records':sum(k not in patch for k in original),
             'whole_owner_document_materialized':False,'code_sites':len(refreshed.sites),
             'frontier_producers':sorted(refreshed.adjacency),'superseded_projection_records':sum(k in original for k in patch)}
@@ -428,7 +483,7 @@ def prepare_result(inputs,updated,comments):
     from . import definition_physical_policy as physical,source_definition_records as sr
     from .definition_mutation_batch import MutationBatch
     current=inputs.current;raw,a,b,observed=inputs.native_output
-    plans=[]
+    plans=[inputs.preimage.source_plan] if raw.get('semantic_runs')==1 else []
     for program in raw['programs']:
         generation=program['generation']
         plan=bindings.NativePlan(current.owner,generation,inputs.types,current,owns_definitions=True)
@@ -533,6 +588,7 @@ def prepare_result(inputs,updated,comments):
     # documents through durability. The immutable input root remains held.
     inputs.native_output=None;inputs.before=None;inputs.candidate=None
     inputs.units=None;inputs.observed=None
+    inputs.preimage.close()
     result=Result(current,changes,inputs)
     batch=MutationBatch.prepare(current,(),{},semantic={'binding_replacements':True,'declarations':{'before':[],'after':[]},'proof_keys':[],'authored':[]},native_results=(result,))
     return batch,{'scope':SCHEMA,'code_sites':len(inputs.sites),'reader_sites':sorted(inputs.reader_sites),'source_cells':len(affected),'materialized_definition_rows':materialized_rows,'changed_records':len(changes),'whole_owner_document_materialized':False}

@@ -11,7 +11,7 @@ from amiga_reversing.tools import definition_resources as resources,definition_c
 from amiga_reversing.disasm import restoration_append as append
 
 
-def full_oracle(fixture,route):
+def full_oracle(fixture,route,*,compare_effect_sites=None):
     with resources.operation():
         current=append.open_current(fixture['root'],route,ROOT);actual=current.document()
         clean,artifact,_=dc.migrate(current.original,actual['policy'],member=actual['member'],
@@ -23,6 +23,12 @@ def full_oracle(fixture,route):
                 assert actual[name]==clean[name],name
             for name in ('facts','label_requests'):
                 assert sorted(map(dc.canonical,actual['definitions'][name]))==sorted(map(dc.canonical,clean['definitions'][name])),name
+            if compare_effect_sites is not None:
+                # Real readonly/affine, array, storage and call-effect output,
+                # not only its rendered spelling or final array dimensions.
+                for kind in (9,10,11,12,13):
+                    selected=lambda d:[r for r in d['source_dependencies']['rows'] if r['consumer'] in compare_effect_sites and r['kind']==kind]
+                    assert sorted(map(dc.canonical,selected(actual)))==sorted(map(dc.canonical,selected(clean))),('native effects',kind)
         finally:artifact.close()
         return actual,current.root_binding
 

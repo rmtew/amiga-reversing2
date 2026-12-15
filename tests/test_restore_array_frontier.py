@@ -8,6 +8,102 @@ from tests.restore_workflow import cases,concurrency
 from amiga_reversing.tools import definition_checkpoint as dc,source_definition_records as records
 
 
+def test_normal_physical_update_consumes_accepted_exact_root_preimage(record_property,monkeypatch):
+    from amiga_reversing.tools.definition_type_scopes import WiderAnalysisRequired
+    kernel=records.reconcile_owned_binding
+    def no_replay(*args,**kw):
+        from types import SimpleNamespace
+        imp=kw['accepted_inputs'].preimage
+        expected,primary=next(iter(imp.source_plan.cells.values()))
+        changed=list(expected);changed[2]+=1
+        with pytest.raises(ValueError,match='payload differs'):imp.source_plan.normalize(changed,imp.inputs.current)
+        wrong=SimpleNamespace(owner=imp.inputs.current.owner,store=imp.inputs.current.store,root_binding=object())
+        with pytest.raises(ValueError,match='root/operation'):imp.source_plan.normalize(expected,wrong)
+        assert imp.source_plan.normalize(expected,imp.inputs.current) is primary
+        try:return kernel(*args,**kw)
+        except WiderAnalysisRequired as exc:raise ValueError('preimage lane attempted owner replay: '+str(exc)) from exc
+    monkeypatch.setattr(records,'reconcile_owned_binding',no_replay)
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as f,real_server() as origin:
+        f['offsets']={'records':30,'candidate':38}
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
+        base=c.ready()['revision']
+        saved=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+            'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        profile=saved['job']['reconciliation']
+        assert 'accepted_program_work' in profile,json.dumps(profile)
+        work=profile['accepted_program_work']
+        assert work.get('semantic_runs',2)==1,'accepted exact-root preimage was solved and captured again'
+        assert work['preimage']['physical_pin']['revision']==base
+        assert work['preimage']['owned_source_cells']>0 and work['preimage']['owned_observation_sites']>0
+        cases.clean_reopen_agreement(c)
+        cases.undo(c,saved['action']);assert c.ready()['revision']==base
+        record_property('accepted_physical_preimage',json.dumps(work))
+
+
+@pytest.mark.parametrize('damage',['missing','incomplete','unknown_program','runtime_alias'])
+def test_normal_physical_preimage_never_invents_missing_or_unknown_ownership(damage,monkeypatch):
+    from tests.restore_workflow.fixture import accepted_owner
+    from amiga_reversing.tools import definition_resources as resources,definition_owned_program as owned
+    from amiga_reversing.tools.definition_append_current import rk,digest
+    from amiga_reversing.tools.definition_append_store import PrimaryRecord,canonical
+    import copy
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as f,real_server() as origin:
+        f['offsets']={'records':30,'candidate':38}
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
+        # Disposable corruption of logical coverage, with valid extent hashes:
+        # the normal consumer must validate meaning, not rely on a read error.
+        with accepted_owner(f) as current:
+            key=rk(current.owner,'source_globals/runtime_aliases','$') if damage=='runtime_alias' else rk(current.owner,owned.PROOFS,owned.key(0,0))
+            record=current.access.get(current.tree,key);body=copy.deepcopy(record['body'])
+            if damage=='incomplete':body[2]=False
+            if damage=='unknown_program':
+                row=next(r for r in body[3] if r['kind']==18);wrapper=json.loads(row['semantic_inputs_json'])
+                wrapper['native']['complete']=False;wrapper['native_sha256']=dc.sha(dc.canonical(wrapper['native']))
+                row['semantic_inputs_json']=dc.canonical(wrapper).decode()
+            if damage=='runtime_alias':body=[{'source_section_index':0,'source_offset':0,'runtime_address':4096,'name':'external_alias'}]
+            changed=None if damage=='missing' else PrimaryRecord({**record['header'],'logical_record_meaning':digest(body),'record_bytes':len(canonical(body))},body)
+            pin=current.store.commit({key:changed},expected=current.root_binding)
+        def forbidden(*a,**kw):raise AssertionError('invalid preimage attempted native work or owner replay')
+        with monkeypatch.context() as patch:
+            patch.setattr(dc,'reconcile_artifact',forbidden)
+            with pytest.raises(cases.OperationRefusal,match='ownership absent|incomplete|closure unknown|alias contribution'):
+                cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+                    'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
+        assert c.ready()['revision']==pin.revision
+
+
+def test_normal_new_physical_reader_refuses_staged_preimage_without_losing_foreground(tmp_path,monkeypatch):
+    source=tmp_path/'new-consumer.s'
+    source.write_text(SOURCE.with_name('two-owners.s').read_text()+'\n lea records(pc),a3\n move.w 2(a3),d4\n rts\n')
+    entered,release=Event(),Event();native=dc.reconcile_artifact;calls=[]
+    def held(*args,**kw):
+        value=native(*args,**kw);calls.append(True)
+        if len(calls)==1:entered.set();assert release.wait(30)
+        return value
+    with fixture_backend('append-first'),project_fixture(source_path=source) as f,real_server() as origin:
+        f['offsets']={'records':30,'candidate':38}
+        c=Session(origin,f);other=Session(origin,f);c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
+        base=c.ready()['revision'];held_export=c.call('export',revision=base,binary_assets=True)['package']
+        with monkeypatch.context() as patch:
+            patch.setattr(dc,'reconcile_artifact',held)
+            a=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
+                'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'},wait_ready=False)
+            assert entered.wait(15)
+            try:
+                foreground=cases.mutate(other,'target.code.seed',{'hunk':0,'addr':46,'name':'new_physical_reader'})
+                view=other.call('inspect',source_offset=50,expected_revision=foreground['revision'],include_outgoing_references=True)
+                assert view['source_offset']==50
+            finally:release.set()
+            with pytest.raises(cases.OperationRefusal,match='conflict') as refused:c.complete(a)
+        assert c.ready()['revision']==foreground['revision']
+        assert c.call('export',revision=base,binary_assets=True)['package']==held_export
+        assert c.call('inspect',source_offset=50,expected_revision=foreground['revision'],include_outgoing_references=True)==view
+        assert refused.value.payload['retried_work']==0
+        cases.clean_reopen_agreement(c)
+        with fresh_server() as (fresh,_):
+            cold=Session(fresh,f);cases.undo(cold,foreground['action']);assert cold.ready()['revision']==base
+
+
 @pytest.mark.parametrize('after_native',[False,True],ids=['before-native','after-native'])
 @pytest.mark.parametrize('crosses_old_bound',[False,True],ids=['bounds','changed-source'])
 def test_normal_array_frontier_propagates_without_discard(after_native,crosses_old_bound,tmp_path,monkeypatch,record_property):
@@ -51,7 +147,8 @@ def test_normal_array_frontier_propagates_without_discard(after_native,crosses_o
                 'array_count':1,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
             finally:release.set()
             a=c.complete(a)
-        assert len(jobs)==2 and len(kernels)==3,'two jobs plus one explicit exact-root paired propagation'
+        assert len(jobs)==2 and len(kernels)==3,'two jobs plus one explicit exact-root propagation'
+        assert sum(k['semantic_runs'] for k in kernels)==3,'every actual after-state solve is charged'
         assert a['job']['discarded_work']==a['job']['retried_work']==0
         assert a['semantic_analysis_runs']==2 and b['semantic_analysis_runs']==1
         frontier=a['job']['reconciliation']['array_frontier_reconciliation']
@@ -81,7 +178,7 @@ def test_normal_array_frontier_propagates_without_discard(after_native,crosses_o
             if crosses_old_bound:assert 'Pair_second' not in str(cold.call('inspect',source_offset=24,expected_revision=cold.ready()['revision']))
             else:assert 'Pair_second(a0)' in cases.source(cold)
             cases.undo(cold,a['action']);assert cold.ready()['revision']==base
-        record_property('array_frontier',json.dumps({'after_native':after_native,'jobs':len(jobs),'native_paired_kernels':len(kernels),
+        record_property('array_frontier',json.dumps({'after_native':after_native,'jobs':len(jobs),'native_producer_invocations':len(kernels),'native_semantic_runs':sum(k['semantic_runs'] for k in kernels),
             'per_kernel':kernels,'frontier':frontier,'zero_discards_retries':True,'cold_inverse':True}))
 
 
@@ -240,7 +337,7 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
             for key in row.get('append_body_keys',{}):
                 p=key.split('\x1f')
                 assert not (len(p)==4 and p[2]=='accepted_source_program' and int(p[3].split(':')[1],16)>=46),'unrelated source entered the frontier'
-        full_oracle(f,route)
+        full_oracle(f,route,compare_effect_sites=a['job']['reconciliation']['accepted_program_work']['preimage']['source_sites'])
         if count==0:
             proof=c.call('verify',expected_revision=a['revision'],**({} if disk else {'binary_assets':True}))
             assert proof['exact'];record_property('array_frozen_bytes',json.dumps(proof))
@@ -250,7 +347,7 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
         for name,saved in (('foreground',b),('background',a)):
             profile=saved['job']['reconciliation'];passes=[profile['accepted_program_work']]
             if 'array_frontier_reconciliation' in profile:passes.append(profile['array_frontier_reconciliation']['native_work'])
-            profiles[name]={'native_paired_runs':len(passes),
+            profiles[name]={'native_invocations':len(passes),'native_semantic_runs':sum(p['semantic_runs'] for p in passes),
                 'allocation_requests':sum(p['native_allocation_calls'] for p in passes),
                 'requested_bytes':sum(p['native_allocation_requested_bytes'] for p in passes),
                 'per_pass':passes,'response_analysis_runs':saved['semantic_analysis_runs']}
@@ -274,7 +371,7 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
                 'native_request_cap':350,'native_request_cap_pass':profiles[name]['allocation_requests']<=350}
         record_property('array_work',json.dumps({'disk':disk,'code_roots':count,'source_change':source_change,
             'per_job':profiles,'per_save':saves,'work':work,'schedule_diagnostic_cap_failures':violations(work),
-            'schedule_commits':2,'schedule_native_paired_runs':3}))
+            'schedule_commits':2,'schedule_native_invocations':3,'schedule_native_semantic_runs':sum(p['native_semantic_runs'] for p in profiles.values())}))
         failures={name:{'index':row['index_cap_failures'],
             'native_requests':profiles[name]['allocation_requests']} for name,row in saves.items()
             if row['index_cap_failures'] or not row['native_request_cap_pass']}
@@ -332,7 +429,7 @@ def test_operation_native_preparation_fault_releases_owned_input(tmp_path,monkey
     """A real worker failure after input admission owns no accepted output."""
     import ctypes as C
     init=records.AcceptedProgramPreparation.__init__;close=records.AcceptedProgramPreparation.close
-    kernel=records.reconcile_owned_binding;closed=[];injected=[]
+    kernel=records.reconcile_owned_binding;closed=[];injected=[];failures=[]
     def prepare(self,*args,**kw):
         init(self,*args,**kw)
         before,selected,lo,hi=args[2:6]
@@ -343,6 +440,7 @@ def test_operation_native_preparation_fault_releases_owned_input(tmp_path,monkey
     def run(*args,**kw):
         try:return kernel(*args,**kw)
         finally:
+            failures.append(bool(args[3].m68k_allocation_failed()))
             args[3].m68k_allocation_fail_after(C.c_size_t(0));args[3].m68k_allocation_clear_failure()
     def release(self):
         live=bool(self.handle.value);close(self)
@@ -362,8 +460,14 @@ def test_operation_native_preparation_fault_releases_owned_input(tmp_path,monkey
             try:result=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
                 'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
             except cases.OperationRefusal:pass
-            assert result is None,{'injected':injected,'closed':closed,'scope':result.get('job',{}).get('reconciliation',{}).get('scope') if result else None}
-        assert injected and closed and c.ready()['revision']==base
+            assert bool(result is None)==any(failures),{'actual_allocator_fault':failures,'result':result}
+        assert injected and closed
+        if result is not None:
+            # A former paired-run fault position can be beyond the new single
+            # phase's actual allocations. Keep that as an intact control;
+            # every actual injected fault must still discard without a retry.
+            cases.undo(c,result['action'])
+        assert c.ready()['revision']==base
         saved=cases.mutate(c,'target.data_block.element.set',{'layout_id':'pairs','offset':0,'width':8,'kind':'array',
             'array_count':2,'array_stride':4,'binding_kind':'custom_struct','type_id':'Pair'})
         assert saved['revision']!=base

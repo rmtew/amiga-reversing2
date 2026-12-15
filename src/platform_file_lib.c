@@ -14770,16 +14770,17 @@ void *platform_file_accepted_region_input_create_v1(const void *raw,uint32_t siz
   return m68k_accepted_region_input_create(raw,size,load,definitions,count,io,begin,end);
 }
 void platform_file_accepted_region_input_destroy_v1(void *handle) {m68k_accepted_region_input_destroy(handle);}
-int platform_file_accepted_region_program_prepared_v1(void *handle,const char *before_metadata,const char *after_metadata,
+static int accepted_region_program_metadata(void *handle,const char *before_metadata,const char *after_metadata,
  const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
  M68kRoutineDependencySink sink1,void *user1,char **out,char **error) {
   if(!out || !error)return -1;*out=NULL;*error=NULL;
   m68k_allocation_clear_failure();
   M68kDiagList diagnostics={0};M68kAnalysisPolicy a,b;int rc=-1;
   m68k_analysis_policy_init_default(&a);m68k_analysis_policy_init_default(&b);
-  if(!configure_analysis_policy_for_alloc(&a,"amiga-raw",before_metadata,NULL,&diagnostics) &&
+  if((!before_metadata || !configure_analysis_policy_for_alloc(&a,"amiga-raw",before_metadata,NULL,&diagnostics)) &&
      !configure_analysis_policy_for_alloc(&b,"amiga-raw",after_metadata,NULL,&diagnostics))
-    rc=m68k_render_accepted_region_program_prepared(handle,&a,&b,calls,ncalls,sink0,user0,sink1,user1,out);
+    rc=before_metadata?m68k_render_accepted_region_program_prepared(handle,&a,&b,calls,ncalls,sink0,user0,sink1,user1,out):
+      m68k_render_accepted_region_program_update(handle,&b,calls,ncalls,sink1,user1,out);
   m68k_analysis_policy_destroy(&a);m68k_analysis_policy_destroy(&b);
   /* Optional parser/lookup allocations may recover locally. An accepted
    * paired result must never silently use that recovery as semantic input. */
@@ -14787,6 +14788,16 @@ int platform_file_accepted_region_program_prepared_v1(void *handle,const char *b
   if(rc)return listing_artifact_set_error(error,&diagnostics,
     rc==-2?"accepted region source analysis requires wider analysis":rc==-3?"accepted region prepared-range emission requires wider analysis":
     rc==-4?"accepted region canonical source capture requires wider analysis":"accepted region prepared input requires wider analysis");return 0;
+}
+int platform_file_accepted_region_program_prepared_v1(void *handle,const char *before_metadata,const char *after_metadata,
+ const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink0,void *user0,
+ M68kRoutineDependencySink sink1,void *user1,char **out,char **error) {
+  if(!before_metadata)return -1;
+  return accepted_region_program_metadata(handle,before_metadata,after_metadata,calls,ncalls,sink0,user0,sink1,user1,out,error);
+}
+int platform_file_accepted_region_program_update_v1(void *handle,const char *after_metadata,
+ const M68kRoutineAcceptedCall *calls,size_t ncalls,M68kRoutineDependencySink sink,void *user,char **out,char **error) {
+  return accepted_region_program_metadata(handle,NULL,after_metadata,calls,ncalls,NULL,NULL,sink,user,out,error);
 }
 
 int platform_file_routine_source_definitions(const void *raw,uint32_t size,

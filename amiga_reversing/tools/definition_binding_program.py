@@ -368,7 +368,28 @@ def register(current,programs,policies,*,inputs=None):
     added=[NativePlan(current.owner,program,policy['custom_structs'],current,inputs=inputs) for program,policy in zip(programs,policies,strict=True)]
     plans.extend(added);return tuple(added)
 
+class AcceptedSourcePreimage:
+    """Exact primary before cells, never a producer for changed output.
+
+    Binding coverage (including unknown) is retained verbatim. No native
+    recapture or name inference is needed to subtract this owned contribution.
+    """
+    def __init__(self,current,cells):
+        self.current=current;self.frame=_frame();self.pin=current.root_binding;self.owner=current.owner
+        self.cells=cells
+    def normalize(self,value,current):
+        if self.current is None or self.frame is not _frame() or current.store is not self.current.store or current.owner!=self.owner or current.root_binding!=self.pin:
+            raise ValueError('accepted source preimage exact root/operation differs')
+        old=self.cells.get((value[0],value[1]))
+        if old is None or value!=old[0]:raise ValueError('accepted source preimage payload differs')
+        return old[1]
+    def close(self):self.cells.clear();self.current=None;self.frame=None
+
+
 def normalize(owner,value,current=None,plan=None):
+    if type(plan) is AcceptedSourcePreimage:
+        if owner!=plan.owner:raise ValueError('accepted source preimage owner differs')
+        return plan.normalize(value,current)
     if plan is not None:
         point=(value[0],value[1])
         opaque=(point in plan.unknown_bodies or

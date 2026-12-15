@@ -2089,6 +2089,7 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
             raise WiderAnalysisRequired('outside source consumer requires complete owned output')
     uses=calls.accepted_call_uses(before,selected)
     before_policy,imports=calls.accepted_region_policy(before,selected,before['policy'],uses=uses)
+    preimage=accepted_inputs.preimage.require(before) if accepted_inputs is not None and getattr(accepted_inputs,'primary',False) else None
     after_policy=candidate['policy'];contracts={}
     for imported in imports:
         for at,contract in imported.contracts.items():
@@ -2109,7 +2110,7 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
         io=dc.IO(facts=C.pointer(facts),spans=arrays['spans'],span_count=len(arrays['spans']),labels=arrays['labels'],label_count=len(arrays['labels']))
         constructed_control_bytes=C.sizeof(defs)+C.sizeof(io)+C.sizeof(facts)+sum(C.sizeof(v) for v in arrays.values())
     imported=(routines.AcceptedCall*len(contracts))(*(routines.AcceptedCall(section=0,entry=at,function_summary_id=r['function_summary_id'].encode()) for at,r in contracts.items()))
-    observed=[[],[]]
+    observed=[list(preimage.observed) if preimage is not None else [],[]]
     def sink_for(phase):
         @dc.DependencySink
         def sink(user,ptr):
@@ -2118,9 +2119,10 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
             return 0
         return sink
     sa,sb=sink_for(0),sink_for(1);output,error=C.c_void_p(),C.c_void_p()
-    function=dll.platform_file_accepted_region_program_prepared_v1
-    function.argtypes=[C.c_void_p,C.c_char_p,C.c_char_p,
-        C.POINTER(routines.AcceptedCall),SIZE,dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)]
+    try:function=dll.platform_file_accepted_region_program_update_v1 if preimage is not None else dll.platform_file_accepted_region_program_prepared_v1
+    except AttributeError as exc:raise ValueError('accepted physical producer requires matching-engine re-admission') from exc
+    function.argtypes=([C.c_void_p,C.c_char_p,C.POINTER(routines.AcceptedCall),SIZE,dc.DependencySink,C.c_void_p,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)] if preimage is not None else
+        [C.c_void_p,C.c_char_p,C.c_char_p,C.POINTER(routines.AcceptedCall),SIZE,dc.DependencySink,C.c_void_p,dc.DependencySink,C.c_void_p,C.POINTER(C.c_void_p),C.POINTER(C.c_void_p)])
     function.restype=C.c_int
     began=time.perf_counter();alloc=native_allocation_snapshot(dll)
     try:
@@ -2131,9 +2133,11 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
         with tempfile.TemporaryDirectory(prefix='accepted-owned-region-') as folder:
             paths=[Path(folder)/f'{i}.json' for i in (0,1)]
             serialized_policy_bytes=0
-            for path,policy in zip(paths,(before_policy,after_policy),strict=True):
+            policies=((paths[1],after_policy),) if preimage is not None else zip(paths,(before_policy,after_policy),strict=True)
+            for path,policy in policies:
                 payload=dc.native_policy_bytes(policy);serialized_policy_bytes+=len(payload);path.write_bytes(payload);del payload
-            status=function(preparation.handle,str(paths[0]).encode(),str(paths[1]).encode(),imported,len(imported),sa,None,sb,None,C.byref(output),C.byref(error))
+            status=(function(preparation.handle,str(paths[1]).encode(),imported,len(imported),sb,None,C.byref(output),C.byref(error)) if preimage is not None else
+                function(preparation.handle,str(paths[0]).encode(),str(paths[1]).encode(),imported,len(imported),sa,None,sb,None,C.byref(output),C.byref(error)))
             allocation_failed=dll.m68k_allocation_failed;allocation_failed.argtypes=[];allocation_failed.restype=C.c_uint
             if allocation_failed():raise ValueError('accepted owned input/output allocation failure; edit discarded')
             if status:
@@ -2156,14 +2160,23 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
         raise WiderAnalysisRequired('owned output reader closure became unknown')
     def label_site(row):return row['section_index'],row['offset']
     imported_labels={label_site(r):r for r in before['definitions']['labels']}
-    native_labels=[{label_site(r):r for r in phase['labels']} for phase in result['programs']]
-    if len(imported_labels)!=len(before['definitions']['labels']) or any(len(v)!=len(p['labels']) for v,p in zip(native_labels,result['programs'])):
+    native_phases=([{'labels':preimage.labels}] if preimage is not None else [])+result['programs']
+    native_labels=[{label_site(r):r for r in phase['labels']} for phase in native_phases]
+    if len(native_phases)!=2 or result['semantic_runs']!=(1 if preimage is not None else 2):raise ValueError('native semantic phase coverage differs')
+    if len(imported_labels)!=len(before['definitions']['labels']) or any(len(v)!=len(p['labels']) for v,p in zip(native_labels,native_phases)):
         raise WiderAnalysisRequired('ambiguous owned label contribution')
     inside=lambda site:site[0]==0 and lo<=site[1]<hi
     if (any(imported_labels.get(k)!=r for k,r in native_labels[0].items()) or
             {k:r for k,r in imported_labels.items() if inside(k)}!={k:r for k,r in native_labels[0].items() if inside(k)}):
         raise WiderAnalysisRequired('owned label imports have an unsupported producer')
-    if {k:r for k,r in native_labels[0].items() if not inside(k)}!={k:r for k,r in native_labels[1].items() if not inside(k)}:
+    outside_after={k:r for k,r in native_labels[1].items() if not inside(k)}
+    if preimage is not None:
+        # Outside labels are imports, not this range's replaceable output.
+        # Every actually consumed/emitted import must equal its positive
+        # primary claim; absence never authorizes creating an outside label.
+        if any(imported_labels.get(k)!=r for k,r in outside_after.items()):
+            raise WiderAnalysisRequired('native label output changes an outside accepted import')
+    elif {k:r for k,r in native_labels[0].items() if not inside(k)}!=outside_after:
         raise WiderAnalysisRequired('native label output escapes the owned range')
     def named(generation):
         from .source_symbol_program import Symbol,Use
@@ -2201,7 +2214,8 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
         value['units']=units
         if accepted_inputs is not None:value=accepted_inputs.resolve_output(value)
         return value
-    a,b=(named(p['generation']) for p in result['programs'])
+    if preimage is not None:a,b=preimage.source,named(result['programs'][0]['generation'])
+    else:a,b=(named(p['generation']) for p in result['programs'])
     if accepted_inputs is not None and getattr(accepted_inputs,'primary',False):
         from .definition_physical_participant import capture_output
         capture_output(accepted_inputs,result,a,b,observed)
@@ -2245,7 +2259,7 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
         if r['kind']!=18:return r
         native=json.loads(r['semantic_inputs_json'])
         return {**r,'semantic_inputs_json':dc.canonical({'schema':'accepted-program-definition-v1','binding':binding(before),'native':native,'native_sha256':dc.sha(dc.canonical(native))}).decode()}
-    observed=[[wrap(r) for r in rs] for rs in observed]
+    observed=[observed[0] if preimage is not None else [wrap(r) for r in observed[0]],[wrap(r) for r in observed[1]]]
     expected=[r for r in before['source_dependencies']['rows'] if r['consumer'] in sites and r['kind'] in model]
     compare=model
     if before['source_dependencies'].get('observed_inputs_unavailable'):
@@ -2276,6 +2290,7 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
     updated=dc.seal({**updated,'admission_policy_sha256':dc.sha(dc.canonical(updated['policy']))})
     counts=native_allocation_snapshot(dll)
     return updated,{'scope':'accepted_caller_and_owned_data_region','selected_instructions':len(selected),
+        'semantic_runs':result['semantic_runs'],'preimage':preimage.details if preimage is not None else None,
         'canonical_capture':[{k:p['generation']['work'][k] for k in ('instruction_array_clone_bytes','instruction_array_adopted','instruction_array_owned_bytes')}
                              for p in result['programs']],
         'source_range':[lo,hi],'projection_code_map_bytes':result['projection_code_map_bytes'],

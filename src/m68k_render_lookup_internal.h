@@ -1072,6 +1072,8 @@ int m68k_render_accepted_region_program(const uint8_t *,uint32_t,uint32_t,
 void *m68k_accepted_region_input_create(const uint8_t *,uint32_t,uint32_t,
  const M68kAcceptedInstructionDefinition *,size_t,const M68kDefinitionIO *,uint32_t,uint32_t);
 void m68k_accepted_region_input_destroy(void *);
+int m68k_render_accepted_region_program_update(void *,const M68kAnalysisPolicy *,
+    const M68kRoutineAcceptedCall *,size_t,M68kRoutineDependencySink,void *,char **);
 int m68k_render_accepted_region_program_prepared(void *,const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,
  const M68kRoutineAcceptedCall *,size_t,M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,char **);
 int m68k_render_ir_preview_emit_prepared_range(const M68kObject *,const M68kDecodeIR *,M68kRenderLookup *,
