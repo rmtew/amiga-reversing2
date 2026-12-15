@@ -1300,6 +1300,26 @@
     "namespace": "blocked at actual foreground writer; no fake conflict pass",
     "integrated": "unchanged historical 28/52 and 159/159; no new integrated run",
     "next": "One shared physical participant provider/owned result through existing native and publisher, with typed positive/negative/opaque import and consumer claims. Keep aggregate guard until the capability can replace it.",
-    "unchanged": "index/native resource/250ms/strict diff gates and integrity/default/authority constraints"
+    "unchanged": "index/native resource/250ms/strict diff gates and integrity/default/authority constraints",
+    "superseded_by": "docs/validation/restore-physical-participant-publication-v1.json (partial implementation; original acceptance remains red)"
+  },
+  "latest_physical_participant_implementation": {
+    "source": "2003099cf0216d4aa4daee7d8da7bf5a8c58a180",
+    "engine": "bd7b56f757fa7417b847bdec5261c37d7fb7c83478cb8016bc3f3cfc435d09b6",
+    "receipt": "docs/validation/restore-physical-participant-publication-v1.json",
+    "status": "Partial production-path capability; genuinely independent participants pass. Original same-Pair acceptance, hard work caps and full replacement remain RED.",
+    "authority": "One keyed accepted input/result through existing native + MutationBatch publisher; no whole-owner prep for certified closure.",
+    "covered": "Raw/canonical disk 0/64, genuinely distinct adjacent subjects, both native barriers, actual current source/references, cold non-LIFO inverse, shared refusal/mutation, raw and all-member disk native+vasm.",
+    "original_red": "Adjacent Pair[2]+Pair[1] become Pair[3] by current native semantics. Before/after accepted array_count and index genuinely change. Original zero-discard acceptance is still red, now refused at exact adjacency claim.",
+    "other_reds": [
+      "Original native body-label identity resolver",
+      "Physical namespace foreground writer",
+      "Routing/node caps and allocation growth",
+      "Mutable 250ms and full replacement"
+    ],
+    "resource": "Two actual jobs at0/64 use672/708 measured native requests. No cap change or per-edit pass inferred. Zero eager documents/unrelated source bodies; index work still red.",
+    "retirement": "Append certified lane no longer enters legacy component physical writer/whole owner construction. Partition/opaque/unresolved changes remain explicit wider/refused.",
+    "scope": "Fresh disposable public/synthetic append only; existing stores/migration/default/authority/FOFT unchanged.",
+    "integrated": "Historical28/52 and159/159 unchanged; no rerun because required gates remain red."
   }
 }

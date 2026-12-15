@@ -209,11 +209,18 @@ def test_append_complete_generation_cannot_elide_semantic_claims(tmp_path,monkey
     from amiga_reversing.tools.definition_mutation_batch import MutationBatch
     with fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
         c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
-        prepare=MutationBatch.complete_generation.__func__
+        prepare=MutationBatch.complete_generation.__func__;entered=[]
         def elide(cls,current,document,bodies,**kwargs):
+            entered.append(True)
             return prepare(cls,current,document,bodies,**{**kwargs,'ignored':{'definitions/facts'}})
         with monkeypatch.context() as patch:
             patch.setattr(MutationBatch,'complete_generation',classmethod(elide))
             with pytest.raises(OperationRefusal,match='cannot ignore semantic'):
-                edit(c,route,'target.custom_struct.add',{'name':'NewType','size':2,'fields':[{'name':'value','type':'WORD','size':2,'offset':0}]})
+                edit(c,route,'target.data_block.layout.create',{'layout_id':'wide_physical','hunk':0,
+                    'source_start':18,'source_end':20,'name':'wide_physical','default_unit':'word'})
+        assert entered==[True],'fault must reach the complete generation constructor'
         assert c.call('state')['revision']==base
+        positive=edit(c,route,'target.data_block.layout.create',{'layout_id':'wide_physical','hunk':0,
+            'source_start':18,'source_end':20,'name':'wide_physical','default_unit':'word'})
+        assert positive['revision']!=base
+        assert c.call('rollback',expected_revision=positive['revision'],action_id=positive['action']['action_id'])['revision']==base
