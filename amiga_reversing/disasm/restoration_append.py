@@ -157,7 +157,7 @@ def admit(directory,body,project_root):
             entry_address=own_source.entrypoint,capture_source_definitions=True,
             **({'disk_owner_binding':{'input_revision':disk.input_definitions()['revision'],'owner':name}} if disk else {}))
         elapsed+=cost
-        try:records.update(generation_records(document,artifact._definition_owned_bodies,own_source.read_bytes(),require_nominal=not disk))
+        try:records.update(generation_records(document,artifact._definition_owned_bodies,own_source.read_bytes()))
         finally:artifact.close()
     records['@subject']={'kind':'disk' if disk else 'raw','owner':owner,**({'owners':admitted_owners} if disk else {})}
     records['@authority']={}

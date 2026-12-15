@@ -15,7 +15,7 @@ SEP='\x1f'
 SCHEMA='accepted-binding-program-v1'
 LABELS='source_globals/labels';DECLS='source_globals/declarations'
 DEFINITIONS=(LABELS,DECLS)
-NAMING=('seeded_code_labels','absolute_code_labels')
+NAMING=('seeded_code_labels','absolute_code_labels','seeded_entities')
 
 def bkey(owner,identity):return owner+SEP+'binding'+SEP+identity
 
@@ -104,6 +104,8 @@ def slot(value,kind,row,field,operand):
         if field==2:return obj['symbol_accesses'][operand],'symbol_name'
     elif kind==1:
         if field in (0,1,2):return value[5][row],('expression','target_symbol','base_symbol')[field]
+    elif kind==5 and field==0 and operand==0:
+        return value[4].get('selected_owner',value[4].get('fragment_context_owner',{})),'label'
     raise ValueError('unsupported accepted binding slot')
 
 def _metadata(value,names,*,encode):
@@ -219,13 +221,46 @@ class AcceptedBindingInputs:
         return loc,definition_name(value['body'],loc['role']),value['body']
 
 
+def body_binding_uses(generation):
+    """Consume native source-site import classification, never parse spelling."""
+    bodies=generation.get('body_units',[])
+    if not bodies:return [],set()
+    contribution=generation.get('body_bindings')
+    if not isinstance(contribution,dict) or contribution.get('schema')!='native-source-body-bindings-v1':
+        raise ValueError('native body import contribution unavailable')
+    rows=contribution.get('rows')
+    if not isinstance(rows,list) or len(rows)!=len(bodies):raise ValueError('incomplete native body import ownership')
+    uses=[];unknown=set()
+    for index,(row,body) in enumerate(zip(rows,bodies,strict=True)):
+        point=(body['section_index'],body['source_offset'])
+        if set(row)!={'section','offset','size','state','uses'} or (row['section'],row['offset'],row['size'])!=(*point,body['source_size']):
+            raise ValueError('native body producer coordinate differs')
+        if row['state'] not in ('complete','unknown'):raise ValueError('unknown native body contribution state')
+        if row['state']=='unknown':unknown.add(point)
+        refs=row['uses']
+        if not isinstance(refs,list) or len(refs)>1:raise ValueError('duplicate body import')
+        label=(body.get('selected_owner') or body.get('fragment_context_owner') or {}).get('label')
+        if row['state']=='complete' and bool(label)!=bool(refs):raise ValueError('omitted native body label import')
+        for use in refs:
+            if set(use)!={'field','symbol'} or use['field']!=0 or type(use['symbol']) is not int or not 0<=use['symbol']<len(generation['symbols']):
+                raise ValueError('invalid native body import')
+            symbol=generation['symbols'][use['symbol']]
+            owner=body.get('selected_owner') or body.get('fragment_context_owner') or {}
+            target=owner.get('source_owner_start') if owner.get('has_source_owner_span') else point[1]
+            if symbol['name']!=label or symbol['origin']!=1 or (symbol['section'],symbol['offset'])!=(point[0],target):
+                raise ValueError('native body import target/spelling differs')
+            uses.append({'kind':5,'row':index,'field':0,'operand':0,'symbol':use['symbol']})
+    return uses,unknown
+
 class NativePlan:
     def __init__(self,owner,generation,types,current=None,*,owns_definitions=False,inputs=None,declaration_producers=None):
         from .definition_append_current import stable_key,canonical_declaration
+        body_uses,unknown_bodies=body_binding_uses(generation)
+        native_uses=(*generation['uses'],*body_uses)
         slots=set()
         rows={1:generation['globals']['expressions'],2:generation['globals']['declarations'],
-            3:generation['globals']['labels'],4:generation['instructions']}
-        for use in generation['uses']:
+            3:generation['globals']['labels'],4:generation['instructions'],5:generation.get('body_units',[])}
+        for use in native_uses:
             if set(use)!={'kind','row','field','operand','symbol'} or any(type(v) is not int or v<0 for v in use.values()):
                 raise ValueError('invalid native binding use')
             kind,row,field,operand,symbol=(use[k] for k in ('kind','row','field','operand','symbol'))
@@ -249,15 +284,15 @@ class NativePlan:
         if not required<=slots:raise ValueError('incomplete native binding producer use coverage')
         self.owner,self.current=owner,current;self.generation=generation
         self.declaration_producers=declaration_producers
-        self.names={};self.ids={};self.cells=defaultdict(list);self.body_complete=False;self.nominal_symbols={};self.unknown_bodies=set()
+        self.names={};self.ids={};self.cells=defaultdict(list);self.body_complete=False;self.nominal_symbols={};self.unknown_bodies=unknown_bodies
         # The kernel reports these real declaration consumers, but this
         # source-cell slice does not yet own their replacement contribution.
-        self.complete_names=not any(u['kind']==2 and u['field']==1 for u in generation['uses'])
+        self.complete_names=not unknown_bodies and not any(u['kind']==2 and u['field']==1 for u in generation['uses'])
         if any(u['kind']==4 and u['field'] in (3,4) for u in generation['uses']):self.complete_names=False
         by_symbol=defaultdict(list);claim_targets={};site_counts=defaultdict(int);label_roles={}
         for index,row in enumerate(generation['globals']['labels']):
             key=stable_key(LABELS,row);label_roles[index]=site_counts[key];site_counts[key]+=1
-        for use in generation['uses']:
+        for use in native_uses:
             if use['kind']==3:
                 row=generation['globals']['labels'][use['row']];key=stable_key(LABELS,row)
                 role=str(label_roles[use['row']])+':'+('name' if use['field']==0 else 'storage_name')
@@ -304,11 +339,11 @@ class NativePlan:
                 selected=(previous['group'],previous['key'],previous['role']) if previous else min(claims,key=lambda c:(c[0]!=LABELS,c))
                 _frame().binding_owners[(*_scope(owner,current),ident)]=selected
             self.ids[index]=ident;self.names[ident]=symbol['name']
-        for use in generation['uses']:
+        for use in native_uses:
             kind=use['kind']
-            if kind not in (1,4):continue
-            rows=generation['instructions'] if kind==4 else generation['globals']['expressions']
-            row=rows[use['row']];key=(row.get('source_section_index',0),row.get('source_offset',0))
+            if kind not in (1,4,5):continue
+            rows=generation['instructions'] if kind==4 else generation.get('body_units',[]) if kind==5 else generation['globals']['expressions']
+            row=rows[use['row']];key=(row.get('source_section_index',row.get('section_index',0)),row.get('source_offset',0))
             self.cells[key].append((use,self.ids[use['symbol']]))
         self.global_names_complete=self.complete_names
         self.positions=sorted(self.cells)
@@ -338,6 +373,9 @@ class NativePlan:
             for use,ident in self.cells[position]:
                 if use['kind']==4:
                     if kind!=1 or offset!=start:raise ValueError('native instruction binding escapes owned cell')
+                    row=0
+                elif use['kind']==5:
+                    if kind==1 or offset!=start:raise ValueError('native body binding escapes owned cell')
                     row=0
                 else:
                     wanted=expressions[use['row']]
@@ -499,10 +537,6 @@ def full_input(document,current=None):
     producers=declaration_producers(document['policy'],document.get('source_presentation',{}),document['member'])
     plan=NativePlan(document['member'],generation,document['policy'].get('custom_structs',[]),current,owns_definitions=True,declaration_producers=producers)
     plan.body_complete=True
-    for unit in document['source_selections']:
-        if unit['kind']=='instruction':continue
-        try:symbols.require_source_bodies({'source_selections':[unit]},numeric_bodies_proved=True)
-        except ValueError:plan.unknown_bodies.add((unit['section_index'],unit['source_offset']))
     presentation=document.get('source_presentation',{})
     base=presentation.get('base_layout',{})
     if (plan.unknown_bodies or base.get('slots') or base.get('groups') or
@@ -555,9 +589,15 @@ def finish(owner,name,rows,metadata,result,*,current=None,plan=None,definition_o
                     claim=proposed
             ident=next((i for i,n in active.names.items() if n==row['name']),None) if active is not None else None
             ident=ident or (claim.get('binding_subject') if isinstance(claim,dict) else None)
+            if name=='policy/seeded_entities' and ident is not None:
+                target=['source',row.get('hunk') or 0,row['addr']]
+                imported=isinstance(claim,dict) and claim.get('binding_subject')==ident and claim.get('target_subject')==target
+                produced=active is not None and any(active.ids.get(i)==ident and symbol['origin']==1 and [symbol['section'],symbol['offset']]==target[1:] for i,symbol in enumerate(active.generation['symbols']))
+                if not (imported or produced):ident=None
             value=copy.deepcopy(row)
-            if ident is None:raise ValueError('authored name lacks an owned definition contribution')
-            m['name_binding']=ident;value.pop('name')
+            if ident is None:
+                if name!='policy/seeded_entities':raise ValueError('authored name lacks an owned definition contribution')
+            else:m['name_binding']=ident;value.pop('name')
         else:value=row
         result[rk(owner,name,key)]['value']=value
         m.update(logical_record_meaning=digest(value),record_bytes=len(dc.canonical(value)))
@@ -611,6 +651,19 @@ class AcceptedBindingReplacement:
             permitted.update((sk(current.owner,name),ok(current.owner,name)))
             permitted.update(k for k in changes if k.startswith(rk(current.owner,name,'')))
         if set(changes)-permitted:raise ValueError('naming result changes an unowned source or semantic family')
+        # Data policy names retain physical extent/interpretation. Alias
+        # routes are derived by the existing primary writer from this one row.
+        prefix=rk(current.owner,'policy/seeded_entities','')
+        physical={k:v for k,v in changes.items() if k.startswith(prefix)}
+        if physical:
+            from .definition_append_current import selected_replacement
+            before=(selected or {}).get('seeded_entities',[])
+            if len(before)!=1 or before[0].get('type')!='data' or before[0].get('name')!=details['old']:
+                raise ValueError('naming requires one existing physical assertion')
+            after=[{**before[0],'name':details['new']}]
+            expected=selected_replacement(current,'policy/seeded_entities',before,after,definition_outputs=changes)
+            if physical!={k:v for k,v in expected.items() if k.startswith(prefix)}:
+                raise ValueError('naming changed physical assertion semantics')
     def require(self,current,batch=None):
         from .definition_components import DefinitionDependencyConflict
         if self.frame is not resources.current() or self.owner!=current.owner:raise ValueError('binding replacement lifetime/owner differs')
@@ -698,6 +751,10 @@ def prepare_rename(current,directory,source,intents,comments,pending):
     fields=reduce_definition_label_intent(directory,policy.metadata,intents[0][1],binary_source=source,
         intent_identity='current_definition:'+current.revision,policy_scope=policy)
     if len(fields)!=1 or next(iter(fields)) not in NAMING:raise ValueError('naming intent changes semantic owner/extent; broader producer required')
+    if 'seeded_entities' in fields:
+        a,b=before['seeded_entities'],fields['seeded_entities']
+        if len(a)!=1 or len(b)!=1 or a[0].get('addr')!=offset or a[0].get('type')!='data' or a[0].get('name')!=old or b[0].get('name')!=new or {k:v for k,v in a[0].items() if k!='name'}!={k:v for k,v in b[0].items() if k!='name'}:
+            raise ValueError('data-head naming needs one unchanged physical assertion')
     after=copy.deepcopy(rows);after[0][field]=new
     if field=='name':
         after[0].pop('name_is_generated',None)

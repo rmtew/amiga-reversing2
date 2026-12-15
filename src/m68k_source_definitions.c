@@ -1140,6 +1140,39 @@ int m68k_render_source_generation_producer_v2(const M68kAcceptedSourceGeneration
   return -1;
 }
 
+/* Typed body import slots from the SAME owned plan, not rendered names.
+ * Payload/format ownership is independent of whether all naming imports are
+ * classified. Unknown fields remain explicit and cannot authorize rename. */
+static int source_body_bindings_json(JsonBuilder *b,const M68kAcceptedSourceGeneration *generation) {
+  const M68kSourceBodySet *bodies=&generation->globals.source_bodies;
+  if(!bodies->count)return 0; /* existing body_scope proves complete-empty */
+  if(json_builder_append(b,",\"body_bindings\":{\"schema\":\"native-source-body-bindings-v1\",\"rows\":["))return -1;
+  for(size_t n=0;n<bodies->count;++n) {
+    const M68kSourceBodyCell *cell=bodies->cells+n;
+    const M68kAnalysisStructuredDataItem *owner=cell->owner_plus_one?bodies->owners+cell->owner_plus_one-1:NULL;
+    int complete=1;const M68kAcceptedSourceSymbol *symbol=NULL;
+    if(owner) {
+      if(owner->struct_name[0]||owner->field_name[0]||owner->c_type[0]||owner->pointer_struct[0]||
+          owner->value_domain[0]||owner->constant_name[0]||owner->pointer_symbol_group[0]||
+          (owner->field_type[0]&&strcmp(owner->field_type,"byte")&&strcmp(owner->field_type,"word")&&
+           strcmp(owner->field_type,"long")&&strcmp(owner->field_type,"pointer")))complete=0;
+      if(owner->label[0]) {
+        M68kAcceptedSourceSymbol wanted={0};
+        if(strlen(owner->label)>=sizeof(wanted.name))return -1;
+        strcpy(wanted.name,owner->label);
+        symbol=bsearch(&wanted,generation->symbols,generation->symbol_count,sizeof(*symbol),source_symbol_compare);
+        uint32_t start=owner->has_source_owner_span?owner->source_owner_start:cell->source_offset;
+        if(!symbol||symbol->origin!=1||symbol->section!=cell->section_index||symbol->offset!=start){complete=0;symbol=NULL;}
+      }
+    }
+    if((n&&json_builder_append(b,","))||json_builder_appendf(b,
+        "{\"section\":%u,\"offset\":%u,\"size\":%u,\"state\":\"%s\",\"uses\":[",cell->section_index,cell->source_offset,cell->source_size,complete?"complete":"unknown"))return -1;
+    if(symbol&&json_builder_appendf(b,"{\"field\":0,\"symbol\":%zu}",(size_t)(symbol-generation->symbols)))return -1;
+    if(json_builder_append(b,"]}"))return -1;
+  }
+  return json_builder_append(b,"]}");
+}
+
 static int source_generation_json_append(JsonBuilder *b,const M68kAcceptedSourceGeneration *generation,
     const M68kRenderPlan *identifiers,const SourceInstructionOwnership *ownership) {
   if(!generation||!b||!generation->owned_domains||generation->state==M68K_SOURCE_OUTPUT_UNKNOWN)return -1;
@@ -1177,6 +1210,7 @@ static int source_generation_json_append(JsonBuilder *b,const M68kAcceptedSource
   const M68kSourceBodySet *bodies=&generation->globals.source_bodies;
   if((generation->owned_domains&M68K_SOURCE_DOMAIN_BODIES) &&
       (json_builder_append(b,",") || source_bodies_json_append(b,bodies)))goto done;
+  if(source_body_bindings_json(b,generation))goto done;
   size_t owned=generation->owned_array_bytes;
   size_t arrays=6+(bodies->count!=0)+(bodies->owner_count!=0)+(bodies->relocation_count!=0);
   if(json_builder_appendf(b,",\"work\":{\"owned_array_requested_bytes\":%zu,\"symbols\":%zu,\"uses\":%zu,\"arrays\":%zu",owned,ns,nu,arrays))goto done;

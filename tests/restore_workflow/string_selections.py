@@ -3,7 +3,7 @@ import tempfile
 import shutil
 from pathlib import Path
 
-from tests.restore_workflow.fixture import ROOT,project_fixture,fresh_server
+from tests.restore_workflow.fixture import ROOT,project_fixture,fresh_server,disk_session_fixture
 from tests.restore_workflow.cases import source,mutate,undo,check,OperationRefusal,clean_reopen_agreement
 from tests.restore_workflow.record_ranges import selection,request
 
@@ -86,7 +86,7 @@ def disk_route(parent):
         root=Path(tempfile.mkdtemp(prefix='restore_strings_',dir=ROOT/'targets'));root.rmdir()
         _,root,paths,_=fixture(Path(folder),project_root=ROOT,target_name=root.name)
         try:
-            c=type(parent)(parent.origin,{'root':root,'target':root.name});c.requests=parent.requests
+            c=type(parent)(parent.origin,disk_session_fixture(root,paths,member_id='palette'));c.requests=parent.requests
             c.call('state',migrate_current_definitions=True,media_paths=paths);base=c.ready()['revision'];before=c.call('export',revision=base)['package']
             args=request(c,0,4,'range.seed.data.named_string',{'name':'PaletteText','end':4},member='palette')
             saved=c.complete(c.call('interpret',**args),member_id='palette')

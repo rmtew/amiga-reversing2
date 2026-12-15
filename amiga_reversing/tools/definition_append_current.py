@@ -471,12 +471,13 @@ def group_values(owner,name,value,mode=None,header=None,shape=None,*,metadata=No
     return result
 
 
-def generation_records(document,owned_bodies,raw,*,require_nominal=False,current=None):
+def generation_records(document,owned_bodies,raw,*,current=None):
     from amiga_reversing.disasm.authored_subjects import require_policy
     require_policy(document['policy'],document['member'],required=True)
     from . import definition_type_scopes as scopes,source_definition_records as sr
     from . import definition_binding_program as bindings
     binding_plan,binding_input=bindings.full_input(document,current)
+    contribution=sr.require_owned_source_contribution(document,owned_bodies,binding_input[0])
     from .definition_routine_index import APPEND_SCHEMA
     owner=document['member'];records={owner+SEP+'routine_extent_schema':APPEND_SCHEMA,owner+SEP+'layout':FAMILY_SCHEMA,owner+SEP+'header':{k:document[k] for k in ('schema','member','source_revision','backend_sha256','input','context','disk_owner_binding') if k in document}}
     def add(name,value,mode=None,header=None,shape=None):
@@ -511,19 +512,12 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False,current
         point=(unit['section_index'],unit['source_offset'])
         if unit['kind']=='instruction' and point not in proof_sites:proof_cells.append([*point,True,[]])
     add(owned.PROOFS,proof_cells,'proofs',shape=[0,len(raw)])
-    add('source_dependencies',{**{k:v for k,v in document.get('source_dependencies',{}).items() if k!='rows'},'primary_contributions':'accepted-physical-participant-v1','policy_sha256':None})
+    add('source_dependencies',{**{k:v for k,v in document.get('source_dependencies',{}).items() if k!='rows'},'primary_contributions':'accepted-physical-participant-v1','policy_sha256':None,'accepted_contribution':contribution})
     coverage,work=sr.nominal_frontier_coverage(document,binding_input=binding_input)
     add('append_coverage',coverage);add('append_policy_fields',sorted(document['policy']))
     inputs=scopes.capture(document,raw);boundaries=inputs.pop('__routines__',{})
     from .definition_region_storage import capture_type_consumers
     capture_type_consumers(document,raw,inputs,boundaries)
-    if require_nominal and coverage.get('state')!='complete':
-        # Nominal source-class coverage and a region's storage/reader closure
-        # are different proofs. Unknown nominal coverage grants no permission.
-        # The complete owned body is checked independently by the real producer.
-        sr.require_owned_body_output(document,{'owned_body_output':owned_bodies})
-        if not any(r.get('region_storage') for r in boundaries.values()) or not any(r.get('region_call_import') for r in boundaries.values()):
-            raise ValueError('append fixture lacks complete native nominal or region coverage')
     # Store genuine native certificates; bind logical read sets after the initial
     # tree is staged, never copy component identities into the primary.
     for name,record in inputs.items():
@@ -538,7 +532,7 @@ def generation_records(document,owned_bodies,raw,*,require_nominal=False,current
 
 
 def admission_records(document,owned_bodies,raw):
-    return generation_records(document,owned_bodies,raw,require_nominal=True)
+    return generation_records(document,owned_bodies,raw)
 
 
 def bind_captured_proofs(current,keys,*,entry_epoch=False):

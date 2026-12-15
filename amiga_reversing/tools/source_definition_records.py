@@ -1790,6 +1790,20 @@ def nominal_frontier_coverage(document,*,binding_input=None):
     return record,work
 
 
+def require_owned_source_contribution(document,owned,generation):
+    """Complete native owned payload admits reads, not a nominal edit proof."""
+    require_owned_body_output(document,{'owned_body_output':owned})
+    require_control_output_ownership(document)
+    OwnedOutputReplacement._coverage(document['source_selections'],document['input']['size'])
+    if generation.get('body_scope')!=owned['scope'] or source_body_semantics(generation.get('body_units',[]))!=source_body_semantics(owned['units']):
+        raise ValueError('native typed body contribution differs from accepted output')
+    # Native global/instruction import closure was checked by the same capture;
+    # independently classified body imports may remain unknown for mutations.
+    from .definition_binding_program import body_binding_uses
+    body_binding_uses(generation)
+    return {'schema':'accepted-native-source-contribution-v1','body_scope':owned['scope']}
+
+
 def body_output_binding(document):
     from . import definition_checkpoint as dc
     return {**{k:document[k] for k in ('member','input','context','backend_sha256')},
