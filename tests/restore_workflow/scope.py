@@ -65,6 +65,8 @@ def measured(*, read_sets=False, allocation_counts=False):
     result['__coverage__']['bounded_index_budget']=bool(allocation_counts)
     metadata_raw=weakref.WeakKeyDictionary()
     result['__coverage__']['stdlib_json_calls']=allocation_counts
+    result['__coverage__']['stdlib_json_parsing']=True
+    result['__coverage__']['append_body_json_parsing']=True
     import json
     json_loads,json_dumps=json.loads,json.dumps
     def measured_json_loads(raw,*args,**kwargs):
@@ -73,6 +75,16 @@ def measured(*, read_sets=False, allocation_counts=False):
         frame=resources.current()
         source=metadata_raw.get(frame,{}).get(id(raw)) if frame is not None else None
         if source is not None and source[0] is raw:add('budget_head_parse_bytes' if source[1]=='HEAD' else 'budget_index_parse_bytes',len(raw))
+        target=getattr(_LOCAL,'append_parse_target',None)
+        if getattr(_LOCAL,'append_parse_active',False):
+            size=len(raw.encode('utf-8')) if isinstance(raw,str) else len(raw)
+            add('object_json_bytes_parsed',size);add('object_json_parse_calls',1)
+            if read_sets and target is not None:
+                phase,key=target
+                with guard:
+                    record=result[phase]['object_read_set'][key]
+                    record['parse_calls']+=1;record['parse_bytes']+=size
+                    record.setdefault('parse_input_sizes',[]).append(size)
         return json_loads(raw,*args,**kwargs)
     def measured_json_dumps(*args,**kwargs):
         text=json_dumps(*args,**kwargs)
@@ -592,6 +604,47 @@ def measured(*, read_sets=False, allocation_counts=False):
     from amiga_reversing.tools.definition_append_store import AppendStore
     append_node,append_get,append_put,append_lock,append_value=AppendStore.node,AppendStore.get,AppendStore.put,AppendStore.lock,AppendStore.value
     append_ranges=AppendStore.select_ranges
+    extent_bytes=resources._extent_bytes
+    extent_frames=weakref.WeakKeyDictionary();extent_frame_sequence=[0]
+    def extent_target(path,offset,size,digest,category='index'):
+        frame=resources.current()
+        if not read_sets or frame is None or Path(path).name!='DATA':return None
+        phase=getattr(_LOCAL,'phase',None) or _LABEL+':other'
+        with guard:
+            if frame not in extent_frames:
+                extent_frame_sequence[0]+=1;extent_frames[frame]=extent_frame_sequence[0]
+            key=f'{Path(path).absolute()}#{offset}:{size}:{digest}:frame{extent_frames[frame]}'
+            result.setdefault(phase,{}).setdefault('object_read_set',{}).setdefault(key,
+                {'sha256':digest,'size':size,'category':category,'kind':'extent','offset':offset,
+                 'initial_calls':0,'recheck_calls':0,'parse_calls':0,'parse_bytes':0,'parse_input_sizes':[]})
+        return phase,key
+    def measured_extent(path,offset,size,expected,category):
+        raw=extent_bytes(path,offset,size,expected,category)
+        if Path(path).name=='DATA':
+            add('object_hash_bytes',len(raw))
+            target=extent_target(path,offset,size,expected,category)
+            if target is not None:
+                frame=resources.current()
+                with guard:
+                    result[target[0]]['object_read_set'][target[1]][
+                        'recheck_calls' if frame.checking else 'initial_calls']+=1
+        return raw
+    @contextlib.contextmanager
+    def append_parse(store,ref):
+        previous=getattr(_LOCAL,'append_parse_target',None)
+        previous_active=getattr(_LOCAL,'append_parse_active',False)
+        _LOCAL.append_parse_active=isinstance(ref,append_module.Extent)
+        if isinstance(ref,append_module.Extent):
+            _LOCAL.append_parse_target=extent_target(store.data,ref.offset,ref.size,ref.digest.hex())
+        else:_LOCAL.append_parse_target=None
+        try:yield
+        finally:
+            _LOCAL.append_parse_target=previous
+            _LOCAL.append_parse_active=previous_active
+    from amiga_reversing.tools import definition_append_store as append_module
+    append_primary_header=AppendStore.primary_header
+    def measured_append_header(store,key,ref):
+        with append_parse(store,ref):return append_primary_header(store,key,ref)
     def measured_append_node(store,ref):
         add('index_node_lookups',1)
         before=store.work['nodes'];value=append_node(store,ref)
@@ -607,7 +660,7 @@ def measured(*, read_sets=False, allocation_counts=False):
             with guard:
                 keys=result.setdefault(phase,{}).setdefault('append_body_keys',{})
                 keys[key]=keys.get(key,0)+1
-        return append_value(store,key,ref,**kwargs)
+        with append_parse(store,ref):return append_value(store,key,ref,**kwargs)
     def measured_append_decode_index(store,raw,**kwargs):
         before=store.work['value_parse_bytes'];value=append_decode_index(store,raw,**kwargs)
         add('budget_index_parse_bytes',store.work['value_parse_bytes']-before)
@@ -669,10 +722,11 @@ def measured(*, read_sets=False, allocation_counts=False):
     # digest aliases are direct calls in DiskSet and the registered codec.
     with contextlib.ExitStack() as patches:
         patches.enter_context(patch.object(AcceptedProject,'open_owner',measured_accepted_owner))
-        for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock),('value',measured_append_value),('decode_index',measured_append_decode_index),('metadata',measured_append_metadata),('select_ranges',measured_append_ranges)):
+        for name,observer in (('node',measured_append_node),('get',measured_append_get),('put',measured_append_put),('lock',measured_append_lock),('value',measured_append_value),('decode_index',measured_append_decode_index),('primary_header',measured_append_header),('metadata',measured_append_metadata),('select_ranges',measured_append_ranges)):
             patches.enter_context(patch.object(AppendStore,name,observer))
+        patches.enter_context(patch.object(resources,'_extent_bytes',measured_extent))
+        patches.enter_context(patch.object(json,'loads',measured_json_loads))
         if allocation_counts:
-            patches.enter_context(patch.object(json,'loads',measured_json_loads))
             patches.enter_context(patch.object(json,'dumps',measured_json_dumps))
         if produced is not None:
             patches.enter_context(patch.object(resources.OperationFrame,'produced',measured_produced))
@@ -717,7 +771,7 @@ def authenticated_read_set_failures(work):
             failures.append('actual hash/parse counters absent');continue
         if any(r['size']==0 or r['initial_calls']>1 or (r['initial_calls']==0 and not r.get('constructed_calls')) or r['recheck_calls']!=1 for r in records):
             failures.append('captured object not authenticated once plus final guard')
-        if any(r['parse_calls']>1 or r['parse_bytes']!=r['size']*r['parse_calls'] for r in records):
+        if any(r['parse_calls']>1 or (r['parse_bytes']!=sum(r.get('parse_input_sizes',[])) or len(r.get('parse_input_sizes',[]))!=r['parse_calls'] or any(not 0<n<=r['size'] for n in r.get('parse_input_sizes',[])) if r.get('kind')=='extent' else r['parse_bytes']!=r['size']*r['parse_calls']) for r in records):
             failures.append('captured object parsed repeatedly or incompletely')
         hashed=sum(r['size']*(r['initial_calls']+r['recheck_calls']) for r in records)
         parsed=sum(r['parse_bytes'] for r in records)

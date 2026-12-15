@@ -31,6 +31,31 @@ def test_exact_inventory_is_portable_and_detects_actual_unrelated_payload(tmp_pa
         assert client.ready()['revision']==base
 
 
+def test_extent_readset_charges_fresh_checks_and_actual_json_slices(tmp_path):
+    from amiga_reversing.tools.definition_append_store import AppendStore
+    from amiga_reversing.tools import definition_resources as resources
+    from tests.restore_workflow.scope import authenticated_read_set_failures
+    with resources.operation():
+        store=AppendStore.create(tmp_path/'store')
+        store.commit({'owner\x1fr\x1fsource\x1f0':{'actual':'value'}})
+    set_phase('extent_query')
+    with measured(read_sets=True) as work:
+        with resources.operation():
+            store=AppendStore(tmp_path/'store');tree=store.resolve()
+            assert store.get(tree,'owner\x1fr\x1fsource\x1f0')=={'actual':'value'}
+    assert not authenticated_read_set_failures(work),authenticated_read_set_failures(work)
+    import copy
+    for damage in ('missing','fresh','parse'):
+        bad=copy.deepcopy(work)
+        phase=next(r for r in bad.values() if r.get('object_read_set'))
+        records=phase['object_read_set']
+        key=next(k for k,r in records.items() if r['parse_calls'])
+        if damage=='missing':records.pop(key)
+        elif damage=='fresh':records[key]['recheck_calls']=0
+        else:records[key]['parse_bytes']+=1
+        assert authenticated_read_set_failures(bad),damage
+
+
 def test_canonical_disk_admission_is_explicit_and_normal(tmp_path):
     from tests.test_disk_set import fixture as disk_fixture
     import shutil,tempfile

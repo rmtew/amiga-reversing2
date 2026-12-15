@@ -212,6 +212,7 @@ def _sample(parent,fixture,*,disk,overlap,freeze,source_routing=None):
         else:failures.append('full-render oracle accepted a missing actual operand change')
     else:failures.append('missing-change control has no actual changed operand')
     if diff is not None:
+        result['scoped_diff']=diff
         try:assert_diff(diff,expected,base,revision)
         except AssertionError as error:failures.append(str(error))
     if freeze:

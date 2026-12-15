@@ -656,14 +656,18 @@ class PreparedGeneration:
         self.owned_proof_work={'scope':'complete native owned generation','logical_batch':batch.ledger()}
         self.changes={}
     def commit(self):return self.current.publish_batch(self.batch)
-    def stage(self,live):
+    def require_parent(self,live):
         # Whole affected-owner native work is conservative. A different owner
         # or lexical note may compose, but every semantic input stays exact.
+        if (live.owner!=self.current.owner or live.manifest['header']!=self.current.manifest['header']
+                or live._authority!=self.current._authority):
+            raise cc.DefinitionDependencyConflict(['accepted owner input/tool binding'])
         ignored=self.batch.generation['ignored']
         def selected(current):
             return {k:v for k,v in current.store.items(current.tree,current.owner+SEP)
                 if not any(k in (sk(current.owner,n),ok(current.owner,n)) or k.startswith(rk(current.owner,n,'')) for n in ignored)}
         if selected(live)!=selected(self.current):raise cc.DefinitionDependencyConflict(['accepted owner semantic inputs'])
+    def stage(self,live):
         return _publish_batch(self.current,self.batch,publish=False,live=live)
 
 
@@ -699,7 +703,8 @@ def _publish_batch(self,batch,*,publish=True,live=None):
     live=self.store.open_current() if live is None else live
     if live.root_binding!=self.root_binding:
         # Rebase is admitted only by the same exact canonical dependency guard.
-        if batch.reconcile is None and not (not publish and batch.generation is not None):raise cc.DefinitionDependencyConflict(['exact parent'])
+        if batch.generation is not None:PreparedGeneration(self,batch).require_parent(live)
+        elif batch.reconcile is None:raise cc.DefinitionDependencyConflict(['exact parent'])
     else:live=self
     if batch.reconcile is not None and (live is not self or getattr(batch.reconcile,'owned_region_outputs',None) is not None):batch.reconcile(self,live)
     if batch.generation is not None:

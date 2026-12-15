@@ -486,7 +486,11 @@ def _save_impl(current,directory,source,intents,comments,pending,*,prepare_only=
         try:
             changed = prepared.commit()
         except DefinitionDependencyConflict:
-            if comments:
+            from amiga_reversing.tools.definition_append_current import PreparedGeneration
+            # This generation has already used its primary semantic-parent
+            # contract. A genuine changed input must not enter the retired
+            # physical-owner reconstruction or lose the actual conflict.
+            if comments or isinstance(prepared,PreparedGeneration):
                 raise
             # The original native result is retained. Reconcile only a proved
             # independent owner/source delta, then use the shared atomic

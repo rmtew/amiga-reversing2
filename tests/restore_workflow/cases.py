@@ -918,7 +918,7 @@ def disk_set_replacement(session):
             check(admitted.get('authority') == 'current_definitions_review_v1',
                   'disk owner silently used replay instead of the replacement')
             check(set(admitted['owners']) == {'main','overlay','palette'}, 'canonical owner inventory differs')
-            check(admitted['linked_views'] == {'return_view':{'owner':'main','offset':2}}, 'linked view became mutable state')
+            check(admitted.get('linked_views') == {'return_view':{'owner':'main','offset':2}}, 'normal disk state lacks the exact linked-view owner/offset mapping')
             base = admitted['revision']
             # The replacement must not reopen the legacy package, metadata,
             # source or journals. Only current definitions and originals remain.

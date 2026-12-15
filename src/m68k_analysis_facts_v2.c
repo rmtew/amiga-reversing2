@@ -11714,21 +11714,24 @@ static int definition_control_mapping_supported(const M68kDecodeIR *decode,const
   return complete;
 }
 
-static int definition_control_result_supported(const M68kDecodeIR *decode,const M68kFactIR *facts,
+static const char *definition_control_result_refusal(const M68kDecodeIR *decode,const M68kFactIR *facts,
     const M68kRuntimeAddressSpace *runtime,const M68kFactsV2LabelLookup *labels,uint8_t **starts,uint8_t **bytes) {
-  if(facts->relative_dispatch_count) return 0;
+  if(facts->relative_dispatch_count) return "wider control analysis required: relative dispatch ownership";
   for(size_t n=0;n<decode->sections[0].candidate_count;n++) {
     const M68kDecodeCandidate *c=decode->sections[0].candidates+n;M68kInstructionIR ins;
     if(!starts[0][c->offset]) continue;
-    if(m68k_decode_candidate_to_instruction(c,&ins)) return 0;
+    if(m68k_decode_candidate_to_instruction(c,&ins)) return "wider control analysis required: undecodable accepted instruction";
     const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&ins);
-    if(!m || ((m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_JUMP) && !definition_direct_control(c))) return 0;
+    if(!m) return "wider control analysis required: unknown instruction flow";
+    if((m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_JUMP) && !definition_direct_control(c))
+      return "wider control analysis required: indirect control dependency";
   }
   for(size_t n=0;n<facts->fact_count;n++)
-    if(!definition_control_fact_supported(facts->facts+n) || !definition_control_edge_proved(facts->facts+n,decode,runtime)) return 0;
+    if(!definition_control_fact_supported(facts->facts+n) || !definition_control_edge_proved(facts->facts+n,decode,runtime))
+      return "wider control analysis required: unsupported fact or unproved edge ownership";
   for(size_t n=0;n<labels->point_count;n++)
-    if(accepted_offset_is_interior(&decode->sections[0],starts[0],bytes[0],labels->points[n].offset)) return 0;
-  return 1;
+    if(accepted_offset_is_interior(&decode->sections[0],starts[0],bytes[0],labels->points[n].offset)) return "wider control analysis required: interior label ownership";
+  return NULL;
 }
 
 static int facts_v2_collect_profile_internal(const M68kObject *object, const M68kAnalysisPolicy *policy,
@@ -12179,8 +12182,8 @@ seed_current_owner:
   }
   out_profile->queue_iterations = (uint32_t)queue.cursor;
   if(control_replacement) {
-    fail_stage="wider control analysis required: unsupported current owner contribution";
-    if(!definition_control_result_supported(&decode,&facts,&runtime_addresses,&label_lookup,accepted_start,accepted_bytes)) goto fail;
+    const char *control_refusal=definition_control_result_refusal(&decode,&facts,&runtime_addresses,&label_lookup,accepted_start,accepted_bytes);
+    if(control_refusal) {fail_stage=control_refusal;goto fail;}
     out_profile->control_discovery_seconds=elapsed_seconds_local(control_started,clock());
   }
 definitions_ready:
