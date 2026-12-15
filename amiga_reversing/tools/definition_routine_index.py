@@ -209,7 +209,8 @@ def append_changes(current,name,before,after):
 
 def append_containing(owner,section,offset):
     require_current()
-    if owner.store.get(owner.tree,owner.owner+'\x1froutine_extent_schema')!=APPEND_SCHEMA:return None
+    if owner.store.get(owner.tree,owner.owner+'\x1froutine_extent_schema')!=APPEND_SCHEMA:
+        raise ValueError('missing or unsupported accepted routine extent contribution')
     if section!=0 or type(offset) is not int or not 0<=offset<1<<32:return set()
     base=append_prefix(owner.owner)
     prefixes=[base+f'{depth:02}:{offset >> (32-depth):08x}'+'\x1f' for depth in range(33)]

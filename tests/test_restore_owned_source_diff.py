@@ -228,3 +228,15 @@ def test_region_binding_retains_canonical_owner_without_cold_proof_translation()
         generation={'members':{name:record},'binding':binding}
         assert intervals.append_contribution('main','source_region_generation/0',generation)
         assert not intervals.append_contribution('main',name,{**record,'binding':{**binding,'member':'overlay'}})
+
+
+def test_missing_attribution_admission_refuses_without_scanning_old_families(tmp_path):
+    from tests.restore_workflow.fixture import accepted_owner
+    from tests.restore_workflow.cases import mutate,OperationRefusal
+    with fixture_backend('append-first'),fixture_case(tmp_path,False) as (fixture,route),real_server() as origin:
+        c=Session(origin,fixture);base=c.call('state',migrate_current_definitions=True)['revision']
+        saved=mutate(c,'comment.edit',{'text':'A real delta must not invent ownership.'},offset=6)
+        with accepted_owner(fixture) as current:
+            pin=current.store.commit({current.owner+'\x1froutine_extent_schema':None},expected=current.root_binding)
+        with pytest.raises(OperationRefusal,match='routine extent contribution'):
+            c.call('query',kind='source_diff',base_revision=base,revision=pin.revision)
