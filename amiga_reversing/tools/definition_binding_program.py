@@ -593,7 +593,11 @@ def finish(owner,name,rows,metadata,result,*,current=None,plan=None,definition_o
             if name=='policy/seeded_entities' and ident is not None:
                 target=['source',row.get('hunk') or 0,row['addr']]
                 if active is not None:
-                    scope=(target[1],target[2],row.get('end',row['addr'])-row['addr'])
+                    # A name-only authored input has no extent claim. Keep it
+                    # literal for its complete producer, rather than inventing
+                    # an empty body or borrowing a neighbouring body's proof.
+                    end=row.get('end')
+                    scope=(target[1],target[2],end-row['addr']) if type(end) is int else None
                     qualified=scope in active.body_name_sites and any(active.ids.get(i)==ident and symbol['origin']==1 and [symbol['section'],symbol['offset']]==target[1:] for i,symbol in enumerate(active.generation['symbols']))
                 else:qualified=False
                 # A selected replacement borrows the exact admitted primary's

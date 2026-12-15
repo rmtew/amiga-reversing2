@@ -4,6 +4,14 @@ from tests.restore_workflow.fixture import fixture_backend,real_server,project_f
 from tests.restore_workflow.run import Session
 
 
+def test_normal_name_only_and_extent_lifecycle_preserves_owned_source():
+    from tests.restore_workflow.cases import data_definition_lifecycle
+    with fixture_backend('append-first'),project_fixture() as f,real_server() as origin:
+        client=Session(origin,f)
+        client.call('state',migrate_current_definitions=True)
+        assert data_definition_lifecycle(client)['exact_inverse']
+
+
 def test_native_body_names_and_normal_asset_lifecycle(tmp_path):
     from tests.restore_workflow.families import source_assets
     from amiga_reversing.tools import source_definition_records as sr,definition_binding_program as binding
