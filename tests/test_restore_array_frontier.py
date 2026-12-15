@@ -21,6 +21,8 @@ def test_normal_array_frontier_propagates_without_discard(after_native,crosses_o
             raw=kw['accepted_inputs'].native_output[0]
             for program in raw['programs']:
                 generation=program['generation']
+                assert generation['work']['instruction_array_adopted']==1
+                assert generation['work']['instruction_array_clone_bytes']==0
                 if any(o['symbol_ref'].get('symbolic_addend_multiplier')==2 for i in generation['instructions'] for o in i['encoding_operands']):
                     _check_paired_record_uses(dc.cb._platform_file_dll(dc.ROOT),generation)
         kernels.append(value[1]);return value
@@ -57,6 +59,8 @@ def test_normal_array_frontier_propagates_without_discard(after_native,crosses_o
         assert frontier['whole_owner_document_materialized'] is False
         if crosses_old_bound:assert 'Pair_second' in str(c.call('inspect',source_offset=24,expected_revision=a['revision'],include_outgoing_references=True))
         if crosses_old_bound:
+            with pytest.raises(cases.OperationRefusal,match='stale_revision'):
+                c.call('inspect',source_offset=24,expected_revision=b['revision'],include_outgoing_references=True)
             delta=c.call('query',kind='source_diff',base_revision=b['revision'],revision=a['revision'])
             assert any(row['source_offset']==24 for row in delta['source_decisions'])
         cases.clean_reopen_agreement(c)
@@ -245,3 +249,49 @@ def test_array_frontier_actual_work_and_frozen_bytes(tmp_path,disk,count,source_
                 'requested_bytes':sum(p['native_allocation_requested_bytes'] for p in passes),
                 'per_pass':passes,'response_analysis_runs':saved['semantic_analysis_runs']}
         record_property('array_work',json.dumps({'disk':disk,'code_roots':count,'source_change':source_change,'per_job':profiles,'work':work,'cap_failures':violations(work)}))
+
+
+def test_full_capture_owned_array_transfer_and_fault_cleanup(record_property):
+    """Same capture as the regional producer, including failed ownership moves."""
+    import ctypes as C
+    import contextlib
+    with fixture_backend('append-first'),project_fixture(source_path=SOURCE.with_name('two-owners.s')) as f,real_server() as origin:
+        c=Session(origin,f);c.call('state',migrate_current_definitions=True);concurrency.prepare_owner_jobs(c)
+        with accepted_owner(f) as current:
+            doc=current.document()
+            _,artifact,_=dc.migrate(current.original,doc['policy'],member=current.owner,load_address=0x1000,entry_address=0x1000,
+                source_revision='independent-capture-ownership-control',capture_source_definitions=True)
+        with contextlib.closing(artifact):
+            dll=artifact._dll;capture=dll.platform_file_definition_checkpoint_canonical_program_json_alloc
+            capture.argtypes=[C.c_void_p,C.POINTER(C.c_void_p)];capture.restype=C.c_int
+            def attempt():
+                out=C.c_void_p()
+                try:
+                    rc=capture(artifact._handle,C.byref(out))
+                    return rc,C.string_at(out.value) if out.value else None
+                finally:
+                    if out.value:dll.platform_file_free_text(out)
+            rc,expected=attempt();assert rc==0
+            work=json.loads(expected)['work']
+            assert work['instruction_array_adopted']==1 and work['instruction_array_clone_bytes']==0
+            failures=successes=0
+            for threshold in range(1,41):
+                try:
+                    dll.m68k_allocation_fail_after(C.c_size_t(threshold))
+                    rc,value=attempt()
+                finally:
+                    dll.m68k_allocation_fail_after(C.c_size_t(0));dll.m68k_allocation_clear_failure()
+                if rc:failures+=1;assert value is None
+                else:successes+=1;assert value==expected
+                assert attempt()==(0,expected),'accepted plan was changed or freed by a failed capture'
+            assert failures and successes
+        record_property('capture_ownership',json.dumps({'full_producer':True,'native_work':work,
+            'fault_thresholds':40,'failures':failures,'successes':successes,'held_plan_unchanged_after_each':True}))
+
+
+@pytest.mark.parametrize('damage',['missing','wrong_size'])
+def test_source_operand_abi_refuses_before_ffi(damage):
+    from types import SimpleNamespace
+    image=SimpleNamespace(m68k_render_source_generation_create_v2=None,platform_file_source_definitions_raw_path_create_v2=None)
+    if damage=='wrong_size':image.m68k_render_source_instruction_size_v3=lambda:1
+    with pytest.raises(ValueError,match='ABI.*re-admission'):records.require_body_abi(image)

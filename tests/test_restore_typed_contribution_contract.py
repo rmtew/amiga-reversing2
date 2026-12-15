@@ -50,12 +50,17 @@ def _check_paired_record_uses(dll,generation):
         return function(C.byref(glob),instructions,len(instructions),symbols,len(symbols),uses,len(uses))
     assert resolve(generation)==0
     stride=next(u for u in generation['uses'] if u['kind']==4 and u['field'] in (3,4))
-    for damage in ('missing','duplicate','wrong_type','unknown_owner'):
+    for damage in ('missing','duplicate','wrong_type','unknown_owner','orphan_multiplier'):
         bad=copy.deepcopy(generation)
         if damage=='missing':bad['uses'].remove(stride)
         elif damage=='duplicate':bad['uses'].append(copy.deepcopy(stride))
         elif damage=='wrong_type':bad['symbols'][stride['symbol']]['section']+=1
-        else:bad['symbols'][stride['symbol']]['section']=0
+        elif damage=='unknown_owner':bad['symbols'][stride['symbol']]['section']=0
+        else:
+            bad['uses'].remove(stride)
+            operand=bad['instructions'][stride['row']]['encoding_operands' if stride['field']==3 else 'display_operands'][stride['operand']]
+            operand['symbol_ref']['has_symbolic_addend']=0
+            operand['symbol_ref']['symbolic_addend_multiplier']=2
         assert resolve(bad)!=0,damage
 
 

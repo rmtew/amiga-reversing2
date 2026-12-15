@@ -9,6 +9,9 @@
 #include <stdlib.h>
 #include <stdio.h>
 
+/* Fail before crossing the FFI with an older, byte-authentic operand layout. */
+size_t m68k_render_source_instruction_size_v3(void) {return sizeof(M68kAcceptedInstructionDefinition);}
+
 static void extract_decoration(M68kAcceptedOperandDecoration *out, const M68kOperandIR *operand) {
   memset(out, 0, sizeof(*out));
   out->operand_kind = operand->kind;
@@ -953,8 +956,15 @@ static void source_accepted_body_site(const void *items,size_t n,M68kAcceptedSou
   *out=(M68kAcceptedSourceProducer){d->source_section_index,d->source_offset,d->source_size,4,0};
 }
 
+typedef struct SourceInstructionOwnership {
+  M68kAcceptedInstructionDefinition **take;
+  size_t copied_bytes;
+  int adopted;
+} SourceInstructionOwnership;
 static int source_generation_create(const M68kAcceptedSourceGlobals *in,
-    const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t owned_domains,Arena *storage,M68kAcceptedSourceGeneration *out) {
+    const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t owned_domains,Arena *storage,M68kAcceptedSourceGeneration *out,
+    SourceInstructionOwnership *ownership) {
+  if(ownership && ownership->take && (storage || *ownership->take!=instructions))return -1;
   if(!in||!out||!owned_domains||(owned_domains&~M68K_SOURCE_DOMAIN_ALL)||(ni&&!instructions)||in->runtime_alias_count || ni>UINT32_MAX ||
       in->label_count>UINT32_MAX/2 || in->declaration_count>UINT32_MAX || in->expression_count>UINT32_MAX) return -1;
   /* A live descriptor cannot be overwritten: callers must release it first.
@@ -1006,7 +1016,12 @@ static int source_generation_create(const M68kAcceptedSourceGlobals *in,
   M68kRenderPlannedExpression *e=SOURCE_ARRAY(M68kRenderPlannedExpression,in->expression_count);
   M68kRenderPlannedDeclaration *d=SOURCE_ARRAY(M68kRenderPlannedDeclaration,in->declaration_count);
   M68kRenderPlannedLabel *l=SOURCE_ARRAY(M68kRenderPlannedLabel,in->label_count);
-  M68kAcceptedInstructionDefinition *ins=SOURCE_ARRAY(M68kAcceptedInstructionDefinition,ni);
+  /* The plan capture owns its freshly extracted array exclusively. Transfer
+   * it into the SAME canonicalizer; public borrowed/arena callers still copy.
+   * Null the old owner before any later failure can run either destructor. */
+  int adopt=ownership && ownership->take;
+  M68kAcceptedInstructionDefinition *ins=adopt?*ownership->take:SOURCE_ARRAY(M68kAcceptedInstructionDefinition,ni);
+  if(adopt){*ownership->take=NULL;ownership->adopted=1;}
 #undef SOURCE_ARRAY
   if(!symbols||!uses||!e||!d||!l||!ins)goto done;
   memset(symbols,0,(cap?cap:1)*sizeof(*symbols));
@@ -1014,7 +1029,7 @@ static int source_generation_create(const M68kAcceptedSourceGlobals *in,
   if(in->expression_count)memcpy(e,in->expressions,in->expression_count*sizeof(*e));
   if(in->declaration_count)memcpy(d,in->declarations,in->declaration_count*sizeof(*d));
   if(in->label_count)memcpy(l,in->labels,in->label_count*sizeof(*l));
-  if(ni)memcpy(ins,instructions,ni*sizeof(*ins));
+  if(ni && !adopt){memcpy(ins,instructions,ni*sizeof(*ins));if(ownership)ownership->copied_bytes+=ni*sizeof(*ins);}
   M68kAcceptedSourceGlobals g={e,in->expression_count,d,in->declaration_count,l,in->label_count,NULL,0};
   for(size_t i=0;i<g.label_count;++i)for(size_t k=0;k<(l[i].has_storage_label?2U:1U);++k){
     M68kAcceptedSourceSymbol s={0};s.origin=1;s.section=l[i].source_section_index;s.offset=l[i].source_offset;
@@ -1073,12 +1088,12 @@ static int source_generation_create(const M68kAcceptedSourceGlobals *in,
 }
 int m68k_render_source_generation_create_v2(const M68kAcceptedSourceGlobals *in,
     const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t domains,M68kAcceptedSourceGeneration *out) {
-  return source_generation_create(in,instructions,ni,domains,NULL,out);
+  return source_generation_create(in,instructions,ni,domains,NULL,out,NULL);
 }
 int m68k_render_source_generation_create_arena(const M68kAcceptedSourceGlobals *in,
     const M68kAcceptedInstructionDefinition *instructions,size_t ni,uint32_t domains,Arena *arena,M68kAcceptedSourceGeneration *out) {
   if(!arena)return -1;
-  return source_generation_create(in,instructions,ni,domains,arena,out);
+  return source_generation_create(in,instructions,ni,domains,arena,out,NULL);
 }
 
 void m68k_render_source_generation_destroy_v2(M68kAcceptedSourceGeneration *generation) {
@@ -1126,7 +1141,7 @@ int m68k_render_source_generation_producer_v2(const M68kAcceptedSourceGeneration
 }
 
 static int source_generation_json_append(JsonBuilder *b,const M68kAcceptedSourceGeneration *generation,
-    const M68kRenderPlan *identifiers) {
+    const M68kRenderPlan *identifiers,const SourceInstructionOwnership *ownership) {
   if(!generation||!b||!generation->owned_domains||generation->state==M68K_SOURCE_OUTPUT_UNKNOWN)return -1;
   M68kAcceptedSourceGlobals g=generation->globals;
   const M68kRenderPlannedExpression *e=g.expressions;
@@ -1165,6 +1180,8 @@ static int source_generation_json_append(JsonBuilder *b,const M68kAcceptedSource
   size_t owned=generation->owned_array_bytes;
   size_t arrays=6+(bodies->count!=0)+(bodies->owner_count!=0)+(bodies->relocation_count!=0);
   if(json_builder_appendf(b,",\"work\":{\"owned_array_requested_bytes\":%zu,\"symbols\":%zu,\"uses\":%zu,\"arrays\":%zu",owned,ns,nu,arrays))goto done;
+  if(ownership && json_builder_appendf(b,",\"instruction_array_clone_bytes\":%zu,\"instruction_array_adopted\":%d,\"instruction_array_owned_bytes\":%zu",
+      ownership->copied_bytes,ownership->adopted,(ni?ni:1)*sizeof(*ins)))goto done;
   if((generation->owned_domains&M68K_SOURCE_DOMAIN_BODIES) && json_builder_appendf(b,
       ",\"body_cells\":%zu,\"body_owner_rows\":%zu,\"body_relocation_rows\":%zu,\"body_array_owned_bytes\":%zu,\"body_snapshot_copy_bytes\":%zu",
       bodies->count,bodies->owner_count,bodies->relocation_count,m68k_source_bodies_owned_bytes(bodies),m68k_source_bodies_owned_bytes(bodies)))goto done;
@@ -1174,20 +1191,20 @@ static int source_generation_json_append(JsonBuilder *b,const M68kAcceptedSource
 }
 
 int m68k_render_source_generation_json_append_v2(JsonBuilder *b,const M68kAcceptedSourceGeneration *generation) {
-  return source_generation_json_append(b,generation,NULL);
+  return source_generation_json_append(b,generation,NULL,NULL);
 }
 static int source_generation_json_alloc(const M68kAcceptedSourceGeneration *generation,
-    const M68kRenderPlan *identifiers,char **out) {
+    const M68kRenderPlan *identifiers,char **out,const SourceInstructionOwnership *ownership) {
   if(!out)return -1;
   *out=NULL;JsonBuilder b={0};int status=-1;
-  if(!json_builder_create(&b) && !source_generation_json_append(&b,generation,identifiers)) {
+  if(!json_builder_create(&b) && !source_generation_json_append(&b,generation,identifiers,ownership)) {
     *out=json_builder_build(&b);status=*out?0:-1;
   }
   json_builder_destroy(&b);return status;
 }
 
 int m68k_render_source_generation_json_alloc_v2(const M68kAcceptedSourceGeneration *generation,char **out) {
-  return source_generation_json_alloc(generation,NULL,out);
+  return source_generation_json_alloc(generation,NULL,out,NULL);
 }
 
 /* A body class proof over the SAME typed program consumed by the emitter.
@@ -1229,8 +1246,9 @@ int m68k_render_source_plan_generation_json_alloc_v2(const M68kObject *object,co
     p->labels,p->label_count,p->runtime_aliases,p->runtime_alias_count};
   globals.source_bodies=p->source_bodies;
   M68kAcceptedSourceGeneration generation={0};
-  if(!m68k_render_source_generation_create_v2(&globals,instructions,p->instruction_count,M68K_SOURCE_DOMAIN_ALL,&generation)) {
-    rc=source_generation_json_alloc(&generation,named_metadata?p:NULL,out);
+  SourceInstructionOwnership ownership={.take=&instructions};
+  if(!source_generation_create(&globals,instructions,p->instruction_count,M68K_SOURCE_DOMAIN_ALL,NULL,&generation,&ownership)) {
+    rc=source_generation_json_alloc(&generation,named_metadata?p:NULL,out,&ownership);
     m68k_render_source_generation_destroy_v2(&generation);
   }
 done:free(instructions);return rc;

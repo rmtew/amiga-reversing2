@@ -997,6 +997,11 @@ def require_body_abi(dll):
         try:getattr(dll,name)
         except AttributeError as error:
             raise ValueError('native body ABI differs; matching-reader tool re-admission is required') from error
+    try:size=dll.m68k_render_source_instruction_size_v3
+    except AttributeError as error:
+        raise ValueError('native operand ABI differs; matching-reader tool re-admission is required') from error
+    size.argtypes=[];size.restype=SIZE
+    if size()!=C.sizeof(Instruction):raise ValueError('native operand ABI size differs; tool re-admission is required')
 
 
 class ProgramGeneration(C.Structure):
@@ -1952,6 +1957,7 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
     does not claim bounded metadata preparation or sparse source-map capacity.
     Only complete read-only closure is eligible; other cases keep wider work.
     """
+    require_body_abi(dll)
     import json,tempfile,time
     from pathlib import Path
     from . import definition_checkpoint as dc,definition_call_boundaries as calls
@@ -2223,6 +2229,8 @@ def reconcile_owned_binding(before, candidate, raw, dll, *, accepted_inputs=None
     updated=dc.seal({**updated,'admission_policy_sha256':dc.sha(dc.canonical(updated['policy']))})
     counts=native_allocation_snapshot(dll)
     return updated,{'scope':'accepted_caller_and_owned_data_region','selected_instructions':len(selected),
+        'canonical_capture':[{k:p['generation']['work'][k] for k in ('instruction_array_clone_bytes','instruction_array_adopted','instruction_array_owned_bytes')}
+                             for p in result['programs']],
         'source_range':[lo,hi],'projection_code_map_bytes':result['projection_code_map_bytes'],
         'serialized_policy_bytes':serialized_policy_bytes,'serialized_output_bytes':serialized_output_bytes,
         'ffi_input_bytes':C.sizeof(defs)+C.sizeof(imported)+C.sizeof(io)+C.sizeof(facts)+sum(C.sizeof(v) for v in arrays.values()),
