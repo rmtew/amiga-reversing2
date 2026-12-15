@@ -155,3 +155,13 @@ def test_latency_gate_does_not_filter_mutable_or_peer_tails():
     result=summarize({'samples':[row]})
     assert result['warm_latency_status']=='red' and result['misses'][0]['seconds']==.251
     assert result['groups']['mutable/peer']['concurrent_timing_status']=='unqualified'
+
+
+def test_composite_reference_name_cannot_certify_stale_source():
+    from tests.restore_workflow.persistent_session import validate_current_readback
+    refs={'revision':'r','items':[{'symbol':'Pair_new','source_offset':6}]}
+    source={'revision':'r','source_definition_row':{'start_offset':6,'text':'move.w Pair_old(a0),d0','comment_text':'note'},'outgoing_references':refs}
+    assert 'Pair_new' in str(source)  # The previous aggregate check is insufficient.
+    with pytest.raises(AssertionError):validate_current_readback(source,refs,'r','new','note')
+    source['source_definition_row']['text']='move.w Pair_new(a0),d0'
+    validate_current_readback(source,refs,'r','new','note')

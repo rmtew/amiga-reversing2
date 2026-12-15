@@ -887,6 +887,15 @@ async def canonical_loop_case(origin,fixture,*,cycles=2):
         'summary':{k:{'count':len(v),'median':statistics.median(v),'min':min(v),'max':max(v)} for k in clocks for v in [[s[k] for s in samples if not s['heavy_observer']]]}}
 
 
+def validate_current_readback(source,refs,revision,name,comment):
+    """Both real views, not a name found somewhere in a composite response."""
+    assert source['revision']==refs['revision']==revision
+    row=source['source_definition_row']
+    assert row['start_offset']==6 and 'Pair_'+name in row['text']
+    assert row.get('comment_text')==comment
+    assert any(r['symbol']=='Pair_'+name and r['source_offset']==6 for r in refs['items'])
+
+
 async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False,trace_observer=None,storage_backend=None,pause_seconds=0,peer_overlap=False,cold_selection=False):
     """Uninstrumented real CLI stdio sessions; one separate trace operation.
 
@@ -956,15 +965,15 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             refs=(source['outgoing_references'] if readback=='composite' else
                 await call('query',kind='references',expected_revision=saved['revision'],source_offset=6,section_index=0,direction='outgoing',**route))
             usable=time.perf_counter()-start;cpu=time.process_time()-cpu
-            assert source['revision']==refs['revision']==saved['revision']
-            assert 'Pair_'+name in str(source) and 'Warm actual note '+name+'.' in str(source)
-            assert any(r['symbol']=='Pair_'+name and r['source_offset']==6 for r in refs['items'])
+            validate_current_readback(source,refs,saved['revision'],name,'Warm actual note '+name+'.')
             peer=await peer_task if peer_task else None
             row={'foreground_seconds':foreground,'durable_observed_seconds':observed,'source_usable_seconds':source_at,
                 'usable_seconds':usable,'source_read_seconds':source_at-observed,'reference_read_seconds':usable-source_at,
                 'parent_process_cpu_seconds':cpu,'cpu_clock_scope':'aggregate_test_driver_server_process_not_attributed_worker_or_native','request_count':len(requests)-begin,'requests':requests[begin:],
                 'semantic_runs':saved['semantic_analysis_runs'],'ordinary_work':ordinary,'commit_profile':saved['commit_profile'],
                 'schedule':'peer' if with_peer else 'idle','peer':peer,
+                'saved_revision':saved['revision'],'source_revision':source['revision'],'reference_revision':refs['revision'],
+                'source_row':source['source_definition_row'],'reference_items':refs['items'],
                 'durability_clock_scope':'client observation of completed job; includes final result freeze, reporting and transport after actual durable publication',
                 'client_events':{'submit_start':0,'pending_return':foreground,'completed_job_return':observed,'current_source_and_refs_return':usable}}
             return saved,row
