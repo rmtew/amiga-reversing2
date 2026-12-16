@@ -440,7 +440,7 @@ class AcceptedCallImport:
         size=self.binding['input']['size'];context=self.binding['context']
         if (context.get('code_start_offset',0)!=0 or any(ambient(k) for k in (
                 'runtime_observation_views','runtime_data_ranges','memory_regions','rsset_layout_regions',
-                'rsset_use_site_bindings','manual_runtime_address_refs','manual_data_references','absolute_storage_slots'))):
+                'rsset_use_site_bindings','manual_runtime_address_refs','manual_data_references'))):
             raise ValueError('callee ambient alias/storage inputs require wider admission')
         views=ambient('execution_views')
         if len(views)>1 or any((v['source_start'],v['source_end'],v['base_addr'])!=(0,size,context['load_address'])
@@ -500,6 +500,11 @@ class AcceptedCallImport:
                         actual[0]['instruction_definition'].get('target_cpu',0)!=claim['target_cpu']):
                     raise ValueError('callee accepted code changed')
                 self.units[claim['offset']]=actual[0]
+                # Unrelated absolute-slot declarations do not change a closed
+                # nominal callee. Actual source-root reads/writes still widen.
+                if any(r['kind'] in (2,10) or r['kind']==12 and
+                        json.loads(r['semantic_inputs_json']).get('access')=='write' for r in rows(claim['offset'])):
+                    raise ValueError('callee physical storage needs its own participant import')
             for call in native['calls']:
                 if not call['target_known'] or call['section']!=0 or call['configured_summary_id'] is not None:
                     raise ValueError('callee has unresolved or unsupported configured input')

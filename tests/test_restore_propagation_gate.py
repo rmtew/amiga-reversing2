@@ -123,13 +123,31 @@ def test_changed_opaque_domain_widens_without_blocking_foreground(
 
 
 @contextlib.contextmanager
-def caller_entry_case(tmp_path, disk, code=0):
+def caller_entry_case(tmp_path, disk, code=0, *, second=False, domain=None):
     """Same independent entry now actually calls an unseeded dependent body."""
     from tests.test_restore_caller_session import shared_storage_subsystem
     text, metadata, start, _ = shared_storage_subsystem(code, 0, cyclic=True, outside=True, call_first=True)
     text = text.replace('independent_call_reader: move.w 2(a4),d5\n rts\n',
         'independent_call_reader: bsr.w dependent_reader\n rts\n')
     text += 'dependent_reader: move.w 2(a4),d5\n rts\n'
+    if second:
+        peer=start+62+10*code
+        text += 'peer_caller: bsr.w dependent_reader\n rts\n'
+        if second!='dormant':
+            metadata['seeded_code_entrypoints'].append({'hunk':0,'addr':peer,'name':'peer_caller',
+                'source_locator':'ManualSeed:participant-peer-root','seed_origin':'manual_analysis',
+                'review_status':'seeded','citation':'Independent public caller of the same real entry.'})
+            metadata['entry_register_seeds'].append({**metadata['entry_register_seeds'][0],
+                'entry_offset':peer,'register':'A4','struct_name':'Pair'})
+    if domain=='alias':
+        text=text.replace('dependent_reader: move.w 2(a4),d5','dependent_reader: move.l a4,0(a5)')
+    elif domain=='escape':
+        from tests.test_restore_caller_session import identity_summary
+        effect=identity_summary();effect.update(entry_offset=start+56+10*code,
+            function_summary_id='opaque_reader_escape',inputs=[],results=[],note='Explicit unknown escape domain; never empty.')
+        effect['effects']['memory']={'state':'explicit','effects':[]}
+        effect['effects']['escapes']={'state':'unknown'}
+        metadata['function_summaries'].append(effect)
     if not disk:
         path = tmp_path / 'entry-caller.s'
         path.write_text(text)

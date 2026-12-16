@@ -76,7 +76,17 @@ typedef struct RegionBundleEntry {
   M68kRoutineDependencySink sink;void *user;
 } RegionBundleEntry;
 static int region_bundle_provide(void *user,uint32_t section,uint32_t offset,M68kRoutineInputDefinition *out) {
-  RegionBundleEntry *v=user;if(section || offset!=v->start) return 0;
+  RegionBundleEntry *v=user;if(section)return 0;
+  if(v->entry->participant_count) {
+    for(size_t n=0;n<v->entry->participant_count;++n) {
+      const M68kRoutineParticipant *p=v->entry->participants+n;
+      if(p->start==offset && p->independent_entry) {
+        *out=*v->entry;out->identity=p->identity;out->registers=p->registers;out->register_count=p->register_count;return 1;
+      }
+    }
+    return 0;
+  }
+  if(offset!=v->start) return 0;
   *out=*v->entry;return 1;
 }
 static int region_bundle_record(void *user,const M68kRoutineDependency *d) {
@@ -185,14 +195,27 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
   decode=(M68kDecodeIR){.arena=pipeline->decode,.borrowed_arena=1};
   if(json_builder_create(&result) || m68k_decode_ir_build_object_sections(&decode,&object,m68k_diag_sink(NULL)))goto done;
   decode.sections[0].selected_decode=1;uint8_t token=1,*accepted[]={&token};uint32_t cursor=start;
+  size_t np=before_entry->participant_count,part=0;
+  if(np!=after_entry->participant_count || (np && (!before_entry->participants || !after_entry->participants)))goto done;
+  for(size_t n=0;n<np;++n) {
+    const M68kRoutineParticipant *a=before_entry->participants+n,*b=after_entry->participants+n;
+    if(a->start!=b->start || a->end!=b->end || a->independent_entry!=b->independent_entry ||
+        !a->identity || !b->identity || strcmp(a->identity,b->identity) || a->start>=a->end ||
+        (n && before_entry->participants[n-1].end>a->start) || a->end>size)goto done;
+  }
+  if(np && (before_entry->participants[0].start!=start || before_entry->participants[np-1].end!=end))goto done;
   for(size_t n=0;n<count;++n) {
     const M68kAcceptedInstructionDefinition *d=&definitions[n];M68kRenderPlannedInstruction planned;
+    if(np && cursor==before_entry->participants[part].end) {
+      if(++part>=np)goto done;cursor=before_entry->participants[part].start;
+    }
     if(d->source_section_index || d->source_offset!=cursor || !d->source_size || d->source_size>end-cursor ||
+        (np && d->source_size>before_entry->participants[part].end-cursor) ||
         !m68k_render_instruction_definition_materialize(&decode.sections[0],d,&planned) ||
         m68k_decode_ir_ensure_candidate_at(&decode,0,cursor,d->target_cpu,NULL,m68k_diag_sink(NULL))) goto done;
     cursor+=d->source_size;
   }
-  if(cursor!=end || before_entry->call_target_count!=after_entry->call_target_count ||
+  if(cursor!=end || (np && part+1!=np) || before_entry->call_target_count!=after_entry->call_target_count ||
       (before_entry->call_target_count && (!before_entry->call_targets || !after_entry->call_targets)) ||
       before_entry->call_target_count>count) goto done;
   for(size_t n=0;n<before_entry->call_target_count;++n) {
@@ -226,7 +249,8 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
       for(size_t k=0;k<n;++k)if(accepted_calls[k].section==input->section && accepted_calls[k].entry==input->entry)goto done;
     }
     M68kRoutineInputs inputs={.user=&provider,.provide=region_bundle_provide,.record=region_bundle_record,.storage_output=&storage,.effect_output=&effects[phase],.effect_import=phase?&effects[0]:NULL,.node_workspace=workspace,
-      .accepted_calls=accepted_calls,.accepted_call_count=accepted_call_count};
+      .accepted_calls=accepted_calls,.accepted_call_count=accepted_call_count,
+      .participants=entries[phase]->participants,.participant_count=entries[phase]->participant_count};
     lookup.definition_dependencies=region_bundle_record;lookup.definition_dependencies_user=&provider;
     stage=m68k_allocation_counts();
     if(m68k_analysis_render_lookup_solve_routine(&lookup,&decode,accepted,start,end,&inputs,&report[phase]) ||
@@ -328,7 +352,7 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
       input.expressions=globals.asm_source_plan.expressions;input.expression_count=globals.asm_source_plan.expression_count;
       /* Selected source owns this exact instruction-only range. Imported
        * global body coverage is never inherited as an output contribution. */
-      input.source_bodies=(M68kSourceBodySet){.section_index=0,.start=start,.end=end,.complete=1};
+      input.source_bodies=(M68kSourceBodySet){.section_index=0,.start=start,.end=end,.complete=np?0:1};
       M68kAcceptedSourceGeneration generation={0};
       /* Detach before globals before opening the paired-program array. The
        * after globals detach after closing it, while their own arena is live.
@@ -366,6 +390,15 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
   }
   if(source_imports && (nominal_ids || output_domains) && json_builder_appendf(&result,",\"capture_serialized_bytes\":[%zu,%zu],\"projected_definition_buffer_bytes\":%zu,\"named_output_repack_bytes\":0",
       capture_bytes[0],capture_bytes[1],count*sizeof(*projected))) goto done;
+  if(np) {
+    if(json_builder_append(&result,",\"participant_regions\":["))goto done;
+    for(size_t n=0;n<np;++n) {
+      const M68kRoutineParticipant *p=before_entry->participants+n;
+      if(json_builder_appendf(&result,"%s{\"start\":%u,\"end\":%u,\"independent_entry\":%s,\"identity\":",n?",":"",p->start,p->end,p->independent_entry?"true":"false") ||
+          json_builder_append_json_string(&result,p->identity) || json_builder_append(&result,"}"))goto done;
+    }
+    if(json_builder_append(&result,"]"))goto done;
+  }
   if(json_builder_append(&result,",\"effect_contract\":{\"schema\":\"paired-region-effects-v1\",\"before\":")) goto done;
   for(size_t phase=0;phase<2;++phase) {
     if((phase && json_builder_append(&result,",\"after\":")) ||

@@ -755,12 +755,20 @@ class AcceptedRegionInput:
         LOADED_SOURCE.require_current()
         if region['source_owner']!=binding['member'] or type(raw) is not bytes or len(raw)!=binding['input']['size']:
             raise ValueError('region input owner/original binding differs')
-        cursor=region['start']
+        ranges=region.get('participant_set',{}).get('regions') or [{'start':region['start'],'end':region['end']}]
+        if (ranges[0]['start']!=region['start'] or ranges[-1]['end']!=region['end'] or
+                any(p['start']>=p['end'] or n and ranges[n-1]['end']>p['start'] for n,p in enumerate(ranges))):
+            raise ValueError('participant region coverage differs')
+        cursor=ranges[0]['start'];part=0
         for unit in units:
+            if cursor==ranges[part]['end']:
+                part+=1
+                if part>=len(ranges):raise ValueError('unowned participant source')
+                cursor=ranges[part]['start']
             if unit['section_index']!=0 or unit['source_offset']!=cursor:
                 raise ValueError('region input has an unowned gap or overlap')
             cursor+=unit['source_size']
-        if not units or cursor!=region['end']:raise ValueError('incomplete region input boundary')
+        if not units or cursor!=region['end'] or part+1!=len(ranges):raise ValueError('incomplete region input boundary')
         self.binding,self.region,self.raw,self.units=binding,region,raw,units
         from amiga_reversing.disasm.authored_subjects import require_policy
         require_policy(before_policy,binding['member']);require_policy(after_policy,binding['member'])
@@ -776,6 +784,23 @@ class AcceptedRegionInput:
         from . import definition_type_scopes as scopes,definition_checkpoint as dc
         if dc.cb._require_loaded_native_identity(dll)['sha256']!=self.binding['backend_sha256']:
             raise ValueError('region input executed engine differs')
+        participants=self.region.get('participant_set')
+        if participants:
+            import json
+            code=[{'section':u['section_index'],'offset':u['source_offset'],'size':u['source_size'],
+                   'target_cpu':u['instruction_definition'].get('target_cpu',0)} for u in self.units]
+            subject=self.accepted_subject
+            for part in participants['regions']:
+                if not part['independent_entry']:continue
+                rows=(dependency_rows_at(subject,0,part['start']) if hasattr(subject,'manifest') else
+                    [r for r in subject['source_dependencies']['rows'] if r['section']==0 and r['consumer']==part['start']])
+                records=[r for r in rows if r['kind']==18]
+                if len(records)!=1:raise ValueError('participant support contribution absent or ambiguous')
+                wrapper=json.loads(records[0]['semantic_inputs_json']);native=wrapper.get('native',{})
+                if (wrapper.get('schema')!='accepted-program-definition-v1' or native.get('schema')!='native-accepted-program-v1' or
+                        native.get('entry')!=part['start'] or wrapper.get('binding')!=self.binding or wrapper.get('native_sha256')!=dc.sha(dc.canonical(native)) or
+                        native.get('participant_set')!=participants or native.get('code')!=code):
+                    raise ValueError('participant supports/absence or owned code changed')
         inputs=self.source_inputs
         targets=()
         accepted_calls={};call_inputs=()
@@ -806,7 +831,7 @@ class AcceptedRegionInput:
             targets={u['source_offset']:u for u in targets}
             for imported in call_inputs:
                 for entry in imported.contracts:
-                    if not self.region['start']<=entry<self.region['end']:
+                    if entry not in {u['source_offset'] for u in self.units}:
                         targets[entry]=imported.units[entry]
             targets=[targets[k] for k in sorted(targets)]
         if inputs is None and self.view is None and self.accepted_subject is not None:
@@ -830,11 +855,21 @@ class AcceptedRegionInput:
             call_targets=targets,call_target_definitions=target_definitions,
             nominal_type_ids=inputs.nominal_type_ids if inputs is not None else (),accepted_calls=tuple(accepted_calls.values()),
             output_domains=getattr(inputs,'output_domains',0) or (9 if getattr(inputs,'binding_inputs',None) is not None and
-                (inputs.binding_inputs.coverage or {}).get('source_names')=='complete' else 0))
+                (inputs.binding_inputs.coverage or {}).get('source_names')=='complete' else 0),
+            participants=self.region.get('participant_set',{}).get('regions'))
         if hasattr(self.accepted_subject,'logical_claim'):
             from .definition_owned_program import canonical_observation_types
             for phase,policy in (('baseline',self.before_policy),('candidate',self.after_policy)):
                 result[phase+'_dependencies']=canonical_observation_types(result[phase+'_dependencies'],policy['custom_structs'],self.binding['member'])
+        if participants:
+            for phase in ('baseline','candidate'):
+                for row in result[phase+'_dependencies']:
+                    if row['kind']!=18:continue
+                    import json
+                    native=json.loads(row['semantic_inputs_json'])
+                    if native.get('participant_set')!=participants:raise ValueError('produced participant support closure differs')
+                    row['semantic_inputs_json']=dc.canonical({'schema':'accepted-program-definition-v1','binding':self.binding,
+                        'native':native,'native_sha256':dc.sha(dc.canonical(native))}).decode()
         if self.accepted_subject is not None:
             from .definition_type_scopes import WiderAnalysisRequired
             actual=[r for r in result['baseline_dependencies'] if r['kind']==17]
@@ -1930,7 +1965,19 @@ class OwnedOutputReplacement:
         if any(u['kind']!='instruction' for u in result.selected):
             raise ValueError('regional typed producer cannot replace control/body kinds')
         for program in result.native.get('canonical_programs',[]):
-            expected_body_scope={'schema':'accepted-source-bodies-v1','complete':True,'section':0,
+            participants=result.region.get('participant_set',{}).get('regions')
+            if participants:
+                expected=[{**p,'identity':f"region:{p['start']:08x}"} for p in participants]
+                if result.native.get('participant_regions')!=expected:raise ValueError('native participant ownership differs')
+                cursor=0
+                for p in participants:
+                    offset=p['start']
+                    while cursor<len(result.selected) and result.selected[cursor]['source_offset']==offset:
+                        offset+=result.selected[cursor]['source_size'];cursor+=1
+                        if offset==p['end']:break
+                    if offset!=p['end']:raise ValueError('participant source contribution is incomplete')
+                if cursor!=len(result.selected):raise ValueError('unowned participant source')
+            expected_body_scope={'schema':'accepted-source-bodies-v1','complete':not bool(participants),'section':0,
                 'start':result.region['start'],'end':result.region['end']}
             if program.get('body_scope')!=expected_body_scope or program.get('body_units')!=[]:
                 raise ValueError('regional instruction output has unknown or changed body contribution')

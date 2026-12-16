@@ -61,6 +61,11 @@ class AcceptedCall(C.Structure):
     _fields_=[('section',C.c_uint32),('entry',C.c_uint32),('function_summary_id',C.c_char_p)]
 
 
+class Participant(C.Structure):
+    _fields_=[('start',C.c_uint32),('end',C.c_uint32),('identity',C.c_char_p),
+        ('independent_entry',C.c_uint8),('registers',C.POINTER(RegisterInput)),('register_count',C.c_size_t)]
+
+
 class EntryInput(C.Structure):
     _fields_ = [
         ("identity", C.c_char_p),
@@ -75,6 +80,8 @@ class EntryInput(C.Structure):
         ("type_import_count", C.c_size_t),
         ("call_targets", C.POINTER(sr.Instruction)),
         ("call_target_count", C.c_size_t),
+        ("participants", C.POINTER(Participant)),
+        ("participant_count", C.c_size_t),
     ]
 
 

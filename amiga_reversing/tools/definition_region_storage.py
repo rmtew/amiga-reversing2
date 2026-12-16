@@ -914,7 +914,10 @@ def capture(document, raw, boundaries):
                 for target in calls:
                     _, callee = owner(target)
                     if any(
-                        r["kind"] != 9
+                        # The participant-set record owns control membership,
+                        # not a callee value read. Actual type/storage/effect
+                        # inputs still prevent this control-only import.
+                        r["kind"] not in (9,18)
                         for r in rows
                         if callee["start"] <= r["consumer"] < callee["end"]
                     ):

@@ -581,6 +581,7 @@ typedef struct M68kAcceptedCallUse {
   uint32_t target_section, target;
   uint16_t state;
   uint8_t target_known;
+  const M68kAnalysisFunctionSummary *effect_definition; /* Immutable checked lookup owner, final epoch only. */
 } M68kAcceptedCallUse;
 typedef struct M68kRenderTypedFlowNode {
   const M68kDecodeCandidate *candidate;
@@ -597,6 +598,7 @@ typedef struct M68kRenderTypedFlowNode {
   M68kHardwareRelativeBase definition_relative_inputs[8]; /* Optional diagnostic snapshot; never fed into transfer. */
   uint8_t source_snapshot_root; /* Canonical snapshot/RAW-image bits; never an arbitrary code seed. */
   uint8_t accepted_subject_complete;
+  uint8_t participant_subject_complete;
   M68kAcceptedCallUse *captured_call; /* Cold final output, graph-array owned; never merged as a value. */
 } M68kRenderTypedFlowNode;
 
@@ -986,6 +988,13 @@ typedef struct M68kRoutineAcceptedCall {
   uint32_t section, entry;
   const char *function_summary_id; /* Borrowed checked native definition. */
 } M68kRoutineAcceptedCall;
+typedef struct M68kRoutineParticipant {
+  uint32_t start, end;
+  const char *identity;
+  uint8_t independent_entry;
+  const M68kRoutineRegisterInput *registers;
+  size_t register_count;
+} M68kRoutineParticipant;
 typedef struct M68kRoutineInputDefinition {
   const char *identity; /* Immutable definition identity, supplied by owner. */
   const M68kRoutineRegisterInput *registers;
@@ -999,6 +1008,8 @@ typedef struct M68kRoutineInputDefinition {
    * direct control identity, never an empty callable effect or body closure. */
   const M68kAcceptedInstructionDefinition *call_targets;
   size_t call_target_count;
+  const M68kRoutineParticipant *participants;
+  size_t participant_count;
 } M68kRoutineInputDefinition;
 typedef enum M68kRoutineDependencyKind {
   M68K_ROUTINE_INPUT=1, M68K_ROUTINE_SOURCE_TYPE, M68K_ROUTINE_FIELD,
@@ -1045,6 +1056,8 @@ typedef struct M68kRoutineInputs {
   M68kRoutineNodeWorkspace *node_workspace; /* Optional operation-owned capacity, never solver facts. */
   const M68kRoutineAcceptedCall *accepted_calls;
   size_t accepted_call_count;
+  const M68kRoutineParticipant *participants;
+  size_t participant_count;
 } M68kRoutineInputs;
 typedef struct M68kRoutineSolveReport {
   size_t nodes, visits, recorded_nodes, entry_reads;

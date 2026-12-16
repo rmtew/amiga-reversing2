@@ -14,16 +14,18 @@ from tests.test_restore_propagation_gate import caller_entry_case
 
 @pytest.mark.parametrize('disk', [False, True])
 @pytest.mark.parametrize('mode', ['mutable', 'pinned'])
-def test_normal_caller_save_to_current_views(tmp_path, disk, mode, record_property):
+@pytest.mark.parametrize('code',[0,64])
+def test_normal_caller_save_to_current_views(tmp_path, disk, mode, code, record_property):
     async def run(origin, fixture, base):
         calls, samples = [], []
+        callee=114+10*code
         route = ({'member_id': 'main', 'media_paths': fixture['media_paths']} if disk else {})
         async with connected(origin, normal_cli=True) as (session, startup):
             async def call(operation, **kw):
                 return await request(session, calls, 'restoration_' + operation,
                                      {'project': fixture['target'], **route, **kw})
             began = time.perf_counter()
-            await call('inspect', source_offset=114, expected_revision=base,
+            await call('inspect', source_offset=callee, expected_revision=base,
                        read_scope='current', include_outgoing_references=True)
             first = time.perf_counter() - began
             for iteration in range(-1, 3):
@@ -41,7 +43,7 @@ def test_normal_caller_save_to_current_views(tmp_path, disk, mode, record_proper
                 durable = time.perf_counter() - began
                 assert saved and job['status'] == 'completed'
                 assert job['discarded_work'] == job['retried_work'] == 0
-                view = await call('inspect', source_offset=114, expected_revision=saved['revision'],
+                view = await call('inspect', source_offset=callee, expected_revision=saved['revision'],
                                   read_scope='current', include_outgoing_references=True)
                 assert view['current_evidence'] is True
                 assert view['revision'] == view['outgoing_references']['revision'] == saved['revision']
@@ -64,7 +66,7 @@ def test_normal_caller_save_to_current_views(tmp_path, disk, mode, record_proper
                     for key in ('foreground_seconds', 'durable_observed_seconds', 'usable_seconds',
                                 'server_fixture_process_cpu_seconds')}}
 
-    with fixture_backend('append-first'), caller_entry_case(tmp_path, disk) as (fixture, start), real_server() as origin:
+    with fixture_backend('append-first'), caller_entry_case(tmp_path, disk,code) as (fixture, start), real_server() as origin:
         client = Client(origin, fixture)
         began = time.perf_counter()
         base = client.call('state', migrate_current_definitions=True, storage_backend='append-first')['revision']
@@ -78,12 +80,12 @@ def test_normal_caller_save_to_current_views(tmp_path, disk, mode, record_proper
         result = asyncio.run(run(origin, fixture, base))
         with fresh_server() as (fresh, replay):
             began = time.perf_counter()
-            view = Client(fresh, fixture).call('inspect', source_offset=start + 56,
+            view = Client(fresh, fixture).call('inspect', source_offset=start + 56 + 10 * code,
                 expected_revision=base, read_scope='current', include_outgoing_references=True)
             cold = time.perf_counter() - began
             assert view['revision'] == base and 'Pair_second' in str(view['instructions'])
         assert not any(replay.values())
-        record_property('caller_latency', json.dumps({'disk': disk, 'mode': mode,
+        record_property('caller_latency', json.dumps({'disk': disk, 'mode': mode,'code':code,
             'admission_seconds': admission, 'seal_seconds': seal,
             'cold_reopen_cli_view_seconds': cold, 'concurrent_timing_status': 'unqualified; idle only',
             'cpu_scope': 'pytest process includes real threaded server/native and async driver; excludes normal stdio subprocess; not solver-only CPU',

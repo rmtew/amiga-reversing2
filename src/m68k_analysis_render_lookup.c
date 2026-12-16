@@ -11947,7 +11947,7 @@ int m68k_analysis_render_lookup_accepted_calls(const M68kRenderLookup *lookup,si
 }
 
 static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t section,uint32_t consumer,
-    const M68kRenderTypedFlowNode *node,int known,size_t target_section,uint32_t target,const M68kAnalysisFunctionSummary *summary,int generated) {
+    const M68kRenderTypedFlowNode *node,int known,size_t target_section,uint32_t target,const M68kAnalysisFunctionSummary *summary,int generated,int emit) {
   if(!lookup->definition_dependencies) return 0;
   /* A use owns the identity of the ACTUAL transfer input. A guarded prefix,
    * generated contract or unresolved target is explicitly unavailable, never
@@ -11975,7 +11975,13 @@ static int definition_record_call_effect(M68kRenderLookup *lookup,uint32_t secti
   M68kRenderTypedFlowNode *owned=(M68kRenderTypedFlowNode *)node;
   if(!owned->captured_call)return -1; /* Exact call-output array belongs to this graph. */
   *owned->captured_call=(M68kAcceptedCallUse){.target_section=(uint32_t)target_section,.target=target,
-    .state=state,.target_known=(uint8_t)known,.identity=state?summary->function_summary_id:NULL};
+    .state=state,.target_known=(uint8_t)known,.identity=state?summary->function_summary_id:NULL,
+    .effect_definition=state?summary:NULL};
+  /* A checked immutable effect belongs to the same cold node contribution
+   * as its call-use. Publish it once from the final collector, not each
+   * provisional/final transfer walk. Unowned generated/opaque diagnostics
+   * keep their conservative existing path and grant no participant custody. */
+  if(state && !emit)return 0;
   JsonBuilder b={0};char *json=NULL;int rc=-1;
   if(json_builder_create(&b) || json_builder_appendf(&b,
       "{\"consumer\":%u,\"section\":%u,\"target_known\":%s,\"target_section\":%zu,\"target\":%u,\"summary_id\":",
@@ -12217,7 +12223,7 @@ static int typed_flow_process_node_body(M68kRenderLookup *lookup, const M68kDeco
   if(record_typed_accesses && instruction_has_call_flow_local(&instruction) &&
       definition_record_call_effect(lookup,(uint32_t)section->section_index,node->candidate->offset,
         node,local_call_target_known,target_section_index,target_offset,selected_local_effects,
-        generated_platform_contract_selected)) return -1;
+        generated_platform_contract_selected,0)) return -1;
   if(typed_state_update_after_instruction(out_typed_state, lookup, out_platform_state, section->section_index,
     &instruction, node->candidate, selected_local_effects, node->candidate->offset,
     lookup->affine_entry_context == NULL,call_input_state))return -1;
@@ -12539,25 +12545,31 @@ static int record_accepted_call_inputs(M68kRenderLookup *,const M68kDecodeIR *);
 static int accepted_program_index_compare(const void *a,const void *b) {
   size_t x=*(const size_t *)a,y=*(const size_t *)b;return (x>y)-(x<y);
 }
-static int record_accepted_program_input(M68kRenderLookup *lookup,const M68kDecodeIR *decode,
-    const M68kRenderTypedFlowWorkflow *flow) {
-  if(!lookup->definition_dependencies || lookup->routine_inputs || !flow->graphs || flow->section_count!=1 || !lookup->policy)return 0;
+static int record_accepted_program_entry(M68kRenderLookup *lookup,const M68kDecodeIR *decode,
+    const M68kRenderTypedFlowWorkflow *flow,size_t root) {
   const M68kRenderTypedFlowGraph *g=flow->graphs;
-  uint32_t entry=lookup->policy->has_entry_offset ? lookup->policy->entry_offset : 0;
-  size_t root=source_node_at(g->node_by_offset,entry),count=0,head=0;
-  if(root>=g->node_count || !g->nodes[root].is_root)return 0;
+  uint32_t entry=g->nodes[root].candidate->offset;
+  size_t count=0,head=0;
   uint8_t *seen=calloc(g->node_count?g->node_count:1,1);
   size_t *queue=malloc((g->node_count?g->node_count:1)*sizeof(*queue));
   if(!seen || !queue){free(seen);free(queue);return -1;}
   int rc=-1,complete=1;JsonBuilder b={0};
   seen[root]=1;queue[count++]=root;
   while(head<count) {
-    const M68kRenderTypedFlowNode *node=g->nodes+queue[head++];
+    size_t index=queue[head++];const M68kRenderTypedFlowNode *node=g->nodes+index;
     if(!node->has_in || !node->accepted_subject_complete)complete=0;
     if(node->candidate->offset!=entry && node->is_root)complete=0;
     for(size_t k=0;k<node->successor_count+1;++k) {
       size_t next=k<node->successor_count?node->successors[k]:node->call_target;
       if(next<g->node_count && !seen[next]){seen[next]=1;queue[count++]=next;}
+    }
+    /* Incoming supports are participants, not unknown empty external inputs.
+     * Close both predecessor domains using the same converged graph indexes. */
+    for(size_t k=g->predecessor_offsets[index];k<g->predecessor_offsets[index+1];++k) {
+      size_t next=g->predecessors[k];if(!seen[next]){seen[next]=1;queue[count++]=next;}
+    }
+    if(g->call_inputs_enabled)for(size_t k=g->call_predecessor_offsets[index];k<g->call_predecessor_offsets[index+1];++k) {
+      size_t next=g->call_predecessors[k];if(!seen[next]){seen[next]=1;queue[count++]=next;}
     }
     if(candidate_has_call_flow_local(node->candidate) &&
         (!node->captured_call || !node->captured_call->state || node->call_target>=g->node_count))complete=0;
@@ -12576,11 +12588,51 @@ static int record_accepted_program_input(M68kRenderLookup *lookup,const M68kDeco
     const M68kDecodeCandidate *c=g->nodes[queue[n]].candidate;
     if(json_builder_appendf(&b,"%s{\"section\":0,\"offset\":%u,\"size\":%u,\"target_cpu\":%u}",n?",":"",c->offset,c->byte_count,c->target_cpu))goto done;
   }
-  if(json_builder_append(&b,"],\"input_domains\":\"ordinary-entry-and-call-joins\"}"))goto done;
+  int closed=1;
+  for(size_t n=0;n<count;++n) {
+    const M68kRenderTypedFlowNode *node=g->nodes+queue[n];
+    if(!node->has_in || !node->participant_subject_complete)closed=0;
+    if(candidate_has_call_flow_local(node->candidate)) {
+      const M68kAnalysisFunctionSummary *effect=node->captured_call?node->captured_call->effect_definition:NULL;
+      if(!effect || effect->memory_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ||
+          effect->escape_effect_state!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT)closed=0;
+    }
+  }
+  /* An unresolved external control producer cannot prove negative callers. */
+  for(size_t n=0;n<g->node_count;++n) {
+    const M68kDecodeCandidate *c=g->nodes[n].candidate;M68kInstructionIR ins;
+    if(m68k_decode_candidate_to_instruction(c,&ins) || analysis_candidate_is_indirect_control(c,M68K_SIM_FLOW_JUMP))closed=0;
+    if(candidate_has_call_flow_local(c) && (!g->nodes[n].captured_call || !g->nodes[n].captured_call->target_known))closed=0;
+  }
+  if(json_builder_appendf(&b,"],\"input_domains\":\"ordinary-entry-and-call-joins\",\"participant_set\":{\"state\":\"%s\",\"regions\":[",closed?"complete":"unknown"))goto done;
+  size_t ranges=0;
+  for(size_t n=0;n<count;) {
+    size_t first=queue[n];uint32_t start=g->nodes[first].candidate->offset,end=start;
+    int independent=g->nodes[first].is_root;
+    do {const M68kDecodeCandidate *c=g->nodes[queue[n++]].candidate;end=c->offset+c->byte_count;}
+    while(n<count && g->nodes[queue[n]].candidate->offset==end && !g->nodes[queue[n]].is_root &&
+      (!g->call_inputs_enabled || g->call_predecessor_offsets[queue[n]]==g->call_predecessor_offsets[queue[n]+1]));
+    if(json_builder_appendf(&b,"%s{\"start\":%u,\"end\":%u,\"independent_entry\":%s}",ranges++?",":"",start,end,independent?"true":"false"))goto done;
+  }
+  if(json_builder_append(&b,"],\"calls\":["))goto done;
+  size_t calls=0;
+  for(size_t n=0;n<count;++n) {
+    const M68kRenderTypedFlowNode *node=g->nodes+queue[n];
+    if(node->call_target<g->node_count && json_builder_appendf(&b,"%s{\"site\":%u,\"target\":%u}",calls++?",":"",node->candidate->offset,g->nodes[node->call_target].candidate->offset))goto done;
+  }
+  if(json_builder_append(&b,"],\"domains\":{\"registers\":\"policy-and-call-joins\",\"memory\":\"unknown\",\"stack\":\"unknown\",\"platform\":\"unknown\"}}}"))goto done;
   char *text=json_builder_build(&b);if(!text)goto done;
   M68kRoutineDependency out={.kind=M68K_ROUTINE_ACCEPTED_PROGRAM,.section=0,.consumer=entry,.semantic_inputs_json=text};
   rc=lookup->definition_dependencies(lookup->definition_dependencies_user,&out);free(text);
 done:free(seen);free(queue);json_builder_destroy(&b);return rc;
+}
+static int record_accepted_program_input(M68kRenderLookup *lookup,const M68kDecodeIR *decode,
+    const M68kRenderTypedFlowWorkflow *flow) {
+  if(!lookup->definition_dependencies || (lookup->routine_inputs&&!lookup->routine_inputs->participant_count) ||
+      !flow->graphs || flow->section_count!=1 || !lookup->policy)return 0;
+  const M68kRenderTypedFlowGraph *g=flow->graphs;
+  for(size_t n=0;n<g->node_count;++n)if(g->nodes[n].is_root && record_accepted_program_entry(lookup,decode,flow,n))return -1;
+  return 0;
 }
 
 static int typed_flow_record_definition_dependencies(M68kRenderLookup *,const M68kDecodeIR *,
@@ -13945,6 +13997,13 @@ fail:
 /* Rebuild only the selected accepted CFG with named entry facts. No member
  * platform passes, call discovery, source planner or retained value baseline.
  * The caller owns the isolated lookup/candidate; failure must not be published. */
+static const M68kRoutineParticipant *routine_participant_at(const M68kRoutineInputs *inputs,uint32_t offset) {
+  for(size_t n=0;n<inputs->participant_count;++n) {
+    const M68kRoutineParticipant *p=inputs->participants+n;
+    if(p->start<=offset && offset<p->end)return p;
+  }
+  return NULL;
+}
 int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,const M68kDecodeIR *decode,
     uint8_t **accepted,uint32_t start,uint32_t end,M68kRoutineInputs *inputs,M68kRoutineSolveReport *report) {
   if(!report) return -1;memset(report,0,sizeof(*report));report->reason="invalid routine subject";
@@ -13963,6 +14022,7 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     if(inputs->effect_import && (inputs->effect_import->start!=start || inputs->effect_import->end!=end)) return -1;
   }
   const M68kDecodeSectionIR *section=&decode->sections[0];
+  if(inputs->participant_count && !inputs->participants)return -1;
   /* An exit names an already accepted instruction, never permission to decode
    * or discover a new destination. Extra/duplicate/interior exits are errors. */
   if(inputs->exit_target_count && !inputs->exit_targets) return -1;
@@ -13993,8 +14053,11 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
     const M68kDecodeCandidate *c=&section->candidates[i];
     if(!candidate_is_accepted_start(section,accepted[0],c)) continue;
     if(c->offset>=start && c->offset<end) {
+      const M68kRoutineParticipant *part=inputs->participant_count?routine_participant_at(inputs,c->offset):NULL;
+      if(inputs->participant_count && !part){report->reason="unowned candidate in participant gap";goto done;}
       if(c->offset<cursor || c->byte_count>end-c->offset) goto done;
-      if(c->offset!=start && typed_flow_exposed_entry(lookup,0,c->offset)) {
+      if(c->offset!=start && typed_flow_exposed_entry(lookup,0,c->offset) &&
+          !(part && part->start==c->offset && part->independent_entry)) {
         report->reason="exposed interior entry requires its own input boundary";goto done;
       }
       cursor=c->offset+c->byte_count;if(!section->selected_presence_token) mask[c->offset]=1;
@@ -14054,6 +14117,16 @@ int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *lookup,con
   }
   if(render_lookup_build_static_record_arrays(lookup) || typed_flow_workflow_prepare(&flow,lookup,decode,local) ||
       !flow.graphs || !flow.graphs[0].node_count) {rc=-1;goto done;}
+  if(inputs->participant_count) {
+    if(typed_flow_enable_call_inputs(lookup,decode,local,&flow)){rc=-1;goto done;}
+    for(size_t n=0;n<flow.graphs[0].node_count;++n) {
+      const M68kRenderTypedFlowNode *node=flow.graphs[0].nodes+n;
+      const M68kRoutineParticipant *p=routine_participant_at(inputs,node->candidate->offset);
+      if(!p || node->is_root!=(p->start==node->candidate->offset && p->independent_entry)) {
+        report->reason="participant independent entry/support differs";goto done;
+      }
+    }
+  }
   M68kRenderTypedFlowGraph *g=&flow.graphs[0];report->nodes=g->node_count;
   for(size_t n=0;n<g->node_count;++n) {
     if(g->nodes[n].is_root) ++report->entry_reads;
@@ -14513,6 +14586,8 @@ static int typed_flow_record_definition_dependencies_body(M68kRenderLookup *look
         node=&g->nodes[source_node_at(g->node_by_offset,c->offset)];
       if(m && m->flow_kind==M68K_SIM_FLOW_CALL) {
         const M68kAcceptedCallUse *use=node && node->has_in?node->captured_call:NULL;
+        if(use && use->effect_definition && definition_record_call_effect(lookup,(uint32_t)s,c->offset,node,
+            use->target_known,use->target_section,use->target,use->effect_definition,0,1))return -1;
         M68kRoutineDependency d={.kind=M68K_ROUTINE_ACCEPTED_CALL_USE,.section=(uint32_t)s,.consumer=c->offset,
           .width=c->byte_count,.target_section=use?use->target_section:0,.target=use?use->target:0,
           .has_source_root=use?use->target_known:0,.resolved_type=use?use->state:0,.name=use?use->identity:NULL};
@@ -14643,6 +14718,30 @@ static int typed_flow_record_definition_dependencies_body(M68kRenderLookup *look
       }
       proof.resolved_type=proof.name ? 0 : 1;
       if(node)((M68kRenderTypedFlowNode *)node)->accepted_subject_complete=(uint8_t)proof.resolved_type;
+      if(node) {
+        /* A nominal memory read can have a complete UNKNOWN memory input:
+         * it does not acquire a physical root merely from its type. Preserve
+         * that domain instead of requiring the physical-binding proof above.
+         * Writes/escape and imported initial-image state need their reader
+         * closure and are not certified by this call/ordinary-edge graph. */
+        int closed=m && node->has_in && !analysis_candidate_is_indirect_control(c,M68K_SIM_FLOW_JUMP) &&
+          m->flow_kind!=M68K_SIM_FLOW_TRAP &&
+          (!m->sp_effect_count || m->flow_kind==M68K_SIM_FLOW_CALL || m->flow_kind==M68K_SIM_FLOW_RETURN);
+        if(node->is_root && (node->typed_in->source_snapshot_entry || node->typed_in->base_slot_count ||
+            node->typed_in->field_slot_count || node->typed_in->stack_slot_count))closed=0;
+        for(uint8_t k=0;m && k<ins.operand_count && k<4;++k) {
+          if(platform_operand_memory_access(&ins,k)==M68K_SIM_ACCESS_MEMORY_WRITE ||
+              m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_LIST_WRITE ||
+              m->operand_access_kinds[k]==M68K_SIM_ACCESS_REGISTER_LIST_READ)closed=0;
+          if(platform_operand_memory_access(&ins,k)==M68K_SIM_ACCESS_MEMORY_READ) {
+            uint8_t reg;int16_t displacement;
+            if(!operand_is_address_memory_local(&ins.operands[k],&reg,&displacement) || reg>=7 ||
+                input.memory_base_regs[reg].known || input.addr_regs[reg].pointer_target_known ||
+                input.addr_regs[reg].pointer_value_known)closed=0;
+          }
+        }
+        ((M68kRenderTypedFlowNode *)node)->participant_subject_complete=(uint8_t)closed;
+      }
       if(lookup->definition_dependencies(lookup->definition_dependencies_user,&proof)) return -1;
     }
   }

@@ -127,6 +127,67 @@ def nominal_inputs(seeds,start):
     return routines._baseline_inputs_rows(rows,start) if rows else []
 
 
+def source_spans(record):
+    """Native-owned participant intervals; an envelope never owns its gaps."""
+    return [(r['start'],r['end']) for r in record.get('participant_set',{}).get('regions',[])] or [(record['start'],record['end'])]
+
+
+def source_units(current,record,working_set=None):
+    from .definition_region_storage import selected_units
+    return [u for a,b in source_spans(record) for u in
+        (working_set.units(current,a,b) if working_set is not None else selected_units(current,a,b))]
+
+
+def entry_selectors(record,names):
+    from .definition_policy_records import region_selectors
+    targets=[r['target'] for r in record.get('participant_set',{}).get('calls',[])]
+    result=region_selectors(0,0,names,targets)
+    for a,b in source_spans(record):
+        for family,kinds in region_selectors(a,b,names,targets).items():
+            for kind,values in kinds.items():result[family][kind]=sorted(set(result[family][kind])|set(values))
+    return result
+
+
+def _participant_boundary(document,start,by_offset):
+    import json
+    from .definition_region_storage import binding
+    from .definition_policy_records import region_selectors
+    rows=[r for r in document['source_dependencies']['rows'] if r['kind']==18 and r['section']==0 and r['consumer']==start]
+    if len(rows)!=1:return None
+    wrapper=json.loads(rows[0]['semantic_inputs_json']);native=wrapper.get('native',{})
+    if (wrapper.get('schema')!='accepted-program-definition-v1' or wrapper.get('binding')!=binding(document) or
+            wrapper.get('native_sha256')!=dc.sha(dc.canonical(native))):
+        raise ValueError('participant native input binding differs')
+    participants=native.get('participant_set',{})
+    domains={'registers':'policy-and-call-joins','memory':'unknown','stack':'unknown','platform':'unknown'}
+    if (native.get('schema')!='native-accepted-program-v1' or native.get('entry')!=start or
+            participants.get('state')!='complete' or not participants.get('calls') or participants.get('domains')!=domains):return None
+    regions=participants['regions'];units=[]
+    for r in native['code']:
+        u=by_offset.get(r['offset'])
+        if u is None or u['kind']!='instruction' or u['source_size']!=r['size'] or u['instruction_definition']['target_cpu']!=r['target_cpu']:
+            return None
+        units.append(u)
+    inputs=document['policy'].get('entry_register_seeds',[])
+    try:names={r['struct_name'] for p in regions for r in nominal_inputs(inputs,p['start'])}
+    except ValueError:return None # unsupported root input domains remain unadmitted
+    targets=[r['target'] for r in participants['calls']]
+    merged=region_selectors(0,0,names,targets)
+    for p in regions:
+        for family,kinds in region_selectors(p['start'],p['end'],names,targets).items():
+            for kind,values in kinds.items():merged[family][kind]=sorted(set(merged[family][kind])|set(values))
+    owner=next((p for p in regions if p['start']==start and p['independent_entry']),None)
+    if owner is None:return None
+    from .definition_call_boundaries import accepted_region_policy
+    try:
+        _,imports=accepted_region_policy(document,units,document['policy'])
+    except ValueError:return None
+    return {'schema':ROUTINE_SCHEMA,'start':start,'end':owner['end'],'closed':True,
+        'known_inbound':sum(r['target']==start for r in participants['calls']),'input_roles':nominal_inputs(inputs,start),'binding':{k:document[k] for k in ('input','backend_sha256','context')},
+        'participant_set':participants,'policy_selectors':merged,'frontier_candidate':NATIVE_FRONTIER,
+        'native_call_inputs':{str(r.entry):r.identity for r in imports}}
+
+
 def capture(document,raw,*,canonical_output=False,entry_starts=None,source_sites=None):
     """Admission only: prove closed readers and negative type/input lookups."""
     types=document['policy'].get('custom_structs',[])
@@ -162,6 +223,10 @@ def capture(document,raw,*,canonical_output=False,entry_starts=None,source_sites
         if not set(entry_starts)<=starts:raise ValueError('selected proof root is not an accepted entry')
         starts=set(entry_starts)
     for start in sorted(starts):
+        participant=_participant_boundary(document,start,by_offset)
+        if participant is not None:
+            boundaries[f'{start:08x}']=participant
+            continue
         units=[];offset=start
         while offset in by_offset and len(units)<512:
             unit=by_offset[offset]
@@ -366,7 +431,7 @@ def _control_dependency(name):
 
 def _label_ranges(record):
     roots=record.get('roots',[]) if 'roots' in record else [record]
-    spans=sorted({(r.get('start'),r.get('end')) for r in roots})
+    spans=sorted({span for r in roots for span in source_spans(r)})
     if not spans or any(type(a) is not int or type(b) is not int or not 0<=a<b<=2**32 for a,b in spans):
         raise WiderAnalysisRequired('canonical label boundary coverage needs admission')
     result=[]
@@ -1251,15 +1316,18 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 start=found[0]['start']
             if type(start) is not int:raise WiderAnalysisRequired('exact routine input entry required')
             roots[start]=boundary(current,start)
-            if roots[start]['known_inbound']:raise WiderAnalysisRequired('input change requires caller propagation')
+            if roots[start]['known_inbound'] and not roots[start].get('participant_set'):raise WiderAnalysisRequired('input change requires caller propagation')
     baseline_roles={start:(root['input_roles'] if root.get('entry_import') else nominal_inputs(seed_rows(current,start,root['end']),start)) for start,root in roots.items()}
     for roles in baseline_roles.values():type_names.update(row['struct_name'] for row in roles)
+    for root in roots.values():
+        if root.get('participant_set'):
+            type_names.update(row['struct_name'] for a,b in source_spans(root) for row in seed_rows(current,a,b) if row.get('struct_name'))
     table=groups.get('policy/custom_structs',{})
     if table.get('scope_keys')!='name':raise WiderAnalysisRequired('named type cells need admission')
     old=[named_type(current,name) for name in sorted(type_names,key=lambda n:table['chunks'].get(n,{}).get('ordinal',-1))]
     policy=json.loads(dc.canonical(target_metadata_json_payload(TargetMetadata(target_type=current._borrow_value('policy/target_type'),entry_register_seeds=()))))
     policy['custom_structs']=work.copy(old)
-    if nominal or rename:policy['entry_register_seeds']=work.copy([row for start,root in roots.items() for row in seed_rows(current,start,root['end'])])
+    if nominal or rename:policy['entry_register_seeds']=work.copy([row for root in roots.values() for a,b in source_spans(root) for row in seed_rows(current,a,b)])
     for command,parameters in intents:
         if fields:
             _,intent=reduce_definition_type_intent(directory,TargetMetadata.from_dict(policy),command,parameters,binary_source=source,intent_identity='current_definition:'+current.revision,accepted_owner=current.owner if getattr(current.store,'backend',None)=='append-first' else None)
@@ -1302,8 +1370,8 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         if markers and markers[0] is not None and all(marker==markers[0] for marker in markers):
             from .definition_generation_proof import reader
             working_set=primary.AcceptedGenerationInputs(current,reader(current,markers[0]['name']))
-        else:working_set=primary.AcceptedGenerationInputs.selected(current,[(r['start'],r['end']) for r in roots.values()])
-        all_units=[u for r in roots.values() for u in working_set.units(current,r['start'],r['end'])]
+        else:working_set=primary.AcceptedGenerationInputs.selected(current,[s for r in roots.values() for s in source_spans(r)])
+        all_units=[u for r in roots.values() for u in source_units(current,r,working_set)]
         shared_inputs=primary.SelectedSourceInputs(current,all_units,old,dll,working_set=working_set)
     guard=_dependency_guard(current,list(roots.values()),type_names,field_names,comments,working_set=working_set)
     updates={};old_expr=[];new_expr=[]
@@ -1312,14 +1380,20 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         nonlocal old_declarations,new_declarations,nodes,visits,decodes,materializations
         for start,root in sorted(roots.items()):
             from . import definition_region_storage as regions
-            units=(working_set.units(current,start,root['end']) if working_set is not None else
+            units=(source_units(current,root,working_set) if working_set is not None else
                     regions.selected_units(current,start,root['end']) if canonical else routines._units(current,start,root['end']))
             try:
                 before_policy=regions._policy({'policy':{'custom_structs':old}},start,root['end'],old,[])
                 after_policy={**before_policy,'custom_structs':new}
+                native_region={'start':start,'end':root['end'],'source_owner':current.owner,'policy':before_policy,
+                    'native_call_inputs':root.get('native_call_inputs',{})}
+                if root.get('participant_set'):
+                    before_policy['entry_register_seeds']=[row for a,b in source_spans(root) for row in seed_rows(current,a,b)]
+                    after_policy['entry_register_seeds']=policy['entry_register_seeds']
+                    native_region.update(start=units[0]['source_offset'],end=units[-1]['source_offset']+units[-1]['source_size'],
+                        participant_set=root['participant_set'],policy=before_policy)
                 evaluated=regions.evaluate(current.manifest['header'],current.raw,
-                    {'start':start,'end':root['end'],'source_owner':current.manifest['header']['member'],'policy':before_policy,
-                     'native_call_inputs':root.get('native_call_inputs',{})},units,
+                    native_region,units,
                     before_policy,after_policy,baseline_roles[start],after_roles[start],[],[],dll,
                     view=current if canonical else None,accepted_subject=current,source_inputs=shared_inputs)
                 native=evaluated.native;region_results.append(evaluated)
@@ -1328,7 +1402,10 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                     ('instructions','baseline_globals','candidate_globals','baseline_dependencies','candidate_dependencies','canonical_programs')})
                 result={**native,'end':root['end'],'total_visits':native['visits'],'decoded_candidates':native['nodes']}
                 if not canonical:result.update(baseline_type_globals=native['baseline_globals'],candidate_type_globals=native['candidate_globals'])
-            except ValueError as error:raise WiderAnalysisRequired('native routine boundary: '+str(error)) from error
+            except ValueError as error:
+                if root.get('participant_set'):
+                    raise ValueError('accepted participant output refused: '+str(error)) from error
+                raise WiderAnalysisRequired('native routine boundary: '+str(error)) from error
             if result['end']!=root['end']:raise WiderAnalysisRequired('native routine extent differs')
             nodes+=result['nodes'];visits+=result['total_visits'];decodes+=result['decoded_candidates'];materializations+=result['definition_materializations']
             if not canonical:
@@ -1345,8 +1422,12 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         after_policies=[{**p,'custom_structs':new} for p in before_policies]
         prepared_calls={}
         for index,(start,root) in enumerate(sorted(roots.items())):
-            prepared=PreparedRegionCalls(current,working_set.units(current,start,root['end']),before_policies[index])
-            prepared_calls[start,root['end']]=prepared
+            if root.get('participant_set'):
+                before_policies[index]['entry_register_seeds']=[r for a,b in source_spans(root) for r in seed_rows(current,a,b)]
+                after_policies[index]['entry_register_seeds']=policy['entry_register_seeds']
+            prepared=PreparedRegionCalls(current,source_units(current,root,working_set),before_policies[index])
+            units=source_units(current,root,working_set)
+            prepared_calls[units[0]['source_offset'],units[-1]['source_offset']+units[-1]['source_size']]=prepared
             before_policies[index]=prepared.policy
             after_policies[index]={**after_policies[index],'function_summaries':prepared.policy['function_summaries']}
         with_region_generation(before_policies,after_policies,dll,current.raw,current.manifest['header']['context']['load_address'],produce_regions,prepared_calls=prepared_calls)
@@ -1405,7 +1486,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         policy_delta=(records.prepare_replace(current,'custom_structs',
             [r for r in new if r['name'] in (field_names|{new_name} if rename else field_names)],[r for r in old if r['name'] in field_names])
             if fields else records.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],
-                [r for start,root in roots.items() for r in seed_rows(current,start,root['end'])]))
+                [r for root in roots.values() for a,b in source_spans(root) for r in seed_rows(current,a,b)]))
         source_delta,_=primary.prepare_replace(current,updates,old_expr,new_expr,working_set=working_set)
         mutations=[policy_delta,source_delta]
         nominal_proofs=[]
@@ -1414,7 +1495,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         proof_owner=(generation_reader(current,markers[0]['name']) if markers and markers[0] is not None and all(m==markers[0] for m in markers) else None)
         generation_replacements={};generation_adoptions={}
         def input_proof(path):
-            return proof_owner.member(current,path) if proof_owner is not None and path in proof_owner.record['members'] else current.value(path)
+            return proof_owner.member(current,path) if proof_owner is not None and path in proof_owner.record['members'] else current.value(path) if path in groups else None
         def contribute(path,after):
             from .definition_mutation_batch import proof_contribution
             if proof_owner is not None and (path in proof_owner.record['members'] or isinstance(after,dict) and after.get('proof_generation')==proof_owner.marker):
@@ -1443,6 +1524,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 consumed[path]=current.logical_claim(path,'$') if hasattr(current,'logical_claim') else groups[path]
                 if transition is not None and path in transitioned:continue
                 prior=input_proof(path)
+                if prior is None:continue # authenticated absent permission remains unknown
                 if not complete_frontier(prior) or not current_dependencies(prior,current):
                     contribute(path,None);continue
                 retained=[]
@@ -1477,7 +1559,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             for start,root in roots.items():
                 if transition is not None:continue
                 successor={**root,'input_roles':after_roles[start],
-                    'policy_selectors':records.region_selectors(start,root['end'],{r['struct_name'] for r in after_roles[start]},[])}
+                    'policy_selectors':entry_selectors(root,type_names if root.get('participant_set') else {r['struct_name'] for r in after_roles[start]})}
                 path=ROUTINES+f'{start:08x}';contribute(path,successor);nominal_proofs.append(path)
             def guard(base,live):
                 input_guard(base,live)
@@ -1503,7 +1585,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             guard.publication_inputs=('nominal-contribution-replacement-v1',input_guard.publication_inputs,consumed,None if transition is None else (transition_reads,transition_physical,transition_namespace))
             guard.strict_names=tuple(strict)
         if rename:
-            mutations.append(records.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],[r for start,root in roots.items() for r in seed_rows(current,start,root['end'])]))
+            mutations.append(records.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],[r for root in roots.values() for a,b in source_spans(root) for r in seed_rows(current,a,b)]))
             for name in field_names:
                 prior=input_proof(PREFIX+name)
                 successor={**prior,'name':new_name,'lookup_consumers':sorted({r['consumer'] for result in region_results for r in result.native['candidate_dependencies'] if r['kind']==11 and new_name in (r.get('name'),r.get('result_name'))})}
@@ -1521,9 +1603,12 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 successor={**root,'input_roles':after_roles[start],'policy_selectors':records.region_selectors(start,root['end'],{r['struct_name'] for r in after_roles[start]},[])}
                 contribute(ROUTINES+f'{start:08x}',successor)
         if hasattr(current,'logical_claim'):
-            contributions=[(start,root['end'],r.native['baseline_dependencies'],r.native['candidate_dependencies']) for (start,root),r in zip(sorted(roots.items()),region_results)]
-            try:observations,_=primary.prepare_observations(current,contributions,regions.MODEL,working_set=working_set)
+            contributions=[(a,b,r.native['baseline_dependencies'],r.native['candidate_dependencies']) for (start,root),r in zip(sorted(roots.items()),region_results) for a,b in source_spans(root)]
+            try:observations,_=primary.prepare_observations(current,contributions,
+                regions.MODEL|{18} if any(r.get('participant_set') for r in roots.values()) else regions.MODEL,working_set=working_set)
             except primary.ObservationBoundaryMismatch as error:
+                if any(r.get('participant_set') for r in roots.values()):
+                    raise ValueError('accepted participant input observations differ') from error
                 raise WiderAnalysisRequired('selected type entry lacks accepted address/value-origin imports') from error
             if observations.records:mutations.append(observations)
         affected_proof=None
@@ -1694,7 +1779,7 @@ def with_region_generation(before,after,dll,raw,load,run,*,prepared_calls):
         if error.value:dll.platform_file_free_text(error)
 
 
-def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None,nominal_type_ids=(),accepted_calls=(),output_domains=0):
+def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,before_imports,after_imports,dll,load,*,definitions=None,source_imports=None,call_targets=(),call_target_definitions=None,nominal_type_ids=(),accepted_calls=(),output_domains=0,participants=None):
     """Complete selected source cells via the existing native projector."""
     import ctypes as C,json,tempfile
     from pathlib import Path
@@ -1707,19 +1792,28 @@ def region_bundle(raw,units,before_policy,after_policy,before_roles,after_roles,
     imported=(routines.AcceptedCall*len(accepted_calls))(*(routines.AcceptedCall(
         section=0,entry=r['entry_offset'],function_summary_id=r['function_summary_id'].encode()) for r in accepted_calls))
     keep.append(imported)
-    def entry(roles,imports):
+    def entry(roles,imports,policy):
         registers=(routines.RegisterInput*len(roles))(*(routines.RegisterInput(address_register=int(r['register'][1]),struct_name=r['struct_name'].encode(),alias_of=-1) for r in roles))
         states={'absent':0,'known':1,'unknown':2,'conflicting':3}
         cells=(routines.TypeImport*len(imports))(*(routines.TypeImport(**{**r,'state':states[r['state']],'struct_name':r.get('struct_name','').encode()}) for r in imports))
         keep.extend((registers,cells))
+        parts=[]
+        for part in participants or []:
+            rs=nominal_inputs(policy.get('entry_register_seeds',[]),part['start']) if part['independent_entry'] else []
+            regs=(routines.RegisterInput*len(rs))(*(routines.RegisterInput(address_register=int(r['register'][1]),struct_name=r['struct_name'].encode(),alias_of=-1) for r in rs))
+            keep.append(regs)
+            parts.append(routines.Participant(start=part['start'],end=part['end'],identity=f"region:{part['start']:08x}".encode(),
+                independent_entry=part['independent_entry'],registers=regs,register_count=len(rs)))
+        ps=(routines.Participant*len(parts))(*parts);keep.append(ps)
         return routines.EntryInput(identity=b'accepted-region-entry',registers=registers,register_count=len(roles),
-            memory_unknown=1,stack_unknown=1,platform_unknown=1,type_imports=cells,type_import_count=len(imports),call_targets=heads,call_target_count=len(heads))
-    a,b=entry(before_roles,before_imports),entry(after_roles,after_imports);observed=[[],[]]
+            memory_unknown=1,stack_unknown=1,platform_unknown=1,type_imports=cells,type_import_count=len(imports),
+            call_targets=heads,call_target_count=len(heads),participants=ps,participant_count=len(ps))
+    a,b=entry(before_roles,before_imports,before_policy),entry(after_roles,after_imports,after_policy);observed=[[],[]]
     def sink_for(stage):
         @dc.DependencySink
         def sink(_user,pointer):
             r=pointer.contents
-            if r.kind in (9,10,11,12,13,15,17):
+            if r.kind in (9,10,11,12,13,15,17) or participants and r.kind==18:
                 observed[stage].append({name:(getattr(r,name).decode() if getattr(r,name) else None)
                     if kind is C.c_char_p else int(getattr(r,name)) for name,kind in dc.Dependency._fields_})
             return 0

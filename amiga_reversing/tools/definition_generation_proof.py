@@ -130,8 +130,9 @@ def encode(current,records,*,update=None,before=None):
         # while the nominal type frontier supplies their region definition.
         for group in (owned.GROUP,owned.PROOFS,*(() if type_members and not scopes.complete_frontier(records[name]) else ('source_globals/labels',))):
             selected=cells.setdefault(group,{})
-            for prefix in policies.interval_prefixes(definition['start'],definition['end']):
-                selected['00000000:'+prefix.removesuffix(':')]={}
+            for start,end in scopes.source_spans(definition):
+                for prefix in policies.interval_prefixes(start,end):
+                    selected['00000000:'+prefix.removesuffix(':')]={}
     from .definition_append_current import rk
     prefixes=[rk(current.owner,group,prefix) for group,spans in cells.items() for prefix in spans]
     selected=update.ranges(prefixes,before.source_selection,closed=True) if update is not None else current.store.select_ranges(current.tree,prefixes)
@@ -297,6 +298,20 @@ def consolidate_admission(current,records):
                 or 'region_storage' in records[n] or 'entry_import' in records[n] for n in names)):
             continue # unknown/other producer ownership retains conservative analysis
         members.update({n:records[n] for n in names});gid=PREFIX+'scalar_'+f'{min(starts):08x}'
+        result.update(group_values(current.owner,gid,encode(current,members)))
+        for member in members:
+            owned_members[member]=gid;result.update(group_values(current.owner,member,pointer(gid,member)))
+    # A complete native caller/entry set can own semantic propagation even
+    # when the type has other, unrelated consumers. Do not manufacture a
+    # global type certificate from that local contribution.
+    pending={name:value for name,value in records.items() if name.startswith(scopes.ROUTINES)
+        and value.get('participant_set') and scopes.complete_frontier(value) and name not in owned_members}
+    while pending:
+        name,value=pending.popitem();members={name:value};sites=set(scopes.source_spans(value))
+        for other,record in list(pending.items()):
+            if sites & set(scopes.source_spans(record)):
+                members[other]=pending.pop(other);sites.update(scopes.source_spans(record))
+        gid=PREFIX+'participants_'+f"{min(v['start'] for v in members.values()):08x}"
         result.update(group_values(current.owner,gid,encode(current,members)))
         for member in members:
             owned_members[member]=gid;result.update(group_values(current.owner,member,pointer(gid,member)))
