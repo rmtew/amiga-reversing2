@@ -1925,5 +1925,33 @@
         "note": "recorded separately from warm clock; not rounded away or reclassified as a passing cold gate"
       }
     ]
+  },
+  "selected_native_type_identity_checkpoint": {
+    "production_source": "0869ed62b1110630730bee1a3a5d996e0177abb4",
+    "status": "original raw/disk handoff selectors and actual continuing-reference identity pass; resource/new-consumer/ordering gates remain red",
+    "evidence": "docs/validation/restore-selected-type-identity-v1.json",
+    "selectors": [
+      "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff",
+      "tests/test_restore_selected_binding_identity.py",
+      "tests/test_restore_selected_binding_freshness.py",
+      "tests/test_restore_selected_binding_reuse.py"
+    ],
+    "global_unknown": "retained; exact complete selected imports/native outputs do not certify whole naming universe",
+    "identity": "stable continuing subject through real rename and same-name rival field edits/cold source+refs; genuine delete/recreate fresh subject/stale-target refusal unchanged",
+    "native_requests": {
+      "observed": 424,
+      "limit": 350,
+      "status": "red"
+    },
+    "original_exact_assertions": "unchanged/red: live aggregate work, six full-definition label-order comparisons, prepared unchanged-consumed observer",
+    "new_consumer": "register_seed.add on recreated Pair refuses because five routine participants lack complete frontier/label-read coverage; no flags or digests refreshed",
+    "integration": {
+      "source": "0869ed62b1110630730bee1a3a5d996e0177abb4",
+      "passed": 47,
+      "required": 52,
+      "compatibility": "159/159",
+      "changed_case_dispositions": []
+    },
+    "qualification": "fresh explicit append public/synthetic only; no global250ms, migration/default/authority/history or readiness claim"
   }
 }
