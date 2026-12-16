@@ -965,6 +965,9 @@ typedef struct M68kRegionEffects {
 void m68k_region_effects_destroy(M68kRegionEffects *);
 int m68k_region_effects_record(M68kRegionEffects *,const M68kRegionEffect *);
 int m68k_region_effects_equal(const M68kRegionEffects *,const M68kRegionEffects *);
+struct JsonBuilder;
+int m68k_region_effects_json_append(struct JsonBuilder *,const M68kRegionEffects *);
+int m68k_region_storage_json_append(struct JsonBuilder *,const M68kRegionStorage *,const M68kAnalysisPolicy *);
 int m68k_region_effects_export(const M68kRegionEffects *,char **);
 /* An accepted nominal interpretation has no target or numeric bytes. It uses
  * ordinary sparse-cell kills/joins after entry, never global writer revival. */

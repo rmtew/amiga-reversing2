@@ -172,7 +172,7 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
   *out=NULL;int rc=-1;M68kObject object;M68kSection section={0};M68kDecodeIR decode;M68kFactIR facts;
   M68kRenderLookup lookup={0},old={0};M68kRenderTypedAccess *old_accesses=NULL;
   M68kRegionStorage storage={0};M68kRegionEffects effects[2]={{0}};M68kRoutineSolveReport report[2]={{0}};
-  JsonBuilder result={0},resolved_instructions={0},resolved_globals[2]={{0}};char *storage_json=NULL;
+  JsonBuilder result={0};
   M68kRoutineNodeWorkspace local_workspace={0};
   M68kRoutineNodeWorkspace *workspace=shared_workspace?shared_workspace:&local_workspace;
   size_t initial_allocations=workspace->allocations,initial_initialized=workspace->initialized_bytes;
@@ -250,8 +250,7 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
    * nominal map additionally requests canonical identifier generations; NULL
    * preserves resolved accepted cells without inventing a symbol authority. */
   if(source_imports && (nominal_ids || output_domains)) {
-    if(!nominal_ids && (json_builder_create(&resolved_instructions) ||
-        json_builder_create(&resolved_globals[0]) || json_builder_create(&resolved_globals[1])))goto done;
+
     if(nominal_ids) {
     /* Portable type identity belongs to accepted definitions, not the ordinal
      * in a selected policy array. Both phases use this same explicit mapping. */
@@ -284,6 +283,7 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
     if(source_imports->runtime_alias_count ||
         count>SIZE_MAX/sizeof(*projected)) goto done;
     projected=arena_alloc(pipeline->decode,count*sizeof(*projected));if(!projected) goto done;
+    if(json_builder_append(&result,"{\"instructions\":["))goto done;
     for(size_t n=0;n<count;++n) {
       M68kRenderPlannedInstruction planned;M68kRenderPolicy policy;M68kDiagList diagnostics;
       if(routine_source_plan(&decode.sections[0],definitions+n,&old,&lookup,1,&materializations,&planned)) goto done;
@@ -295,10 +295,11 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
       if(!m68k_render_instruction_definition_extract(&decode.sections[0],&planned,projected+n)) goto done;
       /* The ordinary source metadata is a view of this same projected record;
        * it never travels back through Python/FFI to become accepted output. */
-      if(!nominal_ids && ((n && json_builder_append(&resolved_instructions,",")) ||
-          render_accepted_instruction_selection_append(&decode.sections[0],definitions+n,&planned,&resolved_instructions))) goto done;
+      if((n && json_builder_append(&result,",")) ||
+          (!nominal_ids ? render_accepted_instruction_selection_append(&decode.sections[0],definitions+n,&planned,&result) :
+          json_builder_appendf(&result,"{\"section_index\":0,\"source_offset\":%u,\"source_size\":%u}",definitions[n].source_offset,definitions[n].source_size)))goto done;
     }
-    if(json_builder_append(&result,"{\"canonical_programs\":[")) goto done;
+    if(json_builder_append(&result,"]")) goto done;
     const M68kRenderLookup *views[]={&old,&lookup};
     for(size_t phase=0;phase<2;++phase) {
       M68kRenderIRPreview globals;region_capture_begin(&globals,pipeline->capture);int failed=0;
@@ -329,28 +330,28 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
        * global body coverage is never inherited as an output contribution. */
       input.source_bodies=(M68kSourceBodySet){.section_index=0,.start=start,.end=end,.complete=1};
       M68kAcceptedSourceGeneration generation={0};
-      if(!nominal_ids)failed=failed || m68k_render_global_definitions_json_append(&resolved_globals[phase],&globals.asm_source_plan);
+      /* Detach before globals before opening the paired-program array. The
+       * after globals detach after closing it, while their own arena is live.
+       * One sink, existing flat wire fields, no intermediate JSON ownership. */
+      if(!phase) {
+        if(!nominal_ids)failed=failed || json_builder_append(&result,",\"baseline_globals\":") ||
+          m68k_render_global_definitions_json_append(&result,&globals.asm_source_plan);
+        failed=failed || json_builder_append(&result,",\"canonical_programs\":[");
+      } else failed=failed || json_builder_append(&result,",");
       int capture_rc=m68k_render_source_generation_create_arena(&input,phase?projected:definitions,count,
         M68K_SOURCE_DOMAIN_INSTRUCTIONS|M68K_SOURCE_DOMAIN_EXPRESSIONS,pipeline->capture,&generation);
       failed=failed || capture_rc;
-      failed=failed || (phase && json_builder_append(&result,","));
       size_t output_begin=result.size;
       if(!failed)failed=m68k_render_source_generation_json_append_v2(&result,&generation);
       capture_bytes[phase]=result.size-output_begin;
+      if(phase) {
+        failed=failed || json_builder_append(&result,"]");
+        if(!nominal_ids)failed=failed || json_builder_append(&result,",\"candidate_globals\":") ||
+          m68k_render_global_definitions_json_append(&result,&globals.asm_source_plan);
+      }
       m68k_render_source_generation_destroy_v2(&generation);
       region_capture_end(&globals,pipeline->capture);if(failed) goto done;
     }
-    if(json_builder_append(&result,"],\"instructions\":[")) goto done;
-    if(nominal_ids) {
-      for(size_t n=0;n<count;++n) if((n && json_builder_append(&result,",")) ||
-          json_builder_appendf(&result,"{\"section_index\":0,\"source_offset\":%u,\"source_size\":%u}",
-            definitions[n].source_offset,definitions[n].source_size)) goto done;
-    } else if(json_builder_append_builder(&result,&resolved_instructions)) goto done;
-    if(json_builder_append(&result,"]")) goto done;
-    if(!nominal_ids && (json_builder_append(&result,",\"baseline_globals\":") ||
-        json_builder_append_builder(&result,&resolved_globals[0]) ||
-        json_builder_append(&result,",\"candidate_globals\":") ||
-        json_builder_append_builder(&result,&resolved_globals[1]))) goto done;
   } else {
   if(json_builder_append(&result,"{\"instructions\":[")) goto done;
   for(size_t n=0;n<count;++n) {
@@ -367,16 +368,15 @@ int m68k_render_region_bundle_shared(const uint8_t *raw,uint32_t size,
       capture_bytes[0],capture_bytes[1],count*sizeof(*projected))) goto done;
   if(json_builder_append(&result,",\"effect_contract\":{\"schema\":\"paired-region-effects-v1\",\"before\":")) goto done;
   for(size_t phase=0;phase<2;++phase) {
-    char *json=NULL;if(m68k_region_effects_export(&effects[phase],&json)) goto done;
-    int failed=(phase && json_builder_append(&result,",\"after\":")) || json_builder_append(&result,json);
-    free(json);if(failed) goto done;
+    if((phase && json_builder_append(&result,",\"after\":")) ||
+      m68k_region_effects_json_append(&result,&effects[phase]))goto done;
   }
   int same=m68k_region_effects_equal(&effects[0],&effects[1]);
   int reusable=same && !effects[0].direct_writes && !effects[1].direct_writes;
   if(json_builder_appendf(&result,",\"unchanged\":%s,\"reusable_opaque\":%s,\"invalidate_memory_readers\":%s,\"invalidate_escape_readers\":%s,\"modeled_input_dependencies\":\"constant canonical-cell kill/barrier partitions; register transfer remains ordinary\",\"order\":\"source-site identities; CFG executes transfers, not write replay\",\"runtime_closure\":\"unknown\"}",
       same?"true":"false",reusable?"true":"false",same?"false":"true",same?"false":"true")) goto done;
-  if(m68k_region_storage_export(&storage,after_policy,&storage_json) || json_builder_append(&result,",\"storage\":") ||
-      json_builder_append(&result,storage_json) || json_builder_appendf(&result,
+  if(json_builder_append(&result,",\"storage\":") ||
+      m68k_region_storage_json_append(&result,&storage,after_policy) || json_builder_appendf(&result,
       ",\"nodes\":%zu,\"visits\":%zu,\"lookup_extent_bytes\":%zu,\"decode_arena_owned_bytes\":%zu,\"object_arena_owned_bytes\":%zu,\"fact_arena_owned_bytes\":%zu,\"lookup_arena_owned_bytes\":%zu,\"graph_arena_owned_bytes\":%zu,\"old_access_request_bytes\":%zu,\"definition_materializations\":%zu,\"typed_state_copy_calls\":%zu,\"typed_state_copy_bytes\":%zu,\"typed_state_copy_capacity_bytes\":%zu,\"node_state_capacity_bytes\":%zu,\"node_state_live_bytes\":%zu,\"original_copy_bytes\":0",
       report[1].nodes,report[0].visits+report[1].visits,lookup_extents,arena_owned_requested_bytes(decode.arena),arena_owned_requested_bytes(object.arena),
       arena_owned_requested_bytes(facts.arena),lookup_bytes,report[0].graph_arena_owned_bytes>report[1].graph_arena_owned_bytes ? report[0].graph_arena_owned_bytes : report[1].graph_arena_owned_bytes,
@@ -424,8 +424,7 @@ done:
   m68k_region_effects_destroy(&effects[0]);m68k_region_effects_destroy(&effects[1]);
   assert(!workspace->borrowed);
 
-  free(storage_json);m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
-  json_builder_destroy(&resolved_instructions);json_builder_destroy(&resolved_globals[0]);json_builder_destroy(&resolved_globals[1]);
+  m68k_region_storage_destroy(&storage);json_builder_destroy(&result);
   m68k_render_lookup_destroy(&lookup);m68k_decode_ir_destroy(&decode);
   if(!shared_workspace)m68k_routine_workspace_destroy(workspace);return rc;
 }
