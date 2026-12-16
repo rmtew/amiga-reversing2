@@ -208,7 +208,10 @@ def test_nonempty_effect_requires_complete_native_subject_claims(tmp_path,damage
 def test_new_actual_reader_invalidates_external_effect_frontier(tmp_path,disk,monkeypatch):
     with fixture_backend('append-first'),effect_case(tmp_path,disk,dormant=True) as (f,s,cell),real_server() as origin:
         a,b=Client(origin,f),Client(origin,f);base=admit(a);entry=f['new_reader']
-        assert view(a,entry)['source_definition_row']['kind']!='instruction'
+        # Inspect selects instructions; a raw, unadmitted tail is an explicit
+        # normal-route absence, not a fabricated empty instruction result.
+        with pytest.raises(OperationRefusal,match='no accepted rendered instruction'):
+            view(a,entry)
         produce=regions.evaluate;entered,release=Event(),Event();jobs=[]
         def owned(*args,**kw):
             result=produce(*args,**kw)
