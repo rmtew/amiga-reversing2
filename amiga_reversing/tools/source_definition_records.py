@@ -829,8 +829,8 @@ class AcceptedRegionInput:
             self.before_roles,self.after_roles,self.before_imports,self.after_imports,dll,self.binding['context']['load_address'],definitions=definitions,source_imports=source_imports,
             call_targets=targets,call_target_definitions=target_definitions,
             nominal_type_ids=inputs.nominal_type_ids if inputs is not None else (),accepted_calls=tuple(accepted_calls.values()),
-            output_domains=9 if getattr(inputs,'binding_inputs',None) is not None and
-                (inputs.binding_inputs.coverage or {}).get('source_names')=='complete' else 0)
+            output_domains=getattr(inputs,'output_domains',0) or (9 if getattr(inputs,'binding_inputs',None) is not None and
+                (inputs.binding_inputs.coverage or {}).get('source_names')=='complete' else 0))
         if hasattr(self.accepted_subject,'logical_claim'):
             from .definition_owned_program import canonical_observation_types
             for phase,policy in (('baseline',self.before_policy),('candidate',self.after_policy)):
@@ -842,7 +842,8 @@ class AcceptedRegionInput:
                 raise WiderAnalysisRequired('region call-use contribution is missing or changed')
         from . import definition_binding_program as bindings
         if result.get('canonical_programs'):
-            binding_plans=bindings.register(self.accepted_subject,result['canonical_programs'],(self.before_policy,self.after_policy),inputs=getattr(inputs,'binding_inputs',None))
+            binding_plans=bindings.register(self.accepted_subject,result['canonical_programs'],(self.before_policy,self.after_policy),inputs=getattr(inputs,'binding_inputs',None),
+                selected_sites={(0,u['source_offset']) for u in self.units} if getattr(inputs,'output_domains',0)==9 else None)
         else:
             binding_plans=() # Unknown naming coverage stays unknown, never recaptured.
         output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports,effect_import=self.effect_import)

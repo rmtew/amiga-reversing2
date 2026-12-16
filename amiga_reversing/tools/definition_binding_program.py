@@ -223,6 +223,42 @@ class AcceptedBindingInputs:
             raise ValueError('binding owner/definition differs')
         return loc,definition_name(value['body'],loc['role']),value['body']
 
+    def selected_imports(self,cells):
+        """Lend exact defining records for complete selected instruction sites.
+
+        This proves neither a whole naming universe nor a type-consumer cone.
+        The enclosing reducer owns that closure. Native capture must still
+        produce and validate every replacement slot; global unknowns persist.
+        """
+        current=self.current;self.require(current)
+        from . import definition_owned_program as owned
+        if (self.coverage is None or self.coverage.get('coverage')!='owned-sites-v1'
+                or self.coverage.get('imports')!='owner-qualified'):
+            raise ValueError('selected source lacks accepted binding ownership')
+        labels={};sites={}
+        for key,value in cells.items():
+            if (current.record(owned.GROUP,key)!=value or value[3]!=1 or
+                    value[6].get('binding_schema')!=SCHEMA or value[6].get('binding_coverage')!='complete'):
+                raise ValueError('selected instruction binding ownership is absent or unknown')
+            selected=set()
+            for ident in uses(value):
+                loc,text,_=self.resolved(current,ident)
+                if loc['group']==LABELS:
+                    index,field=loc['role'].split(':')
+                    if field not in ('name','storage_name'):raise ValueError('unknown source label role')
+                    rows=current.record(LABELS,loc['key']);row=rows[int(index)]
+                    if (row.get(field)!=text or loc['target']!=['source',row.get('source_section_index',0),row.get('source_offset',0)]):
+                        raise ValueError('selected source label defining owner differs')
+                    identity=(loc['key'],int(index));labels[identity]=row;selected.add(identity)
+                elif loc['group']==DECLS and loc['target'][0]=='nominal':
+                    # The same native policy producer owns before/after nominal
+                    # declarations. Never import an old nominal expression as
+                    # the changed result, or synthesize its defining spelling.
+                    continue
+                else:raise ValueError('selected source import needs complete defining-domain ownership')
+            sites[value[1]]=selected
+        return labels,sites
+
 
 def source_binding_contribution(generation):
     """Typed native joins; source globals and imports have distinct roles."""
@@ -457,13 +493,21 @@ class NativePlan:
             raise ValueError('owned expressions differ from native canonical payload')
         return normalized
 
-def register(current,programs,policies,*,inputs=None):
+def register(current,programs,policies,*,inputs=None,selected_sites=None):
     if not hasattr(current,'store') or getattr(current.store,'backend',None)!='append-first':return ()
     coverage=inputs.coverage if inputs is not None else state(current)
-    if coverage is None or coverage.get('source_names')!='complete':return ()
+    if coverage is None:return ()
+    selected=inputs is not None and selected_sites is not None
+    if coverage.get('source_names')!='complete' and not selected:return ()
+    if selected:inputs.require(current)
     if not programs:return ()
     plans=_frame().binding_plans.setdefault(_scope(current.owner,current),[])
     added=[NativePlan(current.owner,program,policy['custom_structs'],current,inputs=inputs) for program,policy in zip(programs,policies,strict=True)]
+    if selected:
+        for plan in added:
+            if not plan.complete_names or set(plan.instructions)!=set(selected_sites):
+                raise ValueError('selected native binding output is incomplete or outside its owner')
+            plan.global_names_complete=coverage.get('global_names')=='complete' and plan.complete_names
     plans.extend(added);return tuple(added)
 
 class AcceptedSourcePreimage:

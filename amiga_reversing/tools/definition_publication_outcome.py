@@ -5,6 +5,7 @@ accepted proposed records before sealing; only the real commit can bind its
 exact physical pin. Independent reads always open and authenticate their root.
 """
 from dataclasses import dataclass
+from enum import Enum
 from pathlib import Path
 import hashlib,math
 from . import definition_resources as resources
@@ -14,7 +15,13 @@ SOURCE=Path(__file__);SHA=hashlib.sha256(SOURCE.read_bytes()).hexdigest()
 
 
 def owned(value):
+    has_enums=False
     def require(v):
+        nonlocal has_enums
+        if isinstance(v,Enum):
+            has_enums=True
+            require(v.value)
+            return
         if v is None or type(v) in (str,int,bool):return
         if type(v) is float and math.isfinite(v):return
         if type(v) in (dict,resources.FrozenDict):
@@ -27,9 +34,10 @@ def owned(value):
         raise ValueError('publication result retains an unowned value')
     require(value)
     def close(v):
-        if type(v) in (resources.FrozenDict,resources.FrozenList):return v
-        if type(v) is dict:return resources.freeze({k:close(x) for k,x in v.items()})
-        if type(v) in (list,tuple):return resources.freeze([close(x) for x in v])
+        if isinstance(v,Enum):return close(v.value)
+        if type(v) in (resources.FrozenDict,resources.FrozenList) and not has_enums:return v
+        if type(v) in (dict,resources.FrozenDict):return resources.freeze({k:close(x) for k,x in v.items()})
+        if type(v) in (list,tuple,resources.FrozenList):return resources.freeze([close(x) for x in v])
         return v
     return close(value)
 

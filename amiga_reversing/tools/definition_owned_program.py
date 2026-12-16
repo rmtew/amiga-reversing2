@@ -680,7 +680,7 @@ class SelectedSourceInputs:
         self.by_offset={u['source_offset']:u for u in self.units}
         self.positions={u['source_offset']:n for n,u in enumerate(self.units)}
         if len(self.by_offset)!=len(self.units):raise ValueError('ambiguous accepted source identity')
-        self.site_descriptors={};self.physical=[]
+        self.site_descriptors={};self.physical=[];accepted_cells={}
         document=current if isinstance(current,dict) else None
         admitted={};by_site=defaultdict(list)
         if document is not None:
@@ -696,7 +696,7 @@ class SelectedSourceInputs:
             if document is None:
                 k,d,value=at(current,u['source_offset']) if working_set is None else working_set.at(current,u['source_offset'])
                 if unit(value)!=u:raise ValueError('accepted region cell preimage differs')
-                self.site_descriptors[k]=d;expressions=value[5]
+                self.site_descriptors[k]=d;expressions=value[5];accepted_cells[k]=value
             else:
                 if admitted.get(u['source_offset'])!=u:raise ValueError('native admission source preimage differs')
                 expressions=by_site[u['source_offset']]
@@ -709,11 +709,18 @@ class SelectedSourceInputs:
         names={e.get('target_symbol') for e in self.physical if e.get('target_symbol')}
         self.namespace=None if document is not None else policy.namespace_claim(current,names)
         if self.namespace is not None:policy.check_namespace(current,self.namespace)
-        self.ins=(sr.Instruction*len(self.units))(*(sr.instruction(u['instruction_definition']) for u in self.units))
-        self.g,self.keep=sr.borrow_source_globals({'expressions':self.physical,'labels':[],'declarations':[]})
-        self.nominal_type_ids=None;self.labels=[]
         from .definition_binding_program import operation_inputs
         self.binding_inputs=operation_inputs(current) if document is None and getattr(current.store,'backend',None)=='append-first' else None
+        self.labels=[];self.label_sites={};self.output_domains=0
+        if self.binding_inputs is not None:
+            labels,sites=self.binding_inputs.selected_imports(accepted_cells)
+            keys=sorted(labels);positions={k:n for n,k in enumerate(keys)}
+            self.labels=[labels[k] for k in keys]
+            self.label_sites={offset:{positions[k] for k in selected} for offset,selected in sites.items()}
+            self.output_domains=9 # Native expressions/instructions, not global naming coverage.
+        self.ins=(sr.Instruction*len(self.units))(*(sr.instruction(u['instruction_definition']) for u in self.units))
+        self.g,self.keep=sr.borrow_source_globals({'expressions':self.physical,'labels':self.labels,'declarations':[]})
+        self.nominal_type_ids=None
         self.work={'instructions':len(self.units),'expression_sites':len(self.units),'physical_expressions':len(self.physical),
             'row_json_roundtrips':0,'slice_copy_bytes':0,'native_slot_resolver_calls':0,
             'ffi_owned_bytes':sum(C.sizeof(v) for v in self.keep)+C.sizeof(self.ins)}
@@ -773,7 +780,10 @@ class SelectedSourceInputs:
         es=self._slice(self.keep[0],positions)
         if not self.canonical:
             g=sr.Globals();g.expressions=es;g.expression_count=len(es)
-            return g,(es,g)
+            selected=set().union(*(self.label_sites.get(offset,set()) for offset in offsets))
+            labels=self._slice(self.keep[2],sorted(selected))
+            g.labels=labels;g.label_count=len(labels)
+            return g,(es,labels,g)
         ids={u['symbol'] for r in units for u in self.use_rows(4,r['source_symbol_row'])}
         ids.update(u['symbol'] for n in positions for u in self.use_rows(1,self.physical[n]['source_symbol_row']))
         targets={self.symbols[i]['offset'] for i in ids if self.symbols[i]['origin']==1}
