@@ -1952,7 +1952,11 @@
       "compatibility": "159/159",
       "changed_case_dispositions": []
     },
-    "qualification": "fresh explicit append public/synthetic only; no global250ms, migration/default/authority/history or readiness claim"
+    "qualification": "fresh explicit append public/synthetic only; no global250ms, migration/default/authority/history or readiness claim",
+    "followups": [
+      "native_result_ownership_checkpoint",
+      "nominal_entry_contribution_checkpoint"
+    ]
   },
   "native_result_ownership_checkpoint": {
     "production_source": "8e8b35a4c7f5998be020d54b94469de370d9ffb8",
@@ -1991,6 +1995,49 @@
       "latency_status": "fail"
     },
     "new_entry": "complete entry/caller/storage participant/input claims still absent; no coverage/digest refresh or unknown-as-empty conversion",
-    "scope": "fresh public/synthetic explicit append only; no storage/default/authority/legacy/history/migration, private/FOFT or merge change"
+    "scope": "fresh public/synthetic explicit append only; no storage/default/authority/legacy/history/migration, private/FOFT or merge change",
+    "new_entry_followup": "qualified for the admitted independent readonly class at d2e5b031; see nominal_entry_contribution_checkpoint; general caller/storage closures remain open"
+  },
+  "nominal_entry_contribution_checkpoint": {
+    "runtime_source": "d2e5b031ecfa17f7287c2504ee95ee1e2ae62f32",
+    "native_engine": "b0c441dd71f5474dab3ee7327442fe79de375e4818ac7a1c35c9025adfc2c865",
+    "evidence": "docs/validation/restore-nominal-entry-contributions-v1.json",
+    "status": "original raw/disk rename/recreate/register-seed/field/current/cold/inverse lifecycle qualified for the admitted independent readonly class",
+    "authority": "same native owned generation and selected result, canonical accepted records, MutationBatch and atomic publisher",
+    "unsupported": "unknown/missing ownership, incoming callers, shared/escaping effects and arbitrary new control roots; no empty inference or silent certified fallback",
+    "native_entry": {
+      "requests": 105,
+      "requested_bytes": 568346,
+      "owned_state_copies": 32,
+      "owned_state_copy_bytes": 194048,
+      "limit": 350
+    },
+    "prior_shared_type": {
+      "requests": 336,
+      "requested_bytes": 1918105,
+      "limit": 350
+    },
+    "index": "six real raw/disk independent growth gates pass unchanged caps; exact-total diagnostics remain red",
+    "integration": {
+      "source": "d2e5b031ecfa17f7287c2504ee95ee1e2ae62f32",
+      "passed": 47,
+      "required": 52,
+      "compatibility_status": "pass",
+      "compatibility_tests": 159,
+      "changed_dispositions": [],
+      "inputs_stable": true,
+      "native_backend_identity_stable": true,
+      "latency_status": "fail"
+    },
+    "remaining": [
+      "original full-definition label order assertion",
+      "original unchanged-consumed observer stops before mutation because consumed source94 is also in replacements; separate actual same-size mutation controls pass",
+      "four original live exact-total hash/parse diagnostics",
+      "general new control/entry roots, incoming callers, aliases/shared or opaque effects and arbitrary existing destination consumers require broader complete ownership",
+      "same-owner semantic source changes invalidate the unused-type negative source proof; only tested note rebase is qualified here; no digest refresh",
+      "reviewed-authority native evidence, append history/legacy policy and machine execution prerequisites",
+      "250ms usable-view qualification; no matched latency, CPU/cache, Python heap or whole-process peak claim"
+    ],
+    "scope": "fresh disposable public/synthetic explicit append fixtures only; no existing stores, migration/history policy, default/authority, writer format, private media/FOFT or merge changes"
   }
 }

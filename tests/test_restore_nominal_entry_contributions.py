@@ -65,7 +65,7 @@ def test_normal_entry_transfer_work(tmp_path,disk,axis,count,monkeypatch,record_
         assert old['outgoing_references']['items']==anchor['outgoing_references']['items']
         ordinary=saved['job']['reconciliation']['ordinary_work']
         record_property('entry_transfer_work',json.dumps({'disk':disk,'axis':axis,'count':count,
-            'native':ordinary,'native_regions':[{k:r.get(k) for k in ('nodes','typed_state_copy_calls','typed_state_copy_bytes','node_state_capacity_bytes','node_state_live_bytes','slot_peak_bytes','slot_arena_peak_capacity','policy_serialized_bytes','serialized_output_bytes','borrowed_ffi_bytes')} for r in saved['job']['reconciliation']['accepted_region_work']], 'work':work,'violations':violations(work)}))
+            'native':ordinary,'native_regions':saved['job']['reconciliation']['accepted_region_work'], 'related_authored_saves':{name:row['job']['reconciliation']['ordinary_work'] for name,row in (('rename',renamed),('create',created))}, 'work':work,'violations':violations(work)}))
         assert 0<ordinary['native_allocation_calls']<=350,ordinary
         assert ordinary['native_allocation_requested_bytes']<=2768552,ordinary
         assert not violations(work),violations(work)
