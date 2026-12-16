@@ -241,6 +241,47 @@ def test_new_actual_reader_invalidates_external_effect_frontier(tmp_path,disk,mo
 
 
 @pytest.mark.parametrize('disk',[False,True])
+def test_mutable_external_effect_save_and_changed_original_refusal(tmp_path,disk,monkeypatch):
+    with fixture_backend('append-first'),effect_case(tmp_path,disk) as (f,s,cell),real_server() as origin:
+        c=Client(origin,f)
+        base=c.call('state',migrate_current_definitions=True,storage_backend='append-first')['revision']
+        old=contract(c,s)
+        with monkeypatch.context() as local,measured(read_sets=True,allocation_counts=True) as work:
+            require_frontier(local)
+            saved=replace_contract(c,s,withdrawn(old))
+            current=view(c,s+44,saved['revision'])
+        assert 'Pair_second' not in current['source_definition_row']['text']
+        assert 'Pair_second' not in str(current['outgoing_references']['items'])
+        assert saved['job']['scope']=='owned_region_storage_outputs' and not violations(work)
+        c.call('rollback',expected_revision=c.call('state')['revision'],action_id=saved['actions'][0]['action_id'])
+        assert c.call('state')['revision']==base
+        original=Path(next(iter(f['media_paths'].values()))) if disk else f['original']
+        with original.open('rb') as handle:
+            handle.seek(-1,2);tail=handle.read(1)
+        produce=regions.evaluate;changed=[]
+        def staged(*args,**kw):
+            result=produce(*args,**kw)
+            if args[2]['start']==s and not changed:
+                with original.open('r+b') as handle:
+                    handle.seek(-1,2);handle.write(bytes([tail[0]^1]));handle.flush()
+                changed.append(True)
+            return result
+        try:
+            with monkeypatch.context() as local:
+                require_frontier(local);local.setattr(regions,'evaluate',staged)
+                with pytest.raises(OperationRefusal,match='input|original|media|changed|sha256|byte'):
+                    replace_contract(c,s,withdrawn(old))
+        finally:
+            with original.open('r+b') as handle:handle.seek(-1,2);handle.write(tail)
+        assert changed and c.call('state')['revision']==base
+        with fresh_server() as (fresh,replay):
+            cold=Client(fresh,f)
+            assert cold.call('state')['revision']==base
+            assert 'Pair_second' in view(cold,s+44)['source_definition_row']['text']
+        assert not any(replay.values())
+
+
+@pytest.mark.parametrize('disk',[False,True])
 @pytest.mark.parametrize('domain',['unknown','alias','escape','foreign'])
 def test_unclosed_external_effect_cannot_publish_as_bounded(tmp_path,disk,domain,monkeypatch):
     with fixture_backend('append-first'),effect_case(tmp_path,disk) as (f,s,cell),real_server() as origin:
