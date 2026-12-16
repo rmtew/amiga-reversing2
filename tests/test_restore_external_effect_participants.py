@@ -121,8 +121,13 @@ def test_nonempty_effect_retracts_and_rejoins_real_outside_consumers(tmp_path,di
             proof=c.call('verify',expected_revision=c.call('state')['revision'])
             assert proof['exact']
             if disk:
-                assert proof['coverage']['complete']
-                assert all(p['native_exact'] and p['vasm_exact'] for p in proof['members'].values())
+                assert proof['coverage']['complete'] and proof['coverage']['independent_redecode']
+                assert set(proof['members'])=={'main','overlay','palette','return_view'}
+                assert all(proof['members'][n]['native_exact'] and proof['members'][n]['vasm_exact']
+                    for n in ('main','overlay','palette'))
+                alias=proof['members']['return_view']
+                assert alias['kind']=='assembled_owner_slice' and alias['owner']=='main' and alias['offset']==s
+                assert all(p['whole_file_exact'] for p in proof['media'].values())
             else:
                 assert proof['framework_exact'] and proof['oracle']['comparison_level']=='oracle.full_file_match'
         with fresh_server() as (fresh,replay):
