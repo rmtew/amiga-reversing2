@@ -2107,5 +2107,65 @@
       "mutable 250ms tails, ungated concurrent timing, final repair timing, whole-process peak/cache behavior and incremental admission cost attribution"
     ],
     "scope": "fresh public/synthetic opt-in fixtures only; no existing/old stores, migration/history policy, authority/default/cutover, writer format, private/FOFT or merge"
+  },
+  "static_effect_participant_checkpoint": {
+    "runtime_source": "efbecccb",
+    "test_source": "c787f2c3",
+    "native_engine": "6408b3091c44b0ad0e4fb53a25dbd255d198a283f62a0ebf89466605667d7b9e",
+    "evidence": "docs/validation/restore-static-effect-participants-v1.json",
+    "report": "docs/validation/restore-static-effect-participants-v1.md",
+    "baseline": {
+      "source": "d68b35a5",
+      "integrated_passed": 47,
+      "required": 52,
+      "compatibility_passed": 159,
+      "inputs_stable": true,
+      "native_stable": true,
+      "historical40_retained": true
+    },
+    "contract": "same full/selected native collector and AcceptedRegionInput/Result; complete static may-read subject identities against borrowed policies; actual stores and joined readers through existing MutationBatch publisher",
+    "qualification": {
+      "new_focused_passed": 25,
+      "candidate_compatibility_passed": 159,
+      "retained_passed": 37,
+      "retained_required": 38,
+      "new_full_integrated_tally": null,
+      "base_code_owner_caps": "four new real save/current-view cohorts pass unchanged limits; zero unrelated source payloads",
+      "retained_cap_red": "raw code64 type rename locked index hash262761 >262144; not waived or favorably rerun"
+    },
+    "resources": {
+      "withdraw_requests": 274,
+      "withdraw_requested_bytes": 1800097,
+      "rejoin_requests": 276,
+      "rejoin_requested_bytes": 1864409,
+      "max_new_routes": 620,
+      "max_new_nodes": 3336,
+      "max_new_locked_index_hash_bytes": 231001,
+      "actual_withdraw_owned_state_copy_bytes": 2268272,
+      "process_peak_and_cache": "unmeasured"
+    },
+    "retirement": "empty-effects-only admission and whole-owner fallback retired only for the proven static may-read physical participant/reader class; general writing/escaping and caller/storage closures remain wider/refused",
+    "mutable": {
+      "latency_source": "d68b35a5 /8ac167cb",
+      "250ms_cohorts_passed": 0,
+      "required": 4,
+      "usable_medians_ms": [
+        228.6,
+        251.2,
+        243.6,
+        291.9
+      ],
+      "candidate_retimed": false,
+      "concurrent_timing": "unqualified; deterministic actual overlap/current/conflict and independent-owner cold inverse pass",
+      "original_mutation": "new raw/disk mutable controls pass, including same-size mutation after native output and before final checking"
+    },
+    "remaining": [
+      "retained raw code64 hash cap262761 versus262144; cause not established by unmatched historical read graph",
+      "original live exact-total, label-order and consumed-record observer diagnostics",
+      "general external writes/escapes/input aliases, combined control+storage and multiple caller output closure",
+      "mutable/concurrent250ms and residual publication CPU attribution",
+      "reviewed native evidence authority, append history/legacy policy and reviewed machine inputs"
+    ],
+    "scope": "fresh opt-in public/synthetic only; declared may-read identity not byte value/extent or runtime proof; no new authority/writer/store/cache, default, migration/history, existing/private inputs, FOFT or merge"
   }
 }
