@@ -27,16 +27,23 @@ from tests.test_restore_authored_identity import change
 
 
 @contextlib.contextmanager
-def effect_case(tmp_path,disk,code=0,owners=0):
+def effect_case(tmp_path,disk,code=0,owners=0,*,dormant=False):
     text,metadata,start,_=shared_storage_subsystem(code,0,cyclic=True,outside=True,call_first=True)
     cell=metadata['absolute_storage_slots'][0]['address']-0x1000
     metadata['function_summaries'][-1]['effects']['memory']={'state':'explicit','effects':[
         {'kind':'read','subject':{'kind':'static_storage','section_index':0,'offset':cell}}]}
     outside=next(r for r in metadata['seeded_code_entrypoints'] if r['name']=='outside_reader')
     outside['source_locator']='ManualSeed:external-effect-reader'
+    new_reader=None
+    if dormant:
+        raw,_=dc.cb.assemble_platform_source_text_with_c_backend('amiga-raw',text,project_root=ROOT)
+        new_reader=len(raw)
+        text+='new_external_reader: movea.l $102A.w,a2\n move.w 2(a2),d6\n rts\n'
     if not disk:
         path=tmp_path/'external-read.s';path.write_text(text)
-        with project_fixture(source_path=path,metadata_fields=metadata) as f:yield f,start,cell
+        with project_fixture(source_path=path,metadata_fields=metadata) as f:
+            if dormant:f['new_reader']=new_reader
+            yield f,start,cell
         return
     from tests.test_disk_set import fixture as make_disk
     raw,_=dc.cb.assemble_platform_source_text_with_c_backend('amiga-raw',text,project_root=ROOT)
@@ -45,7 +52,8 @@ def effect_case(tmp_path,disk,code=0,owners=0):
         _,target,paths,_=make_disk(tmp_path,project_root=ROOT,target_name=target.name,main_text=text,
             main_data=raw,main_metadata=metadata,return_offset=start,extra_owners=owners)
         original=tmp_path/'main.bin';original.write_bytes(raw)
-        yield {'root':target,'target':target.name,'original':original,'media_paths':paths,'raw':raw,'start':start},start,cell
+        yield {'root':target,'target':target.name,'original':original,'media_paths':paths,'raw':raw,'start':start,
+            **({'new_reader':new_reader} if dormant else {})},start,cell
     finally:shutil.rmtree(target,ignore_errors=True)
 
 
@@ -194,6 +202,39 @@ def test_nonempty_effect_requires_complete_native_subject_claims(tmp_path,damage
             require_frontier(local);local.setattr(native,'region_bundle',incomplete)
             with pytest.raises(OperationRefusal,match='effect|subject|ambiguous'):replace_contract(c,s,withdrawn(contract(c,s)))
         assert c.call('state')['revision']==base
+
+
+@pytest.mark.parametrize('disk',[False,True])
+def test_new_actual_reader_invalidates_external_effect_frontier(tmp_path,disk,monkeypatch):
+    with fixture_backend('append-first'),effect_case(tmp_path,disk,dormant=True) as (f,s,cell),real_server() as origin:
+        a,b=Client(origin,f),Client(origin,f);base=admit(a);entry=f['new_reader']
+        assert view(a,entry)['source_definition_row']['kind']!='instruction'
+        produce=regions.evaluate;entered,release=Event(),Event();jobs=[]
+        def owned(*args,**kw):
+            result=produce(*args,**kw)
+            if args[2]['start']==s and not jobs:
+                jobs.append(True);entered.set();assert release.wait(30)
+            return result
+        with monkeypatch.context() as local:
+            local.setattr(regions,'evaluate',owned)
+            pending=replace_contract(a,s,withdrawn(contract(a,s)),pending=True)
+            try:
+                assert entered.wait(20)
+                born=change(b,s,'target.code.seed',{'hunk':0,'addr':entry,'name':'new_external_reader'})
+                current=view(b,entry+4,born['revision'])
+                assert 'Pair_second' in current['source_definition_row']['text']
+                assert 'Pair_second' in str(current['outgoing_references']['items'])
+                assert not release.is_set()
+            finally:release.set()
+            with pytest.raises(OperationRefusal,match='conflict|changed|dependency|ownership'):a.complete(pending)
+        assert a.call('state')['revision']==born['revision']
+        oracle(f)
+        with fresh_server() as (fresh,replay):
+            c=Client(fresh,f)
+            assert 'Pair_second' in view(c,entry+4)['source_definition_row']['text']
+            c.call('rollback',expected_revision=c.call('state')['revision'],action_id=born['action']['action_id'])
+            assert c.call('state')['revision']==base
+        assert not any(replay.values())
 
 
 @pytest.mark.parametrize('disk',[False,True])
