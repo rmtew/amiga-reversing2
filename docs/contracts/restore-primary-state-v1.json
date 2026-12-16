@@ -2167,5 +2167,14 @@
       "reviewed native evidence authority, append history/legacy policy and reviewed machine inputs"
     ],
     "scope": "fresh opt-in public/synthetic only; declared may-read identity not byte value/extent or runtime proof; no new authority/writer/store/cache, default, migration/history, existing/private inputs, FOFT or merge"
+  },
+  "exact_root_proof_owner_checkpoint": {
+    "runtime": "1d9fc62e6679359ec67206e5f01cbe17e53e0c9b",
+    "receipt": "docs/validation/restore-exact-root-proof-owner-v1.json",
+    "focused_safety": "86 passed,4 deselected; no new integrated total",
+    "ownership": "one operation + exact physical DATA path/tree; copied owner facades share claims; writer and fresh guard remain independent",
+    "work": "fewer actual node walks; same unique index hash/parse/write bytes, native allocations and tool checks",
+    "status": "retained routing ownership reduction; locked hash and mutable250ms remain red",
+    "next": "Do not resume without instruction. If resumed, separate unique authenticated index extents from repeat routing in the exact retained failing active-type fixture before proposing any further change; preserve each independent current/final safety lifetime."
   }
 }
