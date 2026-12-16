@@ -145,7 +145,10 @@ void m68k_region_effects_destroy(M68kRegionEffects *v) {
 int m68k_region_effects_record(M68kRegionEffects *v,const M68kRegionEffect *row) {
   if(!v) return 0;
   if(!row || row->domain<1 || row->domain>4 || row->state>M68K_REGION_EFFECT_UNBOUNDED ||
-      row->operation>M68K_REGION_EFFECT_WRITE || row->operand>3 || row->site<v->start || row->site>=v->end) return -1;
+      row->operation>M68K_REGION_EFFECT_READ_SUBJECT ||
+      (row->operation==M68K_REGION_EFFECT_READ_SUBJECT ?
+        (!row->operand || row->operand>M68K_ANALYSIS_FUNCTION_SUMMARY_MEMORY_EFFECT_LIMIT) : row->operand>3) ||
+      row->site<v->start || row->site>=v->end) return -1;
   size_t at=0;
   for(;at<v->count;++at) {
     M68kRegionEffect *old=v->rows+at;

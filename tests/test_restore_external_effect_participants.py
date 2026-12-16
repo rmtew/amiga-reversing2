@@ -54,6 +54,13 @@ def view(c,offset,revision=None):
         read_scope='current',include_outgoing_references=True)
 
 
+class OwnerClient(Client):
+    def __init__(self,origin,fixture,owner):
+        super().__init__(origin,fixture);self.owner=owner
+    def call(self,operation,**parameters):
+        return super().call(operation,**{'member_id':self.owner,**parameters})
+
+
 def read_claims(native,phase):
     return [r for r in native['effect_contract'][phase]['rows'] if r['operation']==4]
 
@@ -62,7 +69,9 @@ def read_claims(native,phase):
 def test_nonempty_effect_retracts_and_rejoins_real_outside_consumers(tmp_path,disk,code,owners,monkeypatch,record_property):
     with fixture_backend('append-first'),effect_case(tmp_path,disk,code,owners) as (f,s,cell),real_server() as origin:
         c=Client(origin,f);base=admit(c);before=view(c,s+44,base);old=contract(c,s)
-        with resources.operation():recipe=read_current(f).value('source_routine_boundaries/'+f'{s:08x}')['region_storage']
+        with resources.operation():record=read_current(f).value('source_routine_boundaries/'+f'{s:08x}')
+        assert 'region_storage' in record,record.get('region_storage_refusal')
+        recipe=record['region_storage']
         assert recipe['readers'] and f'{s+40:08x}' in recipe['readers']
         allowed=[(recipe['region']['start'],recipe['region']['end'])]+[(r['start'],r['end']) for r in recipe['readers'].values()]
         assert old['effects']['memory']['effects'][0]['subject']['offset']==cell
@@ -110,7 +119,12 @@ def test_nonempty_effect_retracts_and_rejoins_real_outside_consumers(tmp_path,di
         proof=None
         if not code and not owners:
             proof=c.call('verify',expected_revision=c.call('state')['revision'])
-            assert proof['exact'] and proof['coverage']['complete']
+            assert proof['exact']
+            if disk:
+                assert proof['coverage']['complete']
+                assert all(p['native_exact'] and p['vasm_exact'] for p in proof['members'].values())
+            else:
+                assert proof['framework_exact'] and proof['oracle']['comparison_level']=='oracle.full_file_match'
         with fresh_server() as (fresh,replay):
             cold=Client(fresh,f)
             assert 'Pair_second' in view(cold,s+44)['source_definition_row']['text']
@@ -137,7 +151,9 @@ def test_nonempty_effect_overlap_preserves_foreground_and_exact_inverse(tmp_path
             try:
                 assert entered.wait(20)
                 assert view(b,s+44,base)['current_evidence']
-                if rival=='note':foreground=annotation(b,s+44,'Foreground external-effect note.')
+                if rival=='note':
+                    peer=OwnerClient(origin,f,'overlay') if disk else b
+                    foreground=annotation(peer,0 if disk else s+44,'Foreground external-effect note.')
                 elif rival=='shared_input':foreground=change(b,s,'target.code.register_seed.add',{'hunk':0,'addr':s,'register':'A1','struct_name':'Other'})
                 else:foreground=change(b,s,'target.seed.remove',{'seed_id':'external-effect-reader'})
                 assert not release.is_set()
@@ -148,9 +164,14 @@ def test_nonempty_effect_overlap_preserves_foreground_and_exact_inverse(tmp_path
             else:
                 saved=a.complete(pending)
                 assert saved['job']['discarded_work']==saved['job']['retried_work']==0
-                assert 'Foreground external-effect note.' in str(view(a,s+44))
-                a.call('rollback',expected_revision=a.call('state')['revision'],action_id=saved['actions'][0]['action_id'])
-                assert a.call('state')['revision']==foreground['revision']
+                assert 'Foreground external-effect note.' in str(view(peer,0 if disk else s+44))
+                with fresh_server() as (fresh,replay):
+                    cold=Client(fresh,f)
+                    cold.call('rollback',expected_revision=cold.call('state')['revision'],action_id=saved['actions'][0]['action_id'])
+                    assert cold.call('state')['revision']==foreground['revision']
+                    note_reader=OwnerClient(fresh,f,'overlay') if disk else cold
+                    assert 'Foreground external-effect note.' in str(view(note_reader,0 if disk else s+44))
+                assert not any(replay.values())
         oracle(f)
 
 

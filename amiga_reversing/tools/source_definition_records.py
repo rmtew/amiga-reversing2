@@ -881,7 +881,8 @@ class AcceptedRegionInput:
                 selected_sites={(0,u['source_offset']) for u in self.units} if getattr(inputs,'output_domains',0)==9 else None)
         else:
             binding_plans=() # Unknown naming coverage stays unknown, never recaptured.
-        output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports,effect_import=self.effect_import)
+        output=AcceptedRegionResult(self.binding,self.region,self.units,result,self.before_imports,self.after_imports,
+            effect_import=self.effect_import,effect_policies=(self.before_policy,self.after_policy))
         output.binding_plans=binding_plans
         output.source_inputs=inputs
         output.call_inputs=call_inputs
@@ -925,14 +926,15 @@ class RegionEffectContract:
     empty contribution or runtime-purity claim. Only the publisher's admitted
     region/reader closure can authorize using this boundary for replacement.
     """
-    def __init__(self, native, region):
+    def __init__(self, native, region, *, policies=None):
+        from . import definition_checkpoint as dc
         contract = native.get('effect_contract', {})
         if contract.get('schema') != 'paired-region-effects-v1':
             raise ValueError('region effect contract requires native admission')
         self.contract = contract
         self.parts = {}
         sites = {r['source_offset'] for r in native['instructions']}
-        for phase in ('before', 'after'):
+        for phase_index,phase in enumerate(('before', 'after')):
             part = contract.get(phase, {})
             if (part.get('schema') != 'native-region-effects-v1' or part.get('section') != 0
                     or (part.get('start'), part.get('end')) != (region['start'], region['end'])):
@@ -943,11 +945,41 @@ class RegionEffectContract:
                         or row['section'] != 0 or row['site'] not in sites
                         or row['domain'] not in ('canonical_memory','escape','stack','hardware')
                         or row['state'] not in ('absent','known','unknown','unbounded')
-                        or row['operation'] not in (0,1,2,3)):
+                        or row['operation'] not in (0,1,2,3,4)):
                     raise ValueError('invalid region effect source identity')
                 identities.append((row['section'], row['site'], row['domain'], row['operand']))
             if len(set(identities)) != len(identities):
                 raise ValueError('ambiguous region effect source identity')
+            # A declared may-read owns its subject identity, not a guessed
+            # extent or a fetched memory value. Verify completeness against
+            # the actual consumed policy and native call-use contribution.
+            # These are borrowed operation inputs, never a second catalogue.
+            reads=[r for r in part.get('rows',[]) if r['operation']==4]
+            expected=[]
+            if not part.get('unbounded'):
+                dependencies=native['baseline_dependencies' if phase=='before' else 'candidate_dependencies']
+                for dependency in dependencies:
+                    if dependency['kind']!=13:continue
+                    import json
+                    call=json.loads(dependency['semantic_inputs_json'])
+                    if not call['memory_effect_count']:continue
+                    if policies is None:raise ValueError('effect subject lacks consumed policy ownership')
+                    definitions=[r for r in policies[phase_index]['function_summaries']
+                        if r['function_summary_id']==call['summary_id'] and r.get('entry_offset')==call['target']]
+                    if len(definitions)!=1:raise ValueError('effect subject callable ownership differs')
+                    memory=definitions[0]['effects']['memory']
+                    effects=memory.get('effects',[])
+                    if memory.get('state')!='explicit' or len(effects)!=call['memory_effect_count']:
+                        raise ValueError('effect subject contribution is incomplete')
+                    for index,effect in enumerate(effects):
+                        subject=effect['subject']
+                        if effect['kind']!='read' or subject['kind']!='static_storage':
+                            raise ValueError('unbounded effect subject claimed bounded')
+                        expected.append({'section':dependency['section'],'site':dependency['consumer'],
+                            'domain':'canonical_memory','state':'known','operation':4,'operand':index+1,
+                            'target_section':subject['section_index'],'target':subject['offset'],'width':0})
+                if sorted(map(dc.canonical,reads))!=sorted(map(dc.canonical,expected)):
+                    raise ValueError('native effect subject replacement is missing or changed')
             self.parts[phase] = {k:part[k] for k in (
                 'schema','section','start','end','unbounded','direct_writes','rows')}
 
@@ -963,7 +995,7 @@ class AcceptedRegionResult:
     never supply concrete pointer bytes. All source sites in the interval are
     replaced together, and a region contributes exactly one storage summary.
     """
-    def __init__(self,binding,region,selected,native,before_imports,after_imports,*,effect_import=None):
+    def __init__(self,binding,region,selected,native,before_imports,after_imports,*,effect_import=None,effect_policies=None):
         LOADED_SOURCE.require_current()
         if region['source_owner']!=binding['member']:
             raise ValueError('region output canonical owner differs')
@@ -971,7 +1003,7 @@ class AcceptedRegionResult:
             raise ValueError('region output interval differs')
         if [u['source_offset'] for u in selected]!=[u['source_offset'] for u in native['instructions']]:
             raise ValueError('incomplete region source replacement')
-        self.effects = RegionEffectContract(native, region)
+        self.effects = RegionEffectContract(native, region,policies=effect_policies)
         self.retained_opaque=False
         if native['storage'].get('complete') is not True:
             # A paired kill can be modeled without claiming a closed caller /
@@ -986,6 +1018,9 @@ class AcceptedRegionResult:
                 raise WiderAnalysisRequired('region source bundle requires wider analysis: incomplete region contribution replacement')
             self.effects.require_before(effect_import.get('effects'))
             self.retained_opaque=True
+        if any(part['unbounded'] for part in self.effects.parts.values()):
+            from .definition_type_scopes import WiderAnalysisRequired
+            raise WiderAnalysisRequired('region effect subject needs wider input/alias ownership')
         for rows in (before_imports,after_imports):
             for row in rows:
                 if row['state'] not in ('absent','unknown','known','conflicting'):

@@ -951,7 +951,9 @@ typedef enum M68kRegionEffectDomain {
 } M68kRegionEffectDomain;
 typedef enum M68kRegionEffectOperation {
   M68K_REGION_EFFECT_NONE=0, M68K_REGION_EFFECT_BARRIER_ABSOLUTE,
-  M68K_REGION_EFFECT_KILL_CANONICAL, M68K_REGION_EFFECT_WRITE
+  M68K_REGION_EFFECT_KILL_CANONICAL, M68K_REGION_EFFECT_WRITE,
+  /* Declared may-read identity; width zero does not claim a byte extent/value. */
+  M68K_REGION_EFFECT_READ_SUBJECT
 } M68kRegionEffectOperation;
 typedef struct M68kRegionEffect {
   uint32_t section,site,target_section,target,width;

@@ -518,7 +518,7 @@ def _capture_context_caller(document,raw,view,boundaries,dll):
         if len(targets)!=1:raise ValueError('call input has no accepted canonical code owner')
         heads.append(targets[0])
     native=scopes.region_bundle(raw,units,policy,policy,roles,roles,[],[],dll,document['context']['load_address'],call_targets=heads)
-    effects=RegionEffectContract(native,region)
+    effects=RegionEffectContract(native,region,policies=(policy,policy))
     if not effects.contract['reusable_opaque'] or native['storage']['cells']:
         raise ValueError('caller has changed/unbounded memory, escape or direct-write effects')
     require_closed_queries(native,[])
@@ -535,7 +535,7 @@ def _capture_context_caller(document,raw,view,boundaries,dll):
             'source_globals':{'labels':[r for r in document['source_globals']['labels'] if start<=r.get('source_offset',0)<end]}}}
     # Native unknown remains unknown. This wrapper verifies the retained
     # imported partition; it does not authorize a global pointee or empty kill.
-    AcceptedRegionResult(binding(document),region,units,native,[],[],effect_import=recipe)
+    AcceptedRegionResult(binding(document),region,units,native,[],[],effect_import=recipe,effect_policies=(policy,policy))
     root['region_storage']=recipe
     boundaries[f'{start:08x}']=root
     for head in heads:
@@ -1000,7 +1000,7 @@ def capture(document, raw, boundaries):
                     raise ValueError("producer source parity differs")
                 storage[key] = native["storage"]
                 from .source_definition_records import RegionEffectContract
-                effects[key] = RegionEffectContract(native, region).parts['after']
+                effects[key] = RegionEffectContract(native, region,policies=(region['policy'],region['policy'])).parts['after']
             joined = join(dll, list(storage.values()))
             if {(r["source_section"], r["source_offset"]) for r in joined["cells"]} != {
                 cell
@@ -1231,7 +1231,8 @@ def _closed_call_contract(before, after, *, retained_effects=None):
 
     Inputs/results may change: the WHOLE certified caller contribution and all
     joined-summary readers are replaced, not a cached value support count.
-    Missing, indirect, memory or escape effects still require broader closure.
+    The native contribution certifies effect subjects. Missing, indirect or
+    unresolved memory/escape effects still require broader closure.
     """
     if not before or not after:
         raise scopes.WiderAnalysisRequired("call contract absence needs wider inference")
@@ -1248,8 +1249,8 @@ def _closed_call_contract(before, after, *, retained_effects=None):
     for contract in (before, after):
         effects = contract["effects"]
         if (
-            effects.get("memory") != {"state": "explicit", "effects": []}
-            or effects.get("escapes") != {"state": "explicit", "escapes": []}
+            effects.get("memory",{}).get('state') != 'explicit'
+            or effects.get("escapes",{}).get('state') != 'explicit'
         ):
             same=(retained_effects is not None and retained_effects.get('entry_readers')
                 and before.get('inputs')==after.get('inputs')

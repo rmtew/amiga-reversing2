@@ -4632,6 +4632,14 @@ static void typed_state_forget_memory_cells(M68kRenderTypedState *state) {
 /* Build and consume the very same model operator. A configured unknown
  * partition is a constant kill of canonical storage IDs, NOT an empty effect
  * and NOT a proof about runtime RAM/escape. Register results are separate. */
+static int typed_region_static_read_subject(const M68kRenderLookup *lookup,
+    const M68kFunctionSummaryMemoryEffectIR *effect) {
+  return lookup && lookup->object && effect && effect->kind==M68K_FUNCTION_SUMMARY_MEMORY_READ &&
+    effect->subject.kind==M68K_FUNCTION_SUMMARY_EFFECT_SUBJECT_STATIC_STORAGE &&
+    effect->subject.section_index<lookup->object->section_count &&
+    effect->subject.offset<lookup->object->sections[effect->subject.section_index].size;
+}
+
 static int typed_region_apply_call_memory(M68kRenderLookup *lookup,M68kRenderTypedState *state,
     uint32_t section,uint32_t site,uint32_t target_section,uint32_t target,
     const M68kAnalysisFunctionSummary *summary,int generated) {
@@ -4650,16 +4658,29 @@ static int typed_region_apply_call_memory(M68kRenderLookup *lookup,M68kRenderTyp
       M68kRegionEffect e={.section=section,.site=site,.target_section=target_section,.target=target,.domain=domain,
         .state=configured==M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT ? M68K_REGION_EFFECT_KNOWN : M68K_REGION_EFFECT_UNKNOWN,
         .operation=domain==M68K_REGION_EFFECT_MEMORY ? M68K_REGION_EFFECT_BARRIER_ABSOLUTE : M68K_REGION_EFFECT_NONE};
-      if(invalid || generated || count || summary->callable_kind!=M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT)
+      int subjects_closed=domain==M68K_REGION_EFFECT_MEMORY;
+      if(subjects_closed)for(size_t n=0;n<count;++n)
+        if(!typed_region_static_read_subject(lookup,summary->memory_effects+n))subjects_closed=0;
+      if(invalid || generated || (count && !subjects_closed) ||
+          summary->callable_kind!=M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT)
         e.state=M68K_REGION_EFFECT_UNBOUNDED;
       /* The domain retains its configured meaning even when another
-       * partition supplies the kill. Nonempty effects need input/alias closure
-       * and are deliberately not eligible for opaque equality reuse. */
+       * partition supplies the kill. Only checked static may-read subjects
+       * have no additional mutable output/alias closure. Keep each subject
+       * explicitly; a missing read must never look like an empty partition. */
       if(domain==M68K_REGION_EFFECT_MEMORY) {
         if(writes) e.operation=M68K_REGION_EFFECT_KILL_CANONICAL;
       } else if(configured!=M68K_FUNCTION_SUMMARY_EFFECT_COMPONENT_EXPLICIT || count || invalid)
         e.operation=M68K_REGION_EFFECT_KILL_CANONICAL;
       if(m68k_region_effects_record(lookup->routine_inputs->effect_output,&e)) return -1;
+      if(domain==M68K_REGION_EFFECT_MEMORY && e.state==M68K_REGION_EFFECT_KNOWN)
+        for(size_t n=0;n<count;++n) {
+          const M68kFunctionSummaryEffectSubjectIR *subject=&summary->memory_effects[n].subject;
+          M68kRegionEffect read={.section=section,.site=site,.domain=domain,
+            .state=M68K_REGION_EFFECT_KNOWN,.operation=M68K_REGION_EFFECT_READ_SUBJECT,
+            .operand=(uint8_t)(n+1),.target_section=subject->section_index,.target=subject->offset};
+          if(m68k_region_effects_record(lookup->routine_inputs->effect_output,&read))return -1;
+        }
     }
   }
   if(writes && lookup->record_region_storage) lookup->routine_inputs->storage_output->unknown_effect=1;
