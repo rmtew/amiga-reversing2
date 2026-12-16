@@ -2039,5 +2039,23 @@
       "250ms usable-view qualification; no matched latency, CPU/cache, Python heap or whole-process peak claim"
     ],
     "scope": "fresh disposable public/synthetic explicit append fixtures only; no existing stores, migration/history policy, default/authority, writer format, private media/FOFT or merge changes"
+  },
+  "propagation_gate_checkpoint": {
+    "runtime_source": "5d25ce2d53b55bdd66f95810bbc1aa98aa8d7059",
+    "evidence": "docs/validation/restore-propagation-gate-v1.json",
+    "report": "docs/validation/restore-propagation-gate-v1.md",
+    "status": "test-first shared caller/entry ownership boundary; no runtime replacement retained",
+    "positive": "actual raw/disk wider opaque-domain native output permits exact foreground source+refs and note save; real shared type invalidates pending result; cold inverse and independent native+vasm bytes",
+    "red": "ordinary new-entry direct caller/callee is correct through full native generation but materializes unrelated owner data; raw/disk base+64 fail locality, native resource and index gates; all actual warm usable samples >250ms",
+    "required_shared_contract": [
+      "native complete incoming call/entry support and negative frontier, per-domain effects and owned callee output/retraction",
+      "same full/selected producer participant-set imports; noncontiguous affected regions cannot imply an interval through unrelated source",
+      "one operation-owned typed input/read set, scratch and independently owned accepted outputs; one MutationBatch publisher",
+      "changed-root caller/namespace/alias/new-consumer validation plus independently fresh original/tool/consumed/new/HEAD checks"
+    ],
+    "retirement": "ordinary whole-owner document/preparation cannot retire until the caller contributor parity/resource/unknown/support-removal gate passes; no unsafe flag or control-hash substitution",
+    "bounds": "unchanged350 native requests,2768552 requested bytes,1024 routes,8704 nodes,262144 locked index hash bytes,250ms usable; exact-total live diagnostic remains separately red",
+    "integration": "last47/52 and159/159 compatibility remain historical at d2e5b031; not rerun or advanced by this test-only checkpoint",
+    "scope": "fresh disposable synthetic/public explicit append only; no existing/old stores, migration/history/authority/default, writer format, machine substitutes, private/FOFT or merge changes"
   }
 }
