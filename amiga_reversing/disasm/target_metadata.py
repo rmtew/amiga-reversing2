@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass, replace
 from enum import StrEnum
@@ -11,6 +12,7 @@ from typing import TypeGuard, cast
 from .amiga_metadata import ResidentAutoinitMetadata
 from .binary_source import BinarySourceKind
 from .pointer_domains import validate_pointer_domain, validate_runtime_address_symbol
+from .memory_regions import validate_region, validate_layout, validate_bootstrap
 
 TARGET_METADATA_FILE_NAME = "target_metadata.json"
 TARGET_SEEDED_METADATA_FILE_NAME = "target_seeded_metadata.json"
@@ -241,6 +243,8 @@ class EntryRegisterSeedMetadata:
     hunk: int | None = None
     array_length: int | None = None
 
+    authored_references: dict[str, object] | None = None
+
     def __post_init__(self) -> None:
         assert isinstance(self.kind, EntryRegisterSeedKind)
         if self.array_length is not None and (
@@ -302,6 +306,7 @@ class EntryRegisterSeedMetadata:
         assert reason is None or isinstance(reason, str)
         assert cleanup_scope is None or isinstance(cleanup_scope, dict)
         return cls(
+            authored_references=payload.get("authored_references"),
             entry_offset=entry_offset,
             register=register,
             kind=_entry_register_seed_kind(kind),
@@ -369,6 +374,7 @@ class FunctionSummaryInputMetadata:
     location: FunctionSummaryAbiLocationMetadata
     value_kind: str
     struct_name: str | None
+    authored_references: dict[str, object] | None = None
 
     @classmethod
     def from_dict(cls, payload: dict[str, object]) -> FunctionSummaryInputMetadata:
@@ -378,10 +384,10 @@ class FunctionSummaryInputMetadata:
         if value_kind == "struct_ptr":
             struct_name = payload["struct_name"]
             assert isinstance(struct_name, str) and struct_name
-            assert set(payload) == {"location", "value_kind", "struct_name"}
-            return cls(location, value_kind, struct_name)
-        assert set(payload) == {"location", "value_kind"}
-        return cls(location, value_kind, None)
+            assert set(payload) - {"authored_references"} == {"location", "value_kind", "struct_name"}
+            return cls(location, value_kind, struct_name, payload.get("authored_references"))
+        assert set(payload) - {"authored_references"} == {"location", "value_kind"}
+        return cls(location, value_kind, None, payload.get("authored_references"))
 
 
 @dataclass(frozen=True, slots=True)
@@ -543,6 +549,8 @@ class FunctionSummaryMetadata:
     entry_offset: int | None = None
     table_offset: int | None = None
     entry_count: int | None = None
+    call_site: int | None = None
+    callee: dict[str, object] | None = None
 
     @classmethod
     def from_dict(cls, payload: dict[str, object]) -> FunctionSummaryMetadata:
@@ -558,11 +566,11 @@ class FunctionSummaryMetadata:
         entry_count = payload.get("entry_count")
         assert isinstance(function_summary_id, str) and function_summary_id
         assert isinstance(hunk, int) and hunk >= 0
-        assert callable_kind in {"direct", "callback_table"}
+        assert callable_kind in {"direct", "callback_table", "import"}
         assert isinstance(note, str)
         assert context_name is None or isinstance(context_name, str)
         allowed_keys = {"function_summary_id", "hunk", "callable_kind", "inputs", "results", "effects", "note",
-                        "context_name", "entry_offset", "table_offset", "entry_count"}
+                        "context_name", "entry_offset", "table_offset", "entry_count", "call_site", "callee"}
         assert set(payload) <= allowed_keys
         parsed_inputs = tuple(
             FunctionSummaryInputMetadata.from_dict(_json_object(item))
@@ -575,10 +583,21 @@ class FunctionSummaryMetadata:
         )
         assert len({item.location for item in parsed_results}) == len(parsed_results)
         effects = FunctionSummaryEffectsMetadata.from_dict(_json_object(payload["effects"]), parsed_inputs, parsed_results)
+        call_site,callee = payload.get('call_site'),payload.get('callee')
+        if callable_kind == 'import':
+            assert type(call_site) is int and call_site>=0 and entry_offset is None and table_offset is None and entry_count is None
+            assert isinstance(callee,dict) and set(callee)=={'canonical_owner','entry_offset','function_summary_id','input_sha256','runtime_address','contract_sha256'}
+            assert all(isinstance(callee[k],str) and 0<len(callee[k])<96 for k in ('canonical_owner','function_summary_id'))
+            assert all(isinstance(callee[k],str) and re.fullmatch(r'[0-9a-f]{64}',callee[k]) for k in ('input_sha256','contract_sha256'))
+            assert type(callee['entry_offset']) is int and callee['entry_offset']>=0
+            assert type(callee['runtime_address']) is int and 0<=callee['runtime_address']<0x1000000
+            assert not parsed_inputs and not parsed_results and effects.memory_state=='unknown' and effects.escapes_state=='unknown'
+        elif call_site is not None or callee is not None:
+            raise ValueError('foreign callable identity requires an explicit import')
         if callable_kind == "direct":
             assert isinstance(entry_offset, int) and entry_offset >= 0
             assert table_offset is None and entry_count is None
-        else:
+        elif callable_kind == "callback_table":
             assert entry_offset is None
             assert isinstance(table_offset, int) and table_offset >= 0
             assert isinstance(entry_count, int) and entry_count > 0
@@ -594,6 +613,7 @@ class FunctionSummaryMetadata:
             entry_offset=entry_offset,
             table_offset=table_offset,
             entry_count=entry_count,
+            call_site=call_site,callee=callee,
         )
 
 
@@ -714,6 +734,8 @@ class CustomStructFieldMetadata:
     pointer_symbol_group: str | None = None
     equate_group: str | None = None
 
+    authored_references: dict[str, object] | None = None
+
     def __post_init__(self) -> None:
         if self.equate_group is not None:
             if (not isinstance(self.equate_group, str) or not self.equate_group.strip()
@@ -761,6 +783,7 @@ class CustomStructFieldMetadata:
         if value_kind == "struct_pointer" and pointer_struct is None:
             raise ValueError("struct_pointer fields require pointer_struct")
         return cls(
+            authored_references=payload.get("authored_references"),
             name=name,
             type=field_type,
             offset=offset,
@@ -790,6 +813,9 @@ class CustomStructMetadata:
     tag_value: int | None = None
     tag_root_struct: str | None = None
     available_since: str = "1.0"
+
+    authored_references: dict[str, object] | None = None
+    authored_subject: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
@@ -826,6 +852,8 @@ class CustomStructMetadata:
         assert base_struct is None or isinstance(base_struct, str)
         assert isinstance(available_since, str)
         return cls(
+            authored_references=payload.get("authored_references"),
+            authored_subject=payload.get("authored_subject"),
             name=name,
             size=size,
             fields=tuple(
@@ -862,6 +890,9 @@ class RssetLayoutRegionMetadata:
     parser_role: str | None = None
     parser_routine: str | None = None
     parse_order: int | None = None
+
+    authored_references: dict[str, object] | None = None
+    authored_subject: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
@@ -902,6 +933,7 @@ class RssetLayoutRegionMetadata:
         assert parser_routine is None or isinstance(parser_routine, str)
         assert parse_order is None or isinstance(parse_order, int)
         return cls(
+            authored_references=payload.get("authored_references"),
             offset=offset,
             seed_origin=seed_origin,
             review_status=review_status,
@@ -918,6 +950,7 @@ class RssetLayoutRegionMetadata:
             parser_role=parser_role,
             parser_routine=parser_routine,
             parse_order=parse_order,
+            authored_subject=payload.get("authored_subject"),
         )
 
 @dataclass(frozen=True, slots=True)
@@ -1028,6 +1061,8 @@ class AbsoluteStorageSlotMetadata:
     pointer_struct: str | None = None
     semantic_type: str | None = None
 
+    authored_references: dict[str, object] | None = None
+
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
         assert 0 <= self.address <= 0xFFFFFFFF
@@ -1060,6 +1095,7 @@ class AbsoluteStorageSlotMetadata:
         assert pointer_struct is None or isinstance(pointer_struct, str)
         assert semantic_type is None or isinstance(semantic_type, str)
         return cls(
+            authored_references=payload.get("authored_references"),
             address=address,
             symbol=symbol,
             storage_kind=_rsset_layout_storage_kind(storage_kind),
@@ -1102,6 +1138,8 @@ class SeededEntityMetadata:
     owner_action_id: str | None = None
     source_evidence_id: str | None = None
     parent_evidence_ids: tuple[str, ...] = ()
+
+    authored_references: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
@@ -1170,6 +1208,7 @@ class SeededEntityMetadata:
         assert isinstance(parent_evidence_ids, list | tuple)
         assert all(isinstance(item, str) for item in parent_evidence_ids)
         return cls(
+            authored_references=payload.get("authored_references"),
             addr=addr,
             seed_origin=seed_origin,
             review_status=review_status,
@@ -1488,6 +1527,7 @@ class TargetEquateMetadata:
     group: str | None = None
     address_domain: str | None = None
     extent_bytes: int | None = None
+    authored_subject: dict[str, object] | None = None
 
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
@@ -1529,6 +1569,7 @@ class TargetEquateMetadata:
             group=cast(str | None, payload.get("group")),
             address_domain=cast(str | None, payload.get("address_domain")),
             extent_bytes=cast(int | None, payload.get("extent_bytes")),
+            authored_subject=payload.get("authored_subject"),
         )
 
 
@@ -1827,6 +1868,10 @@ class ExecutionViewMetadata:
     citation: str
     comment: str | None = None
 
+    execution_view_id: str | None = None
+    runtime_view_provenance: str | None = None
+    runtime_view_use: str | None = None
+
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
 
@@ -1857,6 +1902,9 @@ class ExecutionViewMetadata:
             review_status=review_status,
             citation=citation,
             comment=comment,
+            execution_view_id=payload.get("execution_view_id"),
+            runtime_view_provenance=payload.get("runtime_view_provenance"),
+            runtime_view_use=payload.get("runtime_view_use"),
         )
 
 
@@ -1906,6 +1954,8 @@ class DataBlockElementMetadata:
     reference_interpretation: dict[str, object] | None = None
     provenance: dict[str, object] | None = None
 
+    authored_references: dict[str, object] | None = None
+
     def __post_init__(self) -> None:
         _assert_target_metadata_review_fields(self.seed_origin, self.review_status)
         assert isinstance(self.kind, DataBlockElementKind)
@@ -1947,6 +1997,7 @@ class DataBlockElementMetadata:
         assert reference_interpretation is None or isinstance(reference_interpretation, dict)
         assert provenance is None or isinstance(provenance, dict)
         return cls(
+            authored_references=payload.get("authored_references"),
             layout_id=layout_id,
             offset=offset,
             width=width,
@@ -2103,6 +2154,12 @@ class TargetMetadata:
     manual_data_references: tuple[ManualDataReferenceMetadata, ...] = ()
     data_block_layouts: tuple[DataBlockLayoutMetadata, ...] = ()
     execution_views: tuple[ExecutionViewMetadata, ...] = ()
+    runtime_observation_views: tuple[dict[str, object], ...] = ()
+    runtime_data_ranges: tuple[dict[str, object], ...] = ()
+    memory_regions: tuple[dict[str, object], ...] = ()
+    memory_layouts: tuple[dict[str, object], ...] = ()
+    bootstrap_contracts: tuple[dict[str, object], ...] = ()
+    selected_memory_layout_id: str = ''
     suppressed_seeded_items: tuple[SuppressedSeededItemMetadata, ...] = ()
     source_output_policy: SourceOutputPolicyMetadata = SourceOutputPolicyMetadata()
 
@@ -2131,6 +2188,18 @@ class TargetMetadata:
         execution_views = payload.get("execution_views", [])
         suppressed_seeded_items = payload.get("suppressed_seeded_items", [])
         assert isinstance(target_type, str)
+        geometry = {}
+        for key, validate, identity in (
+            ('memory_layouts', validate_layout, 'layout_id'),
+            ('bootstrap_contracts', validate_bootstrap, 'contract_id'),
+        ):
+            rows = tuple(validate(dict(_json_object(row))) for row in _json_list(payload.get(key, [])))
+            if len(rows)>8 or len({row[identity] for row in rows})!=len(rows):
+                raise ValueError(key+' requires at most eight unique definitions')
+            geometry[key]=rows
+        selected = payload.get('selected_memory_layout_id','')
+        if not isinstance(selected,str) or selected and selected not in {row['layout_id'] for row in geometry['memory_layouts']}:
+            raise ValueError('selected memory layout must name an authored layout')
         seeds = _json_list(entry_register_seeds)
         parsed_abstract_regions = tuple(
             AbstractRegionMetadata.from_dict(_json_object(region))
@@ -2146,6 +2215,8 @@ class TargetMetadata:
                 )
         return cls(
             target_type=target_type,
+            **geometry,
+            selected_memory_layout_id=selected,
             source_output_policy=SourceOutputPolicyMetadata.from_dict(
                 _json_object(payload.get("source_output_policy", {}))),
             entry_register_seeds=tuple(
@@ -2220,6 +2291,9 @@ class TargetMetadata:
                 ExecutionViewMetadata.from_dict(_json_object(view_payload))
                 for view_payload in _json_list(execution_views)
             ),
+            runtime_observation_views=tuple(dict(_json_object(row)) for row in _json_list(payload.get("runtime_observation_views", []))),
+            runtime_data_ranges=tuple(dict(_json_object(row)) for row in _json_list(payload.get("runtime_data_ranges", []))),
+            memory_regions=tuple(validate_region(dict(_json_object(row))) for row in _json_list(payload.get("memory_regions", []))),
             suppressed_seeded_items=tuple(
                 SuppressedSeededItemMetadata.from_dict(_json_object(item_payload))
                 for item_payload in _json_list(suppressed_seeded_items)
@@ -2330,8 +2404,111 @@ def _function_summary_location_payload(location: object) -> dict[str, object]:
     return {"kind": kind, "registers": list(registers), "width": width}
 
 
-def target_metadata_json_payload(metadata: TargetMetadata) -> dict[str, object]:
-    payload = asdict(metadata)
+def custom_type_references(record):
+    """Exact type-name relationships from the current declaration schema.
+
+    Names/prose and equal numeric values do not imply a type relationship.
+    This projection is reproducible from a declaration, not another resolver.
+    """
+    def get(row, key, default=None):
+        return row.get(key, default) if isinstance(row, Mapping) else getattr(row,key,default)
+    names={get(record,key) for key in ('base_struct','tag_root_struct')}
+    names.update(get(field,key) for field in get(record,'fields',()) for key in ('struct','pointer_struct'))
+    return sorted(name for name in names if name)
+
+
+def rename_custom_type_identities(metadata: TargetMetadata, names: Mapping[str, str], *, definitions=True) -> TargetMetadata:
+    """Move exact schema references with a custom type's current identity.
+
+    Never replace text in symbols, notes, expressions or evidence. Platform
+    record bindings inhabit a separate namespace. This is a definition delta,
+    not inferred pointer contents or permission to skip dependency analysis.
+    """
+    if not names:
+        return metadata
+
+    def references(row, attributes):
+        changed = {key: names[value] for key in attributes
+                   if (value := getattr(row, key)) in names and names[value] != value}
+        return replace(row, **changed) if changed else row
+
+    def record(row):
+        moved = references(row, ('base_struct', 'tag_root_struct'))
+        fields = tuple(references(field, ('struct', 'pointer_struct')) for field in row.fields)
+        changes = {}
+        if fields != row.fields:
+            changes['fields'] = fields
+        if definitions and row.name in names:
+            changes['name'] = names[row.name]
+        return replace(moved, **changes) if changes else moved
+
+    def summary(row):
+        inputs = tuple(references(item, ('struct_name',)) for item in row.inputs)
+        return replace(row, inputs=inputs) if inputs != row.inputs else row
+
+    def element(row):
+        binding = row.type_binding
+        if binding and binding.get('binding_kind') == 'custom_struct' and binding.get('bound_type_id') in names:
+            return replace(row, type_binding={**binding, 'bound_type_id':names[binding['bound_type_id']]})
+        return row
+
+    def layout(row):
+        elements = tuple(element(item) for item in row.elements)
+        return replace(row, elements=elements) if elements != row.elements else row
+
+    transforms = {
+        'custom_structs': record,
+        'entry_register_seeds': lambda row: references(row, ('struct_name',)),
+        'function_summaries': summary,
+        'seeded_entities': lambda row: references(row, ('struct_name', 'pointer_struct')),
+        'absolute_storage_slots': lambda row: references(row, ('pointer_struct',)),
+        'rsset_layout_regions': lambda row: references(row, ('struct_name', 'pointer_struct')),
+        'data_block_layouts': layout,
+        'runtime_data_ranges': lambda row: {**row, 'struct_name': names.get(row['struct_name'], row['struct_name'])},
+    }
+    changed = {}
+    for family, transform in transforms.items():
+        before = getattr(metadata, family)
+        after = tuple(transform(row) for row in before)
+        if after != before:
+            changed[family] = after
+    return replace(metadata, **changed) if changed else metadata
+
+
+@dataclass(frozen=True)
+class _MetadataFieldValue:
+    value: object
+
+
+def target_metadata_json_payload(metadata: TargetMetadata, *, selected_fields=None) -> dict[str, object]:
+    """Use one wire codec for complete state or explicitly selected fields."""
+    if selected_fields is None:
+        payload = asdict(metadata)
+    else:
+        if (not isinstance(selected_fields, list | tuple | set | frozenset)
+                or any(not isinstance(name, str) or name not in metadata.__dataclass_fields__
+                       for name in selected_fields)):
+            raise ValueError('selected metadata fields must name current definitions')
+        # Use the same dataclass and normalization codec, without deep-copying
+        # unrelated definitions merely to serialize one changed component.
+        payload = {name: asdict(_MetadataFieldValue(getattr(metadata, name)))['value']
+                   for name in sorted(set(selected_fields))}
+    # Missing authored contracts preserve the established default wire bytes.
+    def clean_authored(value):
+        if isinstance(value,dict):
+            return {key:clean_authored(item) for key,item in value.items()
+                if key not in ('authored_subject','authored_references') or item is not None}
+        if isinstance(value,(list,tuple)):return [clean_authored(item) for item in value]
+        return value
+    payload=clean_authored(payload)
+    for optional in ("runtime_observation_views", "runtime_data_ranges", "memory_regions",
+                     "memory_layouts", "bootstrap_contracts", "selected_memory_layout_id"):
+        if not payload.get(optional):
+            payload.pop(optional, None)
+    for view in payload.get("execution_views", ()):
+        for key in ("execution_view_id", "runtime_view_provenance", "runtime_view_use"):
+            if view.get(key) is None:
+                view.pop(key, None)
     for item in payload.get("suppressed_seeded_items", ()):
         if item.get("source_fingerprint") is None:
             item.pop("source_fingerprint", None)
@@ -2374,7 +2551,7 @@ def target_metadata_json_payload(metadata: TargetMetadata) -> dict[str, object]:
         for summary in function_summaries:
             if not isinstance(summary, dict):
                 continue
-            for key in ("entry_offset", "table_offset", "entry_count", "context_name"):
+            for key in ("entry_offset", "table_offset", "entry_count", "context_name", "call_site", "callee"):
                 if summary.get(key) is None:
                     summary.pop(key, None)
             result_records = summary.get("results")
@@ -2943,6 +3120,12 @@ def merge_target_metadata(manual: TargetMetadata, seeded: TargetMetadata) -> Tar
             manual.execution_views,
             seeded.execution_views,
         ),
+        runtime_observation_views=manual.runtime_observation_views or seeded.runtime_observation_views,
+        runtime_data_ranges=manual.runtime_data_ranges or seeded.runtime_data_ranges,
+        memory_regions=manual.memory_regions or seeded.memory_regions,
+        memory_layouts=manual.memory_layouts or seeded.memory_layouts,
+        bootstrap_contracts=manual.bootstrap_contracts or seeded.bootstrap_contracts,
+        selected_memory_layout_id=manual.selected_memory_layout_id or seeded.selected_memory_layout_id,
         suppressed_seeded_items=manual.suppressed_seeded_items,
     )
 

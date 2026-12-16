@@ -1,0 +1,2867 @@
+{
+  "commands": {
+    "frontier": "RESTORE_SAVE_FRONTIER_RECEIPTS=<local directory> PYTHONPATH=. python -m pytest tests/test_restore_raw_save_frontier.py::test_raw_scalar_save_authenticated_frontier -q --junitxml=FRONTIER.xml",
+    "legacy_controls": "PYTHONPATH=. python -m pytest tests/test_restore_source_diff_readset.py::test_label_identity_versioned_admission_and_full_audit tests/test_restore_source_diff_readset.py::test_label_changes_do_not_refresh_accepted_scalar_proof tests/test_restore_source_diff_readset.py::test_out_of_band_primary_label_metadata_change_refuses_pending_save tests/test_restore_source_diff_readset.py::test_source_routing_history_comparison_is_explicit_compatibility tests/test_restore_source_diff_readset.py::test_diff_different_unique_before_after_extents_remain_unassigned -q",
+    "safety": "PYTHONPATH=. python -m pytest tests/test_restore_raw_save_frontier.py::test_admitted_scalar_frontier_cannot_bless_unproved_owner tests/test_restore_raw_save_frontier.py::test_control_metadata_admission_preserves_proof_and_audits_false_binding -q"
+  },
+  "framework_base": "daef09be23deaf2f615e562aa212ae9e07a7e558",
+  "full_media_rebuilds": 0,
+  "integrated_runs": 0,
+  "logical_frontier_columns": [
+    "category",
+    "first_observed_family_context",
+    "objects",
+    "initial_auth_bytes",
+    "final_auth_bytes",
+    "parsed_bytes"
+  ],
+  "matched_actual_inputs": true,
+  "measurements": {
+    "admitted_after": {
+      "failures": [
+        "object_hash_bytes grows or is unobserved",
+        "object_hash_bytes_under_lock grows or is unobserved",
+        "object_json_bytes_parsed grows or is unobserved"
+      ],
+      "fixed_total_work_status": "red",
+      "full_local_receipt_sha256": "2f81645e4220de533fbbede6907af962a31d9d617851fcb8b9cddb6ef432a87a",
+      "samples": [
+        {
+          "admission_detail": {
+            "explicit_authority_seconds": 1.500011421740055e-07,
+            "initial_migration": true,
+            "metadata_observer_seconds": 0.034596771001815796,
+            "open_or_migration_seconds": 0.8535807230218779,
+            "work": {
+              "checkpoint_discovery": 1,
+              "decision_history_reads": 2,
+              "history_replay_passes": 0,
+              "whole_member_builds": 0
+            }
+          },
+          "admission_seconds": 0.8535808730230201,
+          "browse_seconds": 0.1631354600249324,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b899bdd8408d9c33aeb199f8ee1ac8ccdbac6d99ef77348ce79aaabd5dc42a7f"
+          },
+          "cold_reopen_seconds": 0.25607856799615547,
+          "durable_seconds": 0.5682900729880203,
+          "export_seconds": 0.2783829510153737,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.2756359519844409,
+          "fresh_inverse": true,
+          "logical_frontier": [
+            [
+              "definition",
+              "<shared or unattributed index/root>",
+              7,
+              2650,
+              1717,
+              0
+            ],
+            [
+              "definition",
+              "policy/custom_structs",
+              1,
+              746,
+              373,
+              0
+            ],
+            [
+              "definition",
+              "policy/entry_register_seeds",
+              1,
+              312,
+              156,
+              0
+            ],
+            [
+              "definition",
+              "policy/target_type",
+              1,
+              24,
+              12,
+              0
+            ],
+            [
+              "definition",
+              "source_globals/declarations",
+              2,
+              290,
+              145,
+              0
+            ],
+            [
+              "definition",
+              "source_globals/expressions",
+              1,
+              102,
+              51,
+              0
+            ],
+            [
+              "definition",
+              "source_globals/identifier_contract",
+              1,
+              334,
+              167,
+              0
+            ],
+            [
+              "definition",
+              "source_routine_boundaries/00000000",
+              1,
+              6292,
+              3146,
+              0
+            ],
+            [
+              "definition",
+              "source_selections",
+              1,
+              1275,
+              425,
+              0
+            ],
+            [
+              "definition",
+              "source_type_inputs/Pair",
+              1,
+              6654,
+              3327,
+              3327
+            ],
+            [
+              "index",
+              "<shared or unattributed index/root>",
+              109,
+              73335,
+              54799,
+              48371
+            ],
+            [
+              "index",
+              "policy/custom_structs",
+              7,
+              4179,
+              4179,
+              4179
+            ],
+            [
+              "index",
+              "policy/entry_register_seeds",
+              7,
+              4306,
+              4306,
+              4306
+            ],
+            [
+              "index",
+              "policy/function_summaries",
+              3,
+              1547,
+              1547,
+              1547
+            ],
+            [
+              "index",
+              "source_globals/declarations",
+              14,
+              9782,
+              6906,
+              6906
+            ],
+            [
+              "index",
+              "source_globals/expressions",
+              7,
+              4242,
+              4242,
+              4242
+            ],
+            [
+              "index",
+              "source_selections",
+              12,
+              6716,
+              6716,
+              6716
+            ],
+            [
+              "owner-metadata",
+              "<shared or unattributed index/root>",
+              32,
+              12383,
+              10715,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/custom_structs",
+              1,
+              343,
+              343,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/entry_register_seeds",
+              1,
+              384,
+              384,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/function_summaries",
+              1,
+              306,
+              306,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/declarations",
+              1,
+              473,
+              473,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/expressions",
+              1,
+              472,
+              472,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/identifier_contract",
+              1,
+              222,
+              222,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_routine_boundaries/00000000",
+              1,
+              626,
+              626,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_selections",
+              1,
+              381,
+              381,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_type_inputs/Pair",
+              1,
+              211,
+              211,
+              0
+            ]
+          ],
+          "object_categories": {
+            "definition": {
+              "final_auth_bytes": 9519,
+              "initial_auth_bytes": 18679,
+              "objects": 17,
+              "parsed_bytes": 3327
+            },
+            "index": {
+              "final_auth_bytes": 82695,
+              "initial_auth_bytes": 104107,
+              "objects": 159,
+              "parsed_bytes": 76267
+            },
+            "owner-metadata": {
+              "final_auth_bytes": 14133,
+              "initial_auth_bytes": 15801,
+              "objects": 41,
+              "parsed_bytes": 0
+            }
+          },
+          "ordinary_work": {
+            "copied_definition_bytes": 4057,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "owner": "canonical raw owner (no linked/disk views in this witness)",
+          "payload_sha256": "88016e26f1154faa6be9b641617df6c776973b2c3bfc20c40bad5c0fd7d04201",
+          "reference_seconds": 0.49490090800100006,
+          "routine": {
+            "field_offset": 2,
+            "operation": "target.custom_struct_field.remove",
+            "source_end": 6,
+            "source_instruction_offsets": [
+              0,
+              4
+            ],
+            "source_start": 0,
+            "type": "Pair"
+          },
+          "scope": "closed_scalar_type_owners",
+          "semantic_job_work": {
+            "exclusive_lock_held_seconds": 0.09205143700819463,
+            "exclusive_lock_wait_seconds": 9.509897790849209e-05,
+            "filesystem_file_syncs": 39,
+            "immutable_object_written_bytes": 20999,
+            "index_node_lookups": 2085,
+            "index_serialized_bytes": 19960,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 244934,
+            "object_hash_bytes_under_lock": 137466,
+            "object_json_bytes_parsed": 82113
+          },
+          "source_routing": "source-routes-v2",
+          "unrelated": 0
+        },
+        {
+          "admission_detail": {
+            "explicit_authority_seconds": 2.979941200464964e-07,
+            "initial_migration": true,
+            "metadata_observer_seconds": 0.6444314370164648,
+            "open_or_migration_seconds": 23.24390832800418,
+            "work": {
+              "checkpoint_discovery": 1,
+              "decision_history_reads": 2,
+              "history_replay_passes": 0,
+              "whole_member_builds": 0
+            }
+          },
+          "admission_seconds": 23.2439086259983,
+          "browse_seconds": 0.1673810989886988,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "4dbe0fd85063752afab1625f25e3a2ac04165f8b485af65f4716c7680bace723"
+          },
+          "cold_reopen_seconds": 0.4176174869935494,
+          "durable_seconds": 0.37835699401330203,
+          "export_seconds": 3.0988118129898794,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.13945354500901885,
+          "fresh_inverse": true,
+          "logical_frontier": [
+            [
+              "definition",
+              "<shared or unattributed index/root>",
+              7,
+              2650,
+              1717,
+              80
+            ],
+            [
+              "definition",
+              "policy/custom_structs",
+              1,
+              746,
+              373,
+              373
+            ],
+            [
+              "definition",
+              "policy/entry_register_seeds",
+              1,
+              312,
+              156,
+              156
+            ],
+            [
+              "definition",
+              "policy/target_type",
+              1,
+              24,
+              12,
+              12
+            ],
+            [
+              "definition",
+              "source_globals/declarations",
+              2,
+              290,
+              145,
+              145
+            ],
+            [
+              "definition",
+              "source_globals/expressions",
+              1,
+              102,
+              51,
+              51
+            ],
+            [
+              "definition",
+              "source_globals/identifier_contract",
+              1,
+              334,
+              167,
+              167
+            ],
+            [
+              "definition",
+              "source_routine_boundaries/00000000",
+              1,
+              6300,
+              3150,
+              3150
+            ],
+            [
+              "definition",
+              "source_selections",
+              1,
+              1275,
+              425,
+              425
+            ],
+            [
+              "definition",
+              "source_type_inputs/Pair",
+              1,
+              6658,
+              3329,
+              3329
+            ],
+            [
+              "index",
+              "<shared or unattributed index/root>",
+              109,
+              73335,
+              54799,
+              48371
+            ],
+            [
+              "index",
+              "policy/custom_structs",
+              7,
+              4179,
+              4179,
+              4179
+            ],
+            [
+              "index",
+              "policy/entry_register_seeds",
+              7,
+              4306,
+              4306,
+              4306
+            ],
+            [
+              "index",
+              "policy/function_summaries",
+              3,
+              1547,
+              1547,
+              1547
+            ],
+            [
+              "index",
+              "source_globals/declarations",
+              14,
+              9797,
+              6911,
+              6911
+            ],
+            [
+              "index",
+              "source_globals/expressions",
+              7,
+              4242,
+              4242,
+              4242
+            ],
+            [
+              "index",
+              "source_selections",
+              12,
+              6716,
+              6716,
+              6716
+            ],
+            [
+              "owner-metadata",
+              "<shared or unattributed index/root>",
+              32,
+              12497,
+              10829,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/custom_structs",
+              1,
+              343,
+              343,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/entry_register_seeds",
+              1,
+              384,
+              384,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/function_summaries",
+              1,
+              306,
+              306,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/declarations",
+              1,
+              473,
+              473,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/expressions",
+              1,
+              472,
+              472,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/identifier_contract",
+              1,
+              222,
+              222,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_routine_boundaries/00000000",
+              1,
+              626,
+              626,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_selections",
+              1,
+              381,
+              381,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_type_inputs/Pair",
+              1,
+              211,
+              211,
+              0
+            ]
+          ],
+          "object_categories": {
+            "definition": {
+              "final_auth_bytes": 9525,
+              "initial_auth_bytes": 18691,
+              "objects": 17,
+              "parsed_bytes": 7888
+            },
+            "index": {
+              "final_auth_bytes": 82700,
+              "initial_auth_bytes": 104122,
+              "objects": 159,
+              "parsed_bytes": 76272
+            },
+            "owner-metadata": {
+              "final_auth_bytes": 14247,
+              "initial_auth_bytes": 15915,
+              "objects": 41,
+              "parsed_bytes": 0
+            }
+          },
+          "ordinary_work": {
+            "copied_definition_bytes": 4057,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "owner": "canonical raw owner (no linked/disk views in this witness)",
+          "payload_sha256": "dca2423c7e4f20276042b5df1b7e986a9a09cdf4df7ac81f397fe8b18d55f41f",
+          "reference_seconds": 2.8387354709848296,
+          "routine": {
+            "field_offset": 2,
+            "operation": "target.custom_struct_field.remove",
+            "source_end": 6,
+            "source_instruction_offsets": [
+              0,
+              4
+            ],
+            "source_start": 0,
+            "type": "Pair"
+          },
+          "scope": "closed_scalar_type_owners",
+          "semantic_job_work": {
+            "exclusive_lock_held_seconds": 0.0363806170062162,
+            "exclusive_lock_wait_seconds": 9.345600847154856e-05,
+            "filesystem_file_syncs": 39,
+            "immutable_object_written_bytes": 20999,
+            "index_node_lookups": 2085,
+            "index_serialized_bytes": 19965,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 245200,
+            "object_hash_bytes_under_lock": 137602,
+            "object_json_bytes_parsed": 86679
+          },
+          "source_routing": "source-routes-v2",
+          "unrelated": 192
+        }
+      ]
+    },
+    "admitted_before": {
+      "failures": [
+        "object_hash_bytes grows or is unobserved",
+        "object_hash_bytes_under_lock grows or is unobserved",
+        "object_json_bytes_parsed grows or is unobserved"
+      ],
+      "fixed_total_work_status": "red",
+      "full_local_receipt_sha256": "10e991cec0cee15490488aee5640bf126e2f16242ff11e425945fe94059693cb",
+      "samples": [
+        {
+          "admission_detail": {
+            "explicit_authority_seconds": 1.1399970389902592e-07,
+            "initial_migration": true,
+            "metadata_observer_seconds": 0.0415446599945426,
+            "open_or_migration_seconds": 0.7157944820064586,
+            "work": {
+              "checkpoint_discovery": 1,
+              "decision_history_reads": 2,
+              "history_replay_passes": 0,
+              "whole_member_builds": 0
+            }
+          },
+          "admission_seconds": 0.7157945960061625,
+          "browse_seconds": 0.14075421099551022,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b899bdd8408d9c33aeb199f8ee1ac8ccdbac6d99ef77348ce79aaabd5dc42a7f"
+          },
+          "cold_reopen_seconds": 0.18209698202554137,
+          "durable_seconds": 0.43037197401281446,
+          "export_seconds": 0.28673676899052225,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.17623952400754206,
+          "fresh_inverse": true,
+          "logical_frontier": [
+            [
+              "definition",
+              "<shared or unattributed index/root>",
+              7,
+              2650,
+              1717,
+              0
+            ],
+            [
+              "definition",
+              "policy/custom_structs",
+              1,
+              746,
+              373,
+              0
+            ],
+            [
+              "definition",
+              "policy/entry_register_seeds",
+              1,
+              312,
+              156,
+              0
+            ],
+            [
+              "definition",
+              "policy/target_type",
+              1,
+              24,
+              12,
+              0
+            ],
+            [
+              "definition",
+              "source_globals/declarations",
+              2,
+              290,
+              145,
+              0
+            ],
+            [
+              "definition",
+              "source_globals/expressions",
+              1,
+              102,
+              51,
+              0
+            ],
+            [
+              "definition",
+              "source_globals/identifier_contract",
+              1,
+              334,
+              167,
+              0
+            ],
+            [
+              "definition",
+              "source_routine_boundaries/00000000",
+              1,
+              6292,
+              3146,
+              0
+            ],
+            [
+              "definition",
+              "source_selections",
+              1,
+              1275,
+              425,
+              0
+            ],
+            [
+              "definition",
+              "source_type_inputs/Pair",
+              1,
+              6654,
+              3327,
+              3327
+            ],
+            [
+              "index",
+              "<shared or unattributed index/root>",
+              151,
+              102551,
+              81139,
+              74711
+            ],
+            [
+              "index",
+              "policy/custom_structs",
+              2,
+              844,
+              844,
+              844
+            ],
+            [
+              "index",
+              "policy/entry_register_seeds",
+              2,
+              850,
+              850,
+              850
+            ],
+            [
+              "index",
+              "policy/function_summaries",
+              3,
+              1547,
+              1547,
+              1547
+            ],
+            [
+              "index",
+              "source_globals/declarations",
+              2,
+              850,
+              850,
+              850
+            ],
+            [
+              "index",
+              "source_globals/expressions",
+              2,
+              849,
+              849,
+              849
+            ],
+            [
+              "index",
+              "source_selections",
+              12,
+              6716,
+              6716,
+              6716
+            ],
+            [
+              "owner-metadata",
+              "<shared or unattributed index/root>",
+              5,
+              3816,
+              2148,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/facts",
+              1,
+              319,
+              319,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/label_requests",
+              1,
+              214,
+              214,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/labels",
+              1,
+              320,
+              320,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/relative_dispatches",
+              1,
+              219,
+              219,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/spans",
+              1,
+              319,
+              319,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/absolute_code_labels",
+              1,
+              215,
+              215,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/absolute_storage_slots",
+              1,
+              217,
+              217,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/abstract_regions",
+              1,
+              211,
+              211,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/bootblock",
+              1,
+              204,
+              204,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/custom_structs",
+              1,
+              343,
+              343,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/data_block_layouts",
+              1,
+              213,
+              213,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/entry_register_seeds",
+              1,
+              384,
+              384,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/execution_views",
+              1,
+              210,
+              210,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/function_summaries",
+              1,
+              213,
+              213,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/library",
+              1,
+              202,
+              202,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_data_references",
+              1,
+              217,
+              217,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_representations",
+              1,
+              217,
+              217,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_runtime_address_refs",
+              1,
+              222,
+              222,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/resident",
+              1,
+              203,
+              203,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/rsset_layout_regions",
+              1,
+              215,
+              215,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/rsset_use_site_bindings",
+              1,
+              218,
+              218,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_code_entrypoints",
+              1,
+              218,
+              218,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_code_labels",
+              1,
+              213,
+              213,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_entities",
+              1,
+              210,
+              210,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/suppressed_seeded_items",
+              1,
+              218,
+              218,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/target_equates",
+              1,
+              209,
+              209,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/target_type",
+              1,
+              206,
+              206,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/declarations",
+              1,
+              473,
+              473,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/expressions",
+              1,
+              472,
+              472,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/identifier_contract",
+              1,
+              222,
+              222,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/runtime_aliases",
+              1,
+              218,
+              218,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_presentation",
+              1,
+              205,
+              205,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_routine_boundaries/00000000",
+              1,
+              626,
+              626,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_scope_epoch",
+              1,
+              204,
+              204,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_selections",
+              1,
+              381,
+              381,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_type_inputs/Pair",
+              1,
+              211,
+              211,
+              0
+            ]
+          ],
+          "object_categories": {
+            "definition": {
+              "final_auth_bytes": 9519,
+              "initial_auth_bytes": 18679,
+              "objects": 17,
+              "parsed_bytes": 3327
+            },
+            "index": {
+              "final_auth_bytes": 92795,
+              "initial_auth_bytes": 114207,
+              "objects": 174,
+              "parsed_bytes": 86367
+            },
+            "owner-metadata": {
+              "final_auth_bytes": 11529,
+              "initial_auth_bytes": 13197,
+              "objects": 41,
+              "parsed_bytes": 0
+            }
+          },
+          "ordinary_work": {
+            "copied_definition_bytes": 4057,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "owner": "canonical raw owner (no linked/disk views in this witness)",
+          "payload_sha256": "88016e26f1154faa6be9b641617df6c776973b2c3bfc20c40bad5c0fd7d04201",
+          "reference_seconds": 0.3438146850094199,
+          "routine": {
+            "field_offset": 2,
+            "operation": "target.custom_struct_field.remove",
+            "source_end": 6,
+            "source_instruction_offsets": [
+              0,
+              4
+            ],
+            "source_start": 0,
+            "type": "Pair"
+          },
+          "scope": "closed_scalar_type_owners",
+          "semantic_job_work": {
+            "exclusive_lock_held_seconds": 0.04082982600084506,
+            "exclusive_lock_wait_seconds": 0.00014124202425591648,
+            "filesystem_file_syncs": 39,
+            "immutable_object_written_bytes": 20999,
+            "index_node_lookups": 2250,
+            "index_serialized_bytes": 19960,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 259926,
+            "object_hash_bytes_under_lock": 144962,
+            "object_json_bytes_parsed": 92213
+          },
+          "source_routing": "source-routes-v2",
+          "unrelated": 0
+        },
+        {
+          "admission_detail": {
+            "explicit_authority_seconds": 1.20984623208642e-07,
+            "initial_migration": true,
+            "metadata_observer_seconds": 0.5983525280025788,
+            "open_or_migration_seconds": 20.541505043016514,
+            "work": {
+              "checkpoint_discovery": 1,
+              "decision_history_reads": 2,
+              "history_replay_passes": 0,
+              "whole_member_builds": 0
+            }
+          },
+          "admission_seconds": 20.541505164001137,
+          "browse_seconds": 0.1884790360054467,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "4dbe0fd85063752afab1625f25e3a2ac04165f8b485af65f4716c7680bace723"
+          },
+          "cold_reopen_seconds": 0.33467855598428287,
+          "durable_seconds": 0.3901895949966274,
+          "export_seconds": 2.987095392018091,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.15291550298570655,
+          "fresh_inverse": true,
+          "logical_frontier": [
+            [
+              "definition",
+              "<shared or unattributed index/root>",
+              7,
+              2650,
+              1717,
+              80
+            ],
+            [
+              "definition",
+              "policy/custom_structs",
+              1,
+              746,
+              373,
+              373
+            ],
+            [
+              "definition",
+              "policy/entry_register_seeds",
+              1,
+              312,
+              156,
+              156
+            ],
+            [
+              "definition",
+              "policy/target_type",
+              1,
+              24,
+              12,
+              12
+            ],
+            [
+              "definition",
+              "source_globals/declarations",
+              2,
+              290,
+              145,
+              145
+            ],
+            [
+              "definition",
+              "source_globals/expressions",
+              1,
+              102,
+              51,
+              51
+            ],
+            [
+              "definition",
+              "source_globals/identifier_contract",
+              1,
+              334,
+              167,
+              167
+            ],
+            [
+              "definition",
+              "source_routine_boundaries/00000000",
+              1,
+              6300,
+              3150,
+              3150
+            ],
+            [
+              "definition",
+              "source_selections",
+              1,
+              1275,
+              425,
+              425
+            ],
+            [
+              "definition",
+              "source_type_inputs/Pair",
+              1,
+              6658,
+              3329,
+              3329
+            ],
+            [
+              "index",
+              "<shared or unattributed index/root>",
+              156,
+              105951,
+              84529,
+              78101
+            ],
+            [
+              "index",
+              "policy/custom_structs",
+              2,
+              844,
+              844,
+              844
+            ],
+            [
+              "index",
+              "policy/entry_register_seeds",
+              2,
+              850,
+              850,
+              850
+            ],
+            [
+              "index",
+              "policy/function_summaries",
+              3,
+              1547,
+              1547,
+              1547
+            ],
+            [
+              "index",
+              "source_globals/declarations",
+              2,
+              850,
+              850,
+              850
+            ],
+            [
+              "index",
+              "source_globals/expressions",
+              2,
+              849,
+              849,
+              849
+            ],
+            [
+              "index",
+              "source_selections",
+              12,
+              6716,
+              6716,
+              6716
+            ],
+            [
+              "owner-metadata",
+              "<shared or unattributed index/root>",
+              5,
+              3816,
+              2148,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/facts",
+              1,
+              319,
+              319,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/label_requests",
+              1,
+              214,
+              214,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/labels",
+              1,
+              320,
+              320,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/relative_dispatches",
+              1,
+              219,
+              219,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/spans",
+              1,
+              319,
+              319,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/absolute_code_labels",
+              1,
+              215,
+              215,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/absolute_storage_slots",
+              1,
+              217,
+              217,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/abstract_regions",
+              1,
+              211,
+              211,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/bootblock",
+              1,
+              204,
+              204,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/custom_structs",
+              1,
+              343,
+              343,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/data_block_layouts",
+              1,
+              213,
+              213,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/entry_register_seeds",
+              1,
+              384,
+              384,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/execution_views",
+              1,
+              210,
+              210,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/function_summaries",
+              1,
+              213,
+              213,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/library",
+              1,
+              202,
+              202,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_data_references",
+              1,
+              217,
+              217,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_representations",
+              1,
+              217,
+              217,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_runtime_address_refs",
+              1,
+              222,
+              222,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/resident",
+              1,
+              203,
+              203,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/rsset_layout_regions",
+              1,
+              215,
+              215,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/rsset_use_site_bindings",
+              1,
+              218,
+              218,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_code_entrypoints",
+              1,
+              332,
+              332,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_code_labels",
+              1,
+              213,
+              213,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_entities",
+              1,
+              210,
+              210,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/suppressed_seeded_items",
+              1,
+              218,
+              218,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/target_equates",
+              1,
+              209,
+              209,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/target_type",
+              1,
+              206,
+              206,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/declarations",
+              1,
+              473,
+              473,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/expressions",
+              1,
+              472,
+              472,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/identifier_contract",
+              1,
+              222,
+              222,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/runtime_aliases",
+              1,
+              218,
+              218,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_presentation",
+              1,
+              205,
+              205,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_routine_boundaries/00000000",
+              1,
+              626,
+              626,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_scope_epoch",
+              1,
+              204,
+              204,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_selections",
+              1,
+              381,
+              381,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_type_inputs/Pair",
+              1,
+              211,
+              211,
+              0
+            ]
+          ],
+          "object_categories": {
+            "definition": {
+              "final_auth_bytes": 9525,
+              "initial_auth_bytes": 18691,
+              "objects": 17,
+              "parsed_bytes": 7888
+            },
+            "index": {
+              "final_auth_bytes": 96185,
+              "initial_auth_bytes": 117607,
+              "objects": 179,
+              "parsed_bytes": 89757
+            },
+            "owner-metadata": {
+              "final_auth_bytes": 11643,
+              "initial_auth_bytes": 13311,
+              "objects": 41,
+              "parsed_bytes": 0
+            }
+          },
+          "ordinary_work": {
+            "copied_definition_bytes": 4057,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "owner": "canonical raw owner (no linked/disk views in this witness)",
+          "payload_sha256": "dca2423c7e4f20276042b5df1b7e986a9a09cdf4df7ac81f397fe8b18d55f41f",
+          "reference_seconds": 3.059963463980239,
+          "routine": {
+            "field_offset": 2,
+            "operation": "target.custom_struct_field.remove",
+            "source_end": 6,
+            "source_instruction_offsets": [
+              0,
+              4
+            ],
+            "source_start": 0,
+            "type": "Pair"
+          },
+          "scope": "closed_scalar_type_owners",
+          "semantic_job_work": {
+            "exclusive_lock_held_seconds": 0.05627222600742243,
+            "exclusive_lock_wait_seconds": 9.269698057323694e-05,
+            "filesystem_file_syncs": 39,
+            "immutable_object_written_bytes": 20999,
+            "index_node_lookups": 2305,
+            "index_serialized_bytes": 19965,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 266962,
+            "object_hash_bytes_under_lock": 148483,
+            "object_json_bytes_parsed": 100164
+          },
+          "source_routing": "source-routes-v2",
+          "unrelated": 192
+        }
+      ]
+    },
+    "default_before": {
+      "failures": [
+        "object_hash_bytes grows or is unobserved",
+        "object_hash_bytes_under_lock grows or is unobserved",
+        "object_json_bytes_parsed grows or is unobserved"
+      ],
+      "fixed_total_work_status": "red",
+      "full_local_receipt_sha256": "a9be42aeb126b91221dfacdc2a7aa4fe214945f9cce6483c741df1e8189278ba",
+      "samples": [
+        {
+          "admission_detail": {
+            "explicit_authority_seconds": 3.3699325285851955e-07,
+            "initial_migration": true,
+            "metadata_observer_seconds": 0.03629024702240713,
+            "open_or_migration_seconds": 0.6176621580088977,
+            "work": {
+              "checkpoint_discovery": 1,
+              "decision_history_reads": 2,
+              "history_replay_passes": 0,
+              "whole_member_builds": 0
+            }
+          },
+          "admission_seconds": 0.6176624950021505,
+          "browse_seconds": 0.15358845598530024,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b899bdd8408d9c33aeb199f8ee1ac8ccdbac6d99ef77348ce79aaabd5dc42a7f"
+          },
+          "cold_reopen_seconds": 0.3303968209947925,
+          "durable_seconds": 0.463498733995948,
+          "export_seconds": 0.3155688580009155,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.15474787901621312,
+          "fresh_inverse": true,
+          "logical_frontier": [
+            [
+              "definition",
+              "<shared or unattributed index/root>",
+              7,
+              2650,
+              1717,
+              0
+            ],
+            [
+              "definition",
+              "policy/custom_structs",
+              1,
+              746,
+              373,
+              0
+            ],
+            [
+              "definition",
+              "policy/entry_register_seeds",
+              1,
+              312,
+              156,
+              0
+            ],
+            [
+              "definition",
+              "policy/target_type",
+              1,
+              24,
+              12,
+              0
+            ],
+            [
+              "definition",
+              "source_globals/declarations",
+              2,
+              290,
+              145,
+              0
+            ],
+            [
+              "definition",
+              "source_globals/expressions",
+              1,
+              102,
+              51,
+              0
+            ],
+            [
+              "definition",
+              "source_globals/identifier_contract",
+              1,
+              334,
+              167,
+              0
+            ],
+            [
+              "definition",
+              "source_routine_boundaries/00000000",
+              1,
+              6292,
+              3146,
+              0
+            ],
+            [
+              "definition",
+              "source_selections",
+              1,
+              1275,
+              425,
+              0
+            ],
+            [
+              "definition",
+              "source_type_inputs/Pair",
+              1,
+              6654,
+              3327,
+              3327
+            ],
+            [
+              "index",
+              "<shared or unattributed index/root>",
+              217,
+              123784,
+              96049,
+              89621
+            ],
+            [
+              "index",
+              "policy/function_summaries",
+              6,
+              3457,
+              3457,
+              3457
+            ],
+            [
+              "index",
+              "source_selections",
+              9,
+              5662,
+              5662,
+              5662
+            ],
+            [
+              "owner-metadata",
+              "<shared or unattributed index/root>",
+              4,
+              2624,
+              1312,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/facts",
+              1,
+              243,
+              243,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/label_requests",
+              1,
+              152,
+              152,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/labels",
+              1,
+              244,
+              244,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/relative_dispatches",
+              1,
+              157,
+              157,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/spans",
+              1,
+              243,
+              243,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/absolute_code_labels",
+              1,
+              153,
+              153,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/absolute_storage_slots",
+              1,
+              155,
+              155,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/abstract_regions",
+              1,
+              149,
+              149,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/bootblock",
+              1,
+              142,
+              142,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/custom_structs",
+              1,
+              267,
+              267,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/data_block_layouts",
+              1,
+              151,
+              151,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/entry_register_seeds",
+              1,
+              308,
+              308,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/execution_views",
+              1,
+              150,
+              150,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/function_summaries",
+              1,
+              151,
+              151,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/library",
+              1,
+              140,
+              140,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_data_references",
+              1,
+              155,
+              155,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_representations",
+              1,
+              155,
+              155,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_runtime_address_refs",
+              1,
+              160,
+              160,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/resident",
+              1,
+              141,
+              141,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/rsset_layout_regions",
+              1,
+              153,
+              153,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/rsset_use_site_bindings",
+              1,
+              156,
+              156,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_code_entrypoints",
+              1,
+              156,
+              156,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_code_labels",
+              1,
+              151,
+              151,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_entities",
+              1,
+              148,
+              148,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/suppressed_seeded_items",
+              1,
+              156,
+              156,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/target_equates",
+              1,
+              147,
+              147,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/target_type",
+              1,
+              145,
+              145,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/declarations",
+              1,
+              397,
+              397,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/expressions",
+              1,
+              396,
+              396,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/identifier_contract",
+              1,
+              162,
+              162,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/labels",
+              1,
+              261,
+              261,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/runtime_aliases",
+              1,
+              156,
+              156,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_presentation",
+              1,
+              145,
+              145,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_routine_boundaries/00000000",
+              1,
+              550,
+              550,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_scope_epoch",
+              1,
+              144,
+              144,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_selections",
+              1,
+              255,
+              255,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_type_inputs/Pair",
+              1,
+              152,
+              152,
+              0
+            ]
+          ],
+          "object_categories": {
+            "definition": {
+              "final_auth_bytes": 9519,
+              "initial_auth_bytes": 18679,
+              "objects": 17,
+              "parsed_bytes": 3327
+            },
+            "index": {
+              "final_auth_bytes": 105168,
+              "initial_auth_bytes": 132903,
+              "objects": 232,
+              "parsed_bytes": 98740
+            },
+            "owner-metadata": {
+              "final_auth_bytes": 8558,
+              "initial_auth_bytes": 9870,
+              "objects": 41,
+              "parsed_bytes": 0
+            }
+          },
+          "ordinary_work": {
+            "copied_definition_bytes": 4057,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "owner": "canonical raw owner (no linked/disk views in this witness)",
+          "payload_sha256": "88016e26f1154faa6be9b641617df6c776973b2c3bfc20c40bad5c0fd7d04201",
+          "reference_seconds": 0.3661058419966139,
+          "routine": {
+            "field_offset": 2,
+            "operation": "target.custom_struct_field.remove",
+            "source_end": 6,
+            "source_instruction_offsets": [
+              0,
+              4
+            ],
+            "source_start": 0,
+            "type": "Pair"
+          },
+          "scope": "closed_scalar_type_owners",
+          "semantic_job_work": {
+            "exclusive_lock_held_seconds": 0.04712936797295697,
+            "exclusive_lock_wait_seconds": 8.876502397470176e-05,
+            "filesystem_file_syncs": 49,
+            "immutable_object_written_bytes": 26966,
+            "index_node_lookups": 4205,
+            "index_serialized_bytes": 26283,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 284697,
+            "object_hash_bytes_under_lock": 160331,
+            "object_json_bytes_parsed": 104230
+          },
+          "source_routing": "default",
+          "unrelated": 0
+        },
+        {
+          "admission_detail": {
+            "explicit_authority_seconds": 1.6801641322672367e-07,
+            "initial_migration": true,
+            "metadata_observer_seconds": 0.49321103998227045,
+            "open_or_migration_seconds": 11.275319232983747,
+            "work": {
+              "checkpoint_discovery": 1,
+              "decision_history_reads": 2,
+              "history_replay_passes": 0,
+              "whole_member_builds": 0
+            }
+          },
+          "admission_seconds": 11.27531940100016,
+          "browse_seconds": 0.15752137600793503,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "4dbe0fd85063752afab1625f25e3a2ac04165f8b485af65f4716c7680bace723"
+          },
+          "cold_reopen_seconds": 0.29571515301358886,
+          "durable_seconds": 1.0226666690141428,
+          "export_seconds": 3.519686936022481,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.15785064699593931,
+          "fresh_inverse": true,
+          "logical_frontier": [
+            [
+              "definition",
+              "<shared or unattributed index/root>",
+              7,
+              2650,
+              1717,
+              80
+            ],
+            [
+              "definition",
+              "policy/custom_structs",
+              1,
+              746,
+              373,
+              373
+            ],
+            [
+              "definition",
+              "policy/entry_register_seeds",
+              1,
+              312,
+              156,
+              156
+            ],
+            [
+              "definition",
+              "policy/target_type",
+              1,
+              24,
+              12,
+              12
+            ],
+            [
+              "definition",
+              "source_globals/declarations",
+              2,
+              290,
+              145,
+              145
+            ],
+            [
+              "definition",
+              "source_globals/expressions",
+              1,
+              102,
+              51,
+              51
+            ],
+            [
+              "definition",
+              "source_globals/identifier_contract",
+              1,
+              334,
+              167,
+              167
+            ],
+            [
+              "definition",
+              "source_routine_boundaries/00000000",
+              1,
+              6300,
+              3150,
+              3150
+            ],
+            [
+              "definition",
+              "source_selections",
+              1,
+              1275,
+              425,
+              425
+            ],
+            [
+              "definition",
+              "source_type_inputs/Pair",
+              1,
+              6658,
+              3329,
+              3329
+            ],
+            [
+              "index",
+              "<shared or unattributed index/root>",
+              1283,
+              526781,
+              494900,
+              488472
+            ],
+            [
+              "index",
+              "policy/function_summaries",
+              6,
+              3457,
+              3457,
+              3457
+            ],
+            [
+              "index",
+              "source_selections",
+              13,
+              9798,
+              9798,
+              9798
+            ],
+            [
+              "owner-metadata",
+              "<shared or unattributed index/root>",
+              4,
+              2632,
+              1316,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/facts",
+              1,
+              245,
+              245,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/label_requests",
+              1,
+              152,
+              152,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/labels",
+              1,
+              246,
+              246,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/relative_dispatches",
+              1,
+              157,
+              157,
+              0
+            ],
+            [
+              "owner-metadata",
+              "definitions/spans",
+              1,
+              245,
+              245,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/absolute_code_labels",
+              1,
+              153,
+              153,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/absolute_storage_slots",
+              1,
+              155,
+              155,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/abstract_regions",
+              1,
+              149,
+              149,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/bootblock",
+              1,
+              142,
+              142,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/custom_structs",
+              1,
+              267,
+              267,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/data_block_layouts",
+              1,
+              151,
+              151,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/entry_register_seeds",
+              1,
+              308,
+              308,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/execution_views",
+              1,
+              150,
+              150,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/function_summaries",
+              1,
+              151,
+              151,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/library",
+              1,
+              140,
+              140,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_data_references",
+              1,
+              155,
+              155,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_representations",
+              1,
+              155,
+              155,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/manual_runtime_address_refs",
+              1,
+              160,
+              160,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/resident",
+              1,
+              141,
+              141,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/rsset_layout_regions",
+              1,
+              153,
+              153,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/rsset_use_site_bindings",
+              1,
+              156,
+              156,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_code_entrypoints",
+              1,
+              258,
+              258,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_code_labels",
+              1,
+              151,
+              151,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/seeded_entities",
+              1,
+              148,
+              148,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/suppressed_seeded_items",
+              1,
+              156,
+              156,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/target_equates",
+              1,
+              147,
+              147,
+              0
+            ],
+            [
+              "owner-metadata",
+              "policy/target_type",
+              1,
+              145,
+              145,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/declarations",
+              1,
+              399,
+              399,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/expressions",
+              1,
+              396,
+              396,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/identifier_contract",
+              1,
+              162,
+              162,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/labels",
+              1,
+              263,
+              263,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_globals/runtime_aliases",
+              1,
+              156,
+              156,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_presentation",
+              1,
+              145,
+              145,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_routine_boundaries/00000000",
+              1,
+              552,
+              552,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_scope_epoch",
+              1,
+              144,
+              144,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_selections",
+              1,
+              257,
+              257,
+              0
+            ],
+            [
+              "owner-metadata",
+              "source_type_inputs/Pair",
+              1,
+              152,
+              152,
+              0
+            ]
+          ],
+          "object_categories": {
+            "definition": {
+              "final_auth_bytes": 9525,
+              "initial_auth_bytes": 18691,
+              "objects": 17,
+              "parsed_bytes": 7888
+            },
+            "index": {
+              "final_auth_bytes": 508155,
+              "initial_auth_bytes": 540036,
+              "objects": 1302,
+              "parsed_bytes": 501727
+            },
+            "owner-metadata": {
+              "final_auth_bytes": 8678,
+              "initial_auth_bytes": 9994,
+              "objects": 41,
+              "parsed_bytes": 0
+            }
+          },
+          "ordinary_work": {
+            "copied_definition_bytes": 4057,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "owner": "canonical raw owner (no linked/disk views in this witness)",
+          "payload_sha256": "dca2423c7e4f20276042b5df1b7e986a9a09cdf4df7ac81f397fe8b18d55f41f",
+          "reference_seconds": 3.1365708409866784,
+          "routine": {
+            "field_offset": 2,
+            "operation": "target.custom_struct_field.remove",
+            "source_end": 6,
+            "source_instruction_offsets": [
+              0,
+              4
+            ],
+            "source_start": 0,
+            "type": "Pair"
+          },
+          "scope": "closed_scalar_type_owners",
+          "semantic_job_work": {
+            "exclusive_lock_held_seconds": 0.1747213470225688,
+            "exclusive_lock_wait_seconds": 7.053298759274185e-05,
+            "filesystem_file_syncs": 53,
+            "immutable_object_written_bytes": 31106,
+            "index_node_lookups": 20235,
+            "index_serialized_bytes": 30424,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "object_hash_bytes": 1095079,
+            "object_hash_bytes_under_lock": 567595,
+            "object_json_bytes_parsed": 511782
+          },
+          "source_routing": "default",
+          "unrelated": 192
+        }
+      ]
+    }
+  },
+  "native_backend_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "native_rebuilds": 0,
+  "outcome": {
+    "after_growth": {
+      "admitted_parsed_bytes": 4566,
+      "admitted_total_hash_bytes": 266,
+      "admitted_under_lock_hash_bytes": 136
+    },
+    "before_growth": {
+      "admitted_parsed_bytes": 7951,
+      "admitted_total_hash_bytes": 7036,
+      "admitted_under_lock_hash_bytes": 3521
+    },
+    "constant_write_bytes": 20999,
+    "exact_total_work": "red, unchanged assertion",
+    "latency": "Single instrumented samples only:0-root durable430\u2192568ms (worse),192-root390\u2192378ms. No general speed or250ms claim. Admission716/20542ms\u2192854/23244ms includes initial migration/discovery, separately measured; no hidden startup qualification.",
+    "primary_reduction": "qualified narrowly on actual raw save and inverse; clean source/fact oracle agrees at both0/192 inputs",
+    "write_barriers": "39 file syncs per matched ordinary save before and after; none removed"
+  },
+  "process_accounting": {
+    "baseline": "2 red endpoint-profile checks75.76s, same byte payloads and actual save as frozen raw case.",
+    "final_migration_and_refusal": "4 pass9.80s.",
+    "first_safety": "3 pass7.06s.",
+    "focused_trace": "One throwaway probe initially used wrong instruction-row catalog context and failed before save; corrected to the actual target-context normal operation. No full solver/media replay for the probe. Follow-up family observation isolated policy/seeded_code_entrypoints and existing control fingerprints. Probe wall time not separately instrumented.",
+    "history_and_extent": "2 pass6.38s.",
+    "matched_post_and_existing_controls": "1 retained exact-work red plus5 passing label controls58.14s.",
+    "no_iteration_claim": "No repeated integrated suite or native compile; clean full semantic oracles run at matched endpoint checkpoints, not every trace iteration.",
+    "normal_no_rescan_inverse": "1 pass5.54s.",
+    "prerequisite_red": "One admission/fingerprint assertion failed2.92s before implementation."
+  },
+  "proof_boundary": {
+    "admission": "Explicit source-routes-v2 admission records source_dependency_metadata=control-logical-metadata-v1. Old v2/v3 roots remain readable using full fingerprints. Ordinary read does not upgrade. Explicit re-admission authenticates the full old snapshot, compares exact old/new logical dependencies and preserves accepted scalar proofs, then publishes atomically.",
+    "authentication": "Final component/tool authentication, stale parent, object ownership and HEAD guards unchanged. Full snapshot audit recomputes stored identities, including a deliberate false binding.",
+    "cause": "definition_type_scopes.dependencies serializes indexed logical group descriptors. Existing v3 label identity avoids its large scan; other control-proof families still enumerate complete chunk maps.",
+    "reduction": "Existing primary header gains v4 for non-label control-proof families. Existing owner writer captures exactly the old sha(canonical(logical group)) before indexing. Same dependency_identity method consumes it; no second store, derived cache or solver.",
+    "retirement": "v2/v3 reader and whole-fingerprint fallback retained for pre-admission/migration inputs. They cannot be retired before explicit project migration/caller cutover. There is one writer/solver, not a permanent second workflow.",
+    "safety_results": "Missing proof, wrong proof and changed control dependency force the conservative wider path; a refused wider path leaves HEAD unchanged. Normal admitted save+inverse succeeds while canonical serialization of any indexed control family is forbidden. Migration preserves document/proof exactly; old-reader, stale-label, changed-object, history/domain and unassigned-extent controls pass.",
+    "writers": "All existing control-family writes pass through store_group in the single immutable root publisher. Actual control mutations recompute their identity; absent/unknown groups remain separate dependencies, not complete-empty claims."
+  },
+  "schema": "restore-control-metadata-qualification-v1",
+  "separate_open_gates": [
+    "Default mutable/raw path retains prior large fingerprint work; no default admission or authority switch.",
+    "Admitted16-type scoped-diff extra two index objects not claimed fixed: source_globals/declarations is outside this control-dependency capture. Shared physical root alone is not causal proof.",
+    "Residual exact-work and parse growth stays red; no geometry/padding or counter exclusion.",
+    "Actual global label/control writes may require complete metadata identity derivation at their authoritative writer; no new bounded-write claim.",
+    "Cold one-shot/foreground250ms misses, mutable disk authority, disk migration, private pilot and retirement gates unchanged."
+  ],
+  "source_pins": {
+    "amiga_reversing/tools/definition_components.py": "906876ae9bf899513a3223318eb65564e4cce85a0ebc0deb833a1dfa5da78957",
+    "amiga_reversing/tools/definition_group_index.py": "4d0bbb32c85418268a6087a53651dcaa3dcca16e2ddaa716deff03f194ad33cc",
+    "amiga_reversing/tools/definition_source_routing.py": "8d0792c907338009a34e758305bffe5ed36c327b57d8e293a88e151d3dbc459e",
+    "tests/restore_workflow/fixture.py": "7043adc32693bd1969952dc7f9950ee7ff0c8511f815f0e36f52dba267582b0a",
+    "tests/restore_workflow/scaling.py": "0c867a582a4c646188afc7235d0a8393aafeaf1374a0b8040504fc1d4b1920b4",
+    "tests/restore_workflow/scope.py": "180c972b751d2b2b0cd803b8a2df83760783129ea61693963b0b946f5a6518d4",
+    "tests/test_restore_raw_save_frontier.py": "9f285d54ea4e96139502b8c0d237765f63852f30d2017af4a976c073a8b7b9e6"
+  },
+  "tests": {
+    "restore-control-metadata-final-safety.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "4",
+        "time": "9.798"
+      },
+      "sha256": "8db3fbaae5e63fe2fd10a9f58c2b6deb50f8a31985a2e2dde5a46050c226cedb"
+    },
+    "restore-control-metadata-history-safety.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "2",
+        "time": "6.379"
+      },
+      "sha256": "439c24d474bce074a6a69eed7049f7ad79f7725c215f36a27e60382ad1a4b1a1"
+    },
+    "restore-control-metadata-no-rescan.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "1",
+        "time": "5.539"
+      },
+      "sha256": "71f8088ff7ec041d1c2e20e36e79f120a1a4742c5bd82b74b68957ad58947259"
+    },
+    "restore-control-metadata-safety.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "3",
+        "time": "7.057"
+      },
+      "sha256": "38bdd264016cd0280205cbd4b7f1e669cf01cab40015c0d514ce960724e4354b"
+    },
+    "restore-save-frontier-control-identities.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "6",
+        "time": "58.140"
+      },
+      "sha256": "71be6fcf8cc8219b9f169ada4f006b54ad77974bb9b60b94723fb350de269b7e"
+    },
+    "restore-save-frontier-daef09be.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "2",
+        "skipped": "0",
+        "tests": "2",
+        "time": "75.757"
+      },
+      "sha256": "9031013c53cceccc3af30ac9440a9c1dd9d55e2545b485e1387ff9897c2145b2"
+    }
+  },
+  "work_scope": "object_json_bytes_parsed is whole semantic-job work, not lock-only. Initial/final object bytes are actual resource-frame reads/rechecks, including repeated forced writes where observed. Family attribution is observed first-consumer context on a shared physical node, not guessed exclusive semantic ownership; unattributed roots remain explicit."
+}

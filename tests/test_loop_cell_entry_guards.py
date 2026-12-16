@@ -22,6 +22,9 @@ int main(void) {
  M68kLoopCellSummary summary={0}; M68kLoopEntryRoot root={0};
  M68kRenderTypedStoredValue value={0}; M68kRenderTypedState out={0};
  size_t entries[]={0,4},body[]={1,2}; uint32_t ids[]={1};
+ M68kTypedSlotPool *pool=typed_lookup_slots(&lookup);assert(pool);
+ for(size_t i=0;i<5;++i)assert(typed_flow_node_initialize(nodes+i,pool));
+ typed_slot_init(&out,pool);
  storage.kind=M68K_RENDER_TYPED_STORAGE_ABSOLUTE;storage.address=0x3000;
  lookup.typed_storage_slots=&storage;lookup.typed_storage_slot_count=1;
  graph.nodes=nodes;graph.node_count=5;graph.loop_cells=&summary;graph.loop_cell_count=1;
@@ -31,29 +34,31 @@ int main(void) {
  root.kind=M68K_LOOP_ROOT_ADDRESS;root.reg=1;root.address=1;root.raw_count=1;root.raw_values[0]=0x68000;
  nodes[0].has_out=1;nodes[0].platform_out.word_values[2].count=1;
  nodes[0].platform_out.word_values[2].values[0]=7;
- nodes[0].typed_out.addr_regs[1].known=nodes[0].typed_out.addr_regs[1].raw_long_value_known=1;
- nodes[0].typed_out.addr_regs[1].raw_long_value=0x68000;
+ nodes[0].typed_out->addr_regs[1].known=nodes[0].typed_out->addr_regs[1].raw_long_value_known=1;
+ nodes[0].typed_out->addr_regs[1].raw_long_value=0x68000;
  typed_stored_value_set_raw_long(&value,0x60000);value.read_relation=13;
- typed_state_set_memory_cell(&nodes[0].typed_out,1,&value);
+ typed_state_set_memory_cell(nodes[0].typed_out,1,&value);
  typed_flow_refine_loop_cell_edge(&graph,&lookup,2,3,&out);
  assert(typed_state_memory_cell(&out,1)->value.raw_long_value==0x60000);
  assert(!typed_state_memory_cell(&out,1)->value.read_relation);
  /* A new entry value supplies the packet; the original value was not cached. */
  typed_stored_value_set_raw_long(&value,0x61000);value.read_relation=0;
- typed_state_set_memory_cell(&nodes[0].typed_out,1,&value);typed_state_clear_all(&out);
+ typed_state_set_memory_cell(nodes[0].typed_out,1,&value);typed_state_clear_all(&out);
  typed_flow_refine_loop_cell_edge(&graph,&lookup,2,3,&out);
  assert(typed_state_memory_cell(&out,1)->value.raw_long_value==0x61000);
  /* A late widened or unknown address/count cannot borrow the earlier proof. */
- nodes[0].typed_out.addr_regs[1].raw_long_value=0x3000;typed_state_clear_all(&out);
+ nodes[0].typed_out->addr_regs[1].raw_long_value=0x3000;typed_state_clear_all(&out);
  typed_flow_refine_loop_cell_edge(&graph,&lookup,2,3,&out);assert(!out.base_slot_count);
- nodes[0].typed_out.addr_regs[1].raw_long_value=0x68000;
+ nodes[0].typed_out->addr_regs[1].raw_long_value=0x68000;
  nodes[0].platform_out.word_values[2].count=2;typed_state_clear_all(&out);
  typed_flow_refine_loop_cell_edge(&graph,&lookup,2,3,&out);assert(!out.base_slot_count);
  nodes[0].platform_out.word_values[2].count=1;
  nodes[1].is_root=1;typed_flow_refine_loop_cell_edge(&graph,&lookup,2,3,&out);assert(!out.base_slot_count);
  nodes[1].is_root=0;
  /* All real entries must carry the cell. Incompatible joins do not revive it. */
- nodes[4]=nodes[0];nodes[4].typed_out.base_slot_count=0;summary.entry_count=2;
+ M68kTypedNodeSnapshot held={0};assert(!typed_flow_snapshot_node(&held,nodes,pool));
+ assert(!typed_flow_restore_node(nodes+4,&held.node));nodes[4].typed_out->base_slot_count=0;summary.entry_count=2;
+ assert(nodes[0].typed_out->base_slot_count==1);
  typed_flow_refine_loop_cell_edge(&graph,&lookup,2,3,&out);assert(!out.base_slot_count);
  assert(!typed_flow_index_loop_cell_dependencies(&graph));
  assert(graph.loop_cell_dependency_count==2 && graph.loop_cell_dependencies[1].entry==4);
@@ -99,7 +104,7 @@ int main(void) {
       typed_app_base_evidence_meet(a,typed_app_base_evidence_meet(b,c)));
     assert(!typed_app_base_evidence_meet(a,0));
    }
- M68kRenderTypedState ea={0},eb={0};
+ M68kRenderTypedState ea,eb;typed_slot_init(&ea,pool);typed_slot_init(&eb,pool);
  ea.app_addr_regs[3]=(M68kRenderTypedAppAddressValue){1,M68K_APP_SLOT_BASE_REGISTER_STATE,172};
  eb.app_addr_regs[3]=(M68kRenderTypedAppAddressValue){1,M68K_APP_SLOT_BASE_DECLARED_LAYOUT_A6_FALLBACK,172};
  typed_state_merge_into(&ea,&eb,NULL);
@@ -109,7 +114,7 @@ int main(void) {
  /* BYTE predicates may use a containing known LONG; dead or conflicting
   * packets never supply a scalar, and physical read aliases share the span. */
  M68kRenderTypedStorageSlot backing[2]={{0}};M68kRenderLookup bits_lookup={0};
- M68kRenderTypedState bits={0};M68kPrefixScalar words[8]={{0}};
+ M68kRenderTypedState bits;typed_slot_init(&bits,typed_lookup_slots(&bits_lookup));M68kPrefixScalar words[8]={{0}};
  backing[0].kind=backing[1].kind=M68K_RENDER_TYPED_STORAGE_ABSOLUTE;
  backing[0].address=0x1002;backing[1].address=0x1003;
  bits_lookup.typed_storage_slots=backing;bits_lookup.typed_storage_slot_count=2;
@@ -126,7 +131,7 @@ int main(void) {
  typed_state_merge_into(&ea,&eb,NULL);assert(ea.source_snapshot_entry==M68K_TYPED_SOURCE_CONTEXT_IMAGE);
  eb.source_snapshot_entry|=M68K_TYPED_SOURCE_CONTEXT_INITIAL_PREFIX;
  typed_state_merge_into(&ea,&eb,NULL);assert(ea.source_snapshot_entry==M68K_TYPED_SOURCE_CONTEXT_IMAGE);
- return 0;
+ typed_flow_discard_snapshot(&held);m68k_analysis_render_lookup_release_typed_values(&bits_lookup);m68k_analysis_render_lookup_release_typed_values(&lookup);arena_destroy(bits_lookup.arena);arena_destroy(lookup.arena);return 0;
 }''')
     exe=tmp_path/'loop-entry'
     built=subprocess.run([cc,'-Isrc','-D_POSIX_C_SOURCE=200809L','-std=c11','-O0',str(source),str(backend),

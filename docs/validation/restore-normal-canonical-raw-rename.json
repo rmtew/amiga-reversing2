@@ -1,0 +1,499 @@
+{
+  "base_commit": "a9557a96bd5812e2ebfaaa2c350da8cab34f3986",
+  "bounded_source_witness": {
+    "limits": "Counts verified object reads through the existing observer, not hardware cache misses or allocator counts. Index route/auth bytes and full policy data remain included in operation counters.",
+    "negative_control": "Force one real extra authenticated unrelated-source read; the identical observed read-set witness detects it. Observer active and semantic phase presence asserted.",
+    "sizes": [
+      0,
+      64
+    ],
+    "source_payload_extra_reads": [
+      0,
+      0
+    ],
+    "whole_document_calls": [
+      0,
+      0
+    ]
+  },
+  "correctness": [
+    "Actual normal Session/CLI entry inspect and label.rename, no new command",
+    "Exact emitted source and complete canonical definition/use graph against clean full native analysis, independent reopen and exact inverse",
+    "Test-only bijective ID normalization uses definition ownership sites; it drops no source fields, compares actual names and cannot hide missing use/definition output",
+    "Foreground browse and comment save while publication is deterministically gated; selective undo preserves the comment",
+    "Concurrent normal label save claims the same destination namespace; pending save explicitly conflicts and preserves accepted foreground work",
+    "Wrong same-size original and actually corrupted referenced use object refuse through inspect",
+    "Existing omission, duplicate-use, stale physical/nominal origin, foreign owner/namespace, collision and malformed instruction controls retained"
+  ],
+  "engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "file_sha256": {
+    "amiga_reversing/disasm/restoration_current.py": "09c7e3f541c2a0adf45c4766ac208baa6a799bafd3dc2aed8d477d643359e521",
+    "amiga_reversing/disasm/restoration_current_semantics.py": "22aa20736d7e3dac2056b02adbc61230f3f97576dbe2b035864b880ff31da9a2",
+    "amiga_reversing/tools/definition_components.py": "48689d532c97c4855da221e0818e3cd34f72e196741b9b11762ad5c02200810d",
+    "amiga_reversing/tools/source_definition_records.py": "63f20a369672087196e18179810b8925b8b1151c1e5be462eb850c2b6d27e823",
+    "amiga_reversing/tools/source_symbol_program.py": "e333726cfd6cb74d1564dd51b027ca5fa41bd26eb5d591611242219cd0050152",
+    "src/m68k_render_ir.h": "5056c402a1db3e1e0a6699a98655bd4fe1eaf0f84062e2fbcaa4ed988a0f7fee",
+    "src/m68k_source_definitions.c": "57472f5e09a8dc837c45e5dc9253f8eabe42a9790736cef0999973de24c8c93f",
+    "tests/restore_workflow/cases.py": "d9f83e3128e51e8f15c942e665146dd0f09de4f9a5b30d0bce8018d58b9b81af",
+    "tests/test_current_rename_mixed_universe.py": "14471245fc816a2e015e0930cebe3537502e5047729010d8e68261c01ab7aa9b"
+  },
+  "process_accounting": {
+    "focused_iteration_seconds": [
+      6.92,
+      18.65,
+      16.51,
+      36.75
+    ],
+    "freeze_seconds": 136.87,
+    "independent_gate_runs": 1,
+    "independent_gate_seconds": 8.37,
+    "native_build_timing": "Header/API dependent build; separately timed CPU/build stages unavailable. No rebuild of unchanged native code.",
+    "native_builds": 1,
+    "overlap": "Gate dispatched asynchronously; while in flight, traced the shared reducer/three policy snapshot callsites and label-context policy lookup read-only. No gate input mutation; overlap duration not separately instrumented.",
+    "repairs": "First normal fixture reaches the intended whole-policy red. Generic full component proposals have dict chunks; those retain full validation instead of assuming MetadataMap.changed_keys. Both normal data sources and authoritative aliases still validate."
+  },
+  "remaining_work": {
+    "publication": "Whole canonical group read-set and policy groups remain coarse; separate semantic edits may conflict conservatively. Mutable tool authentication still reads the complete image under lock.",
+    "unqualified": [
+      "Total fixed-touch verified bytes/rows and 250 ms normal latency",
+      "General canonical references/planning/type/layout/code semantic writers",
+      "Canonical disk/package/alias producers",
+      "Old engine/project migration and full cutover",
+      "Private game pilot, integrated suite and full compatibility"
+    ],
+    "whole_policy": {
+      "next_boundary": "Reuse the current shared reducer and native nominal policy identity with a certified selected-policy read set; do not replace whole policy hashing/namespace checks with an unproved stamp. This pass deliberately stops before that policy refactor.",
+      "sites": [
+        "source_symbol_program.policy/save_rename: full policy to the existing label reducer",
+        "source_symbol_program.partition_delta: before/after whole-policy validation",
+        "restoration_current._row label context: authored code/data comment lookup",
+        "existing TargetMetadata reducer and semantic policy digest"
+      ],
+      "top_level_rows": [
+        9,
+        73
+      ]
+    }
+  },
+  "representation": {
+    "cold_materialization": "Reconstruct the same portable symbol program for explicit export/full validation, checking namespace/ID aliases, use ownership and counts. No extra source/name truth.",
+    "format": "source-symbol-components-v1",
+    "primary_objects": "One symbol definition object shared by ID and namespace keys in the existing authenticated owner chunk root. Typed use slots grouped by their native owning source record. No second reverse index/cache, service, command or writer.",
+    "publication": "Existing ScopedComponentUpdate/ObjectAccess/root publisher. Replace symbol object, namespace aliases, the selected owned data annotation and existing shared-reducer policy result together. Unchanged references keep stable IDs; no rewrite of unrelated consumers.",
+    "scope": "One existing authored global data-owner label in a raw canonical owner. Comments compose. Namespace/root movement and true conflicts refuse; disjoint semantic rename composition remains conservative.",
+    "selected_read": "Existing source selection/label chunk plus its owned use object and referenced symbol definitions; same native resolver with selected definition membership supplied by the authenticated root. Missing slots, source positions, name shape and widths still check."
+  },
+  "result": "Normal raw canonical browse/rename/reopen/inverse exercised; source payload selection is bounded in the fixed-touch witness. Total work remains red due whole policy and mutable authentication; no bounded-rename or latency qualification.",
+  "schema": "restore-normal-canonical-raw-rename-v1",
+  "tests": {
+    "final_independent_byte": {
+      "command": "PYTHONPATH=. RESTORE_MIXED_RENAME_FINAL_VERIFY=1 python -m pytest 'tests/test_current_rename_mixed_universe.py::test_mixed_producer_rename_has_bounded_total_work[0]' -q",
+      "failed": 1,
+      "passed": 0,
+      "qualification": "Independent exact/framework-exact proof succeeds before exact undo; final assertion intentionally stays red at whole-policy work. One final byte gate, no component-only proof credited as normal route.",
+      "records": [
+        {
+          "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+          "independent_changed_byte_proof": {
+            "exact": true,
+            "framework_exact": true,
+            "receipt_id": "fc5138edab4bb016e185e16ea8933d24a021d7d9fef6298edc64882a52a14f91"
+          },
+          "mixed_rename_work": {
+            "actual_work": {
+              "mixed_rename:GET": {
+                "native_tool_auth_read_bytes": 0,
+                "phase_entries": 6,
+                "route_elapsed_seconds": 0.00018139203893952072
+              },
+              "mixed_rename:inspect": {
+                "index_keys_enumerated": 1,
+                "index_node_lookups": 278,
+                "native_tool_auth_read_bytes": 28909360,
+                "object_hash_bytes": 92218,
+                "object_json_bytes_parsed": 43373,
+                "owner_manifest_serialized_bytes": 1013,
+                "phase_entries": 1,
+                "route_elapsed_seconds": 0.06865979701979086
+              },
+              "mixed_rename:interpret": {
+                "index_keys_enumerated": 2,
+                "index_node_lookups": 535,
+                "native_tool_auth_read_bytes": 28909360,
+                "object_hash_bytes": 92218,
+                "object_json_bytes_parsed": 43373,
+                "owner_manifest_serialized_bytes": 1013,
+                "phase_entries": 1,
+                "route_elapsed_seconds": 0.09073599401745014
+              },
+              "mixed_rename:semantic_job": {
+                "exclusive_lock_held_seconds": 0.06087124900659546,
+                "exclusive_lock_wait_seconds": 3.920399467460811e-05,
+                "immutable_object_written_bytes": 45831,
+                "immutable_objects_created": 67,
+                "index_keys_enumerated": 165,
+                "index_node_lookups": 3925,
+                "native_tool_auth_read_bytes": 28909360,
+                "native_tool_auth_read_bytes_under_lock": 14454680,
+                "object_hash_bytes": 309851,
+                "object_json_bytes_parsed": 124462,
+                "owner_manifest_serialized_bytes": 6234,
+                "owner_metadata_serialized_bytes": 911,
+                "phase_entries": 1,
+                "route_elapsed_seconds": 0.3459203740058001
+              },
+              "mixed_rename:state": {
+                "index_node_lookups": 21,
+                "native_tool_auth_read_bytes": 28909360,
+                "object_hash_bytes": 24836,
+                "object_json_bytes_parsed": 12267,
+                "owner_manifest_serialized_bytes": 1013,
+                "phase_entries": 4,
+                "route_elapsed_seconds": 0.06285734599805437
+              }
+            },
+            "contribution_coverage": {
+              "coverage": "partial",
+              "schema": "native-source-identifiers-v1",
+              "scope": "base-source-records",
+              "unqualified": [
+                "expressions",
+                "declarations",
+                "runtime_aliases",
+                "packaging"
+              ]
+            },
+            "one_time_canonical_admission": {
+              "arrays": 6,
+              "canonical_source_definition_bytes": 5690,
+              "named_source_definition_bytes": 5608,
+              "owned_array_requested_bytes": 22084,
+              "symbols": 6,
+              "uses": 20
+            },
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 0,
+              "accepted_cfg_input_instructions": 0,
+              "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 0,
+              "source_selections_replanned": 0,
+              "top_level_policy_rows_materialized": 9,
+              "whole_owner_document_materialized": false,
+              "whole_policy_materialized": true
+            },
+            "read_set_observer_active": true,
+            "source_records": {
+              "declarations": 5,
+              "expressions": 3,
+              "selections": 5
+            },
+            "unrelated_code": 0,
+            "unrelated_source_payload_reads": 0
+          },
+          "seconds": 7.782,
+          "status": "red"
+        }
+      ],
+      "seconds": 8.37
+    },
+    "focused_freeze": {
+      "command": "PYTHONPATH=. python -m pytest tests/test_current_rename_mixed_universe.py <four existing source emitter/input/DTO/lifetime nodes> tests/test_restore_worker_operation_parity.py -q",
+      "failed": 2,
+      "passed": 19,
+      "records": [
+        {
+          "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+          "mixed_rename_work": {
+            "actual_work": {
+              "mixed_rename:GET": {
+                "native_tool_auth_read_bytes": 0,
+                "phase_entries": 6,
+                "route_elapsed_seconds": 0.00021098897559568286
+              },
+              "mixed_rename:inspect": {
+                "index_keys_enumerated": 1,
+                "index_node_lookups": 278,
+                "native_tool_auth_read_bytes": 28909360,
+                "object_hash_bytes": 92218,
+                "object_json_bytes_parsed": 43373,
+                "owner_manifest_serialized_bytes": 1013,
+                "phase_entries": 1,
+                "route_elapsed_seconds": 0.05459877700195648
+              },
+              "mixed_rename:interpret": {
+                "index_keys_enumerated": 2,
+                "index_node_lookups": 535,
+                "native_tool_auth_read_bytes": 28909360,
+                "object_hash_bytes": 92218,
+                "object_json_bytes_parsed": 43373,
+                "owner_manifest_serialized_bytes": 1013,
+                "phase_entries": 1,
+                "route_elapsed_seconds": 0.06768382602604106
+              },
+              "mixed_rename:semantic_job": {
+                "exclusive_lock_held_seconds": 0.06593837999389507,
+                "exclusive_lock_wait_seconds": 4.727198393084109e-05,
+                "immutable_object_written_bytes": 45831,
+                "immutable_objects_created": 67,
+                "index_keys_enumerated": 165,
+                "index_node_lookups": 3925,
+                "native_tool_auth_read_bytes": 28909360,
+                "native_tool_auth_read_bytes_under_lock": 14454680,
+                "object_hash_bytes": 309851,
+                "object_json_bytes_parsed": 124462,
+                "owner_manifest_serialized_bytes": 6234,
+                "owner_metadata_serialized_bytes": 911,
+                "phase_entries": 1,
+                "route_elapsed_seconds": 0.3413353750074748
+              },
+              "mixed_rename:state": {
+                "index_node_lookups": 21,
+                "native_tool_auth_read_bytes": 28909360,
+                "object_hash_bytes": 24836,
+                "object_json_bytes_parsed": 12267,
+                "owner_manifest_serialized_bytes": 1013,
+                "phase_entries": 4,
+                "route_elapsed_seconds": 0.03547598997829482
+              }
+            },
+            "contribution_coverage": {
+              "coverage": "partial",
+              "schema": "native-source-identifiers-v1",
+              "scope": "base-source-records",
+              "unqualified": [
+                "expressions",
+                "declarations",
+                "runtime_aliases",
+                "packaging"
+              ]
+            },
+            "one_time_canonical_admission": {
+              "arrays": 6,
+              "canonical_source_definition_bytes": 5690,
+              "named_source_definition_bytes": 5608,
+              "owned_array_requested_bytes": 22084,
+              "symbols": 6,
+              "uses": 20
+            },
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 0,
+              "accepted_cfg_input_instructions": 0,
+              "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 0,
+              "source_selections_replanned": 0,
+              "top_level_policy_rows_materialized": 9,
+              "whole_owner_document_materialized": false,
+              "whole_policy_materialized": true
+            },
+            "read_set_observer_active": true,
+            "source_records": {
+              "declarations": 5,
+              "expressions": 3,
+              "selections": 5
+            },
+            "unrelated_code": 0,
+            "unrelated_source_payload_reads": 0
+          },
+          "seconds": 7.501,
+          "status": "red"
+        },
+        {
+          "case": "test_mixed_producer_rename_has_bounded_total_work[64]",
+          "mixed_rename_work": {
+            "actual_work": {
+              "mixed_rename:GET": {
+                "native_tool_auth_read_bytes": 0,
+                "phase_entries": 6,
+                "route_elapsed_seconds": 0.00024969998048618436
+              },
+              "mixed_rename:inspect": {
+                "index_keys_enumerated": 2,
+                "index_node_lookups": 297,
+                "native_tool_auth_read_bytes": 28909360,
+                "object_hash_bytes": 144820,
+                "object_json_bytes_parsed": 70525,
+                "owner_manifest_serialized_bytes": 1014,
+                "phase_entries": 1,
+                "route_elapsed_seconds": 0.08521345499320887
+              },
+              "mixed_rename:interpret": {
+                "index_keys_enumerated": 4,
+                "index_node_lookups": 573,
+                "native_tool_auth_read_bytes": 28909360,
+                "object_hash_bytes": 144820,
+                "object_json_bytes_parsed": 55017,
+                "owner_manifest_serialized_bytes": 1014,
+                "phase_entries": 1,
+                "route_elapsed_seconds": 0.08650731801753864
+              },
+              "mixed_rename:semantic_job": {
+                "exclusive_lock_held_seconds": 0.09760773400194012,
+                "exclusive_lock_wait_seconds": 5.002898979000747e-05,
+                "immutable_object_written_bytes": 49972,
+                "immutable_objects_created": 71,
+                "index_keys_enumerated": 168,
+                "index_node_lookups": 4043,
+                "native_tool_auth_read_bytes": 28909360,
+                "native_tool_auth_read_bytes_under_lock": 14454680,
+                "object_hash_bytes": 379019,
+                "object_json_bytes_parsed": 143080,
+                "owner_manifest_serialized_bytes": 6240,
+                "owner_metadata_serialized_bytes": 916,
+                "phase_entries": 1,
+                "route_elapsed_seconds": 0.5764995899808127
+              },
+              "mixed_rename:state": {
+                "index_node_lookups": 21,
+                "native_tool_auth_read_bytes": 28909360,
+                "object_hash_bytes": 24836,
+                "object_json_bytes_parsed": 12267,
+                "owner_manifest_serialized_bytes": 1014,
+                "phase_entries": 4,
+                "route_elapsed_seconds": 0.05858930599060841
+              }
+            },
+            "contribution_coverage": {
+              "coverage": "partial",
+              "schema": "native-source-identifiers-v1",
+              "scope": "base-source-records",
+              "unqualified": [
+                "expressions",
+                "declarations",
+                "runtime_aliases",
+                "packaging"
+              ]
+            },
+            "one_time_canonical_admission": {
+              "arrays": 6,
+              "canonical_source_definition_bytes": 86619,
+              "named_source_definition_bytes": 95287,
+              "owned_array_requested_bytes": 754756,
+              "symbols": 70,
+              "uses": 148
+            },
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 0,
+              "accepted_cfg_input_instructions": 0,
+              "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 0,
+              "source_selections_replanned": 0,
+              "top_level_policy_rows_materialized": 73,
+              "whole_owner_document_materialized": false,
+              "whole_policy_materialized": true
+            },
+            "read_set_observer_active": true,
+            "source_records": {
+              "declarations": 69,
+              "expressions": 3,
+              "selections": 133
+            },
+            "unrelated_code": 64,
+            "unrelated_source_payload_reads": 0
+          },
+          "seconds": 23.233,
+          "status": "red"
+        },
+        {
+          "case": "test_omitted_data_producer_is_invisible_to_base_contributions_but_not_source_oracle",
+          "seconds": 2.56,
+          "status": "pass"
+        },
+        {
+          "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[False]",
+          "seconds": 10.499,
+          "status": "pass"
+        },
+        {
+          "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[True]",
+          "seconds": 7.61,
+          "status": "pass"
+        },
+        {
+          "case": "test_canonical_native_symbol_program_emits_mixed_owner",
+          "seconds": 2.282,
+          "status": "pass"
+        },
+        {
+          "case": "test_canonical_symbols_save_reopen_and_exact_inverse",
+          "seconds": 16.805,
+          "status": "pass"
+        },
+        {
+          "case": "test_canonical_symbol_program_refuses_omission_collision_and_unsupported_producers",
+          "seconds": 8.062,
+          "status": "pass"
+        },
+        {
+          "case": "test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict[False]",
+          "seconds": 11.068,
+          "status": "pass"
+        },
+        {
+          "case": "test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict[True]",
+          "seconds": 7.98,
+          "status": "pass"
+        },
+        {
+          "case": "test_normal_canonical_read_refuses_corrupt_use_and_changed_original",
+          "seconds": 2.977,
+          "status": "pass"
+        },
+        {
+          "case": "test_source_emitter_reopens_without_analysis_constructor",
+          "seconds": 0.185,
+          "status": "pass"
+        },
+        {
+          "case": "test_source_emitter_same_size_wrong_input_refuses",
+          "seconds": 0.072,
+          "status": "pass"
+        },
+        {
+          "case": "test_instruction_dto_rejects_lossy_or_oversized_fields",
+          "seconds": 0.0,
+          "status": "pass"
+        },
+        {
+          "case": "test_closing_one_view_keeps_shared_sealed_tooling_live",
+          "seconds": 0.157,
+          "status": "pass"
+        },
+        {
+          "case": "test_worker_retained_source_operation_parity[plan-raw]",
+          "seconds": 5.068,
+          "status": "pass"
+        },
+        {
+          "case": "test_worker_retained_source_operation_parity[plan-disk_mutable]",
+          "seconds": 5.652,
+          "status": "pass"
+        },
+        {
+          "case": "test_worker_retained_source_operation_parity[plan-disk_pinned]",
+          "seconds": 5.977,
+          "status": "pass"
+        },
+        {
+          "case": "test_worker_retained_source_operation_parity[diff-raw]",
+          "seconds": 5.47,
+          "status": "pass"
+        },
+        {
+          "case": "test_worker_retained_source_operation_parity[diff-disk_mutable]",
+          "seconds": 6.114,
+          "status": "pass"
+        },
+        {
+          "case": "test_worker_retained_source_operation_parity[diff-disk_pinned]",
+          "seconds": 6.164,
+          "status": "pass"
+        }
+      ],
+      "scope": "Focused normal-route, native/source and worker controls, not the integrated suite or full compatibility suite.",
+      "seconds": 136.87
+    }
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "base_commit": "62f006dda3ca3aafd41e7964304950734a66bdd7",
+  "boundaries": [
+    "draft only",
+    "no private media",
+    "no defaults/main/targets/Pandora changes",
+    "no merge"
+  ],
+  "engine_sha256": "9f875721344efc25b48cbbdbd74c301d5865e4d2a5292cebbba7e5588eeeb879",
+  "expected_exit": 1,
+  "expected_summary": {
+    "failed": 2,
+    "passed": 2
+  },
+  "gate": "single_callee_semantic_edit_invalidates_canonical_caller",
+  "iteration_accounting": {
+    "final_red_and_two_controls_seconds": 12.15,
+    "first_single_red_seconds": 3.76,
+    "full_media_oracles": 0,
+    "integrated_runs": 0,
+    "intermediate_two_arm_red_and_native_control_seconds": 7.94,
+    "native_compiles": 0,
+    "native_control_cumulative_seconds": 0.12154889601515606,
+    "preserved_normal_controls_seconds": 9.79,
+    "probe_repair": "Initial throwaway direct-metadata probe omitted required results. Added canonical empty results and a valid local positive control before attributing either refusal to section/extent limits.",
+    "publication_observer_first_seconds": 4.84,
+    "reason_no_frozen_byte_oracle": "Required semantic import refuses before an accepted changed subject exists; no fake final frozen export or repeated unchanged disk run."
+  },
+  "native_interface": {
+    "call_resolution": "configured summary lookup requires object section + source entry; local raw object has one section",
+    "existing_callback_direction": "definition IO has facts/spans and dependency output sink; no callable input provider",
+    "foreign_section_control": "hunk 1 refuses source-file section bounds",
+    "positive_control": "valid local entry-0 summary parses; actual external JSR stays unknown in native kind-13 call observation",
+    "publication": "ProjectOwnerStore._publish_component_head replaces self.owner only; semantic action inverse names a single child owner pair",
+    "translated_offset_control": "local offset 8192 refuses source-file entry bounds; not used as a solution"
+  },
+  "next_coherent_cut": [
+    "authenticated owner-qualified callable input shared by full and accepted-CFG transfer, including absent/unknown lookup recording",
+    "native selection at original caller site consumes canonical callee effect through existing transfer; no fabricated local target or copied source text",
+    "prepare dependent caller and callee immutable components off lock; validate complete semantic read set and atomically replace one project root",
+    "use same multi-owner delta for inverse and certificates; disjoint lexical saves compose, relevant caller/contract changes conflict"
+  ],
+  "preserved_checks": {
+    "bounded_local_matrix": "unchanged implementation; prior 62f006dd passing five-row receipt retained, no rerun just for this test-only checkpoint",
+    "integrated_baseline": "46/52 unchanged, not rerun",
+    "private_inputs": false,
+    "production_changed": false,
+    "refusal_and_owner_local_overlap": "three preserved normal-route controls pass separately; no cross-owner semantic credit"
+  },
+  "preserved_normal_route_controls": [
+    {
+      "case": "test_external_summary_target_cannot_be_silently_rebound",
+      "seconds": 2.879,
+      "status": "pass"
+    },
+    {
+      "case": "test_external_callee_edit_overlap_and_real_conflict[caller_note]",
+      "seconds": 3.096,
+      "status": "pass"
+    },
+    {
+      "case": "test_external_callee_edit_overlap_and_real_conflict[callee_summary]",
+      "seconds": 3.38,
+      "status": "pass"
+    }
+  ],
+  "proved_before_first_refusal": [
+    "normal public disk admission and callee contract saves",
+    "identical callee bytes/summary/runtime address in distinct canonical owner",
+    "caller remains numeric with no imported contract",
+    "fresh full native no-import baseline equals saved definitions, source decisions and dependency rows"
+  ],
+  "reproduce": "PYTHONPATH=. python -m pytest -q tests/test_current_component_composition.py::test_one_callee_edit_retracts_foreign_caller_and_previous_certificate tests/test_current_component_composition.py::test_native_callable_interface_cannot_substitute_a_foreign_section tests/test_current_component_composition.py::test_coupled_publication_observer_detects_real_partial_head_attempt -o junit_family=legacy --junitxml=/tmp/canonical-callable.xml",
+  "results": [
+    {
+      "case": "test_one_callee_edit_retracts_foreign_caller_and_previous_certificate[caller_note]",
+      "failure": "Failed: required canonical callable import is unsupported; semantic completeness remains RED: semantic propagation: unsupported function summary parameters; cross-owner imports require an explicit supported contract",
+      "properties": {
+        "first_blocker": "semantic propagation: unsupported function summary parameters; cross-owner imports require an explicit supported contract",
+        "required_callable_import": {
+          "call_site": 0,
+          "callable_kind": "import",
+          "callee": {
+            "canonical_owner": "overlay",
+            "entry_offset": 0,
+            "function_summary_id": "catalog-function-summary-entry-h0-00000000"
+          },
+          "hunk": 0
+        },
+        "unexecuted_checks": [
+          "foreign caller add/retraction",
+          "clean imported-input oracle",
+          "atomic two-owner publication",
+          "independent foreground composition",
+          "stale caller certificate",
+          "same-address wrong-owner certificate",
+          "material caller dependency conflict",
+          "fresh imported reopen",
+          "coupled inverse",
+          "import inverse",
+          "frozen byte oracle"
+        ]
+      },
+      "seconds": 3.633,
+      "status": "fail"
+    },
+    {
+      "case": "test_one_callee_edit_retracts_foreign_caller_and_previous_certificate[caller_type]",
+      "failure": "Failed: required canonical callable import is unsupported; semantic completeness remains RED: semantic propagation: unsupported function summary parameters; cross-owner imports require an explicit supported contract",
+      "properties": {
+        "first_blocker": "semantic propagation: unsupported function summary parameters; cross-owner imports require an explicit supported contract",
+        "required_callable_import": {
+          "call_site": 0,
+          "callable_kind": "import",
+          "callee": {
+            "canonical_owner": "overlay",
+            "entry_offset": 0,
+            "function_summary_id": "catalog-function-summary-entry-h0-00000000"
+          },
+          "hunk": 0
+        },
+        "unexecuted_checks": [
+          "foreign caller add/retraction",
+          "clean imported-input oracle",
+          "atomic two-owner publication",
+          "independent foreground composition",
+          "stale caller certificate",
+          "same-address wrong-owner certificate",
+          "material caller dependency conflict",
+          "fresh imported reopen",
+          "coupled inverse",
+          "import inverse",
+          "frozen byte oracle"
+        ]
+      },
+      "seconds": 3.357,
+      "status": "fail"
+    },
+    {
+      "case": "test_native_callable_interface_cannot_substitute_a_foreign_section",
+      "properties": {
+        "native_interface_0_0": {
+          "caller_field": false,
+          "external_target_known": false,
+          "metadata_accepted": true,
+          "seconds": 0.048311169986845925
+        },
+        "native_interface_0_8192": {
+          "refusal": "entry offset is out of range",
+          "seconds": 0.038502947019878775
+        },
+        "native_interface_1_0": {
+          "refusal": "hunk is out of range",
+          "seconds": 0.03473477900843136
+        }
+      },
+      "seconds": 1.125,
+      "status": "pass"
+    },
+    {
+      "case": "test_coupled_publication_observer_detects_real_partial_head_attempt",
+      "properties": {},
+      "seconds": 3.535,
+      "status": "pass"
+    }
+  ],
+  "schema": "restore-canonical-callable-semantic-red-v1",
+  "source_files": {
+    "amiga_reversing/disasm/manual_action_catalog.py": "89668185bf435efa651e2709ea860488778f55d120fe805fdc11091ce157f5ee",
+    "amiga_reversing/disasm/restoration_current_disk.py": "e4358fa8d1599eda991d7cf145216b0098f2cba1a413b3fa6f1d4dc4c8e2973e",
+    "amiga_reversing/disasm/restoration_current_semantics.py": "772fa98acd49fa753d80251f4fa05a5eed9b8ddde0dcb99b127b2077be2b6f8e",
+    "amiga_reversing/tools/definition_checkpoint.py": "71d3099f33d307af3c94093eb1a35e72206cd5b88184a7a2295584ef22123ac5",
+    "amiga_reversing/tools/definition_projects.py": "1806f4f8d092794dbf2cdb95bd7002c4a8a5acfba5611606d4adf8db65af157d",
+    "src/m68k_analysis_facts_v2.h": "038744746bf2f48d8fe035de8c8ea7a4ec7146993b643060652d463d09b56359",
+    "src/m68k_analysis_render_lookup.c": "2fb811b82029aac92ede7ffd56040e94a85fdb36718c6805ffd16e0c27b8ada2",
+    "src/m68k_ir.h": "121ecdb33e2c366b9a2f6557bc36c6b94af687d375725f71fa38c56a87d92791",
+    "src/m68k_render_lookup_internal.h": "04847dfe707ab68e89de457d1b06aaea15a39992ef58b447e3efc75d961f3d85",
+    "src/platform_file_lib.c": "0dcea7ec2ce970460ccae94b276362c1723ee793651f231a9e0393e6fe67364e",
+    "tests/test_current_component_composition.py": "1b31b129c65568f731068c949e8225c410c4f19195aa6572bb2fcb91200b32f3"
+  },
+  "status": "fail_unsupported_import",
+  "test_revision_note": "Exact final test source was run. All assertions after the failed import admission remain unexecuted; the native interface and publication observer controls are separate passes.",
+  "unqualified": [
+    "new import admission",
+    "semantic caller add/retraction/clean imported oracle",
+    "atomic dependent owner save",
+    "cross-owner foreground/conflict cases",
+    "stale caller proof and wrong-owner identical proof",
+    "fresh imported reopen and inverse",
+    "final frozen media proof"
+  ],
+  "wall_seconds": 12.15
+}

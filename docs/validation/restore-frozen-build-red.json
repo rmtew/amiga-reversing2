@@ -1,0 +1,31 @@
+{
+  "schema": "restore-frozen-build-red-v1",
+  "implementation_base": "6fb3f89276ae5090fe60d24c566a6d4a0bf3ca6c",
+  "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case retained_frozen_build --receipt PRIVATE_RESULT.json",
+  "receipt_sha256": "59d7df7287a978be153ad87a845a6863fee80787eb576807620ed3d1d422eaff",
+  "correctness": "fail",
+  "reason": "OperationRefusal: build: exact disk member_id required",
+  "total_seconds": 4.351612433005357,
+  "contract_tests": "29 passed",
+  "limits": [
+    "Synthetic test-first baseline only.",
+    "Prior 45 scenario results retained, not rerun here.",
+    "Regenerate remains unqualified; no replacement dispatch credit.",
+    "All prior latency and native copied-range blockers remain."
+  ],
+  "fixture_corrections": {
+    "first_candidate": "First implementation reached real output, but the test expected .adf instead of the canonical byte_ranges .img suffix. No green credit was taken.",
+    "counter_check": "Fresh-process counters are now asserted only after child shutdown returns actual counts, rather than while the result dictionary is still empty.",
+    "red_recheck": {
+      "sha256": "f3132c981072a3e18da87535866d284be9e0aeed5e5caa61ad05f47bf34b15f9",
+      "reason": "OperationRefusal: build: exact disk member_id required"
+    },
+    "negative_oracle_controls": [
+      "media bytes",
+      "native/vasm file disagreement",
+      "wrong persisted revision",
+      "missing independent re-decode",
+      "wrong linked owner"
+    ]
+  }
+}

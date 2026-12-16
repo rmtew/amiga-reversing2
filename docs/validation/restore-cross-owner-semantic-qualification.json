@@ -1,0 +1,629 @@
+{
+  "base_commit": "4ea3f95ccc6a47390d35bfd14f398f91208e9199",
+  "baseline": [
+    {
+      "case": "test_external_canonical_call_cannot_claim_semantic_completeness",
+      "failure": "KeyError: 'analysis_scope'",
+      "seconds": 1.94,
+      "status": "fail"
+    },
+    {
+      "case": "test_external_summary_target_cannot_be_silently_rebound",
+      "failure": "Failed: DID NOT RAISE <class 'tests.restore_workflow.cases.OperationRefusal'>",
+      "seconds": 2.434,
+      "status": "fail"
+    }
+  ],
+  "baseline_test_sha256": "52d46a80db637cd2f2c869c0b7aea7dc5328007b88193d7eb1305f26e1f1921a",
+  "bounded_local_samples": [
+    {
+      "observed": {
+        "index_node_lookups": 13475,
+        "input_definition_validation_calls": 0,
+        "object_hash_bytes": 762931,
+        "object_json_bytes_parsed": 131490,
+        "project_owner_revision_checks": 4
+      },
+      "seconds": 0.5071043680072762,
+      "unrelated_links": 0,
+      "unrelated_owners": 0,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    },
+    {
+      "observed": {
+        "index_node_lookups": 13477,
+        "input_definition_validation_calls": 0,
+        "object_hash_bytes": 765520,
+        "object_json_bytes_parsed": 132118,
+        "project_owner_revision_checks": 4
+      },
+      "seconds": 0.6555490710015874,
+      "unrelated_links": 0,
+      "unrelated_owners": 8,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    },
+    {
+      "observed": {
+        "index_node_lookups": 13477,
+        "input_definition_validation_calls": 0,
+        "object_hash_bytes": 765520,
+        "object_json_bytes_parsed": 132118,
+        "project_owner_revision_checks": 4
+      },
+      "seconds": 0.5382117109838873,
+      "unrelated_links": 0,
+      "unrelated_owners": 32,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    },
+    {
+      "observed": {
+        "index_node_lookups": 13475,
+        "input_definition_validation_calls": 0,
+        "object_hash_bytes": 762931,
+        "object_json_bytes_parsed": 131490,
+        "project_owner_revision_checks": 4
+      },
+      "seconds": 0.5216904429835267,
+      "unrelated_links": 8,
+      "unrelated_owners": 0,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    },
+    {
+      "observed": {
+        "index_node_lookups": 13475,
+        "input_definition_validation_calls": 0,
+        "object_hash_bytes": 762931,
+        "object_json_bytes_parsed": 131490,
+        "project_owner_revision_checks": 4
+      },
+      "seconds": 0.5485727640043478,
+      "unrelated_links": 32,
+      "unrelated_owners": 0,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    }
+  ],
+  "checks": {
+    "actual_external_caller_operand": "numeric_conservative_before_and_after",
+    "atomic_batch_no_partial_note": "pass",
+    "bounded_local_matrix": "pass_separately",
+    "callee_local_effect_save_reopen_inverse": "pass",
+    "cross_owner_semantic_propagation": "unsupported_not_qualified",
+    "event_gated_disjoint_caller_note": "accepted_without_whole_job_retry",
+    "genuine_overlapping_callee_contract": "explicit_conflict",
+    "silent_foreign_summary_rebinding": "fixed_shared_converter_refusal",
+    "stale_or_omitted_callee_certificate": "refused"
+  },
+  "engine_sha256": "9f875721344efc25b48cbbdbd74c301d5865e4d2a5292cebbba7e5588eeeb879",
+  "focused_results": {
+    "bounded_local_verification_matrix": [
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[0-0]",
+        "properties": {},
+        "seconds": 3.152,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[8-0]",
+        "properties": {},
+        "seconds": 5.183,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[32-0]",
+        "properties": {},
+        "seconds": 10.918,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[0-8]",
+        "properties": {},
+        "seconds": 2.924,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[0-32]",
+        "properties": {},
+        "seconds": 3.49,
+        "status": "pass"
+      }
+    ],
+    "concurrent_callee_conflict": [
+      {
+        "case": "test_external_callee_edit_overlap_and_real_conflict[callee_summary]",
+        "properties": {
+          "foreground_completed_before_release_seconds": "0.43953800800954923"
+        },
+        "seconds": 3.213,
+        "status": "pass"
+      }
+    ],
+    "disjoint_caller_note": [
+      {
+        "case": "test_external_callee_edit_overlap_and_real_conflict[caller_note]",
+        "properties": {
+          "foreground_completed_before_release_seconds": "0.44049680698662996"
+        },
+        "seconds": 4.546,
+        "status": "pass"
+      }
+    ],
+    "existing_owner_local_raw_disk_call_contracts": [
+      {
+        "case": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]",
+        "properties": {
+          "bounded_preflight_refusal": null,
+          "code": 0,
+          "disk": false,
+          "region_preflight_refusal": null,
+          "seconds": 0.8005321649834514,
+          "storage": 0
+        },
+        "seconds": 12.009,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]",
+        "properties": {
+          "bounded_preflight_refusal": null,
+          "code": 0,
+          "disk": true,
+          "region_preflight_refusal": null,
+          "seconds": 0.9306716299906839,
+          "storage": 0
+        },
+        "seconds": 14.77,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[32-0-False]",
+        "properties": {
+          "bounded_preflight_refusal": null,
+          "code": 32,
+          "disk": false,
+          "region_preflight_refusal": null,
+          "seconds": 1.0134605380007997,
+          "storage": 0
+        },
+        "seconds": 18.405,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[32-0-True]",
+        "properties": {
+          "bounded_preflight_refusal": null,
+          "code": 32,
+          "disk": true,
+          "region_preflight_refusal": null,
+          "seconds": 0.7032676680246368,
+          "storage": 0
+        },
+        "seconds": 22.234,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-32-False]",
+        "properties": {
+          "bounded_preflight_refusal": null,
+          "code": 0,
+          "disk": false,
+          "region_preflight_refusal": null,
+          "seconds": 0.7848312100104522,
+          "storage": 32
+        },
+        "seconds": 10.844,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-32-True]",
+        "properties": {
+          "bounded_preflight_refusal": null,
+          "code": 0,
+          "disk": true,
+          "region_preflight_refusal": null,
+          "seconds": 0.9127634720061906,
+          "storage": 32
+        },
+        "seconds": 14.481,
+        "status": "pass"
+      }
+    ],
+    "external_call_and_atomic_refusal": [
+      {
+        "case": "test_external_summary_target_cannot_be_silently_rebound",
+        "properties": {},
+        "seconds": 3.116,
+        "status": "pass"
+      },
+      {
+        "case": "test_external_canonical_call_cannot_claim_semantic_completeness",
+        "properties": {
+          "external_call": "[{'bytes': '4eb900003000', 'operand_facts': [{'absolute_address': 12288, 'access': 'branch_target', 'base_register': None, 'bulk_transfer': False, 'direct_register': None, 'displacement': 0, 'displacement_known': True, 'ea_shape_id': 7, 'ea_update': 0, 'immediate_value': None, 'index_register': None, 'indexed': False, 'memory': True, 'operand_index': 0, 'pc_relative': False, 'register_list': [], 'width_bytes': 4}], 'section_index': 0, 'size': 6, 'source_offset': 0, 'text': 'jsr $00003000.l', 'typed_accesses_available': False, 'unknowns': ['Optional native diagnostics are not loaded by this source view.']}]",
+          "external_consumer": "[{'bytes': '30280002', 'operand_facts': [{'absolute_address': None, 'access': 'memory_read', 'base_register': 'A0', 'bulk_transfer': False, 'direct_register': None, 'displacement': 2, 'displacement_known': True, 'ea_shape_id': 4, 'ea_update': 0, 'immediate_value': None, 'index_register': None, 'indexed': False, 'memory': True, 'operand_index': 0, 'pc_relative': False, 'register_list': [], 'width_bytes': 2}, {'absolute_address': None, 'access': 'register_write', 'base_register': None, 'bulk_transfer': False, 'direct_register': 'D0', 'displacement': 0, 'displacement_known': True, 'ea_shape_id': 0, 'ea_update': 0, 'immediate_value': None, 'index_register': None, 'indexed': False, 'memory': False, 'operand_index': 1, 'pc_relative': False, 'register_list': [], 'width_bytes': 2}], 'section_index': 0, 'size': 4, 'source_offset': 6, 'text': 'move.w $0002(a0),d0', 'typed_accesses_available': False, 'unknowns': ['Optional native diagnostics are not loaded by this source view.']}]",
+          "independent_full_oracle_seconds": "0.3764124950102996"
+        },
+        "seconds": 5.151,
+        "status": "pass"
+      }
+    ],
+    "shared_summary_converter_compatibility": [
+      {
+        "case": "test_catalog_preserves_effects_results_and_note_without_aliasing_parameters",
+        "properties": {},
+        "seconds": 0.01,
+        "status": "pass"
+      },
+      {
+        "case": "test_catalog_rejects_incomplete_or_inconsistent_contracts[partial]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_catalog_rejects_incomplete_or_inconsistent_contracts[duplicate]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_catalog_rejects_incomplete_or_inconsistent_contracts[unknown_member]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_catalog_rejects_incomplete_or_inconsistent_contracts[bad_result]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_catalog_rejects_incomplete_or_inconsistent_contracts[bad_note]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_command_contract_replays_through_metadata_and_native_reader",
+        "properties": {},
+        "seconds": 0.252,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_reject_a_final_nonobject_member[registers]",
+        "properties": {},
+        "seconds": 0.028,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_reject_a_final_nonobject_member[memory]",
+        "properties": {},
+        "seconds": 0.03,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_reject_a_final_nonobject_member[escapes]",
+        "properties": {},
+        "seconds": 0.028,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_reject_a_final_nonobject_member[results]",
+        "properties": {},
+        "seconds": 0.028,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_reject_a_final_nonobject_member[inputs]",
+        "properties": {},
+        "seconds": 0.032,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_accept_whitespace_without_losing_members[None]",
+        "properties": {},
+        "seconds": 0.02,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_accept_whitespace_without_losing_members[0]",
+        "properties": {},
+        "seconds": 0.015,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_accept_whitespace_without_losing_members[2]",
+        "properties": {},
+        "seconds": 0.02,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_accept_whitespace_without_losing_members[4]",
+        "properties": {},
+        "seconds": 0.048,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_contract_arrays_accept_whitespace_without_losing_members[\\t]",
+        "properties": {},
+        "seconds": 0.016,
+        "status": "pass"
+      },
+      {
+        "case": "test_zero_input_effect_summary_rejects_a_nonexistent_identity_result",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_zero_input_effect_summary_survives_catalog_history_and_native_projection",
+        "properties": {},
+        "seconds": 0.044,
+        "status": "pass"
+      },
+      {
+        "case": "test_saved_loaded_pointer_requires_explicit_identity_result[0-False]",
+        "properties": {},
+        "seconds": 0.062,
+        "status": "pass"
+      },
+      {
+        "case": "test_saved_loaded_pointer_requires_explicit_identity_result[0-True]",
+        "properties": {},
+        "seconds": 0.065,
+        "status": "pass"
+      },
+      {
+        "case": "test_saved_loaded_pointer_requires_explicit_identity_result[2-False]",
+        "properties": {},
+        "seconds": 0.062,
+        "status": "pass"
+      },
+      {
+        "case": "test_saved_loaded_pointer_requires_explicit_identity_result[2-True]",
+        "properties": {},
+        "seconds": 0.067,
+        "status": "pass"
+      },
+      {
+        "case": "test_saved_loaded_pointer_requires_explicit_identity_result[4-False]",
+        "properties": {},
+        "seconds": 0.082,
+        "status": "pass"
+      },
+      {
+        "case": "test_saved_loaded_pointer_requires_explicit_identity_result[4-True]",
+        "properties": {},
+        "seconds": 0.064,
+        "status": "pass"
+      },
+      {
+        "case": "test_type_neutral_catalog_rejects_bad_locations_or_pointee_claims[location0-extra0]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_type_neutral_catalog_rejects_bad_locations_or_pointee_claims[location1-extra1]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_type_neutral_catalog_rejects_bad_locations_or_pointee_claims[location2-extra2]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_type_neutral_catalog_rejects_bad_locations_or_pointee_claims[location3-extra3]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_type_neutral_catalog_rejects_bad_locations_or_pointee_claims[location4-extra4]",
+        "properties": {},
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_native_tuple_reader_rejects_a_final_nonstring_member",
+        "properties": {},
+        "seconds": 0.013,
+        "status": "pass"
+      }
+    ]
+  },
+  "frozen_independent_oracle": {
+    "analysis_scope": "canonical_owner_local",
+    "coverage": {
+      "complete": true,
+      "direct_placements": 3,
+      "independent_redecode": true,
+      "linked_placements": 1
+    },
+    "cross_owner_semantic_completeness": "not_verified",
+    "exact": true,
+    "media": {
+      "custom": {
+        "sha256": "0cbc0ab1bdfe8bf85794b0e0472869a8fd3ff8310bcee0598ad3e0ce9bbbf65c",
+        "whole_file_exact": true
+      },
+      "dos": {
+        "sha256": "3250f2d79ab4cb5df7221b3d866e7aa95de976af4fd6bb3fa61c27d43632f3fe",
+        "whole_file_exact": true
+      }
+    },
+    "members": {
+      "main": {
+        "bytes": 12,
+        "kind": "independent_assembly",
+        "sha256": "c670ddfc8b801dccd5f4daec68f20ae304b9e76af874e2fa98001f7015d313fb"
+      },
+      "overlay": {
+        "bytes": 6,
+        "kind": "independent_assembly",
+        "sha256": "ad85bc351d01b27d5f06f9056a698fb3d563580fdc5bdcffe84afd5411f7d6a2"
+      },
+      "palette": {
+        "bytes": 4,
+        "kind": "independent_assembly",
+        "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a"
+      },
+      "return_view": {
+        "bytes": 2,
+        "kind": "assembled_owner_slice",
+        "sha256": "1ceeabf0c6a5a30bad12cdac0e3ab015a7188a42e6aebb556aad00bb9cd693ad"
+      }
+    },
+    "receipt_id": "ab3cc8a77a07ce4ee5a1f16a1d038b9799669b4bbd4a057a94a2e24cfef046c5",
+    "source_package_sha256": "770000d8090ea634e3566c4f10b6f1760c5242cec834bf5da8c90800e7a1cacd",
+    "subject_revision": "7d4c6841e1c79f24b9a1113530ed91d8ac79ba2d35161fa2522ab0cbccbda47f"
+  },
+  "implementation_files": {
+    "amiga_reversing/disasm/manual_action_catalog.py": "89668185bf435efa651e2709ea860488778f55d120fe805fdc11091ce157f5ee",
+    "amiga_reversing/disasm/restoration_current_disk.py": "e4358fa8d1599eda991d7cf145216b0098f2cba1a413b3fa6f1d4dc4c8e2973e",
+    "tests/test_current_component_composition.py": "21115570d32105dd275d9df0f14b15766d79806675bf1c30a18ccb7142b82df9"
+  },
+  "iteration_accounting": {
+    "baseline_red_tests": 2,
+    "fixture_repair": "Caller note initially reused callee source evidence and correctly refused. Changed to exact caller row; only that failed arm rerun. No assertion or product guard weakened.",
+    "focused_clean_semantic_reference_cases": 6,
+    "independent_full_media_oracles": 1,
+    "integrated_runs": 0,
+    "native_compiles": 0,
+    "observed_seconds": {
+      "catalog_compatibility": 1.35,
+      "corrected_disjoint_overlap": 5.41,
+      "existing_call_contract_clean_controls": 93.11,
+      "external_green_with_final_oracle": 8.69,
+      "initial_scope_red": 2.39,
+      "local_matrix": 25.98,
+      "overlap_pair_with_fixture_failure": 5.87,
+      "silent_rebinding_red": 2.85
+    },
+    "performance_claim": "No new latency-budget or speedup qualification. Event-gated progress is deterministic; measured foreground pair about 0.44 s.",
+    "setup_and_admission_separate_seconds": "not separately instrumented in these cases; included in focused case wall times"
+  },
+  "next_boundary": {
+    "missing": "owner-qualified callable import plus external-call solver lookup and atomic dependent-owner output publication",
+    "required_dependencies": [
+      "canonical callee owner and exact summary identity",
+      "caller source site and placement/context",
+      "negative, absent, unknown and alias inputs"
+    ],
+    "safe_current_behavior": "Unsupported foreign parameters refuse; ordinary owner-local broad reconciliation cannot manufacture a foreign import. Exact assembled component evidence is not cross-owner semantic freshness."
+  },
+  "private_media": false,
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest -q tests/test_current_component_composition.py -k external_ -o junit_family=legacy --junitxml=/tmp/cross-owner.xml",
+    "PYTHONPATH=. python -m pytest -q tests/test_current_component_composition.py -k selected_assembly_work",
+    "PYTHONPATH=. python -m pytest -q tests/test_function_summary_catalog_effects.py tests/test_preserved_loaded_pointer_identity.py",
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader"
+  ],
+  "schema": "restore-cross-owner-semantic-qualification-v1",
+  "semantic_completeness_gate": "unsupported_not_qualified",
+  "source_contract": {
+    "callee": {
+      "canonical_owner": "overlay",
+      "edit": "single declared A0 preservation contract",
+      "entry_offset": 0,
+      "load_address": 12288
+    },
+    "caller": {
+      "absolute_call_target": 12288,
+      "call_source_offset": 0,
+      "canonical_owner": "main",
+      "consumer_source_offset": 6,
+      "load_address": 4096
+    },
+    "scope": "Static original instruction target, no played call or foreign input/effect import inferred."
+  },
+  "unchanged_boundaries": [
+    "draft only; no defaults/main/targets/Pandora changes",
+    "no private inputs or runtime witness",
+    "46/52 integrated baseline unchanged",
+    "mutable authority and prior latency/diff gates remain open",
+    "local bounded verification does not imply cross-owner propagation"
+  ]
+}

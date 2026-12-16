@@ -1,0 +1,40 @@
+{
+  "build_accounting": {
+    "changed_renderer_and_relink_seconds_approx": 9,
+    "clock": "Log birth/last-write timestamps, one-second resolution; not a benchmark.",
+    "native_unit_run_seconds_approx_each": 8,
+    "new_test_object_seconds_approx": 16
+  },
+  "controls": [
+    "Known fully contained affine suffix does not suppress maximal view.",
+    "Different mapping stays suppressed.",
+    "Partially extending mapping stays suppressed.",
+    "Unknown nested mapping stays suppressed.",
+    "Absent internal control entry does not materialize."
+  ],
+  "full_workflow": "Deferred to combined substantive candidate; default auth, five retained operations and latency gates remain separate.",
+  "green": {
+    "failed": 0,
+    "passed": 908
+  },
+  "new_backend_sha256": "69f96810503ef818e8ec5e30a4cde4a5dae75a8bfb584316c62e68543fbfd0cb",
+  "old_backend_sha256": "087dd9536d03447ada1283753935ca8921fbcca16c502e924dc7cf5372539572",
+  "original_assertion_unchanged": true,
+  "payload": {
+    "bytes": 44,
+    "independent_vasm_exact": true,
+    "native_exact": true,
+    "sha256": "dba2a9dab88402eb85236ea80380a96a6ec4b3fcfb61b16edab9af3b23778fdd",
+    "vasm_flags": [
+      "-Fbin",
+      "-no-opt"
+    ]
+  },
+  "red": {
+    "failed": 2,
+    "passed": 906
+  },
+  "red_checkpoint": "b4064886",
+  "schema": "restore-copied-view-correctness-v1",
+  "scope": "Native source-view correction only. No extra code admission, game runtime proof or target export. Existing saved definitions retain their old engine binding; old tool preserved privately."
+}

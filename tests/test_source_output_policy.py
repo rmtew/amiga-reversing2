@@ -91,6 +91,7 @@ def test_policy_command_requires_current_revision_before_execution(tmp_path, mon
     monkeypatch.setattr(restoration, "revisions", lambda _: {"revision": "current", "subject_revision": "subject"})
     calls = []
     monkeypatch.setattr(restoration, "_server", lambda: SimpleNamespace(
+        PROJECT_ROOT=tmp_path,
         _execute_command_unchecked=lambda *args: calls.append(args)))
     with pytest.raises(ValueError, match="stale_revision"):
         restoration.execute("target", {"operation": "command", "command_id": "target.source_output.configure",

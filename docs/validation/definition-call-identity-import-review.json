@@ -1,0 +1,263 @@
+{
+  "schema": "restore-review-call-identity-import-validation-v1",
+  "parent_commit": "631342be5c7100b296ba69c120423625b3468ad2",
+  "scope": {
+    "review_only": true,
+    "production_defaults_main_targets_changed": false,
+    "owner_writer_integration": false,
+    "durable_Main_semantic_add_remove": false,
+    "new_CLI": false,
+    "private_payload_published": false
+  },
+  "implementation": {
+    "import": "Register struct_ptr/abi_pointer inputs, identity_input results and needed named custom/base/nested types are transported in the existing summary metadata grammar. Ordinary typed_state_apply_function_summary_effects/results consume the interface; no separate resolver.",
+    "ordinary_transfer_fix": "An identity result of an already matching nominal type no longer reassigns that type and erases its array count/index, byte cursor and physical memory base. A clobbered source register is not resurrected and its register alias is not asserted; pointer/table/storage origins survive.",
+    "unsupported": "Generated and stack results, platform identities and stack inputs refuse explicitly. This is a supported subset, not complete call-boundary or caller-state import.",
+    "binding": "Semantic subject includes authenticated original/context, accepted backend, accepted facts, semantic policy excluding entry_comments, accepted selection shapes and owners, target CPU and global labels. Admission reads source_definitions_prepare shapes/CPU/labels and decodes authenticated bytes. Lexical comments are outside that read set. Producer engine/codec and externally expected capsule revision remain pinned.",
+    "comment_writer": "Actual RevisionStore import/add_comment/remove_comment preserves boundary subject and allows capsule reuse, exact revision undo and stale writer refusal. No owner or semantic save freshness checks were removed.",
+    "negative_dependencies": "Required/interior labels, selection widths, types, accepted facts, wrong original bytes and engine/codec remain invalidating. This does not yet transport negative type-lookups, caller aliases or upstream routine inputs for a Main semantic edit."
+  },
+  "real_Main": {
+    "admitted_revision": "c035591bfd853c0a8a709150069df9384020a0a1a44bd645c051e476d235b379",
+    "subject": {
+      "acceptance_shape_sha256": "60577a65a0e50a7bce88e000e4ebe4cf9728ef97802563cd2b25c36122c568a1",
+      "accepted_backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+      "accepted_facts_sha256": "87d6b29f0c8cb6958eb25d55283f224c00c0865b0b7762e3ffb906d9d64e4caa",
+      "context": {
+        "entry_address": 2048,
+        "load_address": 2048,
+        "platform": "amiga-raw"
+      },
+      "input": {
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "size": 489472
+      },
+      "semantic_policy_sha256": "e2677328fb13b18c95db12fe815ccf5d6d3d7a045cbfe4e1b82f9902edb79389",
+      "source_labels_sha256": "134e34c3a7697ca44b0171f05bc5ac5e6b826aae73bb9e0500393ed3325b50d8"
+    },
+    "producer_backend": "aa55663e36ba7953bca7a39e30412e1f5eb94c970ab12a9229d2a4aeb95c76f2",
+    "producer_codec": "d4fe2a53fd8a5212fcef1b23cd7449a621c7e361878852a3d4d130621daa1bd4",
+    "bounded_inventory": {
+      "source_intervals_half_open": [
+        [
+          "0xE000",
+          "0x10000"
+        ],
+        [
+          "0x19000",
+          "0x1B000"
+        ],
+        [
+          "0x2A000",
+          "0x2D000"
+        ]
+      ],
+      "method": "Batch decode accepted instruction boundaries and select actual call instructions, then one selected-summary admission. This is not a whole-Main inventory or typed value solve.",
+      "calls": 105,
+      "counts": {
+        "unknown_effects": 73,
+        "opaque": 2,
+        "closed": 9,
+        "terminal_direct_body_unsupported": 21
+      },
+      "closed_targets": [
+        {
+          "source_target": "0x1AF80",
+          "name": "ComputeWordRatioOrientation",
+          "sites": [
+            "0x2A4FA",
+            "0x2A538",
+            "0x2A842",
+            "0x2A894",
+            "0x2A8AC"
+          ]
+        },
+        {
+          "source_target": "0x145E4",
+          "name": "ReturnOnlyViewStage",
+          "sites": [
+            "0x2B57A",
+            "0x2B7C2",
+            "0x2BA50",
+            "0x2BB5E"
+          ]
+        }
+      ],
+      "writer_blocker": "The five useful math calls have runtime-carried record origins, branching and stack-preserved caller state. Existing bounded writer admits a fixed-address producer/store suffix; global writer instead needs broad value preparation. Four return-only calls add no meaningful record consumer. None of nine closed calls in this bounded inventory qualifies a useful Main save.",
+      "admission_timing_seconds": {
+        "subject_checks_seconds": 2.6501730629825033,
+        "hydration_seconds": 6.126220049976837,
+        "native_admission_seconds": 7.209609551995527,
+        "total_seconds": 16.01399661495816,
+        "typed_flow_runs": 0,
+        "journal_replays": 0
+      },
+      "parse_to_report_seconds": 19.46190125803696
+    },
+    "audio_definition_revision": "2a7dec6899815d656985173b0152b8ac7c7252977b2123b999373cbbadfb1e2b",
+    "audio_definition_bytes": 5529,
+    "audio_admission": {
+      "subject_checks_seconds": 2.0341893620206974,
+      "hydration_seconds": 3.8881018990068696,
+      "native_admission_seconds": 3.396460151998326,
+      "total_seconds": 9.354132196982391,
+      "typed_flow_runs": 0,
+      "journal_replays": 0
+    },
+    "audio_parse_to_write_seconds": 11.302353898994625,
+    "cold_fresh_processes": [
+      {
+        "fresh_process_wall_seconds": 0.9020098610199057,
+        "open_seconds": 0.06897576100891456,
+        "full_inside_process_seconds": 0.838391583005432,
+        "results": [
+          {
+            "offset": 359300,
+            "target_known": true,
+            "query_seconds": 0.04854183300631121,
+            "closure_check_seconds": 0.0497710729832761,
+            "closed": false,
+            "reason": "unknown call effect component; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 254,
+              "preserved_address_mask": 190,
+              "canonical_cells_remaining": 0,
+              "identity_results": []
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.07832671899814159
+          },
+          {
+            "offset": 359360,
+            "target_known": true,
+            "query_seconds": 0.04926570400130004,
+            "closure_check_seconds": 0.08799786103190854,
+            "closed": false,
+            "reason": "unknown call effect component; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 254,
+              "preserved_address_mask": 255,
+              "canonical_cells_remaining": 0,
+              "identity_results": []
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.15534966299310327
+          },
+          {
+            "offset": 359376,
+            "target_known": false,
+            "query_seconds": 0.04193513299105689,
+            "closure_check_seconds": 0.04278508300194517,
+            "closed": false,
+            "reason": "opaque call has no complete target/effect contract; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 0,
+              "preserved_address_mask": 0,
+              "canonical_cells_remaining": 0,
+              "identity_results": []
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.07691241300199181
+          }
+        ],
+        "whole_checkpoint_reads": 0,
+        "typed_flow_runs": 0,
+        "journal_replays": 0
+      },
+      {
+        "fresh_process_wall_seconds": 0.8374983170069754,
+        "open_seconds": 0.08682433801004663,
+        "full_inside_process_seconds": 0.7707336460007355,
+        "results": [
+          {
+            "offset": 359300,
+            "target_known": true,
+            "query_seconds": 0.04842360701877624,
+            "closure_check_seconds": 0.047938206989783794,
+            "closed": false,
+            "reason": "unknown call effect component; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 254,
+              "preserved_address_mask": 190,
+              "canonical_cells_remaining": 0,
+              "identity_results": []
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.08200055203633383
+          },
+          {
+            "offset": 359360,
+            "target_known": true,
+            "query_seconds": 0.04516370000783354,
+            "closure_check_seconds": 0.05345854698680341,
+            "closed": false,
+            "reason": "unknown call effect component; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 254,
+              "preserved_address_mask": 255,
+              "canonical_cells_remaining": 0,
+              "identity_results": []
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.079497340018861
+          },
+          {
+            "offset": 359376,
+            "target_known": false,
+            "query_seconds": 0.04778144200099632,
+            "closure_check_seconds": 0.04727673501474783,
+            "closed": false,
+            "reason": "opaque call has no complete target/effect contract; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 0,
+              "preserved_address_mask": 0,
+              "canonical_cells_remaining": 0,
+              "identity_results": []
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.08892379997996613
+          }
+        ],
+        "whole_checkpoint_reads": 0,
+        "typed_flow_runs": 0,
+        "journal_replays": 0
+      }
+    ],
+    "timing_limits": "Cold wall includes interpreter/import startup. Admission parse-to-write begins inside the script after imports. Graphics inventory admission was repeated for final engine/codec binding, not a whole value solve or benchmark. No durable Main edit timing claimed."
+  },
+  "qualification": {
+    "build": "make -j4 all passed",
+    "python_suite": {
+      "passed": 91,
+      "seconds": 35.79,
+      "files": [
+        "test_definition_call_boundaries.py",
+        "test_definition_record_view.py",
+        "test_definition_record_dependencies.py",
+        "test_definition_components.py",
+        "test_source_definition_records.py"
+      ]
+    },
+    "ordinary_fix_counterexample": {
+      "pre_fix_backend": "f3afb251f2c0b48ba6a45ab8abf53b5dc003c40061bbd179b22259c9c81d40bb",
+      "result": "New discriminating fixture failed: array count/index/cursor became zero and physical memory base was lost. This backend contains new probe instrumentation with the old ordinary identity helper; it is not a claim of building the unmodified pinned parent."
+    },
+    "native": {
+      "passed": 898,
+      "known_baseline_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry (src/test_m68k_ir.c:8137)"
+    },
+    "controls": [
+      "Selected typed inputs/results/effects/terminal agree with clean full synthetic analysis on the same engine",
+      "Identity result retains source pointer/table/memory origin and array coordinates after source register clobber",
+      "Actual component comment add, fresh document read, boundary reuse, remove and exact revision undo; stale writer refuses",
+      "Interior-label, source-width and nominal-type changes refuse stale capsule",
+      "Unsupported interface forms refuse instead of dropping interfaces",
+      "Cold Audio callback refuses in 42.8 and 47.3 ms; ordinary unknown transfer clears all modeled registers and canonical cells"
+    ],
+    "not_run": "No whole-Main clean analysis, Main durable type save, complete Main source/asset parity, emulator, assembly/export or disk gate. No release subject changed. Existing independent release proofs are not relabelled as validation of this engine change."
+  },
+  "recommendation": {
+    "decision": "Keep typed identity transport and ordinary-transfer correction as review-only infrastructure. Redesign the owner-writer boundary before claiming a usable wider Main edit.",
+    "smallest_next_cut": "Admit portable routine-input origins, alias/stack-save relations and local CFG dependency definitions; evaluate an affected routine with the same solver using call definitions. Preserve negative source-type reads and modeled unknown domains, reconcile/retract expressions and declarations atomically through the existing revision writer. A new per-point command or treating opaque effects as empty would not close this gap."
+  }
+}

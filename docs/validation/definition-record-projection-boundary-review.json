@@ -1,0 +1,312 @@
+{
+  "schema": "definition-record-projection-boundary-review-v1",
+  "parent_framework": "c6a1f1e758933b96b47dd55a0e1c162f0f10ddb5",
+  "status": "reusable input/projection boundary qualified; dependency-closed semantic authoring not implemented",
+  "fixture": {
+    "member": "F.O.F.T. Main",
+    "size": 489472,
+    "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "backend_sha256": "55f87a82c9018cd5854f01129c62fe4538973b8f899423aa5d7b8a23ea0be162",
+    "python": "3.14.10",
+    "platform": "Linux x86_64",
+    "owner_start": 358904,
+    "owner_end": 359040,
+    "stripped_leaf_owner_spans": 1,
+    "scope": "Array-owner binding only; existing field types, names, comments and declarations fixed. Not a replay of the historical import-role cleanups."
+  },
+  "implementation": [
+    "Full native typed analysis retains pre-field-resolution inputs for resolved uses and field gaps, including original array count/index, cursor, width, footprint and provenance flags; deep clones retain them.",
+    "The review query and full analysis share extracted array normalization and the existing policy-aware native field resolver. No independent Python field resolver or fixture-specific production offsets.",
+    "Optional portable input facts are a separate authenticated component bound to exact input, engine, policy and current definition references. Any component edit invalidates query affinity conservatively; exact undo restores it.",
+    "Explicit project-record entry point authenticates immutable revision, original and sealed tool; reads record observations and custom types only; makes no mutation or latest-head claim.",
+    "All results report projection_only and wider_analysis_required; an empty selected subset does not establish absence of consumers."
+  ],
+  "clean_references": {
+    "before": {
+      "case": "before",
+      "backend_sha256": "55f87a82c9018cd5854f01129c62fe4538973b8f899423aa5d7b8a23ea0be162",
+      "revision": "bd5da9eb2a1ac2b2d0b3cdfdded941cf4fb6310ba60e99c8542bafd53a00197f",
+      "preparation_seconds": 636.8182203960023,
+      "package_seconds": 0.12545942200813442,
+      "optional_analysis_json_seconds": 68.99137732299278,
+      "package_sha256": "c41fecc56f74301214555f23de0dec458c06b830ccd4e93ab2fe064507fb669f",
+      "uses": 7840,
+      "elapsed_seconds": 711.9627236459637
+    },
+    "added": {
+      "case": "added",
+      "backend_sha256": "55f87a82c9018cd5854f01129c62fe4538973b8f899423aa5d7b8a23ea0be162",
+      "revision": "d086000ae3716ae4c5cb37d3730118c23c5d5770f1e25210be0994f92ee11f4c",
+      "preparation_seconds": 643.4799444709788,
+      "package_seconds": 0.11494792700977996,
+      "optional_analysis_json_seconds": 69.78435348899802,
+      "package_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+      "uses": 7840,
+      "elapsed_seconds": 720.3251643360127
+    },
+    "comparison": {
+      "backend_sha256": "55f87a82c9018cd5854f01129c62fe4538973b8f899423aa5d7b8a23ea0be162",
+      "before_revision": "bd5da9eb2a1ac2b2d0b3cdfdded941cf4fb6310ba60e99c8542bafd53a00197f",
+      "added_revision": "d086000ae3716ae4c5cb37d3730118c23c5d5770f1e25210be0994f92ee11f4c",
+      "record_use_count_before": 7840,
+      "record_use_count_added": 7840,
+      "changed_record_use_coordinates": [
+        [
+          0,
+          359282,
+          1
+        ],
+        [
+          0,
+          359286,
+          1
+        ],
+        [
+          0,
+          359290,
+          1
+        ],
+        [
+          0,
+          359294,
+          1
+        ]
+      ],
+      "unchanged_record_use_count": 7836,
+      "previously_unresolved_newly_resolved": [
+        359286,
+        359290,
+        359294
+      ],
+      "projected_add_matches_clean_added": true,
+      "projected_remove_matches_clean_before": true,
+      "accepted_definitions_equal": {
+        "facts": true,
+        "label_requests": true,
+        "labels": true,
+        "relative_dispatches": true,
+        "spans": true
+      },
+      "declarations_equal": true,
+      "declaration_count": 7220,
+      "required_declarations_present": [
+        {
+          "kind": 3,
+          "name": "Audio2_SIZEOF"
+        },
+        {
+          "kind": 3,
+          "name": "Audio2_playback_phase"
+        }
+      ],
+      "changed_source_unit_offsets": [
+        358904,
+        359286,
+        359290,
+        359294
+      ],
+      "source_globals_equal_by_field": {
+        "declarations": true,
+        "expressions": false,
+        "labels": true,
+        "runtime_aliases": true,
+        "schema": true
+      },
+      "source_presentation_equal": true,
+      "all_source_outside_reported_units_exact": true,
+      "source_line_change_count": 6,
+      "source_assets_equal": true,
+      "main_asset_count": 32,
+      "added_package_matches_prior_release_proof": true,
+      "findings_equal": true,
+      "incomplete_analysis_equal": true,
+      "input_frontier_count": 49,
+      "frontier_origins": [
+        [
+          11,
+          359040
+        ],
+        [
+          11,
+          359338
+        ],
+        [
+          11,
+          359430
+        ],
+        [
+          11,
+          359496
+        ],
+        [
+          11,
+          359512
+        ],
+        [
+          11,
+          359588
+        ],
+        [
+          11,
+          362508
+        ]
+      ],
+      "authoring_status": "wider_analysis_required",
+      "durable_type_edit_tested": false,
+      "expression_added_count": 3,
+      "expression_removed_count": 0,
+      "expression_added_coordinates": [
+        {
+          "section": 0,
+          "offset": 359286,
+          "operand": 1,
+          "kind": 1
+        },
+        {
+          "section": 0,
+          "offset": 359290,
+          "operand": 1,
+          "kind": 1
+        },
+        {
+          "section": 0,
+          "offset": 359294,
+          "operand": 1,
+          "kind": 1
+        }
+      ]
+    },
+    "removal_reference": "Clean before is the oracle for the read-only removal projection; no durable semantic removal or second full removal run claimed."
+  },
+  "immutable_queries": {
+    "cold_open_seconds": 0.06839490495622158,
+    "query_seconds": [
+      0.1989723090082407,
+      0.1391633389866911,
+      0.12473801098531112
+    ],
+    "array_counts": [
+      4,
+      0,
+      4
+    ],
+    "loaded_component_count": 2,
+    "read_only": true,
+    "semantic_analysis_runs": 0,
+    "fresh_cli": {
+      "authoring_status": "wider_analysis_required",
+      "cli_entry_wall_seconds": 0.74250261799898,
+      "disk_verified": false,
+      "latest_head_claimed": false,
+      "open_seconds": 0.22033942997222766,
+      "operation": "project-record",
+      "query_seconds": 0.5221627680002712,
+      "revision": "9081e9c8c401f5ac90278a3f5c5ef63c661aa752d40bc5f14ef8735f517b46ea",
+      "scope": "immutable_record_projection_only",
+      "semantic_analysis_runs": 0
+    },
+    "fresh_cli_external_wall_seconds": 0.945762075,
+    "forbidden_analysis_constructor_interposer": true
+  },
+  "preserved_paths": {
+    "added_component_revision": "0752517093b0804adf5f90b700a89146a6ddb2a78c1a7056d8751c5e1978f852",
+    "durable_lexical_commit_seconds": [
+      0.17048434796743095,
+      0.17578299198066816,
+      0.1554775590193458
+    ],
+    "lexical_inverse_revision_exact": true,
+    "prior_first_save_outlier_seconds": 0.48,
+    "prior_outlier_receipt": "definition-export-performance-review.json",
+    "durable_semantic_edit_tested": false,
+    "added_fresh_export_seconds": 24.667110087000765,
+    "source_export": {
+      "checkpoint_load_seconds": 0.05841038504149765,
+      "cli_entry_wall_seconds": 24.44741222599987,
+      "component_revision": "0752517093b0804adf5f90b700a89146a6ddb2a78c1a7056d8751c5e1978f852",
+      "disk_verified": false,
+      "full_analysis_json": "unavailable; independent analysis required",
+      "operation": "export",
+      "package_json_sha256": "a1527fea489da80aa7420789c357682bcb501c748b02d38fd59719536353e702",
+      "packaging_seconds": 0.4015953940106556,
+      "profile": {
+        "authentication_seconds": 2.093149004969746,
+        "control_discovery_runs": 0,
+        "dto_hydration_seconds": 5.004861309018452,
+        "full_analysis_json_available": false,
+        "native_stages": {
+          "footer_seconds": 3.379064,
+          "header_seconds": 1.742159,
+          "lookup_decode_seconds": 0.33258,
+          "policy_parse_validate_seconds": 1.922287,
+          "walk_seconds": 8.734348
+        },
+        "post_freshness_seconds": 0.2122711919946596,
+        "semantic_analysis_runs": 0,
+        "source_emission_seconds": 16.387283135962207,
+        "total_seconds": 23.697565230948385
+      },
+      "revision": "0752517093b0804adf5f90b700a89146a6ddb2a78c1a7056d8751c5e1978f852",
+      "scope": "accepted_source_definitions"
+    },
+    "exact_complete_main_package_parity": true,
+    "main_assets": 32,
+    "all_target_assets_from_prior_release_proof": 37,
+    "no_new_disk_gate_for_identical_package": true,
+    "prior_independent_release_receipt": "definition-checkpoint-source-consumer.json"
+  },
+  "explicit_fallback": {
+    "static_owner_candidates": 4,
+    "blocked_static_subset": 0,
+    "same_type_nonstatic_frontiers": 49,
+    "policy_seed_entries": [
+      "0x57A80",
+      "0x57BAA",
+      "0x57C06",
+      "0x57C48",
+      "0x57C58",
+      "0x57CA4",
+      "0x5880C"
+    ],
+    "first_missing_boundary": "Native typed-flow producer/CFG/call dependency and retraction interface, including failed source-type lookups, followed by dependent operand/expression/declaration reprojection and withdrawal through the existing source planner.",
+    "reason": "A policy register seed establishes type/array/cursor but does not independently prove all raw-long and pointer components are reset. These 49 uses cannot be declared whole-state barriers from their provenance label. Clean comparison shows this particular edit leaves them unchanged, not a reusable dependency closure.",
+    "captured_scope": "Existing typed roots, including field gaps; not completely untyped failed source lookups or full typed-flow/call graph.",
+    "width_limit": "Preserves existing field resolver semantics, including current within-row scalar footprint behavior; no new stronger width claim or relaxed guard."
+  },
+  "validation": {
+    "focused_python": "78 passed in 21.46s",
+    "modules": [
+      "test_definition_record_dependencies.py",
+      "test_definition_components.py",
+      "test_definition_checkpoint.py",
+      "test_source_definition_records.py"
+    ],
+    "native": "878 passed, one existing baseline failure",
+    "baseline_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry at test_m68k_ir.c:8137",
+    "ruff": "passed",
+    "diff_check": "passed",
+    "controls": [
+      "previously unresolved field -> array rows -> removal",
+      "signed backwards row",
+      "row crossing, one-past, unknown span and invalid type/count/scalar inputs",
+      "truncated/conflicted provenance and ambiguous operand contexts",
+      "wrong schema/input/backend/policy binding",
+      "stale component affinity after lexical commit and exact inverse",
+      "fresh-process portable query and CLI",
+      "export authenticates but does not parse optional projection packet"
+    ],
+    "iteration_notes": [
+      "Initial synthetic expectation for a wider scalar was stricter than the existing resolver; kept original semantics and used a true row-crossing negative.",
+      "Synthetic clone control caught dropped projection evidence; fixed before clean Main references.",
+      "One final pytest invocation named a nonexistent test module and ran no tests; corrected invocation passed all 78. No expensive Main reference retries."
+    ]
+  },
+  "publication_scope": {
+    "review_branch_only": true,
+    "production_defaults_changed": false,
+    "main_changed": false,
+    "targets_changed": false,
+    "media_or_asset_payloads_in_commit": false,
+    "runtime_claim": false
+  }
+}

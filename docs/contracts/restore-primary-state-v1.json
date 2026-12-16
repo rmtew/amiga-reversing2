@@ -1,0 +1,2180 @@
+{
+  "schema": "restore-primary-state-v1",
+  "parent_contract": "restore-workflow-v26.json",
+  "replacement_status": "connected_primary_contribution_contract_qualified_scopes_full_replacement_red",
+  "ordinary_entry": "existing Restore CLI/server/live session; no second command/writer",
+  "index_caps": {
+    "nodes": 8704,
+    "routes": 1024,
+    "locked_hash_bytes": 262144,
+    "total_hash_bytes": 2097152,
+    "total_parse_bytes": 1048576,
+    "written_bytes": 262144
+  },
+  "usable_seconds": 0.25,
+  "native_call_reference": {
+    "requests": 350,
+    "requested_bytes": 2768552
+  },
+  "native_entry_reference": {
+    "requests": 49,
+    "requested_bytes": 466630
+  },
+  "canonical_multi_owner": {
+    "positive_probe": "focused_normal_scene_pass",
+    "selectors": [
+      "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow"
+    ],
+    "existing_selector_role": "append normal two-owner propagation, four canonical source owners, same-address isolation, note composition, stale evidence, exact project inverse and full native+vasm bytes; not integrated coverage",
+    "counts_as_pass": false,
+    "latest_control_source": "1cf38db9",
+    "latest_control_receipt": "docs/validation/restore-normalized-binding-workflow-v1.json"
+  },
+  "sequence": [
+    "cheap whole-generation identity/output contract",
+    "whole-owner primary plan/schema acceptance",
+    "connected complete raw+canonical disk normal fixture cohort",
+    "scope/authority/crash/pins and conflict controls",
+    "one frozen native+vasm oracle",
+    "matched warm/cold clocks then one integrated qualification"
+  ],
+  "gates": [
+    {
+      "id": "whole_generation_identity",
+      "domains": [
+        "policy",
+        "source",
+        "observations",
+        "declarations",
+        "identity"
+      ],
+      "selectors": [
+        "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff",
+        "tests/test_restore_identity_lifecycle_pending.py::test_normal_rename_and_real_delete_recreate_are_distinct_pending_identity",
+        "tests/test_restore_identity_lifecycle_pending.py::test_append_identity_lifecycle_requires_public_definition_read",
+        "tests/test_restore_authored_identity.py::test_normal_authored_type_identity_collision_and_inverse",
+        "tests/test_restore_authored_identity.py::test_delete_recreate_rejects_stale_subject_at_current_revision",
+        "tests/test_restore_authored_identity.py::test_normal_reused_name_has_distinct_live_reference_subject",
+        "tests/test_restore_authored_identity.py::test_normal_publisher_refuses_dropped_authored_subject"
+      ],
+      "falsifiers": [
+        "rename presented as delete/create",
+        "missing observation or declaration producer",
+        "unaccounted owner",
+        "rename then another client recreates old name with identical layout",
+        "stale edit aliases recreated subject",
+        "inverse overwrites occupied name"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification",
+      "qualified_subscope": "custom-type subject and reference semantics only; other authored producers and whole replacement remain unqualified"
+    },
+    {
+      "id": "mixed_session",
+      "domains": [
+        "source",
+        "policy",
+        "declarations"
+      ],
+      "selectors": [
+        "tests/test_restore_unified_source_session.py::test_one_admitted_owner_supports_the_ordinary_source_session",
+        "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap"
+      ],
+      "falsifiers": [
+        "field before/after rename",
+        "second admission needed",
+        "whole owner adapter invoked"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "type_layout_lifecycle",
+      "domains": [
+        "policy",
+        "source",
+        "observations",
+        "declarations",
+        "closure"
+      ],
+      "selectors": [
+        "tests/test_restore_append_semantic_generation.py::test_append_existing_semantic_scenarios_use_one_primary",
+        "tests/test_restore_append_type_frontier.py::test_type_only_edit_requires_owned_declaration_generation_without_code"
+      ],
+      "falsifiers": [
+        "unused add/remove",
+        "layout-dependent outside reader",
+        "same-name collision",
+        "unknown consumer"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "effect_retraction_join",
+      "domains": [
+        "ownership",
+        "observations",
+        "closure"
+      ],
+      "selectors": [
+        "tests/test_restore_append_region_frontier.py::test_append_region_frontier_normal_withdrawal",
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse"
+      ],
+      "falsifiers": [
+        "withdraw/rejoin",
+        "unknown/absent/conflicting distinct",
+        "outside reader omitted",
+        "shared producer removed"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "body_root_lifecycle",
+      "domains": [
+        "source",
+        "ownership"
+      ],
+      "selectors": [
+        "tests/test_restore_owned_output.py::test_disk_owned_code_data_replacement_concurrent_and_frozen",
+        "tests/test_restore_owner_label_control.py::test_connected_root_loss_and_rejoin_preserves_other_root_contributions"
+      ],
+      "falsifiers": [
+        "code-data-code",
+        "overlapping root loss",
+        "opaque bytes omitted",
+        "authored note lost"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "closure_and_shared_conflict",
+      "domains": [
+        "closure",
+        "concurrency",
+        "policy"
+      ],
+      "selectors": [
+        "tests/test_restore_append_semantic_generation.py::test_append_post_native_shared_type_change_refuses_stale_binding",
+        "tests/test_restore_append_semantic_generation.py::test_append_complete_generation_cannot_elide_semantic_claims"
+      ],
+      "falsifiers": [
+        "actual shared Pair change",
+        "namespace absence invalidated",
+        "unknown alias escape",
+        "disjoint input incorrectly conflicts"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "cold_order_and_pins",
+      "domains": [
+        "cold",
+        "pins",
+        "declarations"
+      ],
+      "selectors": [
+        "tests/test_restore_append_cold_order.py::test_normal_cold_occurrences_prior_pin_and_inverse",
+        "tests/test_restore_append_cold_order.py::test_cold_and_selected_proofs_reject_false_ownership_or_order",
+        "tests/test_restore_owned_source_diff.py::test_root_diff_is_a_normal_cold_held_and_inverse_consumer"
+      ],
+      "falsifiers": [
+        "duplicate/omitted occurrence",
+        "wrong owner",
+        "native order changed",
+        "current substituted for exact pin"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "logical_physical_codec",
+      "domains": [
+        "identity",
+        "pins",
+        "durability"
+      ],
+      "selectors": [
+        "tests/test_restore_append_extent_integrity.py::test_real_primary_exact_pin_history_and_absence",
+        "tests/test_restore_append_claim_ownership.py::test_json_child_reference_is_not_a_logical_family_root"
+      ],
+      "falsifiers": [
+        "same logical bytes different placement",
+        "detached staged root",
+        "non-LIFO inverse",
+        "physical locator in logical meaning"
+      ],
+      "entry": "contract",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "durable_owned_children",
+      "domains": [
+        "durability",
+        "pins"
+      ],
+      "selectors": [
+        "tests/test_restore_append_extent_integrity.py::test_real_primary_interruption_selects_one_committed_root",
+        "tests/test_restore_append_extent_integrity.py::test_real_primary_before_check_mutation_refuses_head"
+      ],
+      "falsifiers": [
+        "data/HEAD/directory crash cut",
+        "missing child",
+        "truncated extent",
+        "before-final mutation"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "current_integrity",
+      "domains": [
+        "authority",
+        "source",
+        "pins"
+      ],
+      "selectors": [
+        "tests/test_restore_append_shared_selection.py::test_selected_frontier_preserves_fresh_bytes_exact_root_and_lifetime",
+        "tests/test_restore_append_cold_order.py::test_explicitly_consumed_cold_order_stays_in_final_fresh_guard",
+        "tests/test_restore_retained_primary_reads.py::test_normal_query_moved_head_refuses_after_actual_read",
+        "tests/test_restore_retained_primary_reads.py::test_normal_query_authenticates_actual_selected_extent",
+        "tests/test_restore_retained_primary_reads.py::test_normal_disk_selection_cannot_alias_identical_other_owner",
+        "tests/test_restore_retained_primary_reads.py::test_normal_reference_cursor_cannot_cross_canonical_owner"
+      ],
+      "falsifiers": [
+        "same-size mutation",
+        "expired read frame",
+        "changed exact root",
+        "corrupt cold order"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "two_clients_rebase",
+      "domains": [
+        "concurrency",
+        "closure"
+      ],
+      "selectors": [
+        "tests/test_restore_append_primary_handoff.py::test_append_normal_two_clients_rebase_or_refuse",
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse",
+        "tests/test_restore_physical_participants.py::test_normal_physical_binding_participants",
+        "tests/test_restore_physical_participants.py::test_post_native_physical_participant_rebase_or_refusal"
+      ],
+      "falsifiers": [
+        "before-native and post-native barriers",
+        "unrelated note survives",
+        "shared definition refuses",
+        "reconnect exact result"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "work_and_payload",
+      "domains": [
+        "resources",
+        "source",
+        "policy",
+        "observations",
+        "declarations"
+      ],
+      "selectors": [
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap",
+        "tests/test_restore_append_primary_handoff.py::test_append_unrelated_payload_observer_is_discriminating",
+        "tests/test_restore_owned_source_diff.py::test_normal_declaration_diff_uses_owned_consumer_frontier",
+        "tests/test_restore_physical_participants.py::test_physical_participant_preparation_does_not_read_unrelated_source"
+      ],
+      "falsifiers": [
+        "base/code64/storage64/owner64/history growth",
+        "deliberate foreign body read",
+        "budget excess",
+        "admission refusal before measurement"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "native_resources",
+      "domains": [
+        "resources"
+      ],
+      "selectors": [
+        "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff",
+        "tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites",
+        "tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader"
+      ],
+      "falsifiers": [
+        "350/2768552 call reference",
+        "entry49/466630",
+        "unqualified instrumentation",
+        "live vs capacity conflation",
+        "unchanged exact-count diagnostics stay separate; no padding to equality"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "normal_usable_latency",
+      "domains": [
+        "resources",
+        "concurrency"
+      ],
+      "selectors": [
+        "tests/test_restore_append_authority.py::test_append_sealed_matched_normal_usable"
+      ],
+      "falsifiers": [
+        "save-to-composite-current <=250ms",
+        "durable completion separate",
+        "cold startup separated",
+        "tail not omitted"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "input_authority",
+      "domains": [
+        "authority"
+      ],
+      "selectors": [
+        "tests/test_restore_append_authority.py::test_normal_append_sealed_admission_save_reopen_inverse",
+        "tests/test_restore_append_authority.py::test_append_real_tool_alias_and_restart_contract"
+      ],
+      "falsifiers": [
+        "mutable fallback unchanged",
+        "same-size alias/tool mutation",
+        "restart wrong/missing bytes",
+        "explicit re-admission"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "independent_bytes",
+      "domains": [
+        "cold",
+        "source"
+      ],
+      "selectors": [
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_independent_frozen_raw_bytes",
+        "tests/test_restore_append_semantic_generation.py::test_append_broad_generation_has_independent_frozen_bytes"
+      ],
+      "falsifiers": [
+        "independent full native and vasm",
+        "omitted spans",
+        "changed placement",
+        "opaque original coverage"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "canonical_multi_owner",
+      "domains": [
+        "multi_owner",
+        "closure",
+        "concurrency",
+        "cold"
+      ],
+      "selectors": [
+        "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow",
+        "tests/test_restore_region_disk.py::test_disk_region_genuine_overlap_and_cross_owner_input_guard",
+        "tests/test_current_component_composition.py::test_one_callee_edit_retracts_foreign_caller_and_previous_certificate",
+        "tests/test_restore_primary_multi_owner.py::test_public_multi_owner_selective_inverse_without_rebuild"
+      ],
+      "falsifiers": [
+        "one callee edit updates second owner atomically",
+        "same-address isolated overlay",
+        "omitted owner proof",
+        "partial multi-owner inverse"
+      ],
+      "entry": "normal_restore",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    },
+    {
+      "id": "matrix_integrity",
+      "domains": [
+        "resources",
+        "multi_owner"
+      ],
+      "selectors": [
+        "tests/test_restore_primary_state_design.py::test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets"
+      ],
+      "falsifiers": [
+        "missing scene cannot pass",
+        "old control cannot qualify new primary",
+        "budgets changed",
+        "unexecuted machine/input counted green"
+      ],
+      "entry": "contract",
+      "new_primary_status": "red",
+      "existing_control_credit": "retained control only; must run against new primary and actual normal entry before qualification"
+    }
+  ],
+  "authored_identity_contract": {
+    "status": "decided",
+    "recommendation": "persistent producer-qualified authored subject independent of namespace spelling and transient native ordinals",
+    "rename_move": "retain subject",
+    "modify_value_layout": "retain subject; version changes",
+    "delete": "retract owned outputs and dependencies",
+    "recreate_same_name": "new subject",
+    "exact_inverse": "restore original subject and references",
+    "portable_checkpoint": "includes subject identities; no journal replay or global allocator counter",
+    "selection": "Richard: Keep identity through renames",
+    "selected_rule": "preserve_on_rename",
+    "decision_reference": "Sentinel_41ad95f32e10819180fb8f65b6eb4c1b",
+    "conflicting_inverse": "occupied original name refuses without changing either subject",
+    "stale_edit": "must not alias a genuinely recreated subject",
+    "handoff": {
+      "subject_shape": {
+        "producer": {
+          "owner": "canonical owner",
+          "family": "custom_structs"
+        },
+        "id": "opaque authored identity; not spelling/layout/ordinal/revision"
+      },
+      "full_selected": "same typed subject and reference identities; native ordinals are only checked operation-local lowering",
+      "namespace": "name-to-subject binding belongs to the same primary generation; rename retracts old binding and adds new binding",
+      "creation": "fresh admitted or authored creation, retained in checkpoint; no replay or refresh of stale proofs",
+      "inverse": "restores original subjects/references after exact consumed-dependency and name-absence checks",
+      "layout": "no physical encoding chosen by this contract"
+    },
+    "implementation": {
+      "scope": "fresh opt-in raw and canonical-owner disk custom types; same reducer, full and selected accepted generation",
+      "definitions": "inline producer-qualified authored_subject; namespace keys are bindings, not identity",
+      "references": "inline authored_references; canonical nominal observations and declarations bind subject, checked native slot lowering",
+      "inverse": "occupied old name refuses; exact committed preimage restores original evidence state without proof refresh; moved-parent validation retained",
+      "status": "implemented; focused qualification, not whole-primary/work/latency adoption"
+    }
+  },
+  "project_primary_cut": {
+    "scope": "fresh disposable opt-in raw and complete canonical disk project",
+    "expected_work_removal": {
+      "persisted_m_projection_records": 0,
+      "separate_m_r_routes_per_primary_record": "replace two traversals with one selected entry; body is direct and independently authenticated",
+      "unrelated_source_payload_reads": 0,
+      "cold_order_reads_for_metadata_only_selection": 0,
+      "coupled_project_HEAD_publications": 1,
+      "duplicate_normal_writers": 0
+    },
+    "retirement": [
+      "persisted m metadata projection for all accepted families",
+      "per-owner component manifests as append project authority",
+      "component-only callable cone publication on append",
+      "definitions-query refusal for accepted policy families",
+      "append component payload encode/hash/retention and GroupMutation.materialize normal path",
+      "copied source metadata headers and duplicate source_values map in generation proof",
+      "single-owner frozen reader refusal for newly admitted complete append projects"
+    ],
+    "preserved": "all v27 caps, absolute allocation and 250ms budgets; exact physical/logical pins, proof completeness and fresh integrity",
+    "selectors": [
+      "tests/test_restore_project_primary.py::test_one_primary_claim_per_accepted_record",
+      "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow",
+      "tests/test_restore_project_primary.py::test_primary_metadata_selection_skips_source_body",
+      "tests/test_restore_project_primary.py::test_normal_project_callable_cone_and_exact_inverse",
+      "tests/test_restore_primary_multi_owner.py::test_append_shared_caller_change_refuses_coupled_publication",
+      "tests/test_restore_append_extent_integrity.py::test_typed_primary_actual_header_and_body_are_in_final_guard"
+    ],
+    "status": "connected_normal_correctness_pass; routes/nodes red; integrated sweep blocked",
+    "layout": {
+      "entry": "owner + family + stable site/subject key; typed header owns claim and a direct independently authenticated body extent; no persisted m projection",
+      "project": "one root includes every accepted owner and one canonical callable relationship per call site; owners are derived subtree logical identities, not separately writable manifests",
+      "proof": "one affected owner generation binds actual primary leaf meanings; selected metadata is borrowed from those authenticated headers rather than copied into another proof authority",
+      "input_plan": "selected authenticated member/relationship records in same root; full portable enumeration is explicit cold work",
+      "logical_physical": "logical identity excludes placement; exact pins authenticate the whole committed physical project generation"
+    },
+    "ownership_lifetimes": {
+      "native": "existing full/selected owned generation is input to same reducer; no second solver/semantic producer",
+      "operation": "DraftPrimary owns frozen header and body until sealing; selection/frame borrows never survive operation or exact root; physical header and body both remain in final fresh guard",
+      "cold": "full export materializes every requested member through same source_resource/emitter; no hot cold-order payload copy",
+      "measured": "index bytes/routes/nodes and old unused component payload encoding removed; native engine unchanged; no measured hardware cache or peak-memory claim",
+      "known_remaining": "coupled native reconciliation still materializes full affected owners; same-owner locality and broad semantics are not qualified by cross-owner correctness"
+    },
+    "remaining": [
+      "selected route/node caps remain red raw/disk code64",
+      "250ms usable and absolute native resources need current-primary qualification",
+      "full broader requirement matrix not executed because cheap work sentinels remain red",
+      "old/default implementation retained independently; no migration or default adoption",
+      "transitive/recursive or unresolved cross-owner call closure remains conservative/unsupported"
+    ],
+    "evidence": "docs/validation/restore-accepted-project-primary-v1.json",
+    "source": "c43c354ca3a8bc02f3920c1703f00b0df042204a",
+    "exact_reader_completion": "c3214f6bb96ab4b248f7523d3940bfd64a3c73b6",
+    "operation_working_set": {
+      "source": "8ea1a9e378edbe9d09277a11f891118bef123135",
+      "test_comparator_completion": "76f99aabbc895ce14341c372d6942203e87d8f8d",
+      "evidence": "docs/validation/restore-operation-working-inputs-v1.json",
+      "qualified": "normal raw/disk code64 source/observation preimage handoff through native input, output replacement and typed batch; exact full oracle, rebase/refusal and independent final/current guards",
+      "retired": "three source-head reconstructions and source/observation logical preimage rerouting for covered handoff; serialized whole region proof as ephemeral lookup identity",
+      "status": "partial_work_reduction; active routes/native allocation remain red; no timing or integrated pass",
+      "remaining": "native paired bundle decoder/lookup/capture owners and host policy/namespace claim traversal; cross-owner local closure not established"
+    },
+    "native_pipeline": {
+      "source": "909eea5b68b441d2d31ee6b0b1c623a81c9024cb",
+      "main_source": "45fa81b1d47e4d906b204189ba611ffe8ba9d7bd",
+      "native_sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+      "evidence": "docs/validation/restore-native-operation-pipeline-v1.json",
+      "ownership": "one borrowed immutable input mapping and operation-owned resettable decoder/lookup/slot/capture scratch; independently owned accepted output; no cross-operation data",
+      "status": "active requests352 >350 remains red; requested bytes1777846 within2768552; independent host routing remains red",
+      "controls": "normal raw/disk call and field, retained entry limits, allocator faults, real overlap/conflict, cold inverse, unknown effects and independent frozen bytes",
+      "qualification": "focused pins only; no new integrated total, warm/cold or250ms qualification; no budget change",
+      "selectors": [
+        "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline",
+        "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch",
+        "tests/test_restore_native_pipeline.py::test_operation_arena_reset_reuses_only_capacity_and_failed_growth_is_atomic"
+      ]
+    },
+    "policy_claim_owner": {
+      "source": "1533309fd554b3592c8fcfbcad4f2402ddacefc2",
+      "engine_sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+      "status": "shared_discovery_and_node_cap_pass_route_and_native_request_caps_red",
+      "receipt": "docs/validation/restore-policy-claim-owner-v1.json",
+      "selectors": [
+        "tests/test_restore_policy_claim_owner.py",
+        "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap",
+        "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline"
+      ],
+      "qualified_scope": "existing fresh opt-in raw/canonical disk active rename, same code/storage/owner axes; unchanged ordinary field/call/entry controls; not integrated coverage",
+      "raw_code64": {
+        "routes": 1151,
+        "nodes": 4940,
+        "native_requests": 352,
+        "native_requested_bytes": 1777846
+      },
+      "disk_code64": {
+        "routes": 1281,
+        "nodes": 5996,
+        "native_requests": 352,
+        "native_requested_bytes": 1777846
+      },
+      "boundary": "160 disjoint policy prefix obligations per checked generation plus independent changed-key/current-root obligations; sharing discovery alone does not meet route cap. Not a lower-bound claim.",
+      "blocked": [
+        "250ms matched qualification",
+        "integrated concurrent workflow qualification"
+      ],
+      "retirement": "normal append policy binder/selected validator no longer independently rediscover alias/header/value; admitted region borrows same nominal/coordinate consumers. Standalone/default and genuinely new-root checks remain."
+    },
+    "prepared_claim_set": {
+      "source": "f186ff78bec2b68a68ed798b97b8dc834afeee09",
+      "implementation": "1775cd08",
+      "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+      "status": "narrow_work_and_resource_caps_pass_runtime_tail_and_integrated_breadth_red",
+      "receipt": "docs/validation/restore-publication-claim-set-v1.json",
+      "runtime_receipt": "docs/validation/restore-publication-runtime-pairs-v1.json",
+      "integrated_receipt": "docs/validation/restore-publication-integrated-f186ff78.json",
+      "scope": "fresh public opt-in active raw/canonical disk, base/code/storage/owner axes; current ordinary entry/call resource controls; not general physical owner or retained endpoint coverage",
+      "authority": "unchanged primary records and atomic publisher; transient exact updater reference map, no stored format/admission mode/cache",
+      "raw_code64": {
+        "routes": 865,
+        "nodes": 4286,
+        "native_requests": 350,
+        "native_requested_bytes": 1778742
+      },
+      "disk_code64": {
+        "routes": 995,
+        "nodes": 5342,
+        "native_requests": 350,
+        "native_requested_bytes": 1778742
+      },
+      "runtime": {
+        "candidate_median_ms": [
+          165.2,
+          163.2,
+          192.6,
+          209.9
+        ],
+        "cohorts": [
+          "raw0",
+          "raw64",
+          "disk0",
+          "disk64"
+        ],
+        "disk64_max_ms": 251.1,
+        "max_budget_ms": 250,
+        "status": "red",
+        "matched_parent_medians_ms": [
+          161.5,
+          157.1,
+          175.2,
+          179.9
+        ],
+        "samples_each": 3
+      },
+      "integrated": {
+        "normal_pass": 7,
+        "normal_red": 45,
+        "compatibility_pass": 155,
+        "compatibility_red": 4,
+        "machine_cases_unexecuted": 2,
+        "sdk_followup_pass": 1,
+        "no_full_rerun": true
+      },
+      "retired": [
+        "eligible policy group triple independent validation/routing",
+        "new-tree source/policy range rewalk during generation binding",
+        "per-bundle heap ownership of old accesses and projected records"
+      ],
+      "remaining": [
+        "physical owner/layout producer and retained reader/writer gaps",
+        "mixed semantic/comment selective inverse",
+        "harness canonical member/HEAD/frame bindings",
+        "unattributed disk64 runtime regression and tail",
+        "configured reviewed machine inputs unavailable"
+      ],
+      "unchanged_guards": [
+        "positive/absence/alias/order/namespace",
+        "fresh parent/rebase and exact pins",
+        "actual consumed/new extent and original/tool bytes",
+        "single atomic HEAD and crash durability",
+        "full frozen bytes"
+      ],
+      "no_credit_to_whole_matrix_from_focused_tests": true,
+      "cold_order_followup": {
+        "pass": 3,
+        "red": 2,
+        "parent_reds_match": true,
+        "boundary": "shared physical-policy logical alias reader expects retired representation; declaration-order assertions not reached"
+      }
+    },
+    "physical_owner_contract": {
+      "source": "aab41d2935e2032a991df159cbdb81352153db06",
+      "receipt": "docs/validation/restore-physical-owner-contract-v1.json",
+      "status": "normal physical-owner correctness and declaration-order repaired; focused caps preserved; integrated and runtime unchanged red",
+      "authority": "same keyed producer-qualified type and physical owner records; aliases authenticate primary meaning; cold order is emission order only",
+      "qualified": [
+        "raw/disk declaration order, actual semantic save, cold reopen/exact inverse",
+        "raw/disk physical binding withdrawal/rejoin/current references, exact pin and frozen native/vasm bytes",
+        "original disjoint physical binding composition and non-LIFO inverse; original overlapping conflict/refreshed retry",
+        "original layout lifecycle and retained layout metadata"
+      ],
+      "retired": [
+        "retired alias DTO decoding for accepted primary",
+        "legacy ordinal enumeration for append physical/declaration reader",
+        "whole-update writable independent-policy projection for admitted keyed authority"
+      ],
+      "sentinels": {
+        "work_resource_overlap_pass": 17,
+        "entry_pass": 4,
+        "normal_physical_frozen_pass": 2,
+        "native_builds": 0,
+        "integrated_runs": 0,
+        "timing_runs": 0,
+        "final_frozen_caps_guard_pass": 5
+      },
+      "remaining": [
+        "query and source-selection retained endpoints",
+        "static expression producer identity",
+        "plain-label staging and mixed-comment inverse",
+        "harness binding/setup",
+        "251.1ms tail and all-cohort measured regression",
+        "unavailable machine inputs; whole replacement and migration unqualified",
+        "disk authored rename+unrelated note inverse: project semantic dependency, matched pre-guard red"
+      ],
+      "prior_integrated_and_runtime_pins_unchanged": true,
+      "initial_source": "95a35f3c",
+      "preimage_guard": "Complete accepted binding mandatory; newly authored after-state consumers only. Normal acceptance red then refusal green.",
+      "read_followup": "retained_read_contract closes the four named normal read scenes at its separate pin; original remaining observations stay historical"
+    },
+    "retained_read_contract": {
+      "source": "9a9fb5cb7f8a81e48855176c5a5014fbb822a906",
+      "receipt": "docs/validation/restore-retained-primary-reads-v1.json",
+      "status": "focused normal read/source-selection/execution-observation correctness pass; whole matrix and timing remain independently red",
+      "typed_selection": [
+        "canonical owner",
+        "logical revision",
+        "exact physical RootPin",
+        "operation frame",
+        "actual primary source cells"
+      ],
+      "current": "normal common query/catalog/inspect finishes with existing fresh bytes/input/tool and logical+physical HEAD guard",
+      "frozen": "existing committed exact pin / held immutable view, never relabelled as current; fresh protection per operation",
+      "qualified_scenes": [
+        "retained_execution_views",
+        "retained_observation_views",
+        "retained_scoped_routes",
+        "retained_code_selections"
+      ],
+      "sentinels": {
+        "fixed_source_checks": 33,
+        "failed": 0,
+        "normal_retained_scenes": 4,
+        "unexecuted_scenes": 48,
+        "source_payload_reads_for_two_instruction_range": 4,
+        "distinct_source_cells": 2,
+        "unrelated_payload_reads": 0,
+        "raw_disk_code_axes": [
+          0,
+          64
+        ],
+        "native_builds": 0,
+        "integrated_runs": 0,
+        "controlled_timing_runs": 0,
+        "normal_verify_calls": 3
+      },
+      "true_product_negatives": [
+        "identical-byte same-address other-owner locator refused",
+        "real reference cursor cannot cross owner",
+        "after-read moved HEAD refuses",
+        "before/after-read same-size selected extent corruption refuses",
+        "missing owned cell refuses, not complete-empty",
+        "expired operation protection refuses",
+        "disjoint foreground note while native propagation proceeds; true shared conflicts retained"
+      ],
+      "fixture_corrections": [
+        "existing disk code-selection admission now explicitly selects canonical main",
+        "held result comparison excludes measurement clocks only"
+      ],
+      "retired": [
+        "append duplicate reader dispatch and outgoing-only pseudo-support restriction",
+        "primary data/source_selections scan",
+        "primary incoming/full references through retired persistent source families",
+        "old HEAD probe before append catalog and missing catalog frame",
+        "project-only disk row/range and cursor binding"
+      ],
+      "broad_read_boundary": "incoming and unanchored references explicitly enumerate owner cells; no bounded reverse index or general 250ms promise",
+      "remaining": [
+        "authored_mutation_contract separately qualifies static producer/plain-label functional staging and mixed annotation inverse; bounded plain-label work remains red",
+        "physical-layout/alias plain-label composition remains conservative",
+        "other setup/observer and machine prerequisites",
+        "broader query/canonical-symbol/linked-current-view coverage",
+        "unchanged 250ms regression/tail and integrated7/52 /compatibility155/159 baseline"
+      ],
+      "no_default_migration_or_authority_change": true
+    },
+    "authored_mutation_contract": {
+      "source": "6e7c4d0968b2d2bcf11a5dd1ae3685018afcfa45",
+      "receipt": "docs/validation/restore-authored-mutation-ownership-v1.json",
+      "status": "functional raw/disk producer/annotation inverse qualified; general plain-label affected-work explicitly red",
+      "authoritative_boundary": {
+        "annotations": "keyed source-site row even when empty; shared mutation reducer and current reader; removal retracts the row instead of storing a null tombstone",
+        "identity": "existing producer-qualified authored type subjects remain unchanged through rename/layout and exact inverse; delete/recreate creates a distinct subject, stale edits refuse",
+        "inverse": "restore touched note rows against actual current text and authenticated canonical source boundary; membership/count/order are collection state, not subjects. Nominal spelling changes preserve source site; code/data or extent change refuses. Semantic type/name inverse retains existing subject/namespace checks",
+        "labels": "append label-only reconciliation supplies the existing logical owned generation; physical component ObjectAccess retained only for the component writer, never accepted by append",
+        "ordering": "full cold expression enumeration uses shared checked native expression_order rather than cell-address append order",
+        "producer": "existing native full/selected global serializer emits [source section, source offset, expression kind, operand] under the canonical owner/root; source_symbol_row is emission order only",
+        "storage": "same owned source cell includes actual static expression payload and producer; one existing primary/root/publisher, no new writable projection",
+        "annotation_order": "Touched-key membership filters the supplied authoritative before/after row order; hash-set iteration never supplies authored order. Supplemental raw/disk primary publisher checks exact rows and normal current inspect/inverse."
+      },
+      "retired": [
+        "append label-only physical object staging wrapper",
+        "empty annotation scalar ownership",
+        "primary comment ordinal-page lookup",
+        "whole annotation collection inverse conflict",
+        "cold expression enumeration in cell-address order",
+        "durable observer reading obsolete revision JSON filename"
+      ],
+      "remaining_blocker": {
+        "name": "complete physical source-name consumer and namespace frontier",
+        "missing": "primary cells own outgoing static/instruction expressions; they do not certify the complete inbound target/name consumer set, alias/entry consumers or negative namespace closure for a plain label change. Current incoming query deliberately enumerates owner cells",
+        "exit": "shared native full/selected accepted producer must own complete keyed consumer/absence/namespace claims; then unchanged four no-document normal raw/disk 0/64 tests and source/reference/byte/undo/conflict oracles must pass",
+        "not_done": "no string replacement, optional symbol-program re-admission, second graph or fabricated empty consumer set"
+      },
+      "unchanged_caps": {
+        "routes": 1024,
+        "nodes": 8704,
+        "locked_index_hash_bytes": 262144,
+        "native_requests": 350,
+        "native_requested_bytes": 2768552,
+        "entry_requests": 49,
+        "entry_requested_bytes": 466630
+      },
+      "qualification_not_promoted": {
+        "integrated_runs": 0,
+        "controlled_timing_runs": 0,
+        "integrated_baseline": "7/52 unchanged",
+        "compatibility_baseline": "155/159 unchanged",
+        "old_slower_medians_and_251_1_ms_tail": "remain red; no inherited 250ms claim",
+        "hardware_cache_or_python_peak_claim": false,
+        "native_extra_metadata_cost": "static rows add inline producer+emission metadata; no separate authority or index; general static/label whole-owner resource cost remains unqualified"
+      },
+      "no_default_migration_or_authority_change": true,
+      "core_implementation": "90c6e725d49a9a7374618886a322853f7b6006e4",
+      "unqualified_annotation_scope": "An exploratory explicit comment.edit text:null control stops at the existing nonempty-text catalog contract before mutation; no deletion endpoint was added. Qualified normal inverse is addition/replacement and their row retraction, not arbitrary internal removed-row ordering."
+    },
+    "reverse_namespace_replacement": {
+      "status": "connected normal raw/disk normalized binding slice qualified; broader consumers and timing still red",
+      "decision": "normalize the single accepted primary around binding definitions and owned typed use slots; reverse aliases are authenticated routes to those same contributions, not independently writable facts",
+      "comparison": {
+        "retain_current": "correct functional owned-cell workflow; label save still materializes 55 to 631 definition rows, replans 12 to 140 cells and supplies 9 to 137 CFG instructions; selected incoming query enumerates all owner cells",
+        "add_reverse_overlay": "rejected as the implementation unit: index over visible incoming rows misses namespace definitions, mirrored emitter slots, declaration/body/alias/entry and negative semantic uses; keeping named outputs also retains native recapture and per-consumer rename rewrites. Work is added or shifted, not removed",
+        "normalized_primary": "chosen: one spelling/value definition per binding, accepted outputs hold typed binding/target references; existing native slot resolver/emitter, solver and atomic root remain. Semantic and incoming selections consume the same owned relations"
+      },
+      "identities": {
+        "binding": "producer-qualified stable authored subject; name/namespace occupancy and source placement are values, not ID. Existing approved continuing-ID/delete-recreate/inverse rule applies. Generated definitions require explicit native defining producer/role and inherited binding claims, not name or current coordinate alone",
+        "target": "separate canonical owner-qualified physical source cell or nominal semantic subject. Same address in overlay is different; two spellings at one physical target remain distinct bindings",
+        "producer": "canonical owner plus stable accepted region/site/declaration subject and typed slot role/occurrence; transient native row/ordinal lowered only within the authenticated operation",
+        "shared_output": "definition contributions retain complete producer support and multiplicity. Do not pick an incidental producer as identity or infer deletion from one contributor withdrawing"
+      },
+      "primary_records": [
+        "definition: binding subject, canonical owner/namespace, spelling, target subject, semantic value and complete defining contributions",
+        "output cell/region: existing typed payload with symbolic slots referencing binding subjects, plus producer-owned read/write/use and removal contributions",
+        "namespace key: authenticated occupancy alias to definition subject; absent key is an exact negative claim under a complete domain",
+        "reverse key: target subject / binding subject / producer subject, routing to the single owned contribution. Group mirrored emitter slots with explicit roles, retain occurrence multiplicity and actual reference-query visibility",
+        "unknown-domain key: scoped unknown source-name, namespace, alias, entry, memory/call/escape domain; absent, complete-empty and unknown remain distinct. Unknown cannot be erased by payload coverage"
+      ],
+      "ownership_and_lifetimes": [
+        "full and selected producers return the same owned contribution schema and imported binding table; selected masks state which outputs are replaced and which definitions are imports",
+        "entry, physical owner, type, call and source writers use this handoff; adding/moving/removing a producer atomically replaces its old contribution and reverse aliases",
+        "operation owns one compact participant/read set and contiguous native local binding/use arrays; accepted committed records remain immutable; no per-cell allocator, global graph, resident symbol cache or alternate solver",
+        "current native Use is 20 bytes and Symbol is 276 bytes. IDs can be local array indexes during a call, but portable identity is never that index",
+        "the existing emitter mutates transient name buffers during resolution, so a selected mutable scratch copy remains necessary with its current ABI. Frozen readers never borrow it"
+      ],
+      "selection_and_publication": [
+        "discover exact target/binding reverse range, namespace old/new occupancy, complete producer/region boundary and all positive/negative semantic imports; native references alone are not a solver dependency proof",
+        "same exact root can reuse operation-owned selected evidence; a moved root revalidates range membership (including newly inserted consumers), namespace absence and touched input values; true shared changes refuse/reanalyse",
+        "semantic claims may distinguish presentation spelling from semantic value only through explicit producer field ownership. Never refresh a stale proof digest after rename",
+        "prepare complete outputs and routes off lock, seal exact consumed/new extents, then retain the existing fresh original/tool/data and exact HEAD guard plus crash order under the one publisher",
+        "each later request establishes its own authenticated frame/pin. Persistent relation is committed state, not protection reused across requests. Exact frozen roots and logical inverse remain unchanged"
+      ],
+      "cost_accounting": {
+        "removed_if_adopted": "names-only mutation changes binding/name occupancy once; does not hydrate/rederive unrelated source or rewrite each consumer spelling. Selected incoming reads fetch matching producer cells, not all 12/140 cells. Full/selected capture equality is prerequisite evidence, not this adoption",
+        "added": "admission emits all complete contributions and reverse routes in its existing one pass; semantic edits pay old/new affected edge deltas and authenticated ancestry; storage increases by reverse alias headers/keys and must be measured",
+        "not_hidden": "ordinary reopen/inspect may not reconstruct a graph or run whole-body classification. Current numeric body helper loops the actual program units; moving it to every ordinary query would merely relocate a full scan",
+        "bounds": "O(affected producers + actual dependent outputs + authenticated route ancestry), with independent code/owner/history axes. Truly broad closures are explicit; unknown closure refuses instead of an ordinary whole rebuild fallback",
+        "ceilings": "unchanged v27 route/node/hash/parse/write/barrier and writer-lock caps, native350/entry49 bytes/count ceilings and 250ms actual normal usable budget. Existing field disk64 route994 leaves30 within1024; adding metadata to the old path is not presumed to fit",
+        "measurement_limits": "native helper requested/owned capacity and recorded body-copy bytes are not peak/live memory or whole save CPU/IO. borrowed_ffi_bytes is the existing kernel formula, not all Python/program buffers. No hardware-cache benefit measured"
+      },
+      "retire_together": [
+        "normal accepted-primary named source DTO reconstruction and source_globals expression/label/declaration copies as competing spelling authorities; retain cold interchange projection only",
+        "partial v1 identifier metadata as a permission proof and optional competing symbol-program admission/rename lane",
+        "whole owner _source_references/interchange for a selected incoming scope",
+        "whole-owner label preparation, whole name fingerprints and independently rebuilt label/type consumer sets for certified operations",
+        "special @call reverse catalogue once equivalent call roles live in the same complete contribution relation; no indefinite dual writing"
+      ],
+      "first_connected_slice": [
+        "one fresh append admission emits normalized full and selected contributions for real instruction/static/declaration/literal and supported structured bodies; unsupported alias/opaque domains stay explicit unknown/refused",
+        "same raw/disk owner supports field/type/call edit, authored rename and normal incoming/outgoing/source readback without second admission, whole-owner reconstruction or another command",
+        "original four label reds plus primary binding/incoming reds green; add/remove/reinterpret contributions, alias versus same-address overlay, namespace insert/collision, non-LIFO inverse/restart and two-client disjoint/shared conflicts preserved",
+        "independent code/owner/history and genuinely broad controls, current/frozen mutation/corruption/absence/pin/crash and original resource/index gates pass before retaining the new layout",
+        "then one frozen all-member native/vasm proof and matched paced live/cold heavy disk64 timings with CPU/allocation/copy/index/I/O phases; integrated qualification once intended scenarios actually reach assertions"
+      ],
+      "precise_current_boundary": "Known native instruction/expression and supported literal/source-body domains use one primary/publisher. Complete nominal scalar type-name four-reader closure now satisfies unchanged work/resource caps across code/owner/history growth. Alias/entry/runtime and unowned declaration/body/presentation domains remain unknown/refused; no generic fanout permission. Pinned250ms passes in measured four-reader cohorts, mutable and broader timing remain red.",
+      "runtime_change_this_checkpoint": true,
+      "test_contract_source": "507dfa57bd8a13bc705b3fd5d3953c6f1ab02a33",
+      "receipt": "docs/validation/restore-normalized-binding-workflow-v1.json",
+      "selectors": [
+        "PYTHONPATH=. python -m pytest -q tests/test_restore_authored_mutation_contract.py::test_normal_plain_label_affected_work_remains_red",
+        "PYTHONPATH=. python -m pytest -q tests/test_restore_reverse_dependency_contract.py",
+        "python -m pytest -q tests/test_restore_binding_program.py",
+        "python -m pytest -q tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views"
+      ],
+      "observed": {
+        "original_four_label_reds": "4 pass plus strict unrelated payload negatives",
+        "reverse_contract_controls": "32 pass at25e5dd4c",
+        "connected_lifecycle": "4 pass with stable raw cells/UUIDs and exact routes atd129a0a0",
+        "retained_multi_owner": "1 pass at1cf38db9",
+        "integrated": "not rerun; historical7/52, compatibility155/159 unchanged",
+        "native_builds": 0
+      },
+      "historical_status_3cf30f64": "chosen replacement contract and deciding tests; no runtime/schema adoption or closed workflow gate",
+      "previous_contract_receipt": "docs/validation/restore-reverse-namespace-architecture-v1.json",
+      "production_source": "1cf38db9",
+      "test_source": "d129a0a0",
+      "qualified_slice": {
+        "logical_admission": "accepted-program-family-v2, fresh disposable fixtures only; v1 refuses without conversion; append file protocol unchanged",
+        "authoritative": "Native defining/use slots bind producer-qualified UUIDs. Label/declaration owns spelling once; secondary names and source slots refer to it; namespace distinguishes binding and target; reverse routes digest the same cell contribution.",
+        "normal_operations": "existing CLI/server admission, selected physical label rename, nominal input retarget then continuing-type rename, source/outgoing/incoming where certified, cold reopen, exact held roots and selective inverse",
+        "normal_payload_contract": "four unchanged raw/disk0/64 no-document assertions pass; additionally fail on unrelated definition or source-cell payload. Label inspect/interpret use keyed definition plus coordinate policy/extent records; no full-label-family row adapter.",
+        "lifecycle": "two Pair users -> retarget one to Other -> cold reopen -> Pair rename. Source cells and binding IDs stay identical during rename; reverse routes contain only their true users; every committed root agrees with independent full analysis; held original still sees both Pair users.",
+        "concurrency": "normal independent annotation/Other binding composes; new consumer, destination occupation and shared type changes refuse under fresh-root checks",
+        "independent_bytes": "raw and canonical-disk normal verify pass native+vasm exact bytes at1cf38db9; retained positive multi-owner normal/frozen control passes",
+        "not_integrated_credit": true
+      },
+      "retired_this_slice": [
+        "append certified label-only whole document/native regeneration preparation",
+        "selected incoming owner-wide source interchange for complete native-name and complete-empty runtime domains",
+        "append label-row whole source_globals/labels and broad naming-policy list reads in normal inspect/interpret",
+        "location-only append namespace population, replaced by shared definition contributions",
+        "flattened generic-DOM transport of typed primary replacements"
+      ],
+      "remaining_retirement": [
+        "unclassified body/declaration-value/presentation name fields and runtime/alias/entry selected coverage: no fast naming permission; same-primary broader reads remain explicitly scoped",
+        "complete destination-type edit permission after first new consumer: currently withdrawn instead of falsely refreshed; no general new-consumer workflow claim",
+        "general field/call/control and multi-owner scale proof beyond retained controls; no optional symbol-program or legacy migration retirement claimed"
+      ],
+      "observed_current": {
+        "original_label_controls": "4 pass; exact unrelated payload/reanalysis assertions unchanged",
+        "shared_work": "9/9 final pinned work tests pass at28daf678; one/two/four and code/owner/history axes",
+        "integrated": "15/52, compatibility159/159, single run at28daf678, not readiness",
+        "timing": "Pinned4cohorts pass; mutable4cohorts fail; all paired samples retained",
+        "scope": "Opt-in fresh public fixtures only; historical tests not counted as integrated adoption."
+      },
+      "historical_observed_3cf30f64": {
+        "original_label_reds": 4,
+        "deciding_primary_reds": 8,
+        "native_and_normal_controls_pass": 24,
+        "new_workflow_gate_closed": false
+      },
+      "shared_generation_checkpoint": {
+        "implementation": "28daf67876fcef0b04de1a59a620be133d8ff99d",
+        "receipt": "docs/validation/restore-shared-edit-acceptance-v2.json",
+        "integrated_receipt": "docs/validation/restore-shared-integrated-classification-v1.json",
+        "scope": "Complete naming/read-only nominal scalar owner closure, real one/two/four readers; fresh append raw/canonical-disk public fixtures only.",
+        "work_gate": "pass original caps at1/2/4 readers and independent raw-code/disk-code/disk-owner/history axes; no whole-owner document or unrelated source/owner payload; index growth remains charged within hard cap.",
+        "measured": {
+          "raw_routes": 895,
+          "disk_routes": 1002,
+          "max_nodes": 5989,
+          "native_requests": 334,
+          "native_requested_bytes": 1293697,
+          "named_recapture_pairs": 0,
+          "native_logical_state_copy_bytes": 776192,
+          "entry_requests": 46,
+          "entry_requested_bytes": 350035,
+          "call_requests": 268,
+          "call_requested_bytes": 1610814
+        },
+        "pinned_usable_ms": {
+          "raw0": {
+            "median": 161.4,
+            "tail": 183.8
+          },
+          "raw64": {
+            "median": 180.4,
+            "tail": 205.0
+          },
+          "disk0": {
+            "median": 198.1,
+            "tail": 211.9
+          },
+          "disk64": {
+            "median": 191.6,
+            "tail": 197.8
+          }
+        },
+        "mutable_usable_ms": {
+          "raw0": {
+            "median": 309.5,
+            "tail": 324.8
+          },
+          "raw64": {
+            "median": 370.4,
+            "tail": 381.7
+          },
+          "disk0": {
+            "median": 388.2,
+            "tail": 444.8
+          },
+          "disk64": {
+            "median": 414.3,
+            "tail": 526.2
+          }
+        },
+        "timing_scope": "One alternating matched3-sample sequence, four actual composed current views; durable and foreground separately recorded. No universal250ms/current cold claim; parent source-matched rebuild identified separately.",
+        "integrated": "15/52, compatibility159/159; clean pin and engine stable. Full replacement/inventory/retained coverage remains fail.",
+        "retired": [
+          "Python selected named-output recapture for proven lane",
+          "equivalent per-routine scalar certificates for owned generation",
+          "repeated defining-role/body discovery within exact operation frame",
+          "eager unrelated member metadata construction during mutable selected recovery"
+        ],
+        "remaining": [
+          "full mutable media/tool checks and codec extraction remain required",
+          "unknown name/body/alias/entry domains retain refusal or wider supported analysis; no complete-empty inference",
+          "non-nominal retained operations and general shared native binding ownership unqualified",
+          "Python/process peak memory and hardware cache not measured",
+          "migration/default authority unchanged"
+        ]
+      },
+      "historical_shared_generation_checkpoint": {
+        "implementation": "ce5d5c722fd3df8d02ccb2e63b5bf0c253163779",
+        "receipt": "docs/validation/restore-shared-binding-generation-v1.json",
+        "status": "one/two-reader work green; four-reader functionality/frozen bytes green, original routing/native ceilings red",
+        "baseline_correction": "native default-zero label must authenticate as coordinate0; original1179 is whole-owner fallback, zero-only selected2096 routes",
+        "owned_once": "selected accepted source/observation records, input claim discovery, native policy/pipeline lifetime and staged proof discovery; final fresh publication and each new current read stay independent",
+        "remaining": "direct owned native output handoff still named recapture; persisted scalar proof claims and mutable disk recovery remain separately charged. No 250ms or integrated credit."
+      },
+      "historical_measured_9151d574": {
+        "label_routes_raw_0_64": [
+          328,
+          328
+        ],
+        "label_routes_disk_0_64": [
+          545,
+          545
+        ],
+        "label_nodes_raw_0_64": [
+          1768,
+          1854
+        ],
+        "label_nodes_disk_0_64": [
+          3351,
+          3449
+        ],
+        "label_locked_index_hash_raw_0_64": [
+          33711,
+          40628
+        ],
+        "label_locked_index_hash_disk_0_64": [
+          33315,
+          40410
+        ],
+        "label_data_file_syncs": 2,
+        "label_source_payload_rewrites": 0,
+        "label_native_analysis_runs": 0,
+        "nominal_each_leg_native_requests_0_64": 118,
+        "active_type_code64_native_requests": 350,
+        "active_type_code64_native_requested_bytes": 1778742,
+        "genuine_four_reader_fanout_routes": 1179,
+        "route_cap_unchanged": 1024,
+        "active_type_paced_ms_parent_candidate": {
+          "raw0": [
+            158.97,
+            158.91
+          ],
+          "raw64": [
+            155.75,
+            172.97
+          ],
+          "disk0": [
+            170.39,
+            174.99
+          ],
+          "disk64": [
+            203.72,
+            241.21
+          ]
+        },
+        "active_type_candidate_64_tails_ms": {
+          "raw": 265.74,
+          "disk": 272.17
+        },
+        "timing_source": "25e5dd4c, three paced warm samples per cohort, raw parent/candidate and disk reverse order; ordering/host variance limits causal inference. Preliminary7cb raw64 run retained, no cherry-pick.",
+        "250ms_gate": "red; all tails matter, no counter-based speed pass",
+        "memory_limits": "requested/count and existing FFI capacity measured; Python live/peak/copy bytes and hardware cache not measured; no hand-made efficiency claim"
+      },
+      "measured_current": {
+        "raw_routes": 895,
+        "disk_routes": 1002,
+        "max_nodes": 5989,
+        "native_requests": 334,
+        "native_requested_bytes": 1293697,
+        "named_recapture_pairs": 0,
+        "native_logical_state_copy_bytes": 776192,
+        "entry_requests": 46,
+        "entry_requested_bytes": 350035,
+        "call_requests": 268,
+        "call_requested_bytes": 1610814
+      }
+    }
+  },
+  "latest_shared_edit_checkpoint": {
+    "implementation": "28daf67876fcef0b04de1a59a620be133d8ff99d",
+    "receipt": "docs/validation/restore-shared-edit-acceptance-v2.json",
+    "integrated_receipt": "docs/validation/restore-shared-integrated-classification-v1.json",
+    "scope": "Complete naming/read-only nominal scalar owner closure, real one/two/four readers; fresh append raw/canonical-disk public fixtures only.",
+    "work_gate": "pass original caps at1/2/4 readers and independent raw-code/disk-code/disk-owner/history axes; no whole-owner document or unrelated source/owner payload; index growth remains charged within hard cap.",
+    "measured": {
+      "raw_routes": 895,
+      "disk_routes": 1002,
+      "max_nodes": 5989,
+      "native_requests": 334,
+      "native_requested_bytes": 1293697,
+      "named_recapture_pairs": 0,
+      "native_logical_state_copy_bytes": 776192,
+      "entry_requests": 46,
+      "entry_requested_bytes": 350035,
+      "call_requests": 268,
+      "call_requested_bytes": 1610814
+    },
+    "pinned_usable_ms": {
+      "raw0": {
+        "median": 161.4,
+        "tail": 183.8
+      },
+      "raw64": {
+        "median": 180.4,
+        "tail": 205.0
+      },
+      "disk0": {
+        "median": 198.1,
+        "tail": 211.9
+      },
+      "disk64": {
+        "median": 191.6,
+        "tail": 197.8
+      }
+    },
+    "mutable_usable_ms": {
+      "raw0": {
+        "median": 309.5,
+        "tail": 324.8
+      },
+      "raw64": {
+        "median": 370.4,
+        "tail": 381.7
+      },
+      "disk0": {
+        "median": 388.2,
+        "tail": 444.8
+      },
+      "disk64": {
+        "median": 414.3,
+        "tail": 526.2
+      }
+    },
+    "timing_scope": "One alternating matched3-sample sequence, four actual composed current views; durable and foreground separately recorded. No universal250ms/current cold claim; parent source-matched rebuild identified separately.",
+    "integrated": "15/52, compatibility159/159; clean pin and engine stable. Full replacement/inventory/retained coverage remains fail.",
+    "retired": [
+      "Python selected named-output recapture for proven lane",
+      "equivalent per-routine scalar certificates for owned generation",
+      "repeated defining-role/body discovery within exact operation frame",
+      "eager unrelated member metadata construction during mutable selected recovery"
+    ],
+    "remaining": [
+      "full mutable media/tool checks and codec extraction remain required",
+      "unknown name/body/alias/entry domains retain refusal or wider supported analysis; no complete-empty inference",
+      "non-nominal retained operations and general shared native binding ownership unqualified",
+      "Python/process peak memory and hardware cache not measured",
+      "migration/default authority unchanged"
+    ]
+  },
+  "latest_accepted_contribution_checkpoint": {
+    "implementation": "a48f9bf0e13a2841bead570f41db0e94fc40a073",
+    "receipt": "docs/validation/restore-accepted-contribution-v1.json",
+    "integrated_receipt": "docs/validation/restore-contribution-integrated-a48f9bf0.json",
+    "new_workflows": [
+      "rename",
+      "callers_shared_storage",
+      "shared_code_reachability",
+      "retained_execution_views",
+      "retained_observation_views",
+      "retained_code_selections"
+    ],
+    "shared_contract": "Producer target/role + retained subject, canonical defining spelling and policy/namespace refs; checked native identity lowering across full and selected producers, one atomic publisher.",
+    "work_native_caps": "Original nominal4reader,7regional,4label, entry andcall resource caps pass. No new broad-operation allocation/locality pass inferred.",
+    "nominal_four_reader_routes": {
+      "raw": 891,
+      "disk": 998
+    },
+    "nominal_max_nodes": 5927,
+    "native_requests": 334,
+    "native_requested_bytes": 1293697,
+    "concurrency": "Normal raw/disk shared-call/storage disjoint composition vs true shared dependency and name/consumer collisions pass; no missing-owner or unknown-closure waiver.",
+    "integrated": "21/52, compatibility159/159, inventory/entry pass, source/engine stable, one319.1s run. Six improved, none regressed; full replacement remains red.",
+    "catalog_review": "docs/validation/restore-authored-subject-catalog-review-v1.json",
+    "performance": "No new timing claim; mutable325\u2013526ms remains red. Shared policy validation/projection has extra transient Python copies, not a solver/cache win.",
+    "next_boundary": "Complete typed authored-reference/import ownership for remaining record/runtime/equate/RSSET and canonical retained query consumers; repair only discriminating append fixture observers. Unsupported endpoints/machine execution stay red."
+  },
+  "latest_typed_contribution_checkpoint": {
+    "runtime": "30269c59495c2c177c7f28ac93e08e4e9315bb0d",
+    "qualification_source": "3880dbf2e2555fc38088fd8aed5b0e0105b1945f",
+    "engine": "e91fe5986bb37256e9b83b1bbaee4c9db07b9a7a018d4fd205dff60996622ece",
+    "receipt": "docs/validation/restore-typed-contribution-v1.json",
+    "integrated_receipt": "docs/validation/restore-typed-integrated-3880dbf2.json",
+    "qualified": [
+      "retained_equates",
+      "retained_rsset",
+      "retained_runtime_ranges",
+      "retained_memory_regions",
+      "retained_record_ranges"
+    ],
+    "functional_contract": "Existing typed factories own declaration subjects and runtime/reference bindings; shared full/selected native slots own record field/stride references; canonical memory report uses exact source snapshot. One producer/publisher authority, no endpoint fallback.",
+    "selectors": [
+      "tests/test_restore_typed_contribution_contract.py",
+      "tests/test_restore_memory_region_read_contract.py",
+      "tests/test_restore_authored_mutation_contract.py::test_normal_static_expression_owned_lifecycle",
+      "tests/test_restore_binding_program.py::test_shared_rename_separates_unrelated_growth",
+      "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline"
+    ],
+    "focused": "40 final-source assertions plus3 missing/stale memory report negatives pass. Normal raw/disk identity, cold inverse, guarded overlap/refusal, fault/cleanup and independent raw/disk bytes retained.",
+    "caps": {
+      "unchanged": true,
+      "raw_four_reader_routes": 891,
+      "disk_four_reader_routes": 998,
+      "max_nodes": 5917,
+      "nominal_requests": 334,
+      "heavy_active_requests": 348,
+      "heavy_active_requested_bytes": 1762354,
+      "entry_requests": 46,
+      "entry_requested_bytes": 350035
+    },
+    "integrated": "26/52, compatibility159/159, inventory/entry pass, clean source/engine stable,369.8s. Five improved, none regressed. Full correctness/coverage/latency remain red.",
+    "introduced_cost": "Subjects/references add serialized identity bytes and real stride slots. Broad declaration/record reducers still materialize candidates and search prior rows; no broad type-count/resource/latency win claimed.",
+    "retired": [
+      "Full-policy deepcopy-and-rebind equality validation on every readonly policy check",
+      "Retired source_selections/family reconstruction in memory-region query",
+      "Blanket native refusal of owned RSSET declarations and nominal record stride references"
+    ],
+    "unknown": [
+      "General record-body/names-only rename completeness is not inferred from paired instruction slots",
+      "Selected non-nominal imports without authenticated producer records remain incomplete/refuse",
+      "Opaque/unowned expressions, unclassified tails, missing or genuinely external ownership are not empty",
+      "Memory-region whole-report construction, broad record reconciliation and declaration-family/type-count growth are not newly qualified as bounded"
+    ],
+    "remaining": "3 product contract reds,14 unsupported/prerequisite boundaries,9 fixture/observer blocks; exact causes in receipt. Mutable325\u2013526ms prior tail, general broad work and Python peak/cache remain independently unqualified. No old-store/migration/default/authority change."
+  },
+  "latest_suite_trust_checkpoint": {
+    "runtime": "0301e53e",
+    "observer_and_focused_source": "645a65878dcbffcf4ef3807d1048e759bd5ce3ed",
+    "engine": "bd7b56f757fa7417b847bdec5261c37d7fb7c83478cb8016bc3f3cfc435d09b6",
+    "receipt": "docs/validation/restore-suite-trust-v1.json",
+    "prior_integrated_score": "Historical26/52 and compatibility159/159 at3880dbf2 only; this task did not rerun or refresh the integrated total.",
+    "nine_setup_observers": "Canonical admission selectors, exact RootPin/primary descriptor inventory, actual unrelated body/owner observers, operation frames, real evaluation receipt assertion. Original workloads, media growth and assertions preserved. Raw scale now passes;8 other cases reach real product/prerequisite assertions instead of setup failures.",
+    "normal_product_contract": "Existing complete-owner semantic-parent validator shared by normal publication/coupled staging. Unrelated notes/owners compose; immutable input/tool/header, semantic namespace/absence/owner and current HEAD changes still require exact checks/refusal. Append full generations no longer use incompatible physical-owner reconstruction.",
+    "opaque": "Same native refusal conditions, precise reason from actual decoded flow/fact/edge/label check. Indirect root still refused. Real foreground note survives failed work and cold inverse; no unknown-to-empty inference.",
+    "selectors": [
+      "tests/test_restore_acceptance_observers.py",
+      "tests/test_restore_wider_parent_contract.py",
+      "tests/test_restore_primary_multi_owner.py",
+      "tests/test_restore_binding_program.py::test_shared_rename_separates_unrelated_growth",
+      "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline",
+      "tests/test_restore_source_diff_readset.py::test_read_set_accounting_detects_missing_and_repeated_work"
+    ],
+    "actual_checks": "6 observer/lifecycle checks pass;2-owner composition/frozen bytes vs genuine shared change pass; affected15-control follow-up passes including6 growth,2 pipeline and7 accounting.7 initial controls blocked in nested observer were not treated as passes; fixed observer has explicit nested-scope parity/falsifiers.",
+    "caps": "Original limits unchanged. Native heavy active348/350 and1,762,354/2,768,552 bytes.6 raw/disk code/owner/history cap controls pass. No bounded or250ms claim for wider full-owner reconciliation.",
+    "live_diff_remaining": "Actual selected diff misses declaration-backed operand/reference offset6, returns no routine attribution (unassigned: no unique admitted routine boundary), and hash/parse equality grows with unrelated state. Full oracle requires6/12 (overlap6). Counters now charge actual direct extents/JSON slices; no cap or negative waived.",
+    "frozen_verification_overlap": "Still the original stale-proof assertion red; standalone export/native+vasm proof is separate.",
+    "other_blockers": [
+      "Canonical disk state/view/member projection and data-only authored ownership",
+      "Mutable disk recovery in original scale scenario",
+      "Frozen build still reads deleted manifest",
+      "Unsupported behaviour/review/probe/history endpoints; actual machine execution unqualified"
+    ],
+    "performance": "No new paced warm/cold or integrated latency pass. Mutable usable-loop250ms gate remains red/unqualified; prior timings retain their own source/engine pin.",
+    "scope": "Same draft explicit opt-in fresh public/synthetic only. No existing stores, migration, authority/default, target/private media/FOFT or merge."
+  },
+  "latest_semantic_diff_checkpoint": {
+    "runtime": "2db770d9",
+    "receipt": "docs/validation/restore-owned-semantic-diff-v1.json",
+    "integrated_receipt": "docs/validation/restore-owned-diff-integrated-2db770d9.json",
+    "status": "normal current/frozen semantic delta correctness qualified in tested raw/disk lane; exact equality diagnostic, wider composition and full replacement remain red",
+    "primary_contract": "one operation-owned exact-root changed-record frontier plus existing producer-owned binding consumers and routine extent contributions; no source text diff/replay, parallel writable index or cold proof on selected attribution",
+    "tests": {
+      "focused": "39 passed at 9c3207d0",
+      "missing_admission": "1 passed at 2db770d9",
+      "unchanged_entry_caps": "4 passed at 2db770d9",
+      "integrated": "28/52; compatibility 159/159; stable source/engine; 480.56s"
+    },
+    "negative_controls": [
+      "unknown/stale/missing extent admission",
+      "actual selected body/interval corruption",
+      "omitted or forged interval contributions",
+      "overlapping and moved actual native suffixes",
+      "code/data and nominal field withdrawal",
+      "cold held pins and exact inverse after independent note"
+    ],
+    "strict_diagnostic": "original raw/disk hash and parse equality failures retained; no criteria or thresholds changed",
+    "hard_cap": "original six save/current/diff axes pass; native 350-request and entry 49-request/466630-byte limits unchanged",
+    "new_cost": "bounded dyadic geometry contributions at admission/generation replacement; selected point checks 33 coordinate prefixes per root; affected Python payload resolution still copies. Python peak and cache effects unmeasured.",
+    "parent_blocker": "independent physical-binding whole-owner guard red reproduced at 769e3d85 and 2db770d9; first actual mismatch binding_program.source_names complete -> unknown",
+    "unverified": [
+      "matched new 250ms timing",
+      "canonical linked/member ownership",
+      "deleted-manifest frozen build and frozen overlap",
+      "machine execution",
+      "existing-store/migration/default cutover"
+    ]
+  },
+  "latest_physical_participant_boundary": {
+    "status": "red; missing canonical physical participant input/output provider; no product change",
+    "receipt": "docs/validation/restore-physical-participant-boundary-v1.json",
+    "source": "47983027",
+    "runtime": "2db770d9 unchanged",
+    "observed": "scalar unknown has distinct one/two-body support; two whole-owner preparations and 128 unrelated payloads at code64; native body label remains stale under real symbol resolver",
+    "original_disjoint": "fails; two actual jobs, no note-only surrogate",
+    "true_shared_change": "refuses without partial publication; accepted foreground survives, cold exact inverse and independent full reference pass",
+    "sequential_only": "cold reopen/LIFO exact inverse, held old export and independent native+vasm verify pass; not credit for disjoint composition",
+    "namespace": "blocked at actual foreground writer; no fake conflict pass",
+    "integrated": "unchanged historical 28/52 and 159/159; no new integrated run",
+    "next": "One shared physical participant provider/owned result through existing native and publisher, with typed positive/negative/opaque import and consumer claims. Keep aggregate guard until the capability can replace it.",
+    "unchanged": "index/native resource/250ms/strict diff gates and integrity/default/authority constraints",
+    "superseded_by": "docs/validation/restore-physical-participant-publication-v1.json (partial implementation; original acceptance remains red)"
+  },
+  "latest_physical_participant_implementation": {
+    "source": "2003099cf0216d4aa4daee7d8da7bf5a8c58a180",
+    "engine": "bd7b56f757fa7417b847bdec5261c37d7fb7c83478cb8016bc3f3cfc435d09b6",
+    "receipt": "docs/validation/restore-physical-participant-publication-v1.json",
+    "status": "Partial production-path capability; genuinely independent participants pass. Original same-Pair acceptance, hard work caps and full replacement remain RED.",
+    "authority": "One keyed accepted input/result through existing native + MutationBatch publisher; no whole-owner prep for certified closure.",
+    "covered": "Raw/canonical disk 0/64, genuinely distinct adjacent subjects, both native barriers, actual current source/references, cold non-LIFO inverse, shared refusal/mutation, raw and all-member disk native+vasm.",
+    "original_red": "Adjacent Pair[2]+Pair[1] become Pair[3] by current native semantics. Before/after accepted array_count and index genuinely change. Original zero-discard acceptance is still red, now refused at exact adjacency claim.",
+    "other_reds": [
+      "Original native body-label identity resolver",
+      "Physical namespace foreground writer",
+      "Routing/node caps and allocation growth",
+      "Mutable 250ms and full replacement"
+    ],
+    "resource": "Two actual jobs at0/64 use672/708 measured native requests. No cap change or per-edit pass inferred. Zero eager documents/unrelated source bodies; index work still red.",
+    "retirement": "Append certified lane no longer enters legacy component physical writer/whole owner construction. Partition/opaque/unresolved changes remain explicit wider/refused.",
+    "scope": "Fresh disposable public/synthetic append only; existing stores/migration/default/authority/FOFT unchanged.",
+    "integrated": "Historical28/52 and159/159 unchanged; no rerun because required gates remain red."
+  },
+  "latest_exact_root_array_frontier": {
+    "implementation": "f30d62eee4f45395987c63beeaf50ccda8418bcd",
+    "receipt": "docs/validation/restore-exact-root-array-frontier-v1.json",
+    "status": "PARTIAL: original count/index lifecycle passes; source-changing capture and actual work/resource gates remain red",
+    "verified": "Original shared Pair/Pair count/index and zero-discard/retry, both barriers; raw/disk0/64 no eager document/unrelated source; cold exact non-LIFO inverse; note during propagation; actual namespace/array withdrawal conflict; full/native+vasm frozen proof.",
+    "work": "One foreground paired native run and two background runs explicitly charged. Routing/node and native request gates red, not regraded. Per-job and totals in receipt.",
+    "blocker": "Native prepared-range source capture cannot publish newly valid displacement10 field despite complete correct analysis; preserves foreground and refuses. Shared-field-after-materialization and original code-label foreground separately blocked.",
+    "next": "Repair shared native owned source output for changed symbolic field before another broad claim; redesign repeated frontier proof ownership together, not per-prefix tuning. No integrated or timing claim.",
+    "superseded_source_boundary": "docs/validation/restore-shared-array-owned-source-v1.json; work/resource reds remain"
+  },
+  "latest_shared_array_owned_source": {
+    "implementation": "d50c6f7c46a6d1cf8037f3e9f3146bcdc47c33e8",
+    "receipt": "docs/validation/restore-shared-array-owned-source-v1.json",
+    "engine": "c722502cdb98923251fb3355d8e8bff726b0dbaeb262d95346bfe68f75d21e88",
+    "status": "Supported source-changing shared-array lifecycle GREEN; index/resource/250ms and broader endpoint gates remain RED or unqualified.",
+    "verified": "Displacement10 becomes typed Pair_second+2*Pair_SIZEOF; before/after native barriers, code64 raw/disk, exact source/full oracle, typed reference missing/duplicate/wrong/unknown/orphan guards, current diff and stale-current refusal, split/type change and exact cold inverse, independent frozen native+vasm, accepted foreground conflict safety.",
+    "ownership": "Full and selected producer transfer sole-owned extracted instructions into one canonicalizer; borrowed/arena API remains isolated.40 allocator fault positions preserve held plan. Same exact-root logical proof consumed once, final fresh guards unchanged.",
+    "resources": "Per paired pass87840-byte whole instruction clone removed; no zero-total-copy/peak/cache claim. Foreground333/351 requests at0/64, coupled background688/726 (bounds) or686/724 (source-change).350 and routing caps remain red.",
+    "separate_reds": "Materialized field and physical code-label foreground; retained record-range SelectedOwner input boundary exposed at intermediate; broader grammar, multi-owner/history, latency and integrated unqualified.",
+    "next": "The source-changing product boundary is closed for this lane. Remaining work is operation-wide cross-root dependency/frontier discovery and publication plus native input/lookup preparation; do not chase351 with a quota patch or skip required third propagation. No new storage/authority design adopted."
+  },
+  "latest_physical_operation_ownership": {
+    "implementation": "e34650c608aadccb07dec3236407e06dcee39dfc",
+    "tests": "bdfef37c",
+    "receipt": "docs/validation/restore-physical-operation-ownership-v1.json",
+    "engine": "8d19b9648e3542336dbc3da569e57b93c893c97b3159d664a75f13592e2623a1",
+    "status": "PARTIAL: single exact-tree operation read owner and native immutable input/scratch lifecycle adopted in covered physical lane. Background native and disk64 whole-save route caps remain RED.",
+    "verified": "Real two clients, three fully charged paired native runs, no discard/retry, count/index and source change, original full oracle, actual foreground/background composite source+references, raw/disk0/64, no unrelated accepted source payload, cold exact non-LIFO inverse and four native+vasm frozen proofs. Fresh consumed/new/original integrity, wrong-root/lifetime/absence, three early/late allocator failures and cleanup, genuine conflicts and foreground notes preserved.",
+    "accounting": "Per-save dispatch/job/current views and each of two real commits separated. Each commit2 file syncs/1 directory sync, lock1/1; unscaled aggregate diagnostic retained. Native counts and bytes sum initial+late propagation for background. Existing350 is NOT per-pass.",
+    "work": "Foreground313-327 requests; background605-633 vs350. Full save+views: raw64985-989 routes, disk641053-1057 vs1024. Nodes/hash/parse/lock caps pass all eight observed rows; six per-save index profiles green and two disk64 route profiles red. Matrix final resource assertion red in all8; not relabelled as passes.",
+    "entry": "Existing raw0/disk0 entry controls46 requests/350035 bytes within unchanged49 limit. Other historical limits remain unchanged, not globally requalified.",
+    "ownership": "One frame/exact-store/tree selection across positive/negative/range/floor consumers; no cross-request cache or second authority. One native operation input shares decode/control/vectors/lookup and solve scratch; fresh policies/imports/outputs and final actual-byte/HEAD guards retained. Allocation faults discard rather than widen through another writer.",
+    "retirement": "Old same-tree rewalking and per-pair immutable decode/control setup removed in this lane; old native API calls one create/invoke/destroy semantic body. Owning output builders cannot be borrowed; no unsafe builder reuse retained.",
+    "remaining": "Fresh before/after policy, SourceAnalysisIR, canonical capture/JSON construction for initial+late runs still dominate background requests. Removing those phases requires authoritative accepted preimage/state ownership, not stale output reuse or fewer charged runs. Disk64 whole-operation routing remains red. Physical shared-field and code-label endpoints, native body-reference rename incomplete,250ms/mutable custody and broad qualification separate.",
+    "validation": "36 safety green/1 existing native body-reference red,16 crash+entry green; shared-type foreground endpoint red and code-label endpoint red; data-layout namespace conflict control green. Matched parent body-reference and immediate header-before_value assertions remain red unchanged. No timing or integrated rerun because resource gate is red.",
+    "memory_limits": "Known FFI construction/retained bytes and named native arena/vector capacities measured; no complete live/peak or total memcpy/hardware cache claim. Native requested bytes are actual requests, not resident memory."
+  },
+  "latest_accepted_physical_preimage": {
+    "implementation": "97070b28",
+    "lifetime": "Snapshot constructed only at actual producer handoff, not historical inverse adjacency probes. Primary normalized bodies shared, expected cells frozen, outputs independently owned. Snapshot and native preparation release before staging/failure. No persistent cache or new physical format.",
+    "incomplete_output_refusal": "fa69d095",
+    "tests": "d40888d9",
+    "engine": "b7af68f338d2d8091ebe5b54c256f526a9e7ec2330549c0c76ba24454b428770",
+    "receipt": "docs/validation/restore-accepted-physical-preimage-v1.json",
+    "status": "PARTIAL: accepted exact-root before contribution replaces redundant native before solve/capture; base raw/disk cap passes, code64 background request and disk routing remain RED. No integrated/timing credit.",
+    "authority": "Same accepted primary source/observation/fact and typed positive/negative/namespace/read frontier. One operation/exact-store/root before snapshot; unknown name coverage retained. Missing/incomplete/unknown program or nonempty runtime alias contribution refuses without native work or owner replay.",
+    "producer": "One common native implementation; qualified path parses/solves/captures only fresh after. Three actual after solves across two real commits replace six old phases; initial and late background invocations remain separately charged. Legacy paired caller remains for non-migrated/reference consumers, not a fallback on this admitted path.",
+    "owned_output": "Owned range contributions replace/retract completely. Outside context label requests are positive exact imports, not range-owned output; absent or changed outside import refuses. New output/uses still require real native generation. Exact root/frame/payload checks prevent using an old preimage for changed output.",
+    "verified": "Raw/disk source-changing Pair3 displacement10 and removal/rejoin; full source/facts/request and exact native readonly/affine/array/storage/call-effect kinds9-13 against independent full producer; held/rebased roots and exact cold non-LIFO inverse; separate subjects both barriers, original true shared dependency/namespace/array conflict controls; original/tool/consumed/new mutation and crash guards; no unrelated source payload. Final lifetime candidate has two raw/all-member disk independent native+vasm frozen proofs; previous implementation full8 matrix additionally retains base-bounds proofs.",
+    "work": "Source-changing raw64 background631 to351 requests and3604408 to2037162 requested bytes; foreground327 to195 and1942184 to1196320. Base background335/337 <=350, code64 background351/353 >350. Disk64 full save+views1053/1057 >1024 unchanged; raw64985/989. Nodes/hash/parse/lock caps pass in measured rows. Exact-equality observations remain diagnostic red.",
+    "memory": "Actual selected Python reachable150847 bytes including shared identities;124 additional snapshot containers19912 bytes. One snapshot constructed/released in ordinary save+exact undo after removing an unused historic copy. Native request bytes and named retained capacities separate; no total memcpy/process peak/hardware-cache claim.",
+    "validation": "Initial fixed970 full matrix4 green/4 resource-red, all8 reach full oracle+inverse. Final350 matrix6 rows (source-change0 and both64, raw/disk):2 green/4 resource-red, all6 reach exact effects/source/facts+inverse.32 focused safety green/4 retained product reds at1b93; final8 ownership/refusal guards cover four missing/unknown and four lifetime/fault checks;16 same-engine crash/entry controls, entry46 <=49. Latest incomplete-after fault preserves a real foreground note and exact inverse; not a substitute for independent physical clients.",
+    "remaining": "351/353 per-save native requests and1053/1057 disk routes unchanged ceilings. Fresh after policy/lookup/source-analysis/capture and separately routed frontier claims still need a coherent ownership cut, not a one-request adjustment. New target.code.seed consumer scenario refuses physical owners before foreground commit, so intended new-consumer conflict is blocked. Materialized shared-field/code-label foreground and body-reference rename red. Mutable custody,250ms, multi-owner/history scale and integrated qualification remain separate/unqualified.",
+    "scope": "Explicit append-first fresh disposable public raw/canonical-disk fixtures only; no old stores, migration, default/authority change, private media, FOFT or merge."
+  },
+  "latest_physical_working_set": {
+    "implementation": "f564d855",
+    "lifecycle": "d7a93494",
+    "receipt": "docs/validation/restore-physical-working-set-v1.json",
+    "engine": "f3b7ef0c750e302edd2301097442a6278064d4c2a003517eac2a805a86851d92",
+    "status": "SCOPED WORK GREEN, NOT REPLACEMENT READY: original eight physical save/view rows pass unchanged caps; +64 unrelated disk owners and eight real raw history revisions pass. New reader writer, broader semantic endpoints and mutable 250ms remain unqualified/red.",
+    "authority": "Unchanged accepted primary cells, observations, physical reverse contributions and keyed policy/name/extent/read claims. AcceptedPhysicalPreimage stays the only semantic preimage; no native before solve or owner replay reintroduced.",
+    "coverage": "Physical working set derives source spans plus selected physical layout extents and actual import widths. Native source metadata currently requires one authenticated closed prefix; discontinuous/foreign/negative/out-of-original coverage refuses, never becomes absent. Prefix is operation input, not a density or opcode threshold.",
+    "native": "Raw object size/data/address mapping remain original. Common full/selected render lookup and source metadata planners accept the explicit domain. Lookups outside it mark unknown/error and emission refuses. Lookup grids, CFG/source metadata walks and source planning use that domain. Full producers retain the full domain.",
+    "claims": "LogicalMap, physical reader/source/model claims, policy positive/absence/range/alias discovery and output preimages borrow RootReads at exactly the same store/tree/frame. StagedUpdate consumes that same capability on changed roots. Supplied selections still validate exact root/key/ref even for cached keys; changed physical root creates independent claims.",
+    "freshness": "Final original/media/tool and actual consumed/new extent authentication, locked exact HEAD, independent current reads, barriers and committed-root/physical pin contracts unchanged. No timestamp-only custody or check-to-HEAD OS enforcement promise.",
+    "retirement": [
+      "Independent LogicalMap point selection when its exact-root owner already holds the record",
+      "Independent physical observation/model and rebase/output-preimage point selection",
+      "Per-policy-handoff repeated selected range/point/alias traversal on the same exact root",
+      "Full-original-sized native lookup grids and source metadata enumeration for the certified physical prefix; full original and dense code-map ABI deliberately remain"
+    ],
+    "work": "All original8 physical rows green; independent disk-owner64/raw-history8 green. Source-changing code64 background351 to337 requests,2,037,162 to1,922,482 bytes; disk routes1057 to898. Bounds353 to337 and1053 to902. Base source-changing routes+3 raw/disk; owned native preparation363492 to330660. Same350/1024/8704/hash/parse/lock caps. Original code maps remain full extent; no cache/peak/total-copy or250ms claim.",
+    "validation": "Full8 atf564; two independent axes at58f8;54 focused safety passes at58f8 with six failures (three retained endpoint/internal reds plus three fault controls subsequently fixed). Finald7 ten sentinels pass incl all three original fault controls; final raw/disk independent native+vasm byte proofs pass. Two broader active controls reproduce same binding-contribution refusal with parent host and same candidate engine; prior-engine rerun not claimed.",
+    "remaining": [
+      "Unchanged350 requests,1024 routes,8704 nodes and actual hash/parse/write/lock caps apply per save with actual composite current source+references. All ten core/axis rows pass at their pinned stages; final raw0 and disk64 plus final disk0 frozen sentinels pass after compatibility fix. No inherited whole-suite total.",
+      "Exact-total-equality diagnostics remain nonflat: authenticated ancestry/node/hash work grows with unrelated state. Hard index caps are the approved acceptance distinction; zero unrelated source payload is independently asserted.",
+      "New consumer target.code.seed, materialized shared physical field, native body-reference rename and physical code-label staging remain separate product boundaries. The latter two retain prior pinned reds and were not rerun here.",
+      "History8, not history64, was newly tested. Owner64 is canonical disk with same main affected closure; this is not arbitrary coupled multi-owner edit qualification.",
+      "Mutable original/tool checks remain whole safety-lifetime obligations and charged under lock. Dense map storage and fresh policy/source capture remain; no global memory/locality claim.",
+      "No new matched uninstrumented warm/cold/CLI timing,250ms pass,machine execution or integrated sweep. Instrumented route elapsed values below are work diagnostics only. Historical28/52 and159/159 remain historical."
+    ],
+    "next_boundary": "Real added-reader code seed needs complete shared physical-owner/control contribution admission; keep its normal foreground refusal red rather than ignore a changed program/consumer claim. Broader active binding contribution, shared-field/code-label ownership and mutable latency remain independent."
+  },
+  "latest_normal_qualification": {
+    "source": "a2d6902758db76ff740fc13975fc5cfc0b6158cb",
+    "postfix": "8408ab62",
+    "receipt": "docs/validation/restore-normal-qualification-a2d69027.json",
+    "status": "18/52 pinned a2 integrated,159/159 compatibility; NOT readiness. Five focused coverage controls and raw0/disk64 cap sentinels pass after repair; no inferred integrated total.",
+    "prior_control": "Actual23833c4c+b7 engine reproduces active contribution refusals; initial record binding prefix failure introduced by candidate and now repaired through exact retained data ownership.",
+    "timing": "Alternating real CLI/server physical raw0/disk64, mutable/pinned, warm and cold samples retained incl disk reverse-order control. Mutable and disk-pinned250ms remain red; active usable timing blocked. No causal runtime regression/improvement claim.",
+    "machine": "Reviewed Kickstart/Copperline identities unavailable; two cases unexecuted. No AROS substitute.",
+    "next": "Complete native contribution/physical contextual preimage and retained normal consumer contracts, before another integrated run. No new performance pass or defaults."
+  },
+  "latest_workflow_regression_restoration": {
+    "implementation": "8b8aeb0da8e9bc017d62d4aa87126e3993629bc4",
+    "receipt": "docs/validation/restore-workflow-regression-restoration.json",
+    "status": "Eleven lost workflows restored; independent composition remains green. Clean integrated 29/52, compatibility 159/159; NOT readiness.",
+    "causal_control": "Exact2db770d9+bd7b56f7 source/engine all11 pass, candidate9cdf all11 fail; no old assertion weakened.",
+    "contract": "Actual primary marker/unknown namespace claims; per-site native observation authority; complete native source-use provenance; explicit recorded-opacity widening; typed owner/inverse boundaries. Same producer, reducer and atomic publisher.",
+    "work": "Original eight physical raw/disk base/code64 rows and owner64/history8 under unchanged350/1024/8704/hash/parse/lock caps. Exact equality diagnostic and broad resource/latency gates unchanged.",
+    "blocked": "Materialized shared physical field rename pre-exists on exact2db; concurrent shared_type test remains blocked before foreground commit. Machine reviewed inputs unavailable; no substitute. Other canonical disk/endpoint/frozen-overlap and250ms gates remain in integrated dispositions."
+  },
+  "latest_accepted_disk_views": {
+    "implementation": "08b5e07f",
+    "integrated_source": "884acc28fd7a955a8ec3ea07fee23381c52c0405",
+    "receipt": "docs/validation/restore-accepted-disk-views-v1.json",
+    "status": "Five contracts plus sealed counterpart pass at884; final08b completeness guard has2 targeted passes. Integrated 34/52, compatibility 159/159; NOT readiness.",
+    "authority": "One accepted @plan/root binding for canonical member/offset, immutable input and current/frozen proof. Retired manifest alias and export-kind inference paths; same producer/publisher/build/review.",
+    "regressions": [],
+    "remaining": [
+      "Canonical physical/data-owner semantic subject adoption remains separate from read selection.",
+      "Disk ordinary-work scaling and combined live-session exact-work criteria remain explicit reds.",
+      "Other admission, review/behaviour/history/planning endpoints are not granted credit from this contract; final dispositions are authoritative.",
+      "Reviewed machine inputs unavailable: no execution or AROS/private-media substitution.",
+      "No new timing measurement; mutable and disk-pinned250ms remain independent open gates."
+    ]
+  },
+  "latest_canonical_data_owner": {
+    "implementation": "b7e5ebc836c1d621eef5c05dbf86240d43664b81",
+    "receipt": "docs/validation/restore-canonical-data-owner-v1.json",
+    "status": "Canonical data-only batch qualified through shared authored subject/native producer/atomic publisher. Clean integrated35/52,compatibility159/159; exactly disk_data_owner fail-to-pass, no lost prior greens. NOT readiness.",
+    "authority": "Shared reducer binds the first newly authored type to canonical owner before layout/binding. Same native complete data-only contribution and existing project root publisher; shared disk opener uses committed append plan/root, not retired component state.",
+    "tests": "Original normal disk_data_owner: typed data source + independent clean facts/source + native/vasm all-member bytes + cold reopen/exact inverse/wrong-owner refusal. Raw/disk complete data lifecycle, malformed capture/refusal and note overlap; different-owner same-spelling semantic writes vs true same-owner conflict at0/64, no unrelated owner opens, no discard/retry, exact cold inverse.",
+    "regression_controls": "90/92 focused checks. All8 raw/disk physical0/64 cap rows, owner64/history8, five prior canonical workflows, final proof-refusal and crash/mutation/pins controls pass. New physical-reader code.seed and materialized shared-field controls still refuse before intended foreground conflict assertion; neither is credited as qualified.",
+    "scale": "disk_work_scale remains RED: ordinary_request_recovers_whole_disk. Source/owner scoped work and bounded index caps are distinct from media recovery.0/8/32 owners and1.8/2.7/4.5MB actual media measured; no new data-owner total-work bound inferred from owner-open controls.",
+    "rejected": "Existing MediaProof reuse removes per-request codec extraction but adds1.8\u20134.5MB whole-image hash under publication lock; mandatory original claims remain. Rejected and fully removed, no counter or budget changed.",
+    "next_boundary": "Selected authenticated codec-output recovery versus final fresh original-media custody. Current admitted member/alias validation is selected, but DiskSet.recover extracts every recipe output before selection; existing retained proof lifetime cannot satisfy the lock gate as wired. Preserve unknown/incomplete refusal and whole-media integrity without moving recovery into hidden ordinary reopen work.",
+    "remaining": [
+      "Mutable and disk-pinned250ms remain independent reds; no new matched timing/latency pass.",
+      "Reviewed Kickstart/Copperline unavailable, actual machine cases unexecuted.",
+      "Materialized shared physical fields/new-reader admission and retained admission/endpoint gaps remain explicit product boundaries.",
+      "No live/peak/cache-locality improvement claim; no existing stores, migration, defaults/authority change, private media, FOFT or merge."
+    ]
+  },
+  "latest_selected_media_recovery": {
+    "runtime": "7e36d790",
+    "final_source": "5b9e295434a93f747be32c4470911fc1f0c29487",
+    "receipt": "docs/validation/restore-selected-media-recovery-v1.json",
+    "status": "Original disk_work_scale now passes unchanged. Clean integrated36/52 vs35/52,159/159 compatibility, no lost greens. NOT replacement readiness or250ms qualification.",
+    "authority": "One committed member-recovery-v1 plan: member owns definition+placement/actions; media outputs maps and whole recipe action copies removed. Cold ordering stores coordinates and reconstructs exact original input definition/revision. Shared full/selected codec span/hash kernel; no second authority, legacy-store access or fallback.",
+    "ordinary": "Mutable ordinary open constructs one request/held-generation selected recovery: freshly streams all originals, lazily decodes requested canonical placements/aliases/replicas only. Normal inspect\u2192field save\u2192current view\u2192exact inverse works with full recovery, whole codec extraction and cold reconstruction executable failures.",
+    "qualification": "77/77 focused checks at7e36 including selected/canonical/physical0/64/owner64/history8 caps, current refs, crash/pins and independent frozen bytes.6/6 final current+frozen mutation modes at5b9, incl unselected byte changed after streamed authentication. Actual whole-recovery negative still fails original evaluator. Existing new-reader/shared-physical-field boundaries remain separately red.",
+    "measurements": "Original0/8/32 owners and1.8/2.7/4.5MB media axes: one action,6 bytes extracted/read per normal browse or save dispatch;0 whole recoveries. Streamed image hash remains proportional to full media; original/tool final auth bytes retained and charged under lock. Per-save native/index caps unchanged; aggregate schedule diagnostics and exact-equality reds distinct.",
+    "limits": "No bounded total media authentication, process-memory, cache-locality or matched uninstrumented timing claim. Full source export/rebuild/sealed admission remain legitimate explicit cold workloads. Reviewed machine inputs absent, machine cases unexecuted.",
+    "retired": "Hot all-output DiskSet.recover path for mutable append reads; duplicated primary recipe action/output mappings. Default writer/input authority, native solver, semantic producer, atomic publisher, final integrity and crash protocol unchanged.",
+    "remaining": [
+      "Mutable and disk-pinned250ms usability and live-session strict diagnostics remain open.",
+      "New physical-reader admission/materialized shared-field and retained admission/endpoint gaps remain red.",
+      "Selected streaming buffer does not remove full original/tool bytes retained/read by approved resource safety lifetimes.",
+      "No migration/history policy/default/authority change, existing stores, private media, FOFT or merge."
+    ]
+  },
+  "latest_native_body_contribution": {
+    "source": "3d1130f4398ea4567a056d8f4218918563d4f7b6",
+    "integrated_source": "f573136da24795b205c03b2ab86265d8573dad9f",
+    "engine": "f56a9b727d411346a918422da6b0b00d315efd741798c911c37aba736b13ac27",
+    "receipt": "docs/validation/restore-native-body-contributions-v1.json",
+    "integrated": {
+      "pass": 40,
+      "fail": 12
+    },
+    "new_greens": [
+      "references",
+      "retained_source_assets",
+      "retained_output_policy",
+      "retained_export_transport",
+      "retained_string_selections"
+    ],
+    "lost_greens_at_integrated_pin": [
+      "data_definition_lifecycle"
+    ],
+    "restored_after_integrated": [
+      "data_definition_lifecycle"
+    ],
+    "current_full_total": "Not rerun after targeted restoration; no41/52 integrated claim.",
+    "qualified": "Complete native literal body/source read admission, typed body name ownership, actual asset name lifecycle/output/export transport and strings. Existing primary/producer/publisher retained; unknown nominal edit proof unchanged.",
+    "remaining": [
+      "Copper/asset-pointer hardware/custom.i needs authenticated native include/import ownership; no include-as-empty.",
+      "Qualified local-scope names are refused by current native source-name grammar; no punctuation guessing or helper-only endpoint credit.",
+      "Allocation planning now reaches unsupported allocation_plan endpoint; admission is not endpoint coverage.",
+      "Review/behaviour/history and reviewed machine execution remain unqualified as recorded in integrated receipt.",
+      "Mutable source/tool whole-input safety and owner/view250ms remain independent; no new paced matched latency or peak/cache-locality claim.",
+      "Index and native allocation ceilings unchanged; original exact-equality diagnostics remain separate.",
+      "Literal body name0/64 trace forbids unrelated source payload/current.document/reanalysis; it is not a separate v27 full four-request cap qualification (budget instrumentation absent in that trace). Existing fully instrumented physical0/64/owner/history per-save caps are retained."
+    ]
+  },
+  "latest_native_source_imports": {
+    "receipt": "docs/validation/restore-native-source-imports-v1.json",
+    "runtime": "eeb9f604fdad9797ab4a63e95d714be7f21022cf",
+    "integrated_runtime": "631d3d4c8411a3195a95f2926a217a91757feac1",
+    "native_engine": "ba4cc2d24c99afa866b5ed910515b9b29fc81e0c8c0d02cbe680f1204c5e6423",
+    "integrated": {
+      "counts": {
+        "pass": 43,
+        "fail": 9
+      },
+      "prior_counts": {
+        "pass": 40,
+        "fail": 12
+      },
+      "prior_source": "f573136da24795b205c03b2ab86265d8573dad9f",
+      "new_greens": [
+        "data_definition_lifecycle",
+        "retained_asset_pointer_selections",
+        "retained_local_scope_plans"
+      ],
+      "lost_greens": [],
+      "compatibility_status": "pass",
+      "compatibility_outcomes": {
+        "pass": 159
+      },
+      "inputs_stable": true,
+      "native_identity_stable": true,
+      "implementation_dirty": false,
+      "seconds": 671.020349258004,
+      "note": "One full run at631d3d4c. Final conservative include-export barrier was added afterwards and is covered by16 final controls and three original normal cases, not a second integrated tally."
+    },
+    "scope": "Typed include payload/identity, exact imported local owner role, normal planning and certified single-local apply/readback/inverse. Original asset/pointer and local-plan scenarios pass. SDK export namespace and joint owner replacement remain explicitly unknown/refused.",
+    "tests": {
+      "resource": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "109",
+        "time": "350.935",
+        "timestamp": "2026-12-15T20:05:53.755842+00:00",
+        "hostname": "382c2622567d"
+      },
+      "final": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "16",
+        "time": "40.739",
+        "timestamp": "2026-12-15T20:31:55.473818+00:00",
+        "hostname": "382c2622567d"
+      }
+    },
+    "remaining": [
+      "Joint rename/move/delete of a namespace owner with qualified children needs complete joint source/policy/namespace replacement. Current default two-entry owner/local proposal is read-only qualified; its application remains refused, never credited by the single-local test.",
+      "SDK exported-definition/name coverage remains unknown; include-bearing name-only edits refuse. No claim for arbitrary external includes or unknown dynamic dependency grammar.",
+      "Allocation-plan endpoint, review/behaviour/history and live strict diagnostics remain red.",
+      "Reviewed Copperline/Kickstart inputs unavailable; machine cases unexecuted. No substitute media.",
+      "250ms usable-view and broader mutable/pinned timings remain separate reds; no matched timing or cache/memory improvement claim.",
+      "No existing-store access/migration/history policy, default/authority change, target/private-media/FOFT work or merge."
+    ]
+  },
+  "review_evidence_contract": {
+    "status": "qualified scoped authored note/predicate and exact-source receipt workflows; original legacy reviewed-evidence import remains red",
+    "authority": "Selected cold authored facts in the same accepted primary and MutationBatch; existing immutable receipt service supplies evidence, never authored acceptance by replay.",
+    "note": {
+      "key": "canonical owner + review_notes + stable note_id",
+      "owns": "Authored observation and original input/source anchors; never an analysis conclusion. Rebase requires the same selected source cells and note preimage. Selective inverse owns its note ID, rebuilding collection metadata against live siblings."
+    },
+    "predicate": {
+      "key": "canonical owner + predicate_reviews + contract digest",
+      "owns": "One explicit accept/defer/reject fact bound to contract, input/backend, execution model, accepted code coverage and real persisted evaluation plus independent frozen proof. Exact prepared parent required at publication; no logical proof refresh."
+    },
+    "receipts": "Exact-source batch acceptance is one immutable receipt after every selection/proof is validated against one current exact root under the existing lock. Behaviour evaluation and native probe use the existing runner; pass does not self-accept. Normal readback authenticates receipt bytes and owner identity.",
+    "lifetimes": "Reducer creates selected before/after note or predicate row; MutationBatch freezes it until sealing. Existing operation frame owns consumed extents and final fresh checks; no cross-request reuse. Existing typed current/frozen reader supplies accepted instruction headers for the explicit global CPU fetch allow-list. No emitted text, retired source_selections, additional writer or review/history store.",
+    "retired_for_covered_append_paths": [
+      "Component review-note writer and logical-only note action token",
+      "ScopedComponentUpdate predicate review staging",
+      "Retired source_selections evidence fetch-mask adapter",
+      "Whole-object evidence reread in place of the existing exact-root consumed-input final guard"
+    ],
+    "limits": [
+      "Original native_evidence_operations legacy reviewed-contract migration assertion remains separate and unchanged; no migration credit from authored acceptance.",
+      "Native CPU fetch allow-list and review binding enumerate all accepted instruction headers; whole-owner execution-coverage cost remains explicit.",
+      "Canonical disk evidence execution needs its own admitted execution-input contract and explicitly refuses; disk notes and exact-source review receipts share canonical owner routing.",
+      "No 250ms, allocation-plan, machine, history or replacement readiness claim.",
+      "Note query/current inspect enumerate authored note inventory; unlimited note-count growth not qualified."
+    ],
+    "controls": [
+      "tests/test_restore_append_reviews.py",
+      "tests/restore_workflow/review_notes.py",
+      "tests/restore_workflow/atomic_reviews.py",
+      "tests/restore_workflow/predicate_review.py"
+    ],
+    "receipt": "docs/validation/restore-review-evidence-v1.json",
+    "integrated": {
+      "baseline_source": "631d3d4c8411a3195a95f2926a217a91757feac1",
+      "baseline_pass": 43,
+      "passed": 46,
+      "required": 52,
+      "compatibility": {
+        "status": "pass",
+        "exit_code": 0,
+        "passed": 159,
+        "total": 159
+      },
+      "inputs_stable": true,
+      "native_identity_stable": true,
+      "implementation_dirty": false,
+      "new_greens": [
+        "portable_review_notes",
+        "retained_atomic_reviews",
+        "authored_predicate_review"
+      ],
+      "lost_greens": [],
+      "remaining_reds": [
+        {
+          "id": "live_working_session",
+          "reason": "ContractFailure: combined live working session remains unqualified"
+        },
+        {
+          "id": "retained_allocation_plan",
+          "reason": "OperationRefusal: allocation_plan: append fixture operation unsupported; no storage fallback: allocation_plan"
+        },
+        {
+          "id": "native_evidence_operations",
+          "reason": "Canonical contract requires reviewed authority; predicate evaluation cannot grant it",
+          "diagnosis": "Actual native evaluation passes (D1=0x2222, stop_source=20); accepted contract remains authored_current_definition/unassessed. Original current_definition_migrated_review import is missing. New authored-acceptance/probe control does not replace this assertion.",
+          "exact_refusal": "restore-review-evidence/integrated.json.gz, cases[id=native_evidence_operations].reason"
+        },
+        {
+          "id": "legacy_publication_consumers",
+          "reason": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history"
+        },
+        {
+          "id": "machine_probe_raw",
+          "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+        },
+        {
+          "id": "machine_probe_disk",
+          "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+        }
+      ]
+    }
+  },
+  "latest_live_loop_audit": {
+    "receipt": "docs/validation/restore-live-loop-audit-v1.json",
+    "runtime": "3d5b82c31cb18adebe580a30531a0573b063679c",
+    "production_changed": false,
+    "original_gate": "red: unchanged aggregate equality assertions",
+    "integrated_baseline": "46/52 at 3d5b82c3, not rerun",
+    "blocker": "No duplicated reads/parses or unrelated semantic payload found; bounded ancestry and required metadata width remain incompatible with exact total equality. No acceptance reclassification authorized here."
+  },
+  "latest_allocation_planning_checkpoint": {
+    "runtime": "27d846ecaee8f49a9b021cffb4d1567f629dec5c",
+    "native": "76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb",
+    "receipt": "docs/validation/restore-allocation-planning-v1.json",
+    "contract": "docs/contracts/restore-allocation-inputs-v1.json",
+    "normal_assertions": {
+      "retained_allocation_plan": "pass: original raw, canonical disk and unresolved-pointer workflows; independent native equality, actual-base/overlap/options/stale/partial-view refusal, unchanged source and no-analysis cold reopen",
+      "selected_input_scope": "pass: raw0/rawcode64/disk0/diskcode64/diskowner32; four selected source cells, two instructions, one expression, 25 native requests; zero primary writes, no owner document or full source renderer/analysis artifact or unrelated source payload; unchanged index maxima",
+      "freshness_and_lifetimes": "pass: actual moved HEAD and same-size original mutation refuse, independent annotation survives; held exact pin is separate from current evidence; report omission/source change/projected context and native reserve faults refuse",
+      "independent_bytes": "pass: raw native+vasm and complete all-member disk byte exactness; existing call and entry request/byte controls pass"
+    },
+    "resource_scope": "Final raw/disk/code64/owner32 controls pass with four source cells, two instructions and one expression; 25 native requests,31\u201343 routes,781\u2013916 nodes,76270\u201384616 index hash bytes. Native requested bytes1300497\u20131301061. Actual temporary policy verification adds1939\u20132252 bytes per request; full mutable media/tool custody is retained. No peak memory, cache-locality, constant-total-I/O or 250 ms claim.",
+    "integration": {
+      "passed": 47,
+      "required": 52,
+      "runtime_source": "0790ca2d0908c15bcc8bdc72ea11eb2d2b46ac89",
+      "inputs_stable": true,
+      "native_identity_stable": true,
+      "implementation_dirty": false,
+      "compatibility": {
+        "passed": 159,
+        "total": 159,
+        "status": "pass"
+      },
+      "new_greens": [
+        "retained_allocation_plan"
+      ],
+      "lost_greens": [],
+      "remaining_reds": [
+        {
+          "id": "live_working_session",
+          "reason": "ContractFailure: combined live working session remains unqualified"
+        },
+        {
+          "id": "native_evidence_operations",
+          "reason": "OperationRefusal: behaviour: {'acceptance': 'Exact current conditional contract review; evaluation grants no semantic acceptance', 'admission': {'reason': 'Canonical contract requires reviewed authority; predicate evaluation cannot grant it', 'status': 'missing_prerequisite'}, 'authority': 'current_definitions_review_v1', 'claim': 'Bounded contract evaluation only; byte exactness, purpose and relocation remain separate', 'contract': {'authority': 'authored_current_definition', 'contract': {'contract_id': 'synthetic.helper.word.v1', 'entry_source': 22, 'execution_kind': 'native_cpu_v1', 'expected_registers': {'d1': 8738}, 'instruction_budget': 8, 'registers': {'a0': 4124}, 'stop_source': 20}, 'contract_sha256': '5de0050932f1b1d6803709884abf321085ea4e7f4c7d3bd98a54501622f0aab0', 'function_summary_id': 'catalog-function-summary-entry-h0-00000016', 'review_status': 'unassessed'}, 'definition_root_pin': {'revision': '77fa44eee3167c55ab987dd9627fa8a30a35259bab613730098fd2962be81857', 'snapshot': '8b6e5c25b4aca1283a4dfad8130b3bfe7c8079e1d9e96dc8fcf086547f1a1187'}, 'evaluation_outcome': {'status': 'pass'}, 'identities': {'backend': '76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb', 'candidate': '44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9', 'contract': '5de0050932f1b1d6803709884abf321085ea4e7f4c7d3bd98a54501622f0aab0', 'fixture': '1cc2215448627631f2479e0380b837f54b9bbe196fef99fe114be89f87abeb22', 'original': '44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9', 'profile': 'f2e48a2a0fc95f0b5286a0cb3df0a1f8a19515d20b8a7028ccae059fa12cf784'}, 'kind': 'behaviour_verification', 'receipt_id': '9a1d77a5bd13bd1ee0e3607cd64f18fdfa2e827b043f3655d136fc5f5013323c', 'result': {'entry_source': 22, 'execution': {'start_pc': 4118, 'steps': 2, 'stop': 'pc', 'stop_pc': 4116, 'writes': 0}, 'limits': 'Modeled zero register defaults, explicit initial overrides and isolated return stack; authenticated source reads and accepted instruction fetches only. No machine/IRQ/DMA or all-input equivalence.', 'model': {'accepted_code_sha256': '55946ce6d7152dbaa5b98d7debefea7a819ca860975fcf9a23c71b4a77dcf7a7', 'executed_backend_sha256': '76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb', 'initial_registers': {'a0': 4124, 'a1': 0, 'a2': 0, 'a3': 0, 'a4': 0, 'a5': 0, 'a6': 0, 'a7': 12284, 'd0': 0, 'd1': 0, 'd2': 0, 'd3': 0, 'd4': 0, 'd5': 0, 'd6': 0, 'd7': 0}, 'initial_sr': 9984, 'instruction_budget': 8, 'return_pc': 4116, 'source_base': 4096, 'source_size': 44, 'writable_stack_range': [12032, 12288]}, 'predicate_matches': True, 'profile': 'native_cpu_v1', 'registers': {'a0': 4124, 'a1': 0, 'a2': 0, 'a3': 0, 'a4': 0, 'a5': 0, 'a6': 0, 'a7': 12288, 'd0': 0, 'd1': 8738, 'd2': 0, 'd3': 0, 'd4': 0, 'd5': 0, 'd6': 0, 'd7': 0}, 'stop_source': 20}, 'revision': '77fa44eee3167c55ab987dd9627fa8a30a35259bab613730098fd2962be81857', 'source_definitions_changed': False, 'status': 'missing_prerequisite', 'subject_revision': '77fa44eee3167c55ab987dd9627fa8a30a35259bab613730098fd2962be81857', 'target_id': '${TARGET}', 'tool_authority': {'kind': 'mutable'}}"
+        },
+        {
+          "id": "legacy_publication_consumers",
+          "reason": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history"
+        },
+        {
+          "id": "machine_probe_raw",
+          "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+        },
+        {
+          "id": "machine_probe_disk",
+          "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity"
+        }
+      ],
+      "live_original_failures": [
+        "raw scoped diff object_hash_bytes grows with unrelated state",
+        "raw scoped diff object_json_bytes_parsed grows with unrelated state",
+        "disk scoped diff object_hash_bytes grows with unrelated state",
+        "disk scoped diff object_json_bytes_parsed grows with unrelated state"
+      ],
+      "allocation_plan_assertions": {
+        "clean_agreement": true,
+        "fresh_reopen": true,
+        "native_candidate_and_actual_geometry": true,
+        "readonly_and_exact_inverse": true,
+        "samples": [
+          {
+            "clean_equal": true,
+            "fresh_equal": true,
+            "mode": "raw",
+            "readonly_source_exact": true,
+            "unresolved": false
+          },
+          {
+            "clean_equal": true,
+            "fresh_equal": true,
+            "mode": "disk",
+            "readonly_source_exact": true,
+            "unresolved": false
+          },
+          {
+            "clean_equal": true,
+            "fresh_equal": true,
+            "mode": "raw",
+            "readonly_source_exact": true,
+            "unresolved": true
+          }
+        ],
+        "scope": "Canonical owner declared geometry only; no runtime allocator observation, patch or derived-image admission.",
+        "scope_and_stale_refused": true
+      },
+      "requirement_groups": {
+        "bounded_evidence_profiles": {
+          "cases": [
+            "authored_predicate_review",
+            "machine_probe_raw",
+            "machine_probe_disk"
+          ],
+          "status": "fail"
+        },
+        "dependency_concurrency": {
+          "cases": [
+            "concurrent_semantic_independent",
+            "concurrent_conflict"
+          ],
+          "status": "pass"
+        },
+        "ordinary_work_performance": {
+          "cases": [
+            "ordinary_work_scale",
+            "disk_work_scale"
+          ],
+          "status": "pass"
+        }
+      },
+      "latency_status": "fail",
+      "release_qualified": false,
+      "seconds": 706.8686057449959
+    },
+    "unchanged_open_gates": [
+      "Original live aggregate equality four failures remain unchanged/red; prior audit interpretation not adopted.",
+      "250 ms usable readback/mutable custody, unsupported source-image/address-frame/context planning and post-selected-semantic-edit report freshness are not qualified.",
+      "Legacy reviewed-authority import, history/migration and unavailable reviewed machine inputs remain separate; no policy/default/authority/merge change."
+    ],
+    "final_policy_loan_followup": {
+      "source": "27d846ecaee8f49a9b021cffb4d1567f629dec5c",
+      "reason": "Final review found no post-call authentication of the operation-owned temporary policy file; now compare exact canonical bytes before deletion, free native results on refusal and explicitly charge verification bytes.",
+      "negative": "Normal CLI/server same-size mutation of actual policy before native execution refuses; HEAD unchanged; next valid request exact.",
+      "work": "One extra policy-byte comparison read (1939 disk / 2252 raw bytes); selected source, native requests and existing index maxima unchanged.",
+      "integration": "One full run remains pinned at 0790ca2d. Final guard and original scenario qualified only by focused controls; no second full tally or blanket final-head compatibility claim.",
+      "final_original_scenario": {
+        "source": "27d846ecaee8f49a9b021cffb4d1567f629dec5c",
+        "inputs_stable": true,
+        "implementation_dirty": false,
+        "native_identity_stable": true,
+        "result": "original retained_allocation_plan passes; other 51 not exercised, no new integrated total"
+      },
+      "discarded_scenario_pin": "An earlier focused scenario passed its product assertions but inputs_stable=false because its contract documentation changed during the run. Preserved only as diagnostic; repeated once at clean 27d846ec with stable inputs and unchanged engine."
+    },
+    "final_focused_controls": {
+      "prior_full_runtime": "0790ca2d0908c15bcc8bdc72ea11eb2d2b46ac89",
+      "prior_planner_and_native_resource_controls": 52,
+      "prior_frozen_and_entry_controls": 6,
+      "final_policy_loan_planner_controls": 44,
+      "final_original_scenario": "pass: retained_allocation_plan; other 51 deliberately not exercised in this focused run",
+      "native_engine_unchanged": true,
+      "no_combined_unique_test_count_claim": true
+    },
+    "additional_unqualified_controls": {
+      "result": "38 pass, 2 fail; not integrated coverage",
+      "selectors": [
+        "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff[False]",
+        "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff[True]"
+      ],
+      "first_refusal": "semantic propagation: source output lacks complete native binding contribution: []",
+      "boundary": "definition_binding_program.normalize finds no eligible native binding plan for a changed source cell; not allocation planning. No completeness marker is trusted to fill that absence.",
+      "comparison": {
+        "host_source": "d201283d41f56b07819e7f008a45ab96556f111a",
+        "native_engine": "76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb",
+        "result": "both same refusals through original normal route",
+        "isolation": "Public source-only archive, fresh fixtures, same candidate native library and independent vasm; no native rebuild or old stores.",
+        "limit": "This rules out the new host allocation adapter/guard as sufficient cause; it is not an exact d201 source+ba4cc2 engine replay and does not date the refusal or rule out an engine interaction. Prior exact engine was unavailable in the retained local library copies; no unrelated rebuild undertaken."
+      },
+      "disposition": "Keep both selectors red and unchanged. Broader native binding ownership is a separate open boundary; no fallback or fixture weakening. Original integrated type workflows remain passing."
+    }
+  },
+  "latest_current_latency_baseline": {
+    "receipt": "docs/validation/restore-current-latency-v1.json",
+    "decision": "docs/validation/restore-current-latency-v1.md",
+    "production_source": "860fe9b31b62957070d98afd24773ba2a423f54f",
+    "harness_source": "6583e0ac93284e1970578e388b1bbfb44bd47069",
+    "native": "76e49a957e2507cbf4398a90b953759c3d2f98ecb93117c2e8c271d85994c7bb",
+    "production_changed": false,
+    "qualified_scope": "Recorded warm nominal field+note primary source and references at exact saved revision, explicit append-first fresh public raw/disk code0/code64 and disk-owner64, mutable and existing explicit pinned modes. Latency gate red at 299.1 ms; no replacement pass.",
+    "outcome": {
+      "final_primary_correct_views": 100,
+      "final_primary_latency_misses": 1,
+      "final_max_usable_seconds": 0.29911233800521586,
+      "initial_max_usable_seconds": 0.22999998400337063,
+      "peer_attempts": 50,
+      "useful_unfinished_job_overlap": 41,
+      "peer_stale_refusals": 9,
+      "correct_peer_but_job_completed_before_status": 0,
+      "edit_discard_retry": "all normal harness assertions require zero discard/retry; no automatic retry",
+      "status": "RED: one mutable owner64 idle primary sample exceeds 250 ms; all 100 readbacks correct; multiple concurrent cohorts unqualified; no blanket latency/replacement pass",
+      "semantic_analysis_runs_per_save": 1,
+      "cold_end_to_end_status": "Not qualified: startup+first access+selected views exceed250ms in all ten observations; cold save not measured. First exact state access also exceeds250ms at pinned disk-owner64 (252.8ms)."
+    },
+    "concurrency": "41/50 useful unfinished-job peer overlaps; nine stale-current refusals retained. Mutable disk64 final0/5, raw64 mutable4/5, disk0 mutable4/5 and disk-owner64 mutable3/5: these concurrent cohorts remain unqualified. Independent semantic writer latency not timed.",
+    "cold": "Separate fresh process/normal stdio startup, first exact state and selected both-view reads; one observation per mode/cohort with warm OS cache, not cold save qualification.",
+    "architecture_decision": {
+      "selected": "Keep solver, primary format, publisher and all fresh guards. The next coherent candidate, if pursued, is one operation-owned published-result/receipt handoff instead of reopening Current after commit. No production optimization in this checkpoint.",
+      "evidence": "Same frame is published at generation340/342 and exits at351/354 in the disk mutable/pinned lifetime traces, with unchanged file/extent counts. Existing read_extent increments generation for every actual span read, even known spans. _publish_batch resolves the just-committed pin and opens an owner; the outer operation therefore correctly revalidates at exit. This is a result-ownership boundary, not evidence that any current guard can be skipped.",
+      "measured_opportunity": "Independent high-level traces show post-save worker checks about13\u201320ms mutable and1.7\u20133.2ms pinned; final lifetime controls14.9/2.2ms. Potential is bounded and not a promised speedup. Native calls about3\u20137ms; three barriers about1.4\u20134.3ms. No justification for solver/storage/barrier redesign or removing53 reservations for this workload. Owner64 idle causal control 172.1 ms has a 13.7 ms post-save check; it does not reproduce the 299.1 ms tail and cannot establish that cause.",
+      "proposed_ownership": "Existing atomic commit returns exact committed pin plus operation-owned producer-qualified outcome: effective parent, owner/project pin, immutable authority/header inputs, authored action details and complete public result/profile inputs already owned before sealing. Freeze/charge non-live result data off-lock before publication where possible. Return published_revision/current_evidence=false without fresh owner reconstruction. All independently requested current/frozen views retain separate fresh guards. No second store/cache/catalogue or guessed missing output.",
+      "retirement": "Only after parity: replace _publish_batch post-commit resolve/open_owner and worker accesses requiring a live Current with the same typed publication outcome, including selective inverse and coupled owner/project semantics. Keep complete existing public fields; do not delete diagnostics or keep a permanent alternate lane.",
+      "deciding_red_green": "Normal raw/disk field+note save and inverse: trap new same-frame reads/Current construction after directory_synced and assert frame generation stays equal to published_generation until result handoff. Current implementation is structurally red. Candidate must avoid reads by owning complete outcome before publication; never reset generation or suppress check. Missing before/after/outcome/namespace claims must refuse or widen before HEAD. Exact pins, first committed root, byte oracle, conflict/rebase, cold inverse, mutation/abort and wrong-owner controls unchanged.",
+      "safety_kill": "Before-final-check corruption/tool/original changes must still refuse without HEAD advance. Post-publication result stays a historical published receipt; independent current reads must refuse changed inputs or moved HEAD. Verify existing late-mutation observers explicitly: if any required promise relies on new post-commit consumption, retain that check/refuse the candidate rather than silently weakening it.",
+      "concurrency_choice": "A current read crossing publication must refuse under the existing exact expected-HEAD contract even when selected payload is unrelated. Do not turn it into a stale success. Useful browsing may use an explicitly held/frozen view or an explicitly counted refresh; deciding/qualifying that normal-client workflow is separate. This measurement adds no hidden retry and does not qualify concurrent semantic writers. Where normal interactive frozen reading is not already supported, do not imply a new historical-browse endpoint: only an explicitly counted current refresh can be tested through the existing route. Neither new feature is implemented here.",
+      "priority": "Keep the 250 ms red and concurrent usefulness gaps. Only conditional next coherent candidate is commit-owned published outcome with exact tests, not a claimed fix: the single 299.1 ms tail is not reproduced/attributed within worker stages and its required 49.1 ms improvement exceeds the representative post-check opportunity. No production change from this report. Broader physical/shared/active edits still unmeasured."
+    },
+    "unchanged": [
+      "47/52 integrated baseline and159/159 compatibility at0790ca2d; no new integrated run.",
+      "Exact aggregate hash/parse assertions and both native type-identity selector reds unchanged.",
+      "250ms, hard index and allocation limits, final fresh guards, exact pins/inverse/cold/current/frozen semantics unchanged.",
+      "No production default/authority/migration/history/FOFT/existing/private/machine/merge change."
+    ],
+    "tail_attribution": {
+      "cohort": "canonical disk owner64, mutable idle, measured iteration0 after explicit transition and warm-up",
+      "seconds": {
+        "foreground_seconds": 0.05688323600043077,
+        "durable_observed_seconds": 0.2520952920021955,
+        "usable_seconds": 0.29911233800521586,
+        "source_read_seconds": 0.04701638300321065,
+        "parent_process_cpu_seconds": 0.299844534
+      },
+      "post_submit_to_completion_observation_seconds": 0.19521205600176472,
+      "actual_commit_work": {
+        "abandoned_bytes": 0,
+        "data_syncs": 1,
+        "directory_syncs": 1,
+        "head_syncs": 1,
+        "nodes": 260,
+        "publication_locks": 1,
+        "read_bytes": 113114,
+        "reservation_locks": 53,
+        "reservations": 53,
+        "reserved_bytes": 16600,
+        "retries": 0,
+        "value_parse_bytes": 27150,
+        "written_bytes": 16600
+      },
+      "causal_control_usable_seconds": 0.17210783199698199,
+      "exact_cause": "unresolved: separate same-kind owner64 trace did not reproduce299.1ms. Excess is before completion observation, not a long view read. No per-outlier worker/native/thread or barrier timing; aggregate parent CPU is not solver CPU. Do not assign to owner scanning, filesystem/host noise or a specific function.",
+      "disposition": "Keep original299.1ms and red; no repeat to replace it, no relabel as admission/authority cost because it was first measured warm sample after the recorded warm-up.",
+      "architecture_limit": "Observed post-publication check opportunity ~14ms cannot explain49.1ms budget miss by itself. No validated performance remedy for the tail; implementing the owned-result candidate would require actual same-scene end-to-end evidence."
+    },
+    "architecture_discriminator": [
+      {
+        "mode": "mutable",
+        "published_frame": 140270499421520,
+        "published_generation": 340,
+        "exit_generation": 351,
+        "no_postpublication_consumption_gate": "red",
+        "note": "Same exact operation frame; this is not a second independent safety lifetime or permission to skip its current check."
+      },
+      {
+        "mode": "pinned",
+        "published_frame": 140270140940624,
+        "published_generation": 342,
+        "exit_generation": 354,
+        "no_postpublication_consumption_gate": "red",
+        "note": "Same exact operation frame; this is not a second independent safety lifetime or permission to skip its current check."
+      }
+    ],
+    "cold_over250_observations": [
+      {
+        "disk": true,
+        "unrelated_code": 0,
+        "unrelated_owners": 64,
+        "mode": "pinned",
+        "metric": "first_exact_access_seconds",
+        "seconds": 0.2527873199869646,
+        "note": "recorded separately from warm clock; not rounded away or reclassified as a passing cold gate"
+      }
+    ]
+  },
+  "selected_native_type_identity_checkpoint": {
+    "production_source": "0869ed62b1110630730bee1a3a5d996e0177abb4",
+    "status": "original raw/disk handoff selectors and actual continuing-reference identity pass; resource/new-consumer/ordering gates remain red",
+    "evidence": "docs/validation/restore-selected-type-identity-v1.json",
+    "selectors": [
+      "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff",
+      "tests/test_restore_selected_binding_identity.py",
+      "tests/test_restore_selected_binding_freshness.py",
+      "tests/test_restore_selected_binding_reuse.py"
+    ],
+    "global_unknown": "retained; exact complete selected imports/native outputs do not certify whole naming universe",
+    "identity": "stable continuing subject through real rename and same-name rival field edits/cold source+refs; genuine delete/recreate fresh subject/stale-target refusal unchanged",
+    "native_requests": {
+      "observed": 424,
+      "limit": 350,
+      "status": "red"
+    },
+    "original_exact_assertions": "unchanged/red: live aggregate work, six full-definition label-order comparisons, prepared unchanged-consumed observer",
+    "new_consumer": "register_seed.add on recreated Pair refuses because five routine participants lack complete frontier/label-read coverage; no flags or digests refreshed",
+    "integration": {
+      "source": "0869ed62b1110630730bee1a3a5d996e0177abb4",
+      "passed": 47,
+      "required": 52,
+      "compatibility": "159/159",
+      "changed_case_dispositions": []
+    },
+    "qualification": "fresh explicit append public/synthetic only; no global250ms, migration/default/authority/history or readiness claim",
+    "followups": [
+      "native_result_ownership_checkpoint",
+      "nominal_entry_contribution_checkpoint"
+    ]
+  },
+  "native_result_ownership_checkpoint": {
+    "production_source": "8e8b35a4c7f5998be020d54b94469de370d9ffb8",
+    "native_engine": "b0c441dd71f5474dab3ee7327442fe79de375e4818ac7a1c35c9025adfc2c865",
+    "evidence": "docs/validation/restore-native-result-ownership-v1.json",
+    "status": "six original active shared-type save/view native/index gates pass; broader correctness/work/latency requirements remain open",
+    "ownership": "one final native result sink per bundle; typed before/after records remain distinct; flat wire/decoder unchanged; standalone APIs share same typed append body",
+    "retired": "12 source-view JSON builders, eight effect flattened exports and four storage flattened exports across four epochs, and redundant append copies",
+    "before": {
+      "native_requests": 424,
+      "requested_bytes": 2030305,
+      "capture_export_requests": 180
+    },
+    "after": {
+      "native_requests": 336,
+      "requested_bytes": 1918105,
+      "capture_export_requests": 92
+    },
+    "limits": {
+      "native_requests": 350,
+      "native_requested_bytes": 2768552,
+      "unchanged": true
+    },
+    "state_copy_bytes": {
+      "before": 2681664,
+      "after": 2681664,
+      "status": "unchanged; no copy/cache/CPU gain claimed"
+    },
+    "final_controls": "80/80 plus9 final flat gates; ten broader first failures match exact source+engine parent; original retained reds unchanged",
+    "integration": {
+      "source": "8e8b35a4c7f5998be020d54b94469de370d9ffb8",
+      "passed": 47,
+      "required": 52,
+      "compatibility": "159/159",
+      "changed_dispositions": [],
+      "latency_status": "fail"
+    },
+    "new_entry": "complete entry/caller/storage participant/input claims still absent; no coverage/digest refresh or unknown-as-empty conversion",
+    "scope": "fresh public/synthetic explicit append only; no storage/default/authority/legacy/history/migration, private/FOFT or merge change",
+    "new_entry_followup": "qualified for the admitted independent readonly class at d2e5b031; see nominal_entry_contribution_checkpoint; general caller/storage closures remain open"
+  },
+  "nominal_entry_contribution_checkpoint": {
+    "runtime_source": "d2e5b031ecfa17f7287c2504ee95ee1e2ae62f32",
+    "native_engine": "b0c441dd71f5474dab3ee7327442fe79de375e4818ac7a1c35c9025adfc2c865",
+    "evidence": "docs/validation/restore-nominal-entry-contributions-v1.json",
+    "status": "original raw/disk rename/recreate/register-seed/field/current/cold/inverse lifecycle qualified for the admitted independent readonly class",
+    "authority": "same native owned generation and selected result, canonical accepted records, MutationBatch and atomic publisher",
+    "unsupported": "unknown/missing ownership, incoming callers, shared/escaping effects and arbitrary new control roots; no empty inference or silent certified fallback",
+    "native_entry": {
+      "requests": 105,
+      "requested_bytes": 568346,
+      "owned_state_copies": 32,
+      "owned_state_copy_bytes": 194048,
+      "limit": 350
+    },
+    "prior_shared_type": {
+      "requests": 336,
+      "requested_bytes": 1918105,
+      "limit": 350
+    },
+    "index": "six real raw/disk independent growth gates pass unchanged caps; exact-total diagnostics remain red",
+    "integration": {
+      "source": "d2e5b031ecfa17f7287c2504ee95ee1e2ae62f32",
+      "passed": 47,
+      "required": 52,
+      "compatibility_status": "pass",
+      "compatibility_tests": 159,
+      "changed_dispositions": [],
+      "inputs_stable": true,
+      "native_backend_identity_stable": true,
+      "latency_status": "fail"
+    },
+    "remaining": [
+      "original full-definition label order assertion",
+      "original unchanged-consumed observer stops before mutation because consumed source94 is also in replacements; separate actual same-size mutation controls pass",
+      "four original live exact-total hash/parse diagnostics",
+      "general new control/entry roots, incoming callers, aliases/shared or opaque effects and arbitrary existing destination consumers require broader complete ownership",
+      "same-owner semantic source changes invalidate the unused-type negative source proof; only tested note rebase is qualified here; no digest refresh",
+      "reviewed-authority native evidence, append history/legacy policy and machine execution prerequisites",
+      "250ms usable-view qualification; no matched latency, CPU/cache, Python heap or whole-process peak claim"
+    ],
+    "scope": "fresh disposable public/synthetic explicit append fixtures only; no existing stores, migration/history policy, default/authority, writer format, private media/FOFT or merge changes"
+  },
+  "propagation_gate_checkpoint": {
+    "runtime_source": "5d25ce2d53b55bdd66f95810bbc1aa98aa8d7059",
+    "evidence": "docs/validation/restore-propagation-gate-v1.json",
+    "report": "docs/validation/restore-propagation-gate-v1.md",
+    "status": "test-first shared caller/entry ownership boundary; no runtime replacement retained",
+    "positive": "actual raw/disk wider opaque-domain native output permits exact foreground source+refs and note save; real shared type invalidates pending result; cold inverse and independent native+vasm bytes",
+    "red": "ordinary new-entry direct caller/callee is correct through full native generation but materializes unrelated owner data; raw/disk base+64 fail locality, native resource and index gates; all actual warm usable samples >250ms",
+    "required_shared_contract": [
+      "native complete incoming call/entry support and negative frontier, per-domain effects and owned callee output/retraction",
+      "same full/selected producer participant-set imports; noncontiguous affected regions cannot imply an interval through unrelated source",
+      "one operation-owned typed input/read set, scratch and independently owned accepted outputs; one MutationBatch publisher",
+      "changed-root caller/namespace/alias/new-consumer validation plus independently fresh original/tool/consumed/new/HEAD checks"
+    ],
+    "retirement": "ordinary whole-owner document/preparation cannot retire until the caller contributor parity/resource/unknown/support-removal gate passes; no unsafe flag or control-hash substitution",
+    "bounds": "unchanged350 native requests,2768552 requested bytes,1024 routes,8704 nodes,262144 locked index hash bytes,250ms usable; exact-total live diagnostic remains separately red",
+    "integration": "last47/52 and159/159 compatibility remain historical at d2e5b031; not rerun or advanced by this test-only checkpoint",
+    "scope": "fresh disposable synthetic/public explicit append only; no existing/old stores, migration/history/authority/default, writer format, machine substitutes, private/FOFT or merge changes"
+  },
+  "native_participant_set_checkpoint": {
+    "runtime_source": "17386f94",
+    "initial_runtime_source": "9e05822f",
+    "native_engine": "8ac167cb187aff2c036623d9f3c71b055fa92444b11ec4c5f00246a695918910",
+    "evidence": "docs/validation/restore-native-participants-v1.json",
+    "report": "docs/validation/restore-native-participants-v1.md",
+    "authority": "same full/selected native accepted-program participant contributions, canonical owned cells and existing MutationBatch atomic publisher",
+    "qualified": "ordinary direct caller/callee nominal UNKNOWN-memory/stack/platform class; raw/disk base/+64, complete incoming supports, second caller, actual seed/control support removal/rejoin, exact held/current views, cold inverse, independent native+vasm bytes",
+    "retirement": "certified nominal caller no longer opens whole owner or falls back after incomplete owned output; genuine wider/physical producers retained with their own existing coverage",
+    "resources": {
+      "instructions": 4,
+      "visits": 8,
+      "native_requests": 135,
+      "native_requested_bytes": 711843,
+      "owned_state_copy_bytes": 400224,
+      "owned_state_copies": 66,
+      "whole_owner_document": false,
+      "all_four_original_work_cases": "pass unchanged caps",
+      "final_focused_passed": 38
+    },
+    "integration": {
+      "source": "9e05822f",
+      "passed": 40,
+      "required": 52,
+      "compatibility_passed": 157,
+      "compatibility_required": 159,
+      "introduced_regressions": 7,
+      "repair_source": "17386f94",
+      "targeted_original_scenarios_restored": 7,
+      "targeted_compatibility_restored": 2,
+      "new_full_total": "not measured; full sweep not repeated"
+    },
+    "latency": {
+      "source": "9e05822f",
+      "cohorts_passed": 5,
+      "cohorts_required": 8,
+      "250ms": "red; mutable raw base and disk base/+64",
+      "concurrent_timing": "unqualified; deterministic correctness overlap passes",
+      "final_repair_retimed": false
+    },
+    "remaining": [
+      "original label-order and consumed-record observer selectors",
+      "all original live exact-total hash/parse diagnostics; hard index caps remain distinct",
+      "general external physical/shared-storage and opaque/alias caller closures not certified by nominal participant metadata",
+      "explicit retained active-context provider paths and cross-owner caller generalization",
+      "reviewed evidence authority, append history/legacy policy and actual reviewed machine inputs",
+      "mutable 250ms tails, ungated concurrent timing, final repair timing, whole-process peak/cache behavior and incremental admission cost attribution"
+    ],
+    "scope": "fresh public/synthetic opt-in fixtures only; no existing/old stores, migration/history policy, authority/default/cutover, writer format, private/FOFT or merge"
+  },
+  "static_effect_participant_checkpoint": {
+    "runtime_source": "efbecccb",
+    "test_source": "c787f2c3",
+    "native_engine": "6408b3091c44b0ad0e4fb53a25dbd255d198a283f62a0ebf89466605667d7b9e",
+    "evidence": "docs/validation/restore-static-effect-participants-v1.json",
+    "report": "docs/validation/restore-static-effect-participants-v1.md",
+    "baseline": {
+      "source": "d68b35a5",
+      "integrated_passed": 47,
+      "required": 52,
+      "compatibility_passed": 159,
+      "inputs_stable": true,
+      "native_stable": true,
+      "historical40_retained": true
+    },
+    "contract": "same full/selected native collector and AcceptedRegionInput/Result; complete static may-read subject identities against borrowed policies; actual stores and joined readers through existing MutationBatch publisher",
+    "qualification": {
+      "new_focused_passed": 25,
+      "candidate_compatibility_passed": 159,
+      "retained_passed": 37,
+      "retained_required": 38,
+      "new_full_integrated_tally": null,
+      "base_code_owner_caps": "four new real save/current-view cohorts pass unchanged limits; zero unrelated source payloads",
+      "retained_cap_red": "raw code64 type rename locked index hash262761 >262144; not waived or favorably rerun"
+    },
+    "resources": {
+      "withdraw_requests": 274,
+      "withdraw_requested_bytes": 1800097,
+      "rejoin_requests": 276,
+      "rejoin_requested_bytes": 1864409,
+      "max_new_routes": 620,
+      "max_new_nodes": 3336,
+      "max_new_locked_index_hash_bytes": 231001,
+      "actual_withdraw_owned_state_copy_bytes": 2268272,
+      "process_peak_and_cache": "unmeasured"
+    },
+    "retirement": "empty-effects-only admission and whole-owner fallback retired only for the proven static may-read physical participant/reader class; general writing/escaping and caller/storage closures remain wider/refused",
+    "mutable": {
+      "latency_source": "d68b35a5 /8ac167cb",
+      "250ms_cohorts_passed": 0,
+      "required": 4,
+      "usable_medians_ms": [
+        228.6,
+        251.2,
+        243.6,
+        291.9
+      ],
+      "candidate_retimed": false,
+      "concurrent_timing": "unqualified; deterministic actual overlap/current/conflict and independent-owner cold inverse pass",
+      "original_mutation": "new raw/disk mutable controls pass, including same-size mutation after native output and before final checking"
+    },
+    "remaining": [
+      "retained raw code64 hash cap262761 versus262144; cause not established by unmatched historical read graph",
+      "original live exact-total, label-order and consumed-record observer diagnostics",
+      "general external writes/escapes/input aliases, combined control+storage and multiple caller output closure",
+      "mutable/concurrent250ms and residual publication CPU attribution",
+      "reviewed native evidence authority, append history/legacy policy and reviewed machine inputs"
+    ],
+    "scope": "fresh opt-in public/synthetic only; declared may-read identity not byte value/extent or runtime proof; no new authority/writer/store/cache, default, migration/history, existing/private inputs, FOFT or merge"
+  },
+  "exact_root_proof_owner_checkpoint": {
+    "runtime": "1d9fc62e6679359ec67206e5f01cbe17e53e0c9b",
+    "receipt": "docs/validation/restore-exact-root-proof-owner-v1.json",
+    "focused_safety": "86 passed,4 deselected; no new integrated total",
+    "ownership": "one operation + exact physical DATA path/tree; copied owner facades share claims; writer and fresh guard remain independent",
+    "work": "fewer actual node walks; same unique index hash/parse/write bytes, native allocations and tool checks",
+    "status": "retained routing ownership reduction; locked hash and mutable250ms remain red",
+    "next": "Do not resume without instruction. If resumed, separate unique authenticated index extents from repeat routing in the exact retained failing active-type fixture before proposing any further change; preserve each independent current/final safety lifetime."
+  }
+}

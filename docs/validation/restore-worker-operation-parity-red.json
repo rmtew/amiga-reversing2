@@ -1,0 +1,326 @@
+{
+  "base_commit": "62d332a2ff88ddaa95b38509c4dcb4adb3db8e0b",
+  "cases": [
+    {
+      "failure": "meta=None content=[TextContent(type='text', text='Unknown tool: restoration_source_diff', annotations=None, meta=None)] structured_content=None is_error=True result_type='complete'",
+      "group": "diff",
+      "mode": "disk_mutable",
+      "positive_rename": true,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.052965098002459854,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.041808972018770874,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.046768543019425124,
+          "tool": "restoration_interpret"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.003803217987297103,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.011495276994537562,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.018592155975056812,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.022660810995148495,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004686875006882474,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004006708011729643,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004510761995334178,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.00425967198680155,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004612855991581455,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004981081001460552,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004947593988617882,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.03897930300445296,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0019876050064340234,
+          "tool": "restoration_source_diff"
+        }
+      ]
+    },
+    {
+      "failure": "meta=None content=[TextContent(type='text', text='Unknown tool: restoration_plan_local_scopes', annotations=None, meta=None)] structured_content=None is_error=True result_type='complete'",
+      "group": "plan",
+      "mode": "disk_mutable",
+      "positive_rename": false,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.05694359200424515,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0026549109898041934,
+          "tool": "restoration_plan_local_scopes"
+        }
+      ]
+    },
+    {
+      "failure": "meta=None content=[TextContent(type='text', text='Unknown tool: restoration_source_diff', annotations=None, meta=None)] structured_content=None is_error=True result_type='complete'",
+      "group": "diff",
+      "mode": "disk_pinned",
+      "positive_rename": true,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.02422158099943772,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.015344440005719662,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.021825603995239362,
+          "tool": "restoration_interpret"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.007460201013600454,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.013664755009813234,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.006898867024574429,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.010177710006246343,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.003936572000384331,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004700310004409403,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004967070010025054,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0036007419985253364,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.003939307993277907,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004170453001279384,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.013063930993666872,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0017559750122018158,
+          "tool": "restoration_source_diff"
+        }
+      ]
+    },
+    {
+      "failure": "meta=None content=[TextContent(type='text', text='Unknown tool: restoration_plan_local_scopes', annotations=None, meta=None)] structured_content=None is_error=True result_type='complete'",
+      "group": "plan",
+      "mode": "disk_pinned",
+      "positive_rename": false,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.025788039987673983,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0023331499833147973,
+          "tool": "restoration_plan_local_scopes"
+        }
+      ]
+    },
+    {
+      "failure": "meta=None content=[TextContent(type='text', text='Unknown tool: restoration_source_diff', annotations=None, meta=None)] structured_content=None is_error=True result_type='complete'",
+      "group": "diff",
+      "mode": "raw",
+      "positive_rename": true,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.04464401601580903,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0383211059961468,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.052554469992173836,
+          "tool": "restoration_interpret"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0063483389967586845,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.006386064022080973,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.012246431986568496,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.008152797003276646,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.012042850983561948,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004397212993353605,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004489277023822069,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.008397421013796702,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.005070437007816508,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0038532839971594512,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004516694985795766,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.03601658999104984,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.002463876997353509,
+          "tool": "restoration_source_diff"
+        }
+      ]
+    },
+    {
+      "failure": "meta=None content=[TextContent(type='text', text='Unknown tool: restoration_plan_local_scopes', annotations=None, meta=None)] structured_content=None is_error=True result_type='complete'",
+      "group": "plan",
+      "mode": "raw",
+      "positive_rename": false,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.10731291599222459,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0034486179938539863,
+          "tool": "restoration_plan_local_scopes"
+        }
+      ]
+    }
+  ],
+  "reproduce": "PYTHONPATH=. python -m pytest -q tests/test_restore_worker_operation_parity.py",
+  "result": "6 expected failures, each at an unknown SDK tool; all three SDK rename/inspect positive controls complete before missing diff",
+  "schema": "restore-worker-operation-parity-red-v1",
+  "scope": "Existing public fixtures, actual installed SDK/stdio adapter and same HTTP/native/writer. Local plan and selected-revision diff are missing; no behavior/latency credit for catalog/schema discovery.",
+  "seconds": 16.61,
+  "test_sha256": "6a9e6a65080b4129e9e1b5b4d14f5ff11cf38d2318d3cc265405be89e4c37c21",
+  "unchanged": "No production, contract/budget, default, native engine or target change; no full suite or media rebuild.",
+  "unreached_assertion_correction": "Symbolic instruction operand delta at0; pointer-data change is a separate expression delta, not an extra instruction at40. Corrected before this test-only checkpoint; baseline failure occurs earlier at unknown tool."
+}

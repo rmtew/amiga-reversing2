@@ -1,0 +1,81 @@
+{
+  "candidate": "cc090b585bec12efa9227ba706b38c767e30751a",
+  "full_media_runs": 0,
+  "integrated_runs": 0,
+  "mapping": {
+    "old_coverage_sha256": "0ee78de912cdfda52205b1f93c06504d4e70ae3ae148c23dbdea5bb01b3325a7",
+    "old_retained_sha256": "e368c8436213e378ec6dd9221c1e0fcd17dc3797064bd4342eec497ce532f79d",
+    "reason": "retained behaviour/probe still bind retained_scoped_routes placeholder flags, not actual native_evidence_operations results",
+    "status": "frozen failing assertion",
+    "test": "tests/test_restore_evidence_mapping.py::test_evidence_operation_bindings_name_real_effect_assertions"
+  },
+  "native_builds": 0,
+  "rename": {
+    "blocker": "Existing reference query scans complete source rows; positive target links do not supply a bounded global-name absence or complete declaration/reference cone. A partial page misses an actual consumer; an occupied unreferenced global has zero hits.",
+    "disposition": "Stop rename work; no new store/format/string substitution. Conservative native path and its scaling/latency reds retained.",
+    "observed": [
+      {
+        "fallback_work": {
+          "accepted_cfg_input_bytes": 10,
+          "accepted_cfg_input_instructions": 3,
+          "baseline_materialization_seconds": 0.04209501302102581,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 22,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 9.2e-05,
+            "platform_analysis_typed_graph_seconds": 2.5e-05,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 12,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 4,
+          "whole_owner_document_materialized": true
+        },
+        "fast_scope": "not_certified",
+        "partial_page_misses_real_consumer": true,
+        "presentation_change_matches_clean_source": true,
+        "reference_query_rows": {
+          "source_globals/expressions": 2,
+          "source_selections": 4
+        },
+        "unrelated_code": 0,
+        "zero_refs_does_not_prove_name_absent": true
+      },
+      {
+        "fallback_work": {
+          "accepted_cfg_input_bytes": 266,
+          "accepted_cfg_input_instructions": 131,
+          "baseline_materialization_seconds": 0.3865366069949232,
+          "copied_definition_bytes": null,
+          "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+          "decoded_instruction_visits": null,
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 598,
+          "native_stages": {
+            "platform_analysis_typed_flow_seconds": 0.004469,
+            "platform_analysis_typed_graph_seconds": 0.001427,
+            "queue_iterations": 0
+          },
+          "original_bytes_authenticated": 268,
+          "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+          "source_selections_replanned": 132,
+          "whole_owner_document_materialized": true
+        },
+        "fast_scope": "not_certified",
+        "partial_page_misses_real_consumer": true,
+        "presentation_change_matches_clean_source": true,
+        "reference_query_rows": {
+          "source_globals/expressions": 2,
+          "source_selections": 132
+        },
+        "unrelated_code": 64,
+        "zero_refs_does_not_prove_name_absent": true
+      }
+    ],
+    "status": "bounded cone not certified; no production rename change"
+  },
+  "schema": "restore-name-cone-and-mapping-red-v1"
+}

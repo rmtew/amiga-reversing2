@@ -1,0 +1,19 @@
+{
+  "base": "6752ccf1",
+  "change": "Append DC.L in the existing raw section. Expected complete output remains original payload plus the declared four-byte value.",
+  "command": "PYTHONPATH=. python -m pytest tests/test_restore_workflow_contract.py -k declaration_value_probe -q",
+  "control": "tests/test_restore_workflow_contract.py::test_declaration_value_probe_keeps_one_raw_section_and_detects_missing_or_wrong_value",
+  "frozen_assertions_changed": false,
+  "limit": "Fixture/oracle correction only, no replacement implementation credit. Production edits remain unstaged in the worktree and are not part of this commit.",
+  "native_behavior": "Raw output rejects a second SECTION before the value oracle can run.",
+  "native_oracle_changed": false,
+  "negatives": [
+    "Prior two-section form explicitly raises exactly one section.",
+    "Incorrect expected value fails actual-byte comparison.",
+    "Missing declared symbol causes assembler refusal."
+  ],
+  "passed": 1,
+  "positive": "Real native assembly consumes contract_rate EQU 17 and emits exactly original bytes plus 17.",
+  "schema": "restore-declaration-probe-fixture-v1",
+  "seconds": 0.75
+}

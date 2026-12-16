@@ -1,0 +1,1273 @@
+{
+  "base_commit": "22d9e849aafd716db49e5ddb74b27e3c9b016574",
+  "baseline": {
+    "failures": 1,
+    "records": [
+      {
+        "actual_work": {
+          "mixed_rename:inspect": {
+            "index_node_lookups": 265,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.024676146014826372,
+            "object_hash_bytes": 87424,
+            "object_json_bytes_parsed": 42602,
+            "owner_manifest_serialized_bytes": 1073,
+            "route_elapsed_seconds": 0.04272564599523321,
+            "tool_binding_check_seconds": 0.012003939016722143
+          },
+          "mixed_rename:interpret": {
+            "index_node_lookups": 509,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.03572818197426386,
+            "object_hash_bytes": 87424,
+            "object_json_bytes_parsed": 42602,
+            "owner_manifest_serialized_bytes": 1073,
+            "route_elapsed_seconds": 0.08293261998915114,
+            "tool_binding_check_seconds": 0.01644660299643874
+          },
+          "mixed_rename:semantic_job": {
+            "exclusive_lock_held_seconds": 0.030062727018957958,
+            "exclusive_lock_wait_seconds": 3.703698166646063e-05,
+            "filesystem_directory_syncs": 8,
+            "filesystem_file_syncs": 55,
+            "filesystem_fsync_seconds": 0.0505855338415131,
+            "filesystem_fsync_seconds_under_lock": 0.0014173999952618033,
+            "immutable_object_written_bytes": 29546,
+            "immutable_objects_created": 53,
+            "index_file_syncs": 50,
+            "index_node_lookups": 1567,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "native_tool_auth_seconds": 0.03919112999574281,
+            "native_tool_auth_seconds_under_lock": 0.012877784000011161,
+            "object_hash_bytes": 193020,
+            "object_json_bytes_parsed": 80175,
+            "owner_manifest_serialized_bytes": 6594,
+            "route_elapsed_seconds": 0.17792904999805614,
+            "tool_binding_check_seconds": 0.01289463898865506,
+            "tool_binding_check_seconds_under_lock": 0.01289463898865506
+          }
+        },
+        "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.12162669497774914,
+                "server_route_seconds": 0.0427411470154766
+              },
+              "seconds": 0.16436784199322574
+            },
+            {
+              "durable_seconds": 0.38555780801107176,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.11020252000889741,
+                "server_route_seconds": 0.08296353399055079
+              },
+              "seconds": 0.1931660539994482
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.10213708100491203,
+                "server_route_seconds": 0.0004081419901922345
+              },
+              "seconds": 0.10254522299510427
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.06917478499235585,
+                "server_route_seconds": 0.00027444498846307397
+              },
+              "seconds": 0.06944922998081893
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08180150299449451,
+                "server_route_seconds": 0.03034842200577259
+              },
+              "seconds": 0.1121499250002671
+            }
+          ],
+          "workflow_seconds": 0.664094767998904
+        },
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 0,
+          "accepted_cfg_input_instructions": 0,
+          "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 0,
+          "policy_keys_certified": [
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type"
+          ],
+          "source_selections_replanned": 0,
+          "top_level_policy_rows_materialized": 3,
+          "whole_owner_document_materialized": false,
+          "whole_policy_materialized": false
+        },
+        "seconds": 6.084,
+        "status": "pass"
+      },
+      {
+        "actual_work": {
+          "mixed_rename:inspect": {
+            "index_node_lookups": 242,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.024913016008213162,
+            "object_hash_bytes": 94402,
+            "object_json_bytes_parsed": 47047,
+            "owner_manifest_serialized_bytes": 1074,
+            "route_elapsed_seconds": 0.04590081999776885,
+            "tool_binding_check_seconds": 0.012499186006607488
+          },
+          "mixed_rename:interpret": {
+            "index_node_lookups": 463,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.02588744103559293,
+            "object_hash_bytes": 94402,
+            "object_json_bytes_parsed": 46091,
+            "owner_manifest_serialized_bytes": 1074,
+            "route_elapsed_seconds": 0.06834421798703261,
+            "tool_binding_check_seconds": 0.012313618994085118
+          },
+          "mixed_rename:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03024820299469866,
+            "exclusive_lock_wait_seconds": 3.833300434052944e-05,
+            "filesystem_directory_syncs": 8,
+            "filesystem_file_syncs": 55,
+            "filesystem_fsync_seconds": 0.07545253791613504,
+            "filesystem_fsync_seconds_under_lock": 0.0016370219818782061,
+            "immutable_object_written_bytes": 29546,
+            "immutable_objects_created": 53,
+            "index_file_syncs": 50,
+            "index_node_lookups": 1567,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "native_tool_auth_seconds": 0.02512615398154594,
+            "native_tool_auth_seconds_under_lock": 0.013047032000031322,
+            "object_hash_bytes": 193020,
+            "object_json_bytes_parsed": 80187,
+            "owner_manifest_serialized_bytes": 6600,
+            "route_elapsed_seconds": 0.18372087099123746,
+            "tool_binding_check_seconds": 0.013062371988780797,
+            "tool_binding_check_seconds_under_lock": 0.013062371988780797
+          }
+        },
+        "case": "test_mixed_producer_rename_has_bounded_total_work[64]",
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07339772398700006,
+                "server_route_seconds": 0.04592582501936704
+              },
+              "seconds": 0.1193235490063671
+            },
+            {
+              "durable_seconds": 0.4192112169985194,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.12139080101042055,
+                "server_route_seconds": 0.06836219198885374
+              },
+              "seconds": 0.18975299299927428
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.10366648400668055,
+                "server_route_seconds": 0.00015697398339398205
+              },
+              "seconds": 0.10382345799007453
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.10501637897687033,
+                "server_route_seconds": 0.0002115860115736723
+              },
+              "seconds": 0.105227964988444
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.09285164301400073,
+                "server_route_seconds": 0.03487818199209869
+              },
+              "seconds": 0.12772982500609942
+            }
+          ],
+          "workflow_seconds": 0.6681440280226525
+        },
+        "paired_selected_read_gate": {
+          "same_authenticated_shapes": true,
+          "sizes": [
+            0,
+            64
+          ]
+        },
+        "seconds": 7.369,
+        "status": "red"
+      }
+    ],
+    "seconds": 13.928,
+    "tests": 2
+  },
+  "cause": {
+    "field": "policy/seeded_code_entrypoints",
+    "old_growth_bytes": {
+      "extra_leaf_verified": 294,
+      "extra_pages_verified": 6210,
+      "extra_run_verified": 240,
+      "larger_header_verified": 234,
+      "total": 6978
+    },
+    "old_shape_delta": "Empty policy was a scalar list; nonempty policy required three page nodes, a run and a chunk leaf, although neither contained a matching declaration.",
+    "path": "restoration_current._row -> source_symbol_program.policy_rows_at -> page lookup even when selected source offset 10 precedes all entrypoints at 16+"
+  },
+  "changed_gates": [
+    "Normal raw inspect/interpret authenticated shapes, leaf keys and multiplicities now match at 0/64 unrelated routines; foreground 88792/88792 bytes, save-stage 193854/193854 bytes. Both compare actual captured sets to operation-level hash totals.",
+    "Pending response is explicitly unsaved, current_evidence false, pending_proposal scope; exact historical job completion remains distinct from current source.",
+    "Existing stdio MCP entry: three rename notifications plus two ungated durable results pass unchanged v26 rename metrics. A deterministic publication pause permits real browse and independent comment; exact save/reopen/undo and final comment inverse pass."
+  ],
+  "compatibility": {
+    "failures": 0,
+    "records": [
+      {
+        "case": "test_source_emitter_reopens_without_analysis_constructor",
+        "seconds": 0.328,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_emitter_same_size_wrong_input_refuses",
+        "seconds": 0.054,
+        "status": "pass"
+      },
+      {
+        "case": "test_instruction_dto_rejects_lossy_or_oversized_fields",
+        "seconds": 0.0,
+        "status": "pass"
+      },
+      {
+        "case": "test_closing_one_view_keeps_shared_sealed_tooling_live",
+        "seconds": 0.131,
+        "status": "pass"
+      },
+      {
+        "case": "test_current_type_create_change_remove_is_one_intent_without_replay_or_discovery",
+        "seconds": 0.036,
+        "status": "pass"
+      },
+      {
+        "case": "test_current_type_intent_refuses_missing_owner_wrong_identity_and_unqualified_family",
+        "seconds": 0.056,
+        "status": "pass"
+      },
+      {
+        "case": "test_current_citation_marker_does_not_reinterpret_legacy_prefix",
+        "seconds": 0.0,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_definition_codec_matches_full_codec_without_copying_unrelated_fields",
+        "seconds": 0.0,
+        "status": "pass"
+      },
+      {
+        "case": "test_current_field_rename_preserves_and_restores_its_explicit_leaf_consumer",
+        "seconds": 0.031,
+        "status": "pass"
+      },
+      {
+        "case": "test_proposed_type_codec_is_admitted_by_existing_native_reference_and_rebuilds",
+        "seconds": 0.097,
+        "status": "pass"
+      }
+    ],
+    "seconds": 1.155,
+    "tests": 10
+  },
+  "counter_comparison": {
+    "new_foreground_object_bytes": [
+      88792,
+      88792
+    ],
+    "new_native_tool_bytes_under_lock": [
+      14454680,
+      14454680
+    ],
+    "new_save_object_bytes": [
+      193854,
+      193854
+    ],
+    "new_total_file_syncs": [
+      55,
+      55
+    ],
+    "old_and_new_immutable_written_bytes": [
+      29546,
+      29546
+    ],
+    "old_foreground_object_bytes": [
+      87424,
+      94402
+    ],
+    "old_save_object_bytes": [
+      193020,
+      193020
+    ],
+    "sizes": [
+      0,
+      64
+    ]
+  },
+  "engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "file_sha256": {
+    "amiga_reversing/disasm/restoration_current.py": "aef716c77f454dadda924da0efb92815bc6662c7603ccadae3727d04405500e1",
+    "amiga_reversing/tools/definition_components.py": "518253ea74d3ffa851be2d51575dd21845527e08dbb9db30aa4b6abdfce9ee91",
+    "amiga_reversing/tools/definition_group_index.py": "5aaf9bc849bdd2603b812a53a0bd49126140fd3bdb1f8350a93e3f65e9e98ec7",
+    "amiga_reversing/tools/source_symbol_program.py": "4e533e81886d10b744b8bd582c196f670b1c9c0872d7a588e00eb138d7b31865",
+    "tests/restore_workflow/scope.py": "360164da76e84c65cec78bee4ecb44f7f0440835535714cf905f5759893f0c73",
+    "tests/test_current_rename_mixed_universe.py": "48ce9a64cebba3954d9da214ee85dd1904e99532a99bee7c35c1e1d77fbcc683",
+    "tests/test_definition_group_index.py": "dafb3ca75e87943dd89b3b10281f53498c8aa489117503d62e68bc75ca0c3b66"
+  },
+  "final_independent_byte_case": {
+    "failures": 0,
+    "records": [
+      {
+        "actual_work": {
+          "mixed_rename:inspect": {
+            "index_node_lookups": 209,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.025073824013816193,
+            "object_hash_bytes": 88792,
+            "object_json_bytes_parsed": 43286,
+            "owner_manifest_serialized_bytes": 1073,
+            "route_elapsed_seconds": 0.04259850797825493,
+            "tool_binding_check_seconds": 0.013420939008938149
+          },
+          "mixed_rename:interpret": {
+            "index_node_lookups": 397,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.026716823020251468,
+            "object_hash_bytes": 88792,
+            "object_json_bytes_parsed": 43286,
+            "owner_manifest_serialized_bytes": 1073,
+            "route_elapsed_seconds": 0.07240773900412023,
+            "tool_binding_check_seconds": 0.015300600993214175
+          },
+          "mixed_rename:semantic_job": {
+            "exclusive_lock_held_seconds": 0.047925232007401064,
+            "exclusive_lock_wait_seconds": 4.165098653174937e-05,
+            "filesystem_directory_syncs": 8,
+            "filesystem_file_syncs": 55,
+            "filesystem_fsync_seconds": 0.07284155485103838,
+            "filesystem_fsync_seconds_under_lock": 0.0016427689988631755,
+            "immutable_object_written_bytes": 29546,
+            "immutable_objects_created": 53,
+            "index_file_syncs": 50,
+            "index_node_lookups": 1499,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "native_tool_auth_seconds": 0.03417121397797018,
+            "native_tool_auth_seconds_under_lock": 0.012417502992320806,
+            "object_hash_bytes": 193854,
+            "object_json_bytes_parsed": 80592,
+            "owner_manifest_serialized_bytes": 6594,
+            "route_elapsed_seconds": 0.27421325698378496,
+            "tool_binding_check_seconds": 0.012432992982212454,
+            "tool_binding_check_seconds_under_lock": 0.012432992982212454
+          }
+        },
+        "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+        "independent_changed_byte_proof": {
+          "exact": true,
+          "framework_exact": true,
+          "receipt_id": "d34e20a1d4b790efaa054b9d89a4e9b8e9f9cf43a41196214b53128ae5e56982"
+        },
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08156307096942328,
+                "server_route_seconds": 0.04261614702409133
+              },
+              "seconds": 0.12417921799351461
+            },
+            {
+              "durable_seconds": 0.37860016501508653,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07330178099800833,
+                "server_route_seconds": 0.07242643099743873
+              },
+              "seconds": 0.14572821199544705
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.1359077149827499,
+                "server_route_seconds": 0.0004079400096088648
+              },
+              "seconds": 0.13631565499235876
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07577206700807437,
+                "server_route_seconds": 0.00028463397757150233
+              },
+              "seconds": 0.07605670098564588
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07355304801603779,
+                "server_route_seconds": 0.0359654699859675
+              },
+              "seconds": 0.1095185180020053
+            }
+          ],
+          "workflow_seconds": 0.6155925980128814
+        },
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 0,
+          "accepted_cfg_input_instructions": 0,
+          "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 0,
+          "policy_keys_certified": [
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type"
+          ],
+          "source_selections_replanned": 0,
+          "top_level_policy_rows_materialized": 3,
+          "whole_owner_document_materialized": false,
+          "whole_policy_materialized": false
+        },
+        "seconds": 6.493,
+        "status": "pass"
+      }
+    ],
+    "seconds": 6.95,
+    "tests": 1
+  },
+  "focused_first_part": {
+    "failures": 1,
+    "records": [
+      {
+        "actual_work": {
+          "mixed_rename:inspect": {
+            "index_node_lookups": 209,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.02250859298510477,
+            "object_hash_bytes": 88792,
+            "object_json_bytes_parsed": 43286,
+            "owner_manifest_serialized_bytes": 1073,
+            "route_elapsed_seconds": 0.04499218697310425,
+            "tool_binding_check_seconds": 0.011086125014116988
+          },
+          "mixed_rename:interpret": {
+            "index_node_lookups": 397,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.022568655025679618,
+            "object_hash_bytes": 88792,
+            "object_json_bytes_parsed": 43286,
+            "owner_manifest_serialized_bytes": 1073,
+            "route_elapsed_seconds": 0.06604416799382307,
+            "tool_binding_check_seconds": 0.011942362994886935
+          },
+          "mixed_rename:semantic_job": {
+            "exclusive_lock_held_seconds": 0.04059568600496277,
+            "exclusive_lock_wait_seconds": 4.714500391855836e-05,
+            "filesystem_directory_syncs": 8,
+            "filesystem_file_syncs": 55,
+            "filesystem_fsync_seconds": 0.04444964477443136,
+            "filesystem_fsync_seconds_under_lock": 0.0009164549701381475,
+            "immutable_object_written_bytes": 29546,
+            "immutable_objects_created": 53,
+            "index_file_syncs": 50,
+            "index_node_lookups": 1499,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "native_tool_auth_seconds": 0.05208762901020236,
+            "native_tool_auth_seconds_under_lock": 0.019321052997838706,
+            "object_hash_bytes": 193854,
+            "object_json_bytes_parsed": 80592,
+            "owner_manifest_serialized_bytes": 6594,
+            "route_elapsed_seconds": 0.20848704100353643,
+            "tool_binding_check_seconds": 0.019340838014613837,
+            "tool_binding_check_seconds_under_lock": 0.019340838014613837
+          }
+        },
+        "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07869217699044384,
+                "server_route_seconds": 0.04500748499413021
+              },
+              "seconds": 0.12369966198457405
+            },
+            {
+              "durable_seconds": 0.39158959698397666,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.10902894998434931,
+                "server_route_seconds": 0.06608403299469501
+              },
+              "seconds": 0.17511298297904432
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.12214621299062856,
+                "server_route_seconds": 0.00028277598903514445
+              },
+              "seconds": 0.1224289889796637
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07340412598568946,
+                "server_route_seconds": 0.0002009080199059099
+              },
+              "seconds": 0.07360503400559537
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07384047500090674,
+                "server_route_seconds": 0.03412416501669213
+              },
+              "seconds": 0.10796464001759887
+            }
+          ],
+          "workflow_seconds": 0.6254492419830058
+        },
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 0,
+          "accepted_cfg_input_instructions": 0,
+          "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 0,
+          "policy_keys_certified": [
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type"
+          ],
+          "source_selections_replanned": 0,
+          "top_level_policy_rows_materialized": 3,
+          "whole_owner_document_materialized": false,
+          "whole_policy_materialized": false
+        },
+        "seconds": 5.909,
+        "status": "pass"
+      },
+      {
+        "actual_work": {
+          "mixed_rename:inspect": {
+            "index_node_lookups": 209,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.02221222603111528,
+            "object_hash_bytes": 88792,
+            "object_json_bytes_parsed": 44242,
+            "owner_manifest_serialized_bytes": 1074,
+            "route_elapsed_seconds": 0.03923101897817105,
+            "tool_binding_check_seconds": 0.010912705009104684
+          },
+          "mixed_rename:interpret": {
+            "index_node_lookups": 397,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_seconds": 0.0239897400024347,
+            "object_hash_bytes": 88792,
+            "object_json_bytes_parsed": 43286,
+            "owner_manifest_serialized_bytes": 1074,
+            "route_elapsed_seconds": 0.07991322301677428,
+            "tool_binding_check_seconds": 0.011994504020549357
+          },
+          "mixed_rename:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03580418601632118,
+            "exclusive_lock_wait_seconds": 4.748298670165241e-05,
+            "filesystem_directory_syncs": 8,
+            "filesystem_file_syncs": 55,
+            "filesystem_fsync_seconds": 0.05114953508018516,
+            "filesystem_fsync_seconds_under_lock": 0.001053929008776322,
+            "immutable_object_written_bytes": 29546,
+            "immutable_objects_created": 53,
+            "index_file_syncs": 50,
+            "index_node_lookups": 1499,
+            "native_tool_auth_read_bytes": 28909360,
+            "native_tool_auth_read_bytes_under_lock": 14454680,
+            "native_tool_auth_seconds": 0.029534522007452324,
+            "native_tool_auth_seconds_under_lock": 0.015211388003081083,
+            "object_hash_bytes": 193854,
+            "object_json_bytes_parsed": 80604,
+            "owner_manifest_serialized_bytes": 6600,
+            "route_elapsed_seconds": 0.19229578599333763,
+            "tool_binding_check_seconds": 0.015229534998070449,
+            "tool_binding_check_seconds_under_lock": 0.015229534998070449
+          }
+        },
+        "case": "test_mixed_producer_rename_has_bounded_total_work[64]",
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.12078108702553436,
+                "server_route_seconds": 0.039251371985301375
+              },
+              "seconds": 0.16003245901083574
+            },
+            {
+              "durable_seconds": 0.3691018449899275,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.0972627009905409,
+                "server_route_seconds": 0.07993838598486036
+              },
+              "seconds": 0.17720108697540127
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.10076898397528566,
+                "server_route_seconds": 0.0027865890006069094
+              },
+              "seconds": 0.10355557297589257
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.0675304330070503,
+                "server_route_seconds": 0.0002613159886095673
+              },
+              "seconds": 0.06779174899565987
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07981283401022665,
+                "server_route_seconds": 0.028073614987079054
+              },
+              "seconds": 0.1078864489973057
+            }
+          ],
+          "workflow_seconds": 0.6384220409963746
+        },
+        "ordinary_work": {
+          "accepted_cfg_input_bytes": 0,
+          "accepted_cfg_input_instructions": 0,
+          "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+          "distinct_semantic_owners_reopened": 1,
+          "materialized_definition_rows": 0,
+          "policy_keys_certified": [
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type"
+          ],
+          "source_selections_replanned": 0,
+          "top_level_policy_rows_materialized": 3,
+          "whole_owner_document_materialized": false,
+          "whole_policy_materialized": false
+        },
+        "paired_selected_read_gate": {
+          "same_authenticated_shapes": true,
+          "sizes": [
+            0,
+            64
+          ]
+        },
+        "seconds": 13.066,
+        "status": "pass"
+      },
+      {
+        "case": "test_omitted_data_producer_is_invisible_to_base_contributions_but_not_source_oracle",
+        "seconds": 1.483,
+        "status": "pass"
+      },
+      {
+        "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[False]",
+        "seconds": 6.679,
+        "status": "pass"
+      },
+      {
+        "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[True]",
+        "seconds": 4.757,
+        "status": "pass"
+      },
+      {
+        "case": "test_canonical_native_symbol_program_emits_mixed_owner",
+        "seconds": 1.104,
+        "status": "pass"
+      },
+      {
+        "case": "test_canonical_symbols_save_reopen_and_exact_inverse",
+        "seconds": 11.101,
+        "status": "pass"
+      },
+      {
+        "case": "test_canonical_symbol_program_refuses_omission_collision_and_unsupported_producers",
+        "seconds": 5.342,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict[False]",
+        "seconds": 7.149,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict[True]",
+        "seconds": 5.239,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_read_refuses_corrupt_use_and_changed_original",
+        "seconds": 2.007,
+        "status": "pass"
+      },
+      {
+        "case": "test_certified_policy_omission_changes_real_collision_result",
+        "seconds": 2.522,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_rename_refuses_uncertified_policy_bounds",
+        "seconds": 2.499,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_index_staging_interruption_preserves_old_head",
+        "seconds": 6.083,
+        "status": "pass"
+      },
+      {
+        "case": "test_canonical_source_record_explicit_migration_keeps_old_reader",
+        "seconds": 6.325,
+        "status": "pass"
+      },
+      {
+        "case": "test_point_policy_bounds_are_real_dependencies",
+        "seconds": 8.178,
+        "status": "red"
+      }
+    ],
+    "seconds": 90.765,
+    "tests": 16
+  },
+  "focused_qualification": "15 initial correctness passes and 33 remaining passes cover 48 distinct cases on unchanged framework files. Initial stop was a negative-count test expecting bounds/count text while the earlier existing ordinal guard correctly refused; regex repaired, no guard changed. Worker latency assertion added before its remaining-part execution.",
+  "focused_remaining_after_fixture_refusal_text_repair": {
+    "failures": 0,
+    "records": [
+      {
+        "case": "test_point_policy_bounds_are_real_dependencies",
+        "seconds": 13.472,
+        "status": "pass"
+      },
+      {
+        "case": "test_live_worker_rename_notification_and_durability_are_distinct",
+        "live_worker_notification": {
+          "calls": [
+            {
+              "is_error": false,
+              "seconds": 0.08809265098534524,
+              "tool": "restoration_inspect"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.039016277994960546,
+              "tool": "restoration_interpret"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.04784139900584705,
+              "tool": "restoration_inspect"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.03308834400377236,
+              "tool": "restoration_inspect"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.06284780098940246,
+              "tool": "restoration_interpret"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.010687998990761116,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.003637457004515454,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.002961096994113177,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.003093888983130455,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.0325702230038587,
+              "tool": "restoration_inspect"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.032647086976794526,
+              "tool": "restoration_inspect"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.034875537996413186,
+              "tool": "restoration_interpret"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.00292299801367335,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.0038578399980906397,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.004019362997496501,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.003973550978116691,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.003175038000335917,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.0028330039931461215,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.0038919239887036383,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.03568584701861255,
+              "tool": "restoration_inspect"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.033014932996593416,
+              "tool": "restoration_inspect"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.03589114098576829,
+              "tool": "restoration_interpret"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.002939168974990025,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.003469368995865807,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.0035798549943137914,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.0033660390181466937,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.003843151993351057,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.0032351659901905805,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.003129001008346677,
+              "tool": "restoration_state"
+            },
+            {
+              "is_error": false,
+              "seconds": 0.03294022599584423,
+              "tool": "restoration_inspect"
+            }
+          ],
+          "correctness": "pass",
+          "gated_control": "First save paused at publication; notification stays noncurrent while browse/comment proceeds. Gated durable duration deliberately not used as a latency sample.",
+          "latency_status": "pass",
+          "metrics": [
+            {
+              "budget": 0.25,
+              "command_ids": [
+                "label.rename"
+              ],
+              "minimum_samples": 1,
+              "name": "rename_save",
+              "operation": "interpret",
+              "qualified_by_correctness": true,
+              "sample_field": "durable_seconds",
+              "samples_seconds": [
+                0.18083462500362657,
+                0.18301045199041255
+              ],
+              "status": "within_budget"
+            },
+            {
+              "budget": 0.25,
+              "command_ids": [
+                "label.rename"
+              ],
+              "minimum_samples": 3,
+              "name": "rename_dispatch",
+              "operation": "interpret",
+              "qualified_by_correctness": true,
+              "samples_seconds": [
+                0.03904320698347874,
+                0.034896496013971046,
+                0.03590938399429433
+              ],
+              "status": "within_budget"
+            }
+          ],
+          "samples": [
+            {
+              "command_id": "label.rename",
+              "deterministically_gated": true,
+              "exit_code": 0,
+              "operation": "interpret",
+              "phase": "case",
+              "seconds": 0.03904320698347874
+            },
+            {
+              "command_id": "label.rename",
+              "deterministically_gated": false,
+              "durable_seconds": 0.18083462500362657,
+              "exit_code": 0,
+              "operation": "interpret",
+              "phase": "case",
+              "seconds": 0.034896496013971046
+            },
+            {
+              "command_id": "label.rename",
+              "deterministically_gated": false,
+              "durable_seconds": 0.18301045199041255,
+              "exit_code": 0,
+              "operation": "interpret",
+              "phase": "case",
+              "seconds": 0.03590938399429433
+            }
+          ],
+          "scope": "Existing stdio MCP/client -> same normal service and atomic writer; fresh CLI gate remains separate.",
+          "startup_seconds": 0.8509001939964946
+        },
+        "seconds": 8.781,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys0]",
+        "seconds": 0.012,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys1]",
+        "seconds": 0.026,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys2]",
+        "seconds": 0.031,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys3]",
+        "seconds": 0.073,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys4]",
+        "seconds": 0.461,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[False-group-False]",
+        "seconds": 3.123,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[False-group-True]",
+        "seconds": 3.382,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[False-chunks-False]",
+        "seconds": 3.107,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[False-chunks-True]",
+        "seconds": 3.357,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[True-group-False]",
+        "seconds": 3.424,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[True-group-True]",
+        "seconds": 3.498,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[True-chunks-False]",
+        "seconds": 2.959,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[True-chunks-True]",
+        "seconds": 3.789,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_old_inline_owner_read_migrate_save_inverse[False]",
+        "seconds": 5.732,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_old_inline_owner_read_migrate_save_inverse[True]",
+        "seconds": 7.203,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_predecessor_requires_disjoint_page_extents",
+        "seconds": 0.011,
+        "status": "pass"
+      },
+      {
+        "case": "test_project_metadata_migration_interruption_never_publishes_partial_owners",
+        "seconds": 3.003,
+        "status": "pass"
+      },
+      {
+        "case": "test_direct_component_writer_rechecks_consumed_index_without_request_frame",
+        "seconds": 0.336,
+        "status": "pass"
+      },
+      {
+        "case": "test_immutable_delta_skips_shared_subtrees[0]",
+        "seconds": 0.042,
+        "status": "pass"
+      },
+      {
+        "case": "test_immutable_delta_skips_shared_subtrees[128]",
+        "seconds": 0.469,
+        "status": "pass"
+      },
+      {
+        "case": "test_immutable_delta_run_split_merge_and_changed_corruption",
+        "seconds": 0.029,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_row_delta_uses_immutable_index_not_mapping_scan",
+        "seconds": 0.615,
+        "status": "pass"
+      },
+      {
+        "case": "test_metadata_batch_publishes_only_final_index_nodes",
+        "seconds": 0.102,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_batch_split_join_long_keys_and_noop",
+        "seconds": 1.591,
+        "status": "pass"
+      },
+      {
+        "case": "test_index_batch_does_not_consume_unchanged_leaf_on_run_split",
+        "seconds": 0.028,
+        "status": "pass"
+      },
+      {
+        "case": "test_metadata_batch_put_then_remove_absent_preserves_net_noop[values0]",
+        "seconds": 0.005,
+        "status": "pass"
+      },
+      {
+        "case": "test_metadata_batch_put_then_remove_absent_preserves_net_noop[values1]",
+        "seconds": 0.01,
+        "status": "pass"
+      },
+      {
+        "case": "test_metadata_batch_put_then_remove_absent_preserves_net_noop[values2]",
+        "seconds": 0.016,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_owned_coordinate_roots_have_stable_selected_read_shape",
+        "seconds": 0.213,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_record_codecs_refuse_unknown_corrupt_and_wrong_owner",
+        "seconds": 0.035,
+        "status": "pass"
+      },
+      {
+        "case": "test_reference_kind_transition_does_not_skip_authentication",
+        "seconds": 0.018,
+        "status": "pass"
+      }
+    ],
+    "seconds": 70.24,
+    "tests": 33
+  },
+  "implementation": {
+    "authority": "Complete source-point bounds in the existing primary policy group record, computed from actual rows, ordinals and bucket ownership during admission/changed-field publication. No side cache or second lookup store. Empty is explicit; multisection/unknown shapes retain prior full reader.",
+    "encoding": "Uniform paged-list shape for these source-point policies; exact uint64 bounds and index size on the existing inline record. Existing generic chunk geometry retained after measured typed geometry increased work. Source offset and symbol tables retain their previously qualified representations.",
+    "new_reference_boundary": "Shared changed_reference_rows replaces two duplicated validators. Scalar sentinel and coordinate namespaces cannot suppress authentication. Same-domain indexes retain sparse deltas; actual missing registration refuses. Cross-shape changed_keys compares intersections without invalid coordinate lookup.",
+    "point_schema": "source-policy-points-v1",
+    "safety": "Forged bounds, altered chunk extents, wrong count/page size and missing/unknown wire fields refuse. Existing wrong original, real object corruption, namespace conflict, concurrent comments, migration, interrupted staging, source/clean oracle and exact inverse preserved."
+  },
+  "latency_scope": [
+    "MCP worker startup is separate (about 0.851 s); admission remains fixture setup, not hidden ordinary work. Current v26 metrics require three dispatch samples and at least one durable rename sample at 250 ms. All three dispatches and two ungated durable saves satisfy that scoped worker contract.",
+    "First save deliberately paused for concurrency: its durable elapsed time is not a performance sample. Foreground notification, browse and independent comment are actual normal operations. No asynchronous dispatch is counted as saved semantics.",
+    "Fresh CLI benchmark stays distinct: dispatch about 175/177 ms, durable completion about 392/369 ms in the frozen observation. 250 ms cold CLI durable qualification remains red, no contract/scoring changes.",
+    "Frozen save stages: 52/30 ms native authentication and 44/51 ms filesystem sync inside 208/192 ms worker elapsed. ToolBinding.check timing is nested in native auth and must not be summed with it. Foreground has no observed sync; native auth about 22-24 ms in those samples.",
+    "Exact historical-job polling is sub-millisecond server-side but fresh CLI calls spend about 80-115 ms outside the server, including startup/contract/transport/teardown. Current-evidence readiness separately authenticates current source. Neither check was weakened."
+  ],
+  "limitations": [
+    "Small fixture read cost rises by 1368 foreground and 834 save bytes for the validated primary bounds; large fixture removes 5610 foreground bytes. No parser/allocator/cache-locality speed claim.",
+    "Foreground record shapes and save-stage shapes are flat in this fixture. Current-manifest/input checks, mutable authority, arbitrary near-prefix names, broader semantic owners and disk/package producers remain separately graded.",
+    "No default/authority/main/target/Pandora change, private media, integrated suite, native rebuild or new client/service. Existing generic and old-root readers remain required until explicit migration/caller gates pass."
+  ],
+  "process_accounting": {
+    "compatibility_seconds": 1.16,
+    "debug_key_failure_seconds": 3.26,
+    "failure_boundary": "Scalar value sentinel looked up as a coordinate during prepared-reference checks; fixed shared namespace comparison, not a route override.",
+    "first_point_record_failure_seconds": 3.26,
+    "frozen_first_seconds": 90.77,
+    "generic_policy_focused_seconds": 28.49,
+    "independent_byte_proofs": 1,
+    "independent_case_seconds": 6.95,
+    "initial_real_foreground_red_seconds": 13.93,
+    "integrated_runs": 0,
+    "limits": "Case times include public fixture admission, clean reference and reopen. No isolated media-admission/assembler stage timing; no repeated full publication/media gate.",
+    "native_builds": 0,
+    "overlap": "Final independent byte case ran alongside compatibility; read-only counter/code review continued. Duration not measured.",
+    "reference_boundary_check_seconds": 6.48,
+    "remaining_focused_seconds": 70.24,
+    "typed_policy_geometry_disposition": "Same point-bound design initially reused typed coordinate chunk geometry. Measured 93724 foreground and 198720 save bytes; rejected expansion of that geometry and retained existing generic policy chunks.",
+    "typed_policy_geometry_trial_seconds": 28.14,
+    "worker_adapter_failure": "Test omitted required expected_revision on concurrent inspect; actual MCP schema refusal preserved, witness repaired.",
+    "worker_adapter_failure_seconds": 4.21,
+    "worker_and_reference_checks_seconds": 9.61
+  },
+  "reproduce": {
+    "focused": "PYTHONPATH=. python -m pytest tests/test_current_rename_mixed_universe.py tests/test_definition_group_index.py -q -o junit_family=legacy",
+    "independent_once": "PYTHONPATH=. RESTORE_MIXED_RENAME_FINAL_VERIFY=1 python -m pytest 'tests/test_current_rename_mixed_universe.py::test_mixed_producer_rename_has_bounded_total_work[0]' -q",
+    "worker": "PYTHONPATH=. python -m pytest tests/test_current_rename_mixed_universe.py::test_live_worker_rename_notification_and_durability_are_distinct -q"
+  },
+  "schema": "restore-foreground-point-policy-proof-v1"
+}

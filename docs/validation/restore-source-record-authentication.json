@@ -1,0 +1,5358 @@
+{
+  "base_commit": "e477656969595da2f82e06f3af51f205384f593f",
+  "cause": "Baseline growth is exactly 14 more index pages (14490 initial bytes; 33120 verified bytes), 14 fewer run bytes, and 11 more selected header bytes. No additional source/policy payload. Measured by classifying already returned read sets outside timed work, not a new native analysis.",
+  "compatibility": {
+    "failures": 0,
+    "records": [
+      {
+        "case": "test_source_emitter_reopens_without_analysis_constructor",
+        "seconds": 0.42,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_emitter_same_size_wrong_input_refuses",
+        "seconds": 0.06,
+        "status": "pass"
+      },
+      {
+        "case": "test_instruction_dto_rejects_lossy_or_oversized_fields",
+        "seconds": 0.001,
+        "status": "pass"
+      },
+      {
+        "case": "test_closing_one_view_keeps_shared_sealed_tooling_live",
+        "seconds": 0.156,
+        "status": "pass"
+      },
+      {
+        "case": "test_current_type_create_change_remove_is_one_intent_without_replay_or_discovery",
+        "seconds": 0.035,
+        "status": "pass"
+      },
+      {
+        "case": "test_current_type_intent_refuses_missing_owner_wrong_identity_and_unqualified_family",
+        "seconds": 0.054,
+        "status": "pass"
+      },
+      {
+        "case": "test_current_citation_marker_does_not_reinterpret_legacy_prefix",
+        "seconds": 0.0,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_definition_codec_matches_full_codec_without_copying_unrelated_fields",
+        "seconds": 0.0,
+        "status": "pass"
+      },
+      {
+        "case": "test_current_field_rename_preserves_and_restores_its_explicit_leaf_consumer",
+        "seconds": 0.031,
+        "status": "pass"
+      },
+      {
+        "case": "test_proposed_type_codec_is_admitted_by_existing_native_reference_and_rebuilds",
+        "seconds": 0.105,
+        "status": "pass"
+      }
+    ],
+    "seconds": 1.309,
+    "tests": 10
+  },
+  "counter_results": {
+    "new_immutable_written_bytes": [
+      29546,
+      29546
+    ],
+    "new_index_file_syncs": [
+      50,
+      50
+    ],
+    "new_index_node_lookups": [
+      1567,
+      1567
+    ],
+    "new_new_objects": [
+      53,
+      53
+    ],
+    "new_parser_input_bytes": [
+      80175,
+      80187
+    ],
+    "new_selected_unique_objects": [
+      157,
+      157
+    ],
+    "new_source_or_unrelated_policy_payload_reads": [
+      0,
+      0
+    ],
+    "new_total_file_syncs": [
+      55,
+      55
+    ],
+    "new_verified_object_bytes": [
+      193020,
+      193020
+    ],
+    "old_immutable_written_bytes": [
+      34099,
+      38240
+    ],
+    "old_index_file_syncs": [
+      46,
+      50
+    ],
+    "old_new_objects": [
+      52,
+      56
+    ],
+    "old_selected_unique_objects": [
+      157,
+      171
+    ],
+    "old_total_file_syncs": [
+      54,
+      58
+    ],
+    "old_verified_object_bytes": [
+      216183,
+      249298
+    ],
+    "sizes": [
+      0,
+      64
+    ]
+  },
+  "design": {
+    "authority": "Existing single component/index root publisher. No derived side index, output cache, translated local label or alternate renderer.",
+    "comparison_to_rejected_codec": "This replaces group-header indirection rather than adding a tagged duplicate map. Representative selected unique objects remain 157, versus 157 at base. Unlike the rejected combined prototype, actual initial/verified bytes and written bytes fall. Batch final-only emission and old-root fallbacks remain the same.",
+    "component_format": "source-symbol-components-v2",
+    "index_format": "definition-source-records-v1",
+    "migration": "New wire appears only on explicit canonical-source admission. Existing saved roots retain prior reader/writer and normal saves do not covertly migrate. Tested old-format save/undo, interrupted explicit re-admission preserving old HEAD, successful re-admission, held old document exactness, fresh-process read/save/inverse. Default raw/disk authority and noncanonical admissions unchanged.",
+    "routing": "Native section-zero uint32 offsets, native symbol IDs, and source-kind/row coordinates use their numeric fields in the same trie traversal and batch planner. Ordered UTF-8 namespace names remain compressed; unknown source domains fail closed. Non-section-zero coordinate maps retain generic storage, not a newly qualified fast path.",
+    "semantic_program_schema": "accepted-source-symbols-v2 (unchanged)",
+    "wire": "Branch frames store 16 full 32-byte child digests encoded as canonical base64 JSON, retaining all 256 bits. Source-group headers reside once in their authenticated leaves; count fields retain exact values as schema-owned uint64s. Header bytes remain in index authentication/serialization counters, not excluded."
+  },
+  "engine_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "file_sha256": {
+    "amiga_reversing/tools/definition_group_index.py": "5e3f118d4e7afddc2795cd3114d44f2c8763c37e33afd35c0316d2936a249c85",
+    "amiga_reversing/tools/definition_project_index.py": "0bcc06df1565e70b132f6878240f4028837f6164b2419618b53d332b37497309",
+    "amiga_reversing/tools/source_symbol_program.py": "b7ce978ac07aa7dccf631e37eb0d6cab8e9b51838468e281263ac87735c4558e",
+    "tests/test_current_rename_mixed_universe.py": "7dff318dc33daf0c41d7afc7d9ba1a5249de96d5bf50f1f0e2c22fd938d79b51",
+    "tests/test_definition_group_index.py": "1ef308f51a828352f33e97914bae227e56ba859a8f6b92d57ea9e63ba17be2c4"
+  },
+  "final_independent_byte_case": {
+    "failures": 0,
+    "records": [
+      {
+        "authenticated_shapes": [
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000000"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 157,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:0000000a"
+          },
+          {
+            "bytes": 143,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/n:RenamedValues"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/n:Values"
+          },
+          {
+            "bytes": 216,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/absolute_code_labels"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/data_block_layouts"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_code_labels"
+          },
+          {
+            "bytes": 208,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 323,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 222,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/suppressed_seeded_items"
+          },
+          {
+            "bytes": 199,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/target_type"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 138,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 384,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/labels"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/u:00000003:00000001"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 57,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 34,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 1035,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 3,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 89,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 92,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 94,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 95,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 96,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 4,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 98,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 107,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 111,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 123,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 14,
+            "guard_calls": 1,
+            "initial_calls": 3,
+            "objects": 1,
+            "shape": "payload/dict"
+          },
+          {
+            "bytes": 2,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 53,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 99,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 106,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 280,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 287,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 835,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 836,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 12,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/str"
+          }
+        ],
+        "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+        "independent_changed_byte_proof": {
+          "exact": true,
+          "framework_exact": true,
+          "receipt_id": "ad3535346c1c34d77955dba4630cdf7b3143681a2841722c86c8e98920915293"
+        },
+        "mixed_rename_work": {
+          "actual_work": {
+            "mixed_rename:GET": {
+              "current_subject_requests": 0,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_read_bytes": 0,
+              "phase_entries": 5,
+              "protocol_only_requests": 5,
+              "route_elapsed_seconds": 0.00013758501154370606,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0
+            },
+            "mixed_rename:inspect": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 85204,
+              "index_node_lookups": 265,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 87424,
+              "object_json_bytes_parsed": 42602,
+              "owner_manifest_serialized_bytes": 1073,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.038475354987895116,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:interpret": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 85204,
+              "index_node_lookups": 509,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 87424,
+              "object_json_bytes_parsed": 42602,
+              "owner_manifest_serialized_bytes": 1073,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.058449958014534786,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:semantic_job": {
+              "current_snapshot_constructions": 2,
+              "current_snapshot_constructions_under_lock": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 63444,
+              "definition_object_hash_bytes_under_lock": 61924,
+              "exclusive_lock_held_seconds": 0.02867127800709568,
+              "exclusive_lock_wait_seconds": 3.4397991839796305e-05,
+              "filesystem_directory_syncs": 8,
+              "filesystem_directory_syncs_under_lock": 1,
+              "filesystem_file_syncs": 55,
+              "filesystem_file_syncs_under_lock": 1,
+              "filesystem_fsync_seconds": 0.04571126512018964,
+              "filesystem_fsync_seconds_under_lock": 0.0014292979903984815,
+              "historical_job_requests": 0,
+              "image_hash_bytes": 0,
+              "image_hash_bytes_under_lock": 0,
+              "image_read_bytes": 0,
+              "image_read_bytes_under_lock": 0,
+              "immutable_object_written_bytes": 29546,
+              "immutable_objects_created": 53,
+              "index_file_syncs": 50,
+              "index_fsync_seconds": 0.038277875020867214,
+              "index_keys_enumerated": 2,
+              "index_metadata_hash_bytes": 129576,
+              "index_metadata_hash_bytes_under_lock": 50615,
+              "index_node_lookups": 1567,
+              "index_node_lookups_under_lock": 98,
+              "index_objects_created": 50,
+              "index_put_attempts": 51,
+              "index_serialized_bytes": 28332,
+              "index_written_bytes": 28318,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_image_admission_read_bytes_under_lock": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_calls_under_lock": 1,
+              "native_tool_auth_read_bytes": 28909360,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 193020,
+              "object_hash_bytes_under_lock": 112539,
+              "object_json_bytes_parsed": 80175,
+              "owner_manifest_serialized_bytes": 6594,
+              "owner_manifest_serialized_bytes_under_lock": 3297,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.17340080402209423,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_media_read_bytes_under_lock": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_auth_read_bytes_under_lock": 0,
+              "sealed_native_guard_checks": 0,
+              "sealed_native_guard_checks_under_lock": 0,
+              "tool_binding_checks": 1,
+              "tool_binding_checks_under_lock": 1,
+              "tool_full_auth_checks": 1,
+              "tool_full_auth_checks_under_lock": 1
+            },
+            "mixed_rename:state": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "historical_job_requests": 2,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 22142,
+              "index_node_lookups": 21,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 22142,
+              "object_json_bytes_parsed": 11071,
+              "owner_manifest_serialized_bytes": 1073,
+              "phase_entries": 3,
+              "protocol_only_requests": 0,
+              "route_elapsed_seconds": 0.02911654199124314,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            }
+          },
+          "contribution_coverage": {
+            "coverage": "partial",
+            "schema": "native-source-identifiers-v1",
+            "scope": "base-source-records",
+            "unqualified": [
+              "expressions",
+              "declarations",
+              "runtime_aliases",
+              "packaging"
+            ]
+          },
+          "one_time_canonical_admission": {
+            "arrays": 6,
+            "canonical_source_definition_bytes": 7595,
+            "named_source_definition_bytes": 5608,
+            "owned_array_requested_bytes": 22084,
+            "symbols": 6,
+            "uses": 20
+          },
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 0,
+            "accepted_cfg_input_instructions": 0,
+            "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 0,
+            "policy_keys_certified": [
+              "policy/absolute_code_labels",
+              "policy/data_block_layouts",
+              "policy/seeded_code_labels",
+              "policy/seeded_entities",
+              "policy/suppressed_seeded_items",
+              "policy/target_type"
+            ],
+            "source_selections_replanned": 0,
+            "top_level_policy_rows_materialized": 3,
+            "whole_owner_document_materialized": false,
+            "whole_policy_materialized": false
+          },
+          "read_set_observer_active": true,
+          "source_records": {
+            "declarations": 5,
+            "expressions": 3,
+            "selections": 5
+          },
+          "unrelated_code": 0,
+          "unrelated_source_payload_reads": 0
+        },
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07120582900824957,
+                "server_route_seconds": 0.03849764299229719
+              },
+              "seconds": 0.10970347200054675
+            },
+            {
+              "durable_seconds": 0.29782360600074753,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.070868063980015,
+                "server_route_seconds": 0.0584712790150661
+              },
+              "seconds": 0.1293393429950811
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08050695798010565,
+                "server_route_seconds": 0.0003184600209351629
+              },
+              "seconds": 0.08082541800104082
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.06679926000651903,
+                "server_route_seconds": 0.000206590979360044
+              },
+              "seconds": 0.06700585098587908
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.0658290360297542,
+                "server_route_seconds": 0.02864893397781998
+              },
+              "seconds": 0.09447797000757419
+            }
+          ],
+          "workflow_seconds": 0.5043654069886543
+        },
+        "rename_index_trace": {
+          "distinct_puts": 51,
+          "leaf_keys": [
+            "00000000:00000000",
+            "00000000:00000005",
+            "00000000:0000000a",
+            "n:RenamedValues",
+            "n:Values",
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/function_summaries",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type",
+            "s:00000003",
+            "source_globals/labels",
+            "source_globals/symbol_program",
+            "source_selections",
+            "u:00000003:00000001"
+          ],
+          "node_puts": 51,
+          "node_reads": 2362,
+          "page_puts": 34
+        },
+        "seconds": 6.211,
+        "status": "pass"
+      }
+    ],
+    "seconds": 6.556,
+    "tests": 1
+  },
+  "focused_frozen": {
+    "failures": 0,
+    "records": [
+      {
+        "authenticated_shapes": [
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000000"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 157,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:0000000a"
+          },
+          {
+            "bytes": 143,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/n:RenamedValues"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/n:Values"
+          },
+          {
+            "bytes": 216,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/absolute_code_labels"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/data_block_layouts"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_code_labels"
+          },
+          {
+            "bytes": 208,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 323,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 222,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/suppressed_seeded_items"
+          },
+          {
+            "bytes": 199,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/target_type"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 138,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 384,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/labels"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/u:00000003:00000001"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 57,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 34,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 1035,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 3,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 89,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 92,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 94,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 95,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 96,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 4,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 98,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 107,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 111,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 123,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 14,
+            "guard_calls": 1,
+            "initial_calls": 3,
+            "objects": 1,
+            "shape": "payload/dict"
+          },
+          {
+            "bytes": 2,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 53,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 99,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 106,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 280,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 287,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 835,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 836,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 12,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/str"
+          }
+        ],
+        "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+        "mixed_rename_work": {
+          "actual_work": {
+            "mixed_rename:GET": {
+              "current_subject_requests": 0,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_read_bytes": 0,
+              "phase_entries": 5,
+              "protocol_only_requests": 5,
+              "route_elapsed_seconds": 0.0002049360191449523,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0
+            },
+            "mixed_rename:inspect": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 85204,
+              "index_node_lookups": 265,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 87424,
+              "object_json_bytes_parsed": 42602,
+              "owner_manifest_serialized_bytes": 1073,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.04287738099810667,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:interpret": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 85204,
+              "index_node_lookups": 509,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 87424,
+              "object_json_bytes_parsed": 42602,
+              "owner_manifest_serialized_bytes": 1073,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.06599050600198098,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:semantic_job": {
+              "current_snapshot_constructions": 2,
+              "current_snapshot_constructions_under_lock": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 63444,
+              "definition_object_hash_bytes_under_lock": 61924,
+              "exclusive_lock_held_seconds": 0.04464728900347836,
+              "exclusive_lock_wait_seconds": 9.18220030143857e-05,
+              "filesystem_directory_syncs": 8,
+              "filesystem_directory_syncs_under_lock": 1,
+              "filesystem_file_syncs": 55,
+              "filesystem_file_syncs_under_lock": 1,
+              "filesystem_fsync_seconds": 0.04266466197441332,
+              "filesystem_fsync_seconds_under_lock": 0.0010255940142087638,
+              "historical_job_requests": 0,
+              "image_hash_bytes": 0,
+              "image_hash_bytes_under_lock": 0,
+              "image_read_bytes": 0,
+              "image_read_bytes_under_lock": 0,
+              "immutable_object_written_bytes": 29546,
+              "immutable_objects_created": 53,
+              "index_file_syncs": 50,
+              "index_fsync_seconds": 0.03568580906721763,
+              "index_keys_enumerated": 2,
+              "index_metadata_hash_bytes": 129576,
+              "index_metadata_hash_bytes_under_lock": 50615,
+              "index_node_lookups": 1567,
+              "index_node_lookups_under_lock": 98,
+              "index_objects_created": 50,
+              "index_put_attempts": 51,
+              "index_serialized_bytes": 28332,
+              "index_written_bytes": 28318,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_image_admission_read_bytes_under_lock": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_calls_under_lock": 1,
+              "native_tool_auth_read_bytes": 28909360,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 193020,
+              "object_hash_bytes_under_lock": 112539,
+              "object_json_bytes_parsed": 80175,
+              "owner_manifest_serialized_bytes": 6594,
+              "owner_manifest_serialized_bytes_under_lock": 3297,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.21565206398372538,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_media_read_bytes_under_lock": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_auth_read_bytes_under_lock": 0,
+              "sealed_native_guard_checks": 0,
+              "sealed_native_guard_checks_under_lock": 0,
+              "tool_binding_checks": 1,
+              "tool_binding_checks_under_lock": 1,
+              "tool_full_auth_checks": 1,
+              "tool_full_auth_checks_under_lock": 1
+            },
+            "mixed_rename:state": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "historical_job_requests": 2,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 22142,
+              "index_node_lookups": 21,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 22142,
+              "object_json_bytes_parsed": 11071,
+              "owner_manifest_serialized_bytes": 1073,
+              "phase_entries": 3,
+              "protocol_only_requests": 0,
+              "route_elapsed_seconds": 0.027461576974019408,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            }
+          },
+          "contribution_coverage": {
+            "coverage": "partial",
+            "schema": "native-source-identifiers-v1",
+            "scope": "base-source-records",
+            "unqualified": [
+              "expressions",
+              "declarations",
+              "runtime_aliases",
+              "packaging"
+            ]
+          },
+          "one_time_canonical_admission": {
+            "arrays": 6,
+            "canonical_source_definition_bytes": 7595,
+            "named_source_definition_bytes": 5608,
+            "owned_array_requested_bytes": 22084,
+            "symbols": 6,
+            "uses": 20
+          },
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 0,
+            "accepted_cfg_input_instructions": 0,
+            "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 0,
+            "policy_keys_certified": [
+              "policy/absolute_code_labels",
+              "policy/data_block_layouts",
+              "policy/seeded_code_labels",
+              "policy/seeded_entities",
+              "policy/suppressed_seeded_items",
+              "policy/target_type"
+            ],
+            "source_selections_replanned": 0,
+            "top_level_policy_rows_materialized": 3,
+            "whole_owner_document_materialized": false,
+            "whole_policy_materialized": false
+          },
+          "read_set_observer_active": true,
+          "source_records": {
+            "declarations": 5,
+            "expressions": 3,
+            "selections": 5
+          },
+          "unrelated_code": 0,
+          "unrelated_source_payload_reads": 0
+        },
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08963943901471794,
+                "server_route_seconds": 0.042921379004837945
+              },
+              "seconds": 0.13256081801955588
+            },
+            {
+              "durable_seconds": 0.3227895360032562,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07012930602650158,
+                "server_route_seconds": 0.0660150199837517
+              },
+              "seconds": 0.13614432601025328
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.09265647898428142,
+                "server_route_seconds": 0.0001959890068974346
+              },
+              "seconds": 0.09285246799117886
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07303989003412426,
+                "server_route_seconds": 0.00019420398166403174
+              },
+              "seconds": 0.07323409401578829
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07646037798258476,
+                "server_route_seconds": 0.027123017003759742
+              },
+              "seconds": 0.1035833949863445
+            }
+          ],
+          "workflow_seconds": 0.5609492460207548
+        },
+        "rename_index_trace": {
+          "distinct_puts": 51,
+          "leaf_keys": [
+            "00000000:00000000",
+            "00000000:00000005",
+            "00000000:0000000a",
+            "n:RenamedValues",
+            "n:Values",
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/function_summaries",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type",
+            "s:00000003",
+            "source_globals/labels",
+            "source_globals/symbol_program",
+            "source_selections",
+            "u:00000003:00000001"
+          ],
+          "node_puts": 51,
+          "node_reads": 2362,
+          "page_puts": 34
+        },
+        "seconds": 6.104,
+        "status": "pass"
+      },
+      {
+        "authenticated_shapes": [
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000000"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 157,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:0000000a"
+          },
+          {
+            "bytes": 143,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/n:RenamedValues"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/n:Values"
+          },
+          {
+            "bytes": 216,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/absolute_code_labels"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/data_block_layouts"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_code_labels"
+          },
+          {
+            "bytes": 208,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 323,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 222,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/suppressed_seeded_items"
+          },
+          {
+            "bytes": 199,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/target_type"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 138,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 384,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/labels"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/u:00000003:00000001"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 57,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 34,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 1035,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 3,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 89,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 92,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 94,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 95,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 96,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 4,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 98,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 107,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 111,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 123,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 14,
+            "guard_calls": 1,
+            "initial_calls": 3,
+            "objects": 1,
+            "shape": "payload/dict"
+          },
+          {
+            "bytes": 2,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 53,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 99,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 106,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 280,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 287,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 835,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 836,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 12,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/str"
+          }
+        ],
+        "case": "test_mixed_producer_rename_has_bounded_total_work[64]",
+        "mixed_rename_work": {
+          "actual_work": {
+            "mixed_rename:GET": {
+              "current_subject_requests": 0,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_read_bytes": 0,
+              "phase_entries": 5,
+              "protocol_only_requests": 5,
+              "route_elapsed_seconds": 0.0001488319830968976,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0
+            },
+            "mixed_rename:inspect": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 92182,
+              "index_node_lookups": 242,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 94402,
+              "object_json_bytes_parsed": 47047,
+              "owner_manifest_serialized_bytes": 1074,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 2,
+              "route_elapsed_seconds": 0.04769217100692913,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:interpret": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 92182,
+              "index_node_lookups": 463,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 94402,
+              "object_json_bytes_parsed": 46091,
+              "owner_manifest_serialized_bytes": 1074,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.07346166900242679,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:semantic_job": {
+              "current_snapshot_constructions": 2,
+              "current_snapshot_constructions_under_lock": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 63444,
+              "definition_object_hash_bytes_under_lock": 61924,
+              "exclusive_lock_held_seconds": 0.031025417003547773,
+              "exclusive_lock_wait_seconds": 3.541799378581345e-05,
+              "filesystem_directory_syncs": 8,
+              "filesystem_directory_syncs_under_lock": 1,
+              "filesystem_file_syncs": 55,
+              "filesystem_file_syncs_under_lock": 1,
+              "filesystem_fsync_seconds": 0.05194324205513112,
+              "filesystem_fsync_seconds_under_lock": 0.0014934130012989044,
+              "historical_job_requests": 0,
+              "image_hash_bytes": 0,
+              "image_hash_bytes_under_lock": 0,
+              "image_read_bytes": 0,
+              "image_read_bytes_under_lock": 0,
+              "immutable_object_written_bytes": 29546,
+              "immutable_objects_created": 53,
+              "index_file_syncs": 50,
+              "index_fsync_seconds": 0.0436550191079732,
+              "index_keys_enumerated": 2,
+              "index_metadata_hash_bytes": 129576,
+              "index_metadata_hash_bytes_under_lock": 50615,
+              "index_node_lookups": 1567,
+              "index_node_lookups_under_lock": 98,
+              "index_objects_created": 50,
+              "index_put_attempts": 51,
+              "index_serialized_bytes": 28332,
+              "index_written_bytes": 28318,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_image_admission_read_bytes_under_lock": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_calls_under_lock": 1,
+              "native_tool_auth_read_bytes": 28909360,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 193020,
+              "object_hash_bytes_under_lock": 112539,
+              "object_json_bytes_parsed": 80187,
+              "owner_manifest_serialized_bytes": 6600,
+              "owner_manifest_serialized_bytes_under_lock": 3300,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 4,
+              "route_elapsed_seconds": 0.1901860450161621,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_media_read_bytes_under_lock": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_auth_read_bytes_under_lock": 0,
+              "sealed_native_guard_checks": 0,
+              "sealed_native_guard_checks_under_lock": 0,
+              "tool_binding_checks": 1,
+              "tool_binding_checks_under_lock": 1,
+              "tool_full_auth_checks": 1,
+              "tool_full_auth_checks_under_lock": 1
+            },
+            "mixed_rename:state": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "historical_job_requests": 2,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 22142,
+              "index_node_lookups": 21,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 22142,
+              "object_json_bytes_parsed": 11071,
+              "owner_manifest_serialized_bytes": 1074,
+              "phase_entries": 3,
+              "protocol_only_requests": 0,
+              "route_elapsed_seconds": 0.04225778896943666,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            }
+          },
+          "contribution_coverage": {
+            "coverage": "partial",
+            "schema": "native-source-identifiers-v1",
+            "scope": "base-source-records",
+            "unqualified": [
+              "expressions",
+              "declarations",
+              "runtime_aliases",
+              "packaging"
+            ]
+          },
+          "one_time_canonical_admission": {
+            "arrays": 6,
+            "canonical_source_definition_bytes": 88524,
+            "named_source_definition_bytes": 95287,
+            "owned_array_requested_bytes": 754756,
+            "symbols": 70,
+            "uses": 148
+          },
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 0,
+            "accepted_cfg_input_instructions": 0,
+            "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 0,
+            "policy_keys_certified": [
+              "policy/absolute_code_labels",
+              "policy/data_block_layouts",
+              "policy/seeded_code_labels",
+              "policy/seeded_entities",
+              "policy/suppressed_seeded_items",
+              "policy/target_type"
+            ],
+            "source_selections_replanned": 0,
+            "top_level_policy_rows_materialized": 3,
+            "whole_owner_document_materialized": false,
+            "whole_policy_materialized": false
+          },
+          "read_set_observer_active": true,
+          "source_records": {
+            "declarations": 69,
+            "expressions": 3,
+            "selections": 133
+          },
+          "unrelated_code": 64,
+          "unrelated_source_payload_reads": 0
+        },
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.06867690401850268,
+                "server_route_seconds": 0.04780091199791059
+              },
+              "seconds": 0.11647781601641327
+            },
+            {
+              "durable_seconds": 0.36296462098835036,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.1112196070025675,
+                "server_route_seconds": 0.07348033299786039
+              },
+              "seconds": 0.1846999400004279
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08345126401400194,
+                "server_route_seconds": 0.000272951991064474
+              },
+              "seconds": 0.08372421600506641
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07174893497722223,
+                "server_route_seconds": 0.00036520400317385793
+              },
+              "seconds": 0.07211413898039609
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07250599301187322,
+                "server_route_seconds": 0.04169952098163776
+              },
+              "seconds": 0.11420551399351098
+            }
+          ],
+          "workflow_seconds": 0.5949806260177866
+        },
+        "paired_selected_read_gate": {
+          "same_authenticated_shapes": true,
+          "sizes": [
+            0,
+            64
+          ]
+        },
+        "rename_index_trace": {
+          "distinct_puts": 51,
+          "leaf_keys": [
+            "00000000:00000000",
+            "00000000:00000005",
+            "00000000:0000000a",
+            "n:RenamedValues",
+            "n:Values",
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/function_summaries",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type",
+            "s:00000003",
+            "source_globals/labels",
+            "source_globals/symbol_program",
+            "source_selections",
+            "u:00000003:00000001"
+          ],
+          "node_puts": 51,
+          "node_reads": 2293,
+          "page_puts": 34
+        },
+        "seconds": 13.065,
+        "status": "pass"
+      },
+      {
+        "case": "test_omitted_data_producer_is_invisible_to_base_contributions_but_not_source_oracle",
+        "seconds": 1.63,
+        "status": "pass"
+      },
+      {
+        "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[False]",
+        "seconds": 6.69,
+        "status": "pass"
+      },
+      {
+        "case": "test_mixed_universe_safe_fallback_composes_or_refuses_namespace_race[True]",
+        "seconds": 4.94,
+        "status": "pass"
+      },
+      {
+        "case": "test_canonical_native_symbol_program_emits_mixed_owner",
+        "seconds": 1.14,
+        "status": "pass"
+      },
+      {
+        "case": "test_canonical_symbols_save_reopen_and_exact_inverse",
+        "seconds": 10.008,
+        "status": "pass"
+      },
+      {
+        "case": "test_canonical_symbol_program_refuses_omission_collision_and_unsupported_producers",
+        "seconds": 5.191,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict[False]",
+        "seconds": 7.085,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict[True]",
+        "seconds": 5.086,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_read_refuses_corrupt_use_and_changed_original",
+        "seconds": 2.02,
+        "status": "pass"
+      },
+      {
+        "case": "test_certified_policy_omission_changes_real_collision_result",
+        "seconds": 2.607,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_rename_refuses_uncertified_policy_bounds",
+        "seconds": 2.327,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_canonical_index_staging_interruption_preserves_old_head",
+        "seconds": 6.022,
+        "status": "pass"
+      },
+      {
+        "case": "test_canonical_source_record_explicit_migration_keeps_old_reader",
+        "seconds": 6.951,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys0]",
+        "seconds": 0.009,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys1]",
+        "seconds": 0.037,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys2]",
+        "seconds": 0.036,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys3]",
+        "seconds": 0.058,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_floor_matches_order_and_bounds[keys4]",
+        "seconds": 0.546,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[False-group-False]",
+        "seconds": 3.024,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[False-group-True]",
+        "seconds": 3.084,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[False-chunks-False]",
+        "seconds": 2.961,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[False-chunks-True]",
+        "seconds": 3.096,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[True-group-False]",
+        "seconds": 2.769,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[True-group-True]",
+        "seconds": 3.427,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[True-chunks-False]",
+        "seconds": 2.978,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_save_refuses_corrupt_referenced_metadata[True-chunks-True]",
+        "seconds": 3.246,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_old_inline_owner_read_migrate_save_inverse[False]",
+        "seconds": 4.91,
+        "status": "pass"
+      },
+      {
+        "case": "test_normal_old_inline_owner_read_migrate_save_inverse[True]",
+        "seconds": 5.927,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_predecessor_requires_disjoint_page_extents",
+        "seconds": 0.005,
+        "status": "pass"
+      },
+      {
+        "case": "test_project_metadata_migration_interruption_never_publishes_partial_owners",
+        "seconds": 2.98,
+        "status": "pass"
+      },
+      {
+        "case": "test_direct_component_writer_rechecks_consumed_index_without_request_frame",
+        "seconds": 0.237,
+        "status": "pass"
+      },
+      {
+        "case": "test_immutable_delta_skips_shared_subtrees[0]",
+        "seconds": 0.028,
+        "status": "pass"
+      },
+      {
+        "case": "test_immutable_delta_skips_shared_subtrees[128]",
+        "seconds": 0.333,
+        "status": "pass"
+      },
+      {
+        "case": "test_immutable_delta_run_split_merge_and_changed_corruption",
+        "seconds": 0.036,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_row_delta_uses_immutable_index_not_mapping_scan",
+        "seconds": 0.608,
+        "status": "pass"
+      },
+      {
+        "batch_index_work": {
+          "created": 13,
+          "directory_syncs": 1,
+          "file_syncs": 13,
+          "reachable_created": 13,
+          "unreachable_created": 0
+        },
+        "case": "test_metadata_batch_publishes_only_final_index_nodes",
+        "seconds": 0.105,
+        "status": "pass"
+      },
+      {
+        "case": "test_shared_index_batch_split_join_long_keys_and_noop",
+        "seconds": 1.771,
+        "status": "pass"
+      },
+      {
+        "case": "test_index_batch_does_not_consume_unchanged_leaf_on_run_split",
+        "seconds": 0.025,
+        "status": "pass"
+      },
+      {
+        "case": "test_metadata_batch_put_then_remove_absent_preserves_net_noop[values0]",
+        "seconds": 0.004,
+        "status": "pass"
+      },
+      {
+        "case": "test_metadata_batch_put_then_remove_absent_preserves_net_noop[values1]",
+        "seconds": 0.01,
+        "status": "pass"
+      },
+      {
+        "case": "test_metadata_batch_put_then_remove_absent_preserves_net_noop[values2]",
+        "seconds": 0.01,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_owned_coordinate_roots_have_stable_selected_read_shape",
+        "seconds": 0.158,
+        "status": "pass"
+      },
+      {
+        "case": "test_source_record_codecs_refuse_unknown_corrupt_and_wrong_owner",
+        "seconds": 0.032,
+        "status": "pass"
+      }
+    ],
+    "seconds": 124.533,
+    "tests": 45
+  },
+  "gate": "Selected normal raw rename semantic-save authenticated object read set has identical actual shapes, leaf keys, sizes and authentication multiplicities with 0/64 unrelated routines. All observed bytes reconcile to operation-level hash counters; removing a captured dependency must fail.",
+  "limits": [
+    "Scope is the admitted raw canonical mixed producer grammar and the paired semantic-save object gate. UTF-8 name tails retain compressed routing; arbitrary near-prefix namespace growth is not qualified by 0/64 extra_ names.",
+    "Foreground inspect/interpret object authentication still grows 87424 -> 94402 bytes; attribution there is not captured by the semantic-save shape gate. This stays an open workflow read-set issue.",
+    "Manifest serialization still grows 6594 -> 6600 bytes in the semantic stage; complete input/manifest work is not claimed constant. Mutable original/tool checks stay unchanged.",
+    "Parser input differs by 12 bytes from reuse/eviction of the same required scalar; this is not an additional semantic dependency and no constant parse/allocation claim is made.",
+    "Mutable native-tool authentication remains 14454680 bytes under the lock. CLI workflow samples 0.561/0.595 s; interpret-to-durable completion 0.323/0.363 s. No 250 ms qualification or one-sample speed claim.",
+    "Small-size tradeoff: one more total created object/file sync; index file syncs rise 46 -> 50 while removing three separate header files. Large-size total files fall 58 -> 55; all bytes and barriers counted.",
+    "CPU-cache misses, allocator counts and native/server memory high-water were not newly measured. Compact wire is not a claim that the full hot-memory audit is closed.",
+    "Concurrent comment composition and actual namespace collision are qualified. Independent semantic label edits still have the existing conservative group conflict; no broadened rebase permission.",
+    "No new disk/package producer qualification, private media, full integrated suite, authority/default/main/target/Pandora change or merge."
+  ],
+  "paired_leaf_key_qualification": {
+    "failures": 0,
+    "records": [
+      {
+        "authenticated_shapes": [
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000000"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 157,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:0000000a"
+          },
+          {
+            "bytes": 143,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/n:RenamedValues"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/n:Values"
+          },
+          {
+            "bytes": 216,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/absolute_code_labels"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/data_block_layouts"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_code_labels"
+          },
+          {
+            "bytes": 208,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 323,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 222,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/suppressed_seeded_items"
+          },
+          {
+            "bytes": 199,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/target_type"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 138,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 384,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/labels"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/u:00000003:00000001"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 57,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 34,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 1035,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 3,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 89,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 92,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 94,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 95,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 96,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 4,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 98,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 107,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 111,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 123,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 14,
+            "guard_calls": 1,
+            "initial_calls": 3,
+            "objects": 1,
+            "shape": "payload/dict"
+          },
+          {
+            "bytes": 2,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 53,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 99,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 106,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 280,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 287,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 835,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 836,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 12,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/str"
+          }
+        ],
+        "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+        "mixed_rename_work": {
+          "actual_work": {
+            "mixed_rename:GET": {
+              "current_subject_requests": 0,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_read_bytes": 0,
+              "phase_entries": 4,
+              "protocol_only_requests": 4,
+              "route_elapsed_seconds": 0.000178753980435431,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0
+            },
+            "mixed_rename:inspect": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 85204,
+              "index_node_lookups": 265,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 87424,
+              "object_json_bytes_parsed": 42602,
+              "owner_manifest_serialized_bytes": 1073,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.050811218010494485,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:interpret": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 85204,
+              "index_node_lookups": 509,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 87424,
+              "object_json_bytes_parsed": 42602,
+              "owner_manifest_serialized_bytes": 1073,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.07338702498236671,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:semantic_job": {
+              "current_snapshot_constructions": 2,
+              "current_snapshot_constructions_under_lock": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 63444,
+              "definition_object_hash_bytes_under_lock": 61924,
+              "exclusive_lock_held_seconds": 0.03355376599938609,
+              "exclusive_lock_wait_seconds": 3.807901521213353e-05,
+              "filesystem_directory_syncs": 8,
+              "filesystem_directory_syncs_under_lock": 1,
+              "filesystem_file_syncs": 55,
+              "filesystem_file_syncs_under_lock": 1,
+              "filesystem_fsync_seconds": 0.04195906003587879,
+              "filesystem_fsync_seconds_under_lock": 0.0014330299745779485,
+              "historical_job_requests": 0,
+              "image_hash_bytes": 0,
+              "image_hash_bytes_under_lock": 0,
+              "image_read_bytes": 0,
+              "image_read_bytes_under_lock": 0,
+              "immutable_object_written_bytes": 29546,
+              "immutable_objects_created": 53,
+              "index_file_syncs": 50,
+              "index_fsync_seconds": 0.03502833304810338,
+              "index_keys_enumerated": 2,
+              "index_metadata_hash_bytes": 129576,
+              "index_metadata_hash_bytes_under_lock": 50615,
+              "index_node_lookups": 1567,
+              "index_node_lookups_under_lock": 98,
+              "index_objects_created": 50,
+              "index_put_attempts": 51,
+              "index_serialized_bytes": 28332,
+              "index_written_bytes": 28318,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_image_admission_read_bytes_under_lock": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_calls_under_lock": 1,
+              "native_tool_auth_read_bytes": 28909360,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 193020,
+              "object_hash_bytes_under_lock": 112539,
+              "object_json_bytes_parsed": 80175,
+              "owner_manifest_serialized_bytes": 6594,
+              "owner_manifest_serialized_bytes_under_lock": 3297,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.16960506801842712,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_media_read_bytes_under_lock": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_auth_read_bytes_under_lock": 0,
+              "sealed_native_guard_checks": 0,
+              "sealed_native_guard_checks_under_lock": 0,
+              "tool_binding_checks": 1,
+              "tool_binding_checks_under_lock": 1,
+              "tool_full_auth_checks": 1,
+              "tool_full_auth_checks_under_lock": 1
+            },
+            "mixed_rename:state": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "historical_job_requests": 1,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 22142,
+              "index_node_lookups": 21,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 22142,
+              "object_json_bytes_parsed": 11071,
+              "owner_manifest_serialized_bytes": 1073,
+              "phase_entries": 2,
+              "protocol_only_requests": 0,
+              "route_elapsed_seconds": 0.032846335001522675,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            }
+          },
+          "contribution_coverage": {
+            "coverage": "partial",
+            "schema": "native-source-identifiers-v1",
+            "scope": "base-source-records",
+            "unqualified": [
+              "expressions",
+              "declarations",
+              "runtime_aliases",
+              "packaging"
+            ]
+          },
+          "one_time_canonical_admission": {
+            "arrays": 6,
+            "canonical_source_definition_bytes": 7595,
+            "named_source_definition_bytes": 5608,
+            "owned_array_requested_bytes": 22084,
+            "symbols": 6,
+            "uses": 20
+          },
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 0,
+            "accepted_cfg_input_instructions": 0,
+            "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 0,
+            "policy_keys_certified": [
+              "policy/absolute_code_labels",
+              "policy/data_block_layouts",
+              "policy/seeded_code_labels",
+              "policy/seeded_entities",
+              "policy/suppressed_seeded_items",
+              "policy/target_type"
+            ],
+            "source_selections_replanned": 0,
+            "top_level_policy_rows_materialized": 3,
+            "whole_owner_document_materialized": false,
+            "whole_policy_materialized": false
+          },
+          "read_set_observer_active": true,
+          "source_records": {
+            "declarations": 5,
+            "expressions": 3,
+            "selections": 5
+          },
+          "unrelated_code": 0,
+          "unrelated_source_payload_reads": 0
+        },
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07871791598154232,
+                "server_route_seconds": 0.050841598014812917
+              },
+              "seconds": 0.12955951399635524
+            },
+            {
+              "durable_seconds": 0.2942896810127422,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07734698001877405,
+                "server_route_seconds": 0.07341450097737834
+              },
+              "seconds": 0.15076148099615239
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.14313768700230867,
+                "server_route_seconds": 0.00013887000386603177
+              },
+              "seconds": 0.1432765570061747
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07102805501199327,
+                "server_route_seconds": 0.03275011098594405
+              },
+              "seconds": 0.10377816599793732
+            }
+          ],
+          "workflow_seconds": 0.5302492899936624
+        },
+        "rename_index_trace": {
+          "distinct_puts": 51,
+          "leaf_keys": [
+            "00000000:00000000",
+            "00000000:00000005",
+            "00000000:0000000a",
+            "n:RenamedValues",
+            "n:Values",
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/function_summaries",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type",
+            "s:00000003",
+            "source_globals/labels",
+            "source_globals/symbol_program",
+            "source_selections",
+            "u:00000003:00000001"
+          ],
+          "node_puts": 51,
+          "node_reads": 2362,
+          "page_puts": 34
+        },
+        "seconds": 6.158,
+        "status": "pass"
+      },
+      {
+        "authenticated_shapes": [
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000000"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 157,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:0000000a"
+          },
+          {
+            "bytes": 143,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/n:RenamedValues"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/n:Values"
+          },
+          {
+            "bytes": 216,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/absolute_code_labels"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/data_block_layouts"
+          },
+          {
+            "bytes": 212,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_code_labels"
+          },
+          {
+            "bytes": 208,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 323,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 222,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/suppressed_seeded_items"
+          },
+          {
+            "bytes": 199,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/target_type"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 138,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 384,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/labels"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 2556,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 374,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/u:00000003:00000001"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 57,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 699,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 34,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 1035,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 3,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 89,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 92,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 94,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 95,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 96,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 4,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 98,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 107,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 111,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 123,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 14,
+            "guard_calls": 1,
+            "initial_calls": 3,
+            "objects": 1,
+            "shape": "payload/dict"
+          },
+          {
+            "bytes": 2,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 53,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 99,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 106,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 280,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 287,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 835,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 836,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 12,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/str"
+          }
+        ],
+        "case": "test_mixed_producer_rename_has_bounded_total_work[64]",
+        "mixed_rename_work": {
+          "actual_work": {
+            "mixed_rename:GET": {
+              "current_subject_requests": 0,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_read_bytes": 0,
+              "phase_entries": 5,
+              "protocol_only_requests": 5,
+              "route_elapsed_seconds": 0.0001605889992788434,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0
+            },
+            "mixed_rename:inspect": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 92182,
+              "index_node_lookups": 242,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 94402,
+              "object_json_bytes_parsed": 47047,
+              "owner_manifest_serialized_bytes": 1074,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 2,
+              "route_elapsed_seconds": 0.06087496399413794,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:interpret": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 92182,
+              "index_node_lookups": 463,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 94402,
+              "object_json_bytes_parsed": 46091,
+              "owner_manifest_serialized_bytes": 1074,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.06787718800478615,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:semantic_job": {
+              "current_snapshot_constructions": 2,
+              "current_snapshot_constructions_under_lock": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 63444,
+              "definition_object_hash_bytes_under_lock": 61924,
+              "exclusive_lock_held_seconds": 0.028408528974978253,
+              "exclusive_lock_wait_seconds": 0.00022115602041594684,
+              "filesystem_directory_syncs": 8,
+              "filesystem_directory_syncs_under_lock": 1,
+              "filesystem_file_syncs": 55,
+              "filesystem_file_syncs_under_lock": 1,
+              "filesystem_fsync_seconds": 0.047017855977173895,
+              "filesystem_fsync_seconds_under_lock": 0.0013486940006259829,
+              "historical_job_requests": 0,
+              "image_hash_bytes": 0,
+              "image_hash_bytes_under_lock": 0,
+              "image_read_bytes": 0,
+              "image_read_bytes_under_lock": 0,
+              "immutable_object_written_bytes": 29546,
+              "immutable_objects_created": 53,
+              "index_file_syncs": 50,
+              "index_fsync_seconds": 0.03922363117453642,
+              "index_keys_enumerated": 2,
+              "index_metadata_hash_bytes": 129576,
+              "index_metadata_hash_bytes_under_lock": 50615,
+              "index_node_lookups": 1567,
+              "index_node_lookups_under_lock": 98,
+              "index_objects_created": 50,
+              "index_put_attempts": 51,
+              "index_serialized_bytes": 28332,
+              "index_written_bytes": 28318,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_image_admission_read_bytes_under_lock": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_calls_under_lock": 1,
+              "native_tool_auth_read_bytes": 28909360,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 193020,
+              "object_hash_bytes_under_lock": 112539,
+              "object_json_bytes_parsed": 80187,
+              "owner_manifest_serialized_bytes": 6600,
+              "owner_manifest_serialized_bytes_under_lock": 3300,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 4,
+              "route_elapsed_seconds": 0.1503978129767347,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_media_read_bytes_under_lock": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_auth_read_bytes_under_lock": 0,
+              "sealed_native_guard_checks": 0,
+              "sealed_native_guard_checks_under_lock": 0,
+              "tool_binding_checks": 1,
+              "tool_binding_checks_under_lock": 1,
+              "tool_full_auth_checks": 1,
+              "tool_full_auth_checks_under_lock": 1
+            },
+            "mixed_rename:state": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "historical_job_requests": 2,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 22142,
+              "index_node_lookups": 21,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 22142,
+              "object_json_bytes_parsed": 11071,
+              "owner_manifest_serialized_bytes": 1074,
+              "phase_entries": 3,
+              "protocol_only_requests": 0,
+              "route_elapsed_seconds": 0.030154128995491192,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            }
+          },
+          "contribution_coverage": {
+            "coverage": "partial",
+            "schema": "native-source-identifiers-v1",
+            "scope": "base-source-records",
+            "unqualified": [
+              "expressions",
+              "declarations",
+              "runtime_aliases",
+              "packaging"
+            ]
+          },
+          "one_time_canonical_admission": {
+            "arrays": 6,
+            "canonical_source_definition_bytes": 88524,
+            "named_source_definition_bytes": 95287,
+            "owned_array_requested_bytes": 754756,
+            "symbols": 70,
+            "uses": 148
+          },
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 0,
+            "accepted_cfg_input_instructions": 0,
+            "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 0,
+            "policy_keys_certified": [
+              "policy/absolute_code_labels",
+              "policy/data_block_layouts",
+              "policy/seeded_code_labels",
+              "policy/seeded_entities",
+              "policy/suppressed_seeded_items",
+              "policy/target_type"
+            ],
+            "source_selections_replanned": 0,
+            "top_level_policy_rows_materialized": 3,
+            "whole_owner_document_materialized": false,
+            "whole_policy_materialized": false
+          },
+          "read_set_observer_active": true,
+          "source_records": {
+            "declarations": 69,
+            "expressions": 3,
+            "selections": 133
+          },
+          "unrelated_code": 64,
+          "unrelated_source_payload_reads": 0
+        },
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07934336899779737,
+                "server_route_seconds": 0.06091311099589802
+              },
+              "seconds": 0.1402564799936954
+            },
+            {
+              "durable_seconds": 0.3527089070121292,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.10294166902895086,
+                "server_route_seconds": 0.06789910499355756
+              },
+              "seconds": 0.1708407740225084
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08635255898116156,
+                "server_route_seconds": 0.00036064101732335985
+              },
+              "seconds": 0.08671319999848492
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07457617201725952,
+                "server_route_seconds": 0.00015741397510282695
+              },
+              "seconds": 0.07473358599236235
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07766871000058018,
+                "server_route_seconds": 0.029702010011533275
+              },
+              "seconds": 0.10737072001211345
+            }
+          ],
+          "workflow_seconds": 0.6016575260146055
+        },
+        "paired_selected_read_gate": {
+          "same_authenticated_shapes": true,
+          "sizes": [
+            0,
+            64
+          ]
+        },
+        "rename_index_trace": {
+          "distinct_puts": 51,
+          "leaf_keys": [
+            "00000000:00000000",
+            "00000000:00000005",
+            "00000000:0000000a",
+            "n:RenamedValues",
+            "n:Values",
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/function_summaries",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type",
+            "s:00000003",
+            "source_globals/labels",
+            "source_globals/symbol_program",
+            "source_selections",
+            "u:00000003:00000001"
+          ],
+          "node_puts": 51,
+          "node_reads": 2293,
+          "page_puts": 34
+        },
+        "seconds": 13.78,
+        "status": "pass"
+      }
+    ],
+    "seconds": 20.368,
+    "tests": 2
+  },
+  "paired_red_at_exact_base": {
+    "failures": 1,
+    "records": [
+      {
+        "authenticated_shapes": [
+          {
+            "bytes": 153,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/absolute_code_labels"
+          },
+          {
+            "bytes": 151,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/data_block_layouts"
+          },
+          {
+            "bytes": 151,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/seeded_code_labels"
+          },
+          {
+            "bytes": 150,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "group/policy/seeded_entities"
+          },
+          {
+            "bytes": 248,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/seeded_entities"
+          },
+          {
+            "bytes": 156,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/suppressed_seeded_items"
+          },
+          {
+            "bytes": 145,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/target_type"
+          },
+          {
+            "bytes": 261,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/source_globals/labels"
+          },
+          {
+            "bytes": 2411,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/source_globals/symbol_program"
+          },
+          {
+            "bytes": 2411,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "group/source_globals/symbol_program"
+          },
+          {
+            "bytes": 255,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/source_selections"
+          },
+          {
+            "bytes": 255,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "group/source_selections"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000000"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 157,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:0000000a"
+          },
+          {
+            "bytes": 143,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/n:RenamedValues"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/n:Values"
+          },
+          {
+            "bytes": 134,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/absolute_code_labels"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/data_block_layouts"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_code_labels"
+          },
+          {
+            "bytes": 129,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 129,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/suppressed_seeded_items"
+          },
+          {
+            "bytes": 125,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/target_type"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 138,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 128,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/labels"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 124,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 124,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/u:00000003:00000001"
+          },
+          {
+            "bytes": 1035,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 45,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 1035,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 27,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 86,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 86,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 89,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 92,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 94,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 96,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 4,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 98,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 102,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 102,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 103,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 107,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 111,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 117,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 118,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 118,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 123,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 14,
+            "guard_calls": 1,
+            "initial_calls": 3,
+            "objects": 1,
+            "shape": "payload/dict"
+          },
+          {
+            "bytes": 2,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 53,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 99,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 106,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 280,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 287,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 835,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 836,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 12,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/str"
+          }
+        ],
+        "case": "test_mixed_producer_rename_has_bounded_total_work[0]",
+        "mixed_rename_work": {
+          "actual_work": {
+            "mixed_rename:GET": {
+              "current_subject_requests": 0,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_read_bytes": 0,
+              "phase_entries": 5,
+              "protocol_only_requests": 5,
+              "route_elapsed_seconds": 0.0006709260051138699,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0
+            },
+            "mixed_rename:inspect": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 93810,
+              "index_node_lookups": 261,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 96030,
+              "object_json_bytes_parsed": 43374,
+              "owner_manifest_serialized_bytes": 1013,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.0428627279761713,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:interpret": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 2220,
+              "historical_job_requests": 0,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 93810,
+              "index_node_lookups": 501,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 96030,
+              "object_json_bytes_parsed": 43374,
+              "owner_manifest_serialized_bytes": 1013,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.06621609898866154,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            },
+            "mixed_rename:semantic_job": {
+              "current_snapshot_constructions": 2,
+              "current_snapshot_constructions_under_lock": 1,
+              "current_subject_requests": 1,
+              "definition_object_hash_bytes": 72550,
+              "definition_object_hash_bytes_under_lock": 71030,
+              "exclusive_lock_held_seconds": 0.043772584991529584,
+              "exclusive_lock_wait_seconds": 5.089302430860698e-05,
+              "filesystem_directory_syncs": 8,
+              "filesystem_directory_syncs_under_lock": 1,
+              "filesystem_file_syncs": 54,
+              "filesystem_file_syncs_under_lock": 1,
+              "filesystem_fsync_seconds": 0.2089763639960438,
+              "filesystem_fsync_seconds_under_lock": 0.0013259870174806565,
+              "historical_job_requests": 0,
+              "image_hash_bytes": 0,
+              "image_hash_bytes_under_lock": 0,
+              "image_read_bytes": 0,
+              "image_read_bytes_under_lock": 0,
+              "immutable_object_written_bytes": 34099,
+              "immutable_objects_created": 52,
+              "index_file_syncs": 46,
+              "index_fsync_seconds": 0.19356921483995393,
+              "index_keys_enumerated": 2,
+              "index_metadata_hash_bytes": 143633,
+              "index_metadata_hash_bytes_under_lock": 55367,
+              "index_node_lookups": 1521,
+              "index_node_lookups_under_lock": 98,
+              "index_objects_created": 46,
+              "index_put_attempts": 47,
+              "index_serialized_bytes": 30069,
+              "index_written_bytes": 30055,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_image_admission_read_bytes_under_lock": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_calls_under_lock": 1,
+              "native_tool_auth_read_bytes": 28909360,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 216183,
+              "object_hash_bytes_under_lock": 126397,
+              "object_json_bytes_parsed": 85549,
+              "owner_manifest_serialized_bytes": 6234,
+              "owner_manifest_serialized_bytes_under_lock": 3117,
+              "owner_metadata_serialized_bytes": 2816,
+              "phase_entries": 1,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "resource_evictions_under_lock": 0,
+              "route_elapsed_seconds": 0.4877463619923219,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_media_read_bytes_under_lock": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_auth_read_bytes_under_lock": 0,
+              "sealed_native_guard_checks": 0,
+              "sealed_native_guard_checks_under_lock": 0,
+              "tool_binding_checks": 1,
+              "tool_binding_checks_under_lock": 1,
+              "tool_full_auth_checks": 1,
+              "tool_full_auth_checks_under_lock": 1
+            },
+            "mixed_rename:state": {
+              "current_snapshot_constructions": 1,
+              "current_subject_requests": 1,
+              "historical_job_requests": 2,
+              "image_read_bytes": 0,
+              "index_metadata_hash_bytes": 24838,
+              "index_node_lookups": 21,
+              "input_definition_member_records_validated": 0,
+              "input_definition_relationship_records_validated": 0,
+              "input_definition_validation_calls": 0,
+              "input_definition_validation_hash_bytes": 0,
+              "native_image_admission_read_bytes": 0,
+              "native_tool_auth_calls": 2,
+              "native_tool_auth_read_bytes": 28909360,
+              "object_hash_bytes": 24838,
+              "object_json_bytes_parsed": 12268,
+              "owner_manifest_serialized_bytes": 1013,
+              "phase_entries": 3,
+              "protocol_only_requests": 0,
+              "resource_evictions": 0,
+              "route_elapsed_seconds": 0.05010462200152688,
+              "sealed_media_guard_checks": 0,
+              "sealed_media_read_bytes": 0,
+              "sealed_native_auth_read_bytes": 0,
+              "sealed_native_guard_checks": 0,
+              "tool_binding_checks": 1,
+              "tool_full_auth_checks": 1
+            }
+          },
+          "contribution_coverage": {
+            "coverage": "partial",
+            "schema": "native-source-identifiers-v1",
+            "scope": "base-source-records",
+            "unqualified": [
+              "expressions",
+              "declarations",
+              "runtime_aliases",
+              "packaging"
+            ]
+          },
+          "one_time_canonical_admission": {
+            "arrays": 6,
+            "canonical_source_definition_bytes": 7595,
+            "named_source_definition_bytes": 5608,
+            "owned_array_requested_bytes": 22084,
+            "symbols": 6,
+            "uses": 20
+          },
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 0,
+            "accepted_cfg_input_instructions": 0,
+            "counter_limits": "Definition rows count whole-document materialization only; policy rows are top-level values, not allocator or nested-field counts.",
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 0,
+            "policy_keys_certified": [
+              "policy/absolute_code_labels",
+              "policy/data_block_layouts",
+              "policy/seeded_code_labels",
+              "policy/seeded_entities",
+              "policy/suppressed_seeded_items",
+              "policy/target_type"
+            ],
+            "source_selections_replanned": 0,
+            "top_level_policy_rows_materialized": 3,
+            "whole_owner_document_materialized": false,
+            "whole_policy_materialized": false
+          },
+          "read_set_observer_active": true,
+          "source_records": {
+            "declarations": 5,
+            "expressions": 3,
+            "selections": 5
+          },
+          "unrelated_code": 0,
+          "unrelated_source_payload_reads": 0
+        },
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.258512091008015,
+                "server_route_seconds": 0.04288818998611532
+              },
+              "seconds": 0.3014002809941303
+            },
+            {
+              "durable_seconds": 0.6253804099978879,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08562074601650238,
+                "server_route_seconds": 0.06623462997958995
+              },
+              "seconds": 0.15185537599609233
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.366611663979711,
+                "server_route_seconds": 0.0005491960037034005
+              },
+              "seconds": 0.3671608599834144
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08559037602390163,
+                "server_route_seconds": 0.00019177698413841426
+              },
+              "seconds": 0.08578215300804004
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.2277105399989523,
+                "server_route_seconds": 0.049451833008788526
+              },
+              "seconds": 0.2771623730077408
+            }
+          ],
+          "workflow_seconds": 1.2072926580149215
+        },
+        "rename_index_trace": {
+          "distinct_puts": 47,
+          "leaf_keys": [
+            "00000000:00000000",
+            "00000000:00000005",
+            "00000000:0000000a",
+            "n:RenamedValues",
+            "n:Values",
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/function_summaries",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type",
+            "s:00000003",
+            "source_globals/labels",
+            "source_globals/symbol_program",
+            "source_selections",
+            "u:00000003:00000001"
+          ],
+          "node_puts": 47,
+          "node_reads": 2304,
+          "page_puts": 27
+        },
+        "seconds": 9.447,
+        "status": "pass"
+      },
+      {
+        "authenticated_shapes": [
+          {
+            "bytes": 153,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/absolute_code_labels"
+          },
+          {
+            "bytes": 151,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/data_block_layouts"
+          },
+          {
+            "bytes": 151,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/seeded_code_labels"
+          },
+          {
+            "bytes": 150,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "group/policy/seeded_entities"
+          },
+          {
+            "bytes": 248,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/seeded_entities"
+          },
+          {
+            "bytes": 156,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/suppressed_seeded_items"
+          },
+          {
+            "bytes": 145,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/policy/target_type"
+          },
+          {
+            "bytes": 262,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/source_globals/labels"
+          },
+          {
+            "bytes": 2414,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/source_globals/symbol_program"
+          },
+          {
+            "bytes": 2414,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "group/source_globals/symbol_program"
+          },
+          {
+            "bytes": 257,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "group/source_selections"
+          },
+          {
+            "bytes": 257,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "group/source_selections"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000000"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 144,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/00000000:00000005"
+          },
+          {
+            "bytes": 157,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/00000000:0000000a"
+          },
+          {
+            "bytes": 143,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/n:RenamedValues"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/n:Values"
+          },
+          {
+            "bytes": 134,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/absolute_code_labels"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/data_block_layouts"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_code_labels"
+          },
+          {
+            "bytes": 129,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 129,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/policy/seeded_entities"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/suppressed_seeded_items"
+          },
+          {
+            "bytes": 125,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/policy/target_type"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 138,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/s:00000003"
+          },
+          {
+            "bytes": 128,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/labels"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 137,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_globals/symbol_program"
+          },
+          {
+            "bytes": 124,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 124,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/leaf/source_selections"
+          },
+          {
+            "bytes": 135,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/leaf/u:00000003:00000001"
+          },
+          {
+            "bytes": 1035,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 55,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 1035,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 31,
+            "shape": "index/page"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 85,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 2,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 86,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 86,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 89,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 92,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 94,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 96,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 4,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 97,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 98,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 4,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 100,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 3,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 102,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 105,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 107,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 111,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 112,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 114,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 116,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 116,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 123,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 132,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "index/run"
+          },
+          {
+            "bytes": 14,
+            "guard_calls": 1,
+            "initial_calls": 3,
+            "objects": 1,
+            "shape": "payload/dict"
+          },
+          {
+            "bytes": 2,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 53,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 99,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 106,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 120,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 280,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 287,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 835,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 836,
+            "guard_calls": 1,
+            "initial_calls": 1,
+            "objects": 1,
+            "shape": "payload/list"
+          },
+          {
+            "bytes": 12,
+            "guard_calls": 1,
+            "initial_calls": 2,
+            "objects": 1,
+            "shape": "payload/str"
+          }
+        ],
+        "case": "test_mixed_producer_rename_has_bounded_total_work[64]",
+        "normal_client_timing": {
+          "requests": [
+            {
+              "operation": "inspect",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08297597200726159,
+                "server_route_seconds": 0.06095367099624127
+              },
+              "seconds": 0.14392964300350286
+            },
+            {
+              "durable_seconds": 0.39081543902284466,
+              "operation": "interpret",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.11071541099227034,
+                "server_route_seconds": 0.0886715860106051
+              },
+              "seconds": 0.19938699700287543
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.09397458800231107,
+                "server_route_seconds": 0.00024094799300655723
+              },
+              "seconds": 0.09421553599531762
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.07651450799312443,
+                "server_route_seconds": 0.00018518100841902196
+              },
+              "seconds": 0.07669968900154345
+            },
+            {
+              "operation": "state",
+              "route_timing": {
+                "available": true,
+                "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+                "outside_server_seconds": 0.08094066102057695,
+                "server_route_seconds": 0.036310278985183686
+              },
+              "seconds": 0.11725094000576064
+            }
+          ],
+          "workflow_seconds": 0.6535261789977085
+        },
+        "rename_index_trace": {
+          "distinct_puts": 51,
+          "leaf_keys": [
+            "00000000:00000000",
+            "00000000:00000005",
+            "00000000:0000000a",
+            "n:RenamedValues",
+            "n:Values",
+            "policy/absolute_code_labels",
+            "policy/data_block_layouts",
+            "policy/function_summaries",
+            "policy/seeded_code_entrypoints",
+            "policy/seeded_code_labels",
+            "policy/seeded_entities",
+            "policy/suppressed_seeded_items",
+            "policy/target_type",
+            "s:00000003",
+            "source_globals/labels",
+            "source_globals/symbol_program",
+            "source_selections",
+            "u:00000003:00000001"
+          ],
+          "node_puts": 51,
+          "node_reads": 2340,
+          "page_puts": 31
+        },
+        "seconds": 7.401,
+        "status": "red"
+      }
+    ],
+    "seconds": 17.301,
+    "tests": 2
+  },
+  "process_accounting": {
+    "codec_and_migration_controls_seconds": 7.21,
+    "codec_fixture_repair_seconds": [
+      1.77,
+      1.17
+    ],
+    "codec_fixture_repairs": "Zero digests are valid unresolved child identities, not the canonical EMPTY hash; corrected invalid-empty-page witness, then corrected expected refusal text. No guard weakened.",
+    "compatibility_seconds": 1.31,
+    "first_native_index_and_normal_seconds": 8.74,
+    "focused_seconds": 124.54,
+    "independent_byte_proofs": 1,
+    "independent_case_seconds": 6.56,
+    "initial_coordinate_fixture_failure": "Missing parent directory in new unit fixture, repaired; not credited as product result.",
+    "initial_coordinate_fixture_failure_seconds": 1.64,
+    "integrated_runs": 0,
+    "migration_boundary_failure": "New owner/path check initially missed the established source_dependency_rows -> source_dependencies/rows alias; explicit existing schema alias preserved, not a new naming rule.",
+    "migration_boundary_failure_seconds": 4.83,
+    "native_builds": 0,
+    "new_contract_red_seconds": 1.54,
+    "overlap": "Final byte case and compatibility ran concurrently; read-only record/counter review continued. Duration not measured.",
+    "paired_base_red_seconds": 17.3,
+    "paired_key_qualification_seconds": 20.37,
+    "second_size_seconds": 13.48,
+    "shape_collection_seconds": 19.89,
+    "timing_limits": "Fixture setup/admission/clean full oracle costs included in case totals, not separately timed. No native rebuild; only public synthetic originals. Byte-case total includes setup/clean/inverse, not isolated assembler time."
+  },
+  "qualification_notes": [
+    "Paired assertion was run on actual e4776569 framework files with implementation restored in a finally block: one pass / one real unrelated-growth failure. Native image unchanged.",
+    "45 focused scenarios pass. The subsequent two-case paired check strengthens the signature to retain exact leaf keys (not only generic leaf class), with framework files unchanged; both pass. Test docstring updated after this run only.",
+    "One final independent exact/framework-exact frozen changed-export proof. No further byte proof for test-only assertion/docstring changes; exported subject and native engine unchanged."
+  ],
+  "reproduce": {
+    "focused": "PYTHONPATH=. python -m pytest tests/test_current_rename_mixed_universe.py tests/test_definition_group_index.py -q -o junit_family=legacy",
+    "independent_once": "PYTHONPATH=. RESTORE_MIXED_RENAME_FINAL_VERIFY=1 python -m pytest 'tests/test_current_rename_mixed_universe.py::test_mixed_producer_rename_has_bounded_total_work[0]' -q",
+    "paired": "PYTHONPATH=. python -m pytest 'tests/test_current_rename_mixed_universe.py::test_mixed_producer_rename_has_bounded_total_work[0]' 'tests/test_current_rename_mixed_universe.py::test_mixed_producer_rename_has_bounded_total_work[64]' -q"
+  },
+  "retirement": "No new application writer/renderer. Old generic routing remains required by arbitrary metadata, fallback domains and production/default roots; keep it. Prior canonical component format remains for explicit old-root migration/readback; retire only after actual saved-project migration/caller qualification, not this synthetic pass.",
+  "schema": "restore-source-record-authentication-proof-v1"
+}

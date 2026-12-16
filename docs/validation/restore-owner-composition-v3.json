@@ -1,0 +1,787 @@
+{
+  "boundaries": [
+    "Existing fixed-extent scalar owners only; no creation/removal during composition.",
+    "Unknown, destructive, indexed, imported pointer/reference or unclosed control dependencies refuse.",
+    "Fresh immutable input/backend/parent checks and the ordinary exact-head atomic writer remain mandatory.",
+    "No production/default/main/target changes; no pilot or publication before replacement gates."
+  ],
+  "cases": [
+    {
+      "correctness": "pass",
+      "evidence": {
+        "checkpoint_discovery": 0,
+        "cold_reopen_seconds": 0.5221553030023642,
+        "decision_history_reads": 0,
+        "exact_source_reopen": true,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "saved_open_reopen",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 3,
+          "evidence": "cold_reopen_seconds",
+          "name": "cold_reopen",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.5221553030023642
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "source_sha256": "c835f6def31091e5cdadb9226dba812fd7f806883fe97fd64c05de921bd51bc8"
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "browse_render",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "minimum_samples": 2,
+          "name": "bounded_browse",
+          "operation": "inspect",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.13778796900078305,
+            0.14260660099898814
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "source_export",
+          "operation": "export",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.18415610099691548
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "incoming_counts": {
+          "22": 1,
+          "28": 1,
+          "36": 1,
+          "40": 1
+        },
+        "multi_hit": {
+          "fixture_sha256": "17d92b9975e9166aafed16e207add19c2779004b7378a14b2611795a34fa80ba",
+          "ordinary_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "same_revision_distinct_pages": true,
+          "stale_cursor_refused": true,
+          "symbol_equals_exact_offset": true,
+          "unlocated_typed_symbol": {
+            "fixture_sha256": "a080ff608da093a6536af6d974fff5340584c07979d8af6716de1247ada9b060",
+            "physical_pointee": "unknown",
+            "two_readers": true
+          }
+        }
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "references",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "minimum_samples": 9,
+          "name": "reference_queries",
+          "operation": "query",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.1493202220008243,
+            0.17881058000057237,
+            0.14163931899747695,
+            0.16289623199918424,
+            0.13434572800179012,
+            0.15370056299798307,
+            0.1473162769980263,
+            0.14564372099994216,
+            0.1495278580005106
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    {
+      "correctness": "fail",
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "rename",
+      "latency": "not_qualified",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "label.rename"
+          ],
+          "minimum_samples": 1,
+          "name": "rename_save",
+          "operation": "interpret",
+          "qualified_by_correctness": false,
+          "samples_seconds": [],
+          "status": "missing"
+        }
+      ],
+      "reason": "AssertionError: normal catalog does not expose label.rename"
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "exact_inverse": true,
+        "first_replace_last": true,
+        "ordinary_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        }
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "comments",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "comment.edit"
+          ],
+          "minimum_samples": 2,
+          "name": "comment_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.24005214700082433,
+            0.21289181400061352
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "minimum_samples": 2,
+          "name": "comment_inverses",
+          "operation": "rollback",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.2305363010018482,
+            0.20257555399803095
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "exact_inverse": true
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "types_create_change_remove",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct.add",
+            "target.custom_struct.remove"
+          ],
+          "minimum_samples": 2,
+          "name": "type_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.3940526000005775,
+            0.3101273550018959
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "atomic_type_and_comment",
+          "operation": "interpret_batch",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.4395283419980842
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "active": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        },
+        "exact_inverse": true,
+        "removed": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        }
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "layouts_create_change_remove",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.data_block.layout.create",
+            "target.data_block.layout.rename",
+            "target.data_block.layout.resize",
+            "target.data_block.layout.remove"
+          ],
+          "minimum_samples": 4,
+          "name": "layout_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.5050561569987622,
+            0.5627520009984437,
+            0.6593650689974311,
+            0.349748812001053
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "analysis_scope": "whole accepted CFG; small fixture does not prove bounded real-scale work",
+        "bound": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        },
+        "changed": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        },
+        "changed_subject_rebuild": {
+          "native_exact": true,
+          "revision": "2962581d572685b18108d4fa8447406376e23714c04874b7e19878216b81e43a",
+          "scope": "public raw fixture; no disk placements or game proof",
+          "vasm_exact": true
+        },
+        "consumer_offsets": [
+          12,
+          22
+        ],
+        "count": 2,
+        "exact_inverse": true,
+        "ordinary_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "removed": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        },
+        "stride": 4
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "record_binding",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.data_block.element.set"
+          ],
+          "minimum_samples": 1,
+          "name": "record_binding_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.4508125110005494,
+            0.3237091680020967
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    {
+      "correctness": "fail",
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "code_data_decisions",
+      "latency": "not_qualified",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.code.seed"
+          ],
+          "minimum_samples": 1,
+          "name": "code_decision",
+          "operation": "interpret",
+          "qualified_by_correctness": false,
+          "samples_seconds": [],
+          "status": "missing"
+        }
+      ],
+      "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.code.seed"
+    },
+    {
+      "correctness": "fail",
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "callers_shared_storage",
+      "latency": "not_qualified",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.code.register_seed.add",
+            "target.absolute_storage_slot.add"
+          ],
+          "minimum_samples": 2,
+          "name": "input_and_cell_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": false,
+          "samples_seconds": [],
+          "status": "missing"
+        }
+      ],
+      "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.code.register_seed.add"
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "cold_reopen_seconds": 0.4530747690005228,
+        "fresh_process_exact_inverse": true,
+        "unrelated_save_preserved": true
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "durable_undo_reopen",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 3,
+          "evidence": "cold_reopen_seconds",
+          "name": "cold_reopen",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.4530747690005228
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "minimum_samples": 2,
+          "name": "independent_inverses",
+          "operation": "rollback",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.22413877000144566,
+            0.23536775300090085
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "export_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "revision": "7f04bbf71e4ce6e6d023a542d758b843ce92caf85f50d4bf75a19598c34d1440"
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "frozen_export",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "frozen_export",
+          "operation": "export",
+          "parameter": "revision",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.17625554299957003
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "independent_rebuild_seconds": 0.010121859002538258,
+        "limit": "raw fixture proof; IPF placements require real acceptance later",
+        "matching_control_is_retry": false,
+        "matching_receipt_accepted": true,
+        "native_byte_exact": true,
+        "native_rebuild_seconds": 0.03668013399874326,
+        "old_receipt_refused": true,
+        "receipt_id": "9d25d67bb25d9fe1bf2801525f4f83d6dc1a5e68229e70effe6389968bc0e03e",
+        "size": 44,
+        "vasm_byte_exact": true,
+        "verification_subjects": 2
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "independent_rebuild",
+      "latency": "pass",
+      "metrics": [
+        {
+          "evidence": "native_rebuild_seconds",
+          "name": "native_rebuild",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.03668013399874326
+          ],
+          "status": "unbudgeted"
+        },
+        {
+          "evidence": "independent_rebuild_seconds",
+          "name": "independent_rebuild",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.010121859002538258
+          ],
+          "status": "unbudgeted"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "analysis_invocations": 1,
+        "background_completion_seconds": 1.604154484000901,
+        "background_dispatch_seconds": 0.15945513900078367,
+        "discarded_work": 0,
+        "foreground_before_release": true,
+        "foreground_seconds": 0.1945086710002215,
+        "lease_available": [],
+        "lease_waits_seconds": [],
+        "native_stage_barrier": "reconcile_artifact",
+        "reconciled_components": 1,
+        "retried_work": 0,
+        "test_gate_held_seconds": 0.8368286559998523,
+        "useful_overlap_seconds": 0.6383136020012898
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "concurrent_unrelated",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "evidence": "foreground_seconds",
+          "name": "foreground_during_analysis",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.1945086710002215
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "evidence": "background_dispatch_seconds",
+          "name": "background_dispatch",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.15945513900078367
+          ],
+          "status": "within_budget"
+        },
+        {
+          "evidence": "background_completion_seconds",
+          "name": "background_completion",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            1.604154484000901
+          ],
+          "status": "unbudgeted"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "analysis_scope": "whole accepted CFG",
+        "background_error": "semantic propagation: dependency_conflict: overlapping owner definitions",
+        "background_outcome": "conflict",
+        "busy_rejection_is_dependency_proof": false,
+        "changed_components": [],
+        "discarded_work": 1,
+        "explicit_refresh_retry": true,
+        "foreground_before_release": true,
+        "native_invocations_before_release": 2,
+        "overlapping_owner": true,
+        "retried_work": 0,
+        "useful_overlap_seconds": 0.9271678799996153
+      },
+      "fixture_payload_sha256": "ef3405c14402444ed676ff9bd08f516adbd5a42b1d197f784b1e139ba7d0e060",
+      "fixture_source": "tests/restore_workflow/two-owners.s",
+      "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+      "id": "concurrent_conflict",
+      "latency": "pass",
+      "metrics": [
+        {
+          "evidence": "useful_overlap_seconds",
+          "name": "useful_semantic_overlap",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.9271678799996153
+          ],
+          "status": "unbudgeted"
+        }
+      ]
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "background_completion_seconds": 1.2639702870001202,
+        "discarded_work": null,
+        "foreground_before_release": true,
+        "foreground_seconds": 0.2625771899984102,
+        "lease_available": [],
+        "lease_waits_seconds": [],
+        "matching_control_is_retry": false,
+        "matching_receipt_accepted": true,
+        "native_stage_barrier": "render_source_from_binary_source_or_raise",
+        "old_receipt_refused": true,
+        "retried_work": null,
+        "test_gate_held_seconds": 0.8475148849975085,
+        "useful_overlap_seconds": 0.6708801080021658,
+        "verification_subjects": 2,
+        "work_accounting_scope": "two distinct driver-level verification subjects, not native pass counts"
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "frozen_verification_overlap",
+      "latency": "fail",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "evidence": "foreground_seconds",
+          "name": "foreground_during_verification",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.2625771899984102
+          ],
+          "status": "over_budget"
+        },
+        {
+          "evidence": "background_completion_seconds",
+          "name": "verification_completion",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            1.2639702870001202
+          ],
+          "status": "unbudgeted"
+        }
+      ]
+    },
+    {
+      "correctness": "fail",
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "disk_set_replacement",
+      "latency": "not_qualified",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "minimum_samples": 3,
+          "name": "disk_current_browse",
+          "operation": "query",
+          "qualified_by_correctness": false,
+          "samples_seconds": [],
+          "status": "missing"
+        }
+      ],
+      "reason": "OperationRefusal: state: current-definition admission currently requires a raw owner; disk-set migration remains unsupported"
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "analysis_scope": "whole accepted CFG",
+        "background_native_work": {
+          "control_discovery_seconds": 0.0,
+          "control_read_proof_passes": 0,
+          "listing_rows_built": 0,
+          "native_runs": 1,
+          "scope": "whole_accepted_cfg_reconciliation",
+          "seconds": 1.703459077001753,
+          "solver_visit_count": "not_exposed",
+          "source_text_bytes": 0,
+          "subject_accepted_instructions": 9
+        },
+        "background_outcome": "accepted",
+        "busy_rejection_is_dependency_proof": false,
+        "composition": {
+          "consumers": 3,
+          "native_reruns": 0,
+          "owners": 1,
+          "source_partition": "unchanged"
+        },
+        "discarded_work": 0,
+        "foreground_before_release": true,
+        "foreground_native_work": {
+          "control_discovery_seconds": 0.0,
+          "control_read_proof_passes": 0,
+          "listing_rows_built": 0,
+          "native_runs": 1,
+          "scope": "whole_accepted_cfg_reconciliation",
+          "seconds": 0.1669111979972513,
+          "solver_visit_count": "not_exposed",
+          "source_text_bytes": 0,
+          "subject_accepted_instructions": 9
+        },
+        "native_invocations_before_release": 2,
+        "non_lifo_undo": "first operand withdrawn, second retained after fresh clean comparison",
+        "overlapping_owner": false,
+        "retried_work": 0,
+        "useful_overlap_seconds": 1.4309370599985414
+      },
+      "fixture_payload_sha256": "ef3405c14402444ed676ff9bd08f516adbd5a42b1d197f784b1e139ba7d0e060",
+      "fixture_source": "tests/restore_workflow/two-owners.s",
+      "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+      "id": "concurrent_semantic_independent",
+      "latency": "pass",
+      "metrics": [
+        {
+          "evidence": "useful_overlap_seconds",
+          "name": "useful_semantic_overlap",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            1.4309370599985414
+          ],
+          "status": "unbudgeted"
+        }
+      ]
+    }
+  ],
+  "compatibility": {
+    "passed": 150,
+    "seconds": 47.713003756001854,
+    "status": "pass"
+  },
+  "contract_sha256": "a312f9c57822520e505c9880dae95a478e130114ae12deee854d907ffb243869",
+  "correctness_passed": 14,
+  "correctness_required": 18,
+  "entry_point_status": "pass",
+  "focused_controls": {
+    "nodes": [
+      "tests/test_restoration_owner_composition.py",
+      "tests/test_definition_expression_ownership.py"
+    ],
+    "passed": 24,
+    "seconds": 7.29,
+    "status": "pass"
+  },
+  "full_receipt_sha256": "3beca8ee7e0a9750b95e8c7bcbae378aff367a4d3beb5880da73197801acfc36",
+  "harness_sha256": {
+    "__init__.py": "4b997d6ae1b6a10b70030529313c9094247d3ac18cd96ec23eabbb0db7b2e16d",
+    "cases.py": "4ac9dc20ecec89d3c76b9094d2b8cd9da2014a80093b3476cccb690be62f227c",
+    "concurrency.py": "96d56a618a92c91b7e6266a7d5d16dc3a4653f7f9bca12234061ee6575ee3d33",
+    "fixture.py": "bd7fd28c4ac10133d3a9ba5cf1e716d90ef107a971a9f5e40fa0031819c9b2f9",
+    "run.py": "077349b4125689a67b6e1beff7fce17805536de192f897fc15d50348a6e53811"
+  },
+  "implementation_dirty": true,
+  "inputs_stable": true,
+  "inventory_status": "pass",
+  "measurements": {
+    "static_inventory_seconds": 0.6399040949982009,
+    "total_run_seconds": 134.0630033430025
+  },
+  "native_backend_identity_stable": true,
+  "native_backend_sha256": "e6ac4e1cdc20fe8c7254decc6cf841425f032ad22d70e2cdc9ecfccceadff871",
+  "qualification_file_manifest_sha256": "a59f175245d3b99cbae0b1756edb23cb92f567527e3d311f48df17c097832349",
+  "release_qualified": false,
+  "representative_red": {
+    "case": "concurrent_semantic_independent",
+    "comparison_limit": "Development red before declaration/label composition; no like-for-like speed claim.",
+    "correctness": "fail",
+    "evidence": {
+      "analysis_scope": "whole accepted CFG",
+      "background_error": "semantic propagation: dependency_conflict: global declaration or label dependency changed",
+      "background_outcome": "conflict",
+      "busy_rejection_is_dependency_proof": false,
+      "changed_components": [],
+      "discarded_work": 1,
+      "foreground_before_release": true,
+      "native_invocations_before_release": 2,
+      "overlapping_owner": false,
+      "retried_work": 0,
+      "useful_overlap_seconds": 1.0078817600006005
+    },
+    "reason": "ContractFailure: independent semantic owners still hit the conservative whole-subject read set",
+    "receipt_sha256": "89f134ac57b38f009b653987f0a095ea4a04c156d9280c0013b1ed8fd9f28f02"
+  },
+  "requirement_groups": {
+    "dependency_concurrency": {
+      "cases": [
+        "concurrent_semantic_independent",
+        "concurrent_conflict"
+      ],
+      "status": "pass"
+    }
+  },
+  "schema": "restore-owner-composition-qualification-v1",
+  "scope": "Review-only normal Restore route; public raw fixtures, not disk-set or F.O.F.T. qualification.",
+  "status": "fail",
+  "tested_parent": "ec666b72ef53828111088ada404ca71cd0083d79",
+  "work_limit": "Every semantic job reconciles the whole accepted CFG. Fixture has nine accepted instructions; solver-visit count is not exposed. Composition/undo reruns no solver. No real-project scale claim.",
+  "worktree_diff_sha256": "ec9635572eb6c3a565ddc24aa0ed96a3421184eeb676da75438ccbfe5b9df16d"
+}

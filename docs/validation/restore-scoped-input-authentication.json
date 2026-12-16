@@ -1,0 +1,502 @@
+{
+  "backend_sha256": "a1aa7f5758d78a64c21e9df1f35ec2438a1551e616afe3e59abba7f505ef1acf",
+  "backend_stable": true,
+  "base": "b1c99f8e",
+  "contract_sha256": "44936dd20b5244e5d64f8fe644feb3dab4b3e2fce83d980868cb425338302eef",
+  "full_result_sha256": "23eb4872fc125c9bac241fe52553dd70967638098a2f1bed888d4a80c2c71da3",
+  "input_strategy": "Original hashes and input-plan revision authenticate immutable retained member bytes. Optional Linux watches and file identities accelerate invalidation; no timestamp-only reuse. Unavailable/indirect bindings use portable canonical full authentication. Lost/dirty watches refuse a held writer; fresh requests reauthenticate.",
+  "inputs_stable": true,
+  "limits": [
+    "Portable fallback retains full I/O and has no bounded-work credit.",
+    "Cold processes authenticate all original media afresh.",
+    "Whole accepted-CFG solve, whole-definition materialization and project-owner validation still fail v8.",
+    "No production/default switch, real-media pilot, or target publication."
+  ],
+  "normal_disk_case": {
+    "atomic_interruption_control": true,
+    "fresh_no_replay": true,
+    "historical_job_revision_preserved": true,
+    "linked_owner": "main",
+    "normal_interruption_stages": [
+      "objects_durable",
+      "manifest_durable",
+      "head_pending_durable",
+      "head_published"
+    ],
+    "overlay_unchanged": true,
+    "qualification_fixture": {
+      "canonical_owners": [
+        "main",
+        "overlay",
+        "palette"
+      ],
+      "definition_source": "tests/test_disk_set.py",
+      "kind": "synthetic_disk_set",
+      "linked_views": {
+        "return_view": {
+          "offset": 2,
+          "owner": "main",
+          "size": 2
+        }
+      },
+      "media": {
+        "custom": {
+          "sha256": "24044f158f241c7c48e57dd03572035730898d22e79d146d13b36985641f7d21",
+          "size": 901120
+        },
+        "dos": {
+          "sha256": "c93b24e676b689410ccc9b885f127e28fe2a4573501b37874b25f6a1bcb44a82",
+          "size": 901120
+        }
+      }
+    },
+    "semantic_save_inverse": true,
+    "source_assembled_media_exact": true,
+    "stale_and_wrong_owner_refused": true
+  },
+  "remaining_scale_failures": [
+    "actual_solver_visit_counter_unavailable",
+    "copied_definition_bytes_unavailable",
+    "dependency_nodes_visited_unavailable",
+    "local_request_walks_all_project_owners",
+    "ordinary_save_materializes_document",
+    "whole_accepted_cfg_reconciliation",
+    "whole_owner_document_materialized"
+  ],
+  "scale_gate": "fail",
+  "schema": "restore-scoped-input-authentication-v1",
+  "scope": "Input authentication milestone only. No bounded semantic-save or full replacement qualification.",
+  "unit_tests": {
+    "command": "PYTHONPATH=. python -m pytest tests/test_authenticated_media.py tests/test_current_disk_definitions.py tests/test_restore_workflow_contract.py tests/test_restore_scope_measurements.py -q",
+    "note": "47 combined input/disk/harness checks passed; both watched and unavailable-watch edits exercise normal CLI refusal during publication.",
+    "passed": 47,
+    "seconds": 11.19
+  },
+  "variants": [
+    {
+      "cold_reopen_seconds": 0.3169251509971218,
+      "durable_seconds": 0.5072575019948999,
+      "export_seconds": 1.045960600997205,
+      "foreground_seconds": 0.19112558299821103,
+      "fresh_inverse": true,
+      "media_bytes": 1802240,
+      "mode": "owners",
+      "same_clean_source": true,
+      "stages": {
+        "browse:inspect": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        },
+        "cold_open:state": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        },
+        "save:interpret": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        },
+        "save:semantic_job": {
+          "after": {
+            "exclusive_lock_held_seconds": 0.031066213006852195,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0.0368353589947219,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 5406720,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        }
+      },
+      "unrelated_owners": 0
+    },
+    {
+      "cold_reopen_seconds": 0.18768095599807566,
+      "durable_seconds": 0.3537848599953577,
+      "export_seconds": 2.0004978199940524,
+      "foreground_seconds": 0.16008801099815173,
+      "fresh_inverse": true,
+      "media_bytes": 1802240,
+      "mode": "owners",
+      "same_clean_source": true,
+      "stages": {
+        "browse:inspect": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 46,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        },
+        "cold_open:state": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 46,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 46,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        },
+        "save:interpret": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 46,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        },
+        "save:semantic_job": {
+          "after": {
+            "exclusive_lock_held_seconds": 0.030330521003634203,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0.048265782999806106,
+            "extraction_bytes": 46,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 5406720,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        }
+      },
+      "unrelated_owners": 8
+    },
+    {
+      "cold_reopen_seconds": 0.2499210590030998,
+      "durable_seconds": 0.4186441720012226,
+      "export_seconds": 6.554552870002226,
+      "foreground_seconds": 0.20273583100060932,
+      "fresh_inverse": true,
+      "media_bytes": 1802240,
+      "mode": "owners",
+      "same_clean_source": true,
+      "stages": {
+        "browse:inspect": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 142,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        },
+        "cold_open:state": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 142,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 142,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        },
+        "save:interpret": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 142,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        },
+        "save:semantic_job": {
+          "after": {
+            "exclusive_lock_held_seconds": 0.03411878499900922,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0.08409130699874368,
+            "extraction_bytes": 142,
+            "image_hash_bytes": 5406720,
+            "image_hash_bytes_under_lock": 5406720,
+            "image_read_bytes": 1802240,
+            "recoveries": 1
+          }
+        }
+      },
+      "unrelated_owners": 32
+    },
+    {
+      "cold_reopen_seconds": 0.20640434700180776,
+      "durable_seconds": 0.47805250399687793,
+      "export_seconds": 0.7074979220051318,
+      "foreground_seconds": 0.16744625899445964,
+      "fresh_inverse": true,
+      "media_bytes": 2703360,
+      "mode": "media",
+      "same_clean_source": true,
+      "stages": {
+        "browse:inspect": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 8110080,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 2703360,
+            "recoveries": 1
+          }
+        },
+        "cold_open:state": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 8110080,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 2703360,
+            "recoveries": 1
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 8110080,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 2703360,
+            "recoveries": 1
+          }
+        },
+        "save:interpret": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 8110080,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 2703360,
+            "recoveries": 1
+          }
+        },
+        "save:semantic_job": {
+          "after": {
+            "exclusive_lock_held_seconds": 0.03467971200007014,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0.05024655400484335,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 8110080,
+            "image_hash_bytes_under_lock": 8110080,
+            "image_read_bytes": 2703360,
+            "recoveries": 1
+          }
+        }
+      },
+      "unrelated_owners": 0
+    },
+    {
+      "cold_reopen_seconds": 0.17608417000155896,
+      "durable_seconds": 0.4319713530057925,
+      "export_seconds": 0.6017560620020959,
+      "foreground_seconds": 0.15387145700515248,
+      "fresh_inverse": true,
+      "media_bytes": 4505600,
+      "mode": "media",
+      "same_clean_source": true,
+      "stages": {
+        "browse:inspect": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 13516800,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 4505600,
+            "recoveries": 1
+          }
+        },
+        "cold_open:state": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 13516800,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 4505600,
+            "recoveries": 1
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 13516800,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 4505600,
+            "recoveries": 1
+          }
+        },
+        "save:interpret": {
+          "after": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 13516800,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 4505600,
+            "recoveries": 1
+          }
+        },
+        "save:semantic_job": {
+          "after": {
+            "exclusive_lock_held_seconds": 0.030876112999976613,
+            "extraction_bytes": 0,
+            "image_hash_bytes": 0,
+            "image_hash_bytes_under_lock": 0,
+            "image_read_bytes": 0,
+            "recoveries": 0
+          },
+          "before": {
+            "exclusive_lock_held_seconds": 0.06306041400239337,
+            "extraction_bytes": 14,
+            "image_hash_bytes": 13516800,
+            "image_hash_bytes_under_lock": 13516800,
+            "image_read_bytes": 4505600,
+            "recoveries": 1
+          }
+        }
+      },
+      "unrelated_owners": 0
+    }
+  ]
+}

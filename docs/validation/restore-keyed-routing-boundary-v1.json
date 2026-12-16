@@ -1,0 +1,1575 @@
+{
+  "baseline_product_commit": "2ed221cb63141ae40d27bfdb78983420a29c289a",
+  "candidate": {
+    "decision": "Rejected for this unchanged strict gate before integration. It cannot remove branch fanout/depth growth.",
+    "name": "Canonical terminal record absorbs its suffix run; parent references terminal directly",
+    "not_measured": "No production implementation or wall-time/barrier saving asserted. Constructed-run counts are only an upper bound, not promised eliminated fsyncs.",
+    "scope": "One primary routing node contract, existing root publisher; no locator/cache. Would require versioned ownership/prefix, insertion/split, floor/delta and old-reader work before adoption.",
+    "test": "Optimistic lower-cost falsifier on frozen actual traces: grant removal of ALL run-node read/write work, including nonterminal runs the design cannot remove. Keep unchanged branch topology. All three optimistic remaining auth totals still grow, so do not implement another runtime codec."
+  },
+  "causal_findings": [
+    "Actual content_hash calls exactly equal the sum of attributed initial and final-recheck bytes in every phase; no counter narrowing. Readback and foreground input requests each authenticate their own current-evidence lifetimes.",
+    "Within one OperationFrame, _node already reuses authenticated decoded nodes. Many repeated lookups (top caller dependencies/__contains__) therefore do not correspond to repeated file authentication or decode; a lookup cache would not remove the byte slope.",
+    "Raw base semantic-job pages: 133 distinct paths, 57318/699=82 initially read and 92967/699=133 finally rechecked. The remaining 51 pages are newly constructed. This is not 133 old pages parsed repeatedly. More unrelated code creates more real branch ancestors.",
+    "Across complete operation, branch pages account for 36348 of raw-code +36606 auth bytes, 37746 of disk-code +37329 bytes (run sizes shrink), and 60114 of disk-owner +63511 bytes. Root/definition payloads barely change; widening or extra unrelated semantic rows is not this slope.",
+    "Data/leaf and owner-header counts stay fixed per phase while branch page counts grow. The read-set does not show growing duplicate persisted semantic projections in this lane. Fixed extra layers/proofs/barriers remain a separate cost; this does not prove every representation optimal."
+  ],
+  "contract_boundary": {
+    "bounded_distinction": "One selected path is bounded by admitted encoded key length and 16-digest branch width, not by total stored keys. That is different from equality at 0/64. The original exact assertions remain unchanged/red. A finite-schema alternative can fix path depth at a real fixed-cost price; fixed-depth expansion/padding or hash-routing names would regress costs or lose ordered prefix/floor semantics.",
+    "feasible_existing_constant_case": "Existing uint32 coordinate domain fixes eight radix levels: 11410\u219211410 cold auth vs literal 4660\u21926224. But fixed base reads are 2.45x larger; first update writes 5592 vs2330 bytes in the actual reused-object store. It does not solve ordered arbitrary family/owner/name/prefix queries. Therefore do not adopt it or change the current gate.",
+    "proved": "For existing adaptive authenticated trie, inserting one different key on a shared prefix adds a real branch proof while selected value and absent query remain unchanged (4640\u21926064 cold auth). Exact inverse recovers root. This is a concrete counterexample to topology-independent exact flatness, not an information-theoretic impossibility for every store.",
+    "remaining_decision": "No localized candidate here meets BOTH lower fixed work and flat independent axes. Next representation would need fewer primary routing layers/commit participants while preserving ordered positive/negative/range proofs, or an explicitly reviewed distinction between capped ancestry and unrelated payload traversal. This checkpoint does not authorize either a contract change or migration."
+  },
+  "frozen_public_corpus": {
+    "contents": "Lossless by-phase/node-kind byte and write attribution for six actual normal saves+current views. Full read-set logical-family/caller traces retained locally, not duplicated as another source authority. No original/source payload bytes.",
+    "path": "tests/restore_workflow/keyed-route-attribution-2ed221cb.json",
+    "sha256": "ecbce29d7726ba98bf9bc80d83e882e50badd6830c3aac776145f1456de8f72e"
+  },
+  "native_engine": {
+    "rebuilt": false,
+    "sha256": "a32ddc51abc581b03128adca533daac8ab2f2eee805b33be146121e05bb65d11"
+  },
+  "normal": [
+    {
+      "axis": "code",
+      "disk": false,
+      "samples": [
+        {
+          "phases": {
+            "frontier_readback:inspect": {
+              "auth": 58736,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1151,
+                  "objects": 3,
+                  "parse_bytes": 63,
+                  "recheck_bytes": 1151
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1218,
+                  "objects": 8,
+                  "parse_bytes": 1218,
+                  "recheck_bytes": 1218
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1138,
+                  "objects": 4,
+                  "parse_bytes": 542,
+                  "recheck_bytes": 1138
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 23766,
+                  "objects": 34,
+                  "parse_bytes": 23766,
+                  "recheck_bytes": 23766
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2081,
+                  "objects": 19,
+                  "parse_bytes": 2081,
+                  "recheck_bytes": 2081
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_readback:query": {
+              "auth": 70912,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 758,
+                  "objects": 2,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 758
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2111,
+                  "objects": 15,
+                  "parse_bytes": 2111,
+                  "recheck_bytes": 2111
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 7892,
+                  "objects": 13,
+                  "parse_bytes": 5226,
+                  "recheck_bytes": 7892
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 21669,
+                  "objects": 31,
+                  "parse_bytes": 21669,
+                  "recheck_bytes": 21669
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 3012,
+                  "objects": 28,
+                  "parse_bytes": 3012,
+                  "recheck_bytes": 3012
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:interpret_batch": {
+              "auth": 52144,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1094,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1094
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1077,
+                  "objects": 7,
+                  "parse_bytes": 1077,
+                  "recheck_bytes": 1077
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1039,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1039
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 20970,
+                  "objects": 30,
+                  "parse_bytes": 20970,
+                  "recheck_bytes": 20970
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1878,
+                  "objects": 17,
+                  "parse_bytes": 1878,
+                  "recheck_bytes": 1878
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:semantic_job": {
+              "auth": 262664,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 9,
+                  "initial_bytes": 19663,
+                  "objects": 21,
+                  "parse_bytes": 19511,
+                  "recheck_bytes": 21040
+                },
+                "index|all": {
+                  "constructed": 1,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "leaf|all": {
+                  "constructed": 15,
+                  "initial_bytes": 7945,
+                  "objects": 64,
+                  "parse_bytes": 9894,
+                  "recheck_bytes": 10378
+                },
+                "owner-metadata|all": {
+                  "constructed": 5,
+                  "initial_bytes": 11708,
+                  "objects": 37,
+                  "parse_bytes": 10116,
+                  "recheck_bytes": 17805
+                },
+                "page|all": {
+                  "constructed": 56,
+                  "initial_bytes": 57318,
+                  "objects": 133,
+                  "parse_bytes": 86676,
+                  "recheck_bytes": 92967
+                },
+                "run|all": {
+                  "constructed": 38,
+                  "initial_bytes": 9798,
+                  "objects": 122,
+                  "parse_bytes": 12816,
+                  "recheck_bytes": 14014
+                }
+              },
+              "syncs": 112,
+              "writes": 49772
+            }
+          },
+          "total_auth": 444456,
+          "unrelated": 0
+        },
+        {
+          "phases": {
+            "frontier_readback:inspect": {
+              "auth": 65716,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1151,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1151
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1218,
+                  "objects": 8,
+                  "parse_bytes": 1218,
+                  "recheck_bytes": 1218
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1141,
+                  "objects": 4,
+                  "parse_bytes": 298,
+                  "recheck_bytes": 1141
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 27261,
+                  "objects": 39,
+                  "parse_bytes": 27261,
+                  "recheck_bytes": 27261
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2073,
+                  "objects": 19,
+                  "parse_bytes": 2073,
+                  "recheck_bytes": 2073
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_readback:query": {
+              "auth": 73750,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 758,
+                  "objects": 2,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 758
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2111,
+                  "objects": 15,
+                  "parse_bytes": 2111,
+                  "recheck_bytes": 2111
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 7915,
+                  "objects": 13,
+                  "parse_bytes": 5243,
+                  "recheck_bytes": 7915
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 23067,
+                  "objects": 33,
+                  "parse_bytes": 23067,
+                  "recheck_bytes": 23067
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 3010,
+                  "objects": 28,
+                  "parse_bytes": 3010,
+                  "recheck_bytes": 3010
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:interpret_batch": {
+              "auth": 59124,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1094,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1094
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1077,
+                  "objects": 7,
+                  "parse_bytes": 1077,
+                  "recheck_bytes": 1077
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1042,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1042
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 24465,
+                  "objects": 35,
+                  "parse_bytes": 24465,
+                  "recheck_bytes": 24465
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1870,
+                  "objects": 17,
+                  "parse_bytes": 1870,
+                  "recheck_bytes": 1870
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:semantic_job": {
+              "auth": 282472,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 9,
+                  "initial_bytes": 19668,
+                  "objects": 21,
+                  "parse_bytes": 16913,
+                  "recheck_bytes": 21046
+                },
+                "index|all": {
+                  "constructed": 1,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "leaf|all": {
+                  "constructed": 15,
+                  "initial_bytes": 7951,
+                  "objects": 64,
+                  "parse_bytes": 9903,
+                  "recheck_bytes": 10387
+                },
+                "owner-metadata|all": {
+                  "constructed": 5,
+                  "initial_bytes": 11734,
+                  "objects": 37,
+                  "parse_bytes": 6226,
+                  "recheck_bytes": 17850
+                },
+                "page|all": {
+                  "constructed": 58,
+                  "initial_bytes": 66405,
+                  "objects": 148,
+                  "parse_bytes": 97161,
+                  "recheck_bytes": 103452
+                },
+                "run|all": {
+                  "constructed": 38,
+                  "initial_bytes": 9869,
+                  "objects": 123,
+                  "parse_bytes": 12885,
+                  "recheck_bytes": 14082
+                }
+              },
+              "syncs": 114,
+              "writes": 51190
+            }
+          },
+          "total_auth": 481062,
+          "unrelated": 64
+        }
+      ]
+    },
+    {
+      "axis": "code",
+      "disk": true,
+      "samples": [
+        {
+          "phases": {
+            "frontier_readback:inspect": {
+              "auth": 82610,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1151,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1151
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2145,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2145
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1902,
+                  "objects": 12,
+                  "parse_bytes": 1902,
+                  "recheck_bytes": 1902
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1138,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1138
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 32154,
+                  "objects": 46,
+                  "parse_bytes": 32154,
+                  "recheck_bytes": 32154
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2801,
+                  "objects": 24,
+                  "parse_bytes": 2801,
+                  "recheck_bytes": 2801
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_readback:query": {
+              "auth": 94922,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 758,
+                  "objects": 2,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 758
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2145,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2145
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2795,
+                  "objects": 19,
+                  "parse_bytes": 2795,
+                  "recheck_bytes": 2795
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 7960,
+                  "objects": 13,
+                  "parse_bytes": 4955,
+                  "recheck_bytes": 7960
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 30057,
+                  "objects": 43,
+                  "parse_bytes": 30057,
+                  "recheck_bytes": 30057
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 3732,
+                  "objects": 33,
+                  "parse_bytes": 3732,
+                  "recheck_bytes": 3732
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:interpret_batch": {
+              "auth": 76184,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1094,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1094
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2145,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2145
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1761,
+                  "objects": 11,
+                  "parse_bytes": 1761,
+                  "recheck_bytes": 1761
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1039,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1039
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 29358,
+                  "objects": 42,
+                  "parse_bytes": 29358,
+                  "recheck_bytes": 29358
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2681,
+                  "objects": 23,
+                  "parse_bytes": 2681,
+                  "recheck_bytes": 2681
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:semantic_job": {
+              "auth": 279919,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 9,
+                  "initial_bytes": 19636,
+                  "objects": 21,
+                  "parse_bytes": 16638,
+                  "recheck_bytes": 21013
+                },
+                "index|all": {
+                  "constructed": 1,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 537,
+                  "objects": 1,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 537
+                },
+                "leaf|all": {
+                  "constructed": 18,
+                  "initial_bytes": 8518,
+                  "objects": 70,
+                  "parse_bytes": 10556,
+                  "recheck_bytes": 11524
+                },
+                "owner-metadata|all": {
+                  "constructed": 5,
+                  "initial_bytes": 11774,
+                  "objects": 37,
+                  "parse_bytes": 5931,
+                  "recheck_bytes": 17939
+                },
+                "page|all": {
+                  "constructed": 62,
+                  "initial_bytes": 61512,
+                  "objects": 145,
+                  "parse_bytes": 92967,
+                  "recheck_bytes": 101355
+                },
+                "run|all": {
+                  "constructed": 40,
+                  "initial_bytes": 10507,
+                  "objects": 129,
+                  "parse_bytes": 13616,
+                  "recheck_bytes": 15039
+                }
+              },
+              "syncs": 124,
+              "writes": 54923
+            }
+          },
+          "total_auth": 533635,
+          "unrelated": 0
+        },
+        {
+          "phases": {
+            "frontier_readback:inspect": {
+              "auth": 90988,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1151,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1151
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2146,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2146
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1902,
+                  "objects": 12,
+                  "parse_bytes": 1902,
+                  "recheck_bytes": 1902
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1141,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1141
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 36348,
+                  "objects": 52,
+                  "parse_bytes": 36348,
+                  "recheck_bytes": 36348
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2792,
+                  "objects": 24,
+                  "parse_bytes": 2792,
+                  "recheck_bytes": 2792
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_readback:query": {
+              "auth": 99158,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 758,
+                  "objects": 2,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 758
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2146,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2146
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2795,
+                  "objects": 19,
+                  "parse_bytes": 2795,
+                  "recheck_bytes": 2795
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 7983,
+                  "objects": 13,
+                  "parse_bytes": 4970,
+                  "recheck_bytes": 7983
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 32154,
+                  "objects": 46,
+                  "parse_bytes": 32154,
+                  "recheck_bytes": 32154
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 3729,
+                  "objects": 33,
+                  "parse_bytes": 3729,
+                  "recheck_bytes": 3729
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:interpret_batch": {
+              "auth": 81770,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1094,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1094
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2146,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2146
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1761,
+                  "objects": 11,
+                  "parse_bytes": 1761,
+                  "recheck_bytes": 1761
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1042,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1042
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 32154,
+                  "objects": 46,
+                  "parse_bytes": 32154,
+                  "recheck_bytes": 32154
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2674,
+                  "objects": 23,
+                  "parse_bytes": 2674,
+                  "recheck_bytes": 2674
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:semantic_job": {
+              "auth": 299048,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 9,
+                  "initial_bytes": 19641,
+                  "objects": 21,
+                  "parse_bytes": 16641,
+                  "recheck_bytes": 21019
+                },
+                "index|all": {
+                  "constructed": 1,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 537,
+                  "objects": 1,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 537
+                },
+                "leaf|all": {
+                  "constructed": 18,
+                  "initial_bytes": 8524,
+                  "objects": 70,
+                  "parse_bytes": 10565,
+                  "recheck_bytes": 11533
+                },
+                "owner-metadata|all": {
+                  "constructed": 5,
+                  "initial_bytes": 11800,
+                  "objects": 37,
+                  "parse_bytes": 5803,
+                  "recheck_bytes": 17984
+                },
+                "page|all": {
+                  "constructed": 64,
+                  "initial_bytes": 70599,
+                  "objects": 160,
+                  "parse_bytes": 103452,
+                  "recheck_bytes": 111840
+                },
+                "run|all": {
+                  "constructed": 39,
+                  "initial_bytes": 10352,
+                  "objects": 128,
+                  "parse_bytes": 13459,
+                  "recheck_bytes": 14654
+                }
+              },
+              "syncs": 125,
+              "writes": 56114
+            }
+          },
+          "total_auth": 570964,
+          "unrelated": 64
+        }
+      ]
+    },
+    {
+      "axis": "owners",
+      "disk": true,
+      "samples": [
+        {
+          "phases": {
+            "frontier_readback:inspect": {
+              "auth": 84006,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1151,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1151
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2145,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2145
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1902,
+                  "objects": 12,
+                  "parse_bytes": 1902,
+                  "recheck_bytes": 1902
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1138,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1138
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 32853,
+                  "objects": 47,
+                  "parse_bytes": 32853,
+                  "recheck_bytes": 32853
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2800,
+                  "objects": 24,
+                  "parse_bytes": 2800,
+                  "recheck_bytes": 2800
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_readback:query": {
+              "auth": 96318,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 758,
+                  "objects": 2,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 758
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2145,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2145
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2795,
+                  "objects": 19,
+                  "parse_bytes": 2795,
+                  "recheck_bytes": 2795
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 7960,
+                  "objects": 13,
+                  "parse_bytes": 4955,
+                  "recheck_bytes": 7960
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 30756,
+                  "objects": 44,
+                  "parse_bytes": 30756,
+                  "recheck_bytes": 30756
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 3731,
+                  "objects": 33,
+                  "parse_bytes": 3731,
+                  "recheck_bytes": 3731
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:interpret_batch": {
+              "auth": 78978,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1094,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1094
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2145,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2145
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1761,
+                  "objects": 11,
+                  "parse_bytes": 1761,
+                  "recheck_bytes": 1761
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1039,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1039
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 30756,
+                  "objects": 44,
+                  "parse_bytes": 30756,
+                  "recheck_bytes": 30756
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2680,
+                  "objects": 23,
+                  "parse_bytes": 2680,
+                  "recheck_bytes": 2680
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:semantic_job": {
+              "auth": 282515,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 9,
+                  "initial_bytes": 19636,
+                  "objects": 21,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 21013
+                },
+                "index|all": {
+                  "constructed": 1,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 537,
+                  "objects": 1,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 537
+                },
+                "leaf|all": {
+                  "constructed": 18,
+                  "initial_bytes": 8518,
+                  "objects": 70,
+                  "parse_bytes": 10556,
+                  "recheck_bytes": 11524
+                },
+                "owner-metadata|all": {
+                  "constructed": 5,
+                  "initial_bytes": 11774,
+                  "objects": 37,
+                  "parse_bytes": 4955,
+                  "recheck_bytes": 17939
+                },
+                "page|all": {
+                  "constructed": 62,
+                  "initial_bytes": 62910,
+                  "objects": 147,
+                  "parse_bytes": 94365,
+                  "recheck_bytes": 102753
+                },
+                "run|all": {
+                  "constructed": 41,
+                  "initial_bytes": 10365,
+                  "objects": 130,
+                  "parse_bytes": 13474,
+                  "recheck_bytes": 14981
+                }
+              },
+              "syncs": 125,
+              "writes": 55007
+            }
+          },
+          "total_auth": 541817,
+          "unrelated": 0
+        },
+        {
+          "phases": {
+            "frontier_readback:inspect": {
+              "auth": 96908,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1151,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1151
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2146,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2146
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1902,
+                  "objects": 12,
+                  "parse_bytes": 1902,
+                  "recheck_bytes": 1902
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1138,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1138
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 39144,
+                  "objects": 56,
+                  "parse_bytes": 39144,
+                  "recheck_bytes": 39144
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2959,
+                  "objects": 26,
+                  "parse_bytes": 2959,
+                  "recheck_bytes": 2959
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_readback:query": {
+              "auth": 109220,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 758,
+                  "objects": 2,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 758
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2146,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2146
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2795,
+                  "objects": 19,
+                  "parse_bytes": 2795,
+                  "recheck_bytes": 2795
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 7960,
+                  "objects": 13,
+                  "parse_bytes": 4955,
+                  "recheck_bytes": 7960
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 37047,
+                  "objects": 53,
+                  "parse_bytes": 37047,
+                  "recheck_bytes": 37047
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 3890,
+                  "objects": 35,
+                  "parse_bytes": 3890,
+                  "recheck_bytes": 3890
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:interpret_batch": {
+              "auth": 86128,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1094,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1094
+                },
+                "index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2146,
+                  "objects": 3,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 2146
+                },
+                "leaf|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1761,
+                  "objects": 11,
+                  "parse_bytes": 1761,
+                  "recheck_bytes": 1761
+                },
+                "owner-metadata|all": {
+                  "constructed": 0,
+                  "initial_bytes": 1039,
+                  "objects": 4,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 1039
+                },
+                "page|all": {
+                  "constructed": 0,
+                  "initial_bytes": 34251,
+                  "objects": 49,
+                  "parse_bytes": 34251,
+                  "recheck_bytes": 34251
+                },
+                "run|all": {
+                  "constructed": 0,
+                  "initial_bytes": 2759,
+                  "objects": 24,
+                  "parse_bytes": 2759,
+                  "recheck_bytes": 2759
+                }
+              },
+              "syncs": 0,
+              "writes": 0
+            },
+            "frontier_save:semantic_job": {
+              "auth": 313072,
+              "node_kinds": {
+                "definition|all": {
+                  "constructed": 9,
+                  "initial_bytes": 19636,
+                  "objects": 21,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 21013
+                },
+                "index|all": {
+                  "constructed": 1,
+                  "initial_bytes": 14,
+                  "objects": 1,
+                  "parse_bytes": 14,
+                  "recheck_bytes": 14
+                },
+                "input-index|all": {
+                  "constructed": 0,
+                  "initial_bytes": 538,
+                  "objects": 1,
+                  "parse_bytes": 0,
+                  "recheck_bytes": 538
+                },
+                "leaf|all": {
+                  "constructed": 18,
+                  "initial_bytes": 8518,
+                  "objects": 70,
+                  "parse_bytes": 10556,
+                  "recheck_bytes": 11524
+                },
+                "owner-metadata|all": {
+                  "constructed": 5,
+                  "initial_bytes": 11774,
+                  "objects": 37,
+                  "parse_bytes": 4955,
+                  "recheck_bytes": 17939
+                },
+                "page|all": {
+                  "constructed": 74,
+                  "initial_bytes": 72696,
+                  "objects": 173,
+                  "parse_bytes": 104151,
+                  "recheck_bytes": 120927
+                },
+                "run|all": {
+                  "constructed": 46,
+                  "initial_bytes": 11254,
+                  "objects": 139,
+                  "parse_bytes": 14363,
+                  "recheck_bytes": 16687
+                }
+              },
+              "syncs": 142,
+              "writes": 64212
+            }
+          },
+          "total_auth": 605328,
+          "unrelated": 64
+        }
+      ]
+    }
+  ],
+  "process_accounting": {
+    "controls": "Same normal helper saves real atomic field+note, source and outgoing references, fresh process reopen and exact undo. Existing concurrency, byte oracle and allocation/250ms evidence remains pinned separately at 2ed221cb; not claimed rerun. Models exercise immutable old reader and exact inverse, not a new publisher.",
+    "final_cheap_model_seconds": 1.67,
+    "independent_full_media_rebuilds": 0,
+    "initial_cheap_model_seconds": 2.05,
+    "integrated_runs": 0,
+    "legacy_migrations": 0,
+    "native_rebuilds": 0,
+    "normal_cohorts": 6,
+    "normal_seconds": 63.88,
+    "production_files_changed": 0
+  },
+  "reproduce": [
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_keyed_route_boundary.py -k \"normal_route_shapes\" -q --tb=short",
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_keyed_route_boundary.py -k \"not normal_route_shapes\" -q --tb=short",
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_ordinary_keyed_frontier.py::test_normal_frontier_consumes_keyed_claims_and_reports_total_growth -q --tb=short"
+  ],
+  "result": "Analysis/test-only checkpoint. Original three strict total-work gates stay RED. No runtime layout, cache, authority, default or legacy behavior changes. No claim of lower latency/allocation or newly qualified replacement.",
+  "runs": {
+    "models_final": {
+      "seconds": 1.672,
+      "tests": [
+        {
+          "failure": null,
+          "name": "test_adaptive_ancestry_changes_even_when_selected_value_does_not",
+          "observations": {
+            "adaptive_point_proof": {
+              "absent_key_preserved": true,
+              "after": {
+                "implementation_auth_hash_bytes": 34124,
+                "implementation_auth_hash_calls": 2,
+                "implementation_auth_read_bytes": 34124,
+                "index_metadata_hash_bytes": 6064,
+                "index_node_lookups": 12,
+                "index_page_owned_capacity_bytes": 2180,
+                "index_page_payload_allocations": 4,
+                "index_page_payload_bytes": 2048,
+                "object_hash_bytes": 6064,
+                "object_json_bytes_parsed": 3032,
+                "object_json_parse_calls": 7
+              },
+              "before": {
+                "implementation_auth_hash_bytes": 34124,
+                "implementation_auth_hash_calls": 2,
+                "implementation_auth_read_bytes": 34124,
+                "index_metadata_hash_bytes": 4640,
+                "index_node_lookups": 9,
+                "index_page_owned_capacity_bytes": 1635,
+                "index_page_payload_allocations": 3,
+                "index_page_payload_bytes": 1536,
+                "object_hash_bytes": 4640,
+                "object_json_bytes_parsed": 2320,
+                "object_json_parse_calls": 5
+              },
+              "exact_inverse": true,
+              "selected_value_unchanged": true
+            }
+          },
+          "seconds": 0.045
+        },
+        {
+          "failure": null,
+          "name": "test_existing_fixed_coordinate_route_is_constant_but_costlier",
+          "observations": {
+            "finite_coordinate_proof": {
+              "existing_uint32": [
+                11410,
+                11410
+              ],
+              "literal": [
+                4660,
+                6224
+              ],
+              "not_a_general_namespace_replacement": true,
+              "writes": [
+                [
+                  {
+                    "filesystem_file_syncs": 5,
+                    "immutable_object_written_bytes": 2330,
+                    "immutable_objects_created": 5,
+                    "object_hash_bytes": 6990
+                  },
+                  {
+                    "filesystem_file_syncs": 6,
+                    "immutable_object_written_bytes": 2999,
+                    "immutable_objects_created": 6,
+                    "object_hash_bytes": 9336
+                  }
+                ],
+                [
+                  {
+                    "filesystem_file_syncs": 8,
+                    "immutable_object_written_bytes": 5592,
+                    "immutable_objects_created": 8,
+                    "object_hash_bytes": 17115
+                  },
+                  {
+                    "filesystem_file_syncs": 7,
+                    "immutable_object_written_bytes": 4893,
+                    "immutable_objects_created": 7,
+                    "object_hash_bytes": 17115
+                  }
+                ]
+              ]
+            }
+          },
+          "seconds": 0.276
+        },
+        {
+          "failure": null,
+          "name": "test_terminal_fold_rejected_before_another_storage_integration[raw-code]",
+          "observations": {
+            "rejected_terminal_fold": [
+              {
+                "actual_auth": 444456,
+                "branch_auth": 283095,
+                "optimistic_fold_auth": 406702,
+                "optimistic_removed_constructed_runs": 38
+              },
+              {
+                "actual_auth": 481062,
+                "branch_auth": 319443,
+                "optimistic_fold_auth": 443205,
+                "optimistic_removed_constructed_runs": 38
+              }
+            ]
+          },
+          "seconds": 0.001
+        },
+        {
+          "failure": null,
+          "name": "test_terminal_fold_rejected_before_another_storage_integration[disk-code]",
+          "observations": {
+            "rejected_terminal_fold": [
+              {
+                "actual_auth": 533635,
+                "branch_auth": 346005,
+                "optimistic_fold_auth": 489661,
+                "optimistic_removed_constructed_runs": 40
+              },
+              {
+                "actual_auth": 570964,
+                "branch_auth": 383751,
+                "optimistic_fold_auth": 527568,
+                "optimistic_removed_constructed_runs": 39
+              }
+            ]
+          },
+          "seconds": 0.002
+        },
+        {
+          "failure": null,
+          "name": "test_terminal_fold_rejected_before_another_storage_integration[disk-owner]",
+          "observations": {
+            "rejected_terminal_fold": [
+              {
+                "actual_auth": 541817,
+                "branch_auth": 354393,
+                "optimistic_fold_auth": 498049,
+                "optimistic_removed_constructed_runs": 41
+              },
+              {
+                "actual_auth": 605328,
+                "branch_auth": 414507,
+                "optimistic_fold_auth": 558171,
+                "optimistic_removed_constructed_runs": 46
+              }
+            ]
+          },
+          "seconds": 0.001
+        }
+      ]
+    },
+    "normal": {
+      "seconds": 63.864,
+      "tests": [
+        {
+          "failure": null,
+          "name": "test_normal_route_shapes_explain_the_strict_residual[False-code]",
+          "observations": {},
+          "seconds": 17.936
+        },
+        {
+          "failure": null,
+          "name": "test_normal_route_shapes_explain_the_strict_residual[True-code]",
+          "observations": {},
+          "seconds": 24.151
+        },
+        {
+          "failure": null,
+          "name": "test_normal_route_shapes_explain_the_strict_residual[True-owners]",
+          "observations": {},
+          "seconds": 20.647
+        }
+      ]
+    }
+  },
+  "schema": "restore-authenticated-routing-boundary-v1",
+  "test_checkpoint": "336f97092d239c8f64e9d4dbd152b176a26d290f"
+}

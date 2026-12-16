@@ -1,0 +1,696 @@
+{
+  "schema": "restore-native-source-imports-v1",
+  "status": "Qualified available SDK payload dependency and certified single imported-local mutation; broad namespace replacement and SDK export-name closure remain unqualified.",
+  "integrated_source": "631d3d4c8411a3195a95f2926a217a91757feac1",
+  "final_runtime_source": "eeb9f604fdad9797ab4a63e95d714be7f21022cf",
+  "native_engine": "ba4cc2d24c99afa866b5ed910515b9b29fc81e0c8c0d02cbe680f1204c5e6423",
+  "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+  "contract": {
+    "native": "Full and selected producers share native-source-bindings-v1. INCLUDE is a declaration-owned portable path, not a source identifier. A qualified Global\\\\.local name imports an earlier same-section physical defining symbol, including its actual runtime/storage role. Missing, duplicate, unknown and ambiguous joins refuse; no text-output scanning or guessed scope.",
+    "identity": "Native symbol indices are converted to the existing owner-qualified stable binding IDs. Source-label primary headers carry scope_key plus scope_binding. Reader, reducer and proposed-root guard consume that exact defining role, so a generated runtime name at the same address cannot impersonate its authored storage namespace.",
+    "include": "One shared raw include loader supplies native admission and source packages, including literal transitive dependencies with path containment. Accepted owner header stores portable path/size/SHA256. Current, cold and exact frozen opens authenticate actual configured SDK bytes through the existing operation frame; consumed bytes are checked freshly before publication. Missing/changed input refuses, no stale digest lease or second authority.",
+    "domains": "Available include bytes do NOT imply a complete exported-symbol namespace. The final include-only real native program falsifier was red and is green after preserving global_names=unknown for include-bearing generations. Name-only mutations in that domain refuse. Known physical source definitions/references remain readable and wider source output is independently verified.",
+    "planning": "Append planning consumes the native-proved namespace prefix and selected primary policy/source records. No whole policy/label/declaration family read. Existing current/frozen snapshot and plan algorithms are reused, with final current check. Existing normal plan entries and original assertions are preserved.",
+    "mutation": "The existing authored reducer accepts a typed operation-owned local binding loan only for its exact root/frame/policy/child/parent role. The same MutationBatch and atomic publisher perform replacement. A local change and current readback require no owner document, reanalysis or unrelated payload. Rebase revalidates actual parent inputs, source uses, namespace absence and unknown barriers."
+  },
+  "ownership_and_copies": [
+    {
+      "owner": "AcceptedProgramInput caller",
+      "lifetime": "one synchronous full/selected native capture",
+      "layout": "Borrowed ctypes globals/instructions and existing keep tuple; same canonicalizer and six existing output arrays. No second solver, new native graph or additional per-cell allocation."
+    },
+    {
+      "owner": "Native generation/builder",
+      "lifetime": "one owned generation",
+      "layout": "Typed binding rows appended to existing JSON. Qualified ownership uses stack lookup keys and the existing sorted symbol table. Validation and emission repeat the join; no zero-work claim. Existing heap/arena cleanup/adoption stays unchanged."
+    },
+    {
+      "owner": "NativePlan in one operation frame",
+      "lifetime": "capture through sealing",
+      "layout": "Existing decoded generation plus small symbol-to-parent/ID maps; dictionaries reference existing symbol objects. Validated include paths are reused at publication rather than rediscovering all symbols. No cross-request state."
+    },
+    {
+      "owner": "Include loader / resource frame",
+      "lifetime": "one include closure / consumed-input safety lifetime",
+      "layout": "Raw bytes retained by the existing frame; Latin1 text for literal dependency parsing. Admission hashes raw bytes directly, avoiding package hex encode/decode. Descriptor SHA derivation adds one hash per included file; this is separate from fresh file authentication counters. Cold package transport still legitimately encodes bytes and may read them separately."
+    },
+    {
+      "owner": "Selected local transaction",
+      "lifetime": "one pending edit and publication",
+      "layout": "Child plus exact parent policy, immutable before/after definition records, existing consumer-prefix and namespace claims. Complete output and final fresh guards share the existing publisher. No whole affected-owner candidate."
+    }
+  ],
+  "retired": [
+    "INCLUDE-as-ordinary-source-name assumption in the exercised primary namespace verifier.",
+    "Nearest-physical-label assumption for imported qualified scope ownership; the shared selected reader uses the native binding role.",
+    "Append planner whole-family discovery for the exercised local namespace, using existing authenticated prefix and point routes.",
+    "Global-only reducer restriction for the certified native-owned single-local class; all other unknown/wider cases retain refusal."
+  ],
+  "fixture_repairs": [
+    "Asset/pointer disk and local-scope disk fixtures now select palette/main explicitly through shared disk_session_fixture, preserving original workloads and assertions.",
+    "New test compares immutable source/package/revision on restart instead of nondeterministic listing timing fields. All-member proof checks actual independent_assembly native/vasm records and assembled_owner_slice alias semantics.",
+    "Disposable SDK copy is configured identically in parent and fresh spawned test server; no repository SDK bytes are modified."
+  ],
+  "qualification": {
+    "integrated": {
+      "counts": {
+        "pass": 43,
+        "fail": 9
+      },
+      "prior_counts": {
+        "pass": 40,
+        "fail": 12
+      },
+      "prior_source": "f573136da24795b205c03b2ab86265d8573dad9f",
+      "new_greens": [
+        "data_definition_lifecycle",
+        "retained_asset_pointer_selections",
+        "retained_local_scope_plans"
+      ],
+      "lost_greens": [],
+      "compatibility_status": "pass",
+      "compatibility_outcomes": {
+        "pass": 159
+      },
+      "inputs_stable": true,
+      "native_identity_stable": true,
+      "implementation_dirty": false,
+      "seconds": 671.020349258004,
+      "note": "One full run at631d3d4c. Final conservative include-export barrier was added afterwards and is covered by16 final controls and three original normal cases, not a second integrated tally."
+    },
+    "resource_source": "85dc64c0",
+    "resource": {
+      "counts": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "109",
+        "time": "350.935",
+        "timestamp": "2026-12-15T20:05:53.755842+00:00",
+        "hostname": "382c2622567d"
+      },
+      "failures": []
+    },
+    "final_controls": {
+      "counts": {
+        "name": "pytest",
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "16",
+        "time": "40.739",
+        "timestamp": "2026-12-15T20:31:55.473818+00:00",
+        "hostname": "382c2622567d"
+      },
+      "failures": []
+    },
+    "final_normal_cases": [
+      {
+        "id": "data_definition_lifecycle",
+        "correctness": "pass",
+        "reason": null,
+        "evidence": {
+          "clean_reopen": true,
+          "exact_inverse": true,
+          "name_and_primitive_and_text": true
+        }
+      },
+      {
+        "id": "retained_asset_pointer_selections",
+        "correctness": "pass",
+        "reason": null,
+        "evidence": {
+          "adjacent_owner": true,
+          "bounds_and_stale": true,
+          "byte_proofs": [
+            {
+              "exact": true,
+              "package": "3983aa566b73d683082f20a504310e9b21cab5129e4c363d843575f5b176372b",
+              "role": "bitmap"
+            },
+            {
+              "exact": true,
+              "package": "056354c88cf6eb06931156b4c9c93f51da37fa479d323cf71af7125f15cc6782",
+              "role": "sound_sample"
+            },
+            {
+              "exact": true,
+              "package": "6be5cafde7def05d53fda6ef200db5db782171b06798d54e40e9100688f1b427",
+              "role": "opaque_data"
+            },
+            {
+              "exact": true,
+              "package": "5c62d2e917069e946c6124e771c6a778c933fc70a25d073bd51dc679584a1361",
+              "role": "sprite"
+            },
+            {
+              "exact": true,
+              "package": "2a386a272f886348301cc95c2b3e32a5be6a90c1eaf9c004ae1b20990da20c66",
+              "role": "copper_list"
+            },
+            {
+              "exact": true,
+              "package": "9d07a6dc90849b7dd35a2d16d093f7f333248f988de5701f440822df60670490",
+              "role": "palette"
+            },
+            {
+              "exact": true,
+              "package": "5208ce105d685714236ac9db9856ff4046085f09d10c214b85523ca4608389a0",
+              "role": "pointer_table"
+            },
+            {
+              "exact": true,
+              "package": "e6c8226063cbf04b7c312edffdb57f389afb129ccef1ceec4593c79ad71db605",
+              "role": "audio_table"
+            }
+          ],
+          "disk_owner_route": true,
+          "distinct_semantics": true,
+          "exact_assets": true,
+          "fresh_inverse": true,
+          "independent_rebuild": true,
+          "native_pointers": true,
+          "scope": "Authored formats only: no bitmap dimensions, sample playback, sprite/Copper grammar, or inferred audio pointers."
+        }
+      },
+      {
+        "id": "retained_local_scope_plans",
+        "correctness": "pass",
+        "reason": null,
+        "evidence": {
+          "accepted_boundaries": true,
+          "fresh_reopen": true,
+          "gated_stale_refused": true,
+          "isolated": true,
+          "no_legacy_authority": true,
+          "portable_namespace": true,
+          "scope": "Source spelling/ownership proposal only. No apply, code admission, routine-boundary inference or runtime evidence.",
+          "stable_plan": true,
+          "stale_wrong_owner_refused": true,
+          "zero_mutation": true
+        }
+      }
+    ]
+  },
+  "local_work": [
+    {
+      "disk": false,
+      "unrelated_code": 0,
+      "source_payload_offsets_read": [
+        2
+      ],
+      "native_analysis_runs": 0,
+      "caps_passed": true,
+      "totals": {
+        "budget_index_hash_bytes": 210282,
+        "budget_head_parse_bytes": 7429,
+        "budget_point_routes": 103,
+        "budget_max_route_pages": 10,
+        "budget_max_route_key_bytes": 90,
+        "index_node_lookups": 921,
+        "budget_index_parse_bytes": 77418,
+        "budget_range_routes": 48,
+        "budget_index_written_bytes": 9312,
+        "filesystem_file_syncs": 2,
+        "budget_index_hash_bytes_under_lock": 32311,
+        "budget_head_written_bytes": 437,
+        "budget_head_written_bytes_under_lock": 437,
+        "filesystem_directory_syncs": 1
+      }
+    },
+    {
+      "disk": false,
+      "unrelated_code": 64,
+      "source_payload_offsets_read": [
+        2
+      ],
+      "native_analysis_runs": 0,
+      "caps_passed": true,
+      "totals": {
+        "budget_index_hash_bytes": 261833,
+        "budget_head_parse_bytes": 7429,
+        "budget_point_routes": 103,
+        "budget_max_route_pages": 11,
+        "budget_max_route_key_bytes": 90,
+        "index_node_lookups": 953,
+        "budget_index_parse_bytes": 97537,
+        "budget_range_routes": 48,
+        "budget_index_written_bytes": 10983,
+        "filesystem_file_syncs": 2,
+        "budget_index_hash_bytes_under_lock": 40282,
+        "budget_head_written_bytes": 437,
+        "budget_head_written_bytes_under_lock": 437,
+        "filesystem_directory_syncs": 1
+      }
+    },
+    {
+      "disk": true,
+      "unrelated_code": 0,
+      "source_payload_offsets_read": [
+        2
+      ],
+      "native_analysis_runs": 0,
+      "caps_passed": true,
+      "totals": {
+        "index_node_lookups": 1652,
+        "budget_index_hash_bytes": 253848,
+        "budget_head_parse_bytes": 7866,
+        "budget_point_routes": 169,
+        "budget_max_route_pages": 10,
+        "budget_max_route_key_bytes": 66,
+        "budget_index_parse_bytes": 100645,
+        "budget_range_routes": 57,
+        "budget_index_written_bytes": 8878,
+        "filesystem_file_syncs": 2,
+        "budget_index_hash_bytes_under_lock": 32870,
+        "budget_head_written_bytes": 437,
+        "budget_head_written_bytes_under_lock": 437,
+        "filesystem_directory_syncs": 1
+      }
+    },
+    {
+      "disk": true,
+      "unrelated_code": 64,
+      "source_payload_offsets_read": [
+        2
+      ],
+      "native_analysis_runs": 0,
+      "caps_passed": true,
+      "totals": {
+        "index_node_lookups": 1688,
+        "budget_index_hash_bytes": 306512,
+        "budget_head_parse_bytes": 7866,
+        "budget_point_routes": 169,
+        "budget_max_route_pages": 11,
+        "budget_max_route_key_bytes": 66,
+        "budget_index_parse_bytes": 121300,
+        "budget_range_routes": 57,
+        "budget_index_written_bytes": 10495,
+        "filesystem_file_syncs": 2,
+        "budget_index_hash_bytes_under_lock": 40990,
+        "budget_head_written_bytes": 437,
+        "budget_head_written_bytes_under_lock": 437,
+        "filesystem_directory_syncs": 1
+      }
+    }
+  ],
+  "physical_resource_controls": [
+    {
+      "case": "test_array_frontier_actual_work_and_frozen_bytes[0-raw-bounds]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1114699
+        },
+        "background": {
+          "allocation_requests": 337,
+          "requested_bytes": 1911678
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    },
+    {
+      "case": "test_array_frontier_actual_work_and_frozen_bytes[0-raw-source-change]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1114699
+        },
+        "background": {
+          "allocation_requests": 335,
+          "requested_bytes": 1906864
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    },
+    {
+      "case": "test_array_frontier_actual_work_and_frozen_bytes[0-canonical-disk-bounds]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1114699
+        },
+        "background": {
+          "allocation_requests": 337,
+          "requested_bytes": 1911678
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    },
+    {
+      "case": "test_array_frontier_actual_work_and_frozen_bytes[0-canonical-disk-source-change]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1114699
+        },
+        "background": {
+          "allocation_requests": 335,
+          "requested_bytes": 1906864
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    },
+    {
+      "case": "test_array_frontier_actual_work_and_frozen_bytes[64-raw-bounds]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1115214
+        },
+        "background": {
+          "allocation_requests": 337,
+          "requested_bytes": 1912196
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    },
+    {
+      "case": "test_array_frontier_actual_work_and_frozen_bytes[64-raw-source-change]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1115214
+        },
+        "background": {
+          "allocation_requests": 337,
+          "requested_bytes": 1923798
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    },
+    {
+      "case": "test_array_frontier_actual_work_and_frozen_bytes[64-canonical-disk-bounds]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1115214
+        },
+        "background": {
+          "allocation_requests": 337,
+          "requested_bytes": 1912196
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    },
+    {
+      "case": "test_array_frontier_actual_work_and_frozen_bytes[64-canonical-disk-source-change]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1115214
+        },
+        "background": {
+          "allocation_requests": 337,
+          "requested_bytes": 1923798
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    },
+    {
+      "case": "test_array_frontier_independent_owner_and_history_axes[disk-owner64]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1114699
+        },
+        "background": {
+          "allocation_requests": 335,
+          "requested_bytes": 1906864
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    },
+    {
+      "case": "test_array_frontier_independent_owner_and_history_axes[raw-history8]",
+      "per_job": {
+        "foreground": {
+          "allocation_requests": 185,
+          "requested_bytes": 1114699
+        },
+        "background": {
+          "allocation_requests": 335,
+          "requested_bytes": 1906864
+        }
+      },
+      "per_save_cap_errors": {
+        "foreground": [],
+        "background": []
+      },
+      "native_caps_pass": true
+    }
+  ],
+  "entry_resource_controls": [
+    {
+      "case": "test_active_admission_owns_complete_source_sites[False-0]",
+      "requests": 46,
+      "requested_bytes": 350035,
+      "caps": [
+        49,
+        466630
+      ]
+    },
+    {
+      "case": "test_active_admission_owns_complete_source_sites[True-0]",
+      "requests": 46,
+      "requested_bytes": 350035,
+      "caps": [
+        49,
+        466630
+      ]
+    },
+    {
+      "case": "test_active_admission_owns_complete_source_sites[False-64]",
+      "requests": 46,
+      "requested_bytes": 350035,
+      "caps": [
+        49,
+        466630
+      ]
+    },
+    {
+      "case": "test_active_admission_owns_complete_source_sites[True-64]",
+      "requests": 46,
+      "requested_bytes": 350035,
+      "caps": [
+        49,
+        466630
+      ]
+    }
+  ],
+  "sdk_authentication_work": {
+    "admission": {
+      "sdk_admission:GET": {},
+      "sdk_admission:other": {},
+      "sdk_admission:state": {
+        "source_import_auth_bytes": 9189,
+        "source_import_auth_calls": 3,
+        "filesystem_file_syncs": 3,
+        "filesystem_directory_syncs": 2,
+        "source_import_auth_bytes_under_lock": 3063,
+        "source_import_auth_calls_under_lock": 1,
+        "native_tool_auth_read_bytes_under_lock": 14814800
+      }
+    },
+    "save_current": {
+      "sdk_save:other": {},
+      "sdk_save:GET": {},
+      "sdk_save:inspect": {
+        "source_import_auth_bytes": 6126,
+        "source_import_auth_calls": 2
+      },
+      "sdk_save:interpret": {
+        "source_import_auth_bytes": 9189,
+        "source_import_auth_calls": 3,
+        "filesystem_file_syncs": 2,
+        "source_import_auth_bytes_under_lock": 3063,
+        "source_import_auth_calls_under_lock": 1,
+        "native_tool_auth_read_bytes_under_lock": 14814800,
+        "filesystem_directory_syncs": 1
+      },
+      "sdk_save:state": {
+        "source_import_auth_bytes": 6126,
+        "source_import_auth_calls": 2
+      },
+      "sdk_current:other": {},
+      "sdk_current:GET": {},
+      "sdk_current:inspect": {
+        "source_import_auth_bytes": 6126,
+        "source_import_auth_calls": 2
+      }
+    },
+    "cold_current_frozen": {
+      "sdk_cold_current:GET": {},
+      "sdk_cold_current:other": {},
+      "sdk_cold_current:inspect": {
+        "source_import_auth_bytes": 6126,
+        "source_import_auth_calls": 2
+      },
+      "sdk_cold_frozen:GET": {
+        "source_import_auth_bytes": 6126,
+        "source_import_auth_calls": 2
+      }
+    }
+  },
+  "cost_comparison": "Against prior body-contribution engine: physical allocation request counts remain185 foreground,335\u2013337 background. Requested bytes increase198 foreground and396\u2013404 background; no resource speed win. Entry remains46 requests /350035 bytes under49/466630. Ten physical per-save cap rows pass, with aggregate two-save schedules kept separate. Local0/64 index bytes/nodes grow through ancestry but remain under unchanged hard caps; source payload read is only offset2 and native semantic analysis0.",
+  "counter_limits": "SDK counters measure actual resource-frame hash/file-byte operations, not kernel/device traffic or all package-loader I/O. Additional descriptor SHA is not another file read. Native requests/bytes are not measured live/peak memory. No cache-locality or global zero-copy claim. Current mutable native tool auth remains14814800 bytes under lock in the SDK note control; SDK adds3063 mandatory bytes under lock.",
+  "remaining": [
+    "Joint rename/move/delete of a namespace owner with qualified children needs complete joint source/policy/namespace replacement. Current default two-entry owner/local proposal is read-only qualified; its application remains refused, never credited by the single-local test.",
+    "SDK exported-definition/name coverage remains unknown; include-bearing name-only edits refuse. No claim for arbitrary external includes or unknown dynamic dependency grammar.",
+    "Allocation-plan endpoint, review/behaviour/history and live strict diagnostics remain red.",
+    "Reviewed Copperline/Kickstart inputs unavailable; machine cases unexecuted. No substitute media.",
+    "250ms usable-view and broader mutable/pinned timings remain separate reds; no matched timing or cache/memory improvement claim.",
+    "No existing-store access/migration/history policy, default/authority change, target/private-media/FOFT work or merge."
+  ],
+  "red_cases": [
+    {
+      "id": "live_working_session",
+      "reason": "ContractFailure: combined live working session remains unqualified",
+      "execution": null
+    },
+    {
+      "id": "portable_review_notes",
+      "reason": "OperationRefusal: interpret: append intent has no owned semantic generation; no storage fallback",
+      "execution": null
+    },
+    {
+      "id": "retained_atomic_reviews",
+      "reason": "OperationRefusal: query: current-definition query not yet implemented: review_receipt",
+      "execution": null
+    },
+    {
+      "id": "retained_allocation_plan",
+      "reason": "OperationRefusal: allocation_plan: append fixture operation unsupported; no storage fallback: allocation_plan",
+      "execution": null
+    },
+    {
+      "id": "native_evidence_operations",
+      "reason": "OperationRefusal: behaviour: append fixture operation unsupported; no storage fallback: behaviour",
+      "execution": null
+    },
+    {
+      "id": "legacy_publication_consumers",
+      "reason": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history",
+      "execution": null
+    },
+    {
+      "id": "authored_predicate_review",
+      "reason": "AssertionError: normal behaviour endpoint must return an actual evaluation receipt before authored review: {'error': 'append fixture operation unsupported; no storage fallback: behaviour', 'ok': False, 'web_app_contract_version': 2}",
+      "execution": null
+    },
+    {
+      "id": "machine_probe_raw",
+      "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity",
+      "execution": "unexecuted_required_inputs_unavailable"
+    },
+    {
+      "id": "machine_probe_disk",
+      "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity",
+      "execution": "unexecuted_required_inputs_unavailable"
+    }
+  ],
+  "artifacts": {
+    "integrated": {
+      "path": "docs/validation/restore-native-source-imports/integrated.json.gz",
+      "bytes": 8172722,
+      "sha256": "53773c895210971f449b6ca3ca8a366f47ecb79483549c3eb3a4d02698521f14"
+    },
+    "final-cases": {
+      "path": "docs/validation/restore-native-source-imports/final-cases.json.gz",
+      "bytes": 1070041,
+      "sha256": "333356a15e7efa82ecab2b30330ae443dd7b13c3ea9127d95e274f9104eff1c8"
+    },
+    "preflight": {
+      "path": "docs/validation/restore-native-source-imports/preflight.json.gz",
+      "bytes": 526,
+      "sha256": "559643b430b9060c5610ca90c60c995480f142539b31c4b8f84a6f6d37181bee"
+    },
+    "original-red": {
+      "path": "docs/validation/restore-native-source-imports/original-red.json.gz",
+      "bytes": 529092,
+      "sha256": "49acf99b4133adf05209031d4a7c398d2da9d845246aeae24978959438074287"
+    },
+    "first-contract": {
+      "path": "docs/validation/restore-native-source-imports/first-contract.json.gz",
+      "bytes": 532524,
+      "sha256": "12bc5e70fea8849a0002a5fc682f3e3ff1fffaef92e38736ac52b53a8b1c4ca0"
+    },
+    "second-contract": {
+      "path": "docs/validation/restore-native-source-imports/second-contract.json.gz",
+      "bytes": 894212,
+      "sha256": "c70e4e9db04b4fbcb6813c838e4c02e0917f0eb841f6d4252e6c887460fb6fdd"
+    },
+    "scope-plan": {
+      "path": "docs/validation/restore-native-source-imports/scope-plan.json.gz",
+      "bytes": 431365,
+      "sha256": "e3d90afa7340a12aed3f3a896d2b6d485aea32b62fe7441592651e660cc4e538"
+    },
+    "resource": {
+      "path": "docs/validation/restore-native-source-imports/resource.xml.gz",
+      "bytes": 27769158,
+      "sha256": "0db5e5d7c12dd4d237ec4b81c46f94115f2740d5e4c6248dcb6af25feda8596b"
+    },
+    "final-controls": {
+      "path": "docs/validation/restore-native-source-imports/final-controls.xml.gz",
+      "bytes": 1920492,
+      "sha256": "3c72b8e3253a9093f78999486d749e0a8d9b93ac8766b18577c6ccf6729b4338"
+    },
+    "include-namespace-red": {
+      "path": "docs/validation/restore-native-source-imports/include-namespace-red.log.gz",
+      "bytes": 907,
+      "sha256": "eda3bd9f58981bdccbf5336b7430301ea6c6b953d7272c6e65cad5cfd8916b71"
+    },
+    "build": {
+      "path": "docs/validation/restore-native-source-imports/build.log.gz",
+      "bytes": 5712,
+      "sha256": "a13398737b245ba6593384f2fe4b86c33b607c70e7f508fb18ae6c0c4d1759b7"
+    },
+    "build-plan": {
+      "path": "docs/validation/restore-native-source-imports/build-plan.log.gz",
+      "bytes": 3632,
+      "sha256": "3d0a33d822e11c28be4b6921c1e35c72fe762c6cedd063073caffd90aba1ff46"
+    },
+    "allocator-symbols": {
+      "path": "docs/validation/restore-native-source-imports/allocator-symbols.log.gz",
+      "bytes": 88,
+      "sha256": "faa7d5b9e7d17ca73040795d3bfce65c23e1aaf03dd2ea6ce9678ad3bb10e8f9"
+    }
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "base_commit": "d6754da1",
+  "result": "6 expected failures: native contribution contract absent from accepted source records",
+  "schema": "restore-source-identifier-contract-red-v1",
+  "scope": "Native instruction-use/simple-label definition records, complete-empty vs unknown, normal root admission/rename/inverse and invalid metadata publication. No bounded rename permission, no production change.",
+  "seconds": 4.82,
+  "test_sha256": "69158df0d5f957b26e104aa50a40a9696002526b9de8326eecfc1790e394d510"
+}

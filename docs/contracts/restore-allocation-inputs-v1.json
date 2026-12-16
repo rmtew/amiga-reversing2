@@ -1,0 +1,32 @@
+{
+  "schema": "restore-allocation-inputs-v1",
+  "scope": "Explicit append-first fresh public raw and complete canonical-disk owner requests; existing native runtime allocation planner only. This is a read-only geometry proposal, not runtime observation, a reservation, or permission to relocate.",
+  "authority": {
+    "discovery": "The complete native source producer emits the memory-region report and explicit conservative instruction/runtime-expression candidate inventory before publication. Complete capture binds it to canonical source, definition, ordered policy and owner-header subtree meanings in source_dependencies. Selected changes never refresh that binding.",
+    "selection": "One exact accepted root supplies candidate coordinates, owned source cells and required geometry policy. Operand materialization validates selected instruction encodings against actual original bytes. Borrowed expression arrays and materialized instructions feed the existing native planner without a source renderer, solver, owner document, second planner or persistent plan authority.",
+    "currency": "Normal requests require expected_revision and finish with the existing consumed-input/tool/HEAD/exact-generation current-read guard. The low-level root reader can inspect an exact held pin with its independent final integrity check, but the normal endpoint never presents that historical result as current.",
+    "unknown": "Missing coverage, changed canonical inputs or projected source contexts refuse. Unknown region/layout uses the existing planner's explicit unknown_region_or_layout refusal. Source-image/address-frame and partial linked-owner requests are unsupported and refuse; absent candidate arrays are not complete-empty.",
+    "lifetime": "One synchronous operation owns selected Python rows and ctypes arrays, geometry policy bytes, native loaded original/policy and materialized instructions. Native source-plan globals borrow the ctypes arrays only until return; destruction detaches borrowed pointers. Allocation failure frees outputs and returns failure without changing accepted state. No protection or native result survives across independent requests. Operation-owned temporary policy bytes are compared with their canonical input before deletion after the native call; mutation refuses and native outputs are freed."
+  },
+  "cost_accounting": {
+    "admission": "Complete native discovery enumerates accepted references and runtime-domain expressions. Root binding traverses canonical family prefixes and ordered policy inputs once per complete capture. Its persisted report/certificate bytes are charged at admission/full-generation publication, not hidden in planning.",
+    "request": "Report and geometry are still read as complete collections; work grows with declared geometry/reference inventory and required bootstrap helper extent. Selected source payload follows requested-region candidates plus bootstrap comparison/continuation/helper cells. Unrelated code and owner payloads are forbidden in the bounded fixture controls.",
+    "native": "The shared existing native input path loads the complete canonical owner's original bytes; this retains input-size requested-byte growth even when selected accepted payload is flat. Mutable original/tool freshness remains independently charged by the existing frame and final guard.",
+    "limits": "Existing index maxima remain unchanged. Read-only checks demand nonzero measured reads and zero primary writes, rather than a positive write sample. Native request/byte counters and ctypes array bytes are measured; they are not peak live memory, total Python allocations, CPU-cache evidence or 250 ms qualification."
+  },
+  "retirement": "Append allocation_plan no longer attempts the retained whole-owner source_resource/renderer route. The default component handler and same C planner are unchanged. Cold nonnominal declaration conversion no longer requests a nonexistent nominal type family; nominal rows still require that authority.",
+  "gates": [
+    "Original retained_allocation_plan scenario through normal CLI/server: raw, canonical disk, unresolved pointer, actual base, invalid options, wrong overlay/partial linked owner, stale revision, unchanged export, cold reopen without analysis.",
+    "Raw code0/code64, disk code0/code64 and disk owner32: selected source cells only, no document/artifact/reanalysis, actual nonzero native and authenticated index accounting, unchanged index maxima and zero writes.",
+    "Independent complete-native equality for data pointers, actual CPU extension coordinates and numeric-immediate diagnostics; unrelated runtime-region payload is not consumed.",
+    "Missing coverage, changed accepted source, projected-context coverage, real same-size original mutation and moved HEAD refuse; independent annotation survives and permits a new current plan.",
+    "Native reserve faults fail cleanly and next request succeeds; exact held pin stays readable and cannot masquerade as a current result.",
+    "Same-size mutation of the actual temporary native policy file refuses after native execution, with unchanged HEAD and successful subsequent request; policy verification bytes are explicitly charged.",
+    "Independent native plus vasm exact raw and all-member disk frozen bytes; original native request/byte controls and original integrated requirements retained."
+  ],
+  "not_claimed": [
+    "Runtime allocation execution, source-image or address-frame planning, arbitrary contextual closure, incremental report freshness after selected semantic edits.",
+    "Constant work for unlimited region/reference/bootstrap fanout, zero-copy original input, Python/native peak memory or cache locality.",
+    "Live exact-total diagnostic equality, global latency qualification, machine execution, legacy reviewed-authority import/history migration, default adoption or replacement readiness."
+  ]
+}

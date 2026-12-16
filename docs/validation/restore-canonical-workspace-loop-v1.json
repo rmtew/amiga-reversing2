@@ -1,0 +1,1513 @@
+{
+  "commands": {
+    "frozen_raw": "RESTORE_UNIFIED_FINAL_VERIFY=1 PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_unified_source_session.py -k canonical-symbols-field-rename -q",
+    "paired": "RESTORE_CANONICAL_LOOP_RECEIPTS=/tmp/canonical-loop PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_unified_source_session.py::test_warm_canonical_workspace_loop -q",
+    "selected_controls": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_unified_source_session.py::test_outgoing_reference_rows_use_existing_selected_records tests/test_restore_unified_source_session.py::test_selected_outgoing_reference_refuses_stale_and_corrupt_inputs tests/test_restore_unified_source_session.py::test_selected_outgoing_reference_preserves_native_policy_binding -q"
+  },
+  "framework_base": "8e08dafdea1c44e6a1f0f65cac358d8e1b6aab3d",
+  "frozen_raw": {
+    "current_definition_identity": {
+      "backend_sha256": "a04d18b3b28e0517f0bd935dc0a6fce912f8d2899d62d236d163307ea28ea986",
+      "context": {
+        "entry_address": 4096,
+        "load_address": 4096,
+        "platform": "amiga-raw"
+      },
+      "input": {
+        "sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+        "size": 408
+      },
+      "member": "amiga_restore_contract_36ucgrl3",
+      "schema": "restore-current-definitions-review-v1"
+    },
+    "exact": true,
+    "framework_exact": true,
+    "frozen_revision": "f9eaa051b551fb2f276fbeff2be0178333fbd2b741ecf57b61ddea08dd5eeaaa",
+    "limit": "Public408byte raw frozen subject only; no disk/IPF or certification of later HEAD.",
+    "native_assembly_stage_seconds": 0.01795534900156781,
+    "oracle": {
+      "assembler_status": "accepted",
+      "comparison_level": "oracle.full_file_match",
+      "message": "oracle output matched original bytes",
+      "oracle_id": "vasm",
+      "output_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a"
+    },
+    "original_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+    "output_sha256": "c69f2fbf36058d4ffcf7abb7c874ac34812cfc082d68f60feebfe23aed91714a",
+    "receipt_id": "342b4fdb844a56f3564ef2bd7a5a18dd2ddd859bba0094737711475c56a92af6",
+    "receipt_sha256": "32f396bc393017634423a6ba930b51d080617c3bcccc743b84f0476686f738d8",
+    "source_sha256": "586c987ad6de8f5449f23fbcaf875520082661cfb99c8fca6479f985e8272a56",
+    "vasm_stage_seconds": 0.009705852018669248
+  },
+  "integrated_runs": 0,
+  "limits": [
+    "Single long-lived normal CLI/MCP process per cohort, not a new default; fresh CLI/startup gate remains",
+    "Foreground, current source and outgoing references separately meet existing250ms controls in this sample; total save/source/reference usability359/428ms median does not",
+    "Full authored policy binding still read; expression order/bucket metadata and policy work can grow; no all-input fixed-byte claim",
+    "namespace_keys observer counts all non-root MetadataMap keys, not only symbol spellings; selected_root_names counts returned policy-family names",
+    "No save-path, solver, durability, original/tool authority or final HEAD guard relaxed",
+    "Incoming/unanchored and unknown/interleaved reads retain complete scan; no new index/store/cache/command"
+  ],
+  "mechanism": "Coordinate-anchored outgoing canonical reads select existing source pages and expression buckets, resolve each native slot record and feed the same reference predicates. Native semantic policy binding, original/tool authentication and revision checks retained. Full reader for incoming/unanchored/unknown/interleaved representations.",
+  "native_backend_sha256": "a04d18b3b28e0517f0bd935dc0a6fce912f8d2899d62d236d163307ea28ea986",
+  "native_builds": 0,
+  "private_or_disk_media_runs": 0,
+  "process_accounting": {
+    "baseline": "1 pass/1 fail48.37s;64-owner warm reference read latency was the real red. One admission and one stdio process per cohort, four no-heavy timing cycles plus two work cycles; one independent clean oracle per cohort.",
+    "coordinate_red": "1 failure2.992s; forbidden whole-owner reader reached through normal CLI route.",
+    "final_pair_controls": "5 pass57.16s, includes paired clocks/work and reference/identity refusals.",
+    "first_selected": "1 pass4.33s differential code/nominal/data/interior and incoming completeness.",
+    "focused_qualification": "6 pass48.01s, including semantic boundedness, note/conflict and one frozen raw byte oracle.",
+    "full_safety_loops": 0,
+    "policy_red": "Deliberate stale-policy negative failed before the guard was restored; not counted as qualified green.",
+    "provisional_pair": "2 pass45.02s; scope/timing improvement, before review restored the complete semantic-policy guard."
+  },
+  "samples": {
+    "final": [
+      {
+        "first_authenticated_access_seconds": 0.0871955530019477,
+        "oracle_seconds": 2.457273004023591,
+        "receipt_sha256": "938083f020ff2d6749ccd26efe3eb32fc6367209e0f0cd25cbc01b3a058f128a",
+        "setup_seconds": 5.411651842994615,
+        "startup_seconds": 0.8862005489936564,
+        "summary": {
+          "completion_lag_seconds": {
+            "count": 4,
+            "max": 0.003548930020770058,
+            "median": 0.002866899987566285,
+            "min": 0.002468619990395382
+          },
+          "durable_seconds": {
+            "count": 4,
+            "max": 0.28858896699966863,
+            "median": 0.26645626898971386,
+            "min": 0.23860389698529616
+          },
+          "foreground_seconds": {
+            "count": 4,
+            "max": 0.09419763897312805,
+            "median": 0.092301011987729,
+            "min": 0.08106391099863686
+          },
+          "observed_durable_seconds": {
+            "count": 4,
+            "max": 0.29167020798195153,
+            "median": 0.2695570134965237,
+            "min": 0.24107251697569154
+          },
+          "projection_and_guard_seconds": {
+            "count": 4,
+            "max": 0.07698703798814677,
+            "median": 0.061197982999146916,
+            "min": 0.051866457011783496
+          },
+          "publication_seconds": {
+            "count": 4,
+            "max": 0.0759472560021095,
+            "median": 0.07201210199855268,
+            "min": 0.06921119301114231
+          },
+          "reference_readback_seconds": {
+            "count": 4,
+            "max": 0.064683167001931,
+            "median": 0.046940287997131236,
+            "min": 0.0443745760130696
+          },
+          "reference_usable_seconds": {
+            "count": 4,
+            "max": 0.4641015929810237,
+            "median": 0.35880330349027645,
+            "min": 0.3256233719876036
+          },
+          "selected_solver_seconds": {
+            "count": 4,
+            "max": 0.006813691987190396,
+            "median": 0.0016847054939717054,
+            "min": 0.0014232539979275316
+          },
+          "source_readback_seconds": {
+            "count": 4,
+            "max": 0.12363006299710833,
+            "median": 0.03783710949937813,
+            "min": 0.03323221899336204
+          },
+          "source_usable_seconds": {
+            "count": 4,
+            "max": 0.3994184259790927,
+            "median": 0.3118630154931452,
+            "min": 0.281248795974534
+          },
+          "worker_preparation_seconds": {
+            "count": 4,
+            "max": 0.08514539600582793,
+            "median": 0.06402501300908625,
+            "min": 0.058024180005304515
+          }
+        },
+        "timing_samples": [
+          {
+            "completion_lag_seconds": 0.003548930020770058,
+            "durable_seconds": 0.259776733990293,
+            "foreground_seconds": 0.0913765279983636,
+            "heavy_observer": false,
+            "iteration": 0,
+            "observed_durable_seconds": 0.26332566401106305,
+            "phase": "before-name",
+            "projection_and_guard_seconds": 0.051866457011783496,
+            "publication_seconds": 0.07128686798387207,
+            "queue_seconds": 0.00013599198427982628,
+            "reference_readback_seconds": 0.046882342983735725,
+            "reference_usable_seconds": 0.3457059469947126,
+            "request_count": 5,
+            "selected_solver_seconds": 0.006813691987190396,
+            "source_readback_seconds": 0.0354979399999138,
+            "source_usable_seconds": 0.29882360401097685,
+            "worker_preparation_seconds": 0.06645183701766655
+          },
+          {
+            "completion_lag_seconds": 0.0030812409822829068,
+            "durable_seconds": 0.28858896699966863,
+            "foreground_seconds": 0.0932254959770944,
+            "heavy_observer": false,
+            "iteration": 1,
+            "observed_durable_seconds": 0.29167020798195153,
+            "phase": "before-name",
+            "projection_and_guard_seconds": 0.06651383501593955,
+            "publication_seconds": 0.0759472560021095,
+            "queue_seconds": 0.00011242600157856941,
+            "reference_readback_seconds": 0.046998233010526747,
+            "reference_usable_seconds": 0.3719006599858403,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0016581199888605624,
+            "source_readback_seconds": 0.03323221899336204,
+            "source_usable_seconds": 0.3249024269753136,
+            "worker_preparation_seconds": 0.08514539600582793
+          },
+          {
+            "completion_lag_seconds": 0.002468619990395382,
+            "durable_seconds": 0.23860389698529616,
+            "foreground_seconds": 0.08106391099863686,
+            "heavy_observer": false,
+            "iteration": 0,
+            "observed_durable_seconds": 0.24107251697569154,
+            "phase": "after-name",
+            "projection_and_guard_seconds": 0.05588213098235428,
+            "publication_seconds": 0.06921119301114231,
+            "queue_seconds": 0.0001005060039460659,
+            "reference_readback_seconds": 0.0443745760130696,
+            "reference_usable_seconds": 0.3256233719876036,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0017112909990828484,
+            "source_readback_seconds": 0.04017627899884246,
+            "source_usable_seconds": 0.281248795974534,
+            "worker_preparation_seconds": 0.058024180005304515
+          },
+          {
+            "completion_lag_seconds": 0.002652558992849663,
+            "durable_seconds": 0.27313580398913473,
+            "foreground_seconds": 0.09419763897312805,
+            "heavy_observer": false,
+            "iteration": 1,
+            "observed_durable_seconds": 0.2757883629819844,
+            "phase": "after-name",
+            "projection_and_guard_seconds": 0.07698703798814677,
+            "publication_seconds": 0.07273733601323329,
+            "queue_seconds": 0.00010070801363326609,
+            "reference_readback_seconds": 0.064683167001931,
+            "reference_usable_seconds": 0.4641015929810237,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0014232539979275316,
+            "source_readback_seconds": 0.12363006299710833,
+            "source_usable_seconds": 0.3994184259790927,
+            "worker_preparation_seconds": 0.061598189000505954
+          }
+        ],
+        "unrelated_routines": 0,
+        "work_samples": [
+          {
+            "enumeration": {
+              "interpret": {
+                "namespace_keys": 4,
+                "root_keys": 0,
+                "selected_root_names": 23
+              },
+              "query": {
+                "namespace_keys": 6,
+                "root_keys": 0,
+                "selected_root_names": 23
+              },
+              "state": {
+                "namespace_keys": 30,
+                "root_keys": 0,
+                "selected_root_names": 197
+              }
+            },
+            "materialization": {},
+            "operations": {
+              "canonical_loop_before-name_2:inspect": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 190,
+                "native_tool_auth_read_bytes": 57821024,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 135204,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 58963
+              },
+              "canonical_loop_before-name_2:interpret": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 89,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 67538,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 29457
+              },
+              "canonical_loop_before-name_2:other": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": null,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              },
+              "canonical_loop_before-name_2:query": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 476,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 180738,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 76139
+              },
+              "canonical_loop_before-name_2:semantic_job": {
+                "exclusive_lock_held_seconds": 0.04131430701818317,
+                "filesystem_file_syncs": 38,
+                "immutable_objects_created": 36,
+                "index_node_lookups": 3051,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": 14455256,
+                "object_hash_bytes": 323687,
+                "object_hash_bytes_under_lock": 178123,
+                "object_json_bytes_parsed": 116683
+              },
+              "canonical_loop_before-name_2:state": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": 0,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              }
+            },
+            "phase": "before-name"
+          },
+          {
+            "enumeration": {
+              "interpret": {
+                "namespace_keys": 3,
+                "root_keys": 0,
+                "selected_root_names": 52
+              },
+              "query": {
+                "namespace_keys": 5,
+                "root_keys": 0,
+                "selected_root_names": 23
+              },
+              "state": {
+                "namespace_keys": 26,
+                "root_keys": 0,
+                "selected_root_names": 168
+              }
+            },
+            "materialization": {},
+            "operations": {
+              "canonical_loop_after-name_2:inspect": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 190,
+                "native_tool_auth_read_bytes": 57821024,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 135196,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 58960
+              },
+              "canonical_loop_after-name_2:interpret": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 89,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 67538,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 29457
+              },
+              "canonical_loop_after-name_2:other": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": null,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              },
+              "canonical_loop_after-name_2:query": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 465,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 173896,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 72768
+              },
+              "canonical_loop_after-name_2:semantic_job": {
+                "exclusive_lock_held_seconds": 0.03915245400276035,
+                "filesystem_file_syncs": 38,
+                "immutable_objects_created": 36,
+                "index_node_lookups": 2996,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": 14455256,
+                "object_hash_bytes": 316906,
+                "object_hash_bytes_under_lock": 174763,
+                "object_json_bytes_parsed": 113310
+              },
+              "canonical_loop_after-name_2:state": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": 0,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              }
+            },
+            "phase": "after-name"
+          }
+        ]
+      },
+      {
+        "first_authenticated_access_seconds": 0.04470814298838377,
+        "oracle_seconds": 4.851392836018931,
+        "receipt_sha256": "40d2f6ec6c19fed01f251cf8bf7d8486219383e1fa7d30e879621921f74d3f8f",
+        "setup_seconds": 16.526430919999257,
+        "startup_seconds": 1.1091088429966476,
+        "summary": {
+          "completion_lag_seconds": {
+            "count": 4,
+            "max": 0.0025825850025285035,
+            "median": 0.002386552994721569,
+            "min": 0.002294044999871403
+          },
+          "durable_seconds": {
+            "count": 4,
+            "max": 0.3247080630098935,
+            "median": 0.2769620885082986,
+            "min": 0.2334188070090022
+          },
+          "foreground_seconds": {
+            "count": 4,
+            "max": 0.18606342101702467,
+            "median": 0.14471275350661017,
+            "min": 0.10849740300909616
+          },
+          "observed_durable_seconds": {
+            "count": 4,
+            "max": 0.327290648012422,
+            "median": 0.2793077280075522,
+            "min": 0.23579467899980955
+          },
+          "projection_and_guard_seconds": {
+            "count": 4,
+            "max": 0.05725914001232013,
+            "median": 0.048852498512133025,
+            "min": 0.04428977900533937
+          },
+          "publication_seconds": {
+            "count": 4,
+            "max": 0.07092233200091869,
+            "median": 0.06540946899622213,
+            "min": 0.058734830003231764
+          },
+          "reference_readback_seconds": {
+            "count": 4,
+            "max": 0.13721964898286387,
+            "median": 0.08277548299520276,
+            "min": 0.05966417898889631
+          },
+          "reference_usable_seconds": {
+            "count": 4,
+            "max": 0.5672826349909883,
+            "median": 0.42781306100368965,
+            "min": 0.33946705199196003
+          },
+          "selected_solver_seconds": {
+            "count": 4,
+            "max": 0.0015330819878727198,
+            "median": 0.001282057011849247,
+            "min": 0.0012022760056424886
+          },
+          "source_readback_seconds": {
+            "count": 4,
+            "max": 0.10948037501657382,
+            "median": 0.06611724098911509,
+            "min": 0.03652537500602193
+          },
+          "source_usable_seconds": {
+            "count": 4,
+            "max": 0.4300629860081244,
+            "median": 0.348778987507103,
+            "min": 0.2723200540058315
+          },
+          "worker_preparation_seconds": {
+            "count": 4,
+            "max": 0.08566656400216743,
+            "median": 0.05778458349232096,
+            "min": 0.05585793999489397
+          }
+        },
+        "timing_samples": [
+          {
+            "completion_lag_seconds": 0.002397233998635784,
+            "durable_seconds": 0.23563561102491803,
+            "foreground_seconds": 0.10858395200921223,
+            "heavy_observer": false,
+            "iteration": 0,
+            "observed_durable_seconds": 0.23803284502355382,
+            "phase": "before-name",
+            "projection_and_guard_seconds": 0.04571844401652925,
+            "publication_seconds": 0.058734830003231764,
+            "queue_seconds": 0.00012546699144877493,
+            "reference_readback_seconds": 0.05966417898889631,
+            "reference_usable_seconds": 0.3425122780026868,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0012022760056424886,
+            "source_readback_seconds": 0.04481525399023667,
+            "source_usable_seconds": 0.2828480990137905,
+            "worker_preparation_seconds": 0.05744746999698691
+          },
+          {
+            "completion_lag_seconds": 0.0025825850025285035,
+            "durable_seconds": 0.3247080630098935,
+            "foreground_seconds": 0.18606342101702467,
+            "heavy_observer": false,
+            "iteration": 1,
+            "observed_durable_seconds": 0.327290648012422,
+            "phase": "before-name",
+            "projection_and_guard_seconds": 0.05725914001232013,
+            "publication_seconds": 0.07092233200091869,
+            "queue_seconds": 0.0001269129861611873,
+            "reference_readback_seconds": 0.09840396800427698,
+            "reference_usable_seconds": 0.5131138440046925,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0015330819878727198,
+            "source_readback_seconds": 0.08741922798799351,
+            "source_usable_seconds": 0.41470987600041553,
+            "worker_preparation_seconds": 0.08566656400216743
+          },
+          {
+            "completion_lag_seconds": 0.0023758719908073545,
+            "durable_seconds": 0.2334188070090022,
+            "foreground_seconds": 0.10849740300909616,
+            "heavy_observer": false,
+            "iteration": 0,
+            "observed_durable_seconds": 0.23579467899980955,
+            "phase": "after-name",
+            "projection_and_guard_seconds": 0.04428977900533937,
+            "publication_seconds": 0.06437118700705469,
+            "queue_seconds": 0.00010091500007547438,
+            "reference_readback_seconds": 0.06714699798612855,
+            "reference_usable_seconds": 0.33946705199196003,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0012510890082921833,
+            "source_readback_seconds": 0.03652537500602193,
+            "source_usable_seconds": 0.2723200540058315,
+            "worker_preparation_seconds": 0.058121696987655014
+          },
+          {
+            "completion_lag_seconds": 0.002294044999871403,
+            "durable_seconds": 0.3182885659916792,
+            "foreground_seconds": 0.18084155500400811,
+            "heavy_observer": false,
+            "iteration": 1,
+            "observed_durable_seconds": 0.3205826109915506,
+            "phase": "after-name",
+            "projection_and_guard_seconds": 0.0519865530077368,
+            "publication_seconds": 0.06644775098538958,
+            "queue_seconds": 7.324098260141909e-05,
+            "reference_readback_seconds": 0.13721964898286387,
+            "reference_usable_seconds": 0.5672826349909883,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0013130250154063106,
+            "source_readback_seconds": 0.10948037501657382,
+            "source_usable_seconds": 0.4300629860081244,
+            "worker_preparation_seconds": 0.05585793999489397
+          }
+        ],
+        "unrelated_routines": 64,
+        "work_samples": [
+          {
+            "enumeration": {
+              "interpret": {
+                "namespace_keys": 10,
+                "root_keys": 0,
+                "selected_root_names": 52
+              },
+              "query": {
+                "namespace_keys": 6,
+                "root_keys": 0,
+                "selected_root_names": 23
+              },
+              "state": {
+                "namespace_keys": 24,
+                "root_keys": 0,
+                "selected_root_names": 168
+              }
+            },
+            "materialization": {},
+            "operations": {
+              "canonical_loop_before-name_2:inspect": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 190,
+                "native_tool_auth_read_bytes": 57821024,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 135208,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 59725
+              },
+              "canonical_loop_before-name_2:interpret": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 89,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 67540,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 29457
+              },
+              "canonical_loop_before-name_2:other": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": null,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              },
+              "canonical_loop_before-name_2:query": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 476,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 213040,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 92945
+              },
+              "canonical_loop_before-name_2:semantic_job": {
+                "exclusive_lock_held_seconds": 0.04206498397979885,
+                "filesystem_file_syncs": 38,
+                "immutable_objects_created": 36,
+                "index_node_lookups": 3051,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": 14455256,
+                "object_hash_bytes": 323701,
+                "object_hash_bytes_under_lock": 178133,
+                "object_json_bytes_parsed": 122074
+              },
+              "canonical_loop_before-name_2:state": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": 0,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              }
+            },
+            "phase": "before-name"
+          },
+          {
+            "enumeration": {
+              "interpret": {
+                "namespace_keys": 15,
+                "root_keys": 0,
+                "selected_root_names": 133
+              },
+              "query": {
+                "namespace_keys": 5,
+                "root_keys": 0,
+                "selected_root_names": 23
+              },
+              "state": {
+                "namespace_keys": 14,
+                "root_keys": 0,
+                "selected_root_names": 87
+              }
+            },
+            "materialization": {},
+            "operations": {
+              "canonical_loop_after-name_2:inspect": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 190,
+                "native_tool_auth_read_bytes": 57821024,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 135200,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 59722
+              },
+              "canonical_loop_after-name_2:interpret": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 89,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 67540,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 29457
+              },
+              "canonical_loop_after-name_2:other": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": null,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              },
+              "canonical_loop_after-name_2:query": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 465,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 206198,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 89574
+              },
+              "canonical_loop_after-name_2:semantic_job": {
+                "exclusive_lock_held_seconds": 0.039198079000925645,
+                "filesystem_file_syncs": 38,
+                "immutable_objects_created": 36,
+                "index_node_lookups": 2996,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": 14455256,
+                "object_hash_bytes": 316920,
+                "object_hash_bytes_under_lock": 174773,
+                "object_json_bytes_parsed": 118767
+              },
+              "canonical_loop_after-name_2:state": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": 0,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              }
+            },
+            "phase": "after-name"
+          }
+        ]
+      }
+    ],
+    "red": [
+      {
+        "first_authenticated_access_seconds": 0.0998775020125322,
+        "oracle_seconds": 2.1088126710092183,
+        "receipt_sha256": "7a9a132ceed5f13bb81f90411a78bed41497ee284847e6226022a6bba74a68df",
+        "setup_seconds": 4.228753100993345,
+        "startup_seconds": 1.163197507004952,
+        "summary": {
+          "completion_lag_seconds": {
+            "count": 4,
+            "max": 0.0034645819978322834,
+            "median": 0.00295560150698293,
+            "min": 0.002774560998659581
+          },
+          "durable_seconds": {
+            "count": 4,
+            "max": 0.2547602109843865,
+            "median": 0.24334367300616577,
+            "min": 0.22415911901043728
+          },
+          "foreground_seconds": {
+            "count": 4,
+            "max": 0.10393633000785485,
+            "median": 0.08892327451030724,
+            "min": 0.08180714098853059
+          },
+          "observed_durable_seconds": {
+            "count": 4,
+            "max": 0.25769378698896617,
+            "median": 0.24621976701018866,
+            "min": 0.22762370100826956
+          },
+          "projection_and_guard_seconds": {
+            "count": 4,
+            "max": 0.05621427600272,
+            "median": 0.04830206850601826,
+            "min": 0.04450723499758169
+          },
+          "publication_seconds": {
+            "count": 4,
+            "max": 0.06429439099156298,
+            "median": 0.062311939502251334,
+            "min": 0.06176986399805173
+          },
+          "reference_readback_seconds": {
+            "count": 4,
+            "max": 0.16823949699755758,
+            "median": 0.16052761698665563,
+            "min": 0.15596064901910722
+          },
+          "reference_usable_seconds": {
+            "count": 4,
+            "max": 0.4650765559927095,
+            "median": 0.4433334630157333,
+            "min": 0.42769951099762693
+          },
+          "selected_solver_seconds": {
+            "count": 4,
+            "max": 0.0019058799953199923,
+            "median": 0.001263992497115396,
+            "min": 0.001117669977247715
+          },
+          "source_readback_seconds": {
+            "count": 4,
+            "max": 0.04332658101338893,
+            "median": 0.038784086995292455,
+            "min": 0.03553583601024002
+          },
+          "source_usable_seconds": {
+            "count": 4,
+            "max": 0.2968370589951519,
+            "median": 0.28320013600750826,
+            "min": 0.2709502820216585
+          },
+          "worker_preparation_seconds": {
+            "count": 4,
+            "max": 0.07319102200563066,
+            "median": 0.06622719251026865,
+            "min": 0.05448112901649438
+          }
+        },
+        "timing_samples": [
+          {
+            "completion_lag_seconds": 0.002774560998659581,
+            "durable_seconds": 0.25164270499954,
+            "foreground_seconds": 0.08180714098853059,
+            "heavy_observer": false,
+            "iteration": 0,
+            "observed_durable_seconds": 0.2544172659981996,
+            "phase": "before-name",
+            "projection_and_guard_seconds": 0.05621427600272,
+            "publication_seconds": 0.06217417400330305,
+            "queue_seconds": 0.004168355982983485,
+            "reference_readback_seconds": 0.16430600499734282,
+            "reference_usable_seconds": 0.4542591070057824,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0019058799953199923,
+            "source_readback_seconds": 0.03553583601024002,
+            "source_usable_seconds": 0.2899531020084396,
+            "worker_preparation_seconds": 0.06824429001426324
+          },
+          {
+            "completion_lag_seconds": 0.0029776270093861967,
+            "durable_seconds": 0.23504464101279154,
+            "foreground_seconds": 0.10393633000785485,
+            "heavy_observer": false,
+            "iteration": 1,
+            "observed_durable_seconds": 0.23802226802217774,
+            "phase": "before-name",
+            "projection_and_guard_seconds": 0.04987624200293794,
+            "publication_seconds": 0.06176986399805173,
+            "queue_seconds": 9.540800238028169e-05,
+            "reference_readback_seconds": 0.15596064901910722,
+            "reference_usable_seconds": 0.43240781902568415,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0012354229984339327,
+            "source_readback_seconds": 0.038424901984399185,
+            "source_usable_seconds": 0.2764471700065769,
+            "worker_preparation_seconds": 0.06421009500627406
+          },
+          {
+            "completion_lag_seconds": 0.0034645819978322834,
+            "durable_seconds": 0.22415911901043728,
+            "foreground_seconds": 0.08767731001717038,
+            "heavy_observer": false,
+            "iteration": 0,
+            "observed_durable_seconds": 0.22762370100826956,
+            "phase": "after-name",
+            "projection_and_guard_seconds": 0.04450723499758169,
+            "publication_seconds": 0.06244970500119962,
+            "queue_seconds": 0.0001417339954059571,
+            "reference_readback_seconds": 0.15674922897596844,
+            "reference_usable_seconds": 0.42769951099762693,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0012925619957968593,
+            "source_readback_seconds": 0.04332658101338893,
+            "source_usable_seconds": 0.2709502820216585,
+            "worker_preparation_seconds": 0.05448112901649438
+          },
+          {
+            "completion_lag_seconds": 0.0029335760045796633,
+            "durable_seconds": 0.2547602109843865,
+            "foreground_seconds": 0.09016923900344409,
+            "heavy_observer": false,
+            "iteration": 1,
+            "observed_durable_seconds": 0.25769378698896617,
+            "phase": "after-name",
+            "projection_and_guard_seconds": 0.046727895009098575,
+            "publication_seconds": 0.06429439099156298,
+            "queue_seconds": 0.0037003490142524242,
+            "reference_readback_seconds": 0.16823949699755758,
+            "reference_usable_seconds": 0.4650765559927095,
+            "request_count": 5,
+            "selected_solver_seconds": 0.001117669977247715,
+            "source_readback_seconds": 0.039143272006185725,
+            "source_usable_seconds": 0.2968370589951519,
+            "worker_preparation_seconds": 0.07319102200563066
+          }
+        ],
+        "unrelated_routines": 0,
+        "work_samples": [
+          {
+            "enumeration": {
+              "interpret": {
+                "namespace_keys": 20,
+                "root_keys": 0
+              },
+              "query": {
+                "namespace_keys": 390,
+                "root_keys": 176
+              },
+              "state": {
+                "namespace_keys": 14,
+                "root_keys": 0
+              }
+            },
+            "materialization": {
+              "query": {
+                "documents": 1,
+                "source_units": 71
+              }
+            },
+            "operations": {
+              "canonical_loop_before-name_2:inspect": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 190,
+                "native_tool_auth_read_bytes": 57821024,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 135204,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 58963
+              },
+              "canonical_loop_before-name_2:interpret": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 89,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 67538,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 29457
+              },
+              "canonical_loop_before-name_2:other": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": null,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              },
+              "canonical_loop_before-name_2:query": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 6482,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 834736,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 239407
+              },
+              "canonical_loop_before-name_2:semantic_job": {
+                "exclusive_lock_held_seconds": 0.057097586017334834,
+                "filesystem_file_syncs": 38,
+                "immutable_objects_created": 36,
+                "index_node_lookups": 3051,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": 14455256,
+                "object_hash_bytes": 323687,
+                "object_hash_bytes_under_lock": 178123,
+                "object_json_bytes_parsed": 116683
+              },
+              "canonical_loop_before-name_2:state": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": 0,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              }
+            },
+            "phase": "before-name"
+          },
+          {
+            "enumeration": {
+              "interpret": {
+                "namespace_keys": 2,
+                "root_keys": 0
+              },
+              "query": {
+                "namespace_keys": 387,
+                "root_keys": 176
+              },
+              "state": {
+                "namespace_keys": 27,
+                "root_keys": 0
+              }
+            },
+            "materialization": {
+              "query": {
+                "documents": 1,
+                "source_units": 71
+              }
+            },
+            "operations": {
+              "canonical_loop_after-name_2:inspect": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 190,
+                "native_tool_auth_read_bytes": 57821024,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 135196,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 58960
+              },
+              "canonical_loop_after-name_2:interpret": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 89,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 67538,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 29457
+              },
+              "canonical_loop_after-name_2:other": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": null,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              },
+              "canonical_loop_after-name_2:query": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 6449,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 827911,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 236042
+              },
+              "canonical_loop_after-name_2:semantic_job": {
+                "exclusive_lock_held_seconds": 0.04068222700152546,
+                "filesystem_file_syncs": 38,
+                "immutable_objects_created": 36,
+                "index_node_lookups": 2996,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": 14455256,
+                "object_hash_bytes": 316906,
+                "object_hash_bytes_under_lock": 174763,
+                "object_json_bytes_parsed": 113310
+              },
+              "canonical_loop_after-name_2:state": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": 0,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              }
+            },
+            "phase": "after-name"
+          }
+        ]
+      },
+      {
+        "first_authenticated_access_seconds": 0.04997025601915084,
+        "oracle_seconds": 3.9140089320135303,
+        "receipt_sha256": "44f1704503ca25abf8d0f3e2c2d29674020c3f646c5445f8bd3885dca367a822",
+        "setup_seconds": 14.55290837699431,
+        "startup_seconds": 0.9582205339975189,
+        "summary": {
+          "completion_lag_seconds": {
+            "count": 4,
+            "max": 0.0037317699752748013,
+            "median": 0.0031894980056677014,
+            "min": 0.0029027799901086837
+          },
+          "durable_seconds": {
+            "count": 4,
+            "max": 0.3526203319779597,
+            "median": 0.28289440349908546,
+            "min": 0.21734961101901717
+          },
+          "foreground_seconds": {
+            "count": 4,
+            "max": 0.13923778498428874,
+            "median": 0.10805231500125956,
+            "min": 0.08221035901806317
+          },
+          "observed_durable_seconds": {
+            "count": 4,
+            "max": 0.3559903540008236,
+            "median": 0.2862116784817772,
+            "min": 0.22035858500748873
+          },
+          "projection_and_guard_seconds": {
+            "count": 4,
+            "max": 0.0920083049859386,
+            "median": 0.05104317249788437,
+            "min": 0.04426394298207015
+          },
+          "publication_seconds": {
+            "count": 4,
+            "max": 0.10727754299296066,
+            "median": 0.06816520400752779,
+            "min": 0.0568377640156541
+          },
+          "reference_readback_seconds": {
+            "count": 4,
+            "max": 0.8400524199823849,
+            "median": 0.7562661565025337,
+            "min": 0.5696911539998837
+          },
+          "reference_usable_seconds": {
+            "count": 4,
+            "max": 1.1447777439898346,
+            "median": 1.1017473224928835,
+            "min": 0.9691169869911391
+          },
+          "selected_solver_seconds": {
+            "count": 4,
+            "max": 0.001949060009792447,
+            "median": 0.001542819503811188,
+            "min": 0.0011662290198728442
+          },
+          "source_readback_seconds": {
+            "count": 4,
+            "max": 0.09100693700020202,
+            "median": 0.0559493885084521,
+            "min": 0.043435478990431875
+          },
+          "source_usable_seconds": {
+            "count": 4,
+            "max": 0.42440175797673874,
+            "median": 0.3477615589945344,
+            "min": 0.2751886130135972
+          },
+          "worker_preparation_seconds": {
+            "count": 4,
+            "max": 0.09187037899391726,
+            "median": 0.06290783100121189,
+            "min": 0.057068588997935876
+          }
+        },
+        "timing_samples": [
+          {
+            "completion_lag_seconds": 0.0029027799901086837,
+            "durable_seconds": 0.236125755996909,
+            "foreground_seconds": 0.08856144000310451,
+            "heavy_observer": false,
+            "iteration": 0,
+            "observed_durable_seconds": 0.23902853598701768,
+            "phase": "before-name",
+            "projection_and_guard_seconds": 0.04948543300270103,
+            "publication_seconds": 0.05796934699174017,
+            "queue_seconds": 7.490001735277474e-05,
+            "reference_readback_seconds": 0.7921563269919716,
+            "reference_usable_seconds": 1.088253611989785,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0014659459993708879,
+            "source_readback_seconds": 0.05706874901079573,
+            "source_usable_seconds": 0.2960972849978134,
+            "worker_preparation_seconds": 0.06687729200348258
+          },
+          {
+            "completion_lag_seconds": 0.0030089739884715527,
+            "durable_seconds": 0.21734961101901717,
+            "foreground_seconds": 0.08221035901806317,
+            "heavy_observer": false,
+            "iteration": 1,
+            "observed_durable_seconds": 0.22035858500748873,
+            "phase": "before-name",
+            "projection_and_guard_seconds": 0.04426394298207015,
+            "publication_seconds": 0.0568377640156541,
+            "queue_seconds": 7.044998346827924e-05,
+            "reference_readback_seconds": 0.8400524199823849,
+            "reference_usable_seconds": 1.115241032995982,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0011662290198728442,
+            "source_readback_seconds": 0.05483002800610848,
+            "source_usable_seconds": 0.2751886130135972,
+            "worker_preparation_seconds": 0.057068588997935876
+          },
+          {
+            "completion_lag_seconds": 0.0037317699752748013,
+            "durable_seconds": 0.3296630510012619,
+            "foreground_seconds": 0.13923778498428874,
+            "heavy_observer": false,
+            "iteration": 0,
+            "observed_durable_seconds": 0.3333948209765367,
+            "phase": "after-name",
+            "projection_and_guard_seconds": 0.05260091199306771,
+            "publication_seconds": 0.07836106102331541,
+            "queue_seconds": 0.0005948150064796209,
+            "reference_readback_seconds": 0.7203759860130958,
+            "reference_usable_seconds": 1.1447777439898346,
+            "request_count": 5,
+            "selected_solver_seconds": 0.0016196930082514882,
+            "source_readback_seconds": 0.09100693700020202,
+            "source_usable_seconds": 0.42440175797673874,
+            "worker_preparation_seconds": 0.09187037899391726
+          },
+          {
+            "completion_lag_seconds": 0.00337002202286385,
+            "durable_seconds": 0.3526203319779597,
+            "foreground_seconds": 0.1275431899994146,
+            "heavy_observer": false,
+            "iteration": 1,
+            "observed_durable_seconds": 0.3559903540008236,
+            "phase": "after-name",
+            "projection_and_guard_seconds": 0.0920083049859386,
+            "publication_seconds": 0.10727754299296066,
+            "queue_seconds": 0.00013400200987234712,
+            "reference_readback_seconds": 0.5696911539998837,
+            "reference_usable_seconds": 0.9691169869911391,
+            "request_count": 5,
+            "selected_solver_seconds": 0.001949060009792447,
+            "source_readback_seconds": 0.043435478990431875,
+            "source_usable_seconds": 0.39942583299125545,
+            "worker_preparation_seconds": 0.0589383699989412
+          }
+        ],
+        "unrelated_routines": 64,
+        "work_samples": [
+          {
+            "enumeration": {
+              "interpret": {
+                "namespace_keys": 10,
+                "root_keys": 0
+              },
+              "query": {
+                "namespace_keys": 1608,
+                "root_keys": 432
+              },
+              "state": {
+                "namespace_keys": 24,
+                "root_keys": 0
+              }
+            },
+            "materialization": {
+              "query": {
+                "documents": 1,
+                "source_units": 200
+              }
+            },
+            "operations": {
+              "canonical_loop_before-name_2:inspect": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 190,
+                "native_tool_auth_read_bytes": 57821024,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 135208,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 59725
+              },
+              "canonical_loop_before-name_2:interpret": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 89,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 67540,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 29457
+              },
+              "canonical_loop_before-name_2:other": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": null,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              },
+              "canonical_loop_before-name_2:query": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 27532,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 2579232,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 1222848
+              },
+              "canonical_loop_before-name_2:semantic_job": {
+                "exclusive_lock_held_seconds": 0.1837262409972027,
+                "filesystem_file_syncs": 38,
+                "immutable_objects_created": 36,
+                "index_node_lookups": 3051,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": 14455256,
+                "object_hash_bytes": 323701,
+                "object_hash_bytes_under_lock": 178133,
+                "object_json_bytes_parsed": 122074
+              },
+              "canonical_loop_before-name_2:state": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": 0,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              }
+            },
+            "phase": "before-name"
+          },
+          {
+            "enumeration": {
+              "interpret": {
+                "namespace_keys": 3,
+                "root_keys": 0
+              },
+              "query": {
+                "namespace_keys": 1605,
+                "root_keys": 432
+              },
+              "state": {
+                "namespace_keys": 26,
+                "root_keys": 0
+              }
+            },
+            "materialization": {
+              "query": {
+                "documents": 1,
+                "source_units": 200
+              }
+            },
+            "operations": {
+              "canonical_loop_after-name_2:inspect": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 190,
+                "native_tool_auth_read_bytes": 57821024,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 135200,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 59722
+              },
+              "canonical_loop_after-name_2:interpret": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 89,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 67540,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 29457
+              },
+              "canonical_loop_after-name_2:other": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": null,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              },
+              "canonical_loop_after-name_2:query": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": 27499,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": 2572407,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": 1219370
+              },
+              "canonical_loop_after-name_2:semantic_job": {
+                "exclusive_lock_held_seconds": 0.04036483701202087,
+                "filesystem_file_syncs": 38,
+                "immutable_objects_created": 36,
+                "index_node_lookups": 2996,
+                "native_tool_auth_read_bytes": 28910512,
+                "native_tool_auth_read_bytes_under_lock": 14455256,
+                "object_hash_bytes": 316920,
+                "object_hash_bytes_under_lock": 174773,
+                "object_json_bytes_parsed": 118767
+              },
+              "canonical_loop_after-name_2:state": {
+                "exclusive_lock_held_seconds": null,
+                "filesystem_file_syncs": null,
+                "immutable_objects_created": null,
+                "index_node_lookups": null,
+                "native_tool_auth_read_bytes": 0,
+                "native_tool_auth_read_bytes_under_lock": null,
+                "object_hash_bytes": null,
+                "object_hash_bytes_under_lock": null,
+                "object_json_bytes_parsed": null
+              }
+            },
+            "phase": "after-name"
+          }
+        ]
+      }
+    ]
+  },
+  "schema": "restore-canonical-workspace-loop-v1",
+  "source_pins": {
+    "amiga_reversing/disasm/restoration_current.py": "e78fb398af5cde99b8a9f5b92d666f796a8fd14870061c96de4ea975d93adc91",
+    "amiga_reversing/tools/source_symbol_program.py": "35d0852f626c940171bef96bc9a36fd8fc68c98edfd73f5c99db7c4ddd25eb87",
+    "tests/restore_workflow/persistent_session.py": "e9b21243d7ebb075cb9d3a2f433b073f7c6cca240268b8ed8e6311175d6487b9",
+    "tests/test_restore_unified_source_session.py": "d1bb4eb96cf75d8586d4a7a018974536537298e76d690f20820b3b96b951a6d1"
+  },
+  "status": "warm_component_latency_and_selected_reference_scope_pass_end_to_end250ms_open",
+  "tests": {
+    "restore-canonical-loop-final": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "6e1977916862434a8b4923ecec83938f56485e18b794b932a59abf860b415580",
+      "skipped": "0",
+      "tests": "5",
+      "time": "57.154"
+    },
+    "restore-canonical-loop-green": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "8de55a2fd6bcc59f9b1261f0462d5ad6edbc17fe7cb22efc24dc3fce550a8fbe",
+      "skipped": "0",
+      "tests": "2",
+      "time": "45.018"
+    },
+    "restore-canonical-loop-qualified": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "fbf18d3108fa20d6d9a4f00b397939776b8dd7840b50d3bf1cc9265a5ea17d15",
+      "skipped": "0",
+      "tests": "6",
+      "time": "48.011"
+    },
+    "restore-canonical-loop-red": {
+      "errors": "0",
+      "failures": "1",
+      "sha256": "f3f79ec132f404227aa08cc1fc503d70a0b68327cac0e4c0b2c96ade25f8250e",
+      "skipped": "0",
+      "tests": "2",
+      "time": "48.373"
+    },
+    "restore-canonical-outgoing-green": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "e68cd0ffd4d4650c9b7cd01f55ac73e1a91deea9d0ce6b10abb6d93ad8350b30",
+      "skipped": "0",
+      "tests": "1",
+      "time": "4.328"
+    },
+    "restore-canonical-outgoing-policy-red": {
+      "errors": "0",
+      "failures": "1",
+      "sha256": "7a5252dc1d209e9eb4498fa698429104f6a54389944b9f41b7c2215be4306478",
+      "skipped": "0",
+      "tests": "1",
+      "time": "3.026"
+    },
+    "restore-canonical-outgoing-red": {
+      "errors": "0",
+      "failures": "1",
+      "sha256": "0588d0eae967ae322dbb7664d5a601846811b022bd2867c6b8424055877a3045",
+      "skipped": "0",
+      "tests": "1",
+      "time": "2.992"
+    },
+    "restore-canonical-outgoing-safety": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "cf83cb0f641f0cc82fab994eac72baa460cce55990f6d2e3db11238d44d0c71a",
+      "skipped": "0",
+      "tests": "3",
+      "time": "11.244"
+    }
+  }
+}

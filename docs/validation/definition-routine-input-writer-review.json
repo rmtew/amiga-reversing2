@@ -1,0 +1,204 @@
+{
+  "schema": "restore-current-routine-input-writer-validation-v1",
+  "parent_commit": "692a3d54834d28e2d9d5ee35b1713a24c8e10777",
+  "scope": {
+    "review_only": true,
+    "production_defaults_main_and_targets_changed": false,
+    "new_service_or_cli_flags": false,
+    "original_payloads_or_generated_source_persisted_in_checkpoint": false,
+    "global_type_or_alias_edit": false
+  },
+  "implementation": {
+    "entry_points": [
+      "CurrentDefinitions.set_routine_source_inputs",
+      "CurrentDefinitions.reset_routine_source_inputs",
+      "existing definition_edit_session JSON-lines route"
+    ],
+    "authority": "Flat current source definitions plus explicit source_routine_inputs transformation definitions and authenticated original. No journal, native arena, value cache, source planner, generated listing or whole-member solve is needed by this writer.",
+    "native": "Decode only the admitted bounded instructions, supply accepted nominal entry roles to the shared routine-input provider, run the existing scalar/typed solver for baseline ownership and requested interpretation, and use the existing field resolver and source instruction codec. The native duration includes both local solves; native_nodes/native_visits describe the requested solve only.",
+    "admission": "Fixed A0-A6 nominal roles already admitted at the routine root; exact BYTE/WORD receiver fields; contiguous accepted local control with an ordinary PC-only return. All memory operands need baseline field ownership. Calls, exposed interior entries/labels, pointer/long/index/stack accesses, address-register changes, competing manual/source expressions, missing ownership and unsupported entry domains refuse. Role subsets only: new layouts or different input types require wider admission.",
+    "reconciliation": "Change only owned operand bindings, their exact existing global expression rows, selected instruction definitions and one current source-input transform. Keep field declarations/imports, unrelated source, types, labels, facts and assets. Retain only bounded baseline/current definitions and small expression positions as transformation provenance; not an operation history or whole-program analysis cache.",
+    "atomicity": "Existing object -> manifest -> HEAD writer; exact-parent check under lock, authenticated original/tool/component bytes, stale source/type/control/expression dependency refusal. Concurrent comments can move HEAD: refuse, explicitly refresh, retry, preserve annotations. Entry-comment changes do not invalidate the scalar source interpretation.",
+    "limits": "This is a local source-input typing override; legacy global input policy and global value/alias/diagnostic facts are unchanged. It does not certify call effects, shared-cell aliases, live receiver bounds or runtime behavior. Wider semantic cases still require full analysis; no UNKNOWN effect is made empty."
+  },
+  "real_Main": {
+    "member_input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "backend_sha256": "2c14ec67960a3d709fccf3916c3c41bb9d8935ebc64e0bce8fa9901713601696",
+    "source_range_half_open": [
+      359588,
+      359646
+    ],
+    "runtime_range_half_open": [
+      361636,
+      361694
+    ],
+    "routine": "AudioUpdatePeriodModulation",
+    "nominal_inputs": {
+      "A2": "AudioInstrument",
+      "A3": "Audio2",
+      "physical_origins_memory_stack_platform": "unknown"
+    },
+    "one_time_current_engine_admission": {
+      "backend_sha256": "2c14ec67960a3d709fccf3916c3c41bb9d8935ebc64e0bce8fa9901713601696",
+      "baseline_revision": "cba4f015c30026ace7f0d04f89d467408db9ffb4a6c3b79f35b5eaf4c6738ed7",
+      "current_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+      "import_seconds": 6.047531733987853,
+      "input": {
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "size": 489472
+      },
+      "one_time_reference_seconds": 635.9746592409792
+    },
+    "normal_store_API": {
+      "runs": [
+        {
+          "changed_instruction_definitions": 10,
+          "lock_hold_seconds": 0.19341435201931745,
+          "lock_wait_seconds": 0.0001935299951583147,
+          "native_nodes": 17,
+          "native_seconds": 0.1835664879763499,
+          "native_visits": 17,
+          "operation": "disable both roles",
+          "owned_scalar_operands": 10,
+          "prepare_seconds": 2.2932472009561025,
+          "request_to_save_seconds": 2.486855953990016,
+          "save_and_readback_seconds": 2.5288286529830657,
+          "scope": "routine-source-inputs",
+          "source_plans": 0,
+          "whole_member_analysis_runs": 0
+        },
+        {
+          "changed_instruction_definitions": 10,
+          "lock_hold_seconds": 0.18331273802323267,
+          "lock_wait_seconds": 0.00013964495155960321,
+          "native_nodes": 17,
+          "native_seconds": 0.05160159699153155,
+          "native_visits": 17,
+          "operation": "restore both roles after refresh",
+          "owned_scalar_operands": 10,
+          "prepare_seconds": 1.8247942909947596,
+          "request_to_save_seconds": 2.008247316000052,
+          "save_and_readback_seconds": 2.04952498403145,
+          "scope": "routine-source-inputs",
+          "source_plans": 0,
+          "whole_member_analysis_runs": 0
+        }
+      ],
+      "cold_open_after_imports_seconds": 0.1413773630047217,
+      "fresh_process_wall_seconds": 0.5647820789599791,
+      "fresh_readback": {
+        "inside_fresh_process_seconds": 0.47923933097627014,
+        "open_after_imports_seconds": 0.11986940196948126,
+        "revision": "f367ba76416f83fbcbe6bd59fa3e1f7667f7d528fd6d57ed8fc4c9f1d2f21020",
+        "two_queries_seconds": 0.2068198820343241
+      },
+      "base_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+      "changed_revision": "f367ba76416f83fbcbe6bd59fa3e1f7667f7d528fd6d57ed8fc4c9f1d2f21020",
+      "exact_undo_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+      "unrelated_component_descriptors_unchanged": true,
+      "separate_process_concurrent_annotation_preserved": true,
+      "stale_refusal": "stale routine input writer base",
+      "concurrent_refusal_including_annotation_process_seconds": 2.443157084984705
+    },
+    "normal_client_route": {
+      "cold_start_to_ready_seconds": 0.4332112409756519,
+      "exact_inverse": true,
+      "initial_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+      "requests": [
+        {
+          "operation": "set_routine_source_inputs",
+          "revision": "d0a4c767f7b4f119b8f0fcfa3a8e79c992c1cd2791d416b9daa4f876fa05d9c7",
+          "roundtrip_seconds": 2.074963825987652,
+          "timings": {
+            "changed_instruction_definitions": 10,
+            "lock_hold_seconds": 0.26896930002840236,
+            "lock_wait_seconds": 0.00021227699471637607,
+            "native_nodes": 17,
+            "native_seconds": 0.08706650597741827,
+            "native_visits": 17,
+            "owned_scalar_operands": 10,
+            "prepare_seconds": 1.799545269983355,
+            "request_to_save_seconds": 2.068728160986211,
+            "scope": "routine-source-inputs",
+            "source_plans": 0,
+            "whole_member_analysis_runs": 0
+          }
+        },
+        {
+          "operation": "view",
+          "revision": "d0a4c767f7b4f119b8f0fcfa3a8e79c992c1cd2791d416b9daa4f876fa05d9c7",
+          "roundtrip_seconds": 0.07279895700048655
+        },
+        {
+          "operation": "reset_routine_source_inputs",
+          "revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+          "roundtrip_seconds": 2.776717079046648,
+          "timings": {
+            "changed_instruction_definitions": 10,
+            "lock_hold_seconds": 0.2602636350202374,
+            "lock_wait_seconds": 0.00019469502149149776,
+            "native_nodes": 17,
+            "native_seconds": 0.05656817299313843,
+            "native_visits": 17,
+            "owned_scalar_operands": 10,
+            "prepare_seconds": 2.4636439220048487,
+            "request_to_save_seconds": 2.7241033769678324,
+            "scope": "routine-source-inputs",
+            "source_plans": 0,
+            "whole_member_analysis_runs": 0
+          }
+        },
+        {
+          "operation": "view",
+          "revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+          "roundtrip_seconds": 0.04585026000859216
+        }
+      ],
+      "route": "existing definition_edit_session JSON-lines stream"
+    },
+    "local_byte_proof": [
+      {
+        "native_and_vasm_exact_bytes": 58,
+        "variant": "typed"
+      },
+      {
+        "native_and_vasm_exact_bytes": 58,
+        "variant": "raw"
+      }
+    ],
+    "clean_agreement": {
+      "baseline": "One current-engine whole-Main normal migration/reference, outside ordinary edit timing; no resealed old backend acceptance. Exact source-unit inverse and exact component revision restoration agree with that accepted baseline.",
+      "changed": "Independent ordinary policy-seed/full-platform regional control on the same accepted routine agrees byte-for-byte for all typed-access records; disabled roles produce no field uses. The real writer owns precisely the ten canonical accepted field operands and leaves every other component unchanged. The synthetic branch/join case additionally compares changed instruction definitions against a fresh ordinary no-seed clean run.",
+      "regional_reference_seconds": 0.029448037,
+      "regional_findings_exact": true,
+      "broader_claim": false
+    },
+    "interactive_whole_member_analysis_runs": 0,
+    "interactive_source_plans": 0,
+    "timing_interpretation": "One-time changed-engine admission 635.975 s plus 6.048 s component import is NOT cold open or an ordinary save prerequisite. Current-definition client cold start 0.433 s; durable role updates 2.075/2.777 s round trip, views 0.073/0.046 s. API first-save 2.487 s and refresh/undo 2.008 s include filesystem authentication and durable publication. Native work is 0.052-0.184 s; most remaining save time is component/provenance/expression preparation, not Main solver initialization. No apples-to-apples global-type-edit speedup is claimed.",
+    "exploratory_retry": "Private harness initially omitted the required explicit open_current revision argument; failed before any write in 0.20 s. HEAD was checked unchanged and only that call corrected. No admission or full analysis was repeated."
+  },
+  "controls": [
+    "Ten newly active field bindings on re-enable; exact inverse current revision, unrelated declarations/assets/facts and source component identities retained",
+    "Fresh-process rendered readback from current components and original only, with full preparation entry points forbidden",
+    "Real Main separate-process annotation between prepare and commit causes stale refusal; refresh/undo preserves it",
+    "Existing session route save/view/add-comment/reset/view/remove-comment restores exact synthetic baseline",
+    "Portable transformed current state imports without history and resets exactly; changed backend binding refuses",
+    "Crash after manifest durability but before HEAD leaves prior current revision intact",
+    "Wrong same-size original, stale expected revision, changed dependency, interior-label counterexample, nonaccepted role, field-width mismatch and call instruction refuse",
+    "Both raw and typed Main windows round-trip through native and vasm; 58 original bytes each"
+  ],
+  "tests": {
+    "build": "make -j4 all passed",
+    "focused_python_passes": 101,
+    "focused_python_seconds": 40.08,
+    "native_passes": 902,
+    "known_native_baseline_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry, src/test_m68k_ir.c:8137",
+    "ruff_and_git_diff_check": "passed",
+    "not_run": "No game/emulator, whole-member fresh export, IPF/placement gate, target export, merge or default switch. No release artifact changed; local byte proof and unchanged component identities are separate from disk proof."
+  },
+  "next_boundary": "The scalar routine lane is now durable and client-invocable. General shared-cell/pointer/alias or call-dependent edits remain conservative wider fallbacks; this receipt does not qualify them."
+}

@@ -1,0 +1,48 @@
+{
+  "accepted_source_updated": false,
+  "backend_sha256": "816a36d1adc7d344708cbaaed75310410972d3c598afa651b08c1e736430d591",
+  "changed_definition_fields": [
+    "custom_structs"
+  ],
+  "first_refusal": "Whole effective-policy merge attempted duplicate scalar expansion and refused ambiguous independent scalar names. The shared type-only transform now avoids that expansion.",
+  "full_client_latency_measured": false,
+  "initial_authentication_and_metadata_materialization_timed": false,
+  "input_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+  "limits": [
+    "Only definition proposals are implemented by this boundary; native dependent expressions/declarations and the atomic semantic writer remain pending.",
+    "No Main source regeneration, disk proof, target export or gameplay evidence was produced."
+  ],
+  "ordinary_save_qualified": false,
+  "ordinary_work": {
+    "checkpoint_discovery": 0,
+    "decision_history_reads": 0,
+    "history_replay_passes": 0,
+    "whole_member_builds": 0
+  },
+  "original_store_head_unchanged": true,
+  "previous_proposal_only_seconds": 0.8397988240012637,
+  "proposal_only_seconds": 0.12243135099924984,
+  "requires_dependency_recomputation": true,
+  "review_only": true,
+  "revision": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f",
+  "schema": "restore-current-type-intent-boundary-v1",
+  "scope": "Main current-definition type proposal only; no accepted source or save",
+  "source_identities": {
+    "amiga_reversing/disasm/effective_metadata.py": "38cd3ba2c5cc80e84dba3676e309d3c0f42e9ac73940885cb32c5e9364a88b8d",
+    "amiga_reversing/disasm/manual_actions.py": "cefd1199cbc135360cb76a24036a4c444459367d0f9b9f039a558a7e670579e6",
+    "amiga_reversing/disasm/target_metadata.py": "f01e053efd698c4cecde2cbe2d6c7724fb12920501bc9920a05bff33fe86d900",
+    "tests/test_current_definition_intents.py": "1a4ca28e51b411807faed6885587fde45d592afa5df9d1db58aecb51c8c00c8d"
+  },
+  "unknown_effective_policy_extensions_outside_codec": [],
+  "validation": {
+    "focused_tests": 166,
+    "includes": [
+      "legacy reducer compatibility",
+      "explicit field-leaf rename and inverse",
+      "selected-field codec equality and no unrelated copying",
+      "native reference plus independent vasm fixture byte identity",
+      "normal CLI reference pages on legacy and current"
+    ],
+    "status": "pass"
+  }
+}

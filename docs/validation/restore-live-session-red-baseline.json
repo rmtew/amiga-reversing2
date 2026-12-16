@@ -1,0 +1,923 @@
+{
+  "completed_save_max_seconds": null,
+  "counter_control_update": "Owner-reference validation moved from ordinary _validate to explicit fresh in 08c134fe. The test-only probe now counts that real full-snapshot traversal, with the same three-owner positive assertion plus zero ordinary checks. No work gate or expected limit was relaxed.",
+  "diff_max_seconds": 0.2014294040054665,
+  "focused_status": "fail",
+  "foreground_max_seconds": 0.22895579299802193,
+  "frozen_rebuild": {
+    "count": 1,
+    "native_vasm_media_and_opaque_tail_exact": true
+  },
+  "implementation_commit": "08c134fe",
+  "inputs_stable": true,
+  "last_full_v8": {
+    "compatibility_tests_passed": 150,
+    "correctness_failed": 15,
+    "correctness_passed": 19,
+    "implementation": "08c134fe",
+    "receipt": "restore-scoped-persistence.json"
+  },
+  "native_backend_sha256": "8d44fdb2e14c1f34c8ebec87a90415a37b95080eb5b5540c36ef5fc32c2d0b35",
+  "next_implementation_boundaries": [
+    "Normal mixed scalar/comment batches bypass the bounded provider and retain whole-owner work. The shared atomic writer must own the combined dependent source and annotation decisions.",
+    "Independent nominal input at source 12 changes the coarse seed/source groups and refuses the in-flight field batch at source 6. Context/dependency identity and source-cell reconciliation must distinguish these from the true source-6 overlap, without whole-job retry.",
+    "Disk reference routing passes member selection through the normal reference filter; the real selected-member query currently refuses.",
+    "Normal query kind source_diff is explicitly unsupported. No full export is substituted; the full render remains an untimed independent oracle."
+  ],
+  "oracle_controls": {
+    "extra_routine_and_stale_revision_rejected": true,
+    "limit": "Comparator controls are not a mock implementation or a passing scoped-diff route.",
+    "missing_actual_operand_change_rejected_in_all_six_samples": true,
+    "positive_comparator": true
+  },
+  "other_cases": "34 unexercised in this focused run, kept red; this is not a new full-suite result.",
+  "receipt_sha256": "81af48cc409a7e874f236676c5b183664a802684b9596a796b3437e6522d43ba",
+  "red_reasons": [
+    "batch_work lacks actual copied_definition_bytes",
+    "batch_work lacks actual decoded_instruction_visits",
+    "batch_work lacks actual dependency_nodes_visited",
+    "batch_work still materializes/reconciles the whole owner",
+    "foreground_work lacks actual copied_definition_bytes",
+    "foreground_work lacks actual decoded_instruction_visits",
+    "foreground_work lacks actual dependency_nodes_visited",
+    "foreground_work still materializes/reconciles the whole owner",
+    "fresh reopen lost the atomic reader comment",
+    "fresh reopen lost the required helper operand",
+    "independent edit prevented the atomic batch from saving",
+    "normal reference route unavailable: query: unsupported current-definition reference filter",
+    "scoped diff unavailable: query: current disk operation not yet implemented: query",
+    "scoped diff unavailable: query: current-definition normal operation not yet implemented: query",
+    "unrelated save discarded/retried the original job"
+  ],
+  "remaining_release_gates": "All new and existing correctness/latency/coverage gates, then private F.O.F.T. pilot and reviewed migration/retirement. No merge/default/main/target changes.",
+  "reproduce": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case live_working_session --receipt /tmp/restore-live-session.json",
+  "required_live_case": "live_working_session",
+  "samples": [
+    {
+      "actual_work": {
+        "live_batch:GET": {},
+        "live_batch:interpret_batch": {
+          "object_hash_bytes": 796,
+          "object_json_bytes_parsed": 796
+        },
+        "live_batch:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.02282094799738843,
+          "exclusive_lock_wait_seconds": 3.331200423417613e-05,
+          "object_hash_bytes": 43938,
+          "object_json_bytes_parsed": 21551
+        },
+        "live_foreground:GET": {},
+        "live_foreground:inspect": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618
+        },
+        "live_foreground:interpret": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618
+        },
+        "live_foreground:other": {},
+        "live_foreground:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.03529908000200521,
+          "exclusive_lock_wait_seconds": 4.18619965785183e-05,
+          "object_hash_bytes": 66503,
+          "object_hash_bytes_under_lock": 22387,
+          "object_json_bytes_parsed": 21729
+        },
+        "live_foreground:state": {}
+      },
+      "admission_seconds": 0.3966325080036768,
+      "background_outcome": "conflict",
+      "background_refusal": "semantic propagation: dependency_conflict: current semantic definitions changed (policy/entry_register_seeds, source_dependencies, source_globals/expressions, source_selections); refresh and retry",
+      "batch_dispatch_seconds": 0.23450324200530304,
+      "batch_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "diff_actual_work": {
+        "live_diff:GET": {
+          "phase_entries": 1
+        },
+        "live_diff:query": {
+          "phase_entries": 1,
+          "shared_lock_held_seconds": 8.433500624960288e-05,
+          "shared_lock_wait_seconds": 9.649699495639652e-05
+        }
+      },
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.12875307899957988,
+      "diff_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "discarded_work": 1,
+      "disk": false,
+      "failures": [
+        "independent edit prevented the atomic batch from saving",
+        "unrelated save discarded/retried the original job",
+        "foreground_work still materializes/reconciles the whole owner",
+        "foreground_work lacks actual decoded_instruction_visits",
+        "foreground_work lacks actual dependency_nodes_visited",
+        "foreground_work lacks actual copied_definition_bytes",
+        "batch_work still materializes/reconciles the whole owner",
+        "batch_work lacks actual decoded_instruction_visits",
+        "batch_work lacks actual dependency_nodes_visited",
+        "batch_work lacks actual copied_definition_bytes",
+        "fresh reopen lost the required helper operand",
+        "fresh reopen lost the atomic reader comment",
+        "scoped diff unavailable: query: current-definition normal operation not yet implemented: query"
+      ],
+      "foreground_browse_seconds": 0.22895579299802193,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.8372230570021202,
+      "foreground_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "full_oracle_seconds": 0.35454184399713995,
+      "missing_change_negative_control": true,
+      "mode": "raw",
+      "native_jobs": 2,
+      "oracle": {
+        "affected_routines": [
+          12
+        ],
+        "operands": [
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": []
+        }
+      },
+      "overlapping_control": false,
+      "requests": 16,
+      "retried_work": 0,
+      "unrelated_code": 0,
+      "unrelated_owners": 0,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 0.8372238610027125
+    },
+    {
+      "actual_work": {
+        "live_batch:GET": {},
+        "live_batch:interpret_batch": {
+          "object_hash_bytes": 796,
+          "object_json_bytes_parsed": 796
+        },
+        "live_batch:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.02265205000003334,
+          "exclusive_lock_wait_seconds": 3.087399818468839e-05,
+          "object_hash_bytes": 522398,
+          "object_json_bytes_parsed": 260781
+        },
+        "live_foreground:GET": {},
+        "live_foreground:inspect": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618
+        },
+        "live_foreground:interpret": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618
+        },
+        "live_foreground:other": {},
+        "live_foreground:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.039970385005290154,
+          "exclusive_lock_wait_seconds": 4.1296996641904116e-05,
+          "object_hash_bytes": 784193,
+          "object_hash_bytes_under_lock": 261617,
+          "object_json_bytes_parsed": 260959
+        },
+        "live_foreground:state": {}
+      },
+      "admission_seconds": 0.7525584300019545,
+      "background_outcome": "conflict",
+      "background_refusal": "semantic propagation: dependency_conflict: current semantic definitions changed (policy/entry_register_seeds, source_dependencies, source_globals/expressions, source_selections); refresh and retry",
+      "batch_dispatch_seconds": 0.24609769899689127,
+      "batch_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 134,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 609,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "diff_actual_work": {
+        "live_diff:GET": {
+          "phase_entries": 1
+        },
+        "live_diff:query": {
+          "phase_entries": 1,
+          "shared_lock_held_seconds": 0.0001391789992339909,
+          "shared_lock_wait_seconds": 0.00011755399464163929
+        }
+      },
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.17781063000438735,
+      "diff_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "discarded_work": 1,
+      "disk": false,
+      "failures": [
+        "independent edit prevented the atomic batch from saving",
+        "unrelated save discarded/retried the original job",
+        "foreground_work still materializes/reconciles the whole owner",
+        "foreground_work lacks actual decoded_instruction_visits",
+        "foreground_work lacks actual dependency_nodes_visited",
+        "foreground_work lacks actual copied_definition_bytes",
+        "batch_work still materializes/reconciles the whole owner",
+        "batch_work lacks actual decoded_instruction_visits",
+        "batch_work lacks actual dependency_nodes_visited",
+        "batch_work lacks actual copied_definition_bytes",
+        "fresh reopen lost the required helper operand",
+        "fresh reopen lost the atomic reader comment",
+        "scoped diff unavailable: query: current-definition normal operation not yet implemented: query"
+      ],
+      "foreground_browse_seconds": 0.15774147000047378,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.7667100929975277,
+      "foreground_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 134,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 609,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "full_oracle_seconds": 0.40889633700135164,
+      "missing_change_negative_control": true,
+      "mode": "raw",
+      "native_jobs": 2,
+      "oracle": {
+        "affected_routines": [
+          12
+        ],
+        "operands": [
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": []
+        }
+      },
+      "overlapping_control": false,
+      "requests": 18,
+      "retried_work": 0,
+      "unrelated_code": 64,
+      "unrelated_owners": 0,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 0.7667108070018003
+    },
+    {
+      "actual_work": {
+        "live_batch:GET": {},
+        "live_batch:interpret_batch": {
+          "object_hash_bytes": 796,
+          "object_json_bytes_parsed": 796
+        },
+        "live_batch:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.0212007030058885,
+          "exclusive_lock_wait_seconds": 3.137999738100916e-05,
+          "object_hash_bytes": 162322,
+          "object_json_bytes_parsed": 80743
+        },
+        "live_foreground:GET": {},
+        "live_foreground:inspect": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618
+        },
+        "live_foreground:interpret": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618
+        },
+        "live_foreground:other": {},
+        "live_foreground:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.0350632229965413,
+          "exclusive_lock_wait_seconds": 6.871500227134675e-05,
+          "object_hash_bytes": 244079,
+          "object_hash_bytes_under_lock": 81579,
+          "object_json_bytes_parsed": 80921
+        },
+        "live_foreground:state": {}
+      },
+      "admission_seconds": 0.3708237390019349,
+      "background_outcome": "conflict",
+      "background_refusal": "semantic propagation: dependency_conflict: current semantic definitions changed (policy/entry_register_seeds, source_dependencies, source_globals/expressions, source_selections); refresh and retry",
+      "batch_dispatch_seconds": 0.22056805300235283,
+      "batch_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "diff_actual_work": {
+        "live_diff:GET": {
+          "phase_entries": 1
+        },
+        "live_diff:query": {
+          "phase_entries": 1,
+          "shared_lock_held_seconds": 7.08779989508912e-05,
+          "shared_lock_wait_seconds": 7.823799387551844e-05
+        }
+      },
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.1369778160005808,
+      "diff_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "discarded_work": 1,
+      "disk": false,
+      "failures": [
+        "independent edit prevented the atomic batch from saving",
+        "unrelated save discarded/retried the original job",
+        "foreground_work still materializes/reconciles the whole owner",
+        "foreground_work lacks actual decoded_instruction_visits",
+        "foreground_work lacks actual dependency_nodes_visited",
+        "foreground_work lacks actual copied_definition_bytes",
+        "batch_work still materializes/reconciles the whole owner",
+        "batch_work lacks actual decoded_instruction_visits",
+        "batch_work lacks actual dependency_nodes_visited",
+        "batch_work lacks actual copied_definition_bytes",
+        "fresh reopen lost the required helper operand",
+        "fresh reopen lost the atomic reader comment",
+        "scoped diff unavailable: query: current-definition normal operation not yet implemented: query"
+      ],
+      "foreground_browse_seconds": 0.16146804500021972,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.535604582997621,
+      "foreground_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "full_oracle_seconds": 0.35266736899939133,
+      "missing_change_negative_control": true,
+      "mode": "raw",
+      "native_jobs": 2,
+      "oracle": {
+        "affected_routines": [
+          12
+        ],
+        "operands": [
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": []
+        }
+      },
+      "overlapping_control": false,
+      "requests": 15,
+      "retried_work": 0,
+      "unrelated_code": 0,
+      "unrelated_owners": 0,
+      "unrelated_types": 16,
+      "useful_overlap_seconds": 0.535605103999842
+    },
+    {
+      "actual_work": {
+        "live_batch:GET": {},
+        "live_batch:interpret_batch": {
+          "object_hash_bytes": 796,
+          "object_json_bytes_parsed": 796,
+          "project_validation_serialized_bytes": 3256
+        },
+        "live_batch:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.02586025500204414,
+          "exclusive_lock_wait_seconds": 3.040899900952354e-05,
+          "object_hash_bytes": 43332,
+          "object_json_bytes_parsed": 21247,
+          "project_validation_serialized_bytes": 3256
+        },
+        "live_foreground:GET": {},
+        "live_foreground:inspect": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618,
+          "project_validation_serialized_bytes": 3256
+        },
+        "live_foreground:interpret": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618,
+          "project_validation_serialized_bytes": 3256
+        },
+        "live_foreground:other": {
+          "project_validation_serialized_bytes": 3256
+        },
+        "live_foreground:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.03638321900507435,
+          "exclusive_lock_wait_seconds": 3.779699909500778e-05,
+          "object_hash_bytes": 65595,
+          "object_hash_bytes_under_lock": 22085,
+          "object_json_bytes_parsed": 21425,
+          "project_validation_serialized_bytes": 6512
+        },
+        "live_foreground:state": {
+          "project_validation_serialized_bytes": 9768
+        }
+      },
+      "admission_seconds": 0.6634903499943903,
+      "background_outcome": "conflict",
+      "background_refusal": "semantic propagation: dependency_conflict: current semantic definitions changed (policy/entry_register_seeds, source_dependencies, source_globals/expressions, source_selections); refresh and retry",
+      "batch_dispatch_seconds": 0.2047905970030115,
+      "batch_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "diff_actual_work": {
+        "live_diff:GET": {
+          "phase_entries": 1
+        },
+        "live_diff:query": {
+          "canonical_owner_opens": 1,
+          "owner_names": [
+            "main"
+          ],
+          "phase_entries": 1,
+          "project_validation_serialized_bytes": 3256,
+          "project_validations": 1,
+          "shared_lock_held_seconds": 8.081699343165383e-05,
+          "shared_lock_wait_seconds": 0.00011339799675624818
+        }
+      },
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.13612091100367252,
+      "diff_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "discarded_work": 1,
+      "disk": true,
+      "failures": [
+        "normal reference route unavailable: query: unsupported current-definition reference filter",
+        "independent edit prevented the atomic batch from saving",
+        "unrelated save discarded/retried the original job",
+        "foreground_work still materializes/reconciles the whole owner",
+        "foreground_work lacks actual decoded_instruction_visits",
+        "foreground_work lacks actual dependency_nodes_visited",
+        "foreground_work lacks actual copied_definition_bytes",
+        "batch_work still materializes/reconciles the whole owner",
+        "batch_work lacks actual decoded_instruction_visits",
+        "batch_work lacks actual dependency_nodes_visited",
+        "batch_work lacks actual copied_definition_bytes",
+        "fresh reopen lost the required helper operand",
+        "fresh reopen lost the atomic reader comment",
+        "scoped diff unavailable: query: current disk operation not yet implemented: query"
+      ],
+      "foreground_browse_seconds": 0.15754324499721406,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.4896516410008189,
+      "foreground_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "frozen_native_vasm_media_exact": true,
+      "frozen_verification_seconds": 0.7130971430015052,
+      "full_oracle_seconds": 0.8456772639983683,
+      "missing_change_negative_control": true,
+      "mode": "disk",
+      "native_jobs": 2,
+      "oracle": {
+        "affected_routines": [
+          12
+        ],
+        "operands": [
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": []
+        }
+      },
+      "overlapping_control": false,
+      "requests": 17,
+      "retried_work": 0,
+      "unrelated_code": 0,
+      "unrelated_owners": 0,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 0.48965230099565815
+    },
+    {
+      "actual_work": {
+        "live_batch:GET": {},
+        "live_batch:interpret_batch": {
+          "object_hash_bytes": 796,
+          "object_json_bytes_parsed": 796,
+          "project_validation_serialized_bytes": 7736
+        },
+        "live_batch:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.022998533000645693,
+          "exclusive_lock_wait_seconds": 3.6140998417977244e-05,
+          "object_hash_bytes": 43332,
+          "object_json_bytes_parsed": 21247,
+          "project_validation_serialized_bytes": 7736
+        },
+        "live_foreground:GET": {},
+        "live_foreground:inspect": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618,
+          "project_validation_serialized_bytes": 7736
+        },
+        "live_foreground:interpret": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618,
+          "project_validation_serialized_bytes": 7736
+        },
+        "live_foreground:other": {
+          "project_validation_serialized_bytes": 7736
+        },
+        "live_foreground:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.03412339199712733,
+          "exclusive_lock_wait_seconds": 4.7221001295838505e-05,
+          "object_hash_bytes": 65595,
+          "object_hash_bytes_under_lock": 22085,
+          "object_json_bytes_parsed": 21425,
+          "project_validation_serialized_bytes": 15472
+        },
+        "live_foreground:state": {
+          "project_validation_serialized_bytes": 15472
+        }
+      },
+      "admission_seconds": 2.1884042099991348,
+      "background_outcome": "conflict",
+      "background_refusal": "semantic propagation: dependency_conflict: current semantic definitions changed (policy/entry_register_seeds, source_dependencies, source_globals/expressions, source_selections); refresh and retry",
+      "batch_dispatch_seconds": 0.29100313899834873,
+      "batch_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "diff_actual_work": {
+        "live_diff:GET": {
+          "phase_entries": 1
+        },
+        "live_diff:query": {
+          "canonical_owner_opens": 1,
+          "owner_names": [
+            "main"
+          ],
+          "phase_entries": 1,
+          "project_validation_serialized_bytes": 7736,
+          "project_validations": 1,
+          "shared_lock_held_seconds": 7.36720030545257e-05,
+          "shared_lock_wait_seconds": 7.952399755595252e-05
+        }
+      },
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.15091745399695355,
+      "diff_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "discarded_work": 1,
+      "disk": true,
+      "failures": [
+        "normal reference route unavailable: query: unsupported current-definition reference filter",
+        "independent edit prevented the atomic batch from saving",
+        "unrelated save discarded/retried the original job",
+        "foreground_work still materializes/reconciles the whole owner",
+        "foreground_work lacks actual decoded_instruction_visits",
+        "foreground_work lacks actual dependency_nodes_visited",
+        "foreground_work lacks actual copied_definition_bytes",
+        "batch_work still materializes/reconciles the whole owner",
+        "batch_work lacks actual decoded_instruction_visits",
+        "batch_work lacks actual dependency_nodes_visited",
+        "batch_work lacks actual copied_definition_bytes",
+        "fresh reopen lost the required helper operand",
+        "fresh reopen lost the atomic reader comment",
+        "scoped diff unavailable: query: current disk operation not yet implemented: query"
+      ],
+      "foreground_browse_seconds": 0.18608567400224274,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.5796984160042484,
+      "foreground_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "full_oracle_seconds": 3.124357942993811,
+      "missing_change_negative_control": true,
+      "mode": "disk",
+      "native_jobs": 2,
+      "oracle": {
+        "affected_routines": [
+          12
+        ],
+        "operands": [
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": []
+        }
+      },
+      "overlapping_control": false,
+      "requests": 15,
+      "retried_work": 0,
+      "unrelated_code": 0,
+      "unrelated_owners": 8,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 0.5796994730044389
+    },
+    {
+      "actual_work": {
+        "live_batch:GET": {},
+        "live_batch:interpret_batch": {
+          "object_hash_bytes": 796,
+          "object_json_bytes_parsed": 796
+        },
+        "live_batch:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.035068521996436175,
+          "exclusive_lock_wait_seconds": 4.21779986936599e-05,
+          "object_hash_bytes": 43938,
+          "object_json_bytes_parsed": 21551
+        },
+        "live_foreground:GET": {},
+        "live_foreground:inspect": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618
+        },
+        "live_foreground:interpret": {
+          "object_hash_bytes": 618,
+          "object_json_bytes_parsed": 618
+        },
+        "live_foreground:other": {},
+        "live_foreground:semantic_job": {
+          "document_calls": 1,
+          "exclusive_lock_held_seconds": 0.029580709000583738,
+          "exclusive_lock_wait_seconds": 4.2065999878104776e-05,
+          "object_hash_bytes": 66503,
+          "object_hash_bytes_under_lock": 22387,
+          "object_json_bytes_parsed": 21729
+        },
+        "live_foreground:state": {}
+      },
+      "admission_seconds": 0.3477239229978295,
+      "background_outcome": "conflict",
+      "background_refusal": "semantic propagation: dependency_conflict: current semantic definitions changed (policy/entry_register_seeds, source_dependencies, source_globals/expressions, source_selections); refresh and retry",
+      "batch_dispatch_seconds": 0.1974716679978883,
+      "batch_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "diff_actual_work": {
+        "live_diff:GET": {
+          "phase_entries": 1
+        },
+        "live_diff:query": {
+          "phase_entries": 1,
+          "shared_lock_held_seconds": 0.0002324880042579025,
+          "shared_lock_wait_seconds": 0.00025047499366337433
+        }
+      },
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.2014294040054665,
+      "diff_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "discarded_work": 1,
+      "disk": false,
+      "failures": [
+        "scoped diff unavailable: query: current-definition normal operation not yet implemented: query"
+      ],
+      "foreground_browse_seconds": 0.15990184700058307,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.6434948859969154,
+      "foreground_work": {
+        "ordinary_work": {
+          "accepted_cfg_input_instructions": 6,
+          "copied_definition_bytes": null,
+          "decoded_instruction_visits": null,
+          "dependency_nodes_visited": null,
+          "materialized_definition_rows": 33,
+          "whole_owner_document_materialized": true
+        },
+        "scope": "whole_accepted_cfg_reconciliation"
+      },
+      "full_oracle_seconds": 0.4526127489953069,
+      "missing_change_negative_control": true,
+      "mode": "raw",
+      "native_jobs": 2,
+      "oracle": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Other_extra",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "overlapping_control": true,
+      "requests": 17,
+      "retried_work": 0,
+      "unrelated_code": 0,
+      "unrelated_owners": 0,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 0.643495857999369
+    }
+  ],
+  "schema": "restore-live-session-red-baseline-v1",
+  "scope": "One added scenario in the existing normal Restore harness. v8 bytes, cases, budgets and distinct safety gates are retained; no production changes after the pinned implementation.",
+  "source_files_sha256": {
+    "docs/contracts/restore-workflow-v9.json": "c091916971e759ea0ebe1f040f9016fd75bab2cf0baf2a4fb225252ec2c98f1b",
+    "tests/restore_workflow/cases.py": "0bb9f7915a48072afd2e9563e9ced53a23ddffebe821d3fee80f8666bfa7799c",
+    "tests/restore_workflow/run.py": "8fc60542ea2a3225635e04234a847a5a8851f59365adc4c52538d99721ba2bbe",
+    "tests/restore_workflow/scope.py": "afe993277bbe11583de5c42d872161d0db72957f3561d85f34ca328364d6d1ae",
+    "tests/restore_workflow/working_session.py": "fdcde367cbe8df15f8c85c31f10632d876cb09bf67cd375d5ee1e7ff3d44135b",
+    "tests/test_restore_live_session_contract.py": "488d1d8e64665ae2ab12261def43f8d99a18b1a8452d55520d9b51ed110c2785",
+    "tests/test_restore_scope_measurements.py": "94f71d9f3adda0b7112a82fa0953cfa44e2bd9f53a64cc802ff77bffe639797c",
+    "tests/test_restore_workflow_contract.py": "ec2507777e67601d0c33c14ec422bbaef36a72cec953202545506a8389eb9a2f"
+  },
+  "test_only": true,
+  "timing_rule": "A failed/missing completed batch is missing latency, never zero. Gate hold, ungated completion, foreground, diff, oracle and frozen rebuild are separate. Fixture timing is not real-project qualification.",
+  "total_seconds": 34.759686561003036,
+  "unit_controls": {
+    "command": "PYTHONPATH=. python -m pytest tests/test_restore_live_session_contract.py tests/test_restore_workflow_contract.py tests/test_restore_workflow_catalog_roles.py tests/test_restore_scope_measurements.py -q",
+    "passed": 74,
+    "seconds": 3.81
+  }
+}

@@ -1,0 +1,134 @@
+{
+  "schema": "restore-writer-design-core-review-v1",
+  "reviewed_commit": "7b7b631129d80a56b6a546c0bb3e6b89cb70c43d",
+  "result": {
+    "usable_wider_Main_edit": false,
+    "new_call_probes": 0,
+    "new_Main_solves": 0,
+    "new_native_or_disk_gates": 0,
+    "implementation_or_default_changes": false,
+    "decision": "Keep the draft; do not mistake the portable call importer for a qualified writer. No thin call-only preflight was retained."
+  },
+  "writer_design": {
+    "actual_route": [
+      {
+        "file": "amiga_reversing/tools/definition_edit_session.py",
+        "function": "RecordEditSession._save_owner",
+        "behavior": "Exact subject/head and existing leaf/layout preflight, _prepare, first _project baseline, candidate _project, reconcile_owner_trial and RevisionStore.import_current. Full analysis is not a per-save test prerequisite, but first semantic use still constructs a broad baseline."
+      },
+      {
+        "file": "src/m68k_record_edit_session.inc",
+        "function": "m68k_record_edit_session_project",
+        "behavior": "First use calls m68k_analysis_render_lookup_run_platform_passes over the accepted member, then retains typed packets. Subsequent incremental update and whole source planning consume that baseline."
+      },
+      {
+        "file": "amiga_reversing/tools/definition_record_dependencies.py",
+        "function": "reconcile_owner_trial",
+        "behavior": "Compares before/after source selections against authoritative current definitions; preserves unrelated source/globals; refuses unbounded declarations/layout changes."
+      },
+      {
+        "file": "amiga_reversing/tools/definition_components.py",
+        "function": "_publish",
+        "behavior": "Existing object-before-manifest-before-HEAD atomic publication and exact parent checks. This mechanism is not the dominant Main preparation cost and should be retained."
+      }
+    ],
+    "missing_shared_boundary": [
+      {
+        "domain": "routine inputs and origins",
+        "existing": "src/m68k_analysis_render_lookup.c: typed_flow_instruction_input / typed_state_apply_policy_register_seeds",
+        "gap": "An entry register seed changes a nominal interpretation and possible array extent; it does not replace all incoming register, scalar, memory, snapshot or platform state. Current accepted source definitions do not encode the demanded constructive inputs to reproduce a routine independently."
+      },
+      {
+        "domain": "aliases and shared storage",
+        "existing": "src/m68k_call_entry_inputs.inc: typed_flow_call_entry_input",
+        "gap": "Ordinary call entry transports canonical memory identities and reaching values, removes caller-relative scratch, clears A7 and preserves selected register/origin relations. Register type names plus summary effects cannot reconstruct this input. Physical origin and alias facts must have named dependency provenance, including absent lookups; they cannot be inferred from a few xrefs."
+      },
+      {
+        "domain": "control and returns",
+        "existing": "src/m68k_analysis_render_lookup.c: typed_flow_recompute_node_input; src/m68k_call_entry_inputs.inc: typed_flow_exposed_entry / typed_flow_enable_call_inputs",
+        "gap": "Incoming ordinary edges, joins, call-entry inputs, exposed callback entries and loop dependencies are distinct. Cutting at a label or register seed loses constructive inputs. A closed callee summary does not prove a closed caller input or complete routine extent."
+      },
+      {
+        "domain": "changed facts and retraction",
+        "existing": "src/m68k_typed_incremental.inc: m68k_analysis_render_lookup_update_record_inputs",
+        "gap": "The change-driven schedule reuses exterior typed packets, compares storage effects and propagates call-entry changes. Those packets are available only after broad preparation. Negative type queries and unknown alias/effect domains must be included in portable dependencies before preparation can be replaced."
+      }
+    ],
+    "rejected_shortcut": "Using the selected call capsule as an owner-writer preflight would conflate a selected-site query with complete dependency closure. A global unknown call can be unrelated to the edited owner; a closed selected call can still have unadmitted caller origins/aliases. The capsule may diagnose its site, but it cannot admit or define the owner edit cone.",
+    "smallest_coherent_next_cut": {
+      "unit": "One whole affected routine/CFG region plus admitted incoming/outgoing interfaces, not individual opcode guards or another point command.",
+      "portable_current_definitions": [
+        "accepted code spans and entry/exposure identities",
+        "only demanded register roles/extents, physical origins and scalar constraints, with explicit unknowns",
+        "named canonical storage/alias and stack-save relations with source/provenance identities",
+        "source-type and storage query dependencies including misses, widths, guard domains and result identity",
+        "call target/interface/effect definitions including unknown and invalid terminals",
+        "owned source expressions and declaration dependencies, including the exact unbound selection needed for removal"
+      ],
+      "authority_limit": "These are auditable semantic definitions, not M68kRenderTypedState dumps, native arena bytes, per-node solver snapshots, generated assembly or a persistent derived database. Derive disposable indexes on open.",
+      "shared_solver_cut": "Give the existing node-input/ordinary call-entry transfer a named boundary provider and dependency-read recorder. Keep current transfer, join, storage-key and effect constructors as consumers. Do not add a second resolver. Start with routine-granularity invalidation; use a visible wider fallback for incomplete provenance or unknown domains.",
+      "writer_cut": "The existing exact-parent atomic writer consumes a qualified local candidate and reconciles owned expressions/declarations. It must not run the whole-member baseline just to recover previously admitted entry inputs. Concurrent annotation remains an independent lexical revision: preserve it on explicit refresh or reject stale semantic publication.",
+      "pending_work_option": "If a semantic edit is allowed to commit before dependent source is ready, the manifest needs an explicit source-binding/pending state. Current document() recomputes source/policy integrity hashes; that alone is not semantic re-admission. Old source cannot be served/exported as current proof under changed facts. No pending-state implementation or new default is claimed here.",
+      "acceptance": [
+        "Use the real connected Main Audio caller/receiver question, with a closed routine slice if its inputs can actually be admitted; do not search for another easy point-only fixture",
+        "Record one-time admission separately; fresh ordinary save must need no journal, whole-member value solve or source plan",
+        "Find newly resolved operands, retract them on inverse removal, preserve unrelated definitions and compare to an exact-engine clean control outside edit latency",
+        "Keep the current genuinely opaque Audio callback a quick conservative refusal until its input/effect dependency is proved",
+        "Exercise register origin, alias, scalar-content, negative-lookup, interior-entry and exposed-entry changes that must invalidate",
+        "Commit/read back in a fresh process; keep stale concurrent comment refusal/preservation and exact inverse",
+        "No release/disk gate for byte-identical output; independent original-byte/media proof remains a separate final frozen-subject gate"
+      ]
+    }
+  },
+  "real_Main_judgment": {
+    "question": "Extend Audio2 owner transport through normal AudioUpdateVoice and caller/return boundaries rather than only the reset-store suffix.",
+    "retained_evidence": [
+      "definition-point-source-record-view-review.json",
+      "definition-split-client-session-review.json",
+      "definition-call-identity-import-review.json"
+    ],
+    "measured_before_this_review": {
+      "point_view_save_and_readback_seconds": 1.128723934001755,
+      "split_session_broad_job_seconds": 181.76786845299648,
+      "foreground_comment_seconds_during_job": 0.31357996904989704,
+      "foreground_next_view_seconds": 0.0595771640073508,
+      "fresh_analyser_free_export_seconds": 26.87692320899805
+    },
+    "timing_limit": "These are historical measured workflows with their own pinned engine/revision, not new same-input timings or a speedup from this review. The under-5-second export target and wider Main semantic edit remain unmet.",
+    "inventory": "Reuse the previous bounded 105-call inventory: 73 unknown effect components, 21 unsupported direct bodies, two opaque calls, nine closed calls. Five closed calls target ComputeWordRatioOrientation with runtime-carried caller records; four target ReturnOnlyViewStage and add no meaningful record consumer. No inventory was replayed.",
+    "why_not_another_Main_solve": "The input fixture accepted at backend 9540b63b is not current engine aa55663e. The portable call admission deliberately carries that older acceptance identity; it is not current Main writer admission. A fresh whole-member baseline could requalify current engine but would not create the missing portable routine dependency interface. No old checkpoint was resealed or original proof relabelled.",
+    "actual_gain_this_pass": "A design/refusal boundary was clarified and unsafe shortcut rejected. No new end-to-end Main save speed or dependent-output parity was established."
+  },
+  "fresh_core_review": {
+    "useful_review_core": [
+      "authenticated immutable component revisions and atomic durable writer",
+      "lazy bounded rendered source views and ordinary comment membership/replacement/removal",
+      "analyser-free source-only export from accepted current definitions, with exact historic Main source/asset tree proof",
+      "split foreground/broad worker with separate immutable revisions, explicit refresh and stale save rejection"
+    ],
+    "bounded_specialized_lane": "Constant-base source record view has real Main clean agreement, exact inverse and approximately one-second save/readback, but only scalar stores in an accepted suffix; not general semantic type editing.",
+    "experimental": [
+      "portable call identity/effect definitions are selected-site interfaces, not owner closure",
+      "resident global owner update retains broad first-use preparation and partial diagnostic output",
+      "read-only record projections and dependency scope do not authorize edits",
+      "general Main input/alias/shared-memory invalidation, generated/stack call imports and complete diagnostics parity are not qualified"
+    ],
+    "recommendation": "Keep PR #1 draft. The component/read/comment/export core can be considered separately with its exact-engine proofs; do not describe or merge the wider Main authoring architecture as complete. Make the routine boundary/provider cut before another wider Main attempt; do not land another instruction guard or call-only preflight."
+  },
+  "validation": {
+    "current_commit_focused_core_tests": 10,
+    "seconds": 8.26,
+    "coverage": [
+      "first/last/blank comment, fresh source read and exact undo",
+      "fresh process export and no legacy document materialization",
+      "bounded source view inverse",
+      "concurrent comment cannot be overwritten by semantic save",
+      "split worker foreground and explicit refresh",
+      "resident owner inverse and annotation",
+      "wrong/stale input early refusal",
+      "typed call identity origin preservation"
+    ],
+    "synthetic_limit": "Fresh tests use small authenticated fixtures; the historical real Main measurements and proofs are cited separately. No claim of fresh Main source or disk parity on the current engine.",
+    "no_production_code_changed": true
+  }
+}

@@ -1,0 +1,364 @@
+{
+  "schema": "restore-region-disk-qualification-v2",
+  "baseline_revision": "d9b2b541fe4dece120c2fe219cc4ff95101914eb",
+  "review_only": true,
+  "native_engine_sha256": "ceea011c6a611f4edf337f8ce1516e8c14ddc438e1c7f14bf2f69213407b32cb",
+  "native_recompiled": false,
+  "source_authority_defaults_targets_or_pandora_changed": false,
+  "scope": "Existing closed raw nominal-region lane, exercised through normal CLI for canonical disk owners and an embedded linked alias; no new semantic family, command, solver or publisher.",
+  "binding_changes": [
+    "region recipe explicitly pins disk_owner_binding including original input-plan revision and canonical owner",
+    "writer, retained producer and reader recipes must name the same canonical source owner; retained type namespace/layout must agree",
+    "new source-summary queries are checked including misses/unknown domains using existing native dependency kind 15; unadmitted queries require broad analysis",
+    "v2 certificate retains only local entries/labels, called and interior summaries; fixed global control identities still guard membership changes",
+    "source model-row and owned-expression order is a separately authenticated immutable JSON object, reused by reference on local replacement"
+  ],
+  "retired": "Unused duplicated recipe entries/labels, unrelated control policy copies, and rewriting complete source order on local replacements. Source-model generation/withdrawal and owned-expression admission use the existing immutable order object; legacy inline order remains a reader/inverse compatibility input, not another writer.",
+  "fixtures": {
+    "originals": "public synthetic DOS and custom NDOS images, generated from existing fixture; no private media",
+    "main": "looping two-path writer, exact absolute LONG cell and separate reader",
+    "link": "two-byte embedded alias at the writer entry; no separate mutable owner",
+    "overlay": "independent source owner at the same runtime base; annotation and context remain isolated",
+    "other_owners": "independently assembled extra owners and data-only palette",
+    "opaque_tail": "full rebuilt image hash covers the unchanged unclassified custom-media tail"
+  },
+  "normal_route_tests": {
+    "tests": 15,
+    "errors": 0,
+    "failures": 0,
+    "seconds": 135.086,
+    "disk_cases": 12,
+    "order_codec_controls": 3
+  },
+  "compatibility": {
+    "component_type_index_and_order": {
+      "tests": 73,
+      "errors": 0,
+      "failures": 0,
+      "seconds": 95.429,
+      "stage": "after source-order reference integration; before narrow consumer finalization"
+    },
+    "final_raw_composition_and_legacy": {
+      "tests": 3,
+      "errors": 0,
+      "failures": 0,
+      "seconds": 33.911
+    },
+    "disk_foundation_and_raw_prior": {
+      "tests": 7,
+      "errors": 0,
+      "failures": 0,
+      "seconds": 32.31
+    }
+  },
+  "fixed_touch": [
+    {
+      "code": 0,
+      "storage": 0,
+      "extra_owners": 0,
+      "opened_canonical_owners": [
+        "main"
+      ],
+      "durable_request_observation_seconds": 0.6698746499896515,
+      "semantic_worker_seconds": 0.41044559798319824,
+      "native": {
+        "affected_region_nodes": 14,
+        "unrelated_region_nodes": 0,
+        "affected_definition_rows": 14,
+        "unrelated_definition_rows": 0,
+        "native_allocation_calls": 350,
+        "native_allocation_requested_bytes": 3776180,
+        "native_lookup_extent_bytes": 0,
+        "copied_definition_bytes": 50531
+      },
+      "operation": {
+        "owner_metadata_serialized_bytes": 1632,
+        "index_node_lookups": 4707,
+        "index_keys_enumerated": 3,
+        "object_hash_bytes": 735427,
+        "object_json_bytes_parsed": 197341,
+        "exclusive_lock_wait_seconds": 4.211001214571297e-05,
+        "exclusive_lock_held_seconds": 0.06815168898901902,
+        "image_read_bytes_under_lock": 1802240,
+        "native_tool_auth_read_bytes_under_lock": 14409856,
+        "project_validation_serialized_bytes_under_lock": 556,
+        "owner_manifest_serialized_bytes_under_lock": 2388
+      }
+    },
+    {
+      "code": 32,
+      "storage": 0,
+      "extra_owners": 0,
+      "opened_canonical_owners": [
+        "main"
+      ],
+      "durable_request_observation_seconds": 0.8564516559999902,
+      "semantic_worker_seconds": 0.500409052008763,
+      "native": {
+        "affected_region_nodes": 14,
+        "unrelated_region_nodes": 0,
+        "affected_definition_rows": 14,
+        "unrelated_definition_rows": 0,
+        "native_allocation_calls": 350,
+        "native_allocation_requested_bytes": 3776268,
+        "native_lookup_extent_bytes": 0,
+        "copied_definition_bytes": 50672
+      },
+      "operation": {
+        "owner_metadata_serialized_bytes": 1637,
+        "index_node_lookups": 4971,
+        "index_keys_enumerated": 3,
+        "object_hash_bytes": 772274,
+        "object_json_bytes_parsed": 258931,
+        "exclusive_lock_wait_seconds": 0.0001648619945626706,
+        "exclusive_lock_held_seconds": 0.10214569498202763,
+        "image_read_bytes_under_lock": 1802240,
+        "native_tool_auth_read_bytes_under_lock": 14409856,
+        "project_validation_serialized_bytes_under_lock": 556,
+        "owner_manifest_serialized_bytes_under_lock": 2388
+      }
+    },
+    {
+      "code": 0,
+      "storage": 32,
+      "extra_owners": 0,
+      "opened_canonical_owners": [
+        "main"
+      ],
+      "durable_request_observation_seconds": 0.6564435960026458,
+      "semantic_worker_seconds": 0.32863816802273504,
+      "native": {
+        "affected_region_nodes": 14,
+        "unrelated_region_nodes": 0,
+        "affected_definition_rows": 14,
+        "unrelated_definition_rows": 0,
+        "native_allocation_calls": 350,
+        "native_allocation_requested_bytes": 3776268,
+        "native_lookup_extent_bytes": 0,
+        "copied_definition_bytes": 50656
+      },
+      "operation": {
+        "owner_metadata_serialized_bytes": 1634,
+        "index_node_lookups": 4764,
+        "index_keys_enumerated": 3,
+        "object_hash_bytes": 742026,
+        "object_json_bytes_parsed": 226480,
+        "exclusive_lock_wait_seconds": 3.784801810979843e-05,
+        "exclusive_lock_held_seconds": 0.07119642299949192,
+        "image_read_bytes_under_lock": 1802240,
+        "native_tool_auth_read_bytes_under_lock": 14409856,
+        "project_validation_serialized_bytes_under_lock": 556,
+        "owner_manifest_serialized_bytes_under_lock": 2388
+      }
+    },
+    {
+      "code": 0,
+      "storage": 0,
+      "extra_owners": 8,
+      "opened_canonical_owners": [
+        "main"
+      ],
+      "durable_request_observation_seconds": 0.6829279990051873,
+      "semantic_worker_seconds": 0.3342510750226211,
+      "native": {
+        "affected_region_nodes": 14,
+        "unrelated_region_nodes": 0,
+        "affected_definition_rows": 14,
+        "unrelated_definition_rows": 0,
+        "native_allocation_calls": 350,
+        "native_allocation_requested_bytes": 3776180,
+        "native_lookup_extent_bytes": 0,
+        "copied_definition_bytes": 50531
+      },
+      "operation": {
+        "owner_metadata_serialized_bytes": 1632,
+        "index_node_lookups": 4707,
+        "index_keys_enumerated": 3,
+        "object_hash_bytes": 735427,
+        "object_json_bytes_parsed": 197341,
+        "exclusive_lock_wait_seconds": 3.848099731840193e-05,
+        "exclusive_lock_held_seconds": 0.06887297099456191,
+        "image_read_bytes_under_lock": 1802240,
+        "native_tool_auth_read_bytes_under_lock": 14409856,
+        "project_validation_serialized_bytes_under_lock": 556,
+        "owner_manifest_serialized_bytes_under_lock": 2388
+      }
+    }
+  ],
+  "controls": [
+    {
+      "test": "test_disk_region_genuine_overlap_and_cross_owner_input_guard[overlay_note]",
+      "rival": "overlay_note",
+      "foreground_completed_before_release": true,
+      "original_job_discarded_or_retried": false,
+      "exact_inverse_or_unchanged_head": true
+    },
+    {
+      "test": "test_disk_region_genuine_overlap_and_cross_owner_input_guard[same_owner]",
+      "rival": "same_owner",
+      "foreground_completed_before_release": true,
+      "original_job_discarded_or_retried": "explicit failed result",
+      "exact_inverse_or_unchanged_head": true,
+      "failed_job": {
+        "status": "failed",
+        "discarded_work": 1,
+        "retried_work": 0
+      }
+    },
+    {
+      "test": "test_disk_region_genuine_overlap_and_cross_owner_input_guard[other_media]",
+      "rival": "other_media",
+      "foreground_completed_before_release": false,
+      "original_job_discarded_or_retried": "explicit failed result",
+      "exact_inverse_or_unchanged_head": true,
+      "failed_job": {
+        "status": "failed",
+        "discarded_work": 1,
+        "retried_work": 0
+      }
+    },
+    {
+      "test": "test_disk_region_unqualified_mapping_uses_broad_path[foreign_cell]",
+      "case": "foreign_cell",
+      "scoped_permission": false,
+      "safe_broad_clean_result": true,
+      "cross_owner_relationship": "not inferred from a matching runtime address"
+    },
+    {
+      "test": "test_disk_region_unqualified_mapping_uses_broad_path[ambiguous]",
+      "case": "ambiguous",
+      "scoped_permission": false,
+      "safe_broad_clean_result": true,
+      "cross_owner_relationship": "ambiguous runtime mapping"
+    },
+    {
+      "test": "test_disk_region_foreign_proof_is_not_scoped_permission[project_binding]",
+      "case": "project_binding",
+      "guard_disabled_false_scope": true,
+      "normal_guard_denied_scoped_permission": true,
+      "clean_broad_result_and_exact_inverse": true
+    },
+    {
+      "test": "test_disk_region_foreign_proof_is_not_scoped_permission[reader_owner]",
+      "case": "reader_owner",
+      "guard_disabled_false_scope": true,
+      "normal_guard_denied_scoped_permission": true,
+      "clean_broad_result_and_exact_inverse": true
+    },
+    {
+      "test": "test_changed_query_result_cannot_silently_keep_old_negative_dependencies",
+      "fault_injection": true,
+      "guard_disabled_false_scope": true,
+      "unclosed_candidate_query_refuses_scoped_publication": true,
+      "clean_safe_fallback": true
+    },
+    {
+      "test": "test_legacy_region_certificate_is_readable_but_not_silently_promoted",
+      "inline_order_and_v1_certificate_readable": true,
+      "ordinary_reopen_does_not_recertify": true,
+      "safe_broad_edit": true,
+      "exact_inverse": true
+    }
+  ],
+  "frozen_independent_rebuild": {
+    "exact": true,
+    "all_members": [
+      "main",
+      "overlay",
+      "palette",
+      "return_view"
+    ],
+    "media": [
+      "custom",
+      "dos"
+    ],
+    "subject_revision": "0577a5d6589e54ad03dc486664bcc6b8439e25a72fea282fb31bf8e8cf98a45a"
+  },
+  "measurement_scope": {
+    "native": "all explicit project C allocator requests during region reconciliation, including policy/solve/JSON/join; not live/RSS/stack or Python allocator totals",
+    "indexes": "whole semantic-operation index lookup/enumeration, hash and parse work; no inference from selected node count",
+    "owner_opening": "actual ProjectDefinitions.open_owner calls observed on the normal operation, not a declared owner-count estimate",
+    "wall": "durable_request_observation_seconds includes context inspect, CLI dispatch/save and exact historical job completion; worker duration is separate. Timings are not a like-for-like speedup claim.",
+    "scope": "no latency-budget or whole-workflow pass; the mutable media and native-tool reads under lock are still red under the existing work gate",
+    "comparison": "350 native calls in every disk scale row; not a like-for-like comparison with the prior raw Other-type edit because this test adds a useful field interpretation",
+    "order": "normal local edit fails the witness if it reads a complete source order or materializes CurrentDefinitions.document; source order corruption/new-reference authentication and old-reader inverse are separately tested"
+  },
+  "red_controls": {
+    "first_run": {
+      "reason": "fixture admission omitted media_paths; failed before intended assertion",
+      "seconds": 1.43
+    },
+    "binding_baseline": {
+      "reason": "real disk recipe lacked disk_owner_binding",
+      "tests": 1,
+      "failed": 1,
+      "seconds": 2.34
+    },
+    "first_lifecycle": {
+      "reason": "test incorrectly expected native_exact on a derived linked slice; independent rebuild completed before assertion",
+      "seconds": 12.32
+    },
+    "foreign_and_query_guards": "counterfactual removal of the specific guard through the same normal route permits false scoped permission; enabled guards force clean broad analysis",
+    "control_copy": {
+      "reason": "retained unrelated entrypoints in region control_document",
+      "tests": 1,
+      "failed": 1,
+      "seconds": 5.51
+    },
+    "order_serialization": {
+      "reason": "global unchanged order serialized in group metadata; 5030 bytes versus <2300 bound",
+      "tests": 1,
+      "failed": 1,
+      "seconds": 31.68
+    },
+    "discarded_absolute_budget": {
+      "reason": "an initially guessed 50000 JSON-copy cap rejected 50672 bytes; replaced by actual four-point spread <1024 plus structural local-control checks and measured metadata bound; no correctness/performance contract weakened"
+    }
+  },
+  "migration_limits": [
+    "V1 raw/disk certificates and inline-order projects remain readable/exportable; certificate v1 cannot silently receive v2 scoped permission. Safe broad editing and exact inverse are qualified; general proof recertification remains explicit future work.",
+    "the new tests do not prove cross-host migration or a new normal recertification command",
+    "a runtime address matching another owner does not establish a cross-owner RAM relationship; out-of-owner cells and ambiguous mappings do not receive local certificates"
+  ],
+  "open": [
+    "actual cross-owner storage imports/propagation, arbitrary writer-reader SCCs and changed call contracts remain outside this lane",
+    "default mutable authority and full lock-held byte authentication remain unchanged and separately red",
+    "250 ms foreground and remaining whole-workflow/retirement gates not qualified by these fixtures",
+    "large native per-node capacity remains the previously recorded locality issue",
+    "no private F.O.F.T. admission/pilot, full-suite/cutover, default/main/target or Pandora change"
+  ],
+  "iteration_accounting": {
+    "native_builds": 0,
+    "full_suite_rounds": 0,
+    "private_media_admissions": 0,
+    "final_frozen_qualification": "one final 15-case focused run after canonical binding, negative queries, local control proof and immutable-order changes; 135.09 seconds",
+    "support_checks": "73 shared component/type/index/order checks in 95.43 seconds; three final raw composition/legacy controls in 33.91 seconds; initial seven raw/disk safeguards in 32.31 seconds",
+    "fixture_observer_repairs": [
+      "initial admission omitted media_paths (1.43 seconds before intended assertion)",
+      "derived alias was incorrectly asserted to be an independent assembly; first rebuild already succeeded before the 12.32-second assertion failure",
+      "a shell refactor precheck failed before modifying tests; stopped its unchanged accidental invocation instead of letting it run",
+      "legacy disk-set build test selected with an isolated project lacking its backend DLL: failed before rebuild, not credited and not retried"
+    ],
+    "focused_iterations": "binding red, corrected lifecycle/scale and guards, provenance/query controls; control-document red/green; measured order-serialization red followed by source-order and composition checks. Not a full qualification loop.",
+    "media_proof": "early lifecycle iterations repeated the public baseline proof inside the test. Retired that coupling: the final file has exactly one dedicated frozen-media proof; future focused edit/scale checks perform none.",
+    "profile_overhead": "zero native recompilation/admission of private Main; test admissions and full clean oracles use only the existing tiny public synthetic fixtures"
+  },
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_region_disk.py tests/test_definition_source_order.py"
+  ],
+  "changed_source_sha256": {
+    "amiga_reversing/tools/definition_region_storage.py": "5cc754f541a85b32641e7b05afc1e08cc5f136c61a78f24fccb59532da0145e1",
+    "amiga_reversing/tools/definition_type_scopes.py": "00ff7cf197ebf953245c46c501658022a75196055eae948aa959e27c4995d08a",
+    "amiga_reversing/tools/definition_components.py": "b80aabdb8b698a1fec7e5e0ae25030932efd62567171ef056e2d62f64a2fd74a",
+    "amiga_reversing/tools/definition_component_merge.py": "9a4a1d0c731d29d1de9be53209a7dc064b2880e88cbfd35f5f3d94cf68743cdf",
+    "tests/test_restore_region_disk.py": "41d6d73807557078d4d7d3009f2622d1a6212de8440246e82ef0155587d299df",
+    "tests/test_definition_source_order.py": "976ba3a73969412c30cf2689d0ac89b537b0682b9861afb02aa25e89365ee98f"
+  },
+  "certificate_schema": "accepted-region-source-storage-v2",
+  "retained_control_document": {
+    "unrelated_roots": 32,
+    "local_entries": 1,
+    "relevant_call_summaries": 1,
+    "bytes": 3476
+  }
+}

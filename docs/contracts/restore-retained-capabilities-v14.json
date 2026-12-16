@@ -1,0 +1,1147 @@
+{
+  "schema": "restore-retained-capabilities-v14",
+  "scope": "Synthetic normal-route original-layout replacement; real-media pilot and retirement are separate unrun gates.",
+  "groups": [
+    {
+      "id": "commands:listing.selection_down",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:listing.selection_up",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:listing.viewport_page_down",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:listing.viewport_page_up",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:navigation.follow_reference",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:navigation.history_back",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:navigation.history_forward",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:navigation.next_hunk",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:navigation.next_label",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:navigation.previous_hunk",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:navigation.previous_label",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:target.absolute_storage_slot.add",
+      "case": "callers_shared_storage",
+      "assertions": [
+        "resolved_direct_call",
+        "recorded_input_model"
+      ],
+      "commands": [
+        "target.absolute_storage_slot.add"
+      ]
+    },
+    {
+      "id": "commands:target.absolute_storage_slot.remove",
+      "case": "callers_shared_storage",
+      "assertions": [
+        "resolved_direct_call",
+        "recorded_input_model"
+      ],
+      "commands": [
+        "target.absolute_storage_slot.remove"
+      ]
+    },
+    {
+      "id": "commands:target.bootstrap.add",
+      "disposition": "excluded",
+      "reason": "Opt-in derived relocation/bootstrap compiler, outside original-layout current-definition replacement. Retain its compatibility tests and require separate qualification before any retirement."
+    },
+    {
+      "id": "commands:target.code.hardware_indexed_input.add",
+      "case": "retained_hardware_inputs",
+      "assertions": [
+        "actual_converged_domain",
+        "no_invented_pointee",
+        "reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.code.hardware_indexed_input.add"
+      ]
+    },
+    {
+      "id": "commands:target.code.register_seed.add",
+      "case": "callers_shared_storage",
+      "assertions": [
+        "resolved_direct_call",
+        "recorded_input_model"
+      ],
+      "commands": [
+        "target.code.register_seed.add"
+      ]
+    },
+    {
+      "id": "commands:target.code.register_seed.remove",
+      "case": "callers_shared_storage",
+      "assertions": [
+        "resolved_direct_call",
+        "recorded_input_model"
+      ],
+      "commands": [
+        "target.code.register_seed.remove"
+      ]
+    },
+    {
+      "id": "commands:target.code.seed",
+      "case": "code_data_decisions",
+      "assertions": [
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.code.seed"
+      ]
+    },
+    {
+      "id": "commands:target.code_label.add",
+      "case": "code_label_lifecycle",
+      "assertions": [
+        "caller_operand_add_change_remove",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.code_label.add"
+      ]
+    },
+    {
+      "id": "commands:target.code_label.remove",
+      "case": "code_label_lifecycle",
+      "assertions": [
+        "caller_operand_add_change_remove",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.code_label.remove"
+      ]
+    },
+    {
+      "id": "commands:target.custom_struct.add",
+      "case": "types_create_change_remove",
+      "assertions": [
+        "exact_inverse",
+        "fresh_reopen_and_clean_comparison"
+      ],
+      "commands": [
+        "target.custom_struct.add"
+      ]
+    },
+    {
+      "id": "commands:target.custom_struct.edit",
+      "case": "types_create_change_remove",
+      "assertions": [
+        "exact_inverse",
+        "fresh_reopen_and_clean_comparison"
+      ],
+      "commands": [
+        "target.custom_struct.edit"
+      ]
+    },
+    {
+      "id": "commands:target.custom_struct.remove",
+      "case": "types_create_change_remove",
+      "assertions": [
+        "exact_inverse",
+        "fresh_reopen_and_clean_comparison"
+      ],
+      "commands": [
+        "target.custom_struct.remove"
+      ]
+    },
+    {
+      "id": "commands:target.custom_struct.rename",
+      "case": "types_create_change_remove",
+      "assertions": [
+        "exact_inverse",
+        "fresh_reopen_and_clean_comparison"
+      ],
+      "commands": [
+        "target.custom_struct.rename"
+      ]
+    },
+    {
+      "id": "commands:target.custom_struct_field.add",
+      "case": "types_create_change_remove",
+      "assertions": [
+        "exact_inverse",
+        "fresh_reopen_and_clean_comparison"
+      ],
+      "commands": [
+        "target.custom_struct_field.add"
+      ]
+    },
+    {
+      "id": "commands:target.custom_struct_field.edit",
+      "case": "types_create_change_remove",
+      "assertions": [
+        "exact_inverse",
+        "fresh_reopen_and_clean_comparison"
+      ],
+      "commands": [
+        "target.custom_struct_field.edit"
+      ]
+    },
+    {
+      "id": "commands:target.custom_struct_field.remove",
+      "case": "types_create_change_remove",
+      "assertions": [
+        "exact_inverse",
+        "fresh_reopen_and_clean_comparison"
+      ],
+      "commands": [
+        "target.custom_struct_field.remove"
+      ]
+    },
+    {
+      "id": "commands:target.custom_struct_field.rename",
+      "case": "types_create_change_remove",
+      "assertions": [
+        "exact_inverse",
+        "fresh_reopen_and_clean_comparison"
+      ],
+      "commands": [
+        "target.custom_struct_field.rename"
+      ]
+    },
+    {
+      "id": "commands:target.data.name",
+      "case": "data_definition_lifecycle",
+      "assertions": [
+        "name_and_primitive_and_text",
+        "clean_reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.data.name"
+      ]
+    },
+    {
+      "id": "commands:target.data.seed",
+      "case": "data_definition_lifecycle",
+      "assertions": [
+        "name_and_primitive_and_text",
+        "clean_reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.data.seed"
+      ]
+    },
+    {
+      "id": "commands:target.data_block.element.interpret_ref",
+      "case": "retained_element_reference",
+      "assertions": [
+        "exact_source_value_and_target",
+        "mismatched_literal_refused",
+        "clean_reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.data_block.element.interpret_ref"
+      ]
+    },
+    {
+      "id": "commands:target.data_block.element.set",
+      "case": "record_binding",
+      "assertions": [
+        "exact_inverse",
+        "changed_subject_rebuild.native_exact",
+        "changed_subject_rebuild.vasm_exact"
+      ],
+      "commands": [
+        "target.data_block.element.set"
+      ]
+    },
+    {
+      "id": "commands:target.data_block.elements.rename",
+      "case": "retained_layout_metadata",
+      "assertions": [
+        "record_identity",
+        "clean_reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.data_block.elements.rename"
+      ]
+    },
+    {
+      "id": "commands:target.data_block.layout.create",
+      "case": "layouts_create_change_remove",
+      "assertions": [
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.data_block.layout.create"
+      ]
+    },
+    {
+      "id": "commands:target.data_block.layout.describe",
+      "case": "retained_layout_metadata",
+      "assertions": [
+        "record_identity",
+        "clean_reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.data_block.layout.describe"
+      ]
+    },
+    {
+      "id": "commands:target.data_block.layout.remove",
+      "case": "layouts_create_change_remove",
+      "assertions": [
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.data_block.layout.remove"
+      ]
+    },
+    {
+      "id": "commands:target.data_block.layout.rename",
+      "case": "layouts_create_change_remove",
+      "assertions": [
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.data_block.layout.rename"
+      ]
+    },
+    {
+      "id": "commands:target.data_block.layout.resize",
+      "case": "layouts_create_change_remove",
+      "assertions": [
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.data_block.layout.resize"
+      ]
+    },
+    {
+      "id": "commands:target.equate.add",
+      "case": "retained_equates",
+      "assertions": [
+        "value_probe",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.equate.add"
+      ]
+    },
+    {
+      "id": "commands:target.equate.edit",
+      "case": "retained_equates",
+      "assertions": [
+        "value_probe",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.equate.edit"
+      ]
+    },
+    {
+      "id": "commands:target.equate.remove",
+      "case": "retained_equates",
+      "assertions": [
+        "value_probe",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.equate.remove"
+      ]
+    },
+    {
+      "id": "commands:target.equate.rename",
+      "case": "retained_equates",
+      "assertions": [
+        "value_probe",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.equate.rename"
+      ]
+    },
+    {
+      "id": "commands:target.equate.represent",
+      "case": "retained_equates",
+      "assertions": [
+        "value_probe",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.equate.represent"
+      ]
+    },
+    {
+      "id": "commands:target.execution_view.add",
+      "case": "retained_execution_views",
+      "assertions": [
+        "view_persistence",
+        "control_authority.actual_static_call_target",
+        "consumer_and_retraction",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.execution_view.add"
+      ]
+    },
+    {
+      "id": "commands:target.execution_view.edit",
+      "case": "retained_execution_views",
+      "assertions": [
+        "view_persistence",
+        "control_authority.actual_static_call_target",
+        "consumer_and_retraction",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.execution_view.edit"
+      ]
+    },
+    {
+      "id": "commands:target.execution_view.remove",
+      "case": "retained_execution_views",
+      "assertions": [
+        "view_persistence",
+        "control_authority.actual_static_call_target",
+        "consumer_and_retraction",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.execution_view.remove"
+      ]
+    },
+    {
+      "id": "commands:target.function_summary.add",
+      "case": "callers_shared_storage",
+      "assertions": [
+        "resolved_direct_call",
+        "recorded_input_model"
+      ],
+      "commands": [
+        "target.function_summary.add"
+      ]
+    },
+    {
+      "id": "commands:target.function_summary.remove",
+      "case": "callers_shared_storage",
+      "assertions": [
+        "resolved_direct_call",
+        "recorded_input_model"
+      ],
+      "commands": [
+        "target.function_summary.remove"
+      ]
+    },
+    {
+      "id": "commands:target.layout_export",
+      "disposition": "excluded",
+      "reason": "Derived relocation compiler export, distinct from exact original-layout export; separately qualified before retirement."
+    },
+    {
+      "id": "commands:target.memory_layout.add",
+      "disposition": "excluded",
+      "reason": "Opt-in derived relocation layout, outside original-layout replacement; retained compatibility safety nets are not removed."
+    },
+    {
+      "id": "commands:target.memory_region.add",
+      "case": "retained_memory_regions",
+      "assertions": [
+        "real_native_reference",
+        "definition_update_and_reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.memory_region.add"
+      ]
+    },
+    {
+      "id": "commands:target.memory_region.update",
+      "case": "retained_memory_regions",
+      "assertions": [
+        "real_native_reference",
+        "definition_update_and_reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.memory_region.update"
+      ]
+    },
+    {
+      "id": "commands:target.open_command_palette",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:target.open_navigation",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:target.open_reproduction_report",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:target.open_review",
+      "disposition": "excluded",
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit."
+    },
+    {
+      "id": "commands:target.purpose.assess",
+      "disposition": "excluded",
+      "reason": "Advisory purpose claim: purpose_assessments.py explicitly says Manual Action Log, never source policy. Not a reconstruction definition; keep claim compatibility tests."
+    },
+    {
+      "id": "commands:target.purpose.remove",
+      "disposition": "excluded",
+      "reason": "Advisory purpose claim removal, never source policy. Keep safety tests; not replacement source semantics."
+    },
+    {
+      "id": "commands:target.reproduction_profile",
+      "disposition": "excluded",
+      "reason": "External reproduction toolchain setup, not saved source definitions. Exact normal verification remains mandatory."
+    },
+    {
+      "id": "commands:target.rsset_region.add",
+      "case": "retained_rsset",
+      "assertions": [
+        "width_and_symbol",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.rsset_region.add"
+      ]
+    },
+    {
+      "id": "commands:target.rsset_region.edit",
+      "case": "retained_rsset",
+      "assertions": [
+        "width_and_symbol",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.rsset_region.edit"
+      ]
+    },
+    {
+      "id": "commands:target.rsset_region.remove",
+      "case": "retained_rsset",
+      "assertions": [
+        "width_and_symbol",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.rsset_region.remove"
+      ]
+    },
+    {
+      "id": "commands:target.rsset_region.rename",
+      "case": "retained_rsset",
+      "assertions": [
+        "width_and_symbol",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.rsset_region.rename"
+      ]
+    },
+    {
+      "id": "commands:target.runtime_data_range.add",
+      "case": "retained_runtime_ranges",
+      "assertions": [
+        "actual_displaced_reader",
+        "retraction",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.runtime_data_range.add"
+      ]
+    },
+    {
+      "id": "commands:target.runtime_data_range.remove",
+      "case": "retained_runtime_ranges",
+      "assertions": [
+        "actual_displaced_reader",
+        "retraction",
+        "fresh_definition_and_source",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.runtime_data_range.remove"
+      ]
+    },
+    {
+      "id": "commands:target.runtime_observation_view.add",
+      "case": "retained_observation_views",
+      "assertions": [
+        "view_persistence",
+        "control_authority.observed_pointer_evidence_does_not_admit_code",
+        "consumer_and_retraction",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.runtime_observation_view.add"
+      ]
+    },
+    {
+      "id": "commands:target.runtime_observation_view.remove",
+      "case": "retained_observation_views",
+      "assertions": [
+        "view_persistence",
+        "control_authority.observed_pointer_evidence_does_not_admit_code",
+        "consumer_and_retraction",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.runtime_observation_view.remove"
+      ]
+    },
+    {
+      "id": "commands:target.seed.remove",
+      "case": "data_definition_lifecycle",
+      "assertions": [
+        "name_and_primitive_and_text",
+        "clean_reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.seed.remove"
+      ]
+    },
+    {
+      "id": "commands:target.source_output.configure",
+      "case": "retained_output_policy",
+      "assertions": [
+        "actual_default_export_changes",
+        "fresh_policy",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.source_output.configure"
+      ]
+    },
+    {
+      "id": "commands:target.string.seed",
+      "case": "data_definition_lifecycle",
+      "assertions": [
+        "name_and_primitive_and_text",
+        "clean_reopen",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.string.seed"
+      ]
+    },
+    {
+      "id": "scoped_commands:range.data_block.element.set",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "same_reducer_actual_effect",
+        "stale_scope_refused",
+        "exact_inverse"
+      ],
+      "commands": [
+        "range.data_block.element.set"
+      ]
+    },
+    {
+      "id": "scoped_commands:range.seed.code",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.code-selections"
+      ],
+      "commands": [
+        "range.seed.code"
+      ]
+    },
+    {
+      "id": "scoped_commands:range.semantic.helpers",
+      "disposition": "excluded",
+      "reason": "Disabled discovery placeholder, not an executable command. It must stay disabled until it has a real contract; it earns no replacement coverage."
+    },
+    {
+      "id": "scoped_commands:row.seed.code",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.code-selections"
+      ],
+      "commands": [
+        "row.seed.code"
+      ]
+    },
+    {
+      "id": "operations:allocation_plan",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.operation:allocation_plan"
+      ],
+      "commands": [
+        "allocation_plan"
+      ],
+      "operation_aliases": {
+        "allocation_plan": "allocation_plan"
+      }
+    },
+    {
+      "id": "operations:behaviour",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.operation:behaviour"
+      ],
+      "commands": [
+        "behaviour"
+      ],
+      "operation_aliases": {
+        "behaviour": "behaviour"
+      }
+    },
+    {
+      "id": "operations:build",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.operation:build"
+      ],
+      "commands": [
+        "build"
+      ],
+      "operation_aliases": {
+        "build": "build"
+      }
+    },
+    {
+      "id": "operations:command",
+      "disposition": "excluded",
+      "reason": "Legacy no-evidence command shim. Evidence-bearing interpret owns replacement authoring; retain compatibility until reviewed retirement."
+    },
+    {
+      "id": "operations:draft_create",
+      "disposition": "excluded",
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    {
+      "id": "operations:draft_project",
+      "disposition": "excluded",
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    {
+      "id": "operations:draft_promote",
+      "disposition": "excluded",
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    {
+      "id": "operations:draft_query",
+      "disposition": "excluded",
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    {
+      "id": "operations:draft_verify",
+      "disposition": "excluded",
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed."
+    },
+    {
+      "id": "operations:export",
+      "case": "frozen_verification_overlap",
+      "assertions": [
+        "old_frozen_export_exact"
+      ],
+      "commands": [
+        "export"
+      ],
+      "operation_aliases": {
+        "export": "export"
+      }
+    },
+    {
+      "id": "operations:history",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.operation:history"
+      ],
+      "commands": [
+        "history"
+      ],
+      "operation_aliases": {
+        "history": "history"
+      }
+    },
+    {
+      "id": "operations:inspect",
+      "case": "references",
+      "assertions": [
+        "multi_hit.same_revision_distinct_pages",
+        "multi_hit.symbol_equals_exact_offset"
+      ],
+      "commands": [
+        "inspect"
+      ],
+      "operation_aliases": {
+        "inspect": "inspect"
+      }
+    },
+    {
+      "id": "operations:interpret",
+      "case": "rename",
+      "assertions": [
+        "exact_inverse"
+      ],
+      "commands": [
+        "interpret"
+      ],
+      "operation_aliases": {
+        "interpret": "interpret"
+      }
+    },
+    {
+      "id": "operations:interpret_batch",
+      "case": "types_create_change_remove",
+      "assertions": [
+        "exact_inverse",
+        "fresh_reopen_and_clean_comparison"
+      ],
+      "commands": [
+        "interpret_batch"
+      ],
+      "operation_aliases": {
+        "interpret_batch": "interpret_batch"
+      }
+    },
+    {
+      "id": "operations:memory_build",
+      "disposition": "excluded",
+      "reason": "Intentional derived artifact with changed memory placement, outside the original-byte replacement acceptance. Keep guarded legacy behavior until reviewed migration."
+    },
+    {
+      "id": "operations:memory_plan",
+      "disposition": "excluded",
+      "reason": "Intentional relocation/derived-artifact planning, outside original-byte reconstruction editing. Keep its existing engine; not an ordinary save prerequisite."
+    },
+    {
+      "id": "operations:plan_local_scopes",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.operation:plan_local_scopes"
+      ],
+      "commands": [
+        "plan_local_scopes"
+      ],
+      "operation_aliases": {
+        "plan_local_scopes": "plan_local_scopes"
+      }
+    },
+    {
+      "id": "operations:probe",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.operation:probe"
+      ],
+      "commands": [
+        "probe"
+      ],
+      "operation_aliases": {
+        "probe": "probe"
+      }
+    },
+    {
+      "id": "operations:query",
+      "case": "references",
+      "assertions": [
+        "multi_hit.same_revision_distinct_pages",
+        "multi_hit.symbol_equals_exact_offset"
+      ],
+      "commands": [
+        "query"
+      ],
+      "operation_aliases": {
+        "query": "query"
+      }
+    },
+    {
+      "id": "operations:regenerate",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.operation:regenerate"
+      ],
+      "commands": [
+        "regenerate"
+      ],
+      "operation_aliases": {
+        "regenerate": "regenerate"
+      }
+    },
+    {
+      "id": "operations:review",
+      "case": "frozen_verification_overlap",
+      "assertions": [
+        "old_frozen_export_exact"
+      ],
+      "commands": [
+        "review"
+      ],
+      "operation_aliases": {
+        "review": "review"
+      }
+    },
+    {
+      "id": "operations:review_batch",
+      "case": "retained_scoped_routes",
+      "assertions": [
+        "qualified_family_effect.operation:review_batch"
+      ],
+      "commands": [
+        "review_batch"
+      ],
+      "operation_aliases": {
+        "review_batch": "review_batch"
+      }
+    },
+    {
+      "id": "operations:rollback",
+      "case": "durable_undo_reopen",
+      "assertions": [
+        "unrelated_save_preserved",
+        "fresh_process_exact_inverse"
+      ],
+      "commands": [
+        "rollback"
+      ],
+      "operation_aliases": {
+        "rollback": "rollback"
+      }
+    },
+    {
+      "id": "operations:state",
+      "case": "durable_undo_reopen",
+      "assertions": [
+        "unrelated_save_preserved",
+        "fresh_process_exact_inverse"
+      ],
+      "commands": [
+        "state"
+      ],
+      "operation_aliases": {
+        "state": "state"
+      }
+    },
+    {
+      "id": "operations:verify",
+      "case": "record_binding",
+      "assertions": [
+        "exact_inverse",
+        "changed_subject_rebuild.native_exact",
+        "changed_subject_rebuild.vasm_exact"
+      ],
+      "commands": [
+        "verify"
+      ],
+      "operation_aliases": {
+        "verify": "verify"
+      }
+    },
+    {
+      "id": "operations:verify_member",
+      "case": "retained_member_input",
+      "assertions": [
+        "linked_owner_file",
+        "independent_member_build",
+        "wrong_owner_and_partial_refused",
+        "no_media_claim"
+      ],
+      "commands": [
+        "verify_member"
+      ],
+      "operation_aliases": {
+        "verify_member": "verify_member"
+      }
+    },
+    {
+      "id": "family:primitive-selections",
+      "case": "retained_seed_primitives",
+      "assertions": [
+        "actual_native_units",
+        "source_and_reopen",
+        "stale_scope_refused",
+        "exact_inverse"
+      ],
+      "commands": [
+        "range.seed.data.byte",
+        "range.seed.data.long",
+        "range.seed.data.lookup_table",
+        "range.seed.data.named",
+        "range.seed.data.raw",
+        "range.seed.data.scalar_table",
+        "range.seed.data.word",
+        "row.seed.data.byte",
+        "row.seed.data.long",
+        "row.seed.data.lookup_table",
+        "row.seed.data.named",
+        "row.seed.data.raw",
+        "row.seed.data.scalar_table",
+        "row.seed.data.word"
+      ],
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "family:source-export-transport",
+      "case": "retained_export_transport",
+      "assertions": [
+        "actual_transport_tree",
+        "frozen_and_reopen",
+        "read_only",
+        "exact_inverse"
+      ],
+      "commands": [
+        "target.source_export"
+      ],
+      "command_transports": {
+        "target.source_export": "GET source-export"
+      },
+      "surface": "commands"
+    },
+    {
+      "id": "family:record-owner-selections",
+      "case": "retained_record_ranges",
+      "assertions": [
+        "exact_extent_and_partition",
+        "native_source_effects",
+        "adjacent_owner_preserved",
+        "reopen_and_inverse",
+        "invalid_admission_refused"
+      ],
+      "commands": [
+        "range.data_block.layout.create",
+        "range.data_block.element.represent",
+        "range.data_block.element.remove",
+        "range.data_block.records.declare",
+        "range.data_block.record_list.declare"
+      ],
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "family:portable-review-notes",
+      "surface": "scoped_commands",
+      "case": "portable_review_notes",
+      "commands": [
+        "review_note.add",
+        "review_note.edit",
+        "review_note.clear",
+        "range.review_note.add"
+      ],
+      "assertions": [
+        "row_and_range",
+        "tracking_visible",
+        "source_unchanged",
+        "fresh_reopen",
+        "selective_inverse",
+        "conflicting_inverse_refused",
+        "disk_owner_scope",
+        "semantic_note_overlap"
+      ]
+    },
+    {
+      "id": "family:string-selections",
+      "surface": "scoped_commands",
+      "case": "retained_string_selections",
+      "commands": [
+        "row.seed.data.string",
+        "row.seed.data.named_string",
+        "row.seed.data.length_prefixed_string",
+        "row.seed.data.string_control_stream",
+        "range.seed.data.string",
+        "range.seed.data.named_string",
+        "range.seed.data.length_prefixed_string",
+        "range.seed.data.string_control_stream"
+      ],
+      "assertions": [
+        "distinct_semantics",
+        "native_source",
+        "bounds_and_stale",
+        "adjacent_owner",
+        "fresh_inverse",
+        "disk_data_route"
+      ]
+    },
+    {
+      "id": "family:asset-pointer-selections",
+      "surface": "scoped_commands",
+      "case": "retained_asset_pointer_selections",
+      "commands": [
+        "row.seed.data.bitmap",
+        "row.seed.data.sound_sample",
+        "row.seed.data.opaque_data",
+        "row.seed.data.sprite",
+        "row.seed.data.copper_list",
+        "row.seed.data.palette",
+        "row.seed.data.pointer_table",
+        "row.seed.data.audio_table",
+        "range.seed.data.bitmap",
+        "range.seed.data.sound_sample",
+        "range.seed.data.opaque_data",
+        "range.seed.data.sprite",
+        "range.seed.data.copper_list",
+        "range.seed.data.palette",
+        "range.seed.data.pointer_table",
+        "range.seed.data.audio_table"
+      ],
+      "assertions": [
+        "distinct_semantics",
+        "exact_assets",
+        "native_pointers",
+        "bounds_and_stale",
+        "adjacent_owner",
+        "fresh_inverse",
+        "independent_rebuild",
+        "disk_owner_route"
+      ]
+    }
+  ],
+  "predecessor": {
+    "path": "restore-retained-capabilities-v13.json",
+    "sha256": "aa4728f8231e7dfb530c190d65805c29bbd4a45de50685c60586a0b9b24c3865"
+  }
+}

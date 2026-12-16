@@ -1,0 +1,3673 @@
+{
+  "boundaries": [
+    "Code-root admission and reachability-contribution retraction remain red; imported accepted spans cannot admit a new root. Data decisions overlapping accepted instructions refuse.",
+    "Next code boundary: scoped native reachability admission plus retractable per-root definitions/provenance, retaining independent roots and required interior labels. Do not delete accepted spans or replace current facts with a blind clean replay.",
+    "Disk-set current-definition migration/save/frozen export remains red; no F.O.F.T. pilot yet.",
+    "Semantic saves still run whole accepted-CFG reconciliation; tiny fixtures do not establish bounded real-project analysis.",
+    "Recorded converged inputs are unavailable after source-only composition; exact source/dependency proof does not imply exact whole-solver optional snapshots.",
+    "Caller/storage positive control requires explicit A2 input role and identity-preserving call result. A named storage cell alone leaves the same nonzero consumer numeric; no physical target is inferred.",
+    "Primitive data lane refuses structured/asset overlaps and independent scalar owners; layout-owned assertions retain conservative wider refusal.",
+    "Rename durable and ordinary foreground latency failures remain red. Domain-route versus outside-client timing is measured; outside-client subphases are not individually attributed.",
+    "No production default, main, target, game output, original media or gameplay changes."
+  ],
+  "cases": [
+    {
+      "correctness": "pass",
+      "evidence": {
+        "checkpoint_discovery": 0,
+        "cold_reopen_seconds": 0.5150422219994653,
+        "decision_history_reads": 0,
+        "exact_source_reopen": true,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "saved_open_reopen",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 3,
+          "evidence": "cold_reopen_seconds",
+          "name": "cold_reopen",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.5150422219994653
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.4739194829999178,
+      "total_seconds": 3.847242693998851
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "source_sha256": "9447778a2bd6c8d2ecb9bb7a021f928f5b5f73e8ecb47e4f946e38e080109c72"
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "browse_render",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "minimum_samples": 2,
+          "name": "bounded_browse",
+          "operation": "inspect",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.16962625599990133,
+            0.13545295299991267
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "source_export",
+          "operation": "export",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.20576584300215472
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.32097913100005826,
+      "total_seconds": 0.9687397050001891
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "incoming_counts": {
+          "22": 1,
+          "28": 1,
+          "36": 1,
+          "40": 1
+        },
+        "multi_hit": {
+          "fixture_sha256": "17d92b9975e9166aafed16e207add19c2779004b7378a14b2611795a34fa80ba",
+          "ordinary_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "same_revision_distinct_pages": true,
+          "stale_cursor_refused": true,
+          "symbol_equals_exact_offset": true,
+          "unlocated_typed_symbol": {
+            "fixture_sha256": "a080ff608da093a6536af6d974fff5340584c07979d8af6716de1247ada9b060",
+            "physical_pointee": "unknown",
+            "two_readers": true
+          }
+        }
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "references",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "minimum_samples": 9,
+          "name": "reference_queries",
+          "operation": "query",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.15536209900164977,
+            0.15993270800026949,
+            0.18099043600159348,
+            0.16691679600262432,
+            0.17161318400030723,
+            0.1802552349981852,
+            0.16299361100027454,
+            0.1715598119990318,
+            0.15940759899967816
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.30824613900040276,
+      "total_seconds": 3.9525742580008227
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "dependent_operand": "record_values(pc)",
+        "exact_inverse": true,
+        "timing": [
+          {
+            "durable_seconds": 0.6434592139994493,
+            "native_stages": {
+              "authentication_seconds": 0.03297988900158089,
+              "construction_and_freshness_seconds": 0.032604893000097945,
+              "hydration_seconds": 0.011611493999225786,
+              "listing_rows_built": 0,
+              "scope": "whole_accepted_cfg_reconciliation",
+              "subject_accepted_instructions": 9
+            },
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.40405602299870225,
+              "server_route_seconds": 0.041651079001894686
+            },
+            "seconds": 0.44570710200059693,
+            "semantic_job_seconds": 0.18399639799827128
+          },
+          {
+            "durable_seconds": 0.5234953830004088,
+            "native_stages": {
+              "authentication_seconds": 0.03290461700089509,
+              "construction_and_freshness_seconds": 0.031037241002195515,
+              "hydration_seconds": 0.013561454998125555,
+              "listing_rows_built": 0,
+              "scope": "whole_accepted_cfg_reconciliation",
+              "subject_accepted_instructions": 9
+            },
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.19603885600008653,
+              "server_route_seconds": 0.025595167000574293
+            },
+            "seconds": 0.22163402300066082,
+            "semantic_job_seconds": 0.21691088099760236
+          },
+          {
+            "durable_seconds": 0.36726371600161656,
+            "native_stages": {
+              "authentication_seconds": 0.025458615000388818,
+              "construction_and_freshness_seconds": 0.02525001500180224,
+              "hydration_seconds": 0.010542316998908063,
+              "listing_rows_built": 0,
+              "scope": "whole_accepted_cfg_reconciliation",
+              "subject_accepted_instructions": 9
+            },
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.13277953800206888,
+              "server_route_seconds": 0.033035840999218635
+            },
+            "seconds": 0.1658153790012875,
+            "semantic_job_seconds": 0.14456891100053326
+          }
+        ]
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "rename",
+      "latency": "fail",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "label.rename"
+          ],
+          "minimum_samples": 1,
+          "name": "rename_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.6434592139994493,
+            0.5234953830004088,
+            0.36726371600161656
+          ],
+          "status": "over_budget"
+        },
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "label.rename"
+          ],
+          "minimum_samples": 3,
+          "name": "rename_dispatch",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.44570710200059693,
+            0.22163402300066082,
+            0.1658153790012875
+          ],
+          "status": "over_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.2819714399993245,
+      "total_seconds": 13.214184585998737
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "exact_inverse": true,
+        "first_replace_last": true,
+        "ordinary_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        }
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "comments",
+      "latency": "fail",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "comment.edit"
+          ],
+          "minimum_samples": 2,
+          "name": "comment_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.2611526619984943,
+            0.2081837359983183
+          ],
+          "status": "over_budget"
+        },
+        {
+          "budget": 0.25,
+          "minimum_samples": 2,
+          "name": "comment_inverses",
+          "operation": "rollback",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.24081701099930797,
+            0.2190900990026421
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.3749253530004353,
+      "total_seconds": 3.6087071649999416
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "dependent_operand": "Pair_field_edited(a0)",
+        "exact_inverse": true,
+        "fresh_reopen_and_clean_comparison": true,
+        "retained_edit_dispatch": [
+          "target.custom_struct.edit",
+          "target.custom_struct_field.edit"
+        ]
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "types_create_change_remove",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct.add",
+            "target.custom_struct.remove"
+          ],
+          "minimum_samples": 2,
+          "name": "type_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.4729689980013063,
+            0.47028455500185373
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "atomic_type_and_comment",
+          "operation": "interpret_batch",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.5055308659975708
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct.edit"
+          ],
+          "minimum_samples": 1,
+          "name": "retained_type_edit_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.4606910449983843
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.custom_struct_field.edit"
+          ],
+          "minimum_samples": 1,
+          "name": "retained_field_edit_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.41161124700010987
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.2855882469993958,
+      "total_seconds": 17.72575489099836
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "active": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        },
+        "exact_inverse": true,
+        "removed": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        }
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "layouts_create_change_remove",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.data_block.layout.create",
+            "target.data_block.layout.rename",
+            "target.data_block.layout.resize",
+            "target.data_block.layout.remove"
+          ],
+          "minimum_samples": 4,
+          "name": "layout_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.31001747099799104,
+            0.3149907170009101,
+            0.3088888650017907,
+            0.3994281669984048
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.2985501539988036,
+      "total_seconds": 8.107240438999725
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "analysis_scope": "whole accepted CFG; small fixture does not prove bounded real-scale work",
+        "bound": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        },
+        "changed": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        },
+        "changed_subject_rebuild": {
+          "native_exact": true,
+          "revision": "1f792fc8637704f13c0d50a007b5d57106ca282bbe31af552aef6f508639775f",
+          "scope": "public raw fixture; no disk placements or game proof",
+          "vasm_exact": true
+        },
+        "consumer_offsets": [
+          12,
+          22
+        ],
+        "count": 2,
+        "exact_inverse": true,
+        "ordinary_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "removed": {
+          "fresh_reopen": true,
+          "optional_full_diagnostics_parity": "not_claimed",
+          "same_engine_clean_source": true
+        },
+        "stride": 4
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "record_binding",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "command_ids": [
+            "target.data_block.element.set"
+          ],
+          "minimum_samples": 1,
+          "name": "record_binding_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.3989424580031482,
+            0.48184289400160196
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.2765406090002216,
+      "total_seconds": 12.283851985001093
+    },
+    {
+      "correctness": "fail",
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "code_data_decisions",
+      "latency": "not_qualified",
+      "metrics": [
+        {
+          "budget": 5,
+          "minimum_samples": 3,
+          "name": "code_decision_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": false,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [],
+          "status": "missing"
+        }
+      ],
+      "one_time_admission_seconds": 0.27921879600035027,
+      "reason": "OperationRefusal: semantic propagation: control_admission_required: new code root is outside the accepted CFG",
+      "total_seconds": 1.0285334270010935
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "add_change_remove": true,
+        "exact_inverse": true,
+        "nominal_role_is_not_physical_target": true,
+        "recorded_input_model": true,
+        "resolved_direct_call": true
+      },
+      "fixture_payload_sha256": "1a3268ba0158e6170b11128d408b5943624ef41eaf6efa83af59ce07be7d5ba3",
+      "fixture_source": "tests/restore_workflow/absolute-slot.s",
+      "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+      "id": "callers_shared_storage",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "minimum_samples": 9,
+          "name": "caller_storage_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.42767600800289074,
+            1.1032220580018475,
+            0.46703907399933087,
+            0.8266742000014347,
+            1.2474508920022345,
+            0.5430888209994009,
+            1.68784043100095,
+            0.7989780759999121,
+            0.9349456339987228,
+            0.46166431899837335,
+            0.6824885280002491,
+            0.6052152490010485,
+            0.47853639000095427
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.2887503710007877,
+      "total_seconds": 47.38385436799945
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "cold_reopen_seconds": 0.4733736449998105,
+        "fresh_process_exact_inverse": true,
+        "unrelated_save_preserved": true
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "durable_undo_reopen",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 3,
+          "evidence": "cold_reopen_seconds",
+          "name": "cold_reopen",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.4733736449998105
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "minimum_samples": 2,
+          "name": "independent_inverses",
+          "operation": "rollback",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.21144772699699388,
+            0.18942727199828369
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.35312492799857864,
+      "total_seconds": 3.7990161439993244
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "export_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "revision": "b3d2589aaa5e7447e3ff7e99de938dd70d2cc892f5ab4bd690371b2132f6d0c3"
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "frozen_export",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "frozen_export",
+          "operation": "export",
+          "parameter": "revision",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.29367694800021127
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.508129949997965,
+      "total_seconds": 2.2636834859986266
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "independent_rebuild_seconds": 0.01287880000018049,
+        "limit": "raw fixture proof; IPF placements require real acceptance later",
+        "matching_control_is_retry": false,
+        "matching_receipt_accepted": true,
+        "native_byte_exact": true,
+        "native_rebuild_seconds": 0.041898072999174474,
+        "old_receipt_refused": true,
+        "receipt_id": "743b7104f18d89342b0ff6b65d32e0e756587856759518c7df39a02aa16bb089",
+        "size": 44,
+        "vasm_byte_exact": true,
+        "verification_subjects": 2
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "independent_rebuild",
+      "latency": "pass",
+      "metrics": [
+        {
+          "evidence": "native_rebuild_seconds",
+          "name": "native_rebuild",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.041898072999174474
+          ],
+          "status": "unbudgeted"
+        },
+        {
+          "evidence": "independent_rebuild_seconds",
+          "name": "independent_rebuild",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.01287880000018049
+          ],
+          "status": "unbudgeted"
+        }
+      ],
+      "one_time_admission_seconds": 0.6349479450000217,
+      "total_seconds": 2.5909632000002603
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "analysis_invocations": 1,
+        "background_completion_seconds": 1.885926102000667,
+        "background_dispatch_seconds": 0.16497709000032046,
+        "discarded_work": 0,
+        "foreground_before_release": true,
+        "foreground_route_timing": [
+          {
+            "operation": "inspect",
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.1398036209975544,
+              "server_route_seconds": 0.0753857310010062
+            },
+            "seconds": 0.2151893519985606
+          },
+          {
+            "operation": "inspect",
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.08011772299505537,
+              "server_route_seconds": 0.045861656002671225
+            },
+            "seconds": 0.1259793789977266
+          },
+          {
+            "operation": "interpret",
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.12932661999730044,
+              "server_route_seconds": 0.10954160600158502
+            },
+            "seconds": 0.23886822599888546
+          }
+        ],
+        "foreground_seconds": 0.23886822599888546,
+        "lease_available": [],
+        "lease_waits_seconds": [],
+        "native_stage_barrier": "reconcile_artifact",
+        "reconciled_components": 1,
+        "retried_work": 0,
+        "test_gate_held_seconds": 0.9405960619988036,
+        "useful_overlap_seconds": 0.6960760749971087
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "concurrent_unrelated",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "evidence": "foreground_seconds",
+          "name": "foreground_during_analysis",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.23886822599888546
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "evidence": "background_dispatch_seconds",
+          "name": "background_dispatch",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.16497709000032046
+          ],
+          "status": "within_budget"
+        },
+        {
+          "evidence": "background_completion_seconds",
+          "name": "background_completion",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            1.885926102000667
+          ],
+          "status": "unbudgeted"
+        }
+      ],
+      "one_time_admission_seconds": 0.3363692019993323,
+      "total_seconds": 4.569661175999499
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "analysis_scope": "whole accepted CFG",
+        "background_error": "semantic propagation: dependency_conflict: overlapping owner definitions",
+        "background_outcome": "conflict",
+        "busy_rejection_is_dependency_proof": false,
+        "changed_components": [],
+        "discarded_work": 1,
+        "explicit_refresh_retry": true,
+        "foreground_before_release": true,
+        "native_invocations_before_release": 2,
+        "overlapping_owner": true,
+        "retried_work": 0,
+        "useful_overlap_seconds": 1.047986158002459
+      },
+      "fixture_payload_sha256": "ef3405c14402444ed676ff9bd08f516adbd5a42b1d197f784b1e139ba7d0e060",
+      "fixture_source": "tests/restore_workflow/two-owners.s",
+      "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+      "id": "concurrent_conflict",
+      "latency": "pass",
+      "metrics": [
+        {
+          "evidence": "useful_overlap_seconds",
+          "name": "useful_semantic_overlap",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            1.047986158002459
+          ],
+          "status": "unbudgeted"
+        }
+      ],
+      "one_time_admission_seconds": 0.3153277950004849,
+      "total_seconds": 8.004222247000143
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "background_completion_seconds": 1.4167470969987335,
+        "discarded_work": null,
+        "foreground_before_release": true,
+        "foreground_route_timing": [
+          {
+            "operation": "inspect",
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.14278955700137885,
+              "server_route_seconds": 0.053890843999397475
+            },
+            "seconds": 0.19668040100077633
+          },
+          {
+            "operation": "inspect",
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.10165259499990498,
+              "server_route_seconds": 0.04299765099858632
+            },
+            "seconds": 0.1446502459984913
+          },
+          {
+            "operation": "interpret",
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.13499165800021729,
+              "server_route_seconds": 0.12218456800110289
+            },
+            "seconds": 0.2571762260013202
+          }
+        ],
+        "foreground_seconds": 0.2571762260013202,
+        "lease_available": [],
+        "lease_waits_seconds": [],
+        "matching_control_is_retry": false,
+        "matching_receipt_accepted": true,
+        "native_stage_barrier": "render_source_from_binary_source_or_raise",
+        "old_receipt_refused": true,
+        "retried_work": null,
+        "test_gate_held_seconds": 0.9243733670009533,
+        "useful_overlap_seconds": 0.7289742640023178,
+        "verification_subjects": 2,
+        "work_accounting_scope": "two distinct driver-level verification subjects, not native pass counts"
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "frozen_verification_overlap",
+      "latency": "fail",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "evidence": "foreground_seconds",
+          "name": "foreground_during_verification",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.2571762260013202
+          ],
+          "status": "over_budget"
+        },
+        {
+          "evidence": "background_completion_seconds",
+          "name": "verification_completion",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            1.4167470969987335
+          ],
+          "status": "unbudgeted"
+        }
+      ],
+      "one_time_admission_seconds": 0.2829020520002814,
+      "total_seconds": 3.2809358419981436
+    },
+    {
+      "correctness": "fail",
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "disk_set_replacement",
+      "latency": "not_qualified",
+      "metrics": [
+        {
+          "budget": 0.25,
+          "minimum_samples": 3,
+          "name": "disk_current_browse",
+          "operation": "query",
+          "qualified_by_correctness": false,
+          "samples_seconds": [],
+          "status": "missing"
+        }
+      ],
+      "one_time_admission_seconds": 0.3921619449974969,
+      "reason": "OperationRefusal: state: current-definition admission currently requires a raw owner; disk-set migration remains unsupported",
+      "total_seconds": 0.7730920549984148
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "analysis_scope": "whole accepted CFG",
+        "background_native_work": {
+          "control_discovery_seconds": 0.0,
+          "control_read_proof_passes": 0,
+          "listing_rows_built": 0,
+          "native_runs": 1,
+          "scope": "whole_accepted_cfg_reconciliation",
+          "seconds": 1.8031112819990085,
+          "solver_visit_count": "not_exposed",
+          "source_text_bytes": 0,
+          "subject_accepted_instructions": 9
+        },
+        "background_outcome": "accepted",
+        "busy_rejection_is_dependency_proof": false,
+        "composition": {
+          "consumers": 3,
+          "native_reruns": 0,
+          "owners": 1,
+          "source_partition": "unchanged"
+        },
+        "discarded_work": 0,
+        "foreground_before_release": true,
+        "foreground_native_work": {
+          "control_discovery_seconds": 0.0,
+          "control_read_proof_passes": 0,
+          "listing_rows_built": 0,
+          "native_runs": 1,
+          "scope": "whole_accepted_cfg_reconciliation",
+          "seconds": 0.18463258799965843,
+          "solver_visit_count": "not_exposed",
+          "source_text_bytes": 0,
+          "subject_accepted_instructions": 9
+        },
+        "native_invocations_before_release": 2,
+        "non_lifo_undo": "first operand withdrawn, second retained after fresh clean comparison",
+        "overlapping_owner": false,
+        "retried_work": 0,
+        "useful_overlap_seconds": 1.5248683110003185
+      },
+      "fixture_payload_sha256": "ef3405c14402444ed676ff9bd08f516adbd5a42b1d197f784b1e139ba7d0e060",
+      "fixture_source": "tests/restore_workflow/two-owners.s",
+      "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+      "id": "concurrent_semantic_independent",
+      "latency": "pass",
+      "metrics": [
+        {
+          "evidence": "useful_overlap_seconds",
+          "name": "useful_semantic_overlap",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            1.5248683110003185
+          ],
+          "status": "unbudgeted"
+        }
+      ],
+      "one_time_admission_seconds": 0.35686163200080045,
+      "total_seconds": 18.05903080799908
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "clean_reopen": true,
+        "exact_inverse": true,
+        "name_and_primitive_and_text": true
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_reporting_scope": "Outer raw admission fixture. The scenario uses the additional public nested fixture below; its file identity is pinned by qualification_inputs. Nested payload digest was not separately retained.",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "data_definition_lifecycle",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "minimum_samples": 6,
+          "name": "data_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.4077270569978282,
+            0.40415094799755025,
+            0.31669809999948484,
+            0.3331132310013345,
+            0.41186427200227627,
+            0.4394388179971429,
+            0.4049441970018961,
+            0.44678059600119013
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "nested_fixture_source": "tests/restore_workflow/ordinary-data.s",
+      "nested_fixture_source_sha256": "7a57a08f01f84c67ef29b97f58c7899de6e2b1f25c9d941c10cffc720a35a451",
+      "nested_one_time_admission_seconds": 0.296310996000102,
+      "one_time_admission_seconds": 0.2792768920007802,
+      "total_seconds": 19.332585594002012
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "explicit_indirect_refusal": true,
+        "refusal_seconds": 0.42359831700014183,
+        "state_preserved": true
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_reporting_scope": "Outer raw admission fixture. The scenario uses the additional public nested fixture below; its file identity is pinned by qualification_inputs. Nested payload digest was not separately retained.",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "indirect_dependency_refusal",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "evidence": "refusal_seconds",
+          "name": "indirect_refusal",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.42359831700014183
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "nested_fixture_source": "tests/restore_workflow/unknown-call.s",
+      "nested_fixture_source_sha256": "3973491793c02c098dc7bd0c162da5f5f43269fce83b0f97f0a54e17e0defb3a",
+      "nested_one_time_admission_seconds": 0.2674328549983329,
+      "one_time_admission_seconds": 0.265972518001945,
+      "total_seconds": 1.7124931159996777
+    },
+    {
+      "correctness": "pass",
+      "evidence": {
+        "admits_code": false,
+        "caller_operand_add_change_remove": true,
+        "exact_inverse": true
+      },
+      "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+      "fixture_source": "tests/restore_workflow/original.s",
+      "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+      "id": "code_label_lifecycle",
+      "latency": "pass",
+      "metrics": [
+        {
+          "budget": 5,
+          "minimum_samples": 3,
+          "name": "code_label_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.3977771589998156,
+            0.40787129499949515,
+            0.3717578969990427
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "one_time_admission_seconds": 0.26236481399973854,
+      "total_seconds": 6.433544218001771
+    }
+  ],
+  "compatibility": {
+    "scope": "Named compatibility tests; not replacement-path credit.",
+    "seconds": 46.22804138799984,
+    "status": "pass",
+    "tests": 150
+  },
+  "contract_sha256": "f9e5f50cdcf7b5933c0a0c5ca9fbb28cbda534a570c8c951dfcdee80336a780b",
+  "correctness_passed": 19,
+  "correctness_required": 21,
+  "development_controls": [
+    {
+      "cases": [
+        {
+          "correctness": "fail",
+          "id": "callers_shared_storage",
+          "reason": "OperationRefusal: query: current-definition normal operation not yet implemented: query"
+        },
+        {
+          "correctness": "fail",
+          "id": "data_definition_lifecycle",
+          "reason": "AssertionError: data name replacement did not retract"
+        },
+        {
+          "correctness": "pass",
+          "id": "indirect_dependency_refusal"
+        }
+      ],
+      "inputs_stable": true,
+      "receipt_sha256": "c9c8db3abc551af0c02630d16f7017265ab18c72cd8305ee08cb995fe3bfeead"
+    },
+    {
+      "cases": [
+        {
+          "correctness": "fail",
+          "id": "callers_shared_storage",
+          "reason": "AssertionError: slot did not reach load operand"
+        },
+        {
+          "correctness": "pass",
+          "id": "data_definition_lifecycle"
+        },
+        {
+          "correctness": "pass",
+          "id": "indirect_dependency_refusal"
+        }
+      ],
+      "inputs_stable": true,
+      "receipt_sha256": "fa8335ca69e3eaa74d1eac19bcd21b44945babb4003e2c2c54d06d748b1e1614"
+    },
+    {
+      "cases": [
+        {
+          "correctness": "fail",
+          "id": "callers_shared_storage",
+          "reason": "OperationRefusal: semantic propagation: native definition constructor refused: facts_v2 asm source refused because source rendering invariants failed: kind=12(unreferenced_label_statement) section=0 offset=40 aux=8 summary=\"label statement has no rendered symbol reference\" evidence=\"rendered_symbol_access\""
+        },
+        {
+          "correctness": "pass",
+          "id": "data_definition_lifecycle"
+        },
+        {
+          "correctness": "pass",
+          "id": "indirect_dependency_refusal"
+        }
+      ],
+      "inputs_stable": true,
+      "receipt_sha256": "e47460143b8b7c73a4ef50bb2157c7721bb53c4729644746f7b1a30384b1ac54"
+    },
+    {
+      "cases": [
+        {
+          "correctness": "fail",
+          "id": "callers_shared_storage",
+          "reason": "OperationRefusal: semantic propagation: native definition constructor refused: facts_v2 asm source refused because source rendering invariants failed: kind=12(unreferenced_label_statement) section=0 offset=40 aux=8 summary=\"label statement has no rendered symbol reference\" evidence=\"rendered_symbol_access\""
+        },
+        {
+          "correctness": "pass",
+          "id": "data_definition_lifecycle"
+        },
+        {
+          "correctness": "pass",
+          "id": "indirect_dependency_refusal"
+        }
+      ],
+      "inputs_stable": true,
+      "receipt_sha256": "bcb0b6f76770437f2c02022bfea70fa9877237e8ae04a67316b87fd80f05b6d1"
+    },
+    {
+      "cases": [
+        {
+          "correctness": "fail",
+          "id": "callers_shared_storage",
+          "reason": "AssertionError: explicit call identity did not preserve loaded pointer role"
+        },
+        {
+          "correctness": "pass",
+          "id": "data_definition_lifecycle"
+        },
+        {
+          "correctness": "pass",
+          "id": "indirect_dependency_refusal"
+        }
+      ],
+      "inputs_stable": true,
+      "receipt_sha256": "9fdccbb7a6a8a75cc33ece6b6304354d5a1ea901e7cc9cd71ab2be088faa3ad0"
+    },
+    {
+      "cases": [
+        {
+          "correctness": "pass",
+          "id": "callers_shared_storage"
+        }
+      ],
+      "inputs_stable": true,
+      "receipt_sha256": "a9a76c3e38075a28590e2acb10b71a9ce4d053860d52aa9194372a5066b8e69a"
+    },
+    {
+      "cases": [
+        {
+          "correctness": "pass",
+          "id": "code_label_lifecycle"
+        }
+      ],
+      "inputs_stable": true,
+      "receipt_sha256": "5ff9e1380487b6700cc67b68eda33f05dc1f20e879b9f8bf378cb82a8e82332a"
+    },
+    {
+      "cases": [
+        {
+          "correctness": "pass",
+          "id": "saved_open_reopen"
+        },
+        {
+          "correctness": "pass",
+          "id": "browse_render"
+        },
+        {
+          "correctness": "pass",
+          "id": "references"
+        },
+        {
+          "correctness": "pass",
+          "id": "rename"
+        },
+        {
+          "correctness": "pass",
+          "id": "comments"
+        },
+        {
+          "correctness": "pass",
+          "id": "types_create_change_remove"
+        },
+        {
+          "correctness": "pass",
+          "id": "layouts_create_change_remove"
+        },
+        {
+          "correctness": "pass",
+          "id": "record_binding"
+        },
+        {
+          "correctness": "fail",
+          "id": "code_data_decisions",
+          "reason": "OperationRefusal: semantic propagation: control_admission_required: new code root is outside the accepted CFG"
+        },
+        {
+          "correctness": "pass",
+          "id": "callers_shared_storage"
+        },
+        {
+          "correctness": "pass",
+          "id": "durable_undo_reopen"
+        },
+        {
+          "correctness": "pass",
+          "id": "frozen_export"
+        },
+        {
+          "correctness": "pass",
+          "id": "independent_rebuild"
+        },
+        {
+          "correctness": "pass",
+          "id": "concurrent_unrelated"
+        },
+        {
+          "correctness": "pass",
+          "id": "concurrent_conflict"
+        },
+        {
+          "correctness": "pass",
+          "id": "frozen_verification_overlap"
+        },
+        {
+          "correctness": "fail",
+          "id": "disk_set_replacement",
+          "reason": "OperationRefusal: state: current-definition admission currently requires a raw owner; disk-set migration remains unsupported"
+        },
+        {
+          "correctness": "pass",
+          "id": "concurrent_semantic_independent"
+        },
+        {
+          "correctness": "pass",
+          "id": "data_definition_lifecycle"
+        },
+        {
+          "correctness": "pass",
+          "id": "indirect_dependency_refusal"
+        },
+        {
+          "correctness": "pass",
+          "id": "code_label_lifecycle"
+        }
+      ],
+      "inputs_stable": true,
+      "receipt_sha256": "654c1d6eb109519c5e8527c5853bc17e4583e3b6313a0b93b1faa18b01ed0e7a"
+    },
+    {
+      "cases": [
+        {
+          "correctness": "pass",
+          "id": "saved_open_reopen"
+        },
+        {
+          "correctness": "pass",
+          "id": "browse_render"
+        },
+        {
+          "correctness": "pass",
+          "id": "references"
+        },
+        {
+          "correctness": "pass",
+          "id": "rename"
+        },
+        {
+          "correctness": "pass",
+          "id": "comments"
+        },
+        {
+          "correctness": "pass",
+          "id": "types_create_change_remove"
+        },
+        {
+          "correctness": "pass",
+          "id": "layouts_create_change_remove"
+        },
+        {
+          "correctness": "pass",
+          "id": "record_binding"
+        },
+        {
+          "correctness": "fail",
+          "id": "code_data_decisions",
+          "reason": "OperationRefusal: semantic propagation: control_admission_required: new code root is outside the accepted CFG"
+        },
+        {
+          "correctness": "pass",
+          "id": "callers_shared_storage"
+        },
+        {
+          "correctness": "pass",
+          "id": "durable_undo_reopen"
+        },
+        {
+          "correctness": "pass",
+          "id": "frozen_export"
+        },
+        {
+          "correctness": "pass",
+          "id": "independent_rebuild"
+        },
+        {
+          "correctness": "pass",
+          "id": "concurrent_unrelated"
+        },
+        {
+          "correctness": "pass",
+          "id": "concurrent_conflict"
+        },
+        {
+          "correctness": "pass",
+          "id": "frozen_verification_overlap"
+        },
+        {
+          "correctness": "fail",
+          "id": "disk_set_replacement",
+          "reason": "OperationRefusal: state: current-definition admission currently requires a raw owner; disk-set migration remains unsupported"
+        },
+        {
+          "correctness": "pass",
+          "id": "concurrent_semantic_independent"
+        },
+        {
+          "correctness": "fail",
+          "id": "data_definition_lifecycle",
+          "reason": "OperationRefusal: semantic propagation: wider data ownership required: structured or intentional asset"
+        },
+        {
+          "correctness": "pass",
+          "id": "indirect_dependency_refusal"
+        },
+        {
+          "correctness": "pass",
+          "id": "code_label_lifecycle"
+        }
+      ],
+      "inputs_stable": true,
+      "receipt_sha256": "b6e72a5351cbb24595fd0e323a6835db17c0e24ccf60048e04463c933ef4f595"
+    }
+  ],
+  "entry_point_status": "pass",
+  "focused_tests": {
+    "log_sha256": "635a87aba28cdbb48a5fca33de41c95ddb825a672423bfbd8ee35018a285047a",
+    "passed": 58,
+    "scope": "Recorded-input availability/authentication, source-backed/authored slot naming and assembly bytes, protected/interior ownership refusal, source composition, harness contract and timing controls.",
+    "seconds": 11.61
+  },
+  "full_receipt_sha256": "6afb1dbae7c1343865825b70af07557650d85c15c49b0fd764b77840ca1b359b",
+  "harness_sha256": {
+    "__init__.py": "4b997d6ae1b6a10b70030529313c9094247d3ac18cd96ec23eabbb0db7b2e16d",
+    "cases.py": "c6a8880cb347ee082a460e0f671a98c2c79917179ea58454a345c3b85fcb44db",
+    "concurrency.py": "590e99842a6fe1800ceae4ba90f1db7eac39b4bb6d86550194ceea64f3404f34",
+    "fixture.py": "624c5ab57474ceb96274de462d49c4c4e4f6afadcbd7ddf9a79b955fccdd31d2",
+    "run.py": "dcb0c93dff8503e0acbceffd3956741b9ce486d27d1ef27f56297e7c93fee59d"
+  },
+  "implementation_dirty": true,
+  "inputs_stable": true,
+  "inventory_status": "pass",
+  "measurements": {
+    "static_inventory_seconds": 0.6551682809986232,
+    "total_run_seconds": 230.7646558939996
+  },
+  "native_backend_identity_stable": true,
+  "native_backend_sha256": "d12e4cb00488bdbe8d9c1bb62176f7a8544e8d5b1848f82b5ecdaa88165147f2",
+  "qualification_files_sha256": "b8b48d32252d8c76deb1bdd197f402cac030e59d18b339380fae8ca1c415ac97",
+  "red_baseline": {
+    "cases": [
+      {
+        "correctness": "fail",
+        "id": "code_data_decisions",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.code.seed"
+      },
+      {
+        "correctness": "fail",
+        "id": "callers_shared_storage",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.code.register_seed.add"
+      },
+      {
+        "correctness": "fail",
+        "id": "data_definition_lifecycle",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data.name"
+      },
+      {
+        "correctness": "fail",
+        "id": "indirect_dependency_refusal",
+        "reason": "AssertionError: unknown indirect refused without proving the intended boundary"
+      }
+    ],
+    "contract_sha256": "c250556a4c54c7a285f09e2fa50282a3b71a69d35fe4d149afd4f3022e09d307",
+    "inputs_stable": true,
+    "receipt_sha256": "7dac70a6d38664672a7fd7d84b24017995978e52cafdab496558ebf35a0e678e",
+    "scope": "Earlier v5 assertion revision; not a like-for-like latency comparison."
+  },
+  "release_qualified": false,
+  "replacement_checklist": {
+    "candidate": {
+      "contract_sha256": "f9e5f50cdcf7b5933c0a0c5ca9fbb28cbda534a570c8c951dfcdee80336a780b",
+      "implementation_dirty": true,
+      "native_backend_sha256": "d12e4cb00488bdbe8d9c1bb62176f7a8544e8d5b1848f82b5ecdaa88165147f2",
+      "revision": "67d51b68a028d2c8ea4c1fbcf5089c0e6784bc18",
+      "worktree_diff_sha256": "a5d34e8a48bd3fab6419742cf92574618cfc9ba8700e29bab9d03194e2a419e6"
+    },
+    "counts": {
+      "not_yet_proven": 100,
+      "out_of_scope": 24,
+      "proven_on_replacement": 33,
+      "retired": 0
+    },
+    "entries": [
+      {
+        "catalog_definition_sha256": "44b299dfd849c1b70719998dadf58327d74293b6b3ebf8edb6131337fb84948d",
+        "id": "listing.selection_down",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "1110ce7b18a11067e4161c8c8bc4875ee668919b39de4faef896d302887a39f0",
+        "id": "listing.selection_up",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "62a1dc13cf9abe5997fffe79097fc76145a47f897c06093551bdab885df2e0c1",
+        "id": "listing.viewport_page_down",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "39aded5a8e1c12b9a55c02543fbcc384828831c8ed7acda13ef6ed2c36e6c08d",
+        "id": "listing.viewport_page_up",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "ee53b6f3035beb6de72e68bbd0e4556402e2661291e6f246b67c5f98eb98f4ac",
+        "id": "navigation.follow_reference",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "d6f8d4a97414771d7977938214d030b9072dd5549fb5cf9d0c8969067504003d",
+        "id": "navigation.history_back",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "c0ee7fb2678e46da58aa667c2b463a0b206429bd318c5ee5f09c68f7b6627bcb",
+        "id": "navigation.history_forward",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "f2b3d6b65a75a295863f921c12bf4b840f9d443329e2697e924eaf668d6adeb4",
+        "id": "navigation.next_hunk",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "da396481657bcc52b028b6c00b2c5d2fc146a30049ed3a76ae6fde1d2a8b3a6b",
+        "id": "navigation.next_label",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "3bbdb8e1eed55419446773dd5fda06e94f4d0866ac53f02d6c77d2f6b0eeac8f",
+        "id": "navigation.previous_hunk",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "2014b6c26a0d21e1a9dc9143851667fc2a028af20a1006413334b4e165cfdb77",
+        "id": "navigation.previous_label",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "2dc31e8aea37cf5fae392e241427e09d61105a23e2fcf17fd84e6c8b2658f581",
+        "id": "target.absolute_storage_slot.add",
+        "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "a265113fa2e1af95789972e92691d25c94001e85af35ef131a56538d6c58aacb",
+        "id": "target.absolute_storage_slot.remove",
+        "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "d9185f9cf0be49ad5c2a31fb3d3208826c21a7571e9f0c92e7257d23d2011b87",
+        "id": "target.bootstrap.add",
+        "mapped_scope": "bootstrap schema, policy projection and binding; native variant separately qualified",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "9ceaadcf6bb8e467a07256a37956e92f2dc32cd49427e35f9f111b1afcbe6b01",
+        "id": "target.code.hardware_indexed_input.add",
+        "mapped_scope": "native indexed entry admission and explicit source note",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "0cc6957b17dc8dd53146bb0a63f01956a5eed98ebc2305966488dceb6ea069f4",
+        "id": "target.code.register_seed.add",
+        "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "0fd276a82ada8632df610194900f41889f5ab5b31570529a3c6548020e47a886",
+        "id": "target.code.register_seed.remove",
+        "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "ac4992a14b890ad29fbc65730da4f0da2d36c875f5d449e53255f5ba202f5490",
+        "id": "target.code.seed",
+        "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+        "mapping_kind": "required_case",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "bd21774409649400875e81e64cc6fb3ceeaf22569eb90b275a3b80ef9bf22585",
+        "id": "target.code_label.add",
+        "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "code_label_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "db076716dbff9143355bed85fad82db5a1783b924af7c5e3032c634fdf7f7f82",
+        "id": "target.code_label.remove",
+        "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "code_label_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "018f889a379a502960df1c231a08867342d15fc54a9dff9950f1f1c0ad2f729e",
+        "id": "target.custom_struct.add",
+        "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_conflict",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_semantic_independent",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "1b56d3d77d615c5b92a4a71634813e2e88351b85300a2bfb176b0d806ed4338b",
+        "id": "target.custom_struct.edit",
+        "mapped_scope": "Actual retained edit command dispatch, dependent operand, fresh reopen, clean comparison and exact inverse; named nodes remain supplemental compatibility evidence.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "4f7d69653d2df431b04d08173dd7921418cdbebf58052961350879af1115e0ad",
+        "id": "target.custom_struct.remove",
+        "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "c7843f4a3ec3d5bcc6e8630a13a7baa48fc847a56277809f45faa14e9d03d80b",
+        "id": "target.custom_struct.rename",
+        "mapped_scope": "type rename identity/payload; shared reducer must preserve dependent bindings",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "ea066f0e0113a26b35d34921ba55c4817213daa5ae492b41bad67de52e1dd3df",
+        "id": "target.custom_struct_field.add",
+        "mapped_scope": "Normal scalar-field add/remove and inverse; supplemental current-route test resolves and withdraws two previously unlocated nominal consumers against same-engine clean analysis.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "a1bb4deb35ef159efa1f9e9bd2813cdd798f2c5f31e759436c80f87c260bb456",
+        "id": "target.custom_struct_field.edit",
+        "mapped_scope": "Actual retained edit command dispatch, dependent operand, fresh reopen, clean comparison and exact inverse; named nodes remain supplemental compatibility evidence.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "f96a63006adf6a523ae2a097f4bdb77197f9687c5edb48e1aa7d78078dae1154",
+        "id": "target.custom_struct_field.remove",
+        "mapped_scope": "Normal scalar-field add/remove and inverse; supplemental current-route test resolves and withdraws two previously unlocated nominal consumers against same-engine clean analysis.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "dd7d89c2edac67c7c0f47863caedcb0ba2a15ca7b826869a0de449e4c91ae0c9",
+        "id": "target.custom_struct_field.rename",
+        "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_unrelated",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "f9f5dfe8e13d3228ef9b1f9316daac363beb68e66a2b4d44dbcf98167d329190",
+        "id": "target.data.name",
+        "mapped_scope": "Actual normal replacement dispatch and source consumer/retraction/inverse assertions; compatibility tests alone do not qualify.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "data_definition_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "2dbb4607b2df7b39b60c2ef31562c311f4db8c3a0986b10b4583d8265df5273e",
+        "id": "target.data.seed",
+        "mapped_scope": "Actual normal replacement dispatch and source consumer/retraction/inverse assertions; compatibility tests alone do not qualify.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "data_definition_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "ad061cb4a66dedb6deb152d571863c31dfd796309aa179c99324fb9b9083a553",
+        "id": "target.data_block.element.interpret_ref",
+        "mapped_scope": "reference reinterpretation and withdrawal, native source contract",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "18a215f1f119ff904d5200ded703cb5d7347bbec9a31cdc63e6709ec297102a8",
+        "id": "target.data_block.element.set",
+        "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_conflict",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_semantic_independent",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "d6ce429fe9dfd681b0169ce223f500849b2fe8cca8176f7706f2b50fb9134014",
+        "id": "target.data_block.elements.rename",
+        "mapped_scope": "bulk name transformation preserves references, bindings and inverse",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "b32965308e19f4baadca03790ef999c939f1754682d106b41af10b6270194b85",
+        "id": "target.data_block.layout.create",
+        "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "layouts_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_conflict",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_semantic_independent",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "244e1b7bdd1e5a2b9e48216e80576cb4e6f9c91aaca8aeccd7b6d04dda85c8bf",
+        "id": "target.data_block.layout.describe",
+        "mapped_scope": "sparse description/name edit through revision-checked normal command",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "f43747b8584e422731521d42e9096e94b66367d79a9813dec51f9dcbb247200a",
+        "id": "target.data_block.layout.remove",
+        "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "layouts_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "6da07e9d662b015ca58dc0aec749900805900669c0b737aae0c47a089be2eca7",
+        "id": "target.data_block.layout.rename",
+        "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "layouts_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "9ab9b10c2fc99f0a761c1bf8a461ee3b6c21eb6ab553452e829ebcc3df55b1c6",
+        "id": "target.data_block.layout.resize",
+        "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "layouts_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "d704424b2e8297b4baa30997c6b317d512011842876e7714b7dfa15c69b165dd",
+        "id": "target.equate.add",
+        "mapped_scope": "equate add/edit/remove payload identity",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "261aa04215008104215885ce9649e95e1b829e40fa161593ee4499246df54be9",
+        "id": "target.equate.edit",
+        "mapped_scope": "normal command dispatch and authored equate application",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "50704bcb63a2c1996472c71af2e46a26133e4b4c5f4a839d853ac9952e77c09d",
+        "id": "target.equate.remove",
+        "mapped_scope": "normal command dispatch and remove effect",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "f47a66b20e30d8e2196ba321b0a1540cfd08cfb30aef03ed537e8dce3a2fbd66",
+        "id": "target.equate.rename",
+        "mapped_scope": "equate rename decision checks; no new semantic interpretation inferred",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "ca74999ccfc5825dbf0cf9a064641730dc1703d74a7126ad306eed3ed58b55ee",
+        "id": "target.equate.represent",
+        "mapped_scope": "representation reflected in generated declaration",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "420b4beb4a600265412f9fd97c965ea8767e0f49a9d44b769b862719d508a61f",
+        "id": "target.execution_view.add",
+        "mapped_scope": "mapped source-view identity and context payload",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "311c98740dfd00ea3872bba0efb66a2973cf73f8aec365dd4b3c0504fef94ba6",
+        "id": "target.execution_view.edit",
+        "mapped_scope": "mapped source-view identity and context payload",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "23e8b351d7a2966bc49ae24b5a04a2ee843cabbda6e8ec19d15da3ec18d10062",
+        "id": "target.execution_view.remove",
+        "mapped_scope": "explicit view removal identity, not an assumed runtime unmapping",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "0c3deab45f3d96316cffd347bdfc1ee856ba1d9dbcb04df69739f2132c1f1ac2",
+        "id": "target.function_summary.add",
+        "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "8c2a6cd5143e6d900dda9fb521a55b7d56ae1ba52eca0566842baaff0fe44cb3",
+        "id": "target.function_summary.remove",
+        "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "72b2011fb16034d914030658176ac04d529ff4c1fc9d43d1bc15f2edddd965ef",
+        "id": "target.layout_export",
+        "mapped_scope": "layout option uses the existing non-mutating export",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "c51b6508662d7390c1a61c9e296e24970586deb581d3141ecefea31371d5e4ab",
+        "id": "target.memory_layout.add",
+        "mapped_scope": "authored layout placement schema through shared catalog",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "f1fbd3426820ee683ccbfdcd3465ec78a72a65297953f4c53e4fd8a631957ec0",
+        "id": "target.memory_region.add",
+        "mapped_scope": "memory owner overlap, identity and inverse",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "550e17da4777ef436c822b6f48c0d36e864d469661566349b50cb63183b4080f",
+        "id": "target.memory_region.update",
+        "mapped_scope": "region update with retained identity and placement dependencies",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "dc990fc71442cc6629c2e124fb315fadf99493d8d1905d44d07baecae8c60961",
+        "id": "target.open_command_palette",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "f83529377e9d451113d19e6cb3f4f9825258a65c71075f3b118c86ff847b919e",
+        "id": "target.open_navigation",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "e26ca82d91450a137f3156bf7e9b9eb1e8c0c48863d50e3d727c4a392f9b8e06",
+        "id": "target.open_reproduction_report",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "f48e778a0f9f6d4e9b81e69f31e63f910b89382e33d7a1f34e3602d652d51179",
+        "id": "target.open_review",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+        "status": "out_of_scope",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "680feb52dd1b5702c26cd0edb13a114663d0b5185ce025445a50c89d05cdbb8f",
+        "id": "target.purpose.assess",
+        "mapped_scope": "purpose is an explicit authored claim, not extra classified bytes",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "029904685e3ab26267d0dc3143a19481f99bbc63d898b9d71d327b1c15246cce",
+        "id": "target.purpose.remove",
+        "mapped_scope": "claim removal/undo preserves unrelated native policy",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "145f1325cdf80133635f4e567c6e04128fecb956e4ccb453e216e8de11594b96",
+        "id": "target.reproduction_profile",
+        "mapped_scope": "verification configuration mutates through normal route without action history",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "9709916d48cc762d6898ad3fe41045b886d2fa18d0b2e575f5df0e6193844c81",
+        "id": "target.rsset_region.add",
+        "mapped_scope": "existing rsset state, extent and native/independent byte checks",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "8842ff79127c6358fe56acc6c5f89d7c191314397893e0775cebbd46bab5e0aa",
+        "id": "target.rsset_region.edit",
+        "mapped_scope": "sparse rsset edit payload with preserved extent",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "4d1418812f4a2d5de264193da816ede4da22706790659fd0efae3dc552026f09",
+        "id": "target.rsset_region.remove",
+        "mapped_scope": "rsset removal identity and domain",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "86ab6ccf6d4b5d8ad75ae87f7622e30b359c29b34e044972042620f9a4be25d1",
+        "id": "target.rsset_region.rename",
+        "mapped_scope": "renaming preserves neighbor ownership and exact bytes",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "f88aa08495b42f1ed03804e1097b5b4bf2a5cdb54e792af700c4a825719c4b62",
+        "id": "target.runtime_data_range.add",
+        "mapped_scope": "runtime range schema and source evidence; does not claim a runtime witness",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "bbe361de73df0ba4ae37e085417f2c6676191cd8eb5ed8d2d8f0c017fdf0d591",
+        "id": "target.runtime_data_range.remove",
+        "mapped_scope": "range identity on removal",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "5170d148db45a94478883ffa01b7f2c2883b0ec09237cc399d87c94fc315d673",
+        "id": "target.runtime_observation_view.add",
+        "mapped_scope": "context-bound observation admission, not global reachability",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "0fb8e06d261b18e06339ff3834e754a488c59231390c75d40fe9f19b67fb8c9e",
+        "id": "target.runtime_observation_view.remove",
+        "mapped_scope": "observation view removal identity",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "7d4c8a25768cbe6f8713c3da05588dc16521a3afa3ab5e9af2c4bf4ceb483274",
+        "id": "target.seed.remove",
+        "mapped_scope": "Actual normal replacement dispatch and source consumer/retraction/inverse assertions; compatibility tests alone do not qualify.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "data_definition_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "034974e9881d299a3076bcbdda3baa2d0b1cfcd089f7ed977a22dea203ba46b6",
+        "id": "target.source_export",
+        "mapped_scope": "shared complete source/package transport; frozen behavior in frozen_export",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "8c808dfd99a7099be16db30ddb2b440e71e7e2a9770a0c0ab3fa8c519d30a5ff",
+        "id": "target.source_output.configure",
+        "mapped_scope": "source-output policy requires exact current revision",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": "2e75706349f636c17da77ba61b3ee349c5c5f35e5a15014ca598758bbe40a42f",
+        "id": "target.string.seed",
+        "mapped_scope": "Actual normal replacement dispatch and source consumer/retraction/inverse assertions; compatibility tests alone do not qualify.",
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "data_definition_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.data_block.element.remove",
+        "mapped_scope": "normal range command uses explicit applicable element subranges",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.data_block.element.represent",
+        "mapped_scope": "representation cannot fill inapplicable gaps",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.data_block.element.set",
+        "mapped_scope": "scalar grid fields preserve primitive widths and exact native/vasm output",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.data_block.layout.create",
+        "mapped_scope": "owned record layout and text packaging plus exact media proof",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.data_block.record_list.declare",
+        "mapped_scope": "shared-member list owner/stride/extent validation",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.data_block.records.declare",
+        "mapped_scope": "scoped record declaration, native source and owner/inverse",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.review_note.add",
+        "mapped_scope": "range-note extent differs from a row note",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.code",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.audio_table",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.bitmap",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.byte",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.copper_list",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.length_prefixed_string",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.long",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.lookup_table",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.named",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.named_string",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.opaque_data",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.palette",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.pointer_table",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.raw",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.scalar_table",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.sound_sample",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.sprite",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.string",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.string_control_stream",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.seed.data.word",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "range.semantic.helpers",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Disabled discovery placeholder, not an executable command. It must stay disabled until it has a real contract; it earns no replacement coverage.",
+        "status": "out_of_scope",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "review_note.add",
+        "mapped_scope": "normal row-note mutation",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "review_note.clear",
+        "mapped_scope": "normal note edit/clear mutation",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "review_note.edit",
+        "mapped_scope": "normal note edit/clear mutation",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.code",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.audio_table",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.bitmap",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.byte",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.copper_list",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.length_prefixed_string",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.long",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.lookup_table",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.named",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.named_string",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.opaque_data",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.palette",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.pointer_table",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.raw",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.scalar_table",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.sound_sample",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.sprite",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.string",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.string_control_stream",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "row.seed.data.word",
+        "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "scoped_commands"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "allocation_plan",
+        "mapped_scope": "Allocation evidence and exact revision guard; does not assert successful OS allocation.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "behaviour",
+        "mapped_scope": "Normal CLI nonpass exit; runtime proof remains independent of source editing.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "build",
+        "mapped_scope": "Disk owner build; raw fixture independent rebuild remains required.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "command",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Legacy no-evidence command shim. Evidence-bearing interpret owns replacement authoring; retain compatibility until reviewed retirement.",
+        "status": "out_of_scope",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "draft_create",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+        "status": "out_of_scope",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "draft_project",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+        "status": "out_of_scope",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "draft_promote",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+        "status": "out_of_scope",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "draft_query",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+        "status": "out_of_scope",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "draft_verify",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+        "status": "out_of_scope",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "export",
+        "mapped_scope": null,
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "saved_open_reopen",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "browse_render",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "rename",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "comments",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "layouts_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          },
+          {
+            "case": "durable_undo_reopen",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_export",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_unrelated",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_conflict",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_verification_overlap",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "concurrent_semantic_independent",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "data_definition_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "indirect_dependency_refusal",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "code_label_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "history",
+        "mapped_scope": "History query compatibility; new normal reads cannot use replay as state authority.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "operations"
+      },
+      {
+        "id": "history",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+        "status": "not_yet_proven",
+        "surface": "disk_set_operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "inspect",
+        "mapped_scope": null,
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "saved_open_reopen",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "browse_render",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "references",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "rename",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "comments",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "layouts_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          },
+          {
+            "case": "durable_undo_reopen",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_export",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "independent_rebuild",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_unrelated",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_conflict",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_verification_overlap",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "concurrent_semantic_independent",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "data_definition_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "indirect_dependency_refusal",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "code_label_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "operations"
+      },
+      {
+        "id": "inspect",
+        "mapping_kind": "required_case",
+        "proofs": [],
+        "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+        "status": "not_yet_proven",
+        "surface": "disk_set_operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "interpret",
+        "mapped_scope": null,
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "saved_open_reopen",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "references",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "rename",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "comments",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "layouts_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          },
+          {
+            "case": "durable_undo_reopen",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_export",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "independent_rebuild",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_unrelated",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_conflict",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_verification_overlap",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "concurrent_semantic_independent",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "data_definition_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "code_label_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "operations"
+      },
+      {
+        "id": "interpret",
+        "mapping_kind": "required_case",
+        "proofs": [],
+        "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+        "status": "not_yet_proven",
+        "surface": "disk_set_operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "interpret_batch",
+        "mapped_scope": null,
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "operations"
+      },
+      {
+        "id": "interpret_batch",
+        "mapping_kind": "required_case",
+        "proofs": [],
+        "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+        "status": "not_yet_proven",
+        "surface": "disk_set_operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "memory_build",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Intentional derived artifact with changed memory placement, outside the original-byte replacement acceptance. Keep guarded legacy behavior until reviewed migration.",
+        "status": "out_of_scope",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "memory_plan",
+        "mapped_scope": null,
+        "mapping_kind": "outside_surface",
+        "proofs": [],
+        "reason": "Intentional relocation/derived-artifact planning, outside original-byte reconstruction editing. Keep its existing engine; not an ordinary save prerequisite.",
+        "status": "out_of_scope",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "plan_local_scopes",
+        "mapped_scope": "Revision/owner-bounded local label plan. Current CLI absence is reported as unsupported.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "operations"
+      },
+      {
+        "id": "plan_local_scopes",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+        "status": "not_yet_proven",
+        "surface": "disk_set_operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "probe",
+        "mapped_scope": "Bounded rebuilt-runtime observation guard; mocked emulator test, not a new gameplay witness.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "query",
+        "mapped_scope": null,
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "references",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "regenerate",
+        "mapped_scope": "Disk owner regeneration; no per-edit regeneration requirement.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "operations"
+      },
+      {
+        "id": "regenerate",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+        "status": "not_yet_proven",
+        "surface": "disk_set_operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "review",
+        "mapped_scope": null,
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "independent_rebuild",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_verification_overlap",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "operations"
+      },
+      {
+        "id": "review",
+        "mapping_kind": "required_case",
+        "proofs": [],
+        "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+        "status": "not_yet_proven",
+        "surface": "disk_set_operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "review_batch",
+        "mapped_scope": "Atomic shared proof/decision behavior and actual normal CLI transport.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "rollback",
+        "mapped_scope": null,
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "rename",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "comments",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "layouts_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          },
+          {
+            "case": "durable_undo_reopen",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_semantic_independent",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "data_definition_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "code_label_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "operations"
+      },
+      {
+        "id": "rollback",
+        "mapping_kind": "required_case",
+        "proofs": [],
+        "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+        "status": "not_yet_proven",
+        "surface": "disk_set_operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "state",
+        "mapped_scope": null,
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "saved_open_reopen",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "references",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "rename",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "comments",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "types_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "layouts_create_change_remove",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "callers_shared_storage",
+            "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+            "latency": "pass"
+          },
+          {
+            "case": "durable_undo_reopen",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_export",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "independent_rebuild",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_unrelated",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "concurrent_conflict",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_verification_overlap",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "concurrent_semantic_independent",
+            "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+            "latency": "pass"
+          },
+          {
+            "case": "data_definition_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "indirect_dependency_refusal",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "code_label_lifecycle",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "verify",
+        "mapped_scope": null,
+        "mapping_kind": "required_case",
+        "proofs": [
+          {
+            "case": "rename",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          },
+          {
+            "case": "record_binding",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "independent_rebuild",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "pass"
+          },
+          {
+            "case": "frozen_verification_overlap",
+            "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+            "latency": "fail"
+          }
+        ],
+        "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+        "status": "proven_on_replacement",
+        "surface": "operations"
+      },
+      {
+        "catalog_definition_sha256": null,
+        "id": "verify_member",
+        "mapped_scope": "Owned-member verification proof. Current CLI absence is an explicit unsupported interaction, not coverage credit.",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+        "status": "not_yet_proven",
+        "surface": "operations"
+      },
+      {
+        "id": "verify_member",
+        "mapping_kind": "existing_test",
+        "proofs": [],
+        "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+        "status": "not_yet_proven",
+        "surface": "disk_set_operations"
+      }
+    ],
+    "experimental_clients": [
+      {
+        "id": "amiga_reversing.tools.definition_edit_session",
+        "reason": "Existing alternate draft client is not replacement proof; migration/retirement remains a release gate.",
+        "status": "not_yet_proven"
+      }
+    ],
+    "limit": "Proof is the named replacement scenario, not all possible inputs. Correctness and latency are separate.",
+    "qualification_files_sha256": "0a00c13908992a85772098434f501e8ee7cce094f27e4bfe741e5c83874fa2d0",
+    "schema": "restore-candidate-command-checklist-v1"
+  },
+  "requirement_groups": {
+    "dependency_concurrency": {
+      "cases": [
+        "concurrent_semantic_independent",
+        "concurrent_conflict"
+      ],
+      "status": "pass"
+    }
+  },
+  "schema": "restore-normal-definitions-v5-qualification",
+  "scope": "Review-only normal CLI on public synthetic fixtures; no disk-set, Main-scale, original-media or F.O.F.T. pilot qualification.",
+  "status": "fail",
+  "tested_parent": "67d51b68a028d2c8ea4c1fbcf5089c0e6784bc18",
+  "worktree_diff_sha256": "a5d34e8a48bd3fab6419742cf92574618cfc9ba8700e29bab9d03194e2a419e6"
+}

@@ -1,0 +1,473 @@
+{
+  "schema": "restore-component-call-subject-review-v1",
+  "status": "retained_after_real_Main_multi_edit_qualification",
+  "parent_review_commit": "1d5946d833014d81b9b4d1639c1e61b3fb7e94a7",
+  "scope": {
+    "review_only": true,
+    "defaults_main_targets_or_media_changed": false,
+    "new_native_admissions": 0,
+    "native_backend_changes": false,
+    "runtime_or_media_runs": 0,
+    "new_export_assembly_or_disk_gates": 0,
+    "private_payload_states_captures_or_generated_source_committed": false
+  },
+  "binding": {
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "backend_sha256": "816a36d1adc7d344708cbaaed75310410972d3c598afa651b08c1e736430d591",
+    "baseline_revision": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f",
+    "legacy_v3_revision": "647abd5fd41ae92a683562b77f62f49bc94570c351bf2a61e3e0cbed09494c50",
+    "new_v4_revision": "d63d0b9e72827e53e0ed3890e0ef3cf62c387c7a40bb0e84bf5a0c0734104a61",
+    "prior_observation_and_save_qualification": "definition-observed-entry-cell-writer-review.json",
+    "prior_performance_qualification": "definition-entry-cell-save-preparation-review.json"
+  },
+  "contract": {
+    "new_context_schema": "nominal-direct-call-source-context-v4",
+    "subject_schema": "call-source-component-subject-v1",
+    "coverage": "Same four selected policy tables, every definitions table, all global declarations, exact accepted producer definitions, and the v2/v3 filtered-label read set. Large tables use their existing immutable component identities. No name-only or positive-only dependency shortcut.",
+    "unrelated_changes": "Comments and disjoint source interpretations do not alter the bound semantic tables or producer. Well-formed local labels outside producer and consumer keep the existing exclusion. All nonlocal anchors and in-range labels remain bound.",
+    "negative_dependencies": "Changed facts/required interior labels, types/seeds, unknown call effects, declarations, mapping/input/backend, or producer definitions still invalidate. Global-table changes are conservatively bound; this does not invent a finer alias/call dependency closure.",
+    "authentication": "Manifest/original/decoder and all component bytes are checked before preparation and again under the existing exact-HEAD write lock. IDs identify authenticated bytes, not assumed file immutability. No checks removed.",
+    "portable_truth": "Current definitions remain authority. The shared pure group-layout function reconstructs component identities from a portable snapshot for import/export validation. It performs no I/O or analysis; the surrounding import authenticates originals and writes its own isolated store. No native arena, prior journal, source text or opaque semantic cache is needed.",
+    "compatibility": "Old schemas retain their original content fingerprints. A normal first replacement checks the old subject before adopting v4; no forced migration/re-admission. Component schema or packing changes are an explicit conservative compatibility boundary."
+  },
+  "real_Main_session": {
+    "route": "Existing definition_edit_session JSON-lines client and CurrentDefinitions writer; no new command surface.",
+    "off_path_setup": "Clone a retained valid v3 snapshot into an isolated store using normal snapshot import. This is fixture setup, not a prerequisite on ordinary open/save.",
+    "off_path_legacy_snapshot_clone_seconds": 13.696765896049328,
+    "fresh_client_ready_seconds": 0.2591218079905957,
+    "operations": [
+      {
+        "operation": "view",
+        "wall_seconds": 0.07672304502921179,
+        "revision": "647abd5fd41ae92a683562b77f62f49bc94570c351bf2a61e3e0cbed09494c50",
+        "fields": {
+          "offset": 359630
+        }
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "wall_seconds": 2.593744500016328,
+        "revision": "d63d0b9e72827e53e0ed3890e0ef3cf62c387c7a40bb0e84bf5a0c0734104a61",
+        "fields": {
+          "end": 359646,
+          "from_call": {
+            "site": 359360,
+            "start": 359346
+          },
+          "start": 359588
+        },
+        "profile": {
+          "call_input_native_seconds": 0.057069921982474625,
+          "call_input_nodes": 4,
+          "call_preparation_count": 2,
+          "call_preparation_reuses": 0,
+          "call_subject_seconds": 0.7726675259764306,
+          "lock_hold_seconds": 0.20164512796327472,
+          "native_nodes": 17,
+          "native_seconds": 0.052845411002635956,
+          "prepare_seconds": 2.359919958980754,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.025559089030139148,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.04465175105724484,
+        "revision": "d63d0b9e72827e53e0ed3890e0ef3cf62c387c7a40bb0e84bf5a0c0734104a61",
+        "fields": {
+          "offset": 359496
+        }
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "wall_seconds": 0.6994986979989335,
+        "revision": "b6b822862c2d019fbbbf87c5c1929270553bcf0a62e5f42b59fedcf24f83c5cf",
+        "fields": {
+          "enabled_registers": [],
+          "end": 359512,
+          "start": 359496
+        },
+        "profile": {
+          "call_preparation_count": 0,
+          "call_preparation_reuses": 0,
+          "call_subject_seconds": 0.0,
+          "lock_hold_seconds": 0.21795871300855651,
+          "native_nodes": 4,
+          "native_seconds": 0.06973284797277302,
+          "prepare_seconds": 0.4496227640192956,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.02674357796786353,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.053221456008031964,
+        "revision": "b6b822862c2d019fbbbf87c5c1929270553bcf0a62e5f42b59fedcf24f83c5cf",
+        "fields": {
+          "offset": 359496
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.030056026007514447,
+        "revision": "b6b822862c2d019fbbbf87c5c1929270553bcf0a62e5f42b59fedcf24f83c5cf",
+        "fields": {
+          "offset": 359630
+        }
+      },
+      {
+        "operation": "add_comment",
+        "wall_seconds": 0.1932169750216417,
+        "revision": "b1dd822134a9b76e8d085ca6d0bbe0be59232fc53b531e5f15b4bd2c7f747a41",
+        "fields": {
+          "offset": 359346,
+          "text": "Unrelated annotation preserves this observed entry context."
+        }
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "wall_seconds": 1.0268569070030935,
+        "revision": "dc27bccd271faef03bfb8954c4d32b0e91322ecfe1cfd9da59f944dcf672fc77",
+        "fields": {
+          "end": 359646,
+          "from_call": {
+            "site": 359360,
+            "start": 359346
+          },
+          "start": 359588
+        },
+        "profile": {
+          "call_input_native_seconds": 0.08199984399834648,
+          "call_input_nodes": 4,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 1,
+          "call_subject_seconds": 0.007912689994554967,
+          "lock_hold_seconds": 0.22708386095473543,
+          "native_nodes": 17,
+          "native_seconds": 0.047525073983706534,
+          "prepare_seconds": 0.7606281859916635,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.030686557991430163,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.04726306698285043,
+        "revision": "dc27bccd271faef03bfb8954c4d32b0e91322ecfe1cfd9da59f944dcf672fc77",
+        "fields": {
+          "offset": 359630
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.031409588002134115,
+        "revision": "dc27bccd271faef03bfb8954c4d32b0e91322ecfe1cfd9da59f944dcf672fc77",
+        "fields": {
+          "offset": 359496
+        }
+      },
+      {
+        "operation": "reset_routine_source_inputs",
+        "wall_seconds": 0.877666604006663,
+        "revision": "afaab15da575537a238336cb00f36ed40f8c3f7a7dd44efb9a15405e35369e1d",
+        "fields": {
+          "start": 359496
+        },
+        "profile": {
+          "call_preparation_count": 0,
+          "call_preparation_reuses": 0,
+          "call_subject_seconds": 0.0,
+          "lock_hold_seconds": 0.2206277890363708,
+          "native_nodes": 4,
+          "native_seconds": 0.16024833597475663,
+          "prepare_seconds": 0.6192249759915285,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.02811629296047613,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.0416752599994652,
+        "revision": "afaab15da575537a238336cb00f36ed40f8c3f7a7dd44efb9a15405e35369e1d",
+        "fields": {
+          "offset": 359496
+        }
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "wall_seconds": 0.8381223379983567,
+        "revision": "94659e4e8bf2c544427b371af285d68caffb6df2be365391f03c3e266f60d4dd",
+        "fields": {
+          "end": 359646,
+          "from_call": {
+            "site": 359360,
+            "start": 359346
+          },
+          "start": 359588
+        },
+        "profile": {
+          "call_input_native_seconds": 0.049843321030493826,
+          "call_input_nodes": 4,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 1,
+          "call_subject_seconds": 0.007957447960507125,
+          "lock_hold_seconds": 0.2158118049846962,
+          "native_nodes": 17,
+          "native_seconds": 0.04036382300546393,
+          "prepare_seconds": 0.5864921850152314,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.026987919001840055,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.19611454400001094,
+        "revision": "94659e4e8bf2c544427b371af285d68caffb6df2be365391f03c3e266f60d4dd",
+        "fields": {
+          "offset": 359630
+        }
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "wall_seconds": 0.8923166719614528,
+        "revision": "94659e4e8bf2c544427b371af285d68caffb6df2be365391f03c3e266f60d4dd",
+        "fields": {
+          "end": 359646,
+          "from_call": {
+            "site": 359360,
+            "start": 359346
+          },
+          "start": 359588
+        },
+        "error": "stale routine input writer base"
+      },
+      {
+        "operation": "refresh",
+        "wall_seconds": 0.038716968963854015,
+        "revision": "91f02db115c077bd375e96c0f5087f7249d9733edfb1ed18c8620dfbe0d9fcb0",
+        "fields": {}
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "wall_seconds": 1.79011831904063,
+        "revision": "d29b4cf2800c8b7cc0220152de931e15b97c0e4d3eec06abfd11aac27153baa1",
+        "fields": {
+          "end": 359646,
+          "from_call": {
+            "site": 359360,
+            "start": 359346
+          },
+          "start": 359588
+        },
+        "profile": {
+          "call_input_native_seconds": 0.116722407983616,
+          "call_input_nodes": 4,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 1,
+          "call_subject_seconds": 0.00918755098246038,
+          "lock_hold_seconds": 0.21908008999889717,
+          "native_nodes": 17,
+          "native_seconds": 0.05570091400295496,
+          "prepare_seconds": 1.5325056799920276,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.03360515198437497,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.04044296802021563,
+        "revision": "d29b4cf2800c8b7cc0220152de931e15b97c0e4d3eec06abfd11aac27153baa1",
+        "fields": {
+          "offset": 359630
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.03630639100447297,
+        "revision": "d29b4cf2800c8b7cc0220152de931e15b97c0e4d3eec06abfd11aac27153baa1",
+        "fields": {
+          "offset": 359592
+        }
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "wall_seconds": 1.125544851005543,
+        "revision": "91f02db115c077bd375e96c0f5087f7249d9733edfb1ed18c8620dfbe0d9fcb0",
+        "fields": {
+          "end": 359646,
+          "from_call": {
+            "site": 359360,
+            "start": 359346
+          },
+          "start": 359588
+        },
+        "profile": {
+          "call_input_native_seconds": 0.17742432502564043,
+          "call_input_nodes": 4,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 1,
+          "call_subject_seconds": 0.006681255006697029,
+          "lock_hold_seconds": 0.1940405479981564,
+          "native_nodes": 17,
+          "native_seconds": 0.04973266302840784,
+          "prepare_seconds": 0.8943238650099374,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.028397625021170825,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "wall_seconds": 0.04639499098993838,
+        "revision": "91f02db115c077bd375e96c0f5087f7249d9733edfb1ed18c8620dfbe0d9fcb0",
+        "fields": {
+          "offset": 359630
+        }
+      },
+      {
+        "operation": "reset_routine_source_inputs",
+        "wall_seconds": 0.9275830469559878,
+        "revision": "5e5bb41aa132cbe4b48b4bcd4cb10dda1c16300aa536c7641ad107502b6d73f1",
+        "fields": {
+          "start": 359588
+        },
+        "profile": {
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 0,
+          "call_subject_seconds": 0.005953816988039762,
+          "lock_hold_seconds": 0.17880509397946298,
+          "native_nodes": 17,
+          "native_seconds": 0.04227961698779836,
+          "prepare_seconds": 0.7164283429738134,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.027270771970506757,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "remove_comment",
+        "wall_seconds": 0.17891041695838794,
+        "revision": "4c0c40d9f6d52765dec6a6660ae04a490b8a764bdc56b55ae73b83d405b9bb84",
+        "fields": {
+          "offset": 359346
+        }
+      },
+      {
+        "operation": "remove_comment",
+        "wall_seconds": 0.16994177596643567,
+        "revision": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f",
+        "fields": {
+          "offset": 359592
+        }
+      }
+    ],
+    "legacy_source_and_entry_observation_equal_after_transition": true,
+    "independent_routine_source_span": [
+      359496,
+      359512
+    ],
+    "independent_routine_first_store": "Audio2_playback_phase(a3) becomes the same numeric +6 WORD store while that routine role is disabled, then resets exactly.",
+    "unrelated_routine_and_comment_preserved": true,
+    "stale_concurrent_save_refused": true,
+    "fresh_process_read_seconds": 0.36031941999681294,
+    "off_path_full_snapshot_validation_seconds": 10.833582653023768,
+    "off_path_portable_import_seconds": 5.365677805966698,
+    "portable_revision_equal": true,
+    "exact_undo_revision": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f"
+  },
+  "fresh_v4_save": {
+    "baseline_revision": "94659e4e8bf2c544427b371af285d68caffb6df2be365391f03c3e266f60d4dd",
+    "exact_undo": true,
+    "operations": [
+      {
+        "profile": {
+          "call_input_native_seconds": 0.08992769400356337,
+          "call_input_nodes": 4,
+          "call_input_visits": 4,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 1,
+          "call_producer_preflight_seconds": 0.048101484950166196,
+          "call_subject_seconds": 0.007826076005585492,
+          "changed_instruction_definitions": 1,
+          "lock_hold_seconds": 0.2521456709946506,
+          "lock_wait_seconds": 0.00018329400336369872,
+          "native_nodes": 17,
+          "native_seconds": 0.05880336998961866,
+          "native_visits": 17,
+          "owned_scalar_operands": 10,
+          "prepare_seconds": 2.18538694398012,
+          "request_to_save_seconds": 2.4719532129820436,
+          "scope": "routine-source-inputs",
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.03419693699106574,
+          "whole_member_analysis_runs": 0
+        },
+        "revision": "afaab15da575537a238336cb00f36ed40f8c3f7a7dd44efb9a15405e35369e1d",
+        "wall_seconds": 2.4809188660001382
+      },
+      {
+        "profile": {
+          "call_input_native_seconds": 0.1683458299958147,
+          "call_input_nodes": 4,
+          "call_input_visits": 4,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 1,
+          "call_producer_preflight_seconds": 0.04598767904099077,
+          "call_subject_seconds": 0.008185663959011436,
+          "changed_instruction_definitions": 1,
+          "lock_hold_seconds": 0.20017257099971175,
+          "lock_wait_seconds": 0.0001397560117766261,
+          "native_nodes": 17,
+          "native_seconds": 0.05350067699328065,
+          "native_visits": 17,
+          "owned_scalar_operands": 10,
+          "prepare_seconds": 0.7676979930256493,
+          "request_to_save_seconds": 1.0030410449835472,
+          "scope": "routine-source-inputs",
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.03498661599587649,
+          "whole_member_analysis_runs": 0
+        },
+        "revision": "94659e4e8bf2c544427b371af285d68caffb6df2be365391f03c3e266f60d4dd",
+        "wall_seconds": 1.0124107630108483
+      }
+    ],
+    "ready_seconds": 0.3028795620193705
+  },
+  "measured_result": {
+    "legacy_transition_seconds": 2.593744500016328,
+    "note": "The transition includes the old full-content check once. Subsequent v4 context updates in this multi-edit session take about 0.84\u20131.79 s; subject checks take about 0.006\u20130.009 s. This is not an apples-to-apples throughput comparison to a different edit sequence. Cold fresh-process save/read costs are reported separately, not hidden as preparation.",
+    "keep_decision": "Keep: removes whole-table JSON hashing from ordinary saves using existing authenticated identities, preserves the existing read set, and allows real disjoint source work to compose without extra user steps."
+  },
+  "verification": {
+    "focused_python_passes": 112,
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "checks": [
+      "pure group-identity parity with written groups, ordinal order and partial/multiple pages, without I/O",
+      "current-manifest vs portable-definition subject equality without materializing semantic tables on normal saves",
+      "old v1/v2/v3 checks remain; observed v3-to-v4 transition preserves source and evidence",
+      "facts, required interior labels, types, unknown calls/effects, declarations and mapping changes refuse",
+      "unknown schema/algorithm refuses",
+      "existing original mismatch, unused-object tamper, stale concurrent annotation and exact-undo controls remain in suite",
+      "Main unrelated routine/annotation composition, reverse reset, fresh component reopen, portable copy and exact reset",
+      "cold v4 first save and inverse in a fresh process with no semantic preparation"
+    ],
+    "test_iteration": "One new test initially omitted its temporary store directory before using the existing writer; fixture setup was corrected. No native/Main admission or game run was repeated."
+  },
+  "handoff": {
+    "normal_path": "Reopen the existing component revision with the matching original and decoder. Old contexts can be viewed unchanged; their next normal replacement checks and upgrades the subject. Native bounded transfer is still rerun for changed cells/roles.",
+    "proper_off_path_costs": "Complete portable-document materialization/repacking, optional broader diagnostics, export and independent release proof. Their measured costs are separate from normal component open and saves.",
+    "remaining_interactive_costs": "Cold loading/parsing of the accepted negative-control tables, expression-ownership reconstruction and mandatory authentication remain. They have not been cached away or moved into a required background initialization.",
+    "limits": "Whole semantic-table identity remains conservative: unproved global type/fact/effect changes may invalidate. No wider A2/bank/IRQ/alias/runtime claims, production switch, merge or target publication."
+  }
+}

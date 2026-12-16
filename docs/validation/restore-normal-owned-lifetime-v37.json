@@ -1,0 +1,340 @@
+{
+  "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_native_resource_boundary.py::test_normal_transaction_requires_primary_owned_lifetime tests/test_native_flow_snapshots.py::test_real_transfer_entry_and_effect_share_direct_edit_contract -q --tb=short",
+  "constraints": "Writer/unpacked storage, legacy policy/migration, defaults/input authority, targets/private/FOFT/merge unchanged. Tests and synthetic receipt only; no parallel runtime or permanent adapter.",
+  "decision": "No runtime representation change shipped. A node-only replacement would require a dense adapter at transfer and would break retention/failure semantics. The smallest coherent replacement boundary is the shared fallible entry/transfer/mutator API plus operation-owned value slots and explicit pre-call/loop/SCC snapshots; this is not implemented by this checkpoint. One normal lane has NOT adopted compact ownership.",
+  "exact_source_boundary": [
+    {
+      "evidence": "Root and instruction-entry constructors write Dense*, recompute creates uninitialized/local dense typed_input/refined/entry values and invokes packet copy. Direct join views do not change these constructors.",
+      "path": "src/m68k_analysis_render_lookup.c:typed_flow_provided_entry (12888), typed_flow_instruction_input (11811), typed_flow_recompute_node_input (13014)",
+      "required_change": "One reserved unique edit destination for imported and inferred entry; direct read borrows for incoming contributions. Unknown memory/stack/platform entry flags remain distinct from no cells."
+    },
+    {
+      "evidence": "The actual entry, transfer and unknown memory/escape function-pointer types reject M68kTypedStateEdit at compile time. Transfer grows spans through void fixed-array setters; v36 join only removes cells. Setters assume full reserved capacity and cannot express reserve failure.",
+      "path": "src/m68k_analysis_render_lookup.c:typed_flow_process_node_impl (11919), typed_state_update_after_instruction (9363), typed_state_set_stack_slot (4136), typed_state_set_memory_cell (4561)",
+      "required_change": "Migrate the shared mutation helpers to the same direct edit contract, with a sound pre-mutation capacity/reservation and failure channel through ordinary process_node, not cast/expand a compact core into Dense or treat failed reserve as semantic empty/saturation."
+    },
+    {
+      "evidence": "Result contracts retain call_input_state by value before destructive effects and consume that exact pre-call value after transfer. A borrowed alias to output would observe clobbered state and lose original input meaning.",
+      "path": "src/m68k_analysis_render_lookup.c:12124 and typed_state_apply_function_summary_results (3314)",
+      "required_change": "Explicit independently retained pre-call owned/frozen value with direct read use; no transient dense snapshot."
+    },
+    {
+      "evidence": "SCC compares old[k]=g->nodes[n] against mutated nodes. Loop entry mallocs a snapshot with embedded Dense then packet-copies typed output. Replacing embedded Dense with a shallow owner/pointer would alias cells or copy a self-bound nonmovable owner.",
+      "path": "src/m68k_typed_incremental.inc:317; src/m68k_counter_relative_loop.inc:M68kLoopEntrySnapshot and 943-946",
+      "required_change": "Stable operation-owned value slots and explicit frozen generation/clone identities; relocate only routing/IDs. SCC and loop snapshots must own/retain actual old values and keep the lookup/policy lifetime, not current mutable node handles."
+    },
+    {
+      "evidence": "The solve marks the same flow arena and rewinds scratch on return. Inline node values allocated before the mark currently survive. Allocating replacement node payloads during transfer in that scratch lifetime would invalidate retained output on return; a generation counter on the owner does not make rewound storage live.",
+      "path": "src/m68k_analysis_render_lookup.c:typed_flow_solve_region_mode 13430/13561; hardware_relative_analyze_graph scratch mark/rewind 13162/13362",
+      "required_change": "Give retained value slots an operation lifetime independent of solve scratch; scratch read/edit temporaries have bounded lifetimes, and frozen preimages survive rewind without copying the whole graph. No per-cell heap churn or hidden repeated dense materialization."
+    }
+  ],
+  "normal_gate": {
+    "actual_effect": "Change A0 at the admitted memory_gate from preserved to clobbered; actual Pair_second observation withdraws in producer and outside reader; exact inverse restores it. Actual source58 physical preimage checked by existing shared witness. Field+note is a control only.",
+    "comparison_to_v36": "Same engine, fixture values and resource counts as v36. No resource reduction. Endpoint graph capacities are not whole-operation simultaneous peak/RSS; capacity-equivalent movement is not actual bytes copied. No hardware cache data or warm latency credit.",
+    "entry_point": "MemberSession normal server state/admission, interpret_batch/function_summary remove+add, durable completion, inspect with actual outgoing references, rollback. Raw and canonical disk public fixtures; no second writer/client or special operating mode.",
+    "field_control": {
+      "active_copy_bytes": 194048,
+      "active_value_bytes": 24256,
+      "capacity_equivalent_copy_bytes": 1078784,
+      "dense_packet_copy_calls": 32,
+      "nodes": 2,
+      "retained_value_capacity_bytes": 134848,
+      "visits": 4,
+      "worker_allocation_requests": 130,
+      "worker_successful_requested_bytes": 676758
+    },
+    "oracle_and_restart": "Before adoption assertion: source and outgoing reference revision agree; exact full response after independent process reopen; saved source_globals/source_selections/source_presentation match independent full native capture; exact inverse revision and current response reopen. Raw uses existing clean_reopen comparator; disk uses authenticated current canonical owner as in composed-view witness.",
+    "raw_and_disk_baseline": {
+      "outside_reader": {
+        "active_copy_bytes": 296784,
+        "active_value_bytes": 36384,
+        "capacity_equivalent_copy_bytes": 1618176,
+        "dense_packet_copy_calls": 48,
+        "nodes": 3,
+        "retained_value_capacity_bytes": 202272,
+        "visits": 6
+      },
+      "producer": {
+        "active_copy_bytes": 1971488,
+        "active_value_bytes": 133680,
+        "capacity_equivalent_copy_bytes": 10787840,
+        "dense_packet_copy_calls": 320,
+        "nodes": 11,
+        "retained_value_capacity_bytes": 741664,
+        "visits": 54
+      },
+      "worker_allocation_requests": 316,
+      "worker_successful_requested_bytes": 2681157
+    },
+    "resource_assertions": "Legacy dense packet copy calls must be zero and retained VALUE payload capacity must not exceed active payload. Owner/descriptor bookkeeping is separate, not rounded into this value-only gate. Required native counters must exist and visits/nodes must be nonzero. No absent diagnostics defaults. No ceilings changed.",
+    "reused_witness": "Existing test_normal_native_resource_handoff body extracted into one shared test helper; original 350/2768552 assertions retained unchanged. No duplicate operation harness."
+  },
+  "pins": {
+    "baseline_and_draft_parent": "971be9b34859cd62a84da0e2f1665c83f4d471f0",
+    "engine_changed": false,
+    "engine_sha256": "7c333dbbce92876f3e65b03e193717c85a509e5b25c17d5ff0e18ad57ff4d280",
+    "native_product_commit": "42752a48",
+    "production_changes": false,
+    "test_contract": "98dbe741008f6782cc3deb785c071cc60ce9d991"
+  },
+  "process_accounting": {
+    "backend_rebuilds": 0,
+    "fixture_repair": "Use authenticated canonical owner and same independent full native comparator as existing composed-view disk witness, rather than call_case-only original fixture dictionary. No output fallback or missing-data default.",
+    "integrated_runs": 0,
+    "native_syntax_compiles": 3,
+    "new_independent_media_rebuilds": 0,
+    "runs": [
+      {
+        "result": "First normal resource adoption red; field controls pass before full current/restart oracle added.",
+        "seconds": 13.57
+      },
+      {
+        "result": "Strengthened current/restart/clean oracle. Disk field adapter hit KeyError original before intended assertion; classified fixture failure, not product red.",
+        "seconds": 28.52
+      },
+      {
+        "result": "Final2 controls pass,2 real normal adoption reds and1 native type-contract red.",
+        "seconds": 28.56
+      }
+    ],
+    "warm_latency_runs": 0
+  },
+  "remaining_acceptance": {
+    "concurrency_mutation_frozen_bytes": "No production/native change; v36 27 focused,5 mutation and independent frozen exact proof remain the exact prior evidence, not rerun/claimed new passes. Additional final verification required after a runtime ownership replacement.",
+    "historical_allocation_and_250ms": "Unchanged. Entry51/49 and470930/466630B remain red, exact350 remains red at308 (<=350 budget passes); no normal warm timing until adoption.",
+    "normal_dense_saturation_unknown_escape": "UNQUALIFIED for owned normal lifetime; v36 twenty helper cases retain their narrow existing scope. Current broad-safe normal behavior unchanged.",
+    "normal_held_rewound_relocated_ownership": "BLOCKED: normal solver has not adopted stable owned slots. Source mark/rewind and raw retention assignments identified; no unsafe allocator adapter added to simulate a pass.",
+    "normal_owned_adoption": "RED raw/disk, actual dense copies and reservation observed after successful semantic transaction, oracle, inverse and reopen.",
+    "normal_reserve_failure": "BLOCKED: no direct mutator reservation/failure handoff yet. v36 helper failure controls remain helper evidence only.",
+    "real_kernel_type_contract": "RED on all three actual entry/transfer/opaque effect symbols, no illustrative model."
+  },
+  "result": {
+    "cases": [
+      {
+        "elapsed_seconds": 6.854,
+        "observations": {
+          "disk": false,
+          "native_lifetimes": [
+            {
+              "node_state_capacity_bytes": 134848,
+              "node_state_live_bytes": 24256,
+              "nodes": 2,
+              "typed_state_copy_bytes": 194048,
+              "typed_state_copy_calls": 32,
+              "typed_state_copy_capacity_bytes": 1078784,
+              "visits": 4
+            }
+          ],
+          "normal_view_and_inverse": [
+            {
+              "full_native_oracle": true,
+              "inverse": false,
+              "offsets": [
+                6
+              ],
+              "revision": "975d6eed847dac3198dad726ada28e8d981952390717ec898ef530bf25dbeb07",
+              "source_and_outgoing_exact_after_restart": true
+            },
+            {
+              "full_native_oracle": false,
+              "inverse": true,
+              "offsets": [
+                6
+              ],
+              "revision": "67c11dc523e700ff14196e2cedbbf881b293cfbe0be07eb8deed7f6ba8ad6084",
+              "source_and_outgoing_exact_after_restart": true
+            }
+          ],
+          "operation": "field",
+          "preimage_mismatches": [],
+          "refusal": null,
+          "worker_allocator": {
+            "native_allocation_calls": 130,
+            "native_allocation_images": 1,
+            "native_allocation_requested_bytes": 676758
+          }
+        },
+        "result": "green",
+        "test": "test_normal_transaction_requires_primary_owned_lifetime[field-False]"
+      },
+      {
+        "elapsed_seconds": 5.136,
+        "observations": {
+          "disk": true,
+          "native_lifetimes": [
+            {
+              "node_state_capacity_bytes": 134848,
+              "node_state_live_bytes": 24256,
+              "nodes": 2,
+              "typed_state_copy_bytes": 194048,
+              "typed_state_copy_calls": 32,
+              "typed_state_copy_capacity_bytes": 1078784,
+              "visits": 4
+            }
+          ],
+          "normal_view_and_inverse": [
+            {
+              "full_native_oracle": true,
+              "inverse": false,
+              "offsets": [
+                6
+              ],
+              "revision": "7525d8d5b91990cc8f2d05db009071350701c3b39bdd922e39051181f8b88f2f",
+              "source_and_outgoing_exact_after_restart": true
+            },
+            {
+              "full_native_oracle": false,
+              "inverse": true,
+              "offsets": [
+                6
+              ],
+              "revision": "5c7a13b89b0689d57de450faaddfafeebeb48a1a87bedda9b74d6b117affcb2d",
+              "source_and_outgoing_exact_after_restart": true
+            }
+          ],
+          "operation": "field",
+          "preimage_mismatches": [],
+          "refusal": null,
+          "worker_allocator": {
+            "native_allocation_calls": 130,
+            "native_allocation_images": 1,
+            "native_allocation_requested_bytes": 676758
+          }
+        },
+        "result": "green",
+        "test": "test_normal_transaction_requires_primary_owned_lifetime[field-True]"
+      },
+      {
+        "assertion": "AssertionError: ('normal transaction still uses dense entry/transfer/retention', [{'active_bytes': 1971488, 'dense_packet_copy_calls':..._copy_calls': 48, 'producer': 1}, {'active_payload_bytes': 36384, 'producer': 1, 'retained_payload_capacity': 202272}])\nassert not [{'active_bytes': 1971488, 'dense_packet_copy_calls': 320, 'producer': 0}, {'active_payload_bytes': 133680, 'producer'...t_copy_calls': 48, 'producer': 1}, {'active_payload_bytes': 36384, 'producer': 1, 'retained_payload_capacity': 202272}]",
+        "elapsed_seconds": 8.689,
+        "observations": {
+          "disk": false,
+          "native_lifetimes": [
+            {
+              "node_state_capacity_bytes": 741664,
+              "node_state_live_bytes": 133680,
+              "nodes": 11,
+              "typed_state_copy_bytes": 1971488,
+              "typed_state_copy_calls": 320,
+              "typed_state_copy_capacity_bytes": 10787840,
+              "visits": 54
+            },
+            {
+              "node_state_capacity_bytes": 202272,
+              "node_state_live_bytes": 36384,
+              "nodes": 3,
+              "typed_state_copy_bytes": 296784,
+              "typed_state_copy_calls": 48,
+              "typed_state_copy_capacity_bytes": 1618176,
+              "visits": 6
+            }
+          ],
+          "normal_view_and_inverse": [
+            {
+              "full_native_oracle": true,
+              "inverse": false,
+              "offsets": [
+                84,
+                102
+              ],
+              "revision": "609cc354399e8552b4fe2519f60460a4a578cc50fb63f2a99230754c17e9c943",
+              "source_and_outgoing_exact_after_restart": true
+            },
+            {
+              "full_native_oracle": false,
+              "inverse": true,
+              "offsets": [
+                84,
+                102
+              ],
+              "revision": "a12e10efa1b52066dbd3e2876b096d7a4878714ec6494a20697a3e3c98994efb",
+              "source_and_outgoing_exact_after_restart": true
+            }
+          ],
+          "operation": "call_effect",
+          "preimage_mismatches": [],
+          "refusal": null,
+          "worker_allocator": {
+            "native_allocation_calls": 316,
+            "native_allocation_images": 1,
+            "native_allocation_requested_bytes": 2681157
+          }
+        },
+        "result": "red",
+        "test": "test_normal_transaction_requires_primary_owned_lifetime[call_effect-False]"
+      },
+      {
+        "assertion": "AssertionError: ('normal transaction still uses dense entry/transfer/retention', [{'active_bytes': 1971488, 'dense_packet_copy_calls':..._copy_calls': 48, 'producer': 1}, {'active_payload_bytes': 36384, 'producer': 1, 'retained_payload_capacity': 202272}])\nassert not [{'active_bytes': 1971488, 'dense_packet_copy_calls': 320, 'producer': 0}, {'active_payload_bytes': 133680, 'producer'...t_copy_calls': 48, 'producer': 1}, {'active_payload_bytes': 36384, 'producer': 1, 'retained_payload_capacity': 202272}]",
+        "elapsed_seconds": 7.33,
+        "observations": {
+          "disk": true,
+          "native_lifetimes": [
+            {
+              "node_state_capacity_bytes": 741664,
+              "node_state_live_bytes": 133680,
+              "nodes": 11,
+              "typed_state_copy_bytes": 1971488,
+              "typed_state_copy_calls": 320,
+              "typed_state_copy_capacity_bytes": 10787840,
+              "visits": 54
+            },
+            {
+              "node_state_capacity_bytes": 202272,
+              "node_state_live_bytes": 36384,
+              "nodes": 3,
+              "typed_state_copy_bytes": 296784,
+              "typed_state_copy_calls": 48,
+              "typed_state_copy_capacity_bytes": 1618176,
+              "visits": 6
+            }
+          ],
+          "normal_view_and_inverse": [
+            {
+              "full_native_oracle": true,
+              "inverse": false,
+              "offsets": [
+                84,
+                102
+              ],
+              "revision": "09f494e0424a785666c68f515d1196746bffbc2386a3dc737c10fd2656d7ca52",
+              "source_and_outgoing_exact_after_restart": true
+            },
+            {
+              "full_native_oracle": false,
+              "inverse": true,
+              "offsets": [
+                84,
+                102
+              ],
+              "revision": "7342c9d437dedfccc4ef3d0598e0943478e265ac8aeb175739be4ce4695fc03c",
+              "source_and_outgoing_exact_after_restart": true
+            }
+          ],
+          "operation": "call_effect",
+          "preimage_mismatches": [],
+          "refusal": null,
+          "worker_allocator": {
+            "native_allocation_calls": 316,
+            "native_allocation_images": 1,
+            "native_allocation_requested_bytes": 2681157
+          }
+        },
+        "result": "red",
+        "test": "test_normal_transaction_requires_primary_owned_lifetime[call_effect-True]"
+      },
+      {
+        "assertion": "AssertionError: In file included from /tmp/pytest-of-agent/pytest-2655/test_real_transfer_entry_and_e0/connected-state-contract.c:2:\n  /workspace/amiga-flat-checkpoint/src/m68k_analysis_render_lookup.c: In function \u2018typed_flow_recompute_node_input\u2019:\n  /workspace/amiga-flat-checkpoint/src/m68k_analysis_render_lookup.c:13051:70: warning: passing argument 1 of \u2018typed_read_refine_edge\u2019 discards \u2018const\u2019 qualifier from pointer target type [-Wdiscarded-qualifiers]\n  13051 |       if (lookup && edge->zero_read_relation) typed_read_refine_edge(lookup, predecessor, node, &refined);\n        |                                                                      ^~~~~~\n  In file included from /workspace/amiga-flat-checkpoint/src/m68k_analysis_render_lookup.c:11353:\n  /workspace/amiga-flat-checkpoint/src/m68k_typed_read_relation.inc:456:54: note: expected \u2018M68kRenderLookup *\u2019 but argument is of type \u2018const M68kRenderLookup *\u2019\n    456 | static void typed_read_refine_edge(M68kRenderLookup *lookup, const M68kRenderTypedFlowNode *predecessor,\n        |                                    ~~~~~~~~~~~~~~~~~~^~~~~~\n  /workspace/amiga-flat-checkpoint/src/m68k_analysis_render_lookup.c: In function \u2018accepted_call_summary_ir\u2019:\n  /workspace/amiga-flat-checkpoint/src/m68k_analysis_render_lookup.c:15043:46: warning: assignment discards \u2018const\u2019 qualifier from pointer target type [-Wdiscarded-qualifiers]\n  15043 |         result->payload.named_base.base_name = typed_layout_base_symbol(lookup, inferred_result->layout_base_id);\n        |                                              ^\n  /tmp/pytest-of-agent/pytest-2655/test_real_transfer_entry_and_e0/connected-state-contract.c: At top level:\n  /tmp/pytest-of-agent/pytest-2655/test_real_transfer_entry_and_e0/connected-state-contract.c:10:1: error: static assertion failed: \"normal entry still constructs a dense state\"\n     10 | _Static_assert(_Generic(&typed_flow_instruction_input,DirectEntry:1,default:0),\n        | ^~~~~~~~~~~~~~\n  /tmp/pytest-of-agent/pytest-2655/test_real_transfer_entry_and_e0/connected-state-contract.c:12:1: error: static assertion failed: \"normal transfer still requires a dense mutable state\"\n     12 | _Static_assert(_Generic(&typed_flow_process_node_impl,DirectTransfer:1,default:0),\n        | ^~~~~~~~~~~~~~\n  /tmp/pytest-of-agent/pytest-2655/test_real_transfer_entry_and_e0/connected-state-contract.c:14:1: error: static assertion failed: \"unknown memory/escape operator still requires a dense mutable state\"\n     14 | _Static_assert(_Generic(&typed_region_apply_call_memory,DirectEffects:1,default:0),\n        | ^~~~~~~~~~~~~~\n  \nassert 1 == 0\n +  where 1 = CompletedProcess(args=['cc', '-std=c11', '-fsyntax-only', '-DM68K_TRACK_ALLOCATIONS', '-include', '/workspace/amiga-fl...   14 | _Static_assert(_Generic(&typed_region_apply_call_memory,DirectEffects:1,default:0),\\n      | ^~~~~~~~~~~~~~\\n').returncode",
+        "elapsed_seconds": 0.182,
+        "result": "red",
+        "test": "test_real_transfer_entry_and_effect_share_direct_edit_contract"
+      }
+    ],
+    "elapsed_seconds": 28.562,
+    "errors": 0,
+    "red": 3,
+    "tests": 5
+  },
+  "schema": "restore-normal-owned-lifetime-v37",
+  "scope": "Test-first normal adoption prerequisite and exact shared native interface boundary, not a compact runtime implementation or full normal lifetime qualification."
+}

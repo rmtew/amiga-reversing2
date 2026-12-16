@@ -1,0 +1,217 @@
+{
+  "schema": "restore-region-bounded-qualification-red-v1",
+  "baseline": "ae6af04cc29c6c7f8aaaa44288589ae7c25b511b",
+  "engine_sha256": "d10fb6ab44ddaa4bf60bd62695f803d298cac99602f354dbec1e098909014a1c",
+  "status": "red",
+  "region_route_implemented": false,
+  "production_changes": false,
+  "native_engine_builds": 0,
+  "small_native_reducer_test_compilations": 1,
+  "authority_changed": false,
+  "qualification": [
+    {
+      "scope": "normal Restore completed region save; correctness/concurrency first, strict bounded assertion last",
+      "tests": 1,
+      "failures": 1,
+      "seconds": 13.244
+    },
+    {
+      "scope": "normal Restore completed region save; correctness/concurrency first, strict bounded assertion last",
+      "tests": 2,
+      "failures": 2,
+      "seconds": 40.608
+    }
+  ],
+  "cases": [
+    {
+      "name": "test_region_only_replacement_misses_exported_storage[0-0]",
+      "region_save_work": {
+        "accepted_cfg_input_bytes": 90,
+        "accepted_cfg_input_instructions": 28,
+        "baseline_materialization_seconds": 0.06368247800855897,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 171,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.005165,
+          "platform_analysis_typed_graph_seconds": 0.000248,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 108,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 32,
+        "whole_owner_document_materialized": true
+      },
+      "bounded_region_gate": {
+        "completed": true,
+        "document_calls": 1,
+        "discarded_work": 0,
+        "retried_work": 0,
+        "whole_owner_document_materialized": true
+      },
+      "failure": "AssertionError: completed semantic save materialized whole owner documents\nassert not ['62ff902fcf4d5f10e07509bf35b1ef4e0c9c3e1c7a457b48051703b647a655ab']"
+    },
+    {
+      "name": "test_region_only_replacement_misses_exported_storage[32-0]",
+      "region_save_work": {
+        "accepted_cfg_input_bytes": 410,
+        "accepted_cfg_input_instructions": 156,
+        "baseline_materialization_seconds": 0.3601251889776904,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 907,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.013327,
+          "platform_analysis_typed_graph_seconds": 0.002104,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 428,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 160,
+        "whole_owner_document_materialized": true
+      },
+      "bounded_region_gate": {
+        "completed": true,
+        "document_calls": 1,
+        "discarded_work": 0,
+        "retried_work": 0,
+        "whole_owner_document_materialized": true
+      },
+      "failure": "AssertionError: completed semantic save materialized whole owner documents\nassert not ['b394ad5014351153213e1a665fbac32a3a1b767d53b49657739c4ce7bac872b9']"
+    },
+    {
+      "name": "test_region_only_replacement_misses_exported_storage[0-32]",
+      "region_save_work": {
+        "accepted_cfg_input_bytes": 90,
+        "accepted_cfg_input_instructions": 28,
+        "baseline_materialization_seconds": 0.0965035010012798,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 235,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.004983,
+          "platform_analysis_typed_graph_seconds": 0.000359,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 172,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 64,
+        "whole_owner_document_materialized": true
+      },
+      "bounded_region_gate": {
+        "completed": true,
+        "document_calls": 1,
+        "discarded_work": 0,
+        "retried_work": 0,
+        "whole_owner_document_materialized": true
+      },
+      "failure": "AssertionError: completed semantic save materialized whole owner documents\nassert not ['5a2af992e75b2c5139f8cc136ccbd5ad8c5503fca4cfc2a809e53dcede0c0d41']"
+    }
+  ],
+  "obstacle_controls": {
+    "passed": 2,
+    "failures": 0,
+    "seconds": 11.872,
+    "scope": "Existing native reducer linked directly; actual normal code-root add/remove affects outside type with local output unchanged."
+  },
+  "native_contribution_obstacle": {
+    "unknown_only_slots": 0,
+    "unknown_then_known_conflicted": 0,
+    "known_then_unknown_conflicted": 1
+  },
+  "unknown_contribution_states": [
+    {
+      "stage": "unreached_untyped_bytes",
+      "revision": "24d69d04228da6257bccac927e063b27179958e52fe63b99d837caaa2423b492",
+      "external_symbolic": true,
+      "local_symbolic": true,
+      "cell_writes": []
+    },
+    {
+      "stage": "admitted_unknown_writer",
+      "revision": "5b8fc441aac95d29638b885b39a562cf0ca1ec69d9f5b7b287c4b527ec9a48f4",
+      "external_symbolic": false,
+      "local_symbolic": true,
+      "cell_writes": [
+        {
+          "consumer": 108,
+          "section": 0,
+          "operand": 1,
+          "access": "write",
+          "width": 4,
+          "domain": "physical_bus",
+          "application_displacement": 0,
+          "value_available": false,
+          "value_producer": 0,
+          "spans": [
+            [
+              4138,
+              4142
+            ]
+          ],
+          "invalidates": "ordinary_footprint_consumer",
+          "complete_for_retraction": false,
+          "provenance": null
+        }
+      ]
+    },
+    {
+      "stage": "removed_unknown_writer",
+      "revision": "6bee8ef0b2a2033bd87d33420d61d6b50a5201bd3174d29b472030a01615c7a9",
+      "external_symbolic": true,
+      "local_symbolic": true,
+      "cell_writes": []
+    }
+  ],
+  "required_work_counters": [
+    "affected_region_nodes",
+    "unrelated_region_nodes",
+    "affected_definition_rows",
+    "unrelated_definition_rows",
+    "affected_allocation_bytes",
+    "unrelated_allocation_bytes"
+  ],
+  "counter_status": "Unavailable on current broad path, never defaulted to zero. Gate also requires zero observed whole-document calls; current measured calls are nonzero.",
+  "blocked_native_interfaces": [
+    {
+      "path": "src/m68k_render_lookup_internal.h:M68kRoutineCellInput; src/m68k_analysis_render_lookup.c:typed_flow_provided_entry",
+      "obstacle": "Cell imports require a mapped target and always set pointer_value_known/pointer_target_known. Complete unknown memory sets all write barriers. Existing external source-type hints have no concrete target; neither a guessed target nor a policy register seed is an equivalent import."
+    },
+    {
+      "path": "src/m68k_analysis_render_lookup.c:render_lookup_conflict_typed_storage_slot / render_lookup_add_typed_storage_slot",
+      "obstacle": "Unknown writer with no existing slot produces no table entry. Later joining its empty table with another region loses write presence; native reducer is order dependent before full fixed point. Region contribution must be collected before global merging and retain unknown-write presence."
+    },
+    {
+      "path": "src/m68k_analysis_render_lookup.c:typed_flow_build_nodes / m68k_analysis_render_lookup_solve_source_region; src/m68k_decode_ir.c:candidate_absent_remember",
+      "obstacle": "Region APIs still allocate/initialize full-section masks, offset maps, and potentially decode absence maps. Selected instruction count alone is not bounded allocation; a source-coordinate-preserving bounded/sparse region view is required."
+    }
+  ],
+  "next_complete_cut": [
+    "One source-coordinate-preserving bounded region working view in the existing decoder/solver, with measured capacities and input-read set.",
+    "Separate type-only storage-summary imports from concrete observed entry cells; explicit absent/unknown, source/RAM domains and kill/join epochs.",
+    "Pre-merge one-per-region/cell contributions retaining unknown write presence, known abstract value/conflict and wildcard effects. Replace/rejoin contributions, do not join already merged tables.",
+    "One complete region source-output bundle using existing planner; shared type-owned declarations preserved; exact indexed component publisher stages all output and summary changes together and propagates changed signatures to external regions/SCCs."
+  ],
+  "invariants": {
+    "correctness_before_bound": true,
+    "disjoint_annotation_saved_before_release": true,
+    "original_job_discarded_or_retried": false,
+    "fresh_reopen_and_exact_undo": true,
+    "same_symbol_outside_region_preserved": true,
+    "unknown_escape_retains_wide_fallback": true,
+    "full_workflow_suite_run": false,
+    "private_media_or_target_changes": false
+  },
+  "reproduce_red": "PYTHONPATH=. python -m pytest tests/test_restore_caller_session.py -k 'region_only_replacement' -q",
+  "reproduce_obstacles": "PYTHONPATH=. python -m pytest tests/test_restore_caller_session.py -k 'merged_slot_table or untyped_writer_region' -q",
+  "source_sha256": {
+    "tests/test_restore_caller_session.py": "ff1d231c2b0aa788644fdbedb0c9ef6e16a78fe1fb1fdf9c1b0b2308151f71de"
+  },
+  "retirement": "Replace current reducer characterization when the qualified contribution join supersedes it; retain normal unknown-writer and bounded-save controls."
+}

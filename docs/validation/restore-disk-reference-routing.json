@@ -1,0 +1,44 @@
+{
+  "base": "e7db5bd41434e0edb166c5cb4b22de6750638c1c",
+  "change": "After canonical member/input authentication, strip only member_id and media_paths before the shared strict reference reader. All source filters, owner binding, view bounds and cursor validation remain active.",
+  "live_session": {
+    "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case live_working_session --receipt /tmp/live-feedback.json",
+    "disk_reference_failure_present": false,
+    "inputs_stable": true,
+    "one_frozen_native_vasm_media_rebuild_exact": true,
+    "receipt_sha256": "706fa5cc88e06d64d0fff59284d884dbaf211ed7d942ff09f5cc9dbd951926e2",
+    "remaining_red_reasons": [
+      "batch_work lacks actual copied_definition_bytes",
+      "batch_work lacks actual decoded_instruction_visits",
+      "batch_work lacks actual dependency_nodes_visited",
+      "batch_work still materializes/reconciles the whole owner",
+      "foreground_work lacks actual copied_definition_bytes",
+      "foreground_work lacks actual decoded_instruction_visits",
+      "foreground_work lacks actual dependency_nodes_visited",
+      "foreground_work still materializes/reconciles the whole owner",
+      "fresh reopen lost the atomic reader comment",
+      "fresh reopen lost the required helper operand",
+      "independent edit prevented the atomic batch from saving",
+      "scoped diff unavailable: query: current disk operation not yet implemented: query",
+      "scoped diff unavailable: query: current-definition normal operation not yet implemented: query",
+      "unrelated save discarded/retried the original job"
+    ],
+    "samples": 6,
+    "seconds": 35.62831393999659,
+    "status": "fail"
+  },
+  "normal_cli_controls": {
+    "actual_effects": [
+      "two incoming reference pages with distinct actual readers at the same immutable revision",
+      "main and same-address overlay references isolated",
+      "unknown predicate and linked-view out-of-bounds input refused",
+      "old cursor refused after normal durable comment save"
+    ],
+    "passed": 8,
+    "seconds": 6.81,
+    "suite_command": "PYTHONPATH=. python -m pytest tests/test_current_disk_definitions.py -q",
+    "test": "tests/test_current_disk_definitions.py::test_normal_disk_references_page_selected_owner_and_refuse_stale_cursor"
+  },
+  "schema": "restore-disk-reference-routing-v1",
+  "scope": "Review branch only. No new command, no full matrix rerun/qualification claim, no F.O.F.T. pilot/default/main/target change."
+}

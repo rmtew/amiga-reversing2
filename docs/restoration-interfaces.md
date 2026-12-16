@@ -1,5 +1,420 @@
 # Restoration interfaces
 
+## Current-definition integration in the review branch
+
+The review branch can explicitly admit a disposable top-level raw project with
+the normal `state` request `{"migrate_current_definitions": true}`. This is a
+one-time authenticated migration. Subsequent normal CLI/HTTP/MCP reads, comment
+edits and inverses, frozen `export` (optional `revision`), `verify` and exact
+comment `review` use the portable component revision. They do not require the
+old metadata or journals. Export supports the existing native asset package;
+verification uses the existing assemblers on a private frozen owner envelope
+and leaves the live owner available. Review receipts certify their exact
+revision and do not change source definitions.
+
+Normal scalar custom-type and field add/rename/remove requests dispatch semantic
+propagation against an immutable accepted revision. `interpret_batch` can combine
+these type intents and exact-row comments in one atomic save. A response with
+`pending: true, saved: false` is not a saved edit: poll `state` with `state_scope="job"` and the exact
+job ID/canonical owner from its dispatch binding. This historical record reports
+completion or failure, never current evidence. Default `state` still authenticates
+current input and HEAD. `ready` describes the
+currently accepted, browsable revision; a running job never makes proposed facts
+appear current. Jobs are disposable: after a server interruption inspect HEAD
+and refresh instead of assuming an unacknowledged job committed.
+
+At admission, the existing solver can capture portable boundaries for short,
+straight-line, read-only routines with scalar nominal inputs. These accepted
+records include positive and absent type lookups. An existing scalar field
+change reconciles its current closed consumers; a nominal input add/remove can
+use a closed entry with no known inbound. This is not proof that an entry is
+unreachable at runtime. Calls, stores, address-register changes, indexed or
+pointer/nested inputs and escaping consumers retain the wider path. Old
+checkpoints without the required boundaries also fall back explicitly.
+
+Named type cells carry a reproducible reference summary from their actual
+schema fields (nested/pointer/inheritance/tag-root relationships). The bounded
+field proof checks positive routine type inputs and the presence or absence of
+incoming type relationships, rather than every unrelated type's content hash.
+Changing a disjoint scalar field preserves the admitted proof; a new incoming
+relationship, changed actual routine input, source cell or owned type still
+invalidates it. Referenced types retain wider analysis. Ordinary writers derive
+the summaries; selected-cell reads and complete export check them against the
+current definitions. Missing older summaries require wider analysis, never an
+assumed absence. No proof refresh, additional resolver or native cache is used.
+Root/index traversal remains visible, separately from bounded native work.
+
+A bounded field edit and its exact-row note share one atomic save. The writer
+checks current type inputs, consumer membership (including formerly absent
+lookups), source cells, control/alias policy and admitted proof identities.
+Independent cells can compose with the retained native result without discard
+or retry. A changed dependency or overlapping note refuses. A second semantic
+job can run against the same base; busy rejection is not evidence of dependency
+overlap. Broader edits still use the whole accepted CFG and report that work,
+without original control discovery, source text, packaging or assembly. Optional
+converged-input observations are withdrawn where not recomputed; source parity
+does not imply complete diagnostics parity. Immutable root/index serialization
+still costs its size, separately from the measured bounded solver/copy work.
+
+For fixed-extent scalar bindings on existing, nonoverlapping raw owners, a
+native read-only-subject witness can qualify composition. The ordinary solver
+records converged source-type origins and positive/absent type lookups; these
+are semantic inputs, not a claim about a runtime pointer target. Composition
+requires unchanged types, code, independent assertions and address-input graph,
+closed direct control and no stores, unknown roots, indexed accesses or
+implicit stack operations beyond closed calls/returns. Imported pointer/reference
+inputs require wider composition. It refuses a consumer shared by concurrently changed owners.
+Source operands, data selections and source-addressed declarations/labels are
+three-way patched by their existing identities, never by text substitution.
+Creation/removal, changed partitions and unsupported dependencies retain the
+whole-subject conflict. Refresh/retry is explicit; no automatic native rerun.
+The immutable native result is accepted without discard when this proof holds.
+For a batch that authors comments too, each changed note is a dependency;
+independent notes can compose only through the checked source-cell writer.
+Inverse receipts restore saved semantic decisions, preserving unrelated
+comments. A qualified owner inverse retracts only its own accepted definition
+and derived source cells, so disjoint bindings can be undone in either order.
+An overlapping owner or changed upstream dependency refuses; a prior whole
+snapshot is never used to overwrite independent accepted work. Clean comparisons
+currently qualify public raw fixtures, not a disk-set or F.O.F.T. pilot.
+
+A custom-type identity move updates schema references together with its
+declaration: nominal inputs, declared call inputs, typed storage, nested type
+references and custom record bindings. Symbols, notes, evidence and platform
+bindings are separate identities and are not text-substituted. Supported scalar
+record owners recompose from their independent assertions before native source
+reconciliation. Only an equal original-to-final scalar definition can retain
+physical ownership through the move; a shape change, pointer/nested dependency
+or missing owner provenance still refuses. Chained moves share one atomic
+writer and inverse. This wider lane still reports whole accepted-CFG work; it
+is not a bounded Main performance qualification.
+
+Retained `target.custom_struct.edit` and `target.custom_struct_field.edit`
+commands dispatch through the same reducer and atomic semantic writer. Edit
+requires the existing definition/field; it cannot silently create a missing
+owner. The normal label catalog also exposes global `label.rename` for an
+exact current label, preserving source versus runtime identity through repeated
+renames and inverses. That lane currently refuses physical layout owners and
+source-local labels. These saves still use whole accepted-CFG reconciliation;
+rename dispatch latency is separate from request-to-durable-save latency.
+
+Current scalar/text data seed, data-name and existing code-label assertions use
+the same catalog validation, current-definition reducer and native semantic
+writer. Add/change/remove retracts the old contribution, including dependent
+operands. Register inputs, direct function summaries and absolute storage slots
+use this writer too. Their declared roles are distinct from concrete pointer
+contents: a storage name alone does not establish the downstream pointee. The
+normal harness compares a numeric nonzero-displacement consumer against the
+same consumer with an explicit pointer-input and call-identity contract, then
+undoes both. Source-backed slot names retain authored label precedence.
+Primitive data edits refuse overlapping independent assertions, structured
+owners and intentional assets, including an interior start inside such an
+owner; they cannot silently refine an asset into inline scalar data.
+
+`inspect` with `row_kind: "data"` returns the exact accepted non-instruction
+source definition and extent, with an empty instruction list. It does not
+classify a raw selection as understood data or invent rendered assembly:
+`rendered_text_available` is false and frozen export remains the native source
+view. Other interior offsets and executable selections refuse this row kind. A closed
+custom-record array also exposes its exact row starts using the accepted count,
+stride and record-size geometry. The response retains its aggregate parent
+source definition; no new code/data classification or per-row render is implied. The
+same reader is used for raw projects and canonical disk data owners. An absent
+entrypoint stays absent during shared seed validation; a real entry at zero
+still blocks a conflicting data assertion.
+
+Exact component inverses restore the original immutable references and can
+retract groups introduced by the saved edit. They require matching root
+metadata and explicit dependencies for every removed group. Unrelated notes
+survive where excluded from that read set; stale semantic or root changes still
+refuse. This preserves even older equivalent component representations without
+reserializing them into a different revision.
+
+`query` with `kind: "definitions"` and an exact collection path such as
+`policy/target_equates` reads the authored current definitions at the reported
+revision. A known absent optional collection is explicitly empty; unknown
+paths, non-collections and unsupported filters refuse. Disk queries resolve the
+selected canonical owner, including linked views, independently of overlays.
+This is an authenticated component read, not optional native diagnostics or a
+source render.
+
+Current layout descriptions and element renames use the same owner reducer,
+independent policy composition and atomic reconciliation as other owner edits.
+Omitted bounds/elements/references survive; unknown owner/element columns refuse
+rather than disappear through the codec. Absolute reference admission requires
+an exact complete byte/word/long element, authenticated source literal, canonical
+target and matching source/runtime domain. Other domains retain wider admission.
+References expose the accepted source spelling where available, without counting
+the same planned edge twice, and honor source-only/disabled xref modes.
+
+Row element set/bind/clear, row description/reference interpretation, and range
+element set use the existing listing codecs before the same current owner reducer.
+The server rechecks each immutable locator, source evidence and selected boundary;
+supplied parameters cannot redirect an edit to another owner or widen its span.
+Raw and canonical disk-owner row routes share this validation. General disk
+range-catalog discovery remains explicitly unavailable, not a legacy fallback.
+These owner mutations still materialize/reconcile the canonical owner; neither
+the fixed native work nor a fast synthetic example qualifies project-scale latency.
+
+Execution-view add/edit/remove, pointer-only observation-view add/remove and
+runtime typed-range add/remove use current declarations, the shared catalog /
+reducer and the existing native solver/writer. Reads through `definitions`
+retain stable IDs, coordinates and declared provenance. None of these records
+attests that execution happened or that RAM retained original bytes. Existing
+pointer-only execution rows keep their use/provenance across migration and edit.
+Removal can resolve an exact current ID; catalog preflight uses its saved
+coordinates. Contradictory supplied coordinates, unknown IDs, overlapping
+incompatible maps/ranges, invalid record strides and out-of-input spans refuse.
+
+A control-enabled view changes reachability only through the existing native
+root queue. It withdraws old absolute edges and rebuilds the canonical owner's
+reachable graph from its current roots, preserving unresolved effects and
+refusing genuinely indirect/unclosed control. Names/comments do not trigger that
+root rebuild; pointer-only scopes cannot grant executable roots. All these saves
+still reconcile the accepted owner, and control-map edits traverse wider code.
+They are not a bounded local edit path or a project-scale latency qualification.
+
+Literal LEA consumers use the shared unique mapping resolver with an explicit
+pointer-target permission; ambiguous identities remain unknown. The actual
+literal is preserved when the same source has another placement. A declared
+runtime allocation can provide an exact custom-record count/stride/cursor at a
+literal address outside mapped source, without supplying memory contents or a
+source-byte origin. Loaded pointer contents remain unknown without independent
+proof. Other pointer producers, competing source aliases, unknown/shared effects
+and broader dynamic lifetimes remain outside this qualified slice. Field/type
+changes referenced by runtime ranges take wider reconciliation; deletion or size
+changes that leave a dangling/inconsistent range refuse atomically. Legacy
+unresolved debugger range declarations remain readable but grant no inferred
+type. No extra semantic constructor is used for ordinary reopen or frozen export.
+
+Equate add/edit/representation/rename/remove and bounded plain RSSET region
+add/edit/rename/remove use the existing definition reducer, ordinary projector,
+native reconciliation and atomic writer. Omitted attributes survive edits;
+missing, ambiguous or colliding declaration identities refuse. Equate rename
+moves exact explicit symbolic operand references; removal retracts them to the
+original numeric source. It never invents a reference from equal constants.
+Value changes with explicit consumers, composite expressions, typed RSSET
+storage and unknown/overlapping extents retain explicit wider-reconciliation
+limits. These are wider accepted-CFG saves, not a new bounded declaration solver.
+The appended value oracle assembles into the existing raw section and retains
+its complete original-bytes-plus-value comparison.
+
+An explicit `query` request with `kind: "instruction_inputs"` reads recorded
+converged memory-operand inputs when they cover the exact current definitions.
+Nominal types and established physical targets are separate fields. Omitted or
+unrecomputed snapshots return `available: false`, never a fabricated unknown
+value. Independent source composition preserves its closed source/dependency
+proof but retracts these optional model snapshots; it does not claim a clean
+solver's coalesced array extents. Ordinary browsing still omits optional full
+native diagnostics.
+
+`query` with `kind: "source_diff"`, `base_revision` and `revision` compares two
+explicit immutable source revisions. Disk requests also select `member_id`;
+linked views compare their canonical owner and report the view bias. Both
+revisions must bind the same original, owner, context and backend. The result
+compares changed accepted instruction/data decisions, symbolic operand
+expressions and annotations without full render, analysis or rebuild. Operand
+`references` name accepted expressions; `physical_target: null` establishes no
+pointee. `source_decisions` retains changes outside this symbolic subset.
+Routine attribution uses the admitted boundary index; unproved/ambiguous
+coordinates remain `unassigned`. An old result never certifies a newer head.
+The frozen harness compares the exact affected set to independent full rendering,
+including a deliberately omitted-change negative control. Whole root descriptor
+comparison remains visible; unchanged definition objects are not opened.
+
+Raw layouts support create, display-name change, end resize and removal, plus
+dense scalar custom-record array bindings and their replacement/removal. Owner edits
+use the existing intent reducer and effective-policy projector. A portable
+`source_policy_inputs` group preserves independent assertions separately from
+their derived wire rows, allowing the old contribution to be retracted before
+the current owners are composed once. This is current definition provenance,
+not a native cache or edit log. It binds original/schema/backend and the exact
+projected families; it contains no input bytes. Original imported owners without
+that provenance refuse edits pending a one-time migration. Unknown definition
+columns refuse rather than disappearing during composition. A new type, its
+first owner/binding and an annotation can share one atomic batch; changing an
+already-bound type still requires the wider path. Source export uses
+the accepted source decisions and does not run this projector.
+
+Explicit code-root add/change/remove uses native `CODE_START` provenance and
+the existing reachability pruner. Control targets are edges, not independent
+roots after their caller is withdrawn. Current policy roots replace their old
+contribution; retained acceptance is rebased on a live proof and uniquely owned
+instructions, references and generated labels retract. The ordinary queue only
+discovers newly reachable code. A shared-callee control preserves a second
+root, unrelated data/type/comment definitions, fresh reopen and exact inverse.
+Root names are fallback source names; explicit authored declarations still win.
+
+This first control boundary covers a single unrelocated source owner with one
+complete runtime mapping and decoder-proved direct edges. Relative dispatch,
+dynamic/copy provenance, indirect control, unjustified accepted regions and
+unowned independent roots refuse conservatively. It validates the prior root
+closure as well as the changed one; both provenance scans are counted. Source
+reconciliation still visits the accepted CFG, so fixture timings are not a
+Main-scale incremental-analysis qualification. Ordinary lexical saves and
+frozen exports do not use this control path.
+
+Review-only disk migration now uses one atomic immutable project manifest over
+existing canonical owner components, rather than per-member mutable HEADs.
+`DiskSet.input_definitions()` preserves original hashes, recipes, coordinates
+and links; the project manifest pins every canonical code and data-only owner.
+Data-only admission has no executable entry. Linked views resolve an owner plus
+an offset; same-address overlays remain separate. No portable definition stores
+original payload, generated packages, private input locations or edit history.
+Each owner header also binds the exact input-plan revision; changed phase or
+placement definitions cannot reuse old accepted facts. Unprefixed runtime-absolute
+owners are the currently qualified address scope. Private media locations live
+separately. On Linux, the existing server process authenticates the complete
+originals once with watches installed before recovery. Subsequent reads and
+owner publication require uninterrupted kernel change-watch coverage plus
+file identity checks; timestamps alone cannot authorize reuse. Writes, path
+replacement, deletion, metadata changes, unknown/lost watches or queue overflow
+invalidate the proof. A held writer refuses rather than rehashing under its
+lock; the next read may authenticate afresh outside it. Restart always requires
+full authentication. Watch support is optional: unavailable platforms retain
+canonical full authentication on every access and publication. That portable
+fallback is safe but is not a bounded-work qualification. These private input bytes are disposable process state,
+not checkpoint authority or analysis results. Explicit independent full-media
+verification retains the canonical recovery/assembly/placement checks. Ordinary operations never
+reopen legacy metadata, journals or source packages.
+
+The normal disk contract exercises linked-view comment and semantic code-label
+save/inverse, fresh-process readback after deleting legacy files, independent
+overlay preservation, matching/stale/wrong-owner review receipts, frozen old
+source export after a newer save, and interruption before/after the single HEAD
+replace. Completed jobs keep their committed project revision after later saves;
+they are never relabelled as newer conclusions. The frozen source uses the existing emitter/package code and the same
+native/vasm assembly, codec re-decode and full-media placement gate; an input-only
+re-encode is not a replacement rebuild. The qualified codec is `byte_ranges` on
+public synthetic Amiga inputs. IPF admission, all retained disk commands and
+real-game qualification remain separate gates; unimplemented operations refuse.
+
+On the opt-in current-definition disk route, normal `build` requires
+`expected_revision` and a fresh private `output` directory (plus authenticated
+`media_paths` when not already configured). It consumes the exact saved project
+and canonical owner revisions, renders through the same exporter, then uses the
+same independent native/vasm assembly, placement and re-decode gate as `verify`.
+Unlike `verify`'s temporary output, `build` retains the rebuilt member binaries,
+media images and revision-bound `receipt.json`. No member selector is accepted:
+`verify_member` remains the explicitly narrower proof. A later save may proceed
+while a frozen build runs; the result still names the older frozen revision and
+cannot certify that later save. Failed builds may leave diagnostic files in their
+fresh output directory; they do not return an exact receipt. Neither operation
+is required by ordinary editing.
+
+Current disk `regenerate` requires `expected_revision`, `member_id` and explicit
+fresh private `output`. It publishes the whole frozen source/INCBIN tree through
+the existing emitter, without changing facts or the legacy source directory.
+`build` may consume that actual directory with `source_directory`; its bound
+revision/owners/package and files must match before independent assembly/media
+verification. Publication alone is not verification. Interrupted staging never
+exposes a partially populated final directory. This is not a power-loss claim.
+Legacy `regenerate_member` still refreshes unadmitted bundles in place;
+`DiskSet.regenerate` / `_regenerate_values` compare those owned source files.
+Their migration-only callers remain until saved owners and real file consumers
+have moved, with exact tree/media proof. Neither path belongs on ordinary save.
+
+Current `history` requires `mode: "legacy_audit"`. It reads the optional frozen
+pre-admission archive; old IDs are not current review/undo authority, and Git owns
+subsequent durable history. Existing admissions without an archive refuse rather
+than recapture a journal. Unadmitted owners retain their real legacy history.
+`native_cpu_v1` behaviour/probe is supported for explicitly bounded raw owners;
+it does not qualify Pandora memory/DMA comparisons or Copperline machine/disk
+evidence. Newly authored predicates cannot self-accept semantic meaning.
+The [v24 caller dispositions](contracts/restore-workflow-v24.json) distinguish
+supported effects, required migration-only callers and specific review decisions.
+The harness's `migration_preview` is diagnostic only; it cannot authorize or
+perform a pilot, old-path retirement, migration of real projects or default switch.
+
+The test-only [v8 acceptance contract](contracts/restore-workflow-v8.json)
+consolidates repeated browse/reopen/export proofs into the reference, durable
+undo, changed-record rebuild and frozen-verification scenarios. It preserves
+v1–v7 contracts and frozen receipts; useful compatibility tests remain safety
+nets, not replacement credit. The [retained-capability contract](contracts/restore-retained-capabilities-v8.json)
+requires a real behavior witness and actual command/alias routing. Its verdict
+controls the runner exit: green representative scenarios cannot hide an
+unexercised retained capability. Reasoned UI/advisory/derived-layout exclusions
+are explicit, not silent passes or removal of those features.
+
+Run the normal-entry suite against the pinned `cff85898` implementation:
+
+```sh
+PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt /tmp/restore-v8.json
+```
+
+A nonzero exit is the expected **red baseline**, not a runner error. Each case
+logs start/completion; failed or missing operation timings stay unqualified.
+The receipt separates source correctness, latency, retained routing, and
+compatibility. Distinct equate/RSSET, runtime-view/range, hardware-input, asset,
+output-policy, scoped-data and member-input cases cannot earn credit from
+legacy tests. The authored-definition query used by these tests is an explicit
+required current-state read, distinct from optional full diagnostics; missing
+it is red. Shared target/raw/disk reducers reuse behavior tests, while actual
+linked/overlay/data-owner and member-only input differences keep full tests.
+All retained rows remain fail-closed until their effect and route are witnessed.
+This suite is not a F.O.F.T. pilot or permission to retire the old workflow.
+Those later gates are specified separately in v8 and remain unrun.
+
+Cold scale tests hold the six-byte reader and field removal fixed while varying
+unrelated roots, disjoint definition chunks, canonical owners and media bytes.
+The same fresh-process server measures actual recovery, image reads/hashes,
+codec extraction, component-object hashing/parsing, actual owner-revision checks during project
+validation and lock-held time by request
+and background-save phase. A calibrated positive control and deliberate bad
+counter inputs prevent absent measurements from passing. Native solver visits,
+dependency visits and copied-definition bytes must be measured, not inferred
+from source length or owner count; the pinned implementation does not provide
+all three and remains red. Clean comparison, sibling preservation and exact
+inverse are checked independently. Whole-owner export and legitimate broad
+control work are reported separately from bounded saves.
+
+Contract v7 also makes ordinary semantic work at scale a hard pre-pilot gate.
+A fixed nominal field removal and dependent-operand retraction are measured with increasing unrelated accepted code
+and data. Foreground response, durable completion, export and one-time admission
+are separate. A fast small example is still red if it materializes/reconciles
+the unrelated accepted CFG. Current row/input counters expose that work; they
+are not estimates of bytes copied or a claim of bounded native analysis. Broad
+root changes may legitimately require wider work off the foreground path.
+
+This integration is **partial and review-only**. Data decisions withdrawing
+accepted instructions, pointer or
+composed record owners, narrower dependency propagation, complete disk command coverage and
+remaining UI routes still refuse explicitly. Unsupported catalog commands are
+disabled; admission never silently falls back to history replay. Existing
+unadmitted projects retain the production workflow. Qualification is governed
+by [the executable workflow contract v7](contracts/restore-workflow-v7.json),
+including red operations and latency failures, rather than the availability of
+individual fast operations.
+The v1/v2/v3 contracts and their receipts remain frozen. V3 adds actual field
+consumers for both owners and independent inverses in both orders. It qualifies
+dependency concurrency only when both independent semantic success and genuine overlapping
+dependency refusal/recompute pass; a busy refusal is historical safety evidence.
+V4 additionally executes both retained type-edit commands on existing definitions
+and tests repeated data-alias and source-entry renames. Each harness result emits
+a candidate-pinned `replacement_checklist`: completed replacement dispatch in a
+passing scenario, not yet proven, explicitly retired, or out of scope. Legacy
+compatibility tests and merely mapped command IDs do not count as replacement
+proof; pending/failed jobs do not count as saves. Raw and disk-set operation
+proofs remain separate, and correctness never hides a missed latency budget.
+V5 adds independent data-definition and code-label lifecycles, actual
+caller/shared-storage operands and recorded-input checks, and a genuine opaque
+indirect-call refusal. It keeps code reachability and disk-set replacement red
+until their own assertions pass. Client timings include process/handshake costs;
+the receipt separately records the actual domain-route duration and remaining
+client time where an exact same-process match exists. Native semantic duration
+and request-to-durable completion remain separate measurements.
+V6 additionally requires normal code-root admission/change/removal and the
+shared-callee retraction control. Existing and newly admitted indirect calls
+must both refuse without moving accepted state. Work counters report actual
+native provenance-edge visits and discovery queue iterations, separately from
+the retained/admitted/retracted instruction counts.
+
+Current-definition reference queries page accepted source operand bindings and
+pointer expressions, including nominal symbols with unknown physical targets.
+They use the shared limit/cursor contract and reject stale cursors after a save.
+Native runtime/manual data-reference detail is not yet imported; responses state
+that scope explicitly. Missing references never establish dead or unexecuted code.
+
 ## Hash-verified disk members without mounted media
 
 Disk-set Restore defaults to its existing full-media mode. For offline analysis
@@ -1455,6 +1870,28 @@ not proof of unreachability. `history` preserves decisions and shows whether
 verification is current. `rollback` takes `action_id` and optional `redo: true`;
 it appends through existing history rather than deleting annotations.
 
+On the opt-in current-definition review branch, newly authored raw
+`native_cpu_v1` contracts require a separate explicit conditional review:
+`review_scope: "bounded_predicate"`, `action_id: "predicate:<contract_id>"`,
+`decision`, `reason`, exact `expected_revision`, `evaluation_id` (a persisted
+positive behaviour evaluation) and `verification_id` (exact source proof).
+Evaluation never grants acceptance. `defer`/`reject` withdraw the selected fact;
+changed predicates, model/code or engine identities invalidate it. Unrelated
+comments do not. This is one bounded context, not all-input function semantics.
+
+Current `probe` also accepts canonical direct-payload Copperline scenarios from
+frozen raw/code-owner definitions, using the same source identity compiler and
+owned runner. Disk callers select the complete canonical `member_id` and its
+exact `verify_member` project/owner receipt. Linked views, data-only owners,
+loaded overlays, function injection and original-media-prefix scenarios are not
+qualified by this route. Runtime requires a legal local ROM and reviewed
+executable. Receipts name the captured scenario, contract hash, payload proof,
+source/owner revision and actual machine result. An observation may finish after
+an unrelated save, but then reports `is_current: false` with its old
+`frozen_revision`; it cannot certify the newer revision. Direct-payload handoff
+is explicitly distinct from an original-media cold boot. Existing Pandora
+CPU/DMA wrappers and their placement review are unchanged.
+
 Scoped row edits reuse an active durable label ID when name, source section,
 point offset and global scope match exactly. Catalog-specific ID spellings do
 not create a second identity for that same point. Runtime aliases, local scopes,
@@ -1564,9 +2001,114 @@ inspect, interpret, interpret_batch, regenerate, verify, probe, review, review_b
 are annotated read-only; mutations require explicit revisions. HTTP domain
 refusals surface as MCP tool errors, without automatic retries.
 
+For an already admitted current-definition project, keep this adapter running
+through the analysis session. It shares the existing `RestorationClient`; do not
+start a new CLI process just to poll a dispatched edit. One-off CLI use remains
+supported and its benchmarks are unchanged.
+
+`interpret` / `interpret_batch` may return `pending: true`, `saved: false` and a
+`job.job_id`. Keep that exact token and `job.binding.canonical_owner`. For pure
+completion use `restoration_state(project, state_scope="job", job_id=...,
+member_id=...)`, omitting `member_id` for a raw project. Do not pass `media_paths`,
+`expected_revision` or migration options: those belong to a current-source read.
+An alias/linked view is not the stored canonical owner; wrong owner, project and
+unknown/expired tokens refuse without admission or replay.
+
+Historical scope returns `authority="dispatched_job_record_v1"` and
+`current_evidence=false`, without a top-level current revision or readiness.
+It reads only the server's dispatched record, even if original/tool/HEAD has
+since changed or disappeared. A completed `job.result.revision` names the saved
+revision, which may already precede HEAD. A failed job has
+`publication.status="unreported"`: failure can happen after durable publication,
+so it does not prove unchanged HEAD. Refresh current source before new evidence,
+edits or any retry. Do not automatically retry an unacknowledged operation.
+
+Default `state` (also explicit `state_scope="current"`), inspect, edit and export
+retain their input/tool/revision checks. A current-state call can include
+`job_id` to compare the historical result with freshly authenticated HEAD, and
+`expected_revision` to refuse a stale view. Foreground browse and independent
+edits may continue during propagation. Disconnecting the adapter does not cancel
+the server-owned job: reconnect and query its exact token. Restarting the server
+loses disposable records, not definitions; refresh HEAD after an unknown token.
+Neither job record nor its result replaces independent verification/review.
+
+Client startup, first state, foreground response and observed durable completion
+remain separate costs. Completion no longer reconstructs source snapshots or
+re-authenticates original/tool bytes. Current-source reads and saves still do;
+keep existing CLI/source-work failures separate from pure-completion samples.
+There is one state operation/client/writer, not a second authoring path.
+
 The adapter uses the official `mcp>=2.3,<3` Python SDK, structured tool results and
 stdio lifecycle: [SDK documentation](https://py.sdk.modelcontextprotocol.io/) and
 [transport documentation](https://py.sdk.modelcontextprotocol.io/run/).
+
+## Retained selection routes (review branch)
+
+The v10 workflow contract groups the 58 unproved entries at `4ab2e0be` by
+actual entry point and effect. This is a pinned audit, not a second inventory
+or analysis store. Missing family evidence stays red even when an unrelated
+representative scenario succeeds. Legacy tests and catalog presence are not
+replacement credit; every retained row/range spelling still needs real routing.
+
+Primitive row/range seeds (`raw`, `named`, `byte`, `word`, `long`, `scalar_table`,
+`lookup_table`) validate exact current locators and applicable data subranges,
+then carry the catalog's validated seed to the existing definition reducer and
+native reconciler. Only the selected name is a user override; hidden kind,
+role, unit or coordinate changes refuse. Existing physical owners, composite
+records and intentional assets retain their guards. This is wider accepted-CFG
+work, not a newly bounded semantic lane or a claim about an asset's game meaning.
+
+The `target.source_export` UI descriptor invokes `exportSource`, which uses
+`GET /api/projects/<target>/source-export`; it is not an `interpret` mutation.
+The harness tests that actual current-definition endpoint against the normal
+CLI's frozen source/asset tree and fresh reopen. Transport credit is restricted
+to this read-only descriptor and a passing effect witness. The tested scope is
+canonical vasm and packaged vasm; this does not qualify Devpac or macro variants.
+No new alias to the legacy dispatcher is introduced.
+
+## Current-definition memory-region references (review branch)
+
+Normal `target.memory_region.add` and `target.memory_region.update` use the
+shared region validator and atomic current-definition writer. Exact inverse
+withdraws the declaration and its report. Raw and disk routes select the same
+canonical owner; linked views share that owner, while same-address overlays do
+not. Region size, address, alignment, lifetime and DMA policy are authored
+assumptions, not observed RAM contents or proof of allocation/relocation safety.
+
+`query {"kind":"memory_regions"}` reads a disposable native reference report
+captured during admission or semantic reconciliation, with ordinary immutable
+revision pagination. It does not construct an analyser on browse. Reports bind
+the original input, backend, non-comment policy and accepted source definitions;
+changed or missing bindings return `analysis_not_ready`, never an empty proof.
+Unrelated comments preserve the report, but their new revision invalidates old
+pagination cursors. Complete semantic-source fingerprint checks and whole-owner
+native reconciliation remain visible costs; this route is not a bounded Main
+performance qualification. Native reports preserve overlap, pointer-path,
+stack/liveness and unresolved obligations rather than asserting global closure.
+
+Indexed hardware contracts use the same register-input reducer, native solve
+and atomic writer. The optional input recorder retains the converged native
+relative-hardware domain and finite D-register words (sets, masks, bounds and
+input-contract flags), separate from typed pointees. Unknown and unavailable
+remain distinct. Overwrites and joins are native results, never policy echoes.
+The `hardware_indexed` shorthand is exposed only at the authored entry when the
+native sets match; downstream marginal sets do not prove index correlation.
+Diagnostic relative packets do not feed ordinary transfer or effect identity.
+These are conditional static input assumptions, not observed hardware values.
+
+Frozen raw verification uses the normal revision-pinned export, including its
+chosen asset package, rather than independently choosing inline presentation.
+The receipt binds that exact tree hash. Saved output policy supplies export
+defaults; explicit options remain scoped to the requested export/proof. Policy
+changes and inverses use the shared writer, not another source generator.
+
+Current disk `input_mode: "member"` uses existing canonical-owner member hash
+admission, without recovering unavailable media. Linked views resolve to their
+complete owner file; partial child and wrong-owner files refuse. `verify_member`
+renders only that saved owner and reuses the independent native/vasm verifier;
+its receipt explicitly omits media identity and placement proof. Full `verify`
+and full-disk review cannot accept member-only inputs or member receipts.
+Member paths remain private request inputs, not portable definitions.
 
 ## Runtime memory regions and derived artifacts
 
@@ -2430,3 +2972,40 @@ alignment, member containment, imported-classification and already-decoded guard
 are shared with the separate actions. The journal retains both operations with
 the same parent evidence/revision; replay and undo/redo use their normal codecs.
 Plain `label.declare_source_global` remains name-only and does not classify code.
+
+
+## Shared annotation saves and authority choice (review branch)
+
+Normal `comment.edit`, its rollback, raw/disk component adapters and semantic
+mixed batches use the existing scoped atomic component publisher. Annotation
+replacement owns its text/source cell; independent prepared writes compose and
+actual overlaps refuse. Existing authored order and row provenance survive.
+Membership changes still maintain the whole comment table's portable ordinals.
+Native text validation and original/tool byte checks remain; a save is neither
+render nor independent verification. Untouched object corruption is inherited,
+not repaired: full source/snapshot verification still refuses it.
+
+The separate exact-parent component/flat writers are removed; flat immutable
+readers and explicit current-definition import remain migration compatibility.
+The test-only legacy transform oracle is not a normal editing interface.
+
+For pinned versus mutable behavior, restart, native upgrade and host transfer,
+see the single [decision record](restore-current-definitions-review.md#user-authority-decision--current-verified-scope).
+No authority is switched by this change. Existing opt-in disk media pinning is
+distinct from media-plus-tool pinning; raw current projects remain mutable.
+
+
+### Current owner metadata encoding (review branch)
+
+Current component v2 roots bind groups and chunk descriptors through the existing
+immutable compressed key index. Normal saves use the same atomic publisher;
+lookup authenticates selected metadata paths, and full export/verification walks
+the complete frozen snapshot. Current state never needs earlier revisions.
+Inline component v1 is read-only: explicit `state` with
+`migrate_current_definitions=true` and the exact expected revision converts
+current values without analysis/replay. On a disk project omit `member_id` for
+this whole-project transition; all canonical code/data roots stage before one
+project HEAD moves. Wrong/stale or interrupted migration cannot expose partial
+owners. The old reader remains until real saved-project migration qualifies;
+there is no v1 writer. Input/tool authority and defaults are unchanged. See the
+[existing qualification and limits](restore-current-definitions-review.md#indexed-publication-qualification-1ba6829d).

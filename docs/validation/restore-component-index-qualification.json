@@ -1,0 +1,982 @@
+{
+  "base_commit": "55b66b50728ff8be8a459a7241c07633989e3086",
+  "before_scale_samples": [
+    {
+      "component_evidence_records_checked": 3,
+      "observed": {
+        "input_definition_member_records_validated": 20,
+        "input_definition_validation_hash_bytes": 416650,
+        "object_hash_bytes": 642277,
+        "project_owner_revision_checks": 9
+      },
+      "seconds": 0.3977505550137721,
+      "unrelated_links": 0,
+      "unrelated_owners": 0
+    },
+    {
+      "component_evidence_records_checked": 11,
+      "observed": {
+        "input_definition_member_records_validated": 60,
+        "input_definition_validation_hash_bytes": 435970,
+        "object_hash_bytes": 681941,
+        "project_owner_revision_checks": 33
+      },
+      "seconds": 0.4210903580242302,
+      "unrelated_links": 0,
+      "unrelated_owners": 8
+    },
+    {
+      "component_evidence_records_checked": 35,
+      "observed": {
+        "input_definition_member_records_validated": 180,
+        "input_definition_validation_hash_bytes": 494480,
+        "object_hash_bytes": 808049,
+        "project_owner_revision_checks": 105
+      },
+      "seconds": 0.5092983579961583,
+      "unrelated_links": 0,
+      "unrelated_owners": 32
+    },
+    {
+      "component_evidence_records_checked": 3,
+      "observed": {
+        "input_definition_member_records_validated": 60,
+        "input_definition_validation_hash_bytes": 434450,
+        "object_hash_bytes": 677849,
+        "project_owner_revision_checks": 9
+      },
+      "seconds": 0.4945042170002125,
+      "unrelated_links": 8,
+      "unrelated_owners": 0
+    },
+    {
+      "component_evidence_records_checked": 3,
+      "observed": {
+        "input_definition_member_records_validated": 180,
+        "input_definition_validation_hash_bytes": 488070,
+        "object_hash_bytes": 767533,
+        "project_owner_revision_checks": 9
+      },
+      "seconds": 0.48568293199059553,
+      "unrelated_links": 32,
+      "unrelated_owners": 0
+    }
+  ],
+  "cold_process_samples": [
+    {
+      "admission_seconds": 0.1227896090131253,
+      "links": 0,
+      "owners": 0,
+      "verification_seconds": 0.5844881010125391,
+      "work": {
+        "assembly_tool_guard_checks": 5,
+        "assembly_tool_image_auth_read_bytes": 1079704,
+        "assembly_tool_source_read_bytes": 1079704,
+        "canonical_owner_opens": 4,
+        "current_snapshot_constructions": 4,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 185749,
+        "filesystem_directory_syncs": 6,
+        "filesystem_file_syncs": 42,
+        "filesystem_fsync_seconds": 0.036066300090169534,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "immutable_object_written_bytes": 24356,
+        "immutable_objects_created": 37,
+        "index_directory_syncs": 6,
+        "index_file_syncs": 37,
+        "index_fsync_seconds": 0.03275617607869208,
+        "index_keys_enumerated": 1008,
+        "index_metadata_hash_bytes": 577182,
+        "index_node_lookups": 13475,
+        "index_objects_created": 37,
+        "index_put_attempts": 40,
+        "index_serialized_bytes": 24487,
+        "index_written_bytes": 24356,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 14423054,
+        "native_tool_auth_read_bytes": 0,
+        "object_hash_bytes": 762931,
+        "object_json_bytes_parsed": 149288,
+        "owner_manifest_serialized_bytes": 15568,
+        "owner_render_calls": 2,
+        "phase_entries": 1,
+        "project_full_snapshot_checks": 3,
+        "project_owner_revision_checks": 4,
+        "project_validation_serialized_bytes": 3170,
+        "project_validations": 5,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "sealed_media_guard_checks": 8,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 14407496,
+        "sealed_native_guard_checks": 6,
+        "source_dto_constructions": 2,
+        "source_dto_owner_main": 1,
+        "source_dto_owner_overlay": 1,
+        "tool_binding_checks": 3,
+        "tool_full_auth_checks": 0
+      }
+    },
+    {
+      "admission_seconds": 0.26756678099627607,
+      "links": 32,
+      "owners": 32,
+      "verification_seconds": 0.5905112779873889,
+      "work": {
+        "assembly_tool_guard_checks": 5,
+        "assembly_tool_image_auth_read_bytes": 1079704,
+        "assembly_tool_source_read_bytes": 1079704,
+        "canonical_owner_opens": 4,
+        "current_snapshot_constructions": 4,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 185749,
+        "filesystem_directory_syncs": 6,
+        "filesystem_file_syncs": 42,
+        "filesystem_fsync_seconds": 0.034743597032502294,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "immutable_object_written_bytes": 25267,
+        "immutable_objects_created": 37,
+        "index_directory_syncs": 6,
+        "index_file_syncs": 37,
+        "index_fsync_seconds": 0.03088078703149222,
+        "index_keys_enumerated": 1008,
+        "index_metadata_hash_bytes": 579771,
+        "index_node_lookups": 13477,
+        "index_objects_created": 37,
+        "index_put_attempts": 39,
+        "index_serialized_bytes": 25295,
+        "index_written_bytes": 25267,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 14423054,
+        "native_tool_auth_read_bytes": 0,
+        "object_hash_bytes": 765520,
+        "object_json_bytes_parsed": 149916,
+        "owner_manifest_serialized_bytes": 15568,
+        "owner_render_calls": 2,
+        "phase_entries": 1,
+        "project_full_snapshot_checks": 3,
+        "project_owner_revision_checks": 4,
+        "project_validation_serialized_bytes": 3170,
+        "project_validations": 5,
+        "protocol_only_requests": 0,
+        "resource_evictions": 0,
+        "sealed_media_guard_checks": 8,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 14407496,
+        "sealed_native_guard_checks": 6,
+        "source_dto_constructions": 2,
+        "source_dto_owner_main": 1,
+        "source_dto_owner_overlay": 1,
+        "tool_binding_checks": 3,
+        "tool_full_auth_checks": 0
+      }
+    }
+  ],
+  "cost_limits": {
+    "index_keys_enumerated": 1100,
+    "index_node_lookups": 14000,
+    "object_hash_bytes": 780000,
+    "object_json_bytes_parsed": 160000,
+    "qualification": "fixed touched packages with 0/8/32 independently unrelated owners/links; not arbitrary Main-scale or all hosts"
+  },
+  "engine_sha256": "9f875721344efc25b48cbbdbd74c301d5865e4d2a5292cebbba7e5588eeeb879",
+  "focused_results": {
+    "bounded_total_matrix": [
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[0-0]",
+        "properties": {},
+        "seconds": 3.259,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[8-0]",
+        "properties": {},
+        "seconds": 4.215,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[32-0]",
+        "properties": {},
+        "seconds": 9.087,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[0-8]",
+        "properties": {},
+        "seconds": 2.968,
+        "status": "pass"
+      },
+      {
+        "case": "test_selected_assembly_work_separate_from_manifest_work[0-32]",
+        "properties": {},
+        "seconds": 3.197,
+        "status": "pass"
+      }
+    ],
+    "consumed_object_corruption": [
+      {
+        "case": "test_selected_assembly_binding_and_file_index_corruption_refuse",
+        "properties": {},
+        "seconds": 5.152,
+        "status": "pass"
+      }
+    ],
+    "fresh_process_and_migration": [
+      {
+        "case": "test_scoped_verification_reopens_from_roots_after_metadata_eviction[0-0]",
+        "properties": {},
+        "seconds": 4.878,
+        "status": "pass"
+      },
+      {
+        "case": "test_scoped_verification_reopens_from_roots_after_metadata_eviction[32-32]",
+        "properties": {},
+        "seconds": 11.084,
+        "status": "pass"
+      },
+      {
+        "case": "test_old_input_index_needs_explicit_authenticated_migration",
+        "properties": {},
+        "seconds": 1.431,
+        "status": "pass"
+      }
+    ],
+    "frozen_completeness_and_full_oracle": [
+      {
+        "case": "test_normal_affected_components_reuse_and_completeness",
+        "properties": {
+          "independent_full_oracle_seconds": "0.5897770070005208",
+          "local_composition_seconds": "0.5232643850031309"
+        },
+        "seconds": 8.028,
+        "status": "pass"
+      },
+      {
+        "case": "test_member_file_save_reopen_inverse_tamper_and_receipt_scope",
+        "properties": {},
+        "seconds": 3.525,
+        "status": "pass"
+      },
+      {
+        "case": "test_actual_recovery_and_object_hash_bytes_have_lock_phase_controls",
+        "properties": {},
+        "seconds": 0.102,
+        "status": "pass"
+      }
+    ],
+    "gated_foreground_concurrency": [
+      {
+        "case": "test_frozen_scoped_proof_coexists_with_save_and_detects_real_staleness",
+        "properties": {},
+        "seconds": 6.026,
+        "status": "pass"
+      }
+    ],
+    "input_definition_compatibility": [
+      {
+        "case": "test_reopen_only_definitions_and_originals_preserves_scopes_and_opaque_tail",
+        "properties": {},
+        "seconds": 0.236,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[digest]",
+        "properties": {},
+        "seconds": 0.023,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[schema]",
+        "properties": {},
+        "seconds": 0.019,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[tools]",
+        "properties": {},
+        "seconds": 0.02,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[recipe_inventory]",
+        "properties": {},
+        "seconds": 0.02,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[same_address_alias]",
+        "properties": {},
+        "seconds": 0.019,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[link]",
+        "properties": {},
+        "seconds": 0.02,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[recipe_binding]",
+        "properties": {},
+        "seconds": 0.02,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[members_type]",
+        "properties": {},
+        "seconds": 0.021,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[recipe_type]",
+        "properties": {},
+        "seconds": 0.019,
+        "status": "pass"
+      },
+      {
+        "case": "test_changed_or_ambiguous_definitions_refuse[source_type]",
+        "properties": {},
+        "seconds": 0.023,
+        "status": "pass"
+      },
+      {
+        "case": "test_wrong_original_and_missing_owner_do_not_use_caches",
+        "properties": {},
+        "seconds": 0.037,
+        "status": "pass"
+      },
+      {
+        "case": "test_mutated_live_view_refuses_and_legacy_analysis_is_not_a_fallback",
+        "properties": {},
+        "seconds": 0.023,
+        "status": "pass"
+      },
+      {
+        "case": "test_unqualified_native_codec_is_not_silently_admitted",
+        "properties": {},
+        "seconds": 0.024,
+        "status": "pass"
+      },
+      {
+        "case": "test_recipe_definition_is_checked_before_original_access[extra_payload]",
+        "properties": {},
+        "seconds": 0.019,
+        "status": "pass"
+      },
+      {
+        "case": "test_recipe_definition_is_checked_before_original_access[extra_action]",
+        "properties": {},
+        "seconds": 0.019,
+        "status": "pass"
+      },
+      {
+        "case": "test_recipe_definition_is_checked_before_original_access[extra_span]",
+        "properties": {},
+        "seconds": 0.017,
+        "status": "pass"
+      },
+      {
+        "case": "test_recipe_definition_is_checked_before_original_access[bad_hash]",
+        "properties": {},
+        "seconds": 0.017,
+        "status": "pass"
+      },
+      {
+        "case": "test_recipe_definition_is_checked_before_original_access[bad_extent]",
+        "properties": {},
+        "seconds": 0.015,
+        "status": "pass"
+      },
+      {
+        "case": "test_recipe_definition_is_checked_before_original_access[out_of_bounds]",
+        "properties": {},
+        "seconds": 0.016,
+        "status": "pass"
+      }
+    ],
+    "input_tool_and_evidence_guards": [
+      {
+        "case": "test_normal_component_evidence_binds_executed_vasm_image",
+        "properties": {},
+        "seconds": 2.43,
+        "status": "pass"
+      },
+      {
+        "case": "test_component_inputs_mapping_and_referenced_evidence_fail_closed",
+        "properties": {},
+        "seconds": 4.314,
+        "status": "pass"
+      },
+      {
+        "case": "test_uncaptured_tool_keeps_legacy_fallback_but_refuses_component_reuse",
+        "properties": {},
+        "seconds": 1.396,
+        "status": "pass"
+      },
+      {
+        "case": "test_failed_final_assembly_guard_never_publishes_complete_set",
+        "properties": {},
+        "seconds": 1.868,
+        "status": "pass"
+      },
+      {
+        "case": "test_member_file_save_reopen_inverse_tamper_and_receipt_scope",
+        "properties": {},
+        "seconds": 3.387,
+        "status": "pass"
+      }
+    ],
+    "observer_positive_control": [
+      {
+        "case": "test_actual_recovery_and_object_hash_bytes_have_lock_phase_controls",
+        "properties": {},
+        "seconds": 0.165,
+        "status": "pass"
+      }
+    ]
+  },
+  "gates": {
+    "affected_owner_completeness": "pass_two_explicitly_edited_owners_plus_alias",
+    "bounded_total_scoped_work": "pass_on_public_fixed_touch_matrix",
+    "single_edit_cross_owner_propagation": "not_proved"
+  },
+  "implementation_files": {
+    "amiga_reversing/disasm/disk_set.py": "24eb26b9015f5f85072089b621e4e691d03f881055f2c0af605a74c7a9a3e617",
+    "amiga_reversing/disasm/restoration_current_disk.py": "3f93271412e0b631ef1059dd57156bd38fa598727b14ce5fda2ac973c349ee97",
+    "amiga_reversing/tools/definition_input_index.py": "d3c5ed1a0e6a3e1bd9eabe37a95f8ab1a7e076b73c7fdb99068658f406cf0b9d",
+    "amiga_reversing/tools/definition_projects.py": "1806f4f8d092794dbf2cdb95bd7002c4a8a5acfba5611606d4adf8db65af157d",
+    "tests/restore_workflow/scope.py": "b07c38ebc0205e90d4d2226e2b2839bce7798a722bfb5811c1eff5b0c5ef65d2",
+    "tests/test_current_component_composition.py": "bc0c2afc686971f62a9bded008aa1c968e0f8b4e8a73596db47263c2df4850d1",
+    "tests/test_restore_scope_measurements.py": "c76d68527bb6f092a442df28e58a1a423bed4bf95b1b74ee0eb714ada05d3f6d"
+  },
+  "independent_frozen_oracle": {
+    "coverage": {
+      "complete": true,
+      "direct_placements": 3,
+      "independent_redecode": true,
+      "linked_placements": 1
+    },
+    "exact": true,
+    "media": {
+      "custom": {
+        "sha256": "0cbc0ab1bdfe8bf85794b0e0472869a8fd3ff8310bcee0598ad3e0ce9bbbf65c",
+        "whole_file_exact": true
+      },
+      "dos": {
+        "sha256": "d2459b8b59700b3db5c765f58a008d1e355b2839248b82cdc5eac2e79fdd455d",
+        "whole_file_exact": true
+      }
+    },
+    "members": {
+      "main": {
+        "bytes": 6,
+        "kind": "independent_assembly",
+        "sha256": "ad85bc351d01b27d5f06f9056a698fb3d563580fdc5bdcffe84afd5411f7d6a2"
+      },
+      "overlay": {
+        "bytes": 6,
+        "kind": "independent_assembly",
+        "sha256": "ad85bc351d01b27d5f06f9056a698fb3d563580fdc5bdcffe84afd5411f7d6a2"
+      },
+      "palette": {
+        "bytes": 4,
+        "kind": "independent_assembly",
+        "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a"
+      },
+      "return_view": {
+        "bytes": 2,
+        "kind": "assembled_owner_slice",
+        "sha256": "1ceeabf0c6a5a30bad12cdac0e3ab015a7188a42e6aebb556aad00bb9cd693ad"
+      }
+    },
+    "receipt_id": "0d668fcd6b436bd42e768f52c0ba92f920ffb7bea1ecb4364c957ddbdae717c5",
+    "source_package_sha256": "963d63785c110c6ba0c1b09583aaaff8cf11ce5eaa6b0bb256d7acd27a880867",
+    "subject_revision": "b93d6e5d640efe386680cca57fd3272799d49acd624c47ee7454e07e8367c4e4"
+  },
+  "iteration_accounting": {
+    "fixture_repairs": [
+      "read-only object replacement required atomic sibling temporary file, not direct write",
+      "cross-filesystem temporary rename refused; replaced with same-directory staging",
+      "foreground concurrency browse used unrelated code owner rather than data-only palette"
+    ],
+    "focused_repeat_reason": "final work assertion and explicit positive observer changes; no repeated full-media rebuild",
+    "independent_full_oracle_runs": 1,
+    "integrated_runs": 0,
+    "native_compiles": 0,
+    "private_inputs": 0
+  },
+  "measurement_notes": [
+    "No stopwatch speedup claim: new bounded indexes increase small-case work and durable object writes. Timing and total-work acceptance are separate.",
+    "Full tool-image capture/authentication remains measured once per operation. No weaker mutable checks.",
+    "Cold state admission and scoped proof timed separately; cold proof still performs first native-image admission where needed.",
+    "Historical exact root is proof coverage, not a fresh claim about unconsumed certificate blobs. All selected/consumed index nodes, certificates and file cells are authenticated."
+  ],
+  "representation": {
+    "certificates": "existing OwnerIndex; only old/new affected certificates consumed",
+    "coverage": "prior complete proof over exact authenticated owner-index root; changed_keys proves unchanged bindings",
+    "full_checks": "explicit bootstrap/admission/migration/release retained; v1 proof reuse refuses",
+    "input_bindings": "admitted canonical member and flattened aliases in existing immutable OwnerIndex",
+    "namespace": "existing immutable file and ancestor cells; retract all affected contributions before replacement"
+  },
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest -q tests/test_current_component_composition.py tests/test_current_member_inputs.py tests/test_restore_scope_measurements.py::test_actual_recovery_and_object_hash_bytes_have_lock_phase_controls -o junit_family=legacy --junitxml=/tmp/component-index.xml"
+  ],
+  "scale_samples": [
+    {
+      "observed": {
+        "assembly_tool_guard_checks": 5,
+        "assembly_tool_image_auth_read_bytes": 1079704,
+        "assembly_tool_source_read_bytes": 1079704,
+        "canonical_owner_opens": 4,
+        "current_snapshot_constructions": 4,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 185749,
+        "filesystem_directory_syncs": 6,
+        "filesystem_file_syncs": 42,
+        "filesystem_fsync_seconds": 0.030021094979019836,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "immutable_object_written_bytes": 24356,
+        "immutable_objects_created": 37,
+        "index_directory_syncs": 6,
+        "index_file_syncs": 37,
+        "index_fsync_seconds": 0.02697528200224042,
+        "index_keys_enumerated": 1008,
+        "index_metadata_hash_bytes": 577182,
+        "index_node_lookups": 13475,
+        "index_objects_created": 37,
+        "index_put_attempts": 40,
+        "index_serialized_bytes": 24487,
+        "index_written_bytes": 24356,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_read_bytes": 0,
+        "object_hash_bytes": 762931,
+        "object_json_bytes_parsed": 131490,
+        "owner_manifest_serialized_bytes": 15568,
+        "owner_render_calls": 2,
+        "phase_entries": 1,
+        "project_full_snapshot_checks": 3,
+        "project_owner_revision_checks": 4,
+        "project_validation_serialized_bytes": 3170,
+        "project_validations": 5,
+        "protocol_only_requests": 0,
+        "resource_evictions": 2,
+        "sealed_media_guard_checks": 8,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 5,
+        "source_dto_byte_pressure_evictions": 0,
+        "source_dto_constructions": 2,
+        "source_dto_entry_pressure_evictions": 0,
+        "source_dto_evictions": 2,
+        "source_dto_owner_main": 1,
+        "source_dto_owner_overlay": 1,
+        "source_evicted_artifact_and_names_bytes": 1249520,
+        "source_evicted_object_arena_owned_bytes": 32976,
+        "source_evicted_owned_requested_bytes": 1435912,
+        "source_evicted_policy_owned_heap_bytes": 59816,
+        "source_evicted_render_plan_owned_bytes": 85200,
+        "tool_binding_checks": 3,
+        "tool_full_auth_checks": 0
+      },
+      "ordinary": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "seconds": 0.46778626600280404,
+      "unrelated_links": 0,
+      "unrelated_owners": 0,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    },
+    {
+      "observed": {
+        "assembly_tool_guard_checks": 5,
+        "assembly_tool_image_auth_read_bytes": 1079704,
+        "assembly_tool_source_read_bytes": 1079704,
+        "canonical_owner_opens": 4,
+        "current_snapshot_constructions": 4,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 185749,
+        "filesystem_directory_syncs": 6,
+        "filesystem_file_syncs": 42,
+        "filesystem_fsync_seconds": 0.034638862911378965,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "immutable_object_written_bytes": 25267,
+        "immutable_objects_created": 37,
+        "index_directory_syncs": 6,
+        "index_file_syncs": 37,
+        "index_fsync_seconds": 0.030967912927735597,
+        "index_keys_enumerated": 1008,
+        "index_metadata_hash_bytes": 579771,
+        "index_node_lookups": 13477,
+        "index_objects_created": 37,
+        "index_put_attempts": 39,
+        "index_serialized_bytes": 25295,
+        "index_written_bytes": 25267,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_read_bytes": 0,
+        "object_hash_bytes": 765520,
+        "object_json_bytes_parsed": 132118,
+        "owner_manifest_serialized_bytes": 15568,
+        "owner_render_calls": 2,
+        "phase_entries": 1,
+        "project_full_snapshot_checks": 3,
+        "project_owner_revision_checks": 4,
+        "project_validation_serialized_bytes": 3170,
+        "project_validations": 5,
+        "protocol_only_requests": 0,
+        "resource_evictions": 2,
+        "sealed_media_guard_checks": 8,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 5,
+        "source_dto_byte_pressure_evictions": 0,
+        "source_dto_constructions": 2,
+        "source_dto_entry_pressure_evictions": 0,
+        "source_dto_evictions": 2,
+        "source_dto_owner_main": 1,
+        "source_dto_owner_overlay": 1,
+        "source_evicted_artifact_and_names_bytes": 1249520,
+        "source_evicted_object_arena_owned_bytes": 32976,
+        "source_evicted_owned_requested_bytes": 1435912,
+        "source_evicted_policy_owned_heap_bytes": 59816,
+        "source_evicted_render_plan_owned_bytes": 85200,
+        "tool_binding_checks": 3,
+        "tool_full_auth_checks": 0
+      },
+      "ordinary": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "seconds": 0.465779243997531,
+      "unrelated_links": 0,
+      "unrelated_owners": 8,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    },
+    {
+      "observed": {
+        "assembly_tool_guard_checks": 5,
+        "assembly_tool_image_auth_read_bytes": 1079704,
+        "assembly_tool_source_read_bytes": 1079704,
+        "canonical_owner_opens": 4,
+        "current_snapshot_constructions": 4,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 185749,
+        "filesystem_directory_syncs": 6,
+        "filesystem_file_syncs": 42,
+        "filesystem_fsync_seconds": 0.033498131029773504,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "immutable_object_written_bytes": 25267,
+        "immutable_objects_created": 37,
+        "index_directory_syncs": 6,
+        "index_file_syncs": 37,
+        "index_fsync_seconds": 0.02966893377015367,
+        "index_keys_enumerated": 1008,
+        "index_metadata_hash_bytes": 579771,
+        "index_node_lookups": 13477,
+        "index_objects_created": 37,
+        "index_put_attempts": 39,
+        "index_serialized_bytes": 25295,
+        "index_written_bytes": 25267,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_read_bytes": 0,
+        "object_hash_bytes": 765520,
+        "object_json_bytes_parsed": 132118,
+        "owner_manifest_serialized_bytes": 15568,
+        "owner_render_calls": 2,
+        "phase_entries": 1,
+        "project_full_snapshot_checks": 3,
+        "project_owner_revision_checks": 4,
+        "project_validation_serialized_bytes": 3170,
+        "project_validations": 5,
+        "protocol_only_requests": 0,
+        "resource_evictions": 2,
+        "sealed_media_guard_checks": 8,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 5,
+        "source_dto_byte_pressure_evictions": 2,
+        "source_dto_constructions": 2,
+        "source_dto_entry_pressure_evictions": 0,
+        "source_dto_evictions": 2,
+        "source_dto_owner_main": 1,
+        "source_dto_owner_overlay": 1,
+        "source_evicted_artifact_and_names_bytes": 1249520,
+        "source_evicted_object_arena_owned_bytes": 32976,
+        "source_evicted_owned_requested_bytes": 1435912,
+        "source_evicted_policy_owned_heap_bytes": 59816,
+        "source_evicted_render_plan_owned_bytes": 85200,
+        "tool_binding_checks": 3,
+        "tool_full_auth_checks": 0
+      },
+      "ordinary": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "seconds": 0.46613767798407935,
+      "unrelated_links": 0,
+      "unrelated_owners": 32,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    },
+    {
+      "observed": {
+        "assembly_tool_guard_checks": 5,
+        "assembly_tool_image_auth_read_bytes": 1079704,
+        "assembly_tool_source_read_bytes": 1079704,
+        "canonical_owner_opens": 4,
+        "current_snapshot_constructions": 4,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 185749,
+        "filesystem_directory_syncs": 6,
+        "filesystem_file_syncs": 42,
+        "filesystem_fsync_seconds": 0.0363646000623703,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "immutable_object_written_bytes": 24356,
+        "immutable_objects_created": 37,
+        "index_directory_syncs": 6,
+        "index_file_syncs": 37,
+        "index_fsync_seconds": 0.03027198411291465,
+        "index_keys_enumerated": 1008,
+        "index_metadata_hash_bytes": 577182,
+        "index_node_lookups": 13475,
+        "index_objects_created": 37,
+        "index_put_attempts": 40,
+        "index_serialized_bytes": 24487,
+        "index_written_bytes": 24356,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_read_bytes": 0,
+        "object_hash_bytes": 762931,
+        "object_json_bytes_parsed": 131490,
+        "owner_manifest_serialized_bytes": 15568,
+        "owner_render_calls": 2,
+        "phase_entries": 1,
+        "project_full_snapshot_checks": 3,
+        "project_owner_revision_checks": 4,
+        "project_validation_serialized_bytes": 3170,
+        "project_validations": 5,
+        "protocol_only_requests": 0,
+        "resource_evictions": 2,
+        "sealed_media_guard_checks": 8,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 5,
+        "source_dto_byte_pressure_evictions": 2,
+        "source_dto_constructions": 2,
+        "source_dto_entry_pressure_evictions": 0,
+        "source_dto_evictions": 2,
+        "source_dto_owner_main": 1,
+        "source_dto_owner_overlay": 1,
+        "source_evicted_artifact_and_names_bytes": 1249520,
+        "source_evicted_object_arena_owned_bytes": 32976,
+        "source_evicted_owned_requested_bytes": 1435912,
+        "source_evicted_policy_owned_heap_bytes": 59816,
+        "source_evicted_render_plan_owned_bytes": 85200,
+        "tool_binding_checks": 3,
+        "tool_full_auth_checks": 0
+      },
+      "ordinary": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "seconds": 0.4708845200075302,
+      "unrelated_links": 8,
+      "unrelated_owners": 0,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    },
+    {
+      "observed": {
+        "assembly_tool_guard_checks": 5,
+        "assembly_tool_image_auth_read_bytes": 1079704,
+        "assembly_tool_source_read_bytes": 1079704,
+        "canonical_owner_opens": 4,
+        "current_snapshot_constructions": 4,
+        "current_subject_requests": 1,
+        "definition_object_hash_bytes": 185749,
+        "filesystem_directory_syncs": 6,
+        "filesystem_file_syncs": 42,
+        "filesystem_fsync_seconds": 0.03435621311655268,
+        "historical_job_requests": 0,
+        "image_read_bytes": 0,
+        "immutable_object_written_bytes": 24356,
+        "immutable_objects_created": 37,
+        "index_directory_syncs": 6,
+        "index_file_syncs": 37,
+        "index_fsync_seconds": 0.030401004099985585,
+        "index_keys_enumerated": 1008,
+        "index_metadata_hash_bytes": 577182,
+        "index_node_lookups": 13475,
+        "index_objects_created": 37,
+        "index_put_attempts": 40,
+        "index_serialized_bytes": 24487,
+        "index_written_bytes": 24356,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_read_bytes": 0,
+        "object_hash_bytes": 762931,
+        "object_json_bytes_parsed": 131490,
+        "owner_manifest_serialized_bytes": 15568,
+        "owner_render_calls": 2,
+        "phase_entries": 1,
+        "project_full_snapshot_checks": 3,
+        "project_owner_revision_checks": 4,
+        "project_validation_serialized_bytes": 3170,
+        "project_validations": 5,
+        "protocol_only_requests": 0,
+        "resource_evictions": 2,
+        "sealed_media_guard_checks": 8,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 5,
+        "source_dto_byte_pressure_evictions": 0,
+        "source_dto_constructions": 2,
+        "source_dto_entry_pressure_evictions": 2,
+        "source_dto_evictions": 2,
+        "source_dto_owner_main": 1,
+        "source_dto_owner_overlay": 1,
+        "source_evicted_artifact_and_names_bytes": 1249520,
+        "source_evicted_object_arena_owned_bytes": 32976,
+        "source_evicted_owned_requested_bytes": 1435912,
+        "source_evicted_policy_owned_heap_bytes": 59816,
+        "source_evicted_render_plan_owned_bytes": 85200,
+        "tool_binding_checks": 3,
+        "tool_full_auth_checks": 0
+      },
+      "ordinary": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "seconds": 0.4712767050077673,
+      "unrelated_links": 32,
+      "unrelated_owners": 0,
+      "work": {
+        "assembled_bytes": 12,
+        "assembly_alias_visits": 1,
+        "assembly_member_visits": 2,
+        "assembly_relationship_visits": 0,
+        "component_evidence_records_checked": 4,
+        "input_index_alias_visits": 1,
+        "input_index_link_steps": 1,
+        "input_index_member_records_copied": 0,
+        "input_index_member_visits": 3,
+        "input_index_relationship_visits": 1,
+        "input_manifest_materializations": 0,
+        "native_assembly_calls": 2,
+        "owners_assembled": 2,
+        "staged_bytes_rechecked": 836,
+        "vasm_assembly_calls": 2
+      }
+    }
+  ],
+  "schema": "restore-component-index-qualification-v1",
+  "unchanged_gates": [
+    "46/52 integrated baseline not rerun",
+    "mutable authority work gate",
+    "prior latency and exact raw scoped-diff gates",
+    "new engine re-admission",
+    "no default/main/target/Pandora changes"
+  ]
+}

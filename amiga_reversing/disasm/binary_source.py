@@ -107,7 +107,7 @@ class RawBinarySource:
     path: Path
     address_model: RawAddressModel
     load_address: int
-    entrypoint: int
+    entrypoint: int | None
     code_start_offset: int
     display_path: str
     analysis_cache_path: Path
@@ -141,14 +141,14 @@ class RawBinarySource:
         return self.load_address
 
     @property
-    def analysis_entrypoint(self) -> int:
+    def analysis_entrypoint(self) -> int | None:
         if self.address_model is RawAddressModel.LOCAL_OFFSET:
             return self.local_entrypoint
         return self.entrypoint
 
     @property
-    def local_entrypoint(self) -> int:
-        return self.entrypoint - self.load_address
+    def local_entrypoint(self) -> int | None:
+        return None if self.entrypoint is None else self.entrypoint - self.load_address
 
 
 @dataclass(frozen=True, slots=True)
@@ -345,7 +345,9 @@ def _load_raw_binary_source(
     assert isinstance(path, str)
     assert isinstance(address_model, str)
     assert isinstance(load_address, int)
-    assert isinstance(entrypoint, int)
+    # An explicitly absent entry is a data-only owner, not offset zero. The
+    # descriptor still requires this key; absence must never be inferred.
+    assert entrypoint is None or isinstance(entrypoint, int)
     assert isinstance(code_start_offset, int)
     assert isinstance(parent_disk_id, str) or parent_disk_id is None
     try:
@@ -361,12 +363,12 @@ def _load_raw_binary_source(
         raise ValueError(
             f"Raw binary code_start_offset 0x{code_start_offset:X} lies outside file of {file_size} bytes"
         )
-    if entrypoint < code_start_addr:
+    if entrypoint is not None and entrypoint < code_start_addr:
         raise ValueError(
             f"Raw binary entrypoint 0x{entrypoint:X} precedes code start address 0x{code_start_addr:X}"
         )
     code_end_addr = code_start_addr + (file_size - code_start_offset)
-    if entrypoint >= code_end_addr:
+    if entrypoint is not None and entrypoint >= code_end_addr:
         raise ValueError(
             f"Raw binary entrypoint 0x{entrypoint:X} lies outside code range "
             f"0x{code_start_addr:X}..0x{code_end_addr - 1:X}"

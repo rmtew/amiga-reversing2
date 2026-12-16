@@ -88,6 +88,16 @@ scenarios for changed behaviors, and exact target round trip when source output
 is affected. Keep logs bounded and record unavailable inputs precisely. Transport
 synthetic tests alone do not establish original-loader or gameplay parity.
 
+## Normal Restore probe ownership
+
+A current-definition Restore `probe` owns only its fresh invocation child:
+compiled scenario, generated boot ADF and transient state are removed before
+receipt publication on normal/handled exits. Keep the content-addressed receipt
+for captured observations; the normal route has no raw-artifact export option.
+Explicit CLI `--state-directory` and checkpoint destinations remain caller-owned.
+Never sweep legacy buckets or external states to imitate invocation cleanup.
+See the [tested ownership boundary](../../../docs/restore-current-definitions-review.md#invocation-and-native-teardown-ownership--red-controls).
+
 ## Verified local checkpoints
 
 Use public `--checkpoint-save <fresh.json>` / `--checkpoint-load <receipt.json>`

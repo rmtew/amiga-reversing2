@@ -1,0 +1,699 @@
+{
+  "authority_decision": {
+    "alternatives": [
+      "Continue conservative full mutable authentication.",
+      "Require enforceable coordinated input publishers with no unmanaged writable handles/mappings.",
+      "Explicit revision-pinned sealed media/tool authority, with existing migration/restart checks and changed pathname-currency semantics."
+    ],
+    "default": "unchanged mutable aliases; full byte checks",
+    "no_silent_authority_switch": true,
+    "rejected_shortcut": "A writable mmap can change unvisited bytes without watch/stat evidence; pre-lock digest is not equivalent."
+  },
+  "base": "7db870299fddd0b3538385cad8765fe73fadd03c",
+  "code_sha256": "24cba5200e5f3c7de9b8f22e88bb27954aae90df874959f572c6743f0663c961",
+  "compatibility": {
+    "initial_failed": 2,
+    "initial_passed": 66,
+    "preexisting_failures_reproduced_at_exact_base": {
+      "failed": 2,
+      "seconds": 4.17,
+      "worktree_revision": "7db870299fddd0b3538385cad8765fe73fadd03c"
+    },
+    "remaining_failure": {
+      "reason": "C backend ambiguous canonical source identity; identical at base, not caused by published reader change. No native fix or green credit.",
+      "scope": "legacy raw fixture",
+      "test": "test_normal_reference_symbol_pages_and_stale_cursor[False]"
+    },
+    "seconds": 57.87,
+    "stale_fixture_corrected": {
+      "change": "Require explicit missing-evidence refusal for now-implemented code seed; preserve no-legacy-fallback and changed source descriptor refusal.",
+      "passed": 1,
+      "seconds": 1.56,
+      "test": "test_current_binding_change_and_unsupported_mutation_do_not_fall_back"
+    }
+  },
+  "existing_tool_publication_guard": {
+    "combined_with_initial_six_seconds": 26.21,
+    "passed": 7,
+    "preserved_counterexample": "write/mmap before the final check refuses; after the final check and before HEAD replacement can publish the admitted image, then next read refuses changed alias. No atomic external source-path currency claim."
+  },
+  "fixed_touch_after": {
+    "case_seconds": 30.3387188110064,
+    "failures": [
+      "whole_image_hash_under_writer_lock"
+    ],
+    "full_receipt_sha256": "69f8ad520b424986d77ea039e3d435edd8dea0217191bbc20a8e7f61c30dd205",
+    "native_backend_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+    "samples": [
+      {
+        "browse_seconds": 0.20829114598745946,
+        "cold_reopen_seconds": 0.4610796260094503,
+        "durable_seconds": 0.5105798870063154,
+        "export_seconds": 0.3795053540088702,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.2776281140104402,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.039242522994754836,
+          "exclusive_lock_wait_seconds": 0.0001735279947752133,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31808,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.14958663799916394,
+        "cold_reopen_seconds": 0.25134620600147173,
+        "durable_seconds": 0.3864501240022946,
+        "export_seconds": 0.2690377440012526,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.15159233500889968,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.08413930599635933,
+          "exclusive_lock_wait_seconds": 0.00039293999725487083,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31808,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "unrelated_owners": 8,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.1269602539978223,
+        "cold_reopen_seconds": 0.2723068289924413,
+        "durable_seconds": 0.2643248269887408,
+        "export_seconds": 0.7655292749986984,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.13758610699733254,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.03776427698903717,
+          "exclusive_lock_wait_seconds": 9.45979991229251e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "unrelated_owners": 32,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.11689642698911484,
+        "cold_reopen_seconds": 0.19476905799820088,
+        "durable_seconds": 0.2764535650057951,
+        "export_seconds": 0.16571802498947363,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.13600010301161092,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.04298413799551781,
+          "exclusive_lock_wait_seconds": 5.609600339084864e-05,
+          "image_read_bytes_under_lock": 2703360,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 2703360,
+        "mode": "media",
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.11796153199975379,
+        "cold_reopen_seconds": 0.20912356200278737,
+        "durable_seconds": 0.2531828229984967,
+        "export_seconds": 0.1736960189882666,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.1306633519998286,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.04599728599714581,
+          "exclusive_lock_wait_seconds": 6.055500125512481e-05,
+          "image_read_bytes_under_lock": 4505600,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 4505600,
+        "mode": "media",
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      }
+    ],
+    "status": "fail"
+  },
+  "fixed_touch_before": {
+    "case_seconds": 27.791719121989445,
+    "failures": [
+      "whole_image_hash_under_writer_lock"
+    ],
+    "full_receipt_sha256": "6ae1987ede08f138dfb13d74db29e6b4743ea6a695d47cbfb1e669b22011906c",
+    "native_backend_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+    "samples": [
+      {
+        "browse_seconds": 0.1437336749950191,
+        "cold_reopen_seconds": 0.27490958900307305,
+        "durable_seconds": 0.2621440210059518,
+        "export_seconds": 0.17114662600215524,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.12083472400263418,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.041661422001197934,
+          "exclusive_lock_wait_seconds": 5.889299791306257e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31808,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.2299654800008284,
+        "cold_reopen_seconds": 0.2855304789991351,
+        "durable_seconds": 0.2728050739970058,
+        "export_seconds": 0.2815000980044715,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.14817960299842525,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.04043228199589066,
+          "exclusive_lock_wait_seconds": 5.895100184716284e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31808,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "unrelated_owners": 8,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.1329988789948402,
+        "cold_reopen_seconds": 0.24769772599393036,
+        "durable_seconds": 0.2775046180031495,
+        "export_seconds": 0.937832981988322,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.13817723300599027,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.03797248900809791,
+          "exclusive_lock_wait_seconds": 4.063699452672154e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "unrelated_owners": 32,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.12560575200768653,
+        "cold_reopen_seconds": 0.21543085300072562,
+        "durable_seconds": 0.2739388750051148,
+        "export_seconds": 0.17543250900052954,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.14420711099228356,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.04201162699609995,
+          "exclusive_lock_wait_seconds": 5.077700188849121e-05,
+          "image_read_bytes_under_lock": 2703360,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 2703360,
+        "mode": "media",
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.14203309699951205,
+        "cold_reopen_seconds": 0.25148206800804473,
+        "durable_seconds": 0.26765487699594814,
+        "export_seconds": 0.1815162309940206,
+        "forbidden_replay_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "foreground_seconds": 0.1450228600006085,
+        "fresh_inverse": true,
+        "locked": {
+          "exclusive_lock_held_seconds": 0.038147038998431526,
+          "exclusive_lock_wait_seconds": 5.275598959997296e-05,
+          "image_read_bytes_under_lock": 4505600,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "media_bytes": 4505600,
+        "mode": "media",
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      }
+    ],
+    "status": "fail"
+  },
+  "implementation": "Atomic published HEAD resolution; existing mutable authentication, exclusive writers and source conflicts unchanged.",
+  "normal_request_cost_partition": {
+    "cost_partition": [
+      {
+        "completion_polls": [
+          {
+            "route": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.08661613099684473,
+              "server_route_seconds": 0.02505786600522697
+            },
+            "seconds": 0.1116739970020717
+          }
+        ],
+        "dispatch_route": {
+          "available": true,
+          "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+          "outside_server_seconds": 0.10923833500419278,
+          "server_route_seconds": 0.03191233199322596
+        },
+        "durable_seconds": 0.25327739599742927,
+        "foreground_seconds": 0.14115066699741874,
+        "kind": "rename",
+        "sample": 0,
+        "semantic_job_seconds": 0.07545434900384862
+      },
+      {
+        "kind": "plan",
+        "route": {
+          "available": true,
+          "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+          "outside_server_seconds": 0.09448211699782405,
+          "server_route_seconds": 0.04091485499520786
+        },
+        "sample": 0,
+        "seconds": 0.1353969719930319
+      },
+      {
+        "completion_polls": [
+          {
+            "route": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.08524621800461318,
+              "server_route_seconds": 0.03590594799607061
+            },
+            "seconds": 0.12115216600068379
+          }
+        ],
+        "dispatch_route": {
+          "available": true,
+          "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+          "outside_server_seconds": 0.0916173710138537,
+          "server_route_seconds": 0.032141560994205065
+        },
+        "durable_seconds": 0.24523199300165288,
+        "foreground_seconds": 0.12375893200805876,
+        "kind": "rename",
+        "sample": 1,
+        "semantic_job_seconds": 0.05683734201011248
+      },
+      {
+        "kind": "plan",
+        "route": {
+          "available": true,
+          "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+          "outside_server_seconds": 0.07834151700080838,
+          "server_route_seconds": 0.030126315003144555
+        },
+        "sample": 1,
+        "seconds": 0.10846783200395294
+      },
+      {
+        "completion_polls": [
+          {
+            "route": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.08592177298851311,
+              "server_route_seconds": 0.02751568400708493
+            },
+            "seconds": 0.11343745699559804
+          }
+        ],
+        "dispatch_route": {
+          "available": true,
+          "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+          "outside_server_seconds": 0.10952549100329634,
+          "server_route_seconds": 0.038986768005997874
+        },
+        "durable_seconds": 0.26224095400539227,
+        "foreground_seconds": 0.1485122590092942,
+        "kind": "rename",
+        "sample": 2,
+        "semantic_job_seconds": 0.057029358998988755
+      },
+      {
+        "kind": "plan",
+        "route": {
+          "available": true,
+          "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+          "outside_server_seconds": 0.08056399499764666,
+          "server_route_seconds": 0.026008331013144925
+        },
+        "sample": 2,
+        "seconds": 0.10657232601079158
+      }
+    ],
+    "scope": "normal request wall time versus server route; profile call costs overlap and are not additive; no latency budget is waived",
+    "separate_profile": {
+      "app-contract": {
+        "calls": {},
+        "profiled_cpu_seconds": 0.00048647200000000005
+      },
+      "inspect": {
+        "calls": {
+          "c_backend.py:_require_loaded_native_identity": {
+            "calls": 1,
+            "cumulative_seconds": 0.016300673,
+            "self_seconds": 1.9081000000000002e-05
+          },
+          "definition_components.py:_authenticate": {
+            "calls": 1,
+            "cumulative_seconds": 0.016628151,
+            "self_seconds": 3.8584e-05
+          },
+          "definition_resources.py:check": {
+            "calls": 2,
+            "cumulative_seconds": 0.035321913,
+            "self_seconds": 4.1243e-05
+          },
+          "definition_resources.py:content_hash": {
+            "calls": 18,
+            "cumulative_seconds": 0.00010419900000000001,
+            "self_seconds": 2.3338000000000003e-05
+          },
+          "definition_revisions.py:resolve_head": {
+            "calls": 2,
+            "cumulative_seconds": 0.00014211,
+            "self_seconds": 3.9690000000000005e-06
+          },
+          "restoration_current.py:_inspect": {
+            "calls": 1,
+            "cumulative_seconds": 0.002113821,
+            "self_seconds": 3.6189e-05
+          },
+          "restoration_current.py:_row": {
+            "calls": 1,
+            "cumulative_seconds": 0.00110213,
+            "self_seconds": 2.8368e-05
+          }
+        },
+        "profiled_cpu_seconds": 0.03824593700000002
+      },
+      "interpret": {
+        "calls": {
+          "c_backend.py:_require_loaded_native_identity": {
+            "calls": 1,
+            "cumulative_seconds": 0.016822534,
+            "self_seconds": 1.2329e-05
+          },
+          "definition_components.py:_authenticate": {
+            "calls": 1,
+            "cumulative_seconds": 0.017086765,
+            "self_seconds": 2.7663000000000003e-05
+          },
+          "definition_resources.py:check": {
+            "calls": 3,
+            "cumulative_seconds": 0.018292869000000003,
+            "self_seconds": 1.0515e-05
+          },
+          "definition_resources.py:content_hash": {
+            "calls": 79,
+            "cumulative_seconds": 0.00031264700000000004,
+            "self_seconds": 0.000133458
+          },
+          "definition_revisions.py:resolve_head": {
+            "calls": 2,
+            "cumulative_seconds": 0.000193222,
+            "self_seconds": 2.565e-06
+          },
+          "restoration_current.py:_inspect": {
+            "calls": 2,
+            "cumulative_seconds": 0.002114458,
+            "self_seconds": 2.1498e-05
+          },
+          "restoration_current.py:_row": {
+            "calls": 2,
+            "cumulative_seconds": 0.001033737,
+            "self_seconds": 6.7988e-05
+          }
+        },
+        "profiled_cpu_seconds": 0.04724047999999998
+      },
+      "plan_local_scopes": {
+        "calls": {
+          "c_backend.py:_require_loaded_native_identity": {
+            "calls": 6,
+            "cumulative_seconds": 0.012812804,
+            "self_seconds": 5.1585e-05
+          },
+          "definition_components.py:_authenticate": {
+            "calls": 2,
+            "cumulative_seconds": 0.013139367,
+            "self_seconds": 5.3472000000000006e-05
+          },
+          "definition_resources.py:check": {
+            "calls": 2,
+            "cumulative_seconds": 0.025367709000000002,
+            "self_seconds": 0.000122101
+          },
+          "definition_resources.py:content_hash": {
+            "calls": 26,
+            "cumulative_seconds": 0.000123607,
+            "self_seconds": 2.3657e-05
+          },
+          "definition_revisions.py:resolve_head": {
+            "calls": 2,
+            "cumulative_seconds": 0.000112757,
+            "self_seconds": 2.2310000000000003e-06
+          },
+          "restoration_current.py:_inspect": {
+            "calls": 1,
+            "cumulative_seconds": 0.000664937,
+            "self_seconds": 1.1893000000000001e-05
+          },
+          "restoration_current.py:_row": {
+            "calls": 3,
+            "cumulative_seconds": 0.0013694520000000002,
+            "self_seconds": 5.1036000000000004e-05
+          },
+          "restoration_current_scopes.py:plan": {
+            "calls": 1,
+            "cumulative_seconds": 0.004678878,
+            "self_seconds": 0.000273919
+          }
+        },
+        "profiled_cpu_seconds": 0.03303933300000002
+      },
+      "state": {
+        "calls": {
+          "c_backend.py:_require_loaded_native_identity": {
+            "calls": 2,
+            "cumulative_seconds": 0.024903466,
+            "self_seconds": 2.3602000000000002e-05
+          },
+          "definition_components.py:_authenticate": {
+            "calls": 2,
+            "cumulative_seconds": 0.025658188000000002,
+            "self_seconds": 5.75e-05
+          },
+          "definition_resources.py:check": {
+            "calls": 4,
+            "cumulative_seconds": 0.05435272000000001,
+            "self_seconds": 3.0927000000000004e-05
+          },
+          "definition_resources.py:content_hash": {
+            "calls": 8,
+            "cumulative_seconds": 7.8978e-05,
+            "self_seconds": 1.6337000000000003e-05
+          },
+          "definition_revisions.py:resolve_head": {
+            "calls": 4,
+            "cumulative_seconds": 0.00024765000000000003,
+            "self_seconds": 5.571e-06
+          }
+        },
+        "profiled_cpu_seconds": 0.056235533999999976
+      }
+    }
+  },
+  "open": [
+    "Mutable work/performance gate remains red.",
+    "253/245/262ms rename samples include two over 250ms; prior outliers preserved.",
+    "Raw comment whole-owner authentication/exact-parent writer retirement needs shared-writer qualification.",
+    "Legacy raw reference ambiguity remains uncorrected.",
+    "Native copied-range and other full-stack/retained-operation findings remain open.",
+    "No real-media pilot, default/cutover, merge, main or target changes."
+  ],
+  "process_accounting": {
+    "focused_tests_only": true,
+    "full_qualification_runs": 0,
+    "iteration_overhead": [
+      "Corrected disk mutation test gate to actual final media check; retained check-to-HEAD counterexample.",
+      "Filtered post-save ready request out of completion-poll cost attribution; reran only the 5-second cost witness.",
+      "Detached baseline worktree plus 4.17-second two-node reproduction distinguished preexisting compatibility failures."
+    ],
+    "native_backend_compiles": 0,
+    "private_media_admissions": 0
+  },
+  "reader_and_mutation_interruption": {
+    "checks": [
+      "old complete published snapshot before writer release",
+      "fresh process sees new committed revision",
+      "changed mutable original refuses both foreground and save",
+      "interruption leaves old HEAD",
+      "stale competing save refuses; explicit refresh works"
+    ],
+    "passed": 6,
+    "samples": [
+      {
+        "disk": false,
+        "foreground_finished_before_writer_release": true,
+        "locked_work": {
+          "exclusive_lock_held_seconds": 0.186825315002352,
+          "image_read_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 69690
+        },
+        "read_uses_writer_lock": false,
+        "request_seconds": [
+          {
+            "operation": "state",
+            "seconds": 0.3040446180093568
+          },
+          {
+            "operation": "inspect",
+            "seconds": 0.11251903499942273
+          },
+          {
+            "operation": "inspect",
+            "seconds": 0.15817751000577118
+          },
+          {
+            "operation": "interpret",
+            "seconds": 0.31121444900054485
+          },
+          {
+            "operation": "interpret",
+            "seconds": 0.10015588300302625
+          }
+        ],
+        "stale_competitor_refused_and_refresh_succeeded": true
+      },
+      {
+        "disk": true,
+        "foreground_finished_before_writer_release": true,
+        "locked_work": {
+          "exclusive_lock_held_seconds": 0.2784939150005812,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 34015
+        },
+        "read_uses_writer_lock": false,
+        "request_seconds": [
+          {
+            "operation": "state",
+            "seconds": 0.32255517499288544
+          },
+          {
+            "operation": "inspect",
+            "seconds": 0.1423896440101089
+          },
+          {
+            "operation": "inspect",
+            "seconds": 0.23608444799901918
+          },
+          {
+            "operation": "interpret",
+            "seconds": 0.41145092700026
+          },
+          {
+            "operation": "interpret",
+            "seconds": 0.09984603100747336
+          }
+        ],
+        "stale_competitor_refused_and_refresh_succeeded": true
+      }
+    ],
+    "seconds": 12.2
+  },
+  "schema": "restore-mutable-publication-focused-v1",
+  "test_first_commit": "a2b27c14",
+  "test_sha256": "b9d6ce8cccf634706670ab488720cc6b533e87b131240f71fa74a61ab4e7448a",
+  "timing_comparison_limit": "Fixed-touch runs overlapped other focused tests. Exact work is comparable; no stopwatch speedup is claimed. First after durable sample 511ms remains visible.",
+  "work_status": "red: whole_image_hash_under_writer_lock unchanged"
+}

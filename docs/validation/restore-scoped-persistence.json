@@ -1,0 +1,745 @@
+{
+  "changes": [
+    "Request-local consumed/written object sets include cached parsed reads. Publication rehashes the actual objects before atomic HEAD movement; it never trusts file timestamps or a process cache.",
+    "Every changed reference must originate in an authenticated read or prepared write. Negative component-presence lookups and semantic conflicts remain dependencies; independent annotations survive without native retry.",
+    "Untouched object corruption is deferred, never certified: explicit document/source snapshot/export/full verification authenticates all consumed snapshot objects. Existing complete-authentication paths and their safety tests remain unchanged.",
+    "Exact semantic inverse restores accepted changed component references using the same atomic writer. Concurrent semantic composition retains the ordinary solver; top-level group deletion keeps its conservative wider fallback.",
+    "The project root still authenticates its complete inventory and serialized identity. Only selected canonical owner references are resolved in ordinary operations; full render/verification resolves every owner. Incomplete canonical inventory, wrong owner and partial publication remain refused."
+  ],
+  "contract": "v8 unchanged",
+  "full_v8": {
+    "checklist": {
+      "not_yet_proven": 89,
+      "out_of_scope": 30,
+      "proven_on_replacement": 29,
+      "retired": 0
+    },
+    "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt RECEIPT.json",
+    "compatibility_status": "pass",
+    "compatibility_tests": 150,
+    "correctness_failed": 15,
+    "correctness_passed": 19,
+    "failed_cases": [
+      {
+        "id": "types_create_change_remove",
+        "reason": "AssertionError: type rename did not move the actual nominal consumer"
+      },
+      {
+        "id": "disk_data_owner",
+        "reason": "ContractFailure: normal data-owner browse is unavailable; atomic data save not qualified"
+      },
+      {
+        "id": "retained_equates",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.equate.add"
+      },
+      {
+        "id": "retained_rsset",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.rsset_region.add"
+      },
+      {
+        "id": "retained_layout_metadata",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.layout.describe"
+      },
+      {
+        "id": "retained_element_reference",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.element.interpret_ref"
+      },
+      {
+        "id": "retained_execution_views",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.execution_view.add"
+      },
+      {
+        "id": "retained_observation_views",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_observation_view.add"
+      },
+      {
+        "id": "retained_runtime_ranges",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_data_range.add"
+      },
+      {
+        "id": "retained_memory_regions",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.memory_region.add"
+      },
+      {
+        "id": "retained_hardware_inputs",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.code.hardware_indexed_input.add"
+      },
+      {
+        "id": "retained_source_assets",
+        "reason": "AssertionError: verification did not certify the actual frozen exported source/asset tree"
+      },
+      {
+        "id": "retained_output_policy",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.source_output.configure"
+      },
+      {
+        "id": "retained_scoped_routes",
+        "reason": "OperationRefusal: inspect: no accepted rendered instruction at this source position"
+      },
+      {
+        "id": "retained_member_input",
+        "reason": "OperationRefusal: inspect: [Errno 2] No such file or directory: private input unavailable (intentional member-only test)"
+      }
+    ],
+    "inputs_stable": true,
+    "native_backend_identity_stable": true,
+    "prior_correctness_passed": 17,
+    "receipt_sha256": "afbd12e02296824a1c995e14c029c4ff6ae8bec2bc0971c7f88cbff06950ac2a",
+    "seconds": 378.5322192620006,
+    "status": "fail"
+  },
+  "limits": [
+    "Work assertions pass; latency is reported separately and remains unqualified. No performance budget was relaxed.",
+    "Thin immutable manifest parsing/sealing, descriptor comparisons and original/tool authentication remain size-dependent and visible. This is not a constant-total-work claim.",
+    "Warm Linux media proof avoids repeat recovery. Portable watch-unavailable fallback remains canonical full authentication, safe but not a bounded I/O proof.",
+    "Comment-only and broader whole-CFG paths retain their existing full object authentication. The shared scoped inverse is not limited to scalar leaves, but dependency composition still requires wider solver work.",
+    "The next shared semantic boundary is whole-owner candidate materialization and conservative component-level dependency sets for broader edits, not more target-specific leaf commands.",
+    "The retained member-input case deliberately deletes full media; its missing-input refusal is missing replacement member-mode routing, not a fixture lifetime error.",
+    "No complete optional diagnostic parity, real-media pilot or old-path retirement is claimed."
+  ],
+  "measured_scale": {
+    "disk_work_scale": {
+      "correctness": "pass",
+      "failed_work_requirements": [],
+      "latency": "fail",
+      "samples": [
+        {
+          "admission_seconds": 0.567763865001325,
+          "browse_seconds": 0.17544197199458722,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.2180269840027904,
+          "durable_seconds": 0.2930253879967495,
+          "export_seconds": 0.7505551320064114,
+          "foreground_seconds": 0.16438120599923423,
+          "fresh_inverse": true,
+          "media_bytes": 1802240,
+          "mode": "owners",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "phase_work": {
+            "browse:inspect": {
+              "canonical_owner_opens": 1,
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_validation_serialized_bytes": 3251
+            },
+            "cold_open:state": {
+              "canonical_owner_opens": 1,
+              "image_hash_bytes": 5406720,
+              "project_validation_serialized_bytes": 3251,
+              "recoveries": 1
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.031128700997214764,
+              "exclusive_lock_wait_seconds": 3.300100070191547e-05,
+              "object_hash_bytes": 9766,
+              "object_hash_bytes_under_lock": 5583,
+              "object_json_bytes_parsed": 4183,
+              "project_validation_serialized_bytes": 6502,
+              "project_validation_serialized_bytes_under_lock": 6502
+            },
+            "undo:rollback": {
+              "canonical_owner_opens": 1,
+              "exclusive_lock_held_seconds": 0.028561619998072274,
+              "exclusive_lock_wait_seconds": 7.257499964907765e-05,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136,
+              "project_validation_serialized_bytes": 13004,
+              "project_validation_serialized_bytes_under_lock": 6502
+            }
+          },
+          "reference_seconds": 0.9825538629957009,
+          "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+          "unrelated_owners": 0,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "admission_seconds": 1.8169825419972767,
+          "browse_seconds": 0.19210090200067498,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.21895773600408575,
+          "durable_seconds": 0.2931894010034739,
+          "export_seconds": 2.2928114349997486,
+          "foreground_seconds": 0.1589191259990912,
+          "fresh_inverse": true,
+          "media_bytes": 1802240,
+          "mode": "owners",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "phase_work": {
+            "browse:inspect": {
+              "canonical_owner_opens": 1,
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_validation_serialized_bytes": 7731
+            },
+            "cold_open:state": {
+              "canonical_owner_opens": 1,
+              "image_hash_bytes": 5406720,
+              "project_validation_serialized_bytes": 7731,
+              "recoveries": 1
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.0349829859987949,
+              "exclusive_lock_wait_seconds": 4.8455003707204014e-05,
+              "object_hash_bytes": 9766,
+              "object_hash_bytes_under_lock": 5583,
+              "object_json_bytes_parsed": 4183,
+              "project_validation_serialized_bytes": 15462,
+              "project_validation_serialized_bytes_under_lock": 15462
+            },
+            "undo:rollback": {
+              "canonical_owner_opens": 1,
+              "exclusive_lock_held_seconds": 0.029781553996144794,
+              "exclusive_lock_wait_seconds": 7.448800170095637e-05,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136,
+              "project_validation_serialized_bytes": 30924,
+              "project_validation_serialized_bytes_under_lock": 15462
+            }
+          },
+          "reference_seconds": 2.551977495000756,
+          "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+          "unrelated_owners": 8,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "admission_seconds": 5.383324074005941,
+          "browse_seconds": 0.20162047100166092,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.2452984860065044,
+          "durable_seconds": 0.39702130300429417,
+          "export_seconds": 6.444055157000548,
+          "foreground_seconds": 0.2475758090004092,
+          "fresh_inverse": true,
+          "media_bytes": 1802240,
+          "mode": "owners",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "phase_work": {
+            "browse:inspect": {
+              "canonical_owner_opens": 1,
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_validation_serialized_bytes": 21303
+            },
+            "cold_open:state": {
+              "canonical_owner_opens": 1,
+              "image_hash_bytes": 5406720,
+              "project_validation_serialized_bytes": 21303,
+              "recoveries": 1
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.04140043799998239,
+              "exclusive_lock_wait_seconds": 3.089399979216978e-05,
+              "object_hash_bytes": 9766,
+              "object_hash_bytes_under_lock": 5583,
+              "object_json_bytes_parsed": 4183,
+              "project_validation_serialized_bytes": 42606,
+              "project_validation_serialized_bytes_under_lock": 42606
+            },
+            "undo:rollback": {
+              "canonical_owner_opens": 1,
+              "exclusive_lock_held_seconds": 0.029171702000894584,
+              "exclusive_lock_wait_seconds": 5.935499939369038e-05,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136,
+              "project_validation_serialized_bytes": 85212,
+              "project_validation_serialized_bytes_under_lock": 42606
+            }
+          },
+          "reference_seconds": 6.633061161002843,
+          "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+          "unrelated_owners": 32,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "admission_seconds": 0.666530321999744,
+          "browse_seconds": 0.3073086620061076,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.3350657990013133,
+          "durable_seconds": 0.4286956290015951,
+          "export_seconds": 0.7635813619999681,
+          "foreground_seconds": 0.2430871920005302,
+          "fresh_inverse": true,
+          "media_bytes": 2703360,
+          "mode": "media",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "phase_work": {
+            "browse:inspect": {
+              "canonical_owner_opens": 1,
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_validation_serialized_bytes": 3252
+            },
+            "cold_open:state": {
+              "canonical_owner_opens": 1,
+              "image_hash_bytes": 8110080,
+              "project_validation_serialized_bytes": 3252,
+              "recoveries": 1
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.02956259799975669,
+              "exclusive_lock_wait_seconds": 3.2904004910960793e-05,
+              "object_hash_bytes": 9766,
+              "object_hash_bytes_under_lock": 5583,
+              "object_json_bytes_parsed": 4183,
+              "project_validation_serialized_bytes": 6504,
+              "project_validation_serialized_bytes_under_lock": 6504
+            },
+            "undo:rollback": {
+              "canonical_owner_opens": 1,
+              "exclusive_lock_held_seconds": 0.03364996500022244,
+              "exclusive_lock_wait_seconds": 7.033399742795154e-05,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136,
+              "project_validation_serialized_bytes": 13008,
+              "project_validation_serialized_bytes_under_lock": 6504
+            }
+          },
+          "reference_seconds": 0.9353306690027239,
+          "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+          "unrelated_owners": 0,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "admission_seconds": 0.6935869070002809,
+          "browse_seconds": 0.2208724340016488,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.19317563700315077,
+          "durable_seconds": 0.36672985100449296,
+          "export_seconds": 0.773588641997776,
+          "foreground_seconds": 0.2023734169997624,
+          "fresh_inverse": true,
+          "media_bytes": 4505600,
+          "mode": "media",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "phase_work": {
+            "browse:inspect": {
+              "canonical_owner_opens": 1,
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_validation_serialized_bytes": 3252
+            },
+            "cold_open:state": {
+              "canonical_owner_opens": 1,
+              "image_hash_bytes": 13516800,
+              "project_validation_serialized_bytes": 3252,
+              "recoveries": 1
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.031516875002125744,
+              "exclusive_lock_wait_seconds": 4.2949999624397606e-05,
+              "object_hash_bytes": 9766,
+              "object_hash_bytes_under_lock": 5583,
+              "object_json_bytes_parsed": 4183,
+              "project_validation_serialized_bytes": 6504,
+              "project_validation_serialized_bytes_under_lock": 6504
+            },
+            "undo:rollback": {
+              "canonical_owner_opens": 1,
+              "exclusive_lock_held_seconds": 0.025854801999230403,
+              "exclusive_lock_wait_seconds": 7.028999971225858e-05,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136,
+              "project_validation_serialized_bytes": 13008,
+              "project_validation_serialized_bytes_under_lock": 6504
+            }
+          },
+          "reference_seconds": 0.8435917370006791,
+          "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+          "unrelated_owners": 0,
+          "unrelated_owners_preserved": true
+        }
+      ]
+    },
+    "ordinary_work_scale": {
+      "correctness": "pass",
+      "failed_work_requirements": [],
+      "latency": "fail",
+      "samples": [
+        {
+          "admission_seconds": 0.35816715200053295,
+          "browse_seconds": 0.3543054090041551,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b899bdd8408d9c33aeb199f8ee1ac8ccdbac6d99ef77348ce79aaabd5dc42a7f"
+          },
+          "cold_reopen_seconds": 0.26926061599806417,
+          "durable_seconds": 0.6587127519960632,
+          "export_seconds": 0.24051111299922923,
+          "foreground_seconds": 0.17216596499929437,
+          "fresh_inverse": true,
+          "mode": "code",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "original_bytes": 8,
+          "payload_sha256": "88016e26f1154faa6be9b641617df6c776973b2c3bfc20c40bad5c0fd7d04201",
+          "phase_work": {
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832
+            },
+            "cold_open:state": {},
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.02831053900445113,
+              "exclusive_lock_wait_seconds": 3.5555000067688525e-05,
+              "object_hash_bytes": 9766,
+              "object_hash_bytes_under_lock": 5583,
+              "object_json_bytes_parsed": 4183
+            },
+            "undo:rollback": {
+              "exclusive_lock_held_seconds": 0.025303697999333963,
+              "exclusive_lock_wait_seconds": 0.00015110200183698907,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136
+            }
+          },
+          "reference_seconds": 0.3590371060054167,
+          "source_sha256": "cf2294939da428ea65d2af0981d5f674ca5621908fb880f0d2b9d1f6a7ec9156",
+          "unrelated": 0,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "admission_seconds": 0.7285026610043133,
+          "browse_seconds": 0.18877980199613376,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "f3f67b67121a5a1c0997467348164913afb7919cda4dcef68ff54b81eded0650"
+          },
+          "cold_reopen_seconds": 0.1980810390014085,
+          "durable_seconds": 0.503997570995125,
+          "export_seconds": 0.2445308690003003,
+          "foreground_seconds": 0.2116380309962551,
+          "fresh_inverse": true,
+          "mode": "code",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "original_bytes": 264,
+          "payload_sha256": "1885ba06fc296911d5e5f6a4431d5ddd8dbb8140442d4635a60d3d7fd8cd54df",
+          "phase_work": {
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832
+            },
+            "cold_open:state": {},
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.03561151800386142,
+              "exclusive_lock_wait_seconds": 8.031600009417161e-05,
+              "object_hash_bytes": 9770,
+              "object_hash_bytes_under_lock": 5585,
+              "object_json_bytes_parsed": 4185
+            },
+            "undo:rollback": {
+              "exclusive_lock_held_seconds": 0.028035587994963862,
+              "exclusive_lock_wait_seconds": 7.861199992476031e-05,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136
+            }
+          },
+          "reference_seconds": 0.4373757380017196,
+          "source_sha256": "b736841610566e07b5257f60896ec16358095e9ddb4518d0d4bd711d0bae5704",
+          "unrelated": 64,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "admission_seconds": 1.3974851629973273,
+          "browse_seconds": 0.20452103699790314,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "4dbe0fd85063752afab1625f25e3a2ac04165f8b485af65f4716c7680bace723"
+          },
+          "cold_reopen_seconds": 0.17240606500126887,
+          "durable_seconds": 0.35637981699983357,
+          "export_seconds": 0.26634160300454823,
+          "foreground_seconds": 0.15394505899894284,
+          "fresh_inverse": true,
+          "mode": "code",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "original_bytes": 776,
+          "payload_sha256": "dca2423c7e4f20276042b5df1b7e986a9a09cdf4df7ac81f397fe8b18d55f41f",
+          "phase_work": {
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832
+            },
+            "cold_open:state": {},
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.03239241099799983,
+              "exclusive_lock_wait_seconds": 6.108500383561477e-05,
+              "object_hash_bytes": 9770,
+              "object_hash_bytes_under_lock": 5585,
+              "object_json_bytes_parsed": 4185
+            },
+            "undo:rollback": {
+              "exclusive_lock_held_seconds": 0.026999363995855674,
+              "exclusive_lock_wait_seconds": 0.00012359100219327956,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136
+            }
+          },
+          "reference_seconds": 0.6275651850010036,
+          "source_sha256": "07a2c2248f88df0ac031887f8b7d90b66790f0e1b1597713e250b7c61d874936",
+          "unrelated": 192,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "admission_seconds": 0.35973438899964094,
+          "browse_seconds": 0.16242475799663225,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "15006e61ccf439447f7fe612299acdec11118896b204a164eea85e39775b45a6"
+          },
+          "cold_reopen_seconds": 0.19776828400063096,
+          "durable_seconds": 0.28479877300560474,
+          "export_seconds": 0.2085968499959563,
+          "foreground_seconds": 0.15567844700126443,
+          "fresh_inverse": true,
+          "mode": "chunks",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "original_bytes": 32774,
+          "payload_sha256": "549f3afe5bba5f9b6d703ecb9fd7d2ebe00c4b407777be1eada6b40707fdb44e",
+          "phase_work": {
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832
+            },
+            "cold_open:state": {},
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.025530936996801756,
+              "exclusive_lock_wait_seconds": 3.238699719076976e-05,
+              "object_hash_bytes": 9774,
+              "object_hash_bytes_under_lock": 5587,
+              "object_json_bytes_parsed": 4187
+            },
+            "undo:rollback": {
+              "exclusive_lock_held_seconds": 0.026176583000051323,
+              "exclusive_lock_wait_seconds": 7.213299977593124e-05,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136
+            }
+          },
+          "reference_seconds": 0.38541316999908304,
+          "source_sha256": "11e6b80bff6c5fc0248344b38ab5413f9fd56ea4dd335a32e97e132d1b802ca3",
+          "unrelated": 2,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "admission_seconds": 0.5115307130035944,
+          "browse_seconds": 0.18729339899437036,
+          "clean_agreement": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "d58644e82f75ecc45085fa760c503f24ccac126e46b89aee760f2f3a1d5e02c4"
+          },
+          "cold_reopen_seconds": 0.17405031900125323,
+          "durable_seconds": 0.2782742609997513,
+          "export_seconds": 0.253870033993735,
+          "foreground_seconds": 0.15571688899945002,
+          "fresh_inverse": true,
+          "mode": "chunks",
+          "ordinary_work": {
+            "copied_definition_bytes": 3360,
+            "decoded_instruction_visits": 2,
+            "definition_materializations": 6,
+            "dependency_nodes_visited": 4,
+            "distinct_semantic_owners_reopened": 1,
+            "source_selections_replanned": 2,
+            "whole_owner_document_materialized": false
+          },
+          "original_bytes": 131078,
+          "payload_sha256": "bd1190930ca1c6da4f2333b4e9f0e545c99288bedb4aed62066df5c67dff3c6e",
+          "phase_work": {
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832
+            },
+            "cold_open:state": {},
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.03142384300008416,
+              "exclusive_lock_wait_seconds": 4.329499643063173e-05,
+              "object_hash_bytes": 9776,
+              "object_hash_bytes_under_lock": 5588,
+              "object_json_bytes_parsed": 4188
+            },
+            "undo:rollback": {
+              "exclusive_lock_held_seconds": 0.025394477001100313,
+              "exclusive_lock_wait_seconds": 7.093000021995977e-05,
+              "object_hash_bytes": 1136,
+              "object_hash_bytes_under_lock": 1136
+            }
+          },
+          "reference_seconds": 0.4652910590011743,
+          "source_sha256": "1eda52ae509649baff690cc676efdc7b3dfef78dabbdd31b50e26f4463bf1153",
+          "unrelated": 8,
+          "unrelated_owners_preserved": true
+        }
+      ]
+    }
+  },
+  "native_backend_sha256": "8d44fdb2e14c1f34c8ebec87a90415a37b95080eb5b5540c36ef5fc32c2d0b35",
+  "negative_controls": [
+    "Consumed or newly written same-size object corruption refuses before HEAD movement.",
+    "An unregistered new object cannot be published using an empty proof.",
+    "A concurrent previously absent semantic component refuses the stale save.",
+    "Untouched object corruption permits an independent save/inverse, but full snapshot verification still refuses.",
+    "Normal disk CLI saves and cold-reopens the selected owner despite another corrupted owner; selecting that owner or full verification refuses.",
+    "Existing wrong-original, watch-loss/overflow/unavailable, changed-media, stale, wrong-owner and interrupted-publication controls remain passing."
+  ],
+  "qualification": "Public synthetic normal Restore only; no F.O.F.T. pilot/default/main/target changes.",
+  "review_base": "fdb0fa033cae5ed7bdcbd1389cf45ca46b07a84f",
+  "safety_suite": {
+    "command": "PYTHONPATH=. python -m pytest tests/test_definition_components.py tests/test_definition_type_kernel.py tests/test_definition_type_scopes.py tests/test_scoped_object_authentication.py tests/test_definition_routine_inputs.py tests/test_current_disk_definitions.py tests/test_authenticated_media.py tests/test_authenticated_media_concurrency.py tests/test_restore_workflow_contract.py tests/test_restore_workflow_catalog_roles.py -q",
+    "passed": 164,
+    "seconds": 53.32
+  },
+  "schema": "restore-scoped-persistence-v1",
+  "source_files_sha256": {
+    "amiga_reversing/disasm/restoration_current_semantics.py": "728ab2dc2a59bad9c9e1fe09afc378f78c48dd7db6d9e641c2f2d5d35596fc5a",
+    "amiga_reversing/tools/definition_components.py": "fbf7f5f2b8c0973328defdf9508bfb3f1a2ec7d6761a9b76174e604183c950e7",
+    "amiga_reversing/tools/definition_projects.py": "97d3d8cb379d5a32561b5f800d6b5a1378e55b405cf433bc519d6c3cf7f0fe8e",
+    "amiga_reversing/tools/definition_type_scopes.py": "dd0779e841c0785d01034e180ba53b716b866b404f45ee23b591e1187d39150b",
+    "tests/test_scoped_object_authentication.py": "a4156e13498f68145a45ca49e162fa6f2b4c0ff51fd5dceec01156893bd92ddc"
+  }
+}

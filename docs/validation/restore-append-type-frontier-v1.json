@@ -1,0 +1,1315 @@
+{
+  "base": "2dffc767e0e5334340cbcac804cef36bf3afebbb",
+  "cohorts": [
+    {
+      "disk": false,
+      "generation_work": {
+        "changed_records": 60,
+        "scope": "selected_owned_contributions"
+      },
+      "ordinary_work": {
+        "copied_definition_bytes": 1724,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 5,
+        "native_allocation_calls": 114,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 564604,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "totals": {
+        "budget_index_hash_bytes": 486892,
+        "budget_index_hash_bytes_under_lock": 122077,
+        "budget_index_parse_bytes": 120130,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 56227,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 622,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 5657,
+        "index_node_lookups_under_lock": 0
+      },
+      "unrelated_code": 0,
+      "violations": []
+    },
+    {
+      "disk": false,
+      "generation_work": {
+        "changed_records": 60,
+        "scope": "selected_owned_contributions"
+      },
+      "ordinary_work": {
+        "copied_definition_bytes": 1724,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 5,
+        "native_allocation_calls": 114,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 564604,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "totals": {
+        "budget_index_hash_bytes": 604525,
+        "budget_index_hash_bytes_under_lock": 148996,
+        "budget_index_parse_bytes": 155344,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 66370,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 622,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 5918,
+        "index_node_lookups_under_lock": 0
+      },
+      "unrelated_code": 64,
+      "violations": []
+    },
+    {
+      "disk": true,
+      "generation_work": {
+        "changed_records": 60,
+        "scope": "selected_owned_contributions"
+      },
+      "ordinary_work": {
+        "copied_definition_bytes": 1724,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 5,
+        "native_allocation_calls": 114,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 564604,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "totals": {
+        "budget_index_hash_bytes": 465238,
+        "budget_index_hash_bytes_under_lock": 111366,
+        "budget_index_parse_bytes": 120860,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 52606,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 627,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 5687,
+        "index_node_lookups_under_lock": 0
+      },
+      "unrelated_code": 0,
+      "violations": []
+    },
+    {
+      "disk": true,
+      "generation_work": {
+        "changed_records": 60,
+        "scope": "selected_owned_contributions"
+      },
+      "ordinary_work": {
+        "copied_definition_bytes": 1724,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 5,
+        "native_allocation_calls": 114,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 564604,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "totals": {
+        "budget_index_hash_bytes": 579730,
+        "budget_index_hash_bytes_under_lock": 137610,
+        "budget_index_parse_bytes": 155057,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 62533,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 627,
+        "filesystem_directory_syncs": 1,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 2,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 5948,
+        "index_node_lookups_under_lock": 0
+      },
+      "unrelated_code": 64,
+      "violations": []
+    }
+  ],
+  "contract": {
+    "abi": "accepted native observation vector is explicit provenance. Local native type slots lower through actual producer types into that vector before comparison/publication; unknown slots refuse. This global cold vector remains a growth limitation for unrelated type-count and type deletion, not a second definition authority.",
+    "claims": "same primary typed entry/name/type-reference and callable type aliases provide positive/absence claims, real incoming consumers, namespace and source/body claims; changed shared definitions refuse, independent Other input composes",
+    "ordered_output": "native before/after declarations are complete per-type ordered blocks; exact positive records, absence and native owned bodies are checked. Bijection or complete subset replacement preserves admitted cold-order coverage without loading unrelated rows. Final order size, uniqueness and exact set equation reject missing/duplicate contributions. Consumed order bytes remain in final fresh guard.",
+    "ownership": "same full admission producer captures canonical owner, known/unknown source query coverage, complete sparse policy type consumers, source sites and region ownership. Structured typed fields, not string matching. Known physical pointer origins remain unknown for the nominal-only selected boundary.",
+    "publisher": "same MutationBatch and one atomic append publisher; complete scalar accepted-proof creation/retraction and source observation replacement; no new writer/reducer/store/cache",
+    "retirement": "removed duplicated global family-name array; g records in the primary authenticated index are the one cold family enumeration. Selected new/removed proof families need no global name-array rewrite. Fresh append-keyed-family-v2 refuses old disposable layout; no migration/adapter/default change.",
+    "state_boundary": "ObservationBoundaryMismatch never publishes a selected result; it widens only that actual model-preimage mismatch to existing broader off-lock analysis. Other integrity/native refusal errors remain errors. Pure local proven cases prohibit document reconstruction in executable tests."
+  },
+  "controls": {
+    "concurrency": "raw/disk: real disjoint Other register-seed save composes with zero discard/retry, selective inverse preserves Other; real Pair field change refuses stale result",
+    "negative": "missing/unknown/omitted source inventory, wrong canonical owner, real type-name collision, malformed ordered contribution, same-key normalized declaration order, no unrelated source payload (actual read offsets6/10)",
+    "real_entry": "normal CLI/server save/current source+outgoing refs, full reducer policy comparison, clean native source/observations, layout retraction, reopen/exact inverse",
+    "safety": "earlier fixed-source run63 pass with same logical pipeline plus two type-only red controls covered cold order and extent/crash/pin faults. Final corrected pipeline27 tests:23 pass/four explicitly bounded-scope reds. Native+vasm raw frozen proof rerun on final code; no full disk or integrated claim."
+  },
+  "engine_sha256": "ddc6a2a2b167bcebfd88051aa8b7b0fa57a3e8db33b2c9c824e0f5d75c79eef6",
+  "final": {
+    "cases": [
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-False]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-True]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-False]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-True]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[False-False]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[False-True]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[True-False]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[True-True]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[missing]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[unknown]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[omitted_site]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[other_owner]",
+        "status": "pass"
+      },
+      {
+        "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE-ONLY OUTPUT: shared producer needs an owned empty-code declaration generation",
+        "name": "tests.test_restore_append_type_frontier::test_type_only_edit_requires_owned_declaration_generation_without_code[add]",
+        "status": "red"
+      },
+      {
+        "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE-ONLY OUTPUT: shared producer needs an owned empty-code declaration generation",
+        "name": "tests.test_restore_append_type_frontier::test_type_only_edit_requires_owned_declaration_generation_without_code[remove]",
+        "status": "red"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_namespace_collision_refuses_without_full_owner",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_ordered_native_contribution_cannot_duplicate_retained_sizeof",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_rename_never_reads_unrelated_source_payload[False]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_type_rename_never_reads_unrelated_source_payload[True]",
+        "status": "pass"
+      },
+      {
+        "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE OUTSIDE READER: accepted call/storage type frontier is not complete",
+        "name": "tests.test_restore_append_type_frontier::test_active_type_rename_requires_owned_outside_reader_frontier[False]",
+        "status": "red"
+      },
+      {
+        "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE OUTSIDE READER: accepted call/storage type frontier is not complete",
+        "name": "tests.test_restore_append_type_frontier::test_active_type_rename_requires_owned_outside_reader_frontier[True]",
+        "status": "red"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_selected_type_slots_are_bound_to_the_actual_producer_order[False]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_selected_type_slots_are_bound_to_the_actual_producer_order[True]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[False]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[True]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_region_frontier::test_append_region_frontier_normal_withdrawal[False-code-64]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_region_frontier::test_append_region_frontier_normal_withdrawal[True-code-64]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_region_frontier::test_append_frontier_one_independent_frozen_raw_byte_proof",
+        "status": "pass"
+      }
+    ],
+    "failures": 4,
+    "seconds": 67.849,
+    "tests": 27
+  },
+  "implementation": "0386cd1c6a188fab99f4f5b540ed9553a7ed80cc",
+  "inventories": [
+    {
+      "closed": true,
+      "count": 0,
+      "disk": false,
+      "eligible": true,
+      "entry_consumers": [
+        6
+      ],
+      "incoming_types": [],
+      "lookup_consumers": [
+        6
+      ],
+      "owner": "amiga_restore_contract_qgqfc92t",
+      "type_consumers": {
+        "outside_or_physical": false,
+        "owner": "amiga_restore_contract_qgqfc92t",
+        "policy": {
+          "entry_register_seeds": [
+            {
+              "context_name": null,
+              "entry_offset": 6,
+              "kind": "struct_ptr",
+              "library_name": null,
+              "note": "Public nominal routine input.",
+              "register": "A0",
+              "struct_name": "Pair"
+            }
+          ]
+        },
+        "regions": [
+          [
+            6,
+            12
+          ]
+        ],
+        "schema": "accepted-type-consumers-v1",
+        "source_sites": [
+          6
+        ],
+        "state": "complete"
+      }
+    },
+    {
+      "closed": true,
+      "count": 0,
+      "disk": true,
+      "eligible": true,
+      "entry_consumers": [
+        6
+      ],
+      "incoming_types": [],
+      "lookup_consumers": [
+        6
+      ],
+      "owner": "main",
+      "type_consumers": {
+        "outside_or_physical": false,
+        "owner": "main",
+        "policy": {
+          "entry_register_seeds": [
+            {
+              "context_name": null,
+              "entry_offset": 6,
+              "kind": "struct_ptr",
+              "library_name": null,
+              "note": "Public nominal routine input.",
+              "register": "A0",
+              "struct_name": "Pair"
+            }
+          ]
+        },
+        "regions": [
+          [
+            6,
+            12
+          ]
+        ],
+        "schema": "accepted-type-consumers-v1",
+        "source_sites": [
+          6
+        ],
+        "state": "complete"
+      }
+    },
+    {
+      "closed": true,
+      "count": 64,
+      "disk": false,
+      "eligible": true,
+      "entry_consumers": [
+        6
+      ],
+      "incoming_types": [],
+      "lookup_consumers": [
+        6
+      ],
+      "owner": "amiga_restore_contract_1yeoqqko",
+      "type_consumers": {
+        "outside_or_physical": false,
+        "owner": "amiga_restore_contract_1yeoqqko",
+        "policy": {
+          "entry_register_seeds": [
+            {
+              "context_name": null,
+              "entry_offset": 6,
+              "kind": "struct_ptr",
+              "library_name": null,
+              "note": "Public nominal routine input.",
+              "register": "A0",
+              "struct_name": "Pair"
+            }
+          ]
+        },
+        "regions": [
+          [
+            6,
+            12
+          ]
+        ],
+        "schema": "accepted-type-consumers-v1",
+        "source_sites": [
+          6
+        ],
+        "state": "complete"
+      }
+    },
+    {
+      "closed": true,
+      "count": 64,
+      "disk": true,
+      "eligible": true,
+      "entry_consumers": [
+        6
+      ],
+      "incoming_types": [],
+      "lookup_consumers": [
+        6
+      ],
+      "owner": "main",
+      "type_consumers": {
+        "outside_or_physical": false,
+        "owner": "main",
+        "policy": {
+          "entry_register_seeds": [
+            {
+              "context_name": null,
+              "entry_offset": 6,
+              "kind": "struct_ptr",
+              "library_name": null,
+              "note": "Public nominal routine input.",
+              "register": "A0",
+              "struct_name": "Pair"
+            }
+          ]
+        },
+        "regions": [
+          [
+            6,
+            12
+          ]
+        ],
+        "schema": "accepted-type-consumers-v1",
+        "source_sites": [
+          6
+        ],
+        "state": "complete"
+      }
+    }
+  ],
+  "open_gates": [
+    {
+      "blocker": "region_bundle Python indexes units[0]/units[-1]; m68k_render_region_bundle rejects !count or start>=end in src/m68k_region_source_bundle.inc:68. Needs complete owned declaration-only generation with explicit empty code contribution through SAME native globals/emitter and publisher, not an unrelated instruction or Python synthesized output.",
+      "entry": "test_type_only_edit_requires_owned_declaration_generation_without_code[add/remove]",
+      "gate": "unused type add/remove",
+      "status": "red"
+    },
+    {
+      "blocker": "contextual capture does not yet provide this complete type-consumer frontier, and selected type path rejects explicit source-input views. Must replace type-qualified boundary imports and joined region contributions atomically across actual reader closure; cannot relabel old imports or unknown domains as empty.",
+      "entry": "test_active_type_rename_requires_owned_outside_reader_frontier",
+      "gate": "active caller/storage outside-reader type rename",
+      "status": "red raw/disk"
+    },
+    {
+      "blocker": "append_native_type_order is a full cold ABI vector read/updated by identity rename; numeric observation slots still couple deletion/reorder. Canonical producer-qualified observation type identity is required before general bounded add/remove. Current measured axes are0/64 unrelated code only.",
+      "gate": "general type-count scale / deletion",
+      "status": "unqualified"
+    },
+    {
+      "blocker": "key space and committed root are already owner-qualified/shared, but MutationBatch.prepare admits one owner and AppendCurrent publisher binds one source. Need owner-partitioned accepted generations and exact input/read/write claims composing at same authoritative root, plus actual canonical cross-owner dependency/retraction tests; no second authority needed.",
+      "gate": "multiple canonical disk owners",
+      "status": "unqualified"
+    },
+    {
+      "blocker": "prior pinned medians are not inherited; no timing/whole matrix run and no whole-disk readiness claim",
+      "gate": "latency and integrated readiness",
+      "status": "unexecuted this cut"
+    }
+  ],
+  "paired_default_and_append_field_controls": {
+    "cases": [
+      {
+        "message": null,
+        "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[False-0-code]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[True-0-code]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[False-64-code]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[True-64-code]",
+        "status": "pass"
+      },
+      {
+        "message": null,
+        "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[True-64-owners]",
+        "status": "pass"
+      }
+    ],
+    "failures": 0,
+    "seconds": 54.829,
+    "tests": 5
+  },
+  "process": {
+    "final_checkpoint_seconds": 67.85,
+    "integrated_runs": 0,
+    "material_iteration_overhead": "initial producer tests identified missing API platform argument and cold inspect requiring exact revision; corrected observers. Exact full reducer comparison preserved order via explicit producer rekeys. Layout oracle found retained SIZEOF/field ordering; complete owned blocks and set/uniqueness control fixed it. Model enforcement exposed physical-origin mismatch in retained type lifecycle; after first actual row comparison, focused recovery widened it safely. Paired default controls caught append-only ABI lookup accidentally entering component backend; corrected backend-specific persistence projection. All failed receipts retained in process evidence; no repeated full integrated run.",
+    "native_rebuilds": 0,
+    "paired_field_seconds": 54.83,
+    "source_snapshots": "no implementation edits during tests"
+  },
+  "regression_recovery": {
+    "abi_control": "normal raw/disk Other input at global slot1, local selected slot0, exact clean source/observations with no whole-document fallback pass. Slot binding is real but was not the physical-origin mismatch fix.",
+    "actual_counterexample": "consumer22 accepted pointer_value_known1 and physical_bus span[4126,4128], selected nominal-only reconstruction pointer_value_known0 and unknown_alias/no spans. No fresh digest can establish equivalent origin. Boundary is now unknown/wider, never silently overwritten.",
+    "retained_five_scenarios": "first run four pass/type lifecycle failed; second retained run same. Focused types-only recovery passes21.79s on corrected code. Other four passed before final boundary fix, not counted as one final five-case pass."
+  },
+  "resources": {
+    "ceiling_checked": 350,
+    "copied_definition_bytes": 1724,
+    "decoded_visits": 2,
+    "materialized_definition_rows": 5,
+    "native_nodes": 2,
+    "not_measured": "whole native/server RSS high-water, Python allocator counts and hardware-cache counters not newly measured; no overall memory/locality claim; native engine unchanged; retained entry49 and its byte limit not newly requalified",
+    "scope": "type reducer/preparation through append publication on actual worker thread; requested bytes are not live/peak. Materialized rows are native definition materializations plus observed definition/source rows, with metadata parse/hash measured separately.",
+    "worker_calls": 114,
+    "worker_requested_bytes": 564604
+  },
+  "run_history": {
+    "type-frontier-checkpoint": {
+      "cases": [
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[False-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[False-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[True-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[True-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[missing]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[unknown]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[omitted_site]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[other_owner]",
+          "status": "pass"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE-ONLY OUTPUT: shared producer needs an owned empty-code declaration generation",
+          "name": "tests.test_restore_append_type_frontier::test_type_only_edit_requires_owned_declaration_generation_without_code[add]",
+          "status": "red"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE-ONLY OUTPUT: shared producer needs an owned empty-code declaration generation",
+          "name": "tests.test_restore_append_type_frontier::test_type_only_edit_requires_owned_declaration_generation_without_code[remove]",
+          "status": "red"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_namespace_collision_refuses_without_full_owner",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_ordered_native_contribution_cannot_duplicate_retained_sizeof",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_rename_never_reads_unrelated_source_payload[False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_rename_never_reads_unrelated_source_payload[True]",
+          "status": "pass"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE OUTSIDE READER: accepted call/storage type frontier is not complete",
+          "name": "tests.test_restore_append_type_frontier::test_active_type_rename_requires_owned_outside_reader_frontier[False]",
+          "status": "red"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE OUTSIDE READER: accepted call/storage type frontier is not complete",
+          "name": "tests.test_restore_append_type_frontier::test_active_type_rename_requires_owned_outside_reader_frontier[True]",
+          "status": "red"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_selected_type_slots_are_bound_to_the_actual_producer_order[False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_selected_type_slots_are_bound_to_the_actual_producer_order[True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_region_frontier::test_append_region_frontier_normal_withdrawal[False-code-64]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_region_frontier::test_append_region_frontier_normal_withdrawal[True-code-64]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_region_frontier::test_append_frontier_one_independent_frozen_raw_byte_proof",
+          "status": "pass"
+        }
+      ],
+      "failures": 4,
+      "seconds": 67.849,
+      "tests": 27
+    },
+    "type-frontier-controls": {
+      "cases": [
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[False-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[False-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[True-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[True-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[missing]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[unknown]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[omitted_site]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[other_owner]",
+          "status": "pass"
+        }
+      ],
+      "failures": 0,
+      "seconds": 22.657,
+      "tests": 12
+    },
+    "type-frontier-default-control": {
+      "cases": [
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[False-0-code]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[True-0-code]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[False-64-code]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[True-64-code]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[True-64-owners]",
+          "status": "pass"
+        }
+      ],
+      "failures": 0,
+      "seconds": 54.829,
+      "tests": 5
+    },
+    "type-frontier-matrix": {
+      "cases": [
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-True]",
+          "status": "pass"
+        },
+        {
+          "message": "AssertionError: [[], ['broader_generation_save:semantic_job: hash phase cap', 'budget_index_hash_bytes_under_lock: 338539 > 262144']]\nassert not True\n +  where True = any(<generator object test_append_broader_generation_keeps_strict_affected_work.<locals>.<genexpr> at 0x7fc4fb21f440>)",
+          "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[False]",
+          "status": "red"
+        },
+        {
+          "message": "AssertionError: [[], ['broader_generation_save:semantic_job: hash phase cap', 'budget_index_hash_bytes_under_lock: 306074 > 262144']]\nassert not True\n +  where True = any(<generator object test_append_broader_generation_keeps_strict_affected_work.<locals>.<genexpr> at 0x7fc50186d220>)",
+          "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[True]",
+          "status": "red"
+        }
+      ],
+      "failures": 2,
+      "seconds": 18.138,
+      "tests": 6
+    },
+    "type-frontier-matrix2": {
+      "cases": [
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[True]",
+          "status": "pass"
+        }
+      ],
+      "failures": 0,
+      "seconds": 18.644,
+      "tests": 6
+    },
+    "type-frontier-qualified": {
+      "cases": [
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[False-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[False-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[True-False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_composes_other_owner_and_refuses_shared_definition[True-True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[missing]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[unknown]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[omitted_site]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_frontier_cannot_bless_missing_or_incomplete_ownership[other_owner]",
+          "status": "pass"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE-ONLY OUTPUT: shared producer needs an owned empty-code declaration generation",
+          "name": "tests.test_restore_append_type_frontier::test_type_only_edit_requires_owned_declaration_generation_without_code[add]",
+          "status": "red"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE-ONLY OUTPUT: shared producer needs an owned empty-code declaration generation",
+          "name": "tests.test_restore_append_type_frontier::test_type_only_edit_requires_owned_declaration_generation_without_code[remove]",
+          "status": "red"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_type_namespace_collision_refuses_without_full_owner",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_semantic_generation::test_append_broader_generation_keeps_strict_affected_work[True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[False-0-code]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[True-0-code]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[False-64-code]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[True-64-code]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_primary_handoff::test_real_append_primary_work_cap[True-64-owners]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_region_frontier::test_append_region_frontier_normal_withdrawal[False-code-64]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_region_frontier::test_append_region_frontier_normal_withdrawal[True-code-64]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_normal_cold_occurrences_prior_pin_and_inverse[False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_normal_cold_occurrences_prior_pin_and_inverse[True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_selected_schema_has_no_global_order_arrays",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_keyed_declaration_proof_survives_cold_order_and_has_exact_inverse[False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_keyed_declaration_proof_survives_cold_order_and_has_exact_inverse[True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_cold_and_selected_proofs_reject_false_ownership_or_order[omitted_occurrence]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_cold_and_selected_proofs_reject_false_ownership_or_order[duplicate_occurrence]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_cold_and_selected_proofs_reject_false_ownership_or_order[local_order]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_cold_and_selected_proofs_reject_false_ownership_or_order[wrong_owner]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_cold_and_selected_proofs_reject_false_ownership_or_order[changed_native_order]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_regional_operation_does_not_consume_cold_global_enumeration[False]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_regional_operation_does_not_consume_cold_global_enumeration[True]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_same_name_and_duplicate_declarations_cannot_choose_an_arbitrary_owner",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_explicitly_consumed_cold_order_stays_in_final_fresh_guard",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_selected_declaration_cannot_substitute_another_type_owner",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_append_real_extra_routing_is_still_over_budget_without_foreign_payload",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_disposable_layout_has_no_old_array_adapter[owner_layout]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_disposable_layout_has_no_old_array_adapter[family_schema]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_cold_order::test_cold_enumeration_rejects_unindexed_primary_occurrence",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_interruption_selects_one_committed_root[data_appended]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_interruption_selects_one_committed_root[data_synced]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_interruption_selects_one_committed_root[head_written]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_interruption_selects_one_committed_root[head_synced]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_interruption_selects_one_committed_root[checked]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_interruption_selects_one_committed_root[replaced]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_interruption_selects_one_committed_root[directory_synced]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_before_check_mutation_refuses_head[consumed]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_before_check_mutation_refuses_head[produced]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_before_check_mutation_refuses_head[truncated]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_real_primary_exact_pin_history_and_absence",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_preparation_builds_only_final_reachable_tree",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_structural_prefix_diff_never_reads_unchanged_payload",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_two_staged_writers_charge_orphans_and_refuse_moved_root",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_shared_readset_still_rechecks_actual_bytes_and_expires",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_ordered_routes_batch_and_diff_match_key_oracle",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_prepared_tree_cannot_escape_or_masquerade_as_physical_pin",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_direct_ref_fields_are_independently_checked[offset]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_direct_ref_fields_are_independently_checked[size]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_direct_ref_fields_are_independently_checked[digest]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_extent_integrity::test_direct_ref_fields_are_independently_checked[meaning]",
+          "status": "pass"
+        },
+        {
+          "message": null,
+          "name": "tests.test_restore_append_region_frontier::test_append_frontier_one_independent_frozen_raw_byte_proof",
+          "status": "pass"
+        }
+      ],
+      "failures": 2,
+      "seconds": 127.744,
+      "tests": 65
+    },
+    "type-frontier-red": {
+      "cases": [
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE FRONTIER: whole owner reconstruction is not an affected-output producer",
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-False]",
+          "status": "red"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE FRONTIER: whole owner reconstruction is not an affected-output producer",
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[0-True]",
+          "status": "red"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE FRONTIER: whole owner reconstruction is not an affected-output producer",
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-False]",
+          "status": "red"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE FRONTIER: whole owner reconstruction is not an affected-output producer",
+          "name": "tests.test_restore_append_type_frontier::test_normal_type_rename_consumes_closed_owned_frontier[64-True]",
+          "status": "red"
+        }
+      ],
+      "failures": 4,
+      "seconds": 7.115,
+      "tests": 4
+    },
+    "type-frontier-retained": {
+      "cases": [
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE OUTSIDE READER: accepted call/storage type frontier is not complete",
+          "name": "tests.test_restore_append_type_frontier::test_active_type_rename_requires_owned_outside_reader_frontier[False]",
+          "status": "red"
+        },
+        {
+          "message": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: TYPE OUTSIDE READER: accepted call/storage type frontier is not complete",
+          "name": "tests.test_restore_append_type_frontier::test_active_type_rename_requires_owned_outside_reader_frontier[True]",
+          "status": "red"
+        },
+        {
+          "message": "AssertionError: [('types_create_change_remove', 'OperationRefusal: semantic propagation: owned converged model differs from baseline')...ve', None), ('callers_shared_storage', None), ('concurrent_conflict', None), ('concurrent_semantic_independent', None)]\nassert False\n +  where False = all(<generator object test_append_existing_semantic_scenarios_use_one_primary.<locals>.<genexpr> at 0x7f70549de260>)",
+          "name": "tests.test_restore_append_semantic_generation::test_append_existing_semantic_scenarios_use_one_primary",
+          "status": "red"
+        }
+      ],
+      "failures": 3,
+      "seconds": 60.889,
+      "tests": 3
+    },
+    "type-frontier-retained-fixed": {
+      "cases": [
+        {
+          "message": "AssertionError: [('types_create_change_remove', 'OperationRefusal: semantic propagation: owned converged model differs from baseline')...ve', None), ('callers_shared_storage', None), ('concurrent_conflict', None), ('concurrent_semantic_independent', None)]\nassert False\n +  where False = all(<generator object test_append_existing_semantic_scenarios_use_one_primary.<locals>.<genexpr> at 0x7fb2d92afd30>)",
+          "name": "tests.test_restore_append_semantic_generation::test_append_existing_semantic_scenarios_use_one_primary",
+          "status": "red"
+        }
+      ],
+      "failures": 1,
+      "seconds": 56.409,
+      "tests": 1
+    },
+    "type-origin-recovery": {
+      "cases": [
+        {
+          "message": null,
+          "name": "test_type_first_mismatch::test_first",
+          "status": "pass"
+        }
+      ],
+      "failures": 0,
+      "seconds": 21.788,
+      "tests": 1
+    },
+    "type-same-keys-red": {
+      "cases": [
+        {
+          "message": null,
+          "name": "tests.test_restore_append_type_frontier::test_owned_declaration_order_changes_even_when_keys_do_not",
+          "status": "pass"
+        }
+      ],
+      "failures": 0,
+      "seconds": 2.959,
+      "tests": 1
+    }
+  },
+  "same_key_order_control": {
+    "cases": [
+      {
+        "message": null,
+        "name": "tests.test_restore_append_type_frontier::test_owned_declaration_order_changes_even_when_keys_do_not",
+        "status": "pass"
+      }
+    ],
+    "failures": 0,
+    "seconds": 2.959,
+    "tests": 1
+  },
+  "schema": "restore-append-type-frontier-v1",
+  "scope": "explicit opt-in append primary on fresh disposable public raw/canonical-disk fixtures only; closed primitive nominal type identity rename and layout edits; not general add/remove, imported active caller/storage or multi-owner propagation"
+}

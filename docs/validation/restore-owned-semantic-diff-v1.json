@@ -1,0 +1,3455 @@
+{
+  "decision": "one exact-root typed frontier and producer-owned routine extent contributions; no text diff, source replay or independently writable authority",
+  "engine_sha256": "bd7b56f757fa7417b847bdec5261c37d7fb7c83478cb8016bc3f3cfc435d09b6",
+  "final_entry_controls": {
+    "scope": "normal raw/disk 0/64 retained entry; no native code or binary rebuild",
+    "source": "2db770d9",
+    "tests": [
+      {
+        "seconds": 7.853,
+        "status": "pass",
+        "test": "test_active_admission_owns_complete_source_sites[False-0]"
+      },
+      {
+        "seconds": 5.716,
+        "status": "pass",
+        "test": "test_active_admission_owns_complete_source_sites[True-0]"
+      },
+      {
+        "seconds": 24.377,
+        "status": "pass",
+        "test": "test_active_admission_owns_complete_source_sites[False-64]"
+      },
+      {
+        "seconds": 25.112,
+        "status": "pass",
+        "test": "test_active_admission_owns_complete_source_sites[True-64]"
+      }
+    ],
+    "unchanged_assertions": {
+      "native_requested_bytes_at_most": 466630,
+      "native_requests_at_most": 49
+    }
+  },
+  "focused": {
+    "source": "9c3207d0",
+    "tests": [
+      {
+        "seconds": 1.985,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_normal_declaration_diff_uses_owned_consumer_frontier[raw-base]"
+      },
+      {
+        "seconds": 2.661,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_normal_declaration_diff_uses_owned_consumer_frontier[raw-code64]"
+      },
+      {
+        "seconds": 2.075,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_normal_declaration_diff_uses_owned_consumer_frontier[raw-types16]"
+      },
+      {
+        "seconds": 2.381,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_normal_declaration_diff_uses_owned_consumer_frontier[disk-base]"
+      },
+      {
+        "seconds": 4.09,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_normal_declaration_diff_uses_owned_consumer_frontier[disk-code64]"
+      },
+      {
+        "seconds": 5.766,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_normal_declaration_diff_uses_owned_consumer_frontier[disk-owners64]"
+      },
+      {
+        "seconds": 5.557,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_root_diff_is_a_normal_cold_held_and_inverse_consumer"
+      },
+      {
+        "seconds": 0.77,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_native_extent_contribution_retracts_and_refuses_omission"
+      },
+      {
+        "seconds": 1.353,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_actual_native_extent_ambiguity_keeps_the_real_delta_unassigned[moved-unique]"
+      },
+      {
+        "seconds": 1.309,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_actual_native_extent_ambiguity_keeps_the_real_delta_unassigned[ambiguous]"
+      },
+      {
+        "seconds": 5.337,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_normal_code_data_and_declaration_withdrawal_are_real_deltas"
+      },
+      {
+        "seconds": 2.165,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_cold_diff_refuses_actual_selected_extent_mutation[body]"
+      },
+      {
+        "seconds": 2.2,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_cold_diff_refuses_actual_selected_extent_mutation[interval]"
+      },
+      {
+        "seconds": 0.601,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_cold_attribution_does_not_refresh_incompatible_generation_binding"
+      },
+      {
+        "seconds": 0.001,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_region_binding_retains_canonical_owner_without_cold_proof_translation"
+      },
+      {
+        "seconds": 0.212,
+        "status": "pass",
+        "test": "tests.test_definition_routine_index::test_overlap_holes_exact_end_retraction_rejoin_and_unrelated_changes"
+      },
+      {
+        "seconds": 0.035,
+        "status": "pass",
+        "test": "tests.test_definition_routine_index::test_stale_corrupt_and_missing_contribution_controls"
+      },
+      {
+        "seconds": 0.0,
+        "status": "pass",
+        "test": "tests.test_definition_routine_index::test_dyadic_cover_is_disjoint_and_exact[span0]"
+      },
+      {
+        "seconds": 0.003,
+        "status": "pass",
+        "test": "tests.test_definition_routine_index::test_dyadic_cover_is_disjoint_and_exact[span1]"
+      },
+      {
+        "seconds": 0.0,
+        "status": "pass",
+        "test": "tests.test_definition_routine_index::test_dyadic_cover_is_disjoint_and_exact[span2]"
+      },
+      {
+        "seconds": 0.002,
+        "status": "pass",
+        "test": "tests.test_definition_routine_index::test_dyadic_cover_is_disjoint_and_exact[span3]"
+      },
+      {
+        "seconds": 0.0,
+        "status": "pass",
+        "test": "tests.test_definition_routine_index::test_dyadic_cover_is_disjoint_and_exact[span4]"
+      },
+      {
+        "seconds": 0.07,
+        "status": "pass",
+        "test": "tests.test_definition_routine_index::test_full_proof_refuses_invented_extent_or_detail"
+      },
+      {
+        "seconds": 0.0,
+        "status": "pass",
+        "test": "tests.test_restore_live_session_contract::test_missing_operand_or_extra_routine_fails_the_same_exact_diff_oracle"
+      },
+      {
+        "seconds": 0.0,
+        "status": "pass",
+        "test": "tests.test_restore_live_session_contract::test_reference_and_comment_ownership_are_not_replaced_by_operand_counts"
+      },
+      {
+        "seconds": 0.002,
+        "status": "pass",
+        "test": "tests.test_restore_live_session_contract::test_v9_preserves_every_frozen_v8_case_budget_and_metric"
+      },
+      {
+        "seconds": 0.001,
+        "status": "pass",
+        "test": "tests.test_restore_live_session_contract::test_generated_variants_keep_the_same_touched_entries_and_json_codec"
+      },
+      {
+        "seconds": 0.0,
+        "status": "pass",
+        "test": "tests.test_restore_live_session_contract::test_missing_completed_save_is_missing_latency_not_a_zero_budget_pass"
+      },
+      {
+        "seconds": 3.797,
+        "status": "pass",
+        "test": "tests.test_restore_binding_program::test_shared_rename_separates_unrelated_growth[raw-code64]"
+      },
+      {
+        "seconds": 11.638,
+        "status": "pass",
+        "test": "tests.test_restore_binding_program::test_shared_rename_separates_unrelated_growth[raw-history32]"
+      },
+      {
+        "seconds": 3.47,
+        "status": "pass",
+        "test": "tests.test_restore_binding_program::test_shared_rename_separates_unrelated_growth[disk-base]"
+      },
+      {
+        "seconds": 5.043,
+        "status": "pass",
+        "test": "tests.test_restore_binding_program::test_shared_rename_separates_unrelated_growth[disk-code64]"
+      },
+      {
+        "seconds": 6.764,
+        "status": "pass",
+        "test": "tests.test_restore_binding_program::test_shared_rename_separates_unrelated_growth[disk-owners64]"
+      },
+      {
+        "seconds": 15.192,
+        "status": "pass",
+        "test": "tests.test_restore_binding_program::test_shared_rename_separates_unrelated_growth[disk-history32]"
+      },
+      {
+        "seconds": 1.471,
+        "status": "pass",
+        "test": "tests.test_restore_binding_program::test_normal_retarget_refuses_incomplete_owned_contribution[native_use]"
+      },
+      {
+        "seconds": 1.544,
+        "status": "pass",
+        "test": "tests.test_restore_binding_program::test_normal_retarget_refuses_incomplete_owned_contribution[native_before_use]"
+      },
+      {
+        "seconds": 1.593,
+        "status": "pass",
+        "test": "tests.test_restore_binding_program::test_normal_retarget_refuses_incomplete_owned_contribution[reverse_route]"
+      },
+      {
+        "seconds": 9.934,
+        "status": "pass",
+        "test": "tests.test_restore_native_pipeline::test_normal_native_generation_pipeline[False]"
+      },
+      {
+        "seconds": 10.063,
+        "status": "pass",
+        "test": "tests.test_restore_native_pipeline::test_normal_native_generation_pipeline[True]"
+      }
+    ]
+  },
+  "integrated": {
+    "compatibility": {
+      "status": "pass",
+      "tests": 159
+    },
+    "inputs_stable": true,
+    "native_backend_identity_stable": true,
+    "no_new_paced_or_matched_latency_run": true,
+    "passed": 28,
+    "receipt": "docs/validation/restore-owned-diff-integrated-2db770d9.json",
+    "seconds": 480.5588233590024,
+    "source": "2db770d9",
+    "total": 52,
+    "work_and_latency_separate": true
+  },
+  "live_original": {
+    "classification": "all six original per-sample semantic/reference/routine and freshness assertions pass; original hash/parse equality remains red",
+    "failures": [
+      "raw scoped diff object_hash_bytes grows with unrelated state",
+      "raw scoped diff object_json_bytes_parsed grows with unrelated state",
+      "disk scoped diff object_hash_bytes grows with unrelated state",
+      "disk scoped diff object_json_bytes_parsed grows with unrelated state"
+    ],
+    "samples": [
+      {
+        "diff_work": {
+          "budget_index_hash_bytes": 108192,
+          "budget_index_hash_bytes_under_lock": 0,
+          "budget_index_parse_bytes": 52783,
+          "budget_point_routes": 78,
+          "budget_range_routes": 132,
+          "document_calls": 0,
+          "index_node_lookups": 729,
+          "object_hash_bytes": 117176,
+          "object_json_bytes_parsed": 12601
+        },
+        "failures": [],
+        "frozen_native_vasm_media_exact": null,
+        "full_snapshot_calls": 0,
+        "mode": "raw",
+        "oracle": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          }
+        },
+        "overlapping_control": false,
+        "scoped_diff": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "base_revision": "9b2e15d299cd817e274d2a7dc02370869e9835f9ec38db43c0eccf101991c119",
+          "bounded_work_qualified": false,
+          "changed_components": [
+            "accepted_source_dependencies",
+            "accepted_source_program",
+            "policy/custom_structs",
+            "policy/entry_comments",
+            "policy/entry_register_seeds",
+            "source_globals/declarations",
+            "source_routine_boundaries/0000000c",
+            "source_scope_epoch",
+            "source_type_inputs/Other"
+          ],
+          "comments": [
+            {
+              "after": "Atomic reader observation.",
+              "before": null,
+              "section_index": 0,
+              "source_offset": 6
+            }
+          ],
+          "comparison_scope": "accepted_program_root_frontier",
+          "full_render_runs": 0,
+          "global_definitions": {
+            "declarations": {
+              "added": [
+                {
+                  "kind": 3,
+                  "name": "Pair_updated",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "549fdf57c3d54908955ffc9003597898",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_ulpc262v"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ],
+              "removed": [
+                {
+                  "kind": 3,
+                  "name": "Pair_second",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "549fdf57c3d54908955ffc9003597898",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_ulpc262v"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ]
+            }
+          },
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          },
+          "revision": "af283bda450593e95b5d5697fe0389cd7b285289e30a1d8710dced386fef6356",
+          "routine_details": [
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "semantic_analysis_runs": 0,
+          "source_decisions": [
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_updated"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_second"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Other_extra"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "schema": "native-source-identifiers-v1",
+                  "state": "complete",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "source_expression_decisions": {
+            "added": [
+              {
+                "expression": "Other_extra",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 12
+              },
+              {
+                "expression": "Pair_updated",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ],
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ]
+          },
+          "unassigned": []
+        },
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "diff_work": {
+          "budget_index_hash_bytes": 137170,
+          "budget_index_hash_bytes_under_lock": 0,
+          "budget_index_parse_bytes": 67272,
+          "budget_point_routes": 78,
+          "budget_range_routes": 132,
+          "document_calls": 0,
+          "index_node_lookups": 767,
+          "object_hash_bytes": 146154,
+          "object_json_bytes_parsed": 12617
+        },
+        "failures": [],
+        "frozen_native_vasm_media_exact": null,
+        "full_snapshot_calls": 0,
+        "mode": "raw",
+        "oracle": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          }
+        },
+        "overlapping_control": false,
+        "scoped_diff": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "base_revision": "c1720b30bcd7bdb6d0739ea597f4b68e506e054119023a38948738be895f2871",
+          "bounded_work_qualified": false,
+          "changed_components": [
+            "accepted_source_dependencies",
+            "accepted_source_program",
+            "policy/custom_structs",
+            "policy/entry_comments",
+            "policy/entry_register_seeds",
+            "source_globals/declarations",
+            "source_routine_boundaries/0000000c",
+            "source_scope_epoch",
+            "source_type_inputs/Other"
+          ],
+          "comments": [
+            {
+              "after": "Atomic reader observation.",
+              "before": null,
+              "section_index": 0,
+              "source_offset": 6
+            }
+          ],
+          "comparison_scope": "accepted_program_root_frontier",
+          "full_render_runs": 0,
+          "global_definitions": {
+            "declarations": {
+              "added": [
+                {
+                  "kind": 3,
+                  "name": "Pair_updated",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "c0c6f3a3b07c475694ad691ce475e0dc",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_pf9w9v5x"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ],
+              "removed": [
+                {
+                  "kind": 3,
+                  "name": "Pair_second",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "c0c6f3a3b07c475694ad691ce475e0dc",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_pf9w9v5x"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ]
+            }
+          },
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          },
+          "revision": "f0a70d6176521107e62404e0d366be14ee216829268bdda2c35f3cb39b5d2a18",
+          "routine_details": [
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "semantic_analysis_runs": 0,
+          "source_decisions": [
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_updated"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_second"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Other_extra"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "schema": "native-source-identifiers-v1",
+                  "state": "complete",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "source_expression_decisions": {
+            "added": [
+              {
+                "expression": "Other_extra",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 12
+              },
+              {
+                "expression": "Pair_updated",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ],
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ]
+          },
+          "unassigned": []
+        },
+        "unrelated_code": 64,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "diff_work": {
+          "budget_index_hash_bytes": 116854,
+          "budget_index_hash_bytes_under_lock": 0,
+          "budget_index_parse_bytes": 57114,
+          "budget_point_routes": 78,
+          "budget_range_routes": 132,
+          "document_calls": 0,
+          "index_node_lookups": 751,
+          "object_hash_bytes": 125838,
+          "object_json_bytes_parsed": 12605
+        },
+        "failures": [],
+        "frozen_native_vasm_media_exact": null,
+        "full_snapshot_calls": 0,
+        "mode": "raw",
+        "oracle": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          }
+        },
+        "overlapping_control": false,
+        "scoped_diff": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "base_revision": "b527e4233f9aa086533da88e788532f215df8f91aa5e0783bda5aa48b64d8abe",
+          "bounded_work_qualified": false,
+          "changed_components": [
+            "accepted_source_dependencies",
+            "accepted_source_program",
+            "policy/custom_structs",
+            "policy/entry_comments",
+            "policy/entry_register_seeds",
+            "source_globals/declarations",
+            "source_routine_boundaries/0000000c",
+            "source_scope_epoch",
+            "source_type_inputs/Other"
+          ],
+          "comments": [
+            {
+              "after": "Atomic reader observation.",
+              "before": null,
+              "section_index": 0,
+              "source_offset": 6
+            }
+          ],
+          "comparison_scope": "accepted_program_root_frontier",
+          "full_render_runs": 0,
+          "global_definitions": {
+            "declarations": {
+              "added": [
+                {
+                  "kind": 3,
+                  "name": "Pair_updated",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "08953ed60c614350b13077249e559423",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_kaba44j6"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ],
+              "removed": [
+                {
+                  "kind": 3,
+                  "name": "Pair_second",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "08953ed60c614350b13077249e559423",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "amiga_restore_contract_kaba44j6"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ]
+            }
+          },
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          },
+          "revision": "9a69ba31ef6bcc71662262b2b77455bfb5573f0ffbcc75faa5aff9175c62b908",
+          "routine_details": [
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "semantic_analysis_runs": 0,
+          "source_decisions": [
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_updated"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_second"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Other_extra"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "schema": "native-source-identifiers-v1",
+                  "state": "complete",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "source_expression_decisions": {
+            "added": [
+              {
+                "expression": "Other_extra",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 12
+              },
+              {
+                "expression": "Pair_updated",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ],
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ]
+          },
+          "unassigned": []
+        },
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 16
+      },
+      {
+        "diff_work": {
+          "budget_index_hash_bytes": 109718,
+          "budget_index_hash_bytes_under_lock": 0,
+          "budget_index_parse_bytes": 53838,
+          "budget_point_routes": 111,
+          "budget_range_routes": 135,
+          "document_calls": 0,
+          "index_node_lookups": 999,
+          "object_hash_bytes": 118054,
+          "object_json_bytes_parsed": 15209
+        },
+        "failures": [],
+        "frozen_native_vasm_media_exact": true,
+        "full_snapshot_calls": 0,
+        "mode": "disk",
+        "oracle": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          }
+        },
+        "overlapping_control": false,
+        "scoped_diff": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "base_revision": "86696b0c8ea3122cc2414a57f28f34195ff08454bc7a65583b4af4638555a2c9",
+          "bounded_work_qualified": false,
+          "changed_components": [
+            "accepted_source_dependencies",
+            "accepted_source_program",
+            "policy/custom_structs",
+            "policy/entry_comments",
+            "policy/entry_register_seeds",
+            "source_globals/declarations",
+            "source_routine_boundaries/0000000c",
+            "source_scope_epoch",
+            "source_type_inputs/Other"
+          ],
+          "comments": [
+            {
+              "after": "Atomic reader observation.",
+              "before": null,
+              "section_index": 0,
+              "source_offset": 6
+            }
+          ],
+          "comparison_scope": "accepted_program_root_frontier",
+          "full_render_runs": 0,
+          "global_definitions": {
+            "declarations": {
+              "added": [
+                {
+                  "kind": 3,
+                  "name": "Pair_updated",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "64e717ac6ba44b6ab16986144d9adee4",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ],
+              "removed": [
+                {
+                  "kind": 3,
+                  "name": "Pair_second",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "64e717ac6ba44b6ab16986144d9adee4",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ]
+            }
+          },
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          },
+          "revision": "88b6800ced7b38a5f7b86ce03296de2bfefc498547bbef071134d232c8124674",
+          "routine_details": [
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "semantic_analysis_runs": 0,
+          "source_decisions": [
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_updated"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_second"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Other_extra"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "schema": "native-source-identifiers-v1",
+                  "state": "complete",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "source_expression_decisions": {
+            "added": [
+              {
+                "expression": "Other_extra",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 12
+              },
+              {
+                "expression": "Pair_updated",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ],
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ]
+          },
+          "unassigned": []
+        },
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "diff_work": {
+          "budget_index_hash_bytes": 112886,
+          "budget_index_hash_bytes_under_lock": 0,
+          "budget_index_parse_bytes": 55422,
+          "budget_point_routes": 111,
+          "budget_range_routes": 135,
+          "document_calls": 0,
+          "index_node_lookups": 997,
+          "object_hash_bytes": 121222,
+          "object_json_bytes_parsed": 16641
+        },
+        "failures": [],
+        "frozen_native_vasm_media_exact": null,
+        "full_snapshot_calls": 0,
+        "mode": "disk",
+        "oracle": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          }
+        },
+        "overlapping_control": false,
+        "scoped_diff": {
+          "affected_routines": [
+            6,
+            12
+          ],
+          "base_revision": "2af39c553825bc164e31fde4781771d411aa3683bd8c7f38d46a4a6085ea01da",
+          "bounded_work_qualified": false,
+          "changed_components": [
+            "accepted_source_dependencies",
+            "accepted_source_program",
+            "policy/custom_structs",
+            "policy/entry_comments",
+            "policy/entry_register_seeds",
+            "source_globals/declarations",
+            "source_routine_boundaries/0000000c",
+            "source_scope_epoch",
+            "source_type_inputs/Other"
+          ],
+          "comments": [
+            {
+              "after": "Atomic reader observation.",
+              "before": null,
+              "section_index": 0,
+              "source_offset": 6
+            }
+          ],
+          "comparison_scope": "accepted_program_root_frontier",
+          "full_render_runs": 0,
+          "global_definitions": {
+            "declarations": {
+              "added": [
+                {
+                  "kind": 3,
+                  "name": "Pair_updated",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "af4e3647992344188266021f998bccfd",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ],
+              "removed": [
+                {
+                  "kind": 3,
+                  "name": "Pair_second",
+                  "nominal_field_plus_one": 3,
+                  "nominal_subject": {
+                    "id": "af4e3647992344188266021f998bccfd",
+                    "producer": {
+                      "family": "custom_structs",
+                      "owner": "main"
+                    }
+                  },
+                  "nominal_type_name": "Pair"
+                }
+              ]
+            }
+          },
+          "operands": [
+            {
+              "after": "Pair_updated",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": "Other_extra",
+              "before": null,
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_updated"
+              },
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 12,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          },
+          "revision": "aa0860c71f8258ff46d825a957056918d87f1e3c8967031d643167d54bc32a79",
+          "routine_details": [
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "entry_12"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 18
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "semantic_analysis_runs": 0,
+          "source_decisions": [
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_updated",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_updated"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_second"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 6
+            },
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Other_extra"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "schema": "native-source-identifiers-v1",
+                  "state": "complete",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 12,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 12,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 12
+            }
+          ],
+          "source_expression_decisions": {
+            "added": [
+              {
+                "expression": "Other_extra",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 12
+              },
+              {
+                "expression": "Pair_updated",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ],
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ]
+          },
+          "unassigned": []
+        },
+        "unrelated_code": 0,
+        "unrelated_owners": 8,
+        "unrelated_types": 0
+      },
+      {
+        "diff_work": {
+          "budget_index_hash_bytes": 71744,
+          "budget_index_hash_bytes_under_lock": 0,
+          "budget_index_parse_bytes": 34854,
+          "budget_point_routes": 48,
+          "budget_range_routes": 66,
+          "document_calls": 0,
+          "index_node_lookups": 348,
+          "object_hash_bytes": 77782,
+          "object_json_bytes_parsed": 8257
+        },
+        "failures": [],
+        "frozen_native_vasm_media_exact": null,
+        "full_snapshot_calls": 0,
+        "mode": "raw",
+        "oracle": {
+          "affected_routines": [
+            6
+          ],
+          "operands": [
+            {
+              "after": "Other_extra",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          }
+        },
+        "overlapping_control": true,
+        "scoped_diff": {
+          "affected_routines": [
+            6
+          ],
+          "base_revision": "387677afcc52fdb16a4adc418a1c6d905197a41baea7dbe62debd3c0f976747c",
+          "bounded_work_qualified": false,
+          "changed_components": [
+            "accepted_source_dependencies",
+            "accepted_source_program",
+            "policy/entry_register_seeds",
+            "source_dependencies",
+            "source_region_generation/scalar_00000006",
+            "source_scope_epoch",
+            "source_type_inputs/Other",
+            "source_type_inputs/Pair"
+          ],
+          "comments": [],
+          "comparison_scope": "accepted_program_root_frontier",
+          "full_render_runs": 0,
+          "global_definitions": {},
+          "operands": [
+            {
+              "after": "Other_extra",
+              "before": "Pair_second",
+              "operand_index": 0,
+              "section_index": 0,
+              "source_offset": 6
+            }
+          ],
+          "references": {
+            "added": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Other_extra"
+              }
+            ],
+            "removed": [
+              {
+                "operand_index": 0,
+                "physical_target": null,
+                "section_index": 0,
+                "source_offset": 6,
+                "symbol": "Pair_second"
+              }
+            ]
+          },
+          "revision": "35872395c2dc0c5ba489b5366d077b07c855db84d9c7d073dac16a9343370339",
+          "routine_details": [
+            {
+              "after": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "before": {
+                "evidence_schema": "accepted-scalar-routine-v1",
+                "names": [
+                  "abs_0_00001006"
+                ],
+                "semantic_edit_closed": null,
+                "source_end": 12
+              },
+              "section_index": 0,
+              "source_offset": 6
+            }
+          ],
+          "semantic_analysis_runs": 0,
+          "source_decisions": [
+            {
+              "after": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Other_extra",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Other_extra"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "before": {
+                "complete_source_definition": false,
+                "identifier_contribution": {
+                  "reason": "unqualified-source-record",
+                  "schema": "native-source-identifiers-v1",
+                  "state": "unknown",
+                  "uses": []
+                },
+                "instruction_definition": {
+                  "display_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "encoding_operands": [
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "has_name": 1,
+                        "kind": 0,
+                        "name": "Pair_second",
+                        "name_provenance": 1
+                      }
+                    },
+                    {
+                      "operand_kind": 9,
+                      "symbol_ref": {
+                        "kind": 0
+                      }
+                    }
+                  ],
+                  "source_offset": 6,
+                  "source_section_index": 0,
+                  "source_size": 4,
+                  "symbol_accesses": [
+                    {
+                      "access_kind": 3,
+                      "symbol_name": "Pair_second"
+                    }
+                  ],
+                  "target_cpu": 0
+                },
+                "kind": "instruction",
+                "schema": "restore-source-selection-review-v1",
+                "section_index": 0,
+                "source_offset": 6,
+                "source_size": 4
+              },
+              "section_index": 0,
+              "source_offset": 6
+            }
+          ],
+          "source_expression_decisions": {
+            "added": [
+              {
+                "expression": "Other_extra",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ],
+            "removed": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 6
+              }
+            ]
+          },
+          "unassigned": []
+        },
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      }
+    ],
+    "seconds": 26.97741406100249,
+    "source": "7e371dce"
+  },
+  "matched_existing_concurrency_blocker": {
+    "baseline": {
+      "evidence": {
+        "analysis_scope": "whole accepted CFG",
+        "background_error": "semantic propagation: dependency_conflict: current semantic definitions changed (accepted owner semantic inputs); refresh and retry",
+        "background_outcome": "conflict",
+        "busy_rejection_is_dependency_proof": false,
+        "changed_components": [
+          "accepted owner semantic inputs"
+        ],
+        "discarded_work": 1,
+        "foreground_before_release": true,
+        "foreground_native_work": {
+          "control_discovery_seconds": 8.4e-05,
+          "control_read_proof_passes": 1,
+          "listing_rows_built": 0,
+          "native_runs": 1,
+          "scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+          "seconds": 0.11812142899725586,
+          "solver_visit_count": "not_exposed",
+          "source_text_bytes": 0,
+          "subject_accepted_instructions": 9
+        },
+        "native_invocations_before_release": 2,
+        "overlapping_owner": false,
+        "retried_work": 0,
+        "useful_overlap_seconds": 1.2909088310007064
+      },
+      "first_actual_mismatch": {
+        "changed_keys": [
+          "binding_program",
+          "consumers\u001f02a03643852c44f6a53dc9a7b661d370\u001f00000000:00000008",
+          "consumers\u001f84584ce1a5a247e6a3711b0efc9ee6b9\u001f00000000:00000000",
+          "consumers\u001fafc6c46ddf82433bbf4fb75facd43743\u001f00000000:00000004",
+          "consumers\u001fc12ec59dc27b4f3a863b2dc7139688b6\u001f00000000:00000010",
+          "g\u001fdefinitions/labels",
+          "g\u001fpolicy/data_block_layouts",
+          "g\u001fpolicy/seeded_entities",
+          "namespace\u001fabs_0_00001026",
+          "namespace\u001ftail_record",
+          "o\u001fdefinitions/labels",
+          "o\u001fpolicy/seeded_entities",
+          "r\u001faccepted_source_dependencies\u001f00000000:00000004",
+          "r\u001faccepted_source_dependencies\u001f00000000:0000000c",
+          "r\u001faccepted_source_program\u001f00000000:00000000",
+          "r\u001faccepted_source_program\u001f00000000:00000004",
+          "r\u001faccepted_source_program\u001f00000000:00000008",
+          "r\u001faccepted_source_program\u001f00000000:0000000c",
+          "r\u001faccepted_source_program\u001f00000000:00000010",
+          "r\u001faccepted_source_program\u001f00000000:00000014",
+          "r\u001faccepted_source_program\u001f00000000:00000016",
+          "r\u001faccepted_source_program\u001f00000000:00000018",
+          "r\u001faccepted_source_program\u001f00000000:0000001c",
+          "r\u001faccepted_source_program\u001f00000000:0000001e",
+          "r\u001faccepted_source_program\u001f00000000:00000026",
+          "r\u001faccepted_source_program\u001f00000000:0000002a",
+          "r\u001fappend_coverage\u001f$",
+          "r\u001fdefinitions/labels\u001f16d28e8eb11f4b425234bd67b7ac71c16d4278df87a27045069873e798bbb6dd",
+          "r\u001fdefinitions/labels\u001fcbebdae2c575af21c1c7d672ca07e59a1952e38ddf7b6ac1e58ed458f83fb7fb",
+          "r\u001fpolicy/data_block_layouts\u001fl:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fn:7461696c5f7265636f7264|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001ft:50616972|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fx:00000000:00000026|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fx:00000000:00000027|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fx:00000000:00000028|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fx:00000000:00000029|l:7461696c",
+          "r\u001fpolicy/seeded_entities\u001fe:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fn:7461696c5f7265636f7264|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001ft:50616972|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fx:00000000:00000026|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fx:00000000:00000027|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fx:00000000:00000028|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fx:00000000:00000029|e:00000000:00000026:00000002b:64617461",
+          "r\u001fsource_dependencies\u001f$",
+          "r\u001fsource_globals/declarations\u001fn:6162735f305f3030303031303236|d:s:00000000:00000026",
+          "r\u001fsource_globals/declarations\u001fn:7461696c5f7265636f7264|d:s:00000000:00000026",
+          "r\u001fsource_globals/labels\u001f00000000:00000026",
+          "r\u001fsource_policy_inputs\u001f$",
+          "r\u001fsource_type_inputs/Other\u001f$",
+          "r\u001fsource_type_inputs/Pair\u001f$"
+        ],
+        "first_actual_key": "binding_program",
+        "same_function_called": true
+      },
+      "fixture_payload_sha256": "ef3405c14402444ed676ff9bd08f516adbd5a42b1d197f784b1e139ba7d0e060",
+      "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+      "reason": "ContractFailure: independent semantic owners still hit the conservative whole-subject read set",
+      "status": "fail"
+    },
+    "baseline_scope": "Only framework/tests/contracts/public knowledge archived to disposable directory, fresh public fixture via same normal server; no existing store or target copied.",
+    "boundary": "Full-owner data binding changes source_names complete -> unknown. Whole-owner accepted parent proof refuses the original result after real independent foreground work. A producer-qualified affected physical-binding claim/output contract is needed; do not weaken unknown or permit stale whole-owner publication.",
+    "candidate": {
+      "evidence": {
+        "analysis_scope": "whole accepted CFG",
+        "background_error": "semantic propagation: dependency_conflict: current semantic definitions changed (accepted owner semantic inputs); refresh and retry",
+        "background_outcome": "conflict",
+        "busy_rejection_is_dependency_proof": false,
+        "changed_components": [
+          "accepted owner semantic inputs"
+        ],
+        "discarded_work": 1,
+        "foreground_before_release": true,
+        "foreground_native_work": {
+          "control_discovery_seconds": 0.000179,
+          "control_read_proof_passes": 1,
+          "listing_rows_built": 0,
+          "native_runs": 1,
+          "scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+          "seconds": 0.2082704599997669,
+          "solver_visit_count": "not_exposed",
+          "source_text_bytes": 0,
+          "subject_accepted_instructions": 9
+        },
+        "native_invocations_before_release": 2,
+        "overlapping_owner": false,
+        "retried_work": 0,
+        "useful_overlap_seconds": 1.4833513320008933
+      },
+      "first_actual_mismatch": {
+        "changed_keys": [
+          "binding_program",
+          "consumers\u001f18da1b54dc3249b186fa8cd09723a92f\u001f00000000:00000004",
+          "consumers\u001f31d6ece8263443ab9d51f4ef8491a442\u001f00000000:00000010",
+          "consumers\u001f3cc96e1239fb492cbb91602dfec02b50\u001f00000000:00000000",
+          "consumers\u001fff438d6eed824ce9b2a08dd73ad8b864\u001f00000000:00000008",
+          "g\u001fdefinitions/labels",
+          "g\u001fpolicy/data_block_layouts",
+          "g\u001fpolicy/seeded_entities",
+          "namespace\u001fabs_0_00001026",
+          "namespace\u001ftail_record",
+          "o\u001fdefinitions/labels",
+          "o\u001fpolicy/seeded_entities",
+          "r\u001faccepted_source_dependencies\u001f00000000:00000004",
+          "r\u001faccepted_source_dependencies\u001f00000000:0000000c",
+          "r\u001faccepted_source_program\u001f00000000:00000000",
+          "r\u001faccepted_source_program\u001f00000000:00000004",
+          "r\u001faccepted_source_program\u001f00000000:00000008",
+          "r\u001faccepted_source_program\u001f00000000:0000000c",
+          "r\u001faccepted_source_program\u001f00000000:00000010",
+          "r\u001faccepted_source_program\u001f00000000:00000014",
+          "r\u001faccepted_source_program\u001f00000000:00000016",
+          "r\u001faccepted_source_program\u001f00000000:00000018",
+          "r\u001faccepted_source_program\u001f00000000:0000001c",
+          "r\u001faccepted_source_program\u001f00000000:0000001e",
+          "r\u001faccepted_source_program\u001f00000000:00000026",
+          "r\u001faccepted_source_program\u001f00000000:0000002a",
+          "r\u001fappend_coverage\u001f$",
+          "r\u001fdefinitions/labels\u001f16d28e8eb11f4b425234bd67b7ac71c16d4278df87a27045069873e798bbb6dd",
+          "r\u001fdefinitions/labels\u001fcbebdae2c575af21c1c7d672ca07e59a1952e38ddf7b6ac1e58ed458f83fb7fb",
+          "r\u001fpolicy/data_block_layouts\u001fl:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fn:7461696c5f7265636f7264|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001ft:50616972|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fx:00000000:00000026|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fx:00000000:00000027|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fx:00000000:00000028|l:7461696c",
+          "r\u001fpolicy/data_block_layouts\u001fx:00000000:00000029|l:7461696c",
+          "r\u001fpolicy/seeded_entities\u001fe:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fn:7461696c5f7265636f7264|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001ft:50616972|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fx:00000000:00000026|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fx:00000000:00000027|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fx:00000000:00000028|e:00000000:00000026:00000002b:64617461",
+          "r\u001fpolicy/seeded_entities\u001fx:00000000:00000029|e:00000000:00000026:00000002b:64617461",
+          "r\u001fsource_dependencies\u001f$",
+          "r\u001fsource_globals/declarations\u001fn:6162735f305f3030303031303236|d:s:00000000:00000026",
+          "r\u001fsource_globals/declarations\u001fn:7461696c5f7265636f7264|d:s:00000000:00000026",
+          "r\u001fsource_globals/labels\u001f00000000:00000026",
+          "r\u001fsource_policy_inputs\u001f$",
+          "r\u001fsource_type_inputs/Other\u001f$",
+          "r\u001fsource_type_inputs/Pair\u001f$"
+        ],
+        "first_actual_key": "binding_program",
+        "first_after": {
+          "imports": "owner-qualified",
+          "runtime_references": "complete_empty",
+          "schema": "accepted-binding-program-v1",
+          "source_names": "unknown"
+        },
+        "first_before": {
+          "imports": "owner-qualified",
+          "runtime_references": "complete_empty",
+          "schema": "accepted-binding-program-v1",
+          "source_names": "complete"
+        },
+        "same_function_called": true
+      },
+      "fixture_payload_sha256": "ef3405c14402444ed676ff9bd08f516adbd5a42b1d197f784b1e139ba7d0e060",
+      "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+      "reason": "ContractFailure: independent semantic owners still hit the conservative whole-subject read set",
+      "status": "fail"
+    },
+    "classification": "pre-existing at immediate parent, despite historical green at 3880dbf2; not a new diff regression",
+    "current_source": "2db770d9",
+    "fixture_hashes_match": true,
+    "no_full_suite_rerun_for_diagnosis": true,
+    "parent_source": "769e3d85",
+    "same_engine": "bd7b56f757fa7417b847bdec5261c37d7fb7c83478cb8016bc3f3cfc435d09b6"
+  },
+  "missing_admission_negative": {
+    "source": "2db770d9",
+    "tests": [
+      {
+        "properties": {},
+        "seconds": 1.512,
+        "status": "pass",
+        "test": "tests.test_restore_owned_source_diff::test_missing_attribution_admission_refuses_without_scanning_old_families"
+      }
+    ]
+  },
+  "normal_red": {
+    "cases": 2,
+    "file": "/tmp/restore-owned-diff-red.xml",
+    "first_assertion": "operands is empty; full result contains Pair_second -> Pair_updated at offset 6"
+  },
+  "ownership_and_lifetime": {
+    "cost": "One interval contributes at most 64 dyadic coordinates over 32-bit source space; a point makes 33 bounded range selections per root. Actual routed ancestors are charged. This introduces persisted admission/proof metadata; no zero-cost or flat-total claim.",
+    "payload": "Existing immutable per-operation store values remain owned by its frame; binding resolution still copies selected cells to restore spelling. Source units, expression dictionaries and API response serialization remain real copies. Native buffers and solver are unchanged.",
+    "root_comparison": "AcceptedSourceDelta belongs to one operation frame and exact before/after physical pins. The existing append tree yields changed keys once; no payload is opened by that traversal.",
+    "routine_ownership": "Existing routine_index dyadic cells are emitted by full raw boundaries or their selected generation into the same root. The publisher seals replacement/retraction. Compact geometry is cold-proof-independent, but is not permission to solve. Unknown/incompatible/absent proofs do not become complete-empty; attribution remains unassigned or missing admission refuses.",
+    "semantic_selection": "Changed cells plus the union of old/new declaration and label consumers. Reverse routes are checked against the same native-owned source slots used by incoming queries. Missing source/subject/slot refuses.",
+    "unmeasured": "Python live/peak/reserved memory and hardware cache effects are not measured; no locality or latency claim."
+  },
+  "preflight": {
+    "errors": [],
+    "head": "2db770d9",
+    "inputs": {
+      "boot_rom": {
+        "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+        "size": 524288
+      },
+      "executable": {
+        "sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+        "size": 99123512
+      }
+    },
+    "scope": "Reviewed machine identities and actual vasm launch only; no machine execution credit.",
+    "status": "available",
+    "vasm": {
+      "launch_path": "${ROOT}/tools/vasmm68k_mot.exe",
+      "resolved": "${VERIFIED_VASM}",
+      "returncode": 0,
+      "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825"
+    }
+  },
+  "recovery": {
+    "excluded": "stdin-based live driver failed multiprocessing cold startup; no evidence credited. Broad save/status read-set assertion was scoped to actual diff obligations while total operation cost remained measured. The first interval mutation targeted an untouched route; corrected to the consumed coordinate.",
+    "no_budgets_changed": true,
+    "no_new_timing_claim": true
+  },
+  "remaining_decision": "Keep current equality diagnostics red and hard index cap qualified only in measured lane. Next semantic subsystem is complete physical binding/alias participant ownership, not another diff/index tuning pass. Canonical aliases and deleted-manifest frozen input custody/overlap remain distinct.",
+  "remaining_failures": [
+    {
+      "case": "references",
+      "classification": "admission_producer_coverage_prerequisite; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage"
+    },
+    {
+      "case": "frozen_verification_overlap",
+      "classification": "reproduced_product_requirement",
+      "exact_first_failure": "AssertionError: old receipt refusal did not identify stale proof (unsupported review is not evidence)"
+    },
+    {
+      "case": "disk_set_replacement",
+      "classification": "reproduced_product_requirement",
+      "exact_first_failure": "AssertionError: normal disk state lacks the exact linked-view owner/offset mapping"
+    },
+    {
+      "case": "concurrent_semantic_independent",
+      "classification": "reproduced_product_requirement",
+      "exact_first_failure": "ContractFailure: independent semantic owners still hit the conservative whole-subject read set"
+    },
+    {
+      "case": "disk_work_scale",
+      "classification": "reproduced_product_requirement",
+      "exact_first_failure": "ContractFailure: disk ordinary work scales with unrelated input"
+    },
+    {
+      "case": "disk_data_owner",
+      "classification": "reproduced_product_requirement",
+      "exact_first_failure": "OperationRefusal: semantic propagation: invalid or wrong-owner authored type subject"
+    },
+    {
+      "case": "retained_source_assets",
+      "classification": "admission_producer_coverage_prerequisite; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage"
+    },
+    {
+      "case": "retained_output_policy",
+      "classification": "admission_producer_coverage_prerequisite; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage"
+    },
+    {
+      "case": "retained_member_input",
+      "classification": "unsupported_consumer_or_writer_contract; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: inspect: append requires an accepted canonical owner"
+    },
+    {
+      "case": "live_working_session",
+      "classification": "diagnostic_exact_work_equality; functional_diff_assertions_pass",
+      "exact_first_failure": "ContractFailure: combined live working session remains unqualified"
+    },
+    {
+      "case": "retained_export_transport",
+      "classification": "admission_producer_coverage_prerequisite; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage"
+    },
+    {
+      "case": "disk_record_ranges",
+      "classification": "unsupported_consumer_or_writer_contract; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: inspect: append requires an accepted canonical owner"
+    },
+    {
+      "case": "portable_review_notes",
+      "classification": "unsupported_consumer_or_writer_contract; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: interpret: append intent has no owned semantic generation; no storage fallback"
+    },
+    {
+      "case": "retained_string_selections",
+      "classification": "admission_producer_coverage_prerequisite; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage"
+    },
+    {
+      "case": "retained_asset_pointer_selections",
+      "classification": "admission_producer_coverage_prerequisite; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage"
+    },
+    {
+      "case": "retained_atomic_reviews",
+      "classification": "unsupported_consumer_or_writer_contract; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: review_batch: append fixture operation unsupported; no storage fallback: review_batch"
+    },
+    {
+      "case": "retained_local_scope_plans",
+      "classification": "admission_producer_coverage_prerequisite; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: state: accepted native source producer requires wider imports"
+    },
+    {
+      "case": "retained_frozen_build",
+      "classification": "reproduced_product_requirement",
+      "exact_first_failure": "OperationRefusal: build: [Errno 2] No such file or directory: '${ROOT}/targets/${TARGET}/manifest.json'"
+    },
+    {
+      "case": "retained_allocation_plan",
+      "classification": "admission_producer_coverage_prerequisite; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage"
+    },
+    {
+      "case": "native_evidence_operations",
+      "classification": "unsupported_consumer_or_writer_contract; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: behaviour: append fixture operation unsupported; no storage fallback: behaviour"
+    },
+    {
+      "case": "legacy_publication_consumers",
+      "classification": "unsupported_consumer_or_writer_contract; later_assertions_unexecuted",
+      "exact_first_failure": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history"
+    },
+    {
+      "case": "authored_predicate_review",
+      "classification": "unsupported_consumer_or_writer_contract; later_assertions_unexecuted",
+      "exact_first_failure": "AssertionError: normal behaviour endpoint must return an actual evaluation receipt before authored review: {'error': 'append fixture operation unsupported; no storage fallback: behaviour', 'ok': False, 'web_app_contract_version': 2}"
+    },
+    {
+      "case": "machine_probe_raw",
+      "classification": "unsupported_probe_endpoint; execution_unverified",
+      "exact_first_failure": "AssertionError: wrong refusal: probe: append fixture operation unsupported; no storage fallback: probe"
+    },
+    {
+      "case": "machine_probe_disk",
+      "classification": "setup_canonical_selector_before_probe; execution_unverified",
+      "exact_first_failure": "OperationRefusal: state: append fixture requires an exact canonical member_id"
+    }
+  ],
+  "retired": "Append semantic diff no longer selects source solely by changed source-cell bytes or enumerates every family for changed_components. Incoming references and diff use the same source-consumer verifier. Legacy component readers remain for their existing scope; no old-store access or migration is implemented.",
+  "runtime": "2db770d9",
+  "schema": "restore-owned-semantic-diff-v1",
+  "scope": "fresh disposable public/synthetic append opt-in; no existing stores, migration, production defaults, authority, targets/private media, FOFT or merge",
+  "unchanged_hard_caps": [
+    {
+      "code": 0,
+      "disk": false,
+      "owners": 0,
+      "types": 0,
+      "unrelated": [],
+      "violations": [],
+      "whole_operation_work": {
+        "budget_index_hash_bytes": 347292,
+        "budget_index_hash_bytes_under_lock": 65349,
+        "budget_index_parse_bytes": 125889,
+        "budget_index_written_bytes": 11383,
+        "budget_point_routes": 320,
+        "budget_range_routes": 129,
+        "filesystem_directory_syncs": 1,
+        "filesystem_file_syncs": 2,
+        "index_node_lookups": 2569,
+        "object_hash_bytes": 430279,
+        "object_json_bytes_parsed": 56345
+      }
+    },
+    {
+      "code": 64,
+      "disk": false,
+      "owners": 0,
+      "types": 0,
+      "unrelated": [],
+      "violations": [],
+      "whole_operation_work": {
+        "budget_index_hash_bytes": 416988,
+        "budget_index_hash_bytes_under_lock": 77167,
+        "budget_index_parse_bytes": 154828,
+        "budget_index_written_bytes": 11383,
+        "budget_point_routes": 320,
+        "budget_range_routes": 129,
+        "filesystem_directory_syncs": 1,
+        "filesystem_file_syncs": 2,
+        "index_node_lookups": 2643,
+        "object_hash_bytes": 499992,
+        "object_json_bytes_parsed": 56408
+      }
+    },
+    {
+      "code": 0,
+      "disk": false,
+      "owners": 0,
+      "types": 16,
+      "unrelated": [],
+      "violations": [],
+      "whole_operation_work": {
+        "budget_index_hash_bytes": 369606,
+        "budget_index_hash_bytes_under_lock": 68931,
+        "budget_index_parse_bytes": 134074,
+        "budget_index_written_bytes": 12564,
+        "budget_point_routes": 320,
+        "budget_range_routes": 129,
+        "filesystem_directory_syncs": 1,
+        "filesystem_file_syncs": 2,
+        "index_node_lookups": 2602,
+        "object_hash_bytes": 452593,
+        "object_json_bytes_parsed": 56357
+      }
+    },
+    {
+      "code": 0,
+      "disk": true,
+      "owners": 0,
+      "types": 0,
+      "unrelated": [],
+      "violations": [],
+      "whole_operation_work": {
+        "budget_index_hash_bytes": 361733,
+        "budget_index_hash_bytes_under_lock": 62339,
+        "budget_index_parse_bytes": 137214,
+        "budget_index_written_bytes": 10706,
+        "budget_point_routes": 401,
+        "budget_range_routes": 139,
+        "filesystem_directory_syncs": 1,
+        "filesystem_file_syncs": 2,
+        "index_node_lookups": 3257,
+        "object_hash_bytes": 442404,
+        "object_json_bytes_parsed": 64502
+      }
+    },
+    {
+      "code": 64,
+      "disk": true,
+      "owners": 0,
+      "types": 0,
+      "unrelated": [],
+      "violations": [],
+      "whole_operation_work": {
+        "budget_index_hash_bytes": 431413,
+        "budget_index_hash_bytes_under_lock": 73966,
+        "budget_index_parse_bytes": 166240,
+        "budget_index_written_bytes": 10707,
+        "budget_point_routes": 401,
+        "budget_range_routes": 139,
+        "filesystem_directory_syncs": 1,
+        "filesystem_file_syncs": 2,
+        "index_node_lookups": 3335,
+        "object_hash_bytes": 512101,
+        "object_json_bytes_parsed": 64574
+      }
+    },
+    {
+      "code": 0,
+      "disk": true,
+      "owners": 64,
+      "types": 0,
+      "unrelated": [],
+      "violations": [],
+      "whole_operation_work": {
+        "budget_index_hash_bytes": 443187,
+        "budget_index_hash_bytes_under_lock": 63173,
+        "budget_index_parse_bytes": 177484,
+        "budget_index_written_bytes": 10786,
+        "budget_point_routes": 401,
+        "budget_range_routes": 139,
+        "filesystem_directory_syncs": 1,
+        "filesystem_file_syncs": 2,
+        "index_node_lookups": 3265,
+        "object_hash_bytes": 523858,
+        "object_json_bytes_parsed": 100212
+      }
+    }
+  ]
+}

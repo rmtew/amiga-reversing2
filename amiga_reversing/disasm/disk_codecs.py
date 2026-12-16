@@ -67,46 +67,73 @@ class ByteRanges:
     clip_coverage = staticmethod(clip_coverage)
 
     @staticmethod
-    def extract(image, recipe, *, project_root):
+    def validate_definition(recipe, image_size):
+        """Validate portable recipe facts without retaining or reading payload."""
+        def identity(value):
+            return (isinstance(value, str) and len(value) == 64
+                    and all(c in "0123456789abcdef" for c in value))
+
         if (
-            set(recipe) != {"kind", "image_sha256", "actions"}
+            not isinstance(recipe, dict)
+            or set(recipe) != {"kind", "image_sha256", "actions"}
             or recipe["kind"] != "byte_ranges"
-            or digest(image) != recipe["image_sha256"]
+            or not identity(recipe["image_sha256"])
+            or type(image_size) is not int or image_size <= 0
             or not isinstance(recipe["actions"], list)
             or not 1 <= len(recipe["actions"]) <= 256
         ):
             raise ValueError("invalid byte-range recipe or media identity")
-        outputs = {}
+        names = set()
         for a in recipe["actions"]:
             if (
-                set(a) != {"file", "size", "sha256", "spans"}
+                not isinstance(a, dict)
+                or set(a) != {"file", "size", "sha256", "spans"}
                 or not isinstance(a["file"], str)
-                or a["file"] in outputs
+                or not a["file"] or a["file"] in names
+                or not identity(a["sha256"])
                 or type(a["size"]) is not int
                 or a["size"] <= 0
                 or not isinstance(a["spans"], list)
                 or not 1 <= len(a["spans"]) <= 256
             ):
                 raise ValueError("invalid byte-range resource")
-            chunks, used = [], []
+            names.add(a["file"])
+            used = []
             for span in a["spans"]:
-                if set(span) != {"offset", "length"}:
+                if not isinstance(span, dict) or set(span) != {"offset", "length"}:
                     raise ValueError("invalid byte-range span")
                 at, size = span["offset"], span["length"]
                 if (
-                    type(at) is not int
-                    or type(size) is not int
-                    or not 0 <= at < at + size <= len(image)
+                    type(at) is not int or type(size) is not int
+                    or not 0 <= at < at + size <= image_size
                     or any(max(at, x) < min(at + size, y) for x, y in used)
                 ):
                     raise ValueError("overlapping or out-of-bounds byte range")
-                chunks.append(image[at : at + size])
                 used.append((at, at + size))
-            data = b"".join(chunks)
-            if len(data) != a["size"] or digest(data) != a["sha256"]:
-                raise ValueError("byte-range resource identity differs")
-            outputs[a["file"]] = data
+            if sum(y - x for x, y in used) != a["size"]:
+                raise ValueError("byte-range resource extent differs")
+
+    @classmethod
+    def extract(cls, image, recipe, *, project_root):
+        cls.validate_definition(recipe, len(image))
+        if digest(image) != recipe["image_sha256"]:
+            raise ValueError("invalid byte-range recipe or media identity")
+        outputs = {a['file']:cls.extract_action(lambda at,size:image[at:at+size],
+            recipe,a,image_size=len(image),project_root=project_root) for a in recipe['actions']}
         return {"kind": "byte_range_extraction", "image_sha256": digest(image)}, outputs
+
+    @classmethod
+    def extract_action(cls, read, recipe, action, *, image_size, project_root):
+        """One authenticated recipe action; same span/hash semantics as full extraction.
+
+        The caller authenticates the image separately. This does not certify
+        whole-media identity from a member hash or invent filesystem coverage.
+        """
+        cls.validate_definition({**recipe,'actions':[action]}, image_size)
+        data=b''.join(read(s['offset'],s['length']) for s in action['spans'])
+        if len(data)!=action['size'] or digest(data)!=action['sha256']:
+            raise ValueError('byte-range resource identity differs')
+        return data
 
     @classmethod
     def rebuild(cls, image, recipe, outputs, *, project_root):

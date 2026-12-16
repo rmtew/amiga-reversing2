@@ -19,7 +19,7 @@ function restorationFacts(items) {
   return items.map((item, index) => `<details class="restoration-fact"><summary>
     ${Number.isInteger(item.section_index) && Number.isFinite(item.source_offset) ? `<button type="button" data-restore-inspect="${index}">s${item.section_index}:$${item.source_offset.toString(16)}</button>` : ""}
     ${escapeHtml(item.name || item.symbol || item.text || item.interpretation?.question || item.kind || item.action_id || "Evidence")}
-    ${item.action_id ? `<button type="button" data-restore-review="${escapeHtml(item.action_id)}">Review this action</button>` : ""}
+    ${item.action_id && item.reviewable !== false ? `<button type="button" data-restore-review="${escapeHtml(item.action_id)}">Review this action</button>` : ""}
     ${item.status ? `<span class="project-badge">${escapeHtml(item.status)}${item.status === "accepted" && item.verification_current === false ? " · needs reverification" : ""}</span>` : ""}
     </summary><dl>${Object.entries(item).map(([key, value]) => `<dt>${escapeHtml(key.replaceAll("_", " "))}</dt><dd>${escapeHtml(restorationValue(value))}</dd>`).join("")}</dl></details>`).join("");
 }
@@ -36,6 +36,9 @@ async function restorationRun(operation, parameters = {}) {
     throw new Error("Restore is unavailable while another operation is running.");
   }
   const scope = panel.querySelector("#restoration-scope");
+  if (operation === "history" && restorationView.authority?.startsWith("current_definitions")) {
+    parameters = {...parameters, mode: "legacy_audit"};
+  }
   if (operation !== "state" && scope) {
     const mode = scope.querySelector?.("#restoration-input-mode")?.value || "media";
     const memberPath = scope.querySelector?.("#restoration-member-path")?.value.trim();
@@ -62,6 +65,7 @@ async function restorationRun(operation, parameters = {}) {
       panel.querySelector("#restoration-verification").textContent = "";
     }
     restorationView.revision = result.revision || restorationView.revision;
+    restorationView.authority = result.authority || restorationView.authority;
     const revision = document.getElementById("restoration-revision");
     if (revision) revision.textContent = `Revision ${String(restorationView.revision || "pending").slice(0, 12)}`;
     restorationMessage((result.unknowns || []).map(restorationValue).join(" · ") || "Ready");
@@ -79,6 +83,7 @@ async function openRestorationPanel(memberId = null) {
   document.getElementById("restoration-panel")?.remove();
   restorationView.project = state.project;
   restorationView.revision = null;
+  restorationView.authority = null;
   restorationView.inspected = null;
   restorationView.member = null;
   restorationView.query = null;

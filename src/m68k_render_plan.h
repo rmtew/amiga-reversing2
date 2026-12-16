@@ -3,6 +3,7 @@
 
 #include "m68k_diagnostics.h"
 #include "m68k_ir.h"
+#include "m68k_fact_ir.h"
 
 #include <stddef.h>
 #include <stdint.h>
@@ -100,6 +101,9 @@ typedef struct M68kRenderPlannedDeclaration {
   uint8_t emits_header_text;
   /* Canonical layout declaration ownership, zero when unrelated. */
   uint16_t layout_region_index_plus_one;
+  /* Authenticated nominal producer identity, independent of spelling. */
+  uint16_t nominal_type_plus_one;
+  uint32_t nominal_field_plus_one; /* zero denotes SIZEOF; otherwise byte offset+1 */
   char name[96];
   char expression[96];
 } M68kRenderPlannedDeclaration;
@@ -194,7 +198,34 @@ typedef struct M68kRenderPlanRow {
 
 typedef int (*M68kRenderTransientRowSink)(const M68kRenderPlanRow *row, void *user);
 
+/* Typed statement bodies, recorded by the existing selection producer before
+ * formatting. Compact hot spans index sparse value-only semantic payloads.
+ * No original bytes, text, source-section pointers or callback lifetime escape. */
+typedef struct M68kSourceBodyCell {
+  uint32_t section_index, source_offset, source_size;
+  uint32_t owner_plus_one, relocation_plus_one;
+  uint8_t kind;
+} M68kSourceBodyCell;
+typedef struct M68kSourceBodySet {
+  M68kSourceBodyCell *cells;
+  size_t count, capacity;
+  M68kAnalysisStructuredDataItem *owners;
+  size_t owner_count, owner_capacity;
+  M68kFact *relocations;
+  size_t relocation_count, relocation_capacity;
+  uint32_t section_index, start, end;
+  uint8_t complete;
+} M68kSourceBodySet;
+void m68k_source_bodies_destroy(M68kSourceBodySet *);
+int m68k_source_bodies_append(M68kSourceBodySet *,uint8_t,uint32_t,uint32_t,uint32_t,
+  const M68kAnalysisStructuredDataItem *,const M68kFact *);
+int m68k_source_bodies_copy(M68kSourceBodySet *,const M68kSourceBodySet *);
+size_t m68k_source_bodies_owned_bytes(const M68kSourceBodySet *);
+
 typedef struct M68kRenderPlan {
+  /* Opt-in admission capture: named base slots/groups/defaults, never rows. */
+  char *accepted_base_layout_json;
+  M68kSourceBodySet source_bodies;
   M68kRenderPlanRow *rows;
   /* Append operations own this arena.  A published plan owns only arena. */
   Arena *builder_arena;
@@ -207,6 +238,7 @@ typedef struct M68kRenderPlan {
   M68kRenderPlannedExpression *expressions;
   size_t expression_count;
   size_t expression_capacity;
+  struct M68kRenderExpressionIndexEntry *expression_index;
   M68kRenderPlannedDeclaration *declarations;
   size_t declaration_count;
   size_t declaration_capacity;
@@ -251,11 +283,17 @@ typedef struct M68kRenderPlanRowBuilder {
 typedef int (*M68kRenderPlanLineVisitor)(const M68kRenderPlanRow *row, uint32_t subline, uint32_t line,
   const char *line_start, size_t line_length, void *user);
 
+int m68k_render_plan_set_base_layout_definition(M68kRenderPlan *plan, const char *json);
 void m68k_render_plan_init(M68kRenderPlan *plan);
 void m68k_render_plan_destroy(M68kRenderPlan *plan);
+/* Owned requested heap, excluding the caller-owned plan struct. SIZE_MAX on overflow. */
+size_t m68k_render_plan_owned_requested_bytes(const M68kRenderPlan *plan);
 void m68k_render_plan_move(M68kRenderPlan *dest, M68kRenderPlan *src);
 /* Publish a plan with exact-size arrays and independently-owned row text. */
 int m68k_render_plan_finalize(M68kRenderPlan *plan);
+int m68k_render_plan_index_expressions(M68kRenderPlan *plan);
+/* Copy already-admitted definitions, not a raw definition admission API. */
+int m68k_render_plan_copy_accepted_definitions(M68kRenderPlan *dest, const M68kRenderPlan *src);
 int m68k_render_plan_append_expression(M68kRenderPlan *plan,
   const M68kRenderPlannedExpression *expression);
 const M68kRenderPlannedExpression *m68k_render_plan_find_expression(const M68kRenderPlan *plan,

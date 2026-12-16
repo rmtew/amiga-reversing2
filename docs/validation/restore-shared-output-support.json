@@ -1,0 +1,1135 @@
+{
+  "schema": "restore-shared-output-support-v1",
+  "baseline": "5ec520b0380254babbe5b33725798a69ca1a3828",
+  "engine_sha256": "d10fb6ab44ddaa4bf60bd62695f803d298cac99602f354dbec1e098909014a1c",
+  "contract_status": "red: native advisory provenance is not a producer support set",
+  "fast_save_enabled": false,
+  "authority_changed": false,
+  "solver_transfer_changed": false,
+  "production_change": "Preserve existing native provenance loss flags in optional current cell observations. No transfer history, support-owner guesses, new analyzer, cache or log.",
+  "build": {
+    "compilations": 1,
+    "translation_units": 1,
+    "seconds": 16.610393278999254,
+    "timing": "Measured make wall clock; one existing C translation unit plus link. Initial /usr/bin/time command unavailable; no compilation ran in that failed wrapper."
+  },
+  "red": {
+    "passed": 0,
+    "failed": 1,
+    "seconds": 4.3,
+    "reason": "Reached actual symbolic operand and recovered typed fact; persisted cell observation omitted native provenance loss."
+  },
+  "base_qualification": {
+    "passed": 1,
+    "seconds": 27.88,
+    "command": "PYTHONPATH=. python -m pytest tests/test_restore_caller_session.py -k 'shared_storage_output and 0-0' -q",
+    "scope": "Eight distinct saved/restored states; clean oracle reused for derived fact export, fresh reopen, exact inverse."
+  },
+  "final_qualification": {
+    "passed": 17,
+    "seconds": 85.72,
+    "command": "PYTHONPATH=. python -m pytest 'tests/test_restore_caller_session.py::test_shared_storage_output_has_no_guessed_single_producer[32-0]' 'tests/test_restore_caller_session.py::test_shared_storage_output_has_no_guessed_single_producer[0-32]' tests/test_definition_call_boundaries.py tests/test_definition_mixed_batches.py::test_semantic_observation_withdrawal_preserves_unaffected_sites -q",
+    "scope": "Two independently scaled eight-state sequences, all 14 call-boundary/origin/alias/compatibility controls, observation withdrawal."
+  },
+  "compatibility_before_native_rebuild": {
+    "passed": 14,
+    "seconds": 2.95,
+    "scope": "Disjoint composition, real conflicting refusal, fresh component reopen and exact inverse; original origin/alias checks retained."
+  },
+  "observer_repairs": [
+    {
+      "seconds": 2.83,
+      "reason": "Some global expression rows have no source coordinate; filter explicitly with get."
+    },
+    {
+      "seconds": 2.81,
+      "reason": "Expression metadata uses existing ordered buckets, not fabricated start/end extents; use its canonical codec."
+    },
+    {
+      "seconds": 4.87,
+      "reason": "Seed removal requires the actual catalog assertion ID; use existing deterministic catalog payload codec rather than address/register shorthand."
+    }
+  ],
+  "cases": [
+    {
+      "case": "test_shared_storage_output_has_no_guessed_single_producer[0-0]",
+      "states": [
+        {
+          "stage": "two_producers",
+          "revision": "ac4b84771a1f7090840f42d6484866406f49a920c229032b953c0a19f00266cc",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 84,
+            "size": 4,
+            "selection_sha256": "53f4c84592f1472529a040f13a8809674431ba94d94f341a60dbc1ea4815aa22",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 84
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2680
+        },
+        {
+          "stage": "removed_A0",
+          "revision": "328d666ba9dac248aa334fed13fa258a0bcab879bac983f6d6e87b4d7079e25f",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 84,
+            "size": 4,
+            "selection_sha256": "03682592d4ae88f23f241c3b7cb6902f771546701cc86bede0a6f54c810b75e1",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2513
+        },
+        {
+          "stage": "restored_A0",
+          "revision": "ac4b84771a1f7090840f42d6484866406f49a920c229032b953c0a19f00266cc",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 84,
+            "size": 4,
+            "selection_sha256": "53f4c84592f1472529a040f13a8809674431ba94d94f341a60dbc1ea4815aa22",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 84
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2680
+        },
+        {
+          "stage": "removed_A1",
+          "revision": "43d082c4617e6b5d4a73f060e781b9650e5bc3a0833e5130a3c1263e74c30eaa",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 84,
+            "size": 4,
+            "selection_sha256": "03682592d4ae88f23f241c3b7cb6902f771546701cc86bede0a6f54c810b75e1",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2513
+        },
+        {
+          "stage": "restored_A1",
+          "revision": "ac4b84771a1f7090840f42d6484866406f49a920c229032b953c0a19f00266cc",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 84,
+            "size": 4,
+            "selection_sha256": "53f4c84592f1472529a040f13a8809674431ba94d94f341a60dbc1ea4815aa22",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 84
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2680
+        },
+        {
+          "stage": "replaced_A1",
+          "revision": "80007a3d44af2e4ce91f6d601e24a4373580c840a8dbfdb64e69075f8834664c",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 84,
+            "size": 4,
+            "selection_sha256": "03682592d4ae88f23f241c3b7cb6902f771546701cc86bede0a6f54c810b75e1",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2513
+        },
+        {
+          "stage": "unknown_escape",
+          "revision": "8433db3a7eb40093fd8c003431e5071712a9f0eb54931ff485456df3f4475ef2",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 84,
+            "size": 4,
+            "selection_sha256": "03682592d4ae88f23f241c3b7cb6902f771546701cc86bede0a6f54c810b75e1",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2513
+        },
+        {
+          "stage": "restored_exact",
+          "revision": "ac4b84771a1f7090840f42d6484866406f49a920c229032b953c0a19f00266cc",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 84,
+            "size": 4,
+            "selection_sha256": "53f4c84592f1472529a040f13a8809674431ba94d94f341a60dbc1ea4815aa22",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 84
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2680
+        }
+      ],
+      "initial_trace": {
+        "stage": "two_producers",
+        "revision": "ac4b84771a1f7090840f42d6484866406f49a920c229032b953c0a19f00266cc",
+        "expected_symbolic": true,
+        "load": {
+          "consumer": 80,
+          "section": 0,
+          "operand": 0,
+          "access": "read",
+          "width": 4,
+          "domain": "physical_bus",
+          "application_displacement": 0,
+          "value_available": true,
+          "value_producer": 0,
+          "spans": [
+            [
+              4138,
+              4142
+            ]
+          ],
+          "invalidates": "not_a_write",
+          "complete_for_retraction": false,
+          "provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          }
+        },
+        "persisted_components": {
+          "source_selections": [
+            {
+              "sha256": "fbb1cba1921d12ea7d1e84d05f59b24470bac73b43dd748efdfc2bfc9ca001b9",
+              "size": 654
+            }
+          ],
+          "source_globals/expressions": [
+            {
+              "sha256": "07a2f9297c2d81dff22591412fe29722cef9e16a0789aef22768ea8b8a1b00a7",
+              "size": 2088
+            }
+          ],
+          "source_dependency_rows": [
+            {
+              "sha256": "ca7f9b4d27aebceca46ac178f82175365f5ef6d8353dcb5059333e661749c270",
+              "size": 1497
+            }
+          ]
+        },
+        "storage_observation_count": 9,
+        "storage_observation_json_bytes": 2680,
+        "whole_owner_fallback": true,
+        "output_site": {
+          "section": 0,
+          "offset": 84,
+          "size": 4,
+          "selection_sha256": "53f4c84592f1472529a040f13a8809674431ba94d94f341a60dbc1ea4815aa22",
+          "symbolic_expressions": [
+            {
+              "expression": "Pair_second",
+              "kind": 1,
+              "outcome": 1,
+              "source_offset": 84
+            }
+          ]
+        },
+        "native_derived_facts": [
+          {
+            "offset": 84,
+            "operand_index": 0,
+            "base_register": "A2",
+            "displacement": 2,
+            "base_cursor": 0,
+            "field_offset": 2,
+            "struct_size": 4,
+            "field_size": 2,
+            "root_struct_name": "Pair",
+            "owner_struct_name": "Pair",
+            "field_name": "second",
+            "field_expr": "Pair_second",
+            "inherited": 0,
+            "nested": 0,
+            "type_provenance_kind_id": 0,
+            "type_provenance_kind": "unknown",
+            "record_projection_input": {
+              "effective_displacement": 2,
+              "struct_size": 4,
+              "array_count": 0,
+              "array_index": 0,
+              "access_width": 2,
+              "memory_access": 1,
+              "enforce_row_footprint": 0,
+              "span_known": 1,
+              "provenance_truncated": 0,
+              "provenance_conflicted": 1,
+              "base_cursor": 0
+            }
+          }
+        ],
+        "persisted_derived_model_row": {
+          "section": 0,
+          "consumer": 84,
+          "register_index": 2,
+          "result_name": "Pair",
+          "resolved_type": 32768,
+          "provenance_kind": 0,
+          "producer_offset": 0
+        }
+      }
+    },
+    {
+      "case": "test_shared_storage_output_has_no_guessed_single_producer[32-0]",
+      "states": [
+        {
+          "stage": "two_producers",
+          "revision": "e0ac1b5d3ccadfa21bdffc00e786d9c53b8b9077bb9967cc26ad7247ce5629c7",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 404,
+            "size": 4,
+            "selection_sha256": "1d1fa5ad8f6fa78b941466c8cd3432fd95ccb33d63a5c98b5358f0c6fc9f70d3",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 404
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 41,
+          "storage_observation_json_bytes": 10743,
+          "provenance_json_bytes": 1077
+        },
+        {
+          "stage": "removed_A0",
+          "revision": "bdc771170e6e5f57cf5e2a42f303902ca7cefff755da34c06212965e98509b9b",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 404,
+            "size": 4,
+            "selection_sha256": "0cc0836e9dd2cc28c8544b8d0b2304d24ac5396676e303450f5fc3c9feb8b002",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 41,
+          "storage_observation_json_bytes": 10576,
+          "provenance_json_bytes": 909
+        },
+        {
+          "stage": "restored_A0",
+          "revision": "e0ac1b5d3ccadfa21bdffc00e786d9c53b8b9077bb9967cc26ad7247ce5629c7",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 404,
+            "size": 4,
+            "selection_sha256": "1d1fa5ad8f6fa78b941466c8cd3432fd95ccb33d63a5c98b5358f0c6fc9f70d3",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 404
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 41,
+          "storage_observation_json_bytes": 10743,
+          "provenance_json_bytes": 1077
+        },
+        {
+          "stage": "removed_A1",
+          "revision": "d0e738eff19ca572b42e0875a68980a0e718af1fdc2dd4b1c372ac039db7c5ee",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 404,
+            "size": 4,
+            "selection_sha256": "0cc0836e9dd2cc28c8544b8d0b2304d24ac5396676e303450f5fc3c9feb8b002",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 41,
+          "storage_observation_json_bytes": 10576,
+          "provenance_json_bytes": 909
+        },
+        {
+          "stage": "restored_A1",
+          "revision": "e0ac1b5d3ccadfa21bdffc00e786d9c53b8b9077bb9967cc26ad7247ce5629c7",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 404,
+            "size": 4,
+            "selection_sha256": "1d1fa5ad8f6fa78b941466c8cd3432fd95ccb33d63a5c98b5358f0c6fc9f70d3",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 404
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 41,
+          "storage_observation_json_bytes": 10743,
+          "provenance_json_bytes": 1077
+        },
+        {
+          "stage": "replaced_A1",
+          "revision": "87b9f859671be59f46a388a7575b2e33c90d753a7d74bcf5107d5d1a5acd3c1f",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 404,
+            "size": 4,
+            "selection_sha256": "0cc0836e9dd2cc28c8544b8d0b2304d24ac5396676e303450f5fc3c9feb8b002",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 41,
+          "storage_observation_json_bytes": 10576,
+          "provenance_json_bytes": 909
+        },
+        {
+          "stage": "unknown_escape",
+          "revision": "4455fb494015b6dd5ba97fa135ac68d6e8154cfba048db931ac49a281c9c1837",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 404,
+            "size": 4,
+            "selection_sha256": "0cc0836e9dd2cc28c8544b8d0b2304d24ac5396676e303450f5fc3c9feb8b002",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 41,
+          "storage_observation_json_bytes": 10576,
+          "provenance_json_bytes": 909
+        },
+        {
+          "stage": "restored_exact",
+          "revision": "e0ac1b5d3ccadfa21bdffc00e786d9c53b8b9077bb9967cc26ad7247ce5629c7",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 404,
+            "size": 4,
+            "selection_sha256": "1d1fa5ad8f6fa78b941466c8cd3432fd95ccb33d63a5c98b5358f0c6fc9f70d3",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 404
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 41,
+          "storage_observation_json_bytes": 10743,
+          "provenance_json_bytes": 1077
+        }
+      ],
+      "initial_trace": {
+        "stage": "two_producers",
+        "revision": "e0ac1b5d3ccadfa21bdffc00e786d9c53b8b9077bb9967cc26ad7247ce5629c7",
+        "expected_symbolic": true,
+        "load": {
+          "consumer": 400,
+          "section": 0,
+          "operand": 0,
+          "access": "read",
+          "width": 4,
+          "domain": "physical_bus",
+          "application_displacement": 0,
+          "value_available": true,
+          "value_producer": 0,
+          "spans": [
+            [
+              4138,
+              4142
+            ]
+          ],
+          "invalidates": "not_a_write",
+          "complete_for_retraction": false,
+          "provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          }
+        },
+        "persisted_components": {
+          "source_selections": [
+            {
+              "sha256": "92a5f437e35103cf362ebd9f04894fed2409f1c64e2ed2ba977c4f9a02893c9b",
+              "size": 657
+            }
+          ],
+          "source_globals/expressions": [
+            {
+              "sha256": "99616dd742a608b8cfce9c910e55e2770f1f3a212594f754ddfc618da803b352",
+              "size": 12390
+            }
+          ],
+          "source_dependency_rows": [
+            {
+              "sha256": "5e51c80e571f3751147e95becc14d7ec184460778f60c8bd9f3e9d57803a5109",
+              "size": 1500
+            }
+          ]
+        },
+        "storage_observation_count": 41,
+        "storage_observation_json_bytes": 10743,
+        "whole_owner_fallback": true,
+        "output_site": {
+          "section": 0,
+          "offset": 404,
+          "size": 4,
+          "selection_sha256": "1d1fa5ad8f6fa78b941466c8cd3432fd95ccb33d63a5c98b5358f0c6fc9f70d3",
+          "symbolic_expressions": [
+            {
+              "expression": "Pair_second",
+              "kind": 1,
+              "outcome": 1,
+              "source_offset": 404
+            }
+          ]
+        },
+        "native_derived_facts": [
+          {
+            "offset": 404,
+            "operand_index": 0,
+            "base_register": "A2",
+            "displacement": 2,
+            "base_cursor": 0,
+            "field_offset": 2,
+            "struct_size": 4,
+            "field_size": 2,
+            "root_struct_name": "Pair",
+            "owner_struct_name": "Pair",
+            "field_name": "second",
+            "field_expr": "Pair_second",
+            "inherited": 0,
+            "nested": 0,
+            "type_provenance_kind_id": 0,
+            "type_provenance_kind": "unknown",
+            "record_projection_input": {
+              "effective_displacement": 2,
+              "struct_size": 4,
+              "array_count": 0,
+              "array_index": 0,
+              "access_width": 2,
+              "memory_access": 1,
+              "enforce_row_footprint": 0,
+              "span_known": 1,
+              "provenance_truncated": 0,
+              "provenance_conflicted": 1,
+              "base_cursor": 0
+            }
+          }
+        ],
+        "persisted_derived_model_row": {
+          "section": 0,
+          "consumer": 404,
+          "register_index": 2,
+          "result_name": "Pair",
+          "resolved_type": 32768,
+          "provenance_kind": 0,
+          "producer_offset": 0
+        },
+        "storage_producers": [
+          {
+            "consumer": 384,
+            "section": 0,
+            "operand": 1,
+            "access": "write",
+            "width": 4,
+            "domain": "physical_bus",
+            "application_displacement": 0,
+            "value_available": false,
+            "value_producer": 0,
+            "spans": [
+              [
+                4138,
+                4142
+              ]
+            ],
+            "invalidates": "ordinary_footprint_consumer",
+            "complete_for_retraction": false,
+            "provenance": null
+          },
+          {
+            "consumer": 392,
+            "section": 0,
+            "operand": 1,
+            "access": "write",
+            "width": 4,
+            "domain": "physical_bus",
+            "application_displacement": 0,
+            "value_available": false,
+            "value_producer": 0,
+            "spans": [
+              [
+                4138,
+                4142
+              ]
+            ],
+            "invalidates": "ordinary_footprint_consumer",
+            "complete_for_retraction": false,
+            "provenance": null
+          }
+        ],
+        "provenance_json_bytes": 1077
+      }
+    },
+    {
+      "case": "test_shared_storage_output_has_no_guessed_single_producer[0-32]",
+      "states": [
+        {
+          "stage": "two_producers",
+          "revision": "7fdde09b8e53ea9169099d2579c161107b02d9200ca5e88d47d20d0a84459a9e",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 148,
+            "size": 4,
+            "selection_sha256": "b5e1813d2c3777b3a13ebfcb2cec9936407f2fdf25e056047cc6d57d80d7558d",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 148
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2684,
+          "provenance_json_bytes": 501
+        },
+        {
+          "stage": "removed_A0",
+          "revision": "ebb5d5ba228e0786613f3c2635e8ca21a9f457553d0c36fdbea1c9d2fedb5409",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 148,
+            "size": 4,
+            "selection_sha256": "4797759e74c8e37c1b62001eb044db1e95d1cd63873e329f1d03436a72cbe6e0",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2517,
+          "provenance_json_bytes": 333
+        },
+        {
+          "stage": "restored_A0",
+          "revision": "7fdde09b8e53ea9169099d2579c161107b02d9200ca5e88d47d20d0a84459a9e",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 148,
+            "size": 4,
+            "selection_sha256": "b5e1813d2c3777b3a13ebfcb2cec9936407f2fdf25e056047cc6d57d80d7558d",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 148
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2684,
+          "provenance_json_bytes": 501
+        },
+        {
+          "stage": "removed_A1",
+          "revision": "ee094f0da89b61b2aef68a52c1bd0fcee8aa630463540a14bd71b1426b9f28cd",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 148,
+            "size": 4,
+            "selection_sha256": "4797759e74c8e37c1b62001eb044db1e95d1cd63873e329f1d03436a72cbe6e0",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2517,
+          "provenance_json_bytes": 333
+        },
+        {
+          "stage": "restored_A1",
+          "revision": "7fdde09b8e53ea9169099d2579c161107b02d9200ca5e88d47d20d0a84459a9e",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 148,
+            "size": 4,
+            "selection_sha256": "b5e1813d2c3777b3a13ebfcb2cec9936407f2fdf25e056047cc6d57d80d7558d",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 148
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2684,
+          "provenance_json_bytes": 501
+        },
+        {
+          "stage": "replaced_A1",
+          "revision": "197971b2a6b3bf1461916c815606cbdb4a8de4ae584840d2b4f7ed29c5fca13b",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 148,
+            "size": 4,
+            "selection_sha256": "4797759e74c8e37c1b62001eb044db1e95d1cd63873e329f1d03436a72cbe6e0",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2517,
+          "provenance_json_bytes": 333
+        },
+        {
+          "stage": "unknown_escape",
+          "revision": "0fc8bae9b7e7701f0382ed6e77e325a2d51c0e07cd44cb68786fb2e0314b7e11",
+          "expected_symbolic": false,
+          "output_site": {
+            "section": 0,
+            "offset": 148,
+            "size": 4,
+            "selection_sha256": "4797759e74c8e37c1b62001eb044db1e95d1cd63873e329f1d03436a72cbe6e0",
+            "symbolic_expressions": []
+          },
+          "derived_fact_count": 0,
+          "stored_interpretation_available": false,
+          "observed_provenance": null,
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2517,
+          "provenance_json_bytes": 333
+        },
+        {
+          "stage": "restored_exact",
+          "revision": "7fdde09b8e53ea9169099d2579c161107b02d9200ca5e88d47d20d0a84459a9e",
+          "expected_symbolic": true,
+          "output_site": {
+            "section": 0,
+            "offset": 148,
+            "size": 4,
+            "selection_sha256": "b5e1813d2c3777b3a13ebfcb2cec9936407f2fdf25e056047cc6d57d80d7558d",
+            "symbolic_expressions": [
+              {
+                "expression": "Pair_second",
+                "kind": 1,
+                "outcome": 1,
+                "source_offset": 148
+              }
+            ]
+          },
+          "derived_fact_count": 1,
+          "stored_interpretation_available": true,
+          "observed_provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          },
+          "storage_observation_count": 9,
+          "storage_observation_json_bytes": 2684,
+          "provenance_json_bytes": 501
+        }
+      ],
+      "initial_trace": {
+        "stage": "two_producers",
+        "revision": "7fdde09b8e53ea9169099d2579c161107b02d9200ca5e88d47d20d0a84459a9e",
+        "expected_symbolic": true,
+        "load": {
+          "consumer": 144,
+          "section": 0,
+          "operand": 0,
+          "access": "read",
+          "width": 4,
+          "domain": "physical_bus",
+          "application_displacement": 0,
+          "value_available": true,
+          "value_producer": 0,
+          "spans": [
+            [
+              4138,
+              4142
+            ]
+          ],
+          "invalidates": "not_a_write",
+          "complete_for_retraction": false,
+          "provenance": {
+            "origin_kind": 0,
+            "origin_section": 0,
+            "origin_offset": 0,
+            "merge_conflicted": true,
+            "transfer_truncated": false,
+            "transfer_count": 0,
+            "single_producer": null,
+            "support_complete": false
+          }
+        },
+        "persisted_components": {
+          "source_selections": [
+            {
+              "sha256": "61ebe7ea05ffbce1859948268a28bab972b4548b8075c637a463763d5f8a9d27",
+              "size": 656
+            }
+          ],
+          "source_globals/expressions": [
+            {
+              "sha256": "c40f01c39525f17af87d8c6426f0cdd3ab705970c236f3a2f603787bd97b1178",
+              "size": 2098
+            }
+          ],
+          "source_dependency_rows": [
+            {
+              "sha256": "d286f33deb767acb0c1f2673eec8e3a09038cca6d156ac1f04550b9302fd571e",
+              "size": 1500
+            }
+          ]
+        },
+        "storage_observation_count": 9,
+        "storage_observation_json_bytes": 2684,
+        "whole_owner_fallback": true,
+        "output_site": {
+          "section": 0,
+          "offset": 148,
+          "size": 4,
+          "selection_sha256": "b5e1813d2c3777b3a13ebfcb2cec9936407f2fdf25e056047cc6d57d80d7558d",
+          "symbolic_expressions": [
+            {
+              "expression": "Pair_second",
+              "kind": 1,
+              "outcome": 1,
+              "source_offset": 148
+            }
+          ]
+        },
+        "native_derived_facts": [
+          {
+            "offset": 148,
+            "operand_index": 0,
+            "base_register": "A2",
+            "displacement": 2,
+            "base_cursor": 0,
+            "field_offset": 2,
+            "struct_size": 4,
+            "field_size": 2,
+            "root_struct_name": "Pair",
+            "owner_struct_name": "Pair",
+            "field_name": "second",
+            "field_expr": "Pair_second",
+            "inherited": 0,
+            "nested": 0,
+            "type_provenance_kind_id": 0,
+            "type_provenance_kind": "unknown",
+            "record_projection_input": {
+              "effective_displacement": 2,
+              "struct_size": 4,
+              "array_count": 0,
+              "array_index": 0,
+              "access_width": 2,
+              "memory_access": 1,
+              "enforce_row_footprint": 0,
+              "span_known": 1,
+              "provenance_truncated": 0,
+              "provenance_conflicted": 1,
+              "base_cursor": 0
+            }
+          }
+        ],
+        "persisted_derived_model_row": {
+          "section": 0,
+          "consumer": 148,
+          "register_index": 2,
+          "result_name": "Pair",
+          "resolved_type": 32768,
+          "provenance_kind": 0,
+          "producer_offset": 0
+        },
+        "storage_producers": [
+          {
+            "consumer": 128,
+            "section": 0,
+            "operand": 1,
+            "access": "write",
+            "width": 4,
+            "domain": "physical_bus",
+            "application_displacement": 0,
+            "value_available": false,
+            "value_producer": 0,
+            "spans": [
+              [
+                4138,
+                4142
+              ]
+            ],
+            "invalidates": "ordinary_footprint_consumer",
+            "complete_for_retraction": false,
+            "provenance": null
+          },
+          {
+            "consumer": 136,
+            "section": 0,
+            "operand": 1,
+            "access": "write",
+            "width": 4,
+            "domain": "physical_bus",
+            "application_displacement": 0,
+            "value_available": false,
+            "value_producer": 0,
+            "spans": [
+              [
+                4138,
+                4142
+              ]
+            ],
+            "invalidates": "ordinary_footprint_consumer",
+            "complete_for_retraction": false,
+            "provenance": null
+          }
+        ],
+        "provenance_json_bytes": 501
+      }
+    }
+  ],
+  "negative_controls": [
+    "Removing A0 leaves the A1 predecessor but withdraws the shared must-result. Removing A1 symmetrically withdraws it; one surviving producer/refcount is not sufficient.",
+    "Replacing one predecessor with incompatible Other retracts the Pair fact and operand.",
+    "Unknown escape contract invalidates the shared cell and retracts the result.",
+    "Exact inverse restores original revision and source; closed semantic boundary refuses the branch/call/storage routine.",
+    "Genuine conflicting old-base annotation refuses without overwriting either accepted disjoint annotation."
+  ],
+  "open_boundary": {
+    "native": "typed_provenance_merge erases equal-rank differing origin/transfer records (and chooses a stronger origin over a weaker one); value/type can remain known. Eight-transfer truncation is another loss boundary.",
+    "required": "A solver-integrated support representation must retain per-predecessor AND obligations, independently sufficient justifications where present, positive/absent queries and alias/escape/kill epochs, through joins/calls/loops, then bind emitted-output ownership to immutable current definitions. Existing origin hints cannot be upgraded to this by a label or reference count.",
+    "disposition": "Keep broader async reconciliation; no fast save/retraction enabled. Current observations explicitly support_complete=false and single_producer=null.",
+    "unqualified": [
+      "Full native/v26 qualification",
+      "bounded retraction work/latency",
+      "real-media pilot",
+      "migration/cutover"
+    ]
+  },
+  "source_sha256": {
+    "src/m68k_analysis_render_lookup.c": "60426e9861c2c22e260d7a3c3f45d05e1e5b2e024a00cfb7e47eb69d93a3a498",
+    "tests/restore_workflow/cases.py": "7fad2f29dfcc10ff5df448ed5c2223e320ca7d65b67fb2b35f30bc52819b99e8",
+    "tests/test_restore_caller_session.py": "1c1e3be3891df896f5041f0632b11b25e714ea49c84da65b17d04aff73766497",
+    "tests/test_definition_call_boundaries.py": "05a22960e53828e03f620cd1e88fc889b587fefd1abd3c0a77290db14b8ce956"
+  }
+}

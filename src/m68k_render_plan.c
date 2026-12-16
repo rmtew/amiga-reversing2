@@ -12,6 +12,63 @@
 #include <stdlib.h>
 #include <string.h>
 
+/* The pools grow geometrically only during construction. A generation copies
+ * the exact live arrays once; no allocation occurs for an instruction-only
+ * region and no owner/relocation receives an individual heap allocation. */
+static int source_body_reserve(void **items,size_t *capacity,size_t needed,size_t width) {
+  if(needed<=*capacity)return 0;
+  size_t cap=*capacity?*capacity:4;
+  while(cap<needed) {if(cap>SIZE_MAX/2)return -1;cap*=2;}
+  if(cap>SIZE_MAX/width)return -1;
+  void *next=realloc(*items,cap*width);if(!next)return -1;
+  *items=next;*capacity=cap;return 0;
+}
+size_t m68k_source_bodies_owned_bytes(const M68kSourceBodySet *b) {
+  return b ? b->capacity*sizeof(*b->cells)+b->owner_capacity*sizeof(*b->owners)+
+    b->relocation_capacity*sizeof(*b->relocations) : 0;
+}
+void m68k_source_bodies_destroy(M68kSourceBodySet *b) {
+  if(!b)return;
+  free(b->cells);free(b->owners);free(b->relocations);memset(b,0,sizeof(*b));
+}
+int m68k_source_bodies_append(M68kSourceBodySet *b,uint8_t kind,uint32_t section,uint32_t offset,
+    uint32_t size,const M68kAnalysisStructuredDataItem *owner,const M68kFact *relocation) {
+  if(!b || b->complete || kind<2 || kind>8 || !size || size>UINT32_MAX-offset ||
+      b->count>=UINT32_MAX || b->owner_count>=UINT32_MAX || b->relocation_count>=UINT32_MAX)return -1;
+  if(b->count) {
+    const M68kSourceBodyCell *last=b->cells+b->count-1;
+    if(section<last->section_index || (section==last->section_index &&
+        (uint64_t)last->source_offset+last->source_size>offset))return -1;
+  }
+  if(kind==5 && (!owner || owner->offset!=offset || owner->size!=size ||
+      (owner->has_section_index && owner->section_index!=section)))return -1;
+  if((kind==3 || kind==4) && (!relocation || relocation->section_index!=section ||
+      relocation->offset!=offset || relocation->size!=size))return -1;
+  if(relocation && kind!=3 && kind!=4)return -1;
+  if(source_body_reserve((void **)&b->cells,&b->capacity,b->count+1,sizeof(*b->cells)) ||
+      (owner && source_body_reserve((void **)&b->owners,&b->owner_capacity,b->owner_count+1,sizeof(*b->owners))) ||
+      (relocation && source_body_reserve((void **)&b->relocations,&b->relocation_capacity,b->relocation_count+1,sizeof(*b->relocations))))return -1;
+  M68kSourceBodyCell cell={.section_index=section,.source_offset=offset,.source_size=size,.kind=kind};
+  if(owner){b->owners[b->owner_count]=*owner;cell.owner_plus_one=(uint32_t)++b->owner_count;}
+  if(relocation){b->relocations[b->relocation_count]=*relocation;cell.relocation_plus_one=(uint32_t)++b->relocation_count;}
+  b->cells[b->count++]=cell;return 0;
+}
+int m68k_source_bodies_copy(M68kSourceBodySet *dest,const M68kSourceBodySet *src) {
+  if(!dest||!src||dest->cells||dest->owners||dest->relocations)return -1;
+  M68kSourceBodySet copy=*src;copy.cells=NULL;copy.owners=NULL;copy.relocations=NULL;
+  copy.capacity=copy.count;copy.owner_capacity=copy.owner_count;copy.relocation_capacity=copy.relocation_count;
+#define BODY_COPY(field, count) \
+  if(src->count) { \
+    if(!src->field || src->count>SIZE_MAX/sizeof(*src->field))goto fail; \
+    copy.field=malloc(src->count*sizeof(*src->field));if(!copy.field)goto fail; \
+    memcpy(copy.field,src->field,src->count*sizeof(*src->field)); \
+  }
+  BODY_COPY(cells,count);BODY_COPY(owners,owner_count);BODY_COPY(relocations,relocation_count);
+#undef BODY_COPY
+  *dest=copy;return 0;
+fail:m68k_source_bodies_destroy(&copy);return -1;
+}
+
 int m68k_render_planned_expression_is_source_pointer(const M68kRenderPlannedExpression *e) {
   return e != NULL &&
     (e->kind == M68K_RENDER_PLANNED_EXPRESSION_DATA_POINTER ||
@@ -38,6 +95,12 @@ static char *render_plan_strdup(M68kRenderPlan *plan, const char *text) {
   arena = render_plan_arena(plan);
   if (arena == NULL) return NULL;
   return arena_strdup(arena, text);
+}
+
+int m68k_render_plan_set_base_layout_definition(M68kRenderPlan *plan, const char *json) {
+  if (!plan || !json || plan->accepted_base_layout_json || plan->finalized) return -1;
+  plan->accepted_base_layout_json = render_plan_strdup(plan, json);
+  return plan->accepted_base_layout_json ? 0 : -1;
 }
 
 static uint32_t render_plan_count_lines(const char *text) {
@@ -217,6 +280,28 @@ static int render_plan_range_contains(uint32_t start, uint32_t size, uint32_t va
   return value < end;
 }
 
+int m68k_render_plan_copy_accepted_definitions(M68kRenderPlan *dest, const M68kRenderPlan *src) {
+  if (!dest || !src || dest == src || dest->finalized || dest->expression_count ||
+      dest->declaration_count || dest->instruction_count || dest->label_count || dest->runtime_alias_count)
+    return -1;
+  /* The source plan has already passed append/import namespace checks. These
+   * records contain value fields, just as in finalize's exact array copy.
+   * Re-admitting each record here repeats quadratic duplicate searches. */
+#define COPY(field, items, reserve) \
+  if (reserve(dest, src->field##_count)) return -1; \
+  if (src->field##_count) memcpy(dest->items, src->items, src->field##_count * sizeof(*src->items)); \
+  dest->field##_count = src->field##_count
+  COPY(expression, expressions, render_plan_reserve_expressions);
+  COPY(declaration, declarations, render_plan_reserve_declarations);
+  COPY(instruction, instructions, render_plan_reserve_instructions);
+  COPY(label, labels, render_plan_reserve_labels);
+  COPY(runtime_alias, runtime_aliases, render_plan_reserve_runtime_aliases);
+#undef COPY
+  dest->instructions_source_ordered = src->instructions_source_ordered;
+  dest->labels_source_ordered = src->labels_source_ordered;
+  return 0;
+}
+
 void m68k_render_plan_init(M68kRenderPlan *plan) {
   if (plan == NULL) return;
   memset(plan, 0, sizeof(*plan));
@@ -227,6 +312,8 @@ void m68k_render_plan_init(M68kRenderPlan *plan) {
 
 void m68k_render_plan_destroy(M68kRenderPlan *plan) {
   if (plan == NULL) return;
+  free(plan->expression_index);
+  m68k_source_bodies_destroy(&plan->source_bodies);
   arena_destroy(plan->builder_arena);
   arena_destroy(plan->arena);
   memset(plan, 0, sizeof(*plan));
@@ -290,13 +377,16 @@ int m68k_render_plan_finalize(M68kRenderPlan *plan) {
       return -1;
     }
   }
+  char *base_definition = plan->accepted_base_layout_json ? arena_strdup(final_arena, plan->accepted_base_layout_json) : NULL;
+  if (plan->accepted_base_layout_json && !base_definition) {arena_destroy(final_arena); return -1;}
   final_stats = arena_stats(final_arena);
   plan->builder_peak_bytes = builder_stats.peak_used;
-  plan->final_plan_bytes = final_stats.current_used;
+  plan->final_plan_bytes = final_stats.current_used + m68k_source_bodies_owned_bytes(&plan->source_bodies);
   plan->finalization_overlap_bytes = builder_stats.current_used + final_stats.current_used;
   arena_destroy(plan->builder_arena);
   plan->builder_arena = NULL;
   plan->arena = final_arena;
+  plan->accepted_base_layout_json = base_definition;
   plan->rows = rows;
   plan->expressions = expressions;
   plan->declarations = declarations;
@@ -313,6 +403,51 @@ int m68k_render_plan_finalize(M68kRenderPlan *plan) {
   return 0;
 }
 
+/* Disposable per-plan lookup over explicit definitions. Preserve the original
+ * expression order: it is part of the accepted presentation, not sort storage. */
+typedef struct M68kRenderExpressionIndexEntry {
+  uint32_t section, offset, operand;
+  uint8_t kind;
+  size_t index;
+} M68kRenderExpressionIndexEntry;
+
+static int compare_expression_key(const void *a, const void *b) {
+  const M68kRenderExpressionIndexEntry *l = a, *r = b;
+#define CMP(field) if (l->field != r->field) return l->field < r->field ? -1 : 1
+  CMP(section); CMP(offset); CMP(operand); CMP(kind);
+#undef CMP
+  return 0;
+}
+
+int m68k_render_plan_index_expressions(M68kRenderPlan *plan) {
+  if (!plan) return -1;
+  if (plan->expression_index || !plan->expression_count) return 0;
+  if (plan->expression_count > SIZE_MAX / sizeof(*plan->expression_index)) return -1;
+  M68kRenderExpressionIndexEntry *entries = malloc(plan->expression_count * sizeof(*entries));
+  if (!entries) return -1;
+  for (size_t n = 0; n < plan->expression_count; ++n) {
+    const M68kRenderPlannedExpression *e = &plan->expressions[n];
+    entries[n] = (M68kRenderExpressionIndexEntry){e->source_section_index, e->source_offset,
+      e->operand_index, e->kind, n};
+  }
+  qsort(entries, plan->expression_count, sizeof(*entries), compare_expression_key);
+  plan->expression_index = entries;
+  return 0;
+}
+
+size_t m68k_render_plan_owned_requested_bytes(const M68kRenderPlan *plan) {
+  if (!plan) return 0U;
+  size_t a = arena_owned_requested_bytes(plan->arena);
+  size_t b = plan->builder_arena != plan->arena ? arena_owned_requested_bytes(plan->builder_arena) : 0U;
+  if (a == SIZE_MAX || b > SIZE_MAX - a) return SIZE_MAX;
+  a += b;
+  if (plan->expression_index) {
+    if (plan->expression_count > (SIZE_MAX - a) / sizeof(*plan->expression_index)) return SIZE_MAX;
+    a += plan->expression_count * sizeof(*plan->expression_index);
+  }
+  return a;
+}
+
 int m68k_render_plan_append_expression(M68kRenderPlan *plan,
     const M68kRenderPlannedExpression *expression) {
   size_t index;
@@ -326,6 +461,8 @@ int m68k_render_plan_append_expression(M68kRenderPlan *plan,
     }
   }
   if (render_plan_reserve_expressions(plan, plan->expression_count + 1U) != 0) return -1;
+  free(plan->expression_index);
+  plan->expression_index = NULL;
   plan->expressions[plan->expression_count++] = *expression;
   return 0;
 }
@@ -334,6 +471,18 @@ const M68kRenderPlannedExpression *m68k_render_plan_find_expression(const M68kRe
     uint32_t source_section_index, uint32_t source_offset, uint32_t operand_index, uint8_t kind) {
   size_t index;
   if (plan == NULL) return NULL;
+  if (plan->expression_index) {
+    M68kRenderExpressionIndexEntry key = {source_section_index, source_offset, operand_index, kind, 0};
+    size_t lo = 0, hi = plan->expression_count;
+    while (lo < hi) {
+      size_t mid = lo + (hi - lo) / 2;
+      if (compare_expression_key(&plan->expression_index[mid], &key) < 0) lo = mid + 1;
+      else hi = mid;
+    }
+    if (lo < plan->expression_count && !compare_expression_key(&plan->expression_index[lo], &key))
+      return &plan->expressions[plan->expression_index[lo].index];
+    return NULL;
+  }
   for (index = 0U; index < plan->expression_count; ++index) {
     const M68kRenderPlannedExpression *expression = &plan->expressions[index];
     if (expression->source_section_index == source_section_index && expression->source_offset == source_offset &&
@@ -364,6 +513,8 @@ int m68k_render_plan_append_declaration(M68kRenderPlan *plan,
         (!existing->has_runtime_target || same_runtime_target) &&
         existing->logical_address == declaration->logical_address &&
         existing->emits_header_text == declaration->emits_header_text &&
+        existing->nominal_type_plus_one == declaration->nominal_type_plus_one &&
+        existing->nominal_field_plus_one == declaration->nominal_field_plus_one &&
         strcmp(existing->expression, declaration->expression) == 0) {
       return 0;
     }

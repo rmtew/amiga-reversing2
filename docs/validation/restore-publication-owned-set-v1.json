@@ -1,0 +1,1382 @@
+{
+  "base": "94f1cabf34660702c0dd603cbee9c87b31159878",
+  "cohorts": [
+    {
+      "after": {
+        "canonical_serialized_bytes": 199516,
+        "canonical_serialized_bytes_under_lock": 3729,
+        "constructed_object_bindings": 136,
+        "constructed_object_bytes": 105221,
+        "exclusive_lock_held_seconds": 0.06331604096340016,
+        "exclusive_lock_wait_seconds": 0.00014261004980653524,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 96539,
+        "index_file_syncs": 94,
+        "index_keys_enumerated": 16,
+        "index_node_lookups": 8878,
+        "index_written_bytes": 57273,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 552114,
+        "object_hash_bytes_under_lock": 328150,
+        "object_json_bytes_parsed": 228962
+      },
+      "after_family_work_initial_final_parse_objects": {
+        "constructed:definition": [
+          0,
+          34911,
+          0,
+          11
+        ],
+        "constructed:index": [
+          0,
+          57273,
+          57273,
+          94
+        ],
+        "constructed:owner-metadata": [
+          0,
+          5196,
+          655,
+          7
+        ],
+        "definition": [
+          3478,
+          3478,
+          0,
+          3
+        ],
+        "definitions/facts": [
+          1252,
+          1252,
+          840,
+          3
+        ],
+        "definitions/label_requests": [
+          1270,
+          1270,
+          849,
+          3
+        ],
+        "definitions/labels": [
+          1254,
+          1254,
+          841,
+          3
+        ],
+        "definitions/relative_dispatches": [
+          1166,
+          1166,
+          854,
+          3
+        ],
+        "definitions/spans": [
+          1252,
+          1252,
+          840,
+          3
+        ],
+        "policy/absolute_code_labels": [
+          1857,
+          1857,
+          1549,
+          4
+        ],
+        "policy/absolute_storage_slots": [
+          1162,
+          1162,
+          852,
+          3
+        ],
+        "policy/abstract_regions": [
+          1150,
+          1150,
+          846,
+          3
+        ],
+        "policy/bootblock": [
+          1136,
+          1136,
+          839,
+          3
+        ],
+        "policy/custom_structs": [
+          6536,
+          6536,
+          5447,
+          13
+        ],
+        "policy/data_block_layouts": [
+          1154,
+          1154,
+          848,
+          3
+        ],
+        "policy/entry_register_seeds": [
+          8966,
+          8966,
+          7741,
+          24
+        ],
+        "policy/execution_views": [
+          1148,
+          1148,
+          845,
+          3
+        ],
+        "policy/function_summaries": [
+          1853,
+          1853,
+          1547,
+          4
+        ],
+        "policy/library": [
+          1132,
+          1132,
+          837,
+          3
+        ],
+        "policy/manual_data_references": [
+          1162,
+          1162,
+          852,
+          3
+        ],
+        "policy/manual_representations": [
+          1162,
+          1162,
+          852,
+          3
+        ],
+        "policy/manual_runtime_address_refs": [
+          1172,
+          1172,
+          857,
+          3
+        ],
+        "policy/resident": [
+          1134,
+          1134,
+          838,
+          3
+        ],
+        "policy/rsset_layout_regions": [
+          1158,
+          1158,
+          850,
+          3
+        ],
+        "policy/rsset_use_site_bindings": [
+          1164,
+          1164,
+          853,
+          3
+        ],
+        "policy/seeded_code_entrypoints": [
+          1414,
+          1414,
+          853,
+          3
+        ],
+        "policy/seeded_code_labels": [
+          5918,
+          5918,
+          4915,
+          10
+        ],
+        "policy/seeded_entities": [
+          1398,
+          1398,
+          845,
+          3
+        ],
+        "policy/suppressed_seeded_items": [
+          1164,
+          1164,
+          853,
+          3
+        ],
+        "policy/target_equates": [
+          1146,
+          1146,
+          844,
+          3
+        ],
+        "policy/target_type": [
+          1140,
+          1140,
+          841,
+          3
+        ],
+        "read/read/_node/measured_index_node/__getitem__": [
+          10944,
+          10944,
+          10944,
+          18
+        ],
+        "source_dependencies": [
+          1354,
+          1354,
+          1149,
+          4
+        ],
+        "source_dependency_rows": [
+          31113,
+          31113,
+          30642,
+          40
+        ],
+        "source_globals/declarations": [
+          9218,
+          9218,
+          8539,
+          26
+        ],
+        "source_globals/expressions": [
+          9627,
+          9627,
+          8987,
+          18
+        ],
+        "source_globals/labels": [
+          11167,
+          11167,
+          10017,
+          25
+        ],
+        "source_globals/runtime_aliases": [
+          1164,
+          1164,
+          853,
+          3
+        ],
+        "source_globals/symbol_program": [
+          53978,
+          53978,
+          48541,
+          141
+        ],
+        "source_presentation": [
+          1140,
+          1140,
+          842,
+          3
+        ],
+        "source_routine_boundaries/0000003a": [
+          23687,
+          23687,
+          0,
+          2
+        ],
+        "source_scope_epoch": [
+          1138,
+          1138,
+          841,
+          3
+        ],
+        "source_selections": [
+          17939,
+          17939,
+          9851,
+          40
+        ]
+      },
+      "after_read_set": {
+        "final_file_hash_bytes": 324747,
+        "initial_file_hash_bytes": 227367,
+        "unique_objects": 559
+      },
+      "before": {
+        "canonical_serialized_bytes": 199516,
+        "canonical_serialized_bytes_under_lock": 3729,
+        "constructed_object_bindings": null,
+        "constructed_object_bytes": null,
+        "exclusive_lock_held_seconds": 0.07929719297681004,
+        "exclusive_lock_wait_seconds": 8.038902888074517e-05,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 96539,
+        "index_file_syncs": 94,
+        "index_keys_enumerated": 16,
+        "index_node_lookups": 8878,
+        "index_written_bytes": 57273,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 805838,
+        "object_hash_bytes_under_lock": 476653,
+        "object_json_bytes_parsed": 267573
+      },
+      "before_read_set": {
+        "final_file_hash_bytes": 324747,
+        "initial_file_hash_bytes": 481091,
+        "unique_objects": 559
+      },
+      "clean_oracle": true,
+      "conflict": {
+        "discarded_work": 1,
+        "outcome": "conflict",
+        "retried_work": 0,
+        "status": "failed"
+      },
+      "exact_inverse": true,
+      "index_lookup_sources_top8": {
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/get/owned_uses/selected": 352,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/get/read_symbol/region_source_imports": 259,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/get/read_symbol/selected": 259,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/read_symbol/import_ids/remap": 476,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/read_symbol/region_source_imports/solve": 544,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/read_symbol/selected/label_at": 408,
+        "source_selections|__getitem__/__getitem__/measured_metadata_get/save/_save/save": 246,
+        "unassigned|expand/changed_keys/changed_keys/changed_reference_rows/require_changes/require_changes": 268
+      },
+      "index_lookup_sources_total": 8878,
+      "memory_after": {
+        "allocator_arena_bytes": 101076992,
+        "allocator_heap_live_bytes": 29629440,
+        "allocator_live_bytes": 31955968,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 187908096,
+        "rss_bytes": 187908096
+      },
+      "memory_before": {
+        "allocator_arena_bytes": 100163584,
+        "allocator_heap_live_bytes": 29004656,
+        "allocator_live_bytes": 31331184,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 183455744,
+        "rss_bytes": 183455744
+      },
+      "native_requested_bytes": 4108845,
+      "native_requests": 448,
+      "point": "0-0",
+      "receipt_sha256": "28234303c092448769f6c8687e9a0ea133ac9e6e7c27b4932af259685fce6591"
+    },
+    {
+      "after": {
+        "canonical_serialized_bytes": 201607,
+        "canonical_serialized_bytes_under_lock": 3729,
+        "constructed_object_bindings": 138,
+        "constructed_object_bytes": 107304,
+        "exclusive_lock_held_seconds": 0.06757076003123075,
+        "exclusive_lock_wait_seconds": 8.333695586770773e-05,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 98622,
+        "index_file_syncs": 96,
+        "index_keys_enumerated": 16,
+        "index_node_lookups": 9043,
+        "index_written_bytes": 59347,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 565367,
+        "object_hash_bytes_under_lock": 335818,
+        "object_json_bytes_parsed": 249498
+      },
+      "after_family_work_initial_final_parse_objects": {
+        "constructed:definition": [
+          0,
+          34919,
+          0,
+          11
+        ],
+        "constructed:index": [
+          0,
+          59347,
+          59347,
+          96
+        ],
+        "constructed:owner-metadata": [
+          0,
+          5197,
+          655,
+          7
+        ],
+        "definition": [
+          3478,
+          3478,
+          75,
+          3
+        ],
+        "definitions/facts": [
+          1252,
+          1252,
+          840,
+          3
+        ],
+        "definitions/label_requests": [
+          1270,
+          1270,
+          849,
+          3
+        ],
+        "definitions/labels": [
+          1254,
+          1254,
+          841,
+          3
+        ],
+        "definitions/relative_dispatches": [
+          1166,
+          1166,
+          854,
+          3
+        ],
+        "definitions/spans": [
+          1252,
+          1252,
+          840,
+          3
+        ],
+        "policy/absolute_code_labels": [
+          1857,
+          1857,
+          1549,
+          4
+        ],
+        "policy/absolute_storage_slots": [
+          1162,
+          1162,
+          852,
+          3
+        ],
+        "policy/abstract_regions": [
+          1150,
+          1150,
+          846,
+          3
+        ],
+        "policy/bootblock": [
+          1136,
+          1136,
+          839,
+          3
+        ],
+        "policy/custom_structs": [
+          6536,
+          6536,
+          6193,
+          13
+        ],
+        "policy/data_block_layouts": [
+          1154,
+          1154,
+          848,
+          3
+        ],
+        "policy/entry_register_seeds": [
+          8966,
+          8966,
+          8526,
+          24
+        ],
+        "policy/execution_views": [
+          1148,
+          1148,
+          845,
+          3
+        ],
+        "policy/function_summaries": [
+          1853,
+          1853,
+          1547,
+          4
+        ],
+        "policy/library": [
+          1132,
+          1132,
+          837,
+          3
+        ],
+        "policy/manual_data_references": [
+          1162,
+          1162,
+          852,
+          3
+        ],
+        "policy/manual_representations": [
+          1162,
+          1162,
+          852,
+          3
+        ],
+        "policy/manual_runtime_address_refs": [
+          1172,
+          1172,
+          857,
+          3
+        ],
+        "policy/resident": [
+          1134,
+          1134,
+          838,
+          3
+        ],
+        "policy/rsset_layout_regions": [
+          1158,
+          1158,
+          850,
+          3
+        ],
+        "policy/rsset_use_site_bindings": [
+          1164,
+          1164,
+          853,
+          3
+        ],
+        "policy/seeded_code_entrypoints": [
+          1414,
+          1414,
+          853,
+          3
+        ],
+        "policy/seeded_code_labels": [
+          5918,
+          5918,
+          5362,
+          10
+        ],
+        "policy/seeded_entities": [
+          1398,
+          1398,
+          845,
+          3
+        ],
+        "policy/suppressed_seeded_items": [
+          1164,
+          1164,
+          853,
+          3
+        ],
+        "policy/target_equates": [
+          1146,
+          1146,
+          844,
+          3
+        ],
+        "policy/target_type": [
+          1140,
+          1140,
+          841,
+          3
+        ],
+        "read/read/_node/measured_index_node/__getitem__": [
+          10944,
+          10944,
+          10944,
+          18
+        ],
+        "source_dependencies": [
+          1354,
+          1354,
+          1149,
+          4
+        ],
+        "source_dependency_rows": [
+          33182,
+          33182,
+          32710,
+          42
+        ],
+        "source_globals/declarations": [
+          9220,
+          9220,
+          8747,
+          26
+        ],
+        "source_globals/expressions": [
+          9633,
+          9633,
+          9126,
+          18
+        ],
+        "source_globals/labels": [
+          11167,
+          11167,
+          10687,
+          25
+        ],
+        "source_globals/runtime_aliases": [
+          1164,
+          1164,
+          853,
+          3
+        ],
+        "source_globals/symbol_program": [
+          57478,
+          57478,
+          54767,
+          146
+        ],
+        "source_presentation": [
+          1140,
+          1140,
+          842,
+          3
+        ],
+        "source_routine_boundaries/0000003a": [
+          23695,
+          23695,
+          0,
+          2
+        ],
+        "source_scope_epoch": [
+          1138,
+          1138,
+          841,
+          3
+        ],
+        "source_selections": [
+          17939,
+          17939,
+          16949,
+          40
+        ]
+      },
+      "after_read_set": {
+        "final_file_hash_bytes": 332415,
+        "initial_file_hash_bytes": 232952,
+        "unique_objects": 568
+      },
+      "before": {
+        "canonical_serialized_bytes": 201607,
+        "canonical_serialized_bytes_under_lock": 3729,
+        "constructed_object_bindings": null,
+        "constructed_object_bytes": null,
+        "exclusive_lock_held_seconds": 0.08058243902632967,
+        "exclusive_lock_wait_seconds": 7.442396599799395e-05,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 98622,
+        "index_file_syncs": 96,
+        "index_keys_enumerated": 16,
+        "index_node_lookups": 9043,
+        "index_written_bytes": 59347,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 823273,
+        "object_hash_bytes_under_lock": 486420,
+        "object_json_bytes_parsed": 288118
+      },
+      "before_read_set": {
+        "final_file_hash_bytes": 332415,
+        "initial_file_hash_bytes": 490858,
+        "unique_objects": 568
+      },
+      "clean_oracle": true,
+      "conflict": {
+        "discarded_work": 1,
+        "outcome": "conflict",
+        "retried_work": 0,
+        "status": "failed"
+      },
+      "exact_inverse": true,
+      "index_lookup_sources_top8": {
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/get/owned_uses/selected": 352,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/get/read_symbol/region_source_imports": 280,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/get/read_symbol/selected": 280,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/read_symbol/import_ids/remap": 476,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/read_symbol/region_source_imports/solve": 544,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/read_symbol/selected/label_at": 408,
+        "unassigned|__getitem__/__getitem__/measured_metadata_get/get/changed_reference_rows/require_changes": 258,
+        "unassigned|expand/changed_keys/changed_keys/changed_reference_rows/require_changes/require_changes": 276
+      },
+      "index_lookup_sources_total": 9043,
+      "memory_after": {
+        "allocator_arena_bytes": 131268608,
+        "allocator_heap_live_bytes": 33358064,
+        "allocator_live_bytes": 35684592,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 229650432,
+        "rss_bytes": 229642240
+      },
+      "memory_before": {
+        "allocator_arena_bytes": 131268608,
+        "allocator_heap_live_bytes": 33233136,
+        "allocator_live_bytes": 35559664,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 229650432,
+        "rss_bytes": 229638144
+      },
+      "native_requested_bytes": 4108845,
+      "native_requests": 448,
+      "point": "64-0",
+      "receipt_sha256": "9fa155e65c2ceb44bb00379c503298c264101c3ffaa8a2423b5eaac0021b4f25"
+    },
+    {
+      "after": {
+        "canonical_serialized_bytes": 199518,
+        "canonical_serialized_bytes_under_lock": 3729,
+        "constructed_object_bindings": 136,
+        "constructed_object_bytes": 105222,
+        "exclusive_lock_held_seconds": 0.0547024899860844,
+        "exclusive_lock_wait_seconds": 7.272802758961916e-05,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 96540,
+        "index_file_syncs": 94,
+        "index_keys_enumerated": 16,
+        "index_node_lookups": 8878,
+        "index_written_bytes": 57273,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 552119,
+        "object_hash_bytes_under_lock": 328153,
+        "object_json_bytes_parsed": 233456
+      },
+      "after_family_work_initial_final_parse_objects": {
+        "constructed:definition": [
+          0,
+          34912,
+          0,
+          11
+        ],
+        "constructed:index": [
+          0,
+          57273,
+          57273,
+          94
+        ],
+        "constructed:owner-metadata": [
+          0,
+          5196,
+          655,
+          7
+        ],
+        "definition": [
+          3478,
+          3478,
+          75,
+          3
+        ],
+        "definitions/facts": [
+          1252,
+          1252,
+          840,
+          3
+        ],
+        "definitions/label_requests": [
+          1270,
+          1270,
+          849,
+          3
+        ],
+        "definitions/labels": [
+          1254,
+          1254,
+          841,
+          3
+        ],
+        "definitions/relative_dispatches": [
+          1166,
+          1166,
+          854,
+          3
+        ],
+        "definitions/spans": [
+          1252,
+          1252,
+          840,
+          3
+        ],
+        "policy/absolute_code_labels": [
+          1857,
+          1857,
+          1549,
+          4
+        ],
+        "policy/absolute_storage_slots": [
+          1162,
+          1162,
+          852,
+          3
+        ],
+        "policy/abstract_regions": [
+          1150,
+          1150,
+          846,
+          3
+        ],
+        "policy/bootblock": [
+          1136,
+          1136,
+          839,
+          3
+        ],
+        "policy/custom_structs": [
+          6536,
+          6536,
+          6193,
+          13
+        ],
+        "policy/data_block_layouts": [
+          1154,
+          1154,
+          848,
+          3
+        ],
+        "policy/entry_register_seeds": [
+          8966,
+          8966,
+          8526,
+          24
+        ],
+        "policy/execution_views": [
+          1148,
+          1148,
+          845,
+          3
+        ],
+        "policy/function_summaries": [
+          1853,
+          1853,
+          1547,
+          4
+        ],
+        "policy/library": [
+          1132,
+          1132,
+          837,
+          3
+        ],
+        "policy/manual_data_references": [
+          1162,
+          1162,
+          852,
+          3
+        ],
+        "policy/manual_representations": [
+          1162,
+          1162,
+          852,
+          3
+        ],
+        "policy/manual_runtime_address_refs": [
+          1172,
+          1172,
+          857,
+          3
+        ],
+        "policy/resident": [
+          1134,
+          1134,
+          838,
+          3
+        ],
+        "policy/rsset_layout_regions": [
+          1158,
+          1158,
+          850,
+          3
+        ],
+        "policy/rsset_use_site_bindings": [
+          1164,
+          1164,
+          853,
+          3
+        ],
+        "policy/seeded_code_entrypoints": [
+          1414,
+          1414,
+          853,
+          3
+        ],
+        "policy/seeded_code_labels": [
+          5918,
+          5918,
+          5362,
+          10
+        ],
+        "policy/seeded_entities": [
+          1398,
+          1398,
+          845,
+          3
+        ],
+        "policy/suppressed_seeded_items": [
+          1164,
+          1164,
+          853,
+          3
+        ],
+        "policy/target_equates": [
+          1146,
+          1146,
+          844,
+          3
+        ],
+        "policy/target_type": [
+          1140,
+          1140,
+          841,
+          3
+        ],
+        "read/read/_node/measured_index_node/__getitem__": [
+          10944,
+          10944,
+          10944,
+          18
+        ],
+        "source_dependencies": [
+          1354,
+          1354,
+          1149,
+          4
+        ],
+        "source_dependency_rows": [
+          31113,
+          31113,
+          30642,
+          40
+        ],
+        "source_globals/declarations": [
+          9219,
+          9219,
+          8746,
+          26
+        ],
+        "source_globals/expressions": [
+          9627,
+          9627,
+          9120,
+          18
+        ],
+        "source_globals/labels": [
+          11167,
+          11167,
+          10687,
+          25
+        ],
+        "source_globals/runtime_aliases": [
+          1164,
+          1164,
+          853,
+          3
+        ],
+        "source_globals/symbol_program": [
+          53978,
+          53978,
+          49972,
+          141
+        ],
+        "source_presentation": [
+          1140,
+          1140,
+          842,
+          3
+        ],
+        "source_routine_boundaries/0000003a": [
+          23688,
+          23688,
+          0,
+          2
+        ],
+        "source_scope_epoch": [
+          1138,
+          1138,
+          841,
+          3
+        ],
+        "source_selections": [
+          17939,
+          17939,
+          9851,
+          40
+        ]
+      },
+      "after_read_set": {
+        "final_file_hash_bytes": 324750,
+        "initial_file_hash_bytes": 227369,
+        "unique_objects": 559
+      },
+      "before": {
+        "canonical_serialized_bytes": 199518,
+        "canonical_serialized_bytes_under_lock": 3729,
+        "constructed_object_bindings": null,
+        "constructed_object_bytes": null,
+        "exclusive_lock_held_seconds": 0.06741903797956184,
+        "exclusive_lock_wait_seconds": 0.00016811100067570806,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 96540,
+        "index_file_syncs": 94,
+        "index_keys_enumerated": 16,
+        "index_node_lookups": 8878,
+        "index_written_bytes": 57273,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 805846,
+        "object_hash_bytes_under_lock": 476658,
+        "object_json_bytes_parsed": 272068
+      },
+      "before_read_set": {
+        "final_file_hash_bytes": 324750,
+        "initial_file_hash_bytes": 481096,
+        "unique_objects": 559
+      },
+      "clean_oracle": true,
+      "conflict": {
+        "discarded_work": 1,
+        "outcome": "conflict",
+        "retried_work": 0,
+        "status": "failed"
+      },
+      "exact_inverse": true,
+      "index_lookup_sources_top8": {
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/get/owned_uses/selected": 352,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/get/read_symbol/region_source_imports": 259,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/get/read_symbol/selected": 259,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/read_symbol/import_ids/remap": 476,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/read_symbol/region_source_imports/solve": 544,
+        "source_globals/symbol_program|__getitem__/__getitem__/measured_metadata_get/read_symbol/selected/label_at": 408,
+        "source_selections|__getitem__/__getitem__/measured_metadata_get/save/_save/save": 246,
+        "unassigned|expand/changed_keys/changed_keys/changed_reference_rows/require_changes/require_changes": 268
+      },
+      "index_lookup_sources_total": 8878,
+      "memory_after": {
+        "allocator_arena_bytes": 158760960,
+        "allocator_heap_live_bytes": 31641376,
+        "allocator_live_bytes": 33967904,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 263102464,
+        "rss_bytes": 262090752
+      },
+      "memory_before": {
+        "allocator_arena_bytes": 158760960,
+        "allocator_heap_live_bytes": 31611712,
+        "allocator_live_bytes": 33938240,
+        "allocator_mmap_bytes": 2326528,
+        "high_water_bytes": 263102464,
+        "rss_bytes": 262086656
+      },
+      "native_requested_bytes": 4108845,
+      "native_requests": 448,
+      "point": "0-64",
+      "receipt_sha256": "1af339a3220be517d46795c8c98589d3abd9d0738d7f2bdfd9982a2ec5b0b2ae"
+    }
+  ],
+  "commands": {
+    "adapters": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q 'tests/test_current_component_composition.py::test_current_callable_session_retains_unrelated_inputs_and_composes_note[mutable]' tests/test_scoped_publication_proof.py::test_portable_review_notes_use_same_publication_ownership",
+    "historical_red": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]' 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]'",
+    "live": "PYTHONPATH=. RESTORE_ACCEPTED_REGION_RECEIPTS=/tmp/publication-live /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_accepted_region_session.py::test_normal_live_accepted_region_work_is_bounded",
+    "ownership": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_scoped_publication_proof.py::test_normal_publication_owns_one_exact_object_read_write_set tests/test_scoped_publication_proof.py::test_publication_final_guard_rejects_late_same_size_object_mutation tests/test_restore_staged_publication.py::test_normal_reopen_detects_simulated_unsynced_child_loss"
+  },
+  "kept": [
+    "ObjectAccess.authenticate only for genuine unframed direct verification, via bind_publication fallback",
+    "CurrentDefinitions.authenticate_objects for explicit full/admission or uncertified broad work",
+    "Mutable original/tool authentication and final file guard, HEAD CAS, child/manifest/head barriers unchanged",
+    "Default/legacy and whole affected-owner cross-call semantic work remain separately graded"
+  ],
+  "limits": [
+    "Counts are actual component/index file hashes and JSON decoding, not all CPU hashes; canonical in-memory hash construction is unchanged and serialized-byte work is separately reported",
+    "Raw original authentication has no dedicated byte counter in this observer; unchanged code and original-mutation refusal are proved, not a claim of zero raw authentication",
+    "C allocation requests448/4108845 and state copies unchanged; no native optimization or rebuild",
+    "Process RSS/live/HWM retained but not isolated native peak; no hardware cache measurement",
+    "Single heavily instrumented/gated clocks are not latency budget qualification",
+    "Bound-component byte profile fields may overlap logical sets; actual per-file work counters/final read sets are the resource oracle",
+    "No new frozen full-media run: existing frozen byte oracle remains revision-bound; source equality/clean and coupled component exact assembly controls pass, not a later-HEAD full-media certificate"
+  ],
+  "native_sha256": "1b46826b421c8af455496e0fa3ecc1765e864e9f0ce4d2d99dc58c0b8024077e",
+  "process_accounting": {
+    "adapter_final": "2pass/2 preserved allocation reds46.50s; component assembly verification in existing caller session, no full-media rebuild",
+    "adapter_red": "coordinated canonical caller and notes2fail7.73s",
+    "boundary_safety": "15pass102.30s: same-size consumed/written mutation, parent composition/conflict, unsynced-child simulation, live cohorts",
+    "decode_red": "writer own-output eager decode1fail1.00s",
+    "final_focused": "12pass88.06s including3live cohorts, raw/disk0/64, missing refs/consumed/original/stage proof guards",
+    "first_green": "same2pass14.91s",
+    "initial_red": "2 raw/disk normal saves fail repeated object authentication14.43s",
+    "integrated_runs": 0,
+    "native_builds": 0,
+    "observer_controls": "10pass7.48s including missing guard/ownership and actual hash/parse sum reconciliation",
+    "private_media": 0,
+    "repeat_scope": "Focused tests only; no native build, full integrated qualification or repeated frozen media oracle. Two cohort rounds distinguished lifecycle and removal of mandatory decode."
+  },
+  "raw_disk_normal_saves": [
+    {
+      "disk": false,
+      "duplicate_initial_file_reads": 0,
+      "missing_final_checks": 0,
+      "objects": 336,
+      "unrelated_code": 0,
+      "worker": {
+        "canonical_serialized_bytes": 77338,
+        "canonical_serialized_bytes_under_lock": 3123,
+        "constructed_object_bindings": 77,
+        "constructed_object_bytes": 39437,
+        "exclusive_lock_held_seconds": 0.04032435698900372,
+        "exclusive_lock_wait_seconds": 5.976203829050064e-05,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 34493,
+        "index_file_syncs": 50,
+        "index_keys_enumerated": 300,
+        "index_node_lookups": 4727,
+        "index_written_bytes": 31575,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 260159,
+        "object_hash_bytes_under_lock": 148110,
+        "object_json_bytes_parsed": 133370
+      }
+    },
+    {
+      "disk": true,
+      "duplicate_initial_file_reads": 0,
+      "missing_final_checks": 0,
+      "objects": 344,
+      "unrelated_code": 0,
+      "worker": {
+        "canonical_serialized_bytes": 82929,
+        "canonical_serialized_bytes_under_lock": 8161,
+        "constructed_object_bindings": 82,
+        "constructed_object_bytes": 42722,
+        "exclusive_lock_held_seconds": 0.19215371401514858,
+        "exclusive_lock_wait_seconds": 0.00015503301983699203,
+        "filesystem_directory_syncs_under_lock": 3,
+        "filesystem_file_syncs_under_lock": 7,
+        "immutable_object_written_bytes": 37778,
+        "index_file_syncs": 55,
+        "index_keys_enumerated": 295,
+        "index_node_lookups": 4727,
+        "index_written_bytes": 34860,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 268558,
+        "object_hash_bytes_under_lock": 154489,
+        "object_json_bytes_parsed": 127318
+      }
+    },
+    {
+      "disk": false,
+      "duplicate_initial_file_reads": 0,
+      "missing_final_checks": 0,
+      "objects": 695,
+      "unrelated_code": 64,
+      "worker": {
+        "canonical_serialized_bytes": 131732,
+        "canonical_serialized_bytes_under_lock": 3126,
+        "constructed_object_bindings": 79,
+        "constructed_object_bytes": 41510,
+        "exclusive_lock_held_seconds": 0.06791139498818666,
+        "exclusive_lock_wait_seconds": 7.144000846892595e-05,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs_under_lock": 1,
+        "immutable_object_written_bytes": 36564,
+        "index_file_syncs": 52,
+        "index_keys_enumerated": 940,
+        "index_node_lookups": 10107,
+        "index_written_bytes": 33643,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 530158,
+        "object_hash_bytes_under_lock": 284145,
+        "object_json_bytes_parsed": 262455
+      }
+    },
+    {
+      "disk": true,
+      "duplicate_initial_file_reads": 0,
+      "missing_final_checks": 0,
+      "objects": 703,
+      "unrelated_code": 64,
+      "worker": {
+        "canonical_serialized_bytes": 137318,
+        "canonical_serialized_bytes_under_lock": 8164,
+        "constructed_object_bindings": 84,
+        "constructed_object_bytes": 44795,
+        "exclusive_lock_held_seconds": 0.07711403298890218,
+        "exclusive_lock_wait_seconds": 0.00013138196663931012,
+        "filesystem_directory_syncs_under_lock": 3,
+        "filesystem_file_syncs_under_lock": 7,
+        "immutable_object_written_bytes": 39849,
+        "index_file_syncs": 57,
+        "index_keys_enumerated": 935,
+        "index_node_lookups": 10107,
+        "index_written_bytes": 36928,
+        "native_tool_auth_read_bytes_under_lock": 14462456,
+        "object_hash_bytes": 538555,
+        "object_hash_bytes_under_lock": 290523,
+        "object_json_bytes_parsed": 263192
+      }
+    }
+  ],
+  "remaining_code_growth_by_family_initial_final_parse_objects": {
+    "constructed:definition": [
+      0,
+      8,
+      0,
+      0
+    ],
+    "constructed:index": [
+      0,
+      2074,
+      2074,
+      2
+    ],
+    "constructed:owner-metadata": [
+      0,
+      1,
+      0,
+      0
+    ],
+    "definition": [
+      0,
+      0,
+      75,
+      0
+    ],
+    "policy/custom_structs": [
+      0,
+      0,
+      746,
+      0
+    ],
+    "policy/entry_register_seeds": [
+      0,
+      0,
+      785,
+      0
+    ],
+    "policy/seeded_code_labels": [
+      0,
+      0,
+      447,
+      0
+    ],
+    "source_dependency_rows": [
+      2069,
+      2069,
+      2068,
+      2
+    ],
+    "source_globals/declarations": [
+      2,
+      2,
+      208,
+      0
+    ],
+    "source_globals/expressions": [
+      6,
+      6,
+      139,
+      0
+    ],
+    "source_globals/labels": [
+      0,
+      0,
+      670,
+      0
+    ],
+    "source_globals/symbol_program": [
+      3500,
+      3500,
+      6226,
+      5
+    ],
+    "source_routine_boundaries/0000003a": [
+      8,
+      8,
+      0,
+      0
+    ],
+    "source_selections": [
+      0,
+      0,
+      7098,
+      0
+    ]
+  },
+  "remaining_decode_growth": {
+    "different_selected_record_or_ancestor_bytes": 9206,
+    "identical_selected_object_cache_misses_bytes": 11330,
+    "status": "red; not an unrelated payload scan or a qualified exact-work bound",
+    "total": 20536
+  },
+  "remaining_lookup_growth_by_family": {
+    "source_dependency_rows": 62,
+    "source_globals/symbol_program": 77,
+    "unassigned": 26
+  },
+  "representation": "Request frame borrows canonical constructed bytes and authenticated input snapshots; one unchanged final file/tool check before the existing HEAD replace. Same primary immutable roots, solver and publisher. No persistent format/admission change, second store, watcher or authority switch.",
+  "retired_normal_calls": [
+    "ScopedComponentUpdate.commit duplicate objects.authenticate and staged_objects.authenticate",
+    "CurrentDefinitions.update_review_note immediate object scan before the same final guard",
+    "definition_callable_imports.publish_bundle per-owner/staged/root repeated immediate authentication",
+    "_put forced readback and eager parse solely to warm JSON pool"
+  ],
+  "schema": "restore-publication-owned-set-v1",
+  "source_pins": {
+    "amiga_reversing/tools/definition_callable_imports.py": "7e54d76db4dceeed935e8d98729ceed8b76e0b4b7e1343527acdaabd316c77ff",
+    "amiga_reversing/tools/definition_components.py": "78ab98b6b733d560afc30a1b038ef2044cc01782607ea6479aaaead26652d0dd",
+    "amiga_reversing/tools/definition_resources.py": "c145b8ef4f944d2088ea26d197af41dc35e7901b2a9dbbbb15c5640b0c0db52b",
+    "tests/restore_workflow/scope.py": "3c34ca1e0568f7c641f7edfdf9baf89dacff7ff1cea01d7687cadcafecc2b83e",
+    "tests/test_current_component_composition.py": "5cf959a3695f42650a6023e6bc4bb21780c0a052b57a8f852d313e568a14b475",
+    "tests/test_scoped_publication_proof.py": "3fa7052d7df3e7103a58d4859d7f232e30f5a3c76e92a83f1e0c78aad31f4b76"
+  },
+  "status": "shared publication-owned snapshot/write set qualified; exact total metadata and historical allocation gates remain red",
+  "strict_total_metadata_gate": {
+    "exit_code": 1,
+    "failures": [
+      "object_hash_bytes",
+      "object_json_bytes_parsed",
+      "index_node_lookups"
+    ]
+  },
+  "tests": {
+    "restore-publication-adapters-final": {
+      "errors": "0",
+      "failures": "2",
+      "sha256": "854dd5ce15b3ece767e9277e9c4005fb7214f1a95d79329e0fa4d8d6b85c0bbf",
+      "skipped": "0",
+      "tests": "4",
+      "time": "46.499"
+    },
+    "restore-publication-adapters-red": {
+      "errors": "0",
+      "failures": "2",
+      "sha256": "f4e6fadefafe85f7daf38afd4e5f50d382cd7f8fbb453ba3c70147b70d645039",
+      "skipped": "0",
+      "tests": "2",
+      "time": "7.732"
+    },
+    "restore-publication-observer-controls": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "df26877be23eae1091c619d4b3955fbb8e7930aedda6a0ae7b6fcdbe6045f6d7",
+      "skipped": "0",
+      "tests": "10",
+      "time": "7.481"
+    },
+    "restore-publication-own-decode-red": {
+      "errors": "0",
+      "failures": "1",
+      "sha256": "65026c8e655509f6ba9805ca2c8f4b6ea9436ba5f3d6c466d72c78114389dd44",
+      "skipped": "0",
+      "tests": "1",
+      "time": "1.000"
+    },
+    "restore-publication-ownership-final": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "12102d3e9ac99d906064ba0e17c33d8eca389f1ef0d97266cb0a5619e0498772",
+      "skipped": "0",
+      "tests": "12",
+      "time": "88.039"
+    },
+    "restore-publication-ownership-first": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "ac2198fdec4bada66d628afbca8d37917d598444942861ef60e419890fb64d31",
+      "skipped": "0",
+      "tests": "2",
+      "time": "14.899"
+    },
+    "restore-publication-ownership-qualified": {
+      "errors": "0",
+      "failures": "0",
+      "sha256": "46ad2dec7ab74f63ca0271db20388ca29d450d20a56423a54b03b832a35a7c37",
+      "skipped": "0",
+      "tests": "15",
+      "time": "102.291"
+    },
+    "restore-publication-ownership-red": {
+      "errors": "0",
+      "failures": "2",
+      "sha256": "622c60b73ddc6b2ebaddaec01295ceb388e833db1a27beb5414ed8350d1e554f",
+      "skipped": "0",
+      "tests": "2",
+      "time": "14.427"
+    }
+  }
+}

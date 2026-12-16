@@ -1159,6 +1159,8 @@ def _manual_seed_binary_source_conflict_items(
     if not isinstance(binary_source, RawBinarySource):
         return []
     entrypoint = binary_source.analysis_entrypoint
+    if entrypoint is None:
+        return []  # Data-only owners have no stronger executable root.
     source_id = f"source_entrypoint:h0:${entrypoint:08x}"
     items: list[dict[str, object]] = []
     for seed in seeds.values():
@@ -2008,6 +2010,26 @@ def _project_actions(
     review_items: list[dict[str, object]],
     canonical_layouts: Sequence[dict[str, object]] = (),
 ) -> ManualActionLogProjection:
+    """Legacy replay entry; current definitions call the shared reducer directly."""
+    return _reduce_action_records(
+        path, pinned_target_identity=pinned_target_identity,
+        current_target_identity=current_target_identity, binary_source=binary_source,
+        stronger_metadata=stronger_metadata, assembler_profile=assembler_profile,
+        actions=actions, review_items=review_items, canonical_layouts=canonical_layouts)
+
+
+def _reduce_action_records(
+    path: Path,
+    *,
+    pinned_target_identity: dict[str, object],
+    current_target_identity: dict[str, object] | None,
+    binary_source: BinarySource | None,
+    stronger_metadata: TargetMetadata | None,
+    assembler_profile: AssemblerProfile,
+    actions: list[_ManualAction],
+    review_items: list[dict[str, object]],
+    canonical_layouts: Sequence[dict[str, object]] = (),
+) -> ManualActionLogProjection:
     undone_action_ids: set[str] = set()
     seen_action_ids: set[str] = set()
     for action in actions:
@@ -2096,9 +2118,10 @@ def _project_actions(
                 item = action.payload.get(key)
                 if isinstance(item, dict) and isinstance(item.get("layout_id"), str):
                     hydrate_layout(item["layout_id"])
-            for item in action.payload.get("data_block_element_renames", ()):
-                if isinstance(item, dict):
-                    hydrate_layout(item.get("layout_id"))
+            for key in ("data_block_element_renames", "data_block_elements"):
+                for item in action.payload.get(key, ()):
+                    if isinstance(item, dict):
+                        hydrate_layout(item.get("layout_id"))
         if action.kind is ManualActionKind.SET_SOURCE_OUTPUT_POLICY:
             from amiga_reversing.disasm.target_metadata import (
                 SourceOutputPolicyMetadata,

@@ -1,0 +1,19 @@
+{
+  "assertions": {
+    "dependency_control": "Changing the actual A0 input of the pending reader still explicitly refuses and preserves the accepted replacement input; this control passes.",
+    "gated": "Both actual disjoint field jobs must compose original native work without discard/retry. Current pending first job conflicts on incoming type context after the second saves.",
+    "sequential": "Two separate scalar readers must reuse their admitted proofs after fresh-server reopen; current second edit falls back to whole-owner reconciliation."
+  },
+  "boundary": "Existing normal Restore Session/CLI, existing public two-routine fixture, existing scope test file. No production, contract, budget or fallback change. This red is separate from the declaration slice.",
+  "command": "PYTHONPATH=. python -m pytest tests/test_definition_type_scopes.py -k normal_disjoint -q",
+  "implementation_base": "da92cd40792afe0308f38e0b18d2547b9b102d8c",
+  "result": {
+    "failed": 2,
+    "log_sha256": "4ad7c5f61bca075a5abd15a2d71ca9ca193c5816a17e809c5763235006bbc003",
+    "passed": 1,
+    "seconds": 9.39
+  },
+  "schema": "restore-disjoint-fields-red-v1",
+  "test_sha256": "5fae24c18a0043862d89296d71954455ccaaf1fa14c6b3a9b090b9d046d48df5",
+  "tests": "tests/test_definition_type_scopes.py::test_normal_disjoint_field_saves_reuse_proofs_and_real_dependency_refuses"
+}

@@ -1,0 +1,1152 @@
+{
+  "absent_counter_policy": "null means no event sample emitted; do not infer measured zero or bypass instrumentation coverage.",
+  "followup": {
+    "focused_normal_run_seconds": 6.443353974013007,
+    "normal_durable_undo_case": "pass",
+    "normal_resource_witness": {
+      "fixtures": [
+        {
+          "phases": {
+            "annotation": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "phase_entries": 2
+                },
+                "inspect": {
+                  "canonical_owner_opens": 1,
+                  "component_view_constructions": 1,
+                  "current_snapshot_constructions": 1,
+                  "definition_object_hash_bytes": 1664,
+                  "index_metadata_hash_bytes": 5658,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 7322,
+                  "phase_entries": 1,
+                  "project_validation_serialized_bytes": 243,
+                  "project_validations": 1,
+                  "shared_lock_held_seconds": 7.262101280502975e-05,
+                  "shared_lock_wait_seconds": 0.00013994300388731062
+                },
+                "interpret": {
+                  "canonical_owner_opens": 1,
+                  "component_view_constructions": 1,
+                  "current_snapshot_constructions": 2,
+                  "definition_object_hash_bytes": 29740,
+                  "definition_object_hash_bytes_under_lock": 28908,
+                  "exclusive_lock_held_seconds": 0.03228943300200626,
+                  "exclusive_lock_wait_seconds": 4.28689963882789e-05,
+                  "index_metadata_hash_bytes": 6146,
+                  "index_metadata_hash_bytes_under_lock": 3317,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_calls_under_lock": 1,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "native_tool_auth_read_bytes_under_lock": 13703416,
+                  "object_hash_bytes": 35886,
+                  "object_hash_bytes_under_lock": 32225,
+                  "object_json_bytes_parsed": 317,
+                  "object_json_bytes_parsed_under_lock": 317,
+                  "phase_entries": 1,
+                  "project_validation_serialized_bytes": 972,
+                  "project_validation_serialized_bytes_under_lock": 486,
+                  "project_validations": 4,
+                  "project_validations_under_lock": 2,
+                  "shared_lock_held_seconds": 7.417101005557925e-05,
+                  "shared_lock_wait_seconds": 6.954898708499968e-05
+                }
+              }
+            },
+            "changed_export": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "canonical_owner_opens": 3,
+                  "current_snapshot_constructions": 3,
+                  "definition_object_hash_bytes": 121314,
+                  "index_metadata_hash_bytes": 9930,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 131244,
+                  "owner_render_calls": 3,
+                  "phase_entries": 2,
+                  "project_full_snapshot_checks": 1,
+                  "project_owner_revision_checks": 3,
+                  "project_validation_serialized_bytes": 486,
+                  "project_validations": 2,
+                  "shared_lock_held_seconds": 7.654599903617054e-05,
+                  "shared_lock_wait_seconds": 7.326299964915961e-05,
+                  "source_dto_constructions": 1
+                }
+              }
+            },
+            "first_export": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "canonical_owner_opens": 3,
+                  "codec_extractions": 2,
+                  "current_snapshot_constructions": 3,
+                  "definition_object_hash_bytes": 135720,
+                  "extracted_member_hash_bytes": 697710,
+                  "extraction_bytes": 14,
+                  "image_hash_bytes": 5406720,
+                  "image_read_bytes": 1802240,
+                  "index_metadata_hash_bytes": 15646,
+                  "native_image_admission_read_bytes": 13703416,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 151366,
+                  "object_json_bytes_parsed": 13872,
+                  "owner_render_calls": 3,
+                  "phase_entries": 2,
+                  "project_full_snapshot_checks": 1,
+                  "project_owner_revision_checks": 3,
+                  "project_validation_serialized_bytes": 486,
+                  "project_validations": 2,
+                  "recoveries": 1,
+                  "shared_lock_held_seconds": 7.012799324002117e-05,
+                  "shared_lock_wait_seconds": 9.769600001163781e-05,
+                  "source_dto_constructions": 3
+                }
+              }
+            },
+            "repeat_export": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "canonical_owner_opens": 3,
+                  "current_snapshot_constructions": 3,
+                  "definition_object_hash_bytes": 96724,
+                  "index_metadata_hash_bytes": 9930,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 106654,
+                  "owner_render_calls": 3,
+                  "phase_entries": 2,
+                  "project_full_snapshot_checks": 1,
+                  "project_owner_revision_checks": 3,
+                  "project_validation_serialized_bytes": 486,
+                  "project_validations": 2,
+                  "shared_lock_held_seconds": 5.129099008627236e-05,
+                  "shared_lock_wait_seconds": 5.4881005780771375e-05
+                }
+              }
+            }
+          },
+          "server_memory_and_retention": [
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 42236720,
+                "high_water_bytes": 112889856,
+                "rss_bytes": 112889856
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 45,
+                "entries": 43,
+                "evictions": 2,
+                "families": 3,
+                "hits": 582,
+                "retained_bytes": 133518
+              },
+              "revision": "26ac2b24b6113fee67240bccde8759f03fb3b8059c7dcc25f7c6a67b09052c53",
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 0,
+                "records": 0
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 52737328,
+                "high_water_bytes": 125161472,
+                "rss_bytes": 124071936
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 54,
+                "entries": 52,
+                "evictions": 2,
+                "families": 3,
+                "hits": 783,
+                "retained_bytes": 191986
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 5511,
+                "records": 1
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 60421056,
+                "high_water_bytes": 137134080,
+                "rss_bytes": 136048640
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 61,
+                "entries": 58,
+                "evictions": 3,
+                "families": 3,
+                "hits": 986,
+                "retained_bytes": 201916
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 11022,
+                "records": 2
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 68162752,
+                "high_water_bytes": 144986112,
+                "rss_bytes": 143904768
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 68,
+                "entries": 64,
+                "evictions": 4,
+                "families": 3,
+                "hits": 1189,
+                "retained_bytes": 211846
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 16533,
+                "records": 3
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 67480240,
+                "high_water_bytes": 146653184,
+                "rss_bytes": 146653184
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 75,
+                "entries": 1,
+                "evictions": 5,
+                "families": 0,
+                "hits": 1392,
+                "retained_bytes": 29970
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 22044,
+                "records": 4
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 83593872,
+                "high_water_bytes": 149438464,
+                "rss_bytes": 148348928
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 125,
+                "entries": 51,
+                "evictions": 5,
+                "families": 3,
+                "hits": 1618,
+                "retained_bytes": 190742
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 27555,
+                "records": 5
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 91108016,
+                "high_water_bytes": 159862784,
+                "rss_bytes": 158793728
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 132,
+                "entries": 57,
+                "evictions": 6,
+                "families": 3,
+                "hits": 1821,
+                "retained_bytes": 200672
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 33066,
+                "records": 6
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 98845264,
+                "high_water_bytes": 167620608,
+                "rss_bytes": 166498304
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 139,
+                "entries": 63,
+                "evictions": 7,
+                "families": 3,
+                "hits": 2024,
+                "retained_bytes": 210602
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 38577,
+                "records": 7
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 98156400,
+                "high_water_bytes": 175542272,
+                "rss_bytes": 175542272
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 146,
+                "entries": 1,
+                "evictions": 8,
+                "families": 0,
+                "hits": 2227,
+                "retained_bytes": 29970
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 44088,
+                "records": 8
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 114261248,
+                "high_water_bytes": 184438784,
+                "rss_bytes": 183209984
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 196,
+                "entries": 51,
+                "evictions": 8,
+                "families": 3,
+                "hits": 2453,
+                "retained_bytes": 190742
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 44088,
+                "records": 8
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 121769040,
+                "high_water_bytes": 194752512,
+                "rss_bytes": 193576960
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 203,
+                "entries": 57,
+                "evictions": 9,
+                "families": 3,
+                "hits": 2656,
+                "retained_bytes": 200672
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 44088,
+                "records": 8
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 129504592,
+                "high_water_bytes": 202489856,
+                "rss_bytes": 201240576
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 210,
+                "entries": 63,
+                "evictions": 10,
+                "families": 3,
+                "hits": 2859,
+                "retained_bytes": 210637
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 44088,
+                "records": 8
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": {
+                "builder_arena_bytes": 122504,
+                "complete_listing_row_index_bytes": 0,
+                "complete_render_plan_bytes": 31944,
+                "final_plan_arena_bytes": 31944,
+                "finalization_overlap_bytes": 154448,
+                "live_row_batch_bytes": 0,
+                "max_live_rows": 0,
+                "semantic_layout_bytes": 0,
+                "source_analysis_bytes": 0,
+                "transient_json_bytes": 0
+              },
+              "memory": {
+                "allocator_live_bytes": 137098624,
+                "high_water_bytes": 227139584,
+                "rss_bytes": 225816576
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 1,
+                "builds": 217,
+                "entries": 69,
+                "evictions": 11,
+                "families": 3,
+                "hits": 3062,
+                "retained_bytes": 220574
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 44088,
+                "records": 8
+              },
+              "sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+            },
+            {
+              "held_native_allocation": null,
+              "held_native_handle_closed": true,
+              "memory": {
+                "allocator_live_bytes": 134310880,
+                "high_water_bytes": 227139584,
+                "rss_bytes": 225820672
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 0,
+                "builds": 217,
+                "entries": 68,
+                "evictions": 12,
+                "families": 3,
+                "hits": 3062,
+                "retained_bytes": 190604
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 44088,
+                "records": 8
+              }
+            },
+            {
+              "held_native_allocation": null,
+              "memory": {
+                "allocator_live_bytes": 133818640,
+                "high_water_bytes": 234930176,
+                "rss_bytes": 233730048
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 0,
+                "builds": 230,
+                "entries": 0,
+                "evictions": 13,
+                "families": 0,
+                "hits": 3737,
+                "retained_bytes": 0
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 44088,
+                "records": 8
+              }
+            },
+            {
+              "diagnostic_collected_objects": 1974,
+              "held_native_allocation": null,
+              "memory": {
+                "allocator_live_bytes": 133537184,
+                "high_water_bytes": 234930176,
+                "rss_bytes": 233730048
+              },
+              "owned_native_images": 1,
+              "pid": 409566,
+              "resources": {
+                "active": 0,
+                "builds": 230,
+                "entries": 0,
+                "evictions": 13,
+                "families": 0,
+                "hits": 3737,
+                "retained_bytes": 0
+              },
+              "semantic_jobs": {
+                "active": 0,
+                "completed_bytes": 44088,
+                "records": 8
+              }
+            }
+          ],
+          "unrelated_owners": 0,
+          "violations": []
+        },
+        {
+          "phases": {
+            "annotation": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "phase_entries": 2
+                },
+                "inspect": {
+                  "canonical_owner_opens": 1,
+                  "component_view_constructions": 1,
+                  "current_snapshot_constructions": 1,
+                  "definition_object_hash_bytes": 1664,
+                  "index_metadata_hash_bytes": 8544,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 10208,
+                  "phase_entries": 1,
+                  "project_validation_serialized_bytes": 243,
+                  "project_validations": 1,
+                  "shared_lock_held_seconds": 6.345601286739111e-05,
+                  "shared_lock_wait_seconds": 6.399698031600565e-05
+                },
+                "interpret": {
+                  "canonical_owner_opens": 1,
+                  "component_view_constructions": 1,
+                  "current_snapshot_constructions": 2,
+                  "definition_object_hash_bytes": 29740,
+                  "definition_object_hash_bytes_under_lock": 28908,
+                  "exclusive_lock_held_seconds": 0.031110655996599235,
+                  "exclusive_lock_wait_seconds": 4.154699854552746e-05,
+                  "index_metadata_hash_bytes": 10296,
+                  "index_metadata_hash_bytes_under_lock": 6024,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_calls_under_lock": 1,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "native_tool_auth_read_bytes_under_lock": 13703416,
+                  "object_hash_bytes": 40036,
+                  "object_hash_bytes_under_lock": 34932,
+                  "object_json_bytes_parsed": 949,
+                  "object_json_bytes_parsed_under_lock": 949,
+                  "phase_entries": 1,
+                  "project_validation_serialized_bytes": 972,
+                  "project_validation_serialized_bytes_under_lock": 486,
+                  "project_validations": 4,
+                  "project_validations_under_lock": 2,
+                  "shared_lock_held_seconds": 6.893998943269253e-05,
+                  "shared_lock_wait_seconds": 7.412300328724086e-05
+                }
+              }
+            },
+            "changed_export": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "canonical_owner_opens": 11,
+                  "current_snapshot_constructions": 11,
+                  "definition_object_hash_bytes": 321282,
+                  "index_metadata_hash_bytes": 20688,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 341970,
+                  "owner_render_calls": 11,
+                  "phase_entries": 2,
+                  "project_full_snapshot_checks": 1,
+                  "project_owner_revision_checks": 11,
+                  "project_validation_serialized_bytes": 486,
+                  "project_validations": 2,
+                  "shared_lock_held_seconds": 7.495700265280902e-05,
+                  "shared_lock_wait_seconds": 7.200799882411957e-05,
+                  "source_dto_constructions": 1
+                }
+              }
+            },
+            "first_export": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "canonical_owner_opens": 11,
+                  "codec_extractions": 2,
+                  "current_snapshot_constructions": 11,
+                  "definition_object_hash_bytes": 438776,
+                  "extracted_member_hash_bytes": 1383622,
+                  "extraction_bytes": 46,
+                  "image_hash_bytes": 5406720,
+                  "image_read_bytes": 1802240,
+                  "index_metadata_hash_bytes": 35892,
+                  "native_image_admission_read_bytes": 13703416,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 474668,
+                  "object_json_bytes_parsed": 19251,
+                  "owner_render_calls": 11,
+                  "phase_entries": 2,
+                  "project_full_snapshot_checks": 1,
+                  "project_owner_revision_checks": 11,
+                  "project_validation_serialized_bytes": 486,
+                  "project_validations": 2,
+                  "recoveries": 1,
+                  "shared_lock_held_seconds": 6.035700789652765e-05,
+                  "shared_lock_wait_seconds": 7.276899123098701e-05,
+                  "source_dto_constructions": 11
+                }
+              }
+            },
+            "repeat_export": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "canonical_owner_opens": 11,
+                  "current_snapshot_constructions": 11,
+                  "definition_object_hash_bytes": 296692,
+                  "index_metadata_hash_bytes": 20688,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 317380,
+                  "owner_render_calls": 11,
+                  "phase_entries": 2,
+                  "project_full_snapshot_checks": 1,
+                  "project_owner_revision_checks": 11,
+                  "project_validation_serialized_bytes": 486,
+                  "project_validations": 2,
+                  "shared_lock_held_seconds": 5.0866001402027905e-05,
+                  "shared_lock_wait_seconds": 5.384100950323045e-05
+                }
+              }
+            }
+          },
+          "server_memory_and_retention": [],
+          "unrelated_owners": 8,
+          "violations": []
+        },
+        {
+          "phases": {
+            "annotation": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "phase_entries": 2
+                },
+                "inspect": {
+                  "canonical_owner_opens": 1,
+                  "component_view_constructions": 1,
+                  "current_snapshot_constructions": 1,
+                  "definition_object_hash_bytes": 1664,
+                  "index_metadata_hash_bytes": 10734,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 12398,
+                  "phase_entries": 1,
+                  "project_validation_serialized_bytes": 244,
+                  "project_validations": 1,
+                  "shared_lock_held_seconds": 9.27219953155145e-05,
+                  "shared_lock_wait_seconds": 9.288500586990267e-05
+                },
+                "interpret": {
+                  "canonical_owner_opens": 1,
+                  "component_view_constructions": 1,
+                  "current_snapshot_constructions": 2,
+                  "definition_object_hash_bytes": 29740,
+                  "definition_object_hash_bytes_under_lock": 28908,
+                  "exclusive_lock_held_seconds": 0.05288112100970466,
+                  "exclusive_lock_wait_seconds": 4.4742992031387985e-05,
+                  "index_metadata_hash_bytes": 13900,
+                  "index_metadata_hash_bytes_under_lock": 8533,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_calls_under_lock": 1,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "native_tool_auth_read_bytes_under_lock": 13703416,
+                  "object_hash_bytes": 43640,
+                  "object_hash_bytes_under_lock": 37441,
+                  "object_json_bytes_parsed": 1656,
+                  "object_json_bytes_parsed_under_lock": 1656,
+                  "phase_entries": 1,
+                  "project_validation_serialized_bytes": 976,
+                  "project_validation_serialized_bytes_under_lock": 488,
+                  "project_validations": 4,
+                  "project_validations_under_lock": 2,
+                  "shared_lock_held_seconds": 0.0005307259998517111,
+                  "shared_lock_wait_seconds": 0.0002084620064124465
+                }
+              }
+            },
+            "changed_export": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "canonical_owner_opens": 35,
+                  "current_snapshot_constructions": 35,
+                  "definition_object_hash_bytes": 921186,
+                  "index_metadata_hash_bytes": 59896,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 981082,
+                  "owner_render_calls": 35,
+                  "phase_entries": 2,
+                  "project_full_snapshot_checks": 1,
+                  "project_owner_revision_checks": 35,
+                  "project_validation_serialized_bytes": 488,
+                  "project_validations": 2,
+                  "shared_lock_held_seconds": 8.659600280225277e-05,
+                  "shared_lock_wait_seconds": 8.3004983025603e-05,
+                  "source_dto_constructions": 1
+                }
+              }
+            },
+            "first_export": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "canonical_owner_opens": 35,
+                  "codec_extractions": 2,
+                  "current_snapshot_constructions": 35,
+                  "definition_object_hash_bytes": 1347944,
+                  "extracted_member_hash_bytes": 3816812,
+                  "extraction_bytes": 142,
+                  "image_hash_bytes": 5406720,
+                  "image_read_bytes": 1802240,
+                  "index_metadata_hash_bytes": 107176,
+                  "native_image_admission_read_bytes": 13703416,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 1455120,
+                  "object_json_bytes_parsed": 38855,
+                  "owner_render_calls": 35,
+                  "phase_entries": 2,
+                  "project_full_snapshot_checks": 1,
+                  "project_owner_revision_checks": 35,
+                  "project_validation_serialized_bytes": 488,
+                  "project_validations": 2,
+                  "recoveries": 1,
+                  "shared_lock_held_seconds": 0.0010528470011195168,
+                  "shared_lock_wait_seconds": 7.293600356206298e-05,
+                  "source_dto_constructions": 35
+                }
+              }
+            },
+            "repeat_export": {
+              "active": true,
+              "operations": {
+                "GET": {
+                  "canonical_owner_opens": 35,
+                  "current_snapshot_constructions": 35,
+                  "definition_object_hash_bytes": 896596,
+                  "index_metadata_hash_bytes": 59896,
+                  "native_tool_auth_calls": 2,
+                  "native_tool_auth_read_bytes": 27406832,
+                  "object_hash_bytes": 956492,
+                  "owner_render_calls": 35,
+                  "phase_entries": 2,
+                  "project_full_snapshot_checks": 1,
+                  "project_owner_revision_checks": 35,
+                  "project_validation_serialized_bytes": 488,
+                  "project_validations": 2,
+                  "shared_lock_held_seconds": 0.0003431999939493835,
+                  "shared_lock_wait_seconds": 0.0002050339971901849
+                }
+              }
+            }
+          },
+          "server_memory_and_retention": [],
+          "unrelated_owners": 32,
+          "violations": []
+        }
+      ],
+      "passed": 3,
+      "seconds": 33.44
+    },
+    "scope": "Refusal context only; same original/component authentication, no successful-path render/solver change. Full run is not relabelled for this successor.",
+    "unit_controls": {
+      "passed": 23,
+      "seconds": 6.58
+    }
+  },
+  "full_run": {
+    "backend_sha256": "20cd80901ec4245873f7d5a553cd3481b70e718b30c6a295392f22ee9671fe54",
+    "compatibility_passed": 159,
+    "compatibility_seconds": 44.746116634007194,
+    "dirty": false,
+    "failures": [
+      {
+        "id": "durable_undo_reopen",
+        "reason": "AssertionError: wrong original refused for unrelated reason"
+      },
+      {
+        "id": "live_working_session",
+        "reason": "ContractFailure: combined live working session remains unqualified"
+      }
+    ],
+    "framework_revision": "5834d3ed3dfd43fd0b9994ddca8bf5d18cefbd84",
+    "frozen_rebuild": "retained_frozen_build passed; independent persisted media including opaque tail and stale/matching receipt controls",
+    "inputs_stable": true,
+    "receipt_sha256": "eb0fea0b8c8cf1ae1f3e58c86fc83a8e3c8722ae7d723dd3d93b9d101fba56f6",
+    "scenarios_passed": 44,
+    "scenarios_total": 46,
+    "seconds": 909.525159420009
+  },
+  "iteration_overhead": {
+    "compatibility_seconds_included": 44.746116634007194,
+    "focused_iterations": "Successive 6-second unit controls and 30\u201333-second normal witness after substantive observer/retention/migration changes. One 1.38-second seal-constant portability refusal; missing supplied Python constants fixed using named Linux UAPI fallbacks. Earlier observer repairs included context-manager nesting, frozen writer page copying and held-source header normalization. No repeated Main admission or media proof.",
+    "full_qualification_runs": 1,
+    "full_qualification_seconds": 909.525159420009,
+    "limits": "Aggregated request/admission/qualification times overlap; not additive wall-time partitions. Profiled cumulative costs are not ordinary latency.",
+    "native_backend_compilations": 0,
+    "normal_requests_in_full_run": {
+      "build": {
+        "count": 14,
+        "seconds": 3.196153922981466
+      },
+      "export": {
+        "count": 661,
+        "seconds": 143.84949765884085
+      },
+      "inspect": {
+        "count": 385,
+        "seconds": 65.06122542993398
+      },
+      "state": {
+        "count": 1590,
+        "seconds": 281.07956892107904
+      },
+      "verify": {
+        "count": 35,
+        "seconds": 9.324021110965987
+      }
+    },
+    "one_time_admission_seconds_sum_included": 12.611819849000312,
+    "outer_admission_seconds_sum_included": 19.61359529895708
+  },
+  "open_gates": {
+    "full_stack_audit": "Existing review register distinguishes fixed paths from unprofiled native/assembler/simulator and owner-metadata gaps.",
+    "latency_groups": [
+      "rename",
+      "ordinary_work_scale",
+      "disk_work_scale",
+      "portable_review_notes",
+      "retained_atomic_reviews",
+      "retained_local_scope_plans"
+    ],
+    "memory": "Sustained RSS/live allocator growth remains unattributed despite empty idle pool and diagnostic collection.",
+    "native": "facts_v2_copied_range_base_keeps_data_before_internal_entry remains open on unchanged backend; not rerun for this Python-only change",
+    "retained_operations": [
+      "allocation_plan",
+      "behaviour",
+      "history",
+      "probe",
+      "regenerate"
+    ]
+  },
+  "reproduce": {
+    "focused": "PYTHONPATH=. pytest -q tests/test_restore_session_reuse.py tests/test_restore_session_reuse_contract.py tests/test_definition_resources.py",
+    "full": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt <private-output>.json",
+    "refusal": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case durable_undo_reopen --receipt <private-output>.json"
+  },
+  "scale_after": [
+    {
+      "admission_seconds": 0.6411361179925734,
+      "cold_reopen_seconds": 0.18588984799862374,
+      "durable_seconds": 0.6922031989961397,
+      "export_seconds": 0.44975707899720874,
+      "foreground_seconds": 0.2741269660036778,
+      "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+      "unrelated_owners": 0
+    },
+    {
+      "admission_seconds": 0.7759008400025778,
+      "cold_reopen_seconds": 0.34357029100647196,
+      "durable_seconds": 0.48242554999887943,
+      "export_seconds": 0.3015351170033682,
+      "foreground_seconds": 0.15280716499546543,
+      "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+      "unrelated_owners": 8
+    },
+    {
+      "admission_seconds": 0.9515599379956257,
+      "cold_reopen_seconds": 0.22057453700108454,
+      "durable_seconds": 0.351063919995795,
+      "export_seconds": 0.6420971360057592,
+      "foreground_seconds": 0.19526686800236348,
+      "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+      "unrelated_owners": 32
+    }
+  ],
+  "scale_before": {
+    "cold_seconds": [
+      0.233,
+      0.211,
+      0.2678
+    ],
+    "export_seconds": [
+      0.7989,
+      2.0417,
+      6.7661
+    ],
+    "limit": "Observed paired fixture data, not controlled repeated statistical latency qualification.",
+    "owners": [
+      0,
+      8,
+      32
+    ],
+    "save_seconds": [
+      0.4734,
+      0.3337,
+      0.3867
+    ],
+    "source": "retained unprofiled dcb1d50a same-input scale receipt; not a new run",
+    "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc"
+  },
+  "schema": "restore-revision-resource-qualification-v2",
+  "scope": "Draft PR #1 only. No originals, extracted assets, target publication, merge/default/main changes or real F.O.F.T. pilot.",
+  "status": "red; review foundation, no replacement qualification",
+  "writer_lock_samples": [
+    {
+      "exclusive_lock_held_seconds": 0.02697390000685118,
+      "exclusive_lock_wait_seconds": 3.482199099380523e-05,
+      "extracted_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "owners",
+      "native_tool_auth_read_bytes_under_lock": 13703416,
+      "object_hash_bytes_under_lock": 18570,
+      "project_validation_serialized_bytes_under_lock": 486,
+      "unrelated_owners": 0
+    },
+    {
+      "exclusive_lock_held_seconds": 0.07053601200459525,
+      "exclusive_lock_wait_seconds": 0.00010479800403118134,
+      "extracted_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "owners",
+      "native_tool_auth_read_bytes_under_lock": 13703416,
+      "object_hash_bytes_under_lock": 21098,
+      "project_validation_serialized_bytes_under_lock": 486,
+      "unrelated_owners": 8
+    },
+    {
+      "exclusive_lock_held_seconds": 0.026000919999205507,
+      "exclusive_lock_wait_seconds": 4.592999175656587e-05,
+      "extracted_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "owners",
+      "native_tool_auth_read_bytes_under_lock": 13703416,
+      "object_hash_bytes_under_lock": 23926,
+      "project_validation_serialized_bytes_under_lock": 488,
+      "unrelated_owners": 32
+    },
+    {
+      "exclusive_lock_held_seconds": 0.02376638499845285,
+      "exclusive_lock_wait_seconds": 5.272500857245177e-05,
+      "extracted_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "media",
+      "native_tool_auth_read_bytes_under_lock": 13703416,
+      "object_hash_bytes_under_lock": 18570,
+      "project_validation_serialized_bytes_under_lock": 486,
+      "unrelated_owners": 0
+    },
+    {
+      "exclusive_lock_held_seconds": 0.0409983120043762,
+      "exclusive_lock_wait_seconds": 7.081299554556608e-05,
+      "extracted_bytes_under_lock": null,
+      "image_hash_bytes_under_lock": null,
+      "mode": "media",
+      "native_tool_auth_read_bytes_under_lock": 13703416,
+      "object_hash_bytes_under_lock": 18570,
+      "project_validation_serialized_bytes_under_lock": 486,
+      "unrelated_owners": 0
+    }
+  ]
+}

@@ -1,0 +1,130 @@
+{
+  "schema": "restore-routine-input-provider-validation-v1",
+  "parent_commit": "3160e6a9330c4e29cb851854f3db7642e131673e",
+  "scope": {
+    "review_only": true,
+    "production_defaults_or_targets_changed": false,
+    "new_UI_CLI": false,
+    "journal_or_native_snapshot_authority": false,
+    "durable_Main_writer_qualified": false
+  },
+  "implementation": {
+    "entry_point": "m68k_analysis_render_lookup_solve_routine",
+    "provider": "M68kRoutineInputProvider returns current named independent entry definitions: nominal address-register role and array coordinates, optional physical source origin, explicit identity aliases, and explicit unknown memory/stack/platform domains. It is not an arbitrary caller-state packet importer. Invalid/missing definitions, unsupported known domains, out-of-bounds origins and forward/cyclic aliases refuse. Physical origins additionally require the existing unique materialized runtime-span proof; equal source bytes in distinct load views are not one store.",
+    "join": "The provider is consumed by typed_flow_recompute_node_input for independent roots. Other predecessor inputs still pass through the ordinary merge; a type seed is not used as a whole-state barrier. The same ordinary transfer, alias and summary effect/result functions evaluate instructions.",
+    "local_work": "Build the selected accepted CFG only, use the existing scalar proof and typed worklists, and withdraw the previous routine observation epoch on add/removal. No run_platform_passes, whole-member control discovery, source planner, retained whole-member value initialization or journal occurs on this entry path.",
+    "dependencies": "The shared resolver emits source-type queries (including misses and returned array coordinates), field queries (including misses, widths, root names, cursor and result name), ordinary edges, selected call-interface queries (including misses) and memory-access sites. Provider identity and sink failures are visible. Callbacks borrow names only for their invocation; the owner owns immutable revision/input authentication.",
+    "recorder_limit": "Memory-access sites are NOT a complete canonical-cell or alias read set. Table-derived provenance, known shared cells/stack/platform imports, arbitrary inferred entry packets, automatic invalidation across routines and writer admission remain unsupported. No current fact/proof is inferred from event counts.",
+    "control_boundary": "Unknown calls, opaque control, unadmitted outgoing branches/fallthrough, incoming control to the cut, exposed interior entries and required interior labels refuse. Admitted direct summaries retain their real UNKNOWN effect components; an identity result does not make unknown effects empty.",
+    "source_scope": "The API mutates an isolated candidate lookup and returns typed findings. It neither commits facts nor promotes accepted rendered source. A failed candidate must be discarded. The existing atomic writer and its stale/annotation rules are unchanged."
+  },
+  "real_Main": {
+    "member_input": {
+      "size": 489472,
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b"
+    },
+    "source_range_half_open": [
+      "0x57CA4",
+      "0x57CDE"
+    ],
+    "routine": "AudioUpdatePeriodModulation",
+    "accepted_instruction_nodes": 17,
+    "portable_inputs": {
+      "A3": "Audio2",
+      "A2": "AudioInstrument",
+      "other_registers_memory_stack_platform": "unknown",
+      "physical_origins": "unknown; not guessed from matching model pointers"
+    },
+    "source_of_definitions": {
+      "revision": "c035591bfd853c0a8a709150069df9384020a0a1a44bd645c051e476d235b379",
+      "backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+      "method": "Reuse explicit custom types, input-role seeds and exact accepted code spans from the pinned materialized checkpoint. The new engine decodes only these accepted spans and parses named types. This is fresh regional qualification, not resealing old whole-Main source acceptance."
+    },
+    "native_backend": "a063181376a270f6bf2eabcb8508746f3e33b65ac197f6255b0ec9432f51012d",
+    "harness_sha256": "32c89fb920b792cb646318971091f2f73cb9045536f5e91c47ac25532756067f",
+    "type_policy_sha256": "52716c9a5e4fea7d6f08b2b39ac80524a46ca9f99c11ba215fe2b6fe61e7ebd0",
+    "normal_fresh_process": {
+      "input_authentication_seconds": 0.0016502980142831802,
+      "wall_including_authentication_seconds": 0.15756632603006437,
+      "policy_parse_seconds": 0.018977117,
+      "accepted_decode_lookup_seconds": 0.083096279,
+      "stages": [
+        {
+          "enabled": false,
+          "wall_seconds": 0.02094385,
+          "cpu_seconds": 0.020285,
+          "nodes": 17,
+          "visits": 17,
+          "recorded_nodes": 17,
+          "field_count": 0
+        },
+        {
+          "enabled": true,
+          "wall_seconds": 0.004950762,
+          "cpu_seconds": 0.004654,
+          "nodes": 17,
+          "visits": 17,
+          "recorded_nodes": 17,
+          "field_count": 10
+        },
+        {
+          "enabled": false,
+          "wall_seconds": 0.016558371,
+          "cpu_seconds": 0.016542,
+          "nodes": 17,
+          "visits": 17,
+          "recorded_nodes": 17,
+          "field_count": 0
+        }
+      ]
+    },
+    "independent_regional_reference": {
+      "fresh_wall_including_authentication_seconds": 0.6776964360033162,
+      "reference_phase_seconds": 0.19157401,
+      "exact_typed_access_structs_equal": true,
+      "method": "A new lookup uses ordinary entry-register seed policy and run_platform_passes on the same 17 accepted nodes; it does NOT use the provider. Compare all typed-access records byte-for-byte. This regional oracle is outside the ordinary edit run and is not a whole-Main clean analysis."
+    },
+    "retained_accepted_source_expression_agreement": 10,
+    "addition": {
+      "resolved_field_uses": 10,
+      "removal_withdraws_all": true,
+      "changed_input": "Both nominal roles omitted, supplied from definitions, then omitted; no bytes or runtime state edited."
+    },
+    "timing_limits": "The fresh process is a private C acceptance harness, including dynamic startup, definition parsing, authenticated member read and output. It is not the normal Restore client or a durable save. One-time extraction of the small semantic definition subset from the archived 100 MB flat document is outside these timings. No opaque cache or generated source is consumed. Earlier exploratory native setup/three-solve run was about 0.236 s; intermediate fresh harness sample was 0.069 s and earlier qualified sample was about 0.440 s; the final exact-engine timing is reported above. Do not claim an apples-to-apples speedup over the different 182 s whole-Main owner operation.",
+    "retained_inbound_crosscheck": {
+      "references_into_region_from_outside": 1,
+      "source": "0x57BC0",
+      "target": "0x57CA4",
+      "known_interior_external_references": 0,
+      "method": "Read the retained accepted facts once, not a new Main solve. This is the pinned static inventory, not proof of arbitrary live entry closure."
+    },
+    "accepted_spans_sha256": "0e5b1615c7d8c3e30bfe13d8ca4e478ec37c99eaa47b4ccd90ceb55dfd8fc2d1"
+  },
+  "discriminating_controls": [
+    "Branch join and ordinary register copy preserve input role/extent; explicit alias supplies another receiver",
+    "Provider alone activates typed analysis when no LEA or prior type seed exists",
+    "Cursor change produces field-query misses, restoring cursor restores both field bindings",
+    "A formerly absent source-type query becomes present after changing the named policy fact, then absent on removal",
+    "Independent ordinary seed/full-platform-path synthetic reference agrees exactly with provider/local result",
+    "Declared direct-call identity result retains the input through ordinary call transfer despite UNKNOWN register/memory/escape effects; removing the result withdraws its consumer",
+    "Opaque call refuses before solver visits; exposed interior entry and required interior-label counterexample refuse",
+    "Missing provider, unsupported known memory domain, invalid alias, invalid source extent and failed recorder refuse",
+    "Two materialized full-source load views at distinct runtime bases make the source-origin import refuse",
+    "Invalid call effect/result terminals refuse even when a configured summary identity exists"
+  ],
+  "fixed_during_qualification": {
+    "finding": "Independent Main regional comparison first had identical ten field names but different absent table-origin sentinels. The provider now invokes the same typed_table_origin_clear helper as ordinary independent policy roots. Full typed-access equality now passes; no comparison field was normalized away.",
+    "other": "Main has no intrinsic LEA/type-flow source when its role policy is transported by the provider. The shared workflow now recognizes an installed provider as a source; an explicit no-intrinsic-source regression covers this.",
+    "physical_origin_fixture": "The new unique-map guard correctly refused a fixture that declared a policy range but supplied no materialized runtime fact. The fixture now supplies the ordinary runtime-range fact; the competing-view negative remains a refusal."
+  },
+  "tests": {
+    "build": "make -j4 all passed",
+    "native_passes": 902,
+    "known_native_baseline_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry, src/test_m68k_ir.c:8137",
+    "focused_python_passes": 91,
+    "focused_python_seconds": 33.37,
+    "python_coverage": "call boundaries, component writer/read/export, local source views, resident record dependencies and source-definition records",
+    "not_run": "No emulator, whole-Main reanalysis/export/assembly, target export or IPF placement gate. No changed release artifact; prior release proofs are not relabelled as proof for this new engine."
+  },
+  "next_integration": "Bind the named routine definitions and recorded dependencies to immutable current-component revisions, then reconcile local expressions/declarations through the existing exact-parent writer. Complete canonical-cell/alias dependencies before admitting wider shared-memory changes; keep the opaque Audio callback on the refusal path. This native provider is now implemented and tested, but that durable Main client/writer path is not claimed."
+}

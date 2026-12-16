@@ -134,9 +134,9 @@ static int memory_region_append_facts(JsonBuilder *b, const PlatformFileListingA
 
     }
   }
-  for(i=0;i<a->source_analysis.section_count;i++)
-    for(j=0;j<a->source_analysis.sections[i].data_reference_count;j++) {
-      uint32_t v=a->source_analysis.sections[i].data_references[j].raw_value;
+  for(i=0;i<listing_artifact_analysis(a)->section_count;i++)
+    for(j=0;j<listing_artifact_analysis(a)->sections[i].data_reference_count;j++) {
+      uint32_t v=listing_artifact_analysis(a)->sections[i].data_references[j].raw_value;
       if(v>=r->runtime_address && v<r->runtime_address+r->size) open++;
     }
   if(json_builder_append(b,"],\"typed_data_pointer_sites\":[")) return -1;
@@ -184,7 +184,39 @@ int platform_file_facts_v2_listing_artifact_memory_regions_json_alloc(
         mr_pointer_runtime_address(a,e,&address)) continue;
     if((unresolved++ && json_builder_append(&b,",")) || mr_append_pointer_site(&b,e,0,0,0)) goto fail;
   }
-  if(json_builder_appendf(&b,"],\"unresolved_typed_data_pointer_site_count\":%zu,\"total\":%u,"
+  /* The public region report is narrower than allocation inspection: an
+   * immediate may contribute a numeric diagnostic even with zero access
+   * width. Inventory the conservative operand closure explicitly, without
+   * promoting it to a fixup or an ownership claim. */
+  if(json_builder_append(&b,"],\"allocation_instruction_candidates\":[")) goto fail;
+  size_t instruction_candidates=0;
+  for(size_t ii=0;ii<a->source_plan.instruction_count;ii++) {
+    const M68kRenderPlannedInstruction *ins=&a->source_plan.instructions[ii];
+    const M68kSimFormMetadata *m=m68k_sim_metadata_for_instruction(&ins->instruction);
+    for(size_t oi=0;oi<ins->instruction.operand_count;oi++) {
+      uint32_t address=0;int kind=mr_operand_address(a,ins,oi,&address),selected=0;
+      unsigned width=m ? mr_access_width(&ins->instruction,m,(uint8_t)oi) : 1;
+      if(!kind) continue;
+      if(!width) width=1;
+      for(size_t ri=0;ri<a->policy.memory_region_count;ri++) {
+        const M68kMemoryRegionIR *region=&a->policy.memory_regions[ri];
+        if(mr_overlaps(address,width,region->runtime_address,region->size)) {selected=1;break;}
+      }
+      if(selected && ((instruction_candidates++ && json_builder_append(&b,",")) ||
+          json_builder_appendf(&b,"{\"source_section_index\":%u,\"source_offset\":%u,\"address\":%u,\"width\":%u}",
+            ins->source_section_index,ins->source_offset,address,width))) goto fail;
+    }
+  }
+  if(json_builder_append(&b,"],\"allocation_pointer_candidates\":[")) goto fail;
+  size_t candidate_count=0;
+  for(size_t ei=0;ei<a->source_plan.expression_count;ei++) {
+    const M68kRenderPlannedExpression *e=&a->source_plan.expressions[ei];
+    if(e->pointer_address_domain!=M68K_ANALYSIS_POINTER_DOMAIN_RUNTIME_ONLY) continue;
+    if((candidate_count++ && json_builder_append(&b,",")) ||
+        json_builder_appendf(&b,"{\"source_section_index\":%u,\"source_offset\":%u,\"kind\":%u,\"pointer_width\":%u,\"logical_address\":%u}",
+          e->source_section_index,e->source_offset,e->kind,e->pointer_width,e->logical_address)) goto fail;
+  }
+  if(json_builder_appendf(&b,"],\"allocation_reference_scope\":\"runtime-only-allocation-inputs-v1\",\"unresolved_typed_data_pointer_site_count\":%zu,\"total\":%u,"
       "\"scope\":\"canonical_native_memory_regions\"}",unresolved,a->policy.memory_region_count)) goto fail;
   *out_text=json_builder_build(&b); json_builder_destroy(&b); return *out_text ? 0 : -1;
 fail: json_builder_destroy(&b); return -1;
@@ -314,8 +346,8 @@ int platform_file_facts_v2_listing_artifact_memory_region_plan_json_alloc(
         mr_overlaps(destination,reservation_size,(uint32_t)owner->value,owner->extent_bytes))
       refusal="runtime_equate_overlap";
   }
-  for(i=0;i<a->source_analysis.section_count;i++) {
-    const M68kSectionAnalysisIR *section=&a->source_analysis.sections[i];
+  for(i=0;i<listing_artifact_analysis(a)->section_count;i++) {
+    const M68kSectionAnalysisIR *section=&listing_artifact_analysis(a)->sections[i];
     for(j=0;j<section->runtime_view_count;j++) {
       const M68kRuntimeViewIR *view=&section->runtime_views[j];
       if(view->materialized && m68k_memory_layout_overlaps(destination,reservation_size,view->runtime_address,view->size))

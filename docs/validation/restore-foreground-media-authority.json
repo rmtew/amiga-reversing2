@@ -1,0 +1,885 @@
+{
+  "baseline": "b3c748a5b12daf5d62dd15fd58c62ee018dd770c",
+  "comparison": {
+    "after": [
+      {
+        "correctness": "pass",
+        "id": "rename",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "command_ids": [
+              "label.rename"
+            ],
+            "minimum_samples": 1,
+            "name": "rename_save",
+            "operation": "interpret",
+            "qualified_by_correctness": true,
+            "sample_field": "durable_seconds",
+            "samples_seconds": [
+              0.23999192500195932,
+              0.22911383998871315,
+              0.22950754899648018
+            ],
+            "status": "within_budget"
+          },
+          {
+            "budget": 0.25,
+            "command_ids": [
+              "label.rename"
+            ],
+            "minimum_samples": 3,
+            "name": "rename_dispatch",
+            "operation": "interpret",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.12309677599114366,
+              0.12030308599059936,
+              0.11149878799915314
+            ],
+            "status": "within_budget"
+          }
+        ],
+        "total_seconds": 10.098197255996638
+      },
+      {
+        "correctness": "pass",
+        "id": "comments",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "command_ids": [
+              "comment.edit"
+            ],
+            "minimum_samples": 2,
+            "name": "comment_saves",
+            "operation": "interpret",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.12642619099642616,
+              0.3231973799993284
+            ],
+            "status": "over_budget"
+          },
+          {
+            "budget": 0.25,
+            "minimum_samples": 2,
+            "name": "comment_inverses",
+            "operation": "rollback",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.13318818500556517,
+              0.11956005400861613
+            ],
+            "status": "within_budget"
+          }
+        ],
+        "total_seconds": 3.0954843610088574
+      },
+      {
+        "correctness": "pass",
+        "id": "retained_local_scope_plans",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "minimum_samples": 3,
+            "name": "local_scope_plan_foreground",
+            "operation": "plan_local_scopes",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.1382527309906436,
+              0.11630569699627813,
+              0.29656584600161295,
+              0.11800940200919285,
+              0.14876215500407852,
+              0.12768270500237122,
+              0.32502648200897966
+            ],
+            "status": "over_budget"
+          }
+        ],
+        "total_seconds": 13.011926937004318
+      }
+    ],
+    "baseline": [
+      {
+        "correctness": "pass",
+        "id": "rename",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "command_ids": [
+              "label.rename"
+            ],
+            "minimum_samples": 1,
+            "name": "rename_save",
+            "operation": "interpret",
+            "qualified_by_correctness": true,
+            "sample_field": "durable_seconds",
+            "samples_seconds": [
+              0.2759633859968744,
+              0.26830149099987466,
+              0.26135128099122085
+            ],
+            "status": "over_budget"
+          },
+          {
+            "budget": 0.25,
+            "command_ids": [
+              "label.rename"
+            ],
+            "minimum_samples": 3,
+            "name": "rename_dispatch",
+            "operation": "interpret",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.1351591119891964,
+              0.13148553899372928,
+              0.13263396099500824
+            ],
+            "status": "within_budget"
+          }
+        ],
+        "total_seconds": 9.647848837004858
+      },
+      {
+        "correctness": "pass",
+        "id": "comments",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "command_ids": [
+              "comment.edit"
+            ],
+            "minimum_samples": 2,
+            "name": "comment_saves",
+            "operation": "interpret",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.17207345098722726,
+              0.15532045500003733
+            ],
+            "status": "within_budget"
+          },
+          {
+            "budget": 0.25,
+            "minimum_samples": 2,
+            "name": "comment_inverses",
+            "operation": "rollback",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.12792512799205724,
+              0.1784651229972951
+            ],
+            "status": "within_budget"
+          }
+        ],
+        "total_seconds": 2.900475225993432
+      },
+      {
+        "correctness": "pass",
+        "id": "retained_local_scope_plans",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "minimum_samples": 3,
+            "name": "local_scope_plan_foreground",
+            "operation": "plan_local_scopes",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.1312720489950152,
+              0.12794715599738993,
+              0.3101285870070569,
+              0.13674982699740212,
+              0.12916149701050017,
+              0.14280615400639363,
+              0.2673622610018356
+            ],
+            "status": "over_budget"
+          }
+        ],
+        "total_seconds": 13.412163069995586
+      }
+    ],
+    "limit": "Same scenario/fixture and budgets, separate runs; retain all misses. Partial profiled local-scope result is diagnostic only."
+  },
+  "focused": {
+    "final_authority_and_lifetime": {
+      "passed": 6,
+      "seconds": 11.01
+    },
+    "semantic_observer_fixed": {
+      "passed": 1,
+      "seconds": 3.78
+    },
+    "shared_controls": {
+      "passed": 62,
+      "seconds": 41.82
+    }
+  },
+  "full_qualification": {
+    "cases": {
+      "failures": [
+        {
+          "failed_work_requirements": [
+            "whole_image_hash_under_writer_lock"
+          ],
+          "id": "disk_work_scale",
+          "reason": "ContractFailure: disk ordinary work scales with unrelated input"
+        }
+      ],
+      "passed": 45,
+      "total": 46
+    },
+    "compatibility": {
+      "passed": 159,
+      "seconds": 43.48519045198918,
+      "status": "pass",
+      "total": 159
+    },
+    "complete_local_receipt_sha256": "550c7de76ea474a78d69e0ea979aa7e110489990aeecde2bddbdb282537457b8",
+    "default_mutable_disk_work": [
+      {
+        "browse_seconds": 0.10845872799109202,
+        "cold_reopen_seconds": 0.16886503499699757,
+        "durable_seconds": 0.2270215600001393,
+        "export_seconds": 0.14840315299807116,
+        "foreground_seconds": 0.11253238400968257,
+        "fresh_inverse": true,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03686734600341879,
+            "exclusive_lock_wait_seconds": 4.749100480694324e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31808,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.021136195995495655,
+            "exclusive_lock_wait_seconds": 3.9067992474883795e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19467,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.12219674998777919,
+        "cold_reopen_seconds": 0.1861888590065064,
+        "durable_seconds": 0.2299046930129407,
+        "export_seconds": 0.2397358550078934,
+        "foreground_seconds": 0.11723368801176548,
+        "fresh_inverse": true,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03686445300991181,
+            "exclusive_lock_wait_seconds": 4.7156994696706533e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31808,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.019876863996614702,
+            "exclusive_lock_wait_seconds": 3.6249999538995326e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19467,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 8,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.12555126199731603,
+        "cold_reopen_seconds": 0.23808690599980764,
+        "durable_seconds": 0.2415103990060743,
+        "export_seconds": 0.6936774469941156,
+        "foreground_seconds": 0.11688441300066188,
+        "fresh_inverse": true,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.036316110999905504,
+            "exclusive_lock_wait_seconds": 5.0417991587892175e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31810,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.021221464994596317,
+            "exclusive_lock_wait_seconds": 3.698799991980195e-05,
+            "image_read_bytes_under_lock": 1802240,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19468,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 32,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.12146780900366139,
+        "cold_reopen_seconds": 0.17161681099969428,
+        "durable_seconds": 0.23994112500804476,
+        "export_seconds": 0.17148889300005976,
+        "foreground_seconds": 0.12656947600771673,
+        "fresh_inverse": true,
+        "media_bytes": 2703360,
+        "mode": "media",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03348138398723677,
+            "exclusive_lock_wait_seconds": 4.645201261155307e-05,
+            "image_read_bytes_under_lock": 2703360,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31810,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.024751536999247037,
+            "exclusive_lock_wait_seconds": 4.510401049628854e-05,
+            "image_read_bytes_under_lock": 2703360,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19468,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      },
+      {
+        "browse_seconds": 0.12845590899814852,
+        "cold_reopen_seconds": 0.18373777200758923,
+        "durable_seconds": 0.2506039399886504,
+        "export_seconds": 0.1687146469921572,
+        "foreground_seconds": 0.12704576099349651,
+        "fresh_inverse": true,
+        "media_bytes": 4505600,
+        "mode": "media",
+        "phases": {
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03877329399983864,
+            "exclusive_lock_wait_seconds": 3.754800127353519e-05,
+            "image_read_bytes_under_lock": 4505600,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 31810,
+            "project_validation_serialized_bytes_under_lock": 556
+          },
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.023252938000950962,
+            "exclusive_lock_wait_seconds": 4.034799349028617e-05,
+            "image_read_bytes_under_lock": 4505600,
+            "native_tool_auth_read_bytes_under_lock": 15061840,
+            "object_hash_bytes_under_lock": 19468,
+            "project_validation_serialized_bytes_under_lock": 556
+          }
+        },
+        "unrelated_owners": 0,
+        "unrelated_owners_preserved": true
+      }
+    ],
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "latency_failures": [
+      {
+        "budget": 0.25,
+        "case": "live_working_session",
+        "evidence": "diff_max_seconds",
+        "name": "scoped_diff",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.345643389999168
+        ],
+        "status": "over_budget"
+      },
+      {
+        "budget": 0.25,
+        "case": "retained_local_scope_plans",
+        "minimum_samples": 3,
+        "name": "local_scope_plan_foreground",
+        "operation": "plan_local_scopes",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.10096452799916733,
+          0.11408754800504539,
+          0.27266895399952773,
+          0.1067846039950382,
+          0.13196921700728126,
+          0.13241770400782116,
+          0.323549955006456
+        ],
+        "status": "over_budget"
+      }
+    ],
+    "live_composition": [
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "raw",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "raw",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 64,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "raw",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 16
+      },
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "disk",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "background_outcome": "accepted",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 0,
+        "foreground_completed_before_release": true,
+        "mode": "disk",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 8,
+        "unrelated_types": 0
+      },
+      {
+        "background_outcome": "conflict",
+        "diff_work": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "discarded_work": 1,
+        "foreground_completed_before_release": true,
+        "mode": "raw",
+        "native_jobs": 2,
+        "retried_work": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      }
+    ],
+    "native_backend_identity_stable": true,
+    "native_backend_sha256": "087dd9536d03447ada1283753935ca8921fbcca16c502e924dc7cf5372539572",
+    "native_unit_proof": "Backend unchanged: retain prior 906-pass / one known copied-range failure; no native build or repeated unit run.",
+    "release_qualified": false,
+    "reproduce": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt RESULT.json",
+    "retained_counts": {
+      "not_yet_proven": 5,
+      "out_of_scope": 30,
+      "proven_on_replacement": 113,
+      "retired": 0
+    },
+    "revision": "e07500a7290ae3d03383c607d619222d680c76cd",
+    "schema": "restore-workflow-result-v20",
+    "status": "fail",
+    "total_seconds": 717.5881707259978,
+    "worktree_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "native_backend_sha256": "087dd9536d03447ada1283753935ca8921fbcca16c502e924dc7cf5372539572",
+  "normal_entry": "python -m amiga_reversing.tools.restoration",
+  "normal_new_save": [
+    {
+      "completed_seconds": 0.17542625300120562,
+      "fresh_reopen_and_exact_inverse": true,
+      "outside_lock_seconds": 0.1401962739910232,
+      "owner_key_bytes": 4,
+      "shared_prefix_peers": 0,
+      "work": {
+        "canonical_owner_opens": 1,
+        "component_view_constructions": 1,
+        "current_snapshot_constructions": 2,
+        "definition_object_hash_bytes": 17451,
+        "definition_object_hash_bytes_under_lock": 16770,
+        "exclusive_lock_held_seconds": 0.03522997901018243,
+        "exclusive_lock_wait_seconds": 3.9542996091768146e-05,
+        "image_hash_bytes": 3604480,
+        "image_hash_bytes_under_lock": 1802240,
+        "image_read_bytes": 3604480,
+        "image_read_bytes_under_lock": 1802240,
+        "index_directory_syncs": 1,
+        "index_directory_syncs_under_lock": 1,
+        "index_file_syncs": 6,
+        "index_file_syncs_under_lock": 6,
+        "index_fsync_seconds": 0.004321311993408017,
+        "index_fsync_seconds_under_lock": 0.004321311993408017,
+        "index_metadata_hash_bytes": 34138,
+        "index_metadata_hash_bytes_under_lock": 21388,
+        "index_objects_created": 6,
+        "index_objects_created_under_lock": 6,
+        "index_put_attempts": 6,
+        "index_put_attempts_under_lock": 6,
+        "index_written_bytes": 4319,
+        "index_written_bytes_under_lock": 4319,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_calls_under_lock": 1,
+        "native_tool_auth_read_bytes": 30123680,
+        "native_tool_auth_read_bytes_under_lock": 15061840,
+        "object_hash_bytes": 51589,
+        "object_hash_bytes_under_lock": 38158,
+        "object_json_bytes_parsed": 15139,
+        "object_json_bytes_parsed_under_lock": 165,
+        "original_authentications": 2,
+        "original_authentications_under_lock": 1,
+        "owner_names": [
+          "main"
+        ],
+        "phase_entries": 1,
+        "project_validation_serialized_bytes": 1112,
+        "project_validation_serialized_bytes_under_lock": 556,
+        "project_validations": 4,
+        "project_validations_under_lock": 2,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_media_read_bytes_under_lock": 0,
+        "shared_lock_held_seconds": 7.80469854362309e-05,
+        "shared_lock_wait_seconds": 7.718100096099079e-05,
+        "tool_binding_checks": 1,
+        "tool_binding_checks_under_lock": 1,
+        "tool_full_auth_checks": 1,
+        "tool_full_auth_checks_under_lock": 1
+      }
+    },
+    {
+      "completed_seconds": 0.13634501899650786,
+      "fresh_reopen_and_exact_inverse": true,
+      "outside_lock_seconds": 0.10443402999953832,
+      "owner_key_bytes": 51,
+      "shared_prefix_peers": 0,
+      "work": {
+        "canonical_owner_opens": 1,
+        "component_view_constructions": 1,
+        "current_snapshot_constructions": 2,
+        "definition_object_hash_bytes": 17451,
+        "definition_object_hash_bytes_under_lock": 16770,
+        "exclusive_lock_held_seconds": 0.031910988996969536,
+        "exclusive_lock_wait_seconds": 3.666999691631645e-05,
+        "image_hash_bytes": 3604480,
+        "image_hash_bytes_under_lock": 1802240,
+        "image_read_bytes": 3604480,
+        "image_read_bytes_under_lock": 1802240,
+        "index_directory_syncs": 1,
+        "index_directory_syncs_under_lock": 1,
+        "index_file_syncs": 6,
+        "index_file_syncs_under_lock": 6,
+        "index_fsync_seconds": 0.0036687260144390166,
+        "index_fsync_seconds_under_lock": 0.0036687260144390166,
+        "index_metadata_hash_bytes": 35238,
+        "index_metadata_hash_bytes_under_lock": 22090,
+        "index_objects_created": 6,
+        "index_objects_created_under_lock": 6,
+        "index_put_attempts": 6,
+        "index_put_attempts_under_lock": 6,
+        "index_written_bytes": 4471,
+        "index_written_bytes_under_lock": 4471,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_calls_under_lock": 1,
+        "native_tool_auth_read_bytes": 30123680,
+        "native_tool_auth_read_bytes_under_lock": 15061840,
+        "object_hash_bytes": 52689,
+        "object_hash_bytes_under_lock": 38860,
+        "object_json_bytes_parsed": 15595,
+        "object_json_bytes_parsed_under_lock": 212,
+        "original_authentications": 2,
+        "original_authentications_under_lock": 1,
+        "owner_names": [
+          "music_bank_instrument_voice_state_canonical_owner_0"
+        ],
+        "phase_entries": 1,
+        "project_validation_serialized_bytes": 1112,
+        "project_validation_serialized_bytes_under_lock": 556,
+        "project_validations": 4,
+        "project_validations_under_lock": 2,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_media_read_bytes_under_lock": 0,
+        "shared_lock_held_seconds": 0.00014197798736859113,
+        "shared_lock_wait_seconds": 0.00028246101283002645,
+        "tool_binding_checks": 1,
+        "tool_binding_checks_under_lock": 1,
+        "tool_full_auth_checks": 1,
+        "tool_full_auth_checks_under_lock": 1
+      }
+    },
+    {
+      "completed_seconds": 0.16574473898799624,
+      "fresh_reopen_and_exact_inverse": true,
+      "outside_lock_seconds": 0.12865542799409013,
+      "owner_key_bytes": 51,
+      "shared_prefix_peers": 8,
+      "work": {
+        "canonical_owner_opens": 1,
+        "component_view_constructions": 1,
+        "current_snapshot_constructions": 2,
+        "definition_object_hash_bytes": 17451,
+        "definition_object_hash_bytes_under_lock": 16770,
+        "exclusive_lock_held_seconds": 0.03708931099390611,
+        "exclusive_lock_wait_seconds": 3.819099219981581e-05,
+        "image_hash_bytes": 3604480,
+        "image_hash_bytes_under_lock": 1802240,
+        "image_read_bytes": 3604480,
+        "image_read_bytes_under_lock": 1802240,
+        "index_directory_syncs": 1,
+        "index_directory_syncs_under_lock": 1,
+        "index_file_syncs": 8,
+        "index_file_syncs_under_lock": 8,
+        "index_fsync_seconds": 0.005252220973488875,
+        "index_fsync_seconds_under_lock": 0.005252220973488875,
+        "index_metadata_hash_bytes": 47648,
+        "index_metadata_hash_bytes_under_lock": 30363,
+        "index_objects_created": 8,
+        "index_objects_created_under_lock": 8,
+        "index_put_attempts": 8,
+        "index_put_attempts_under_lock": 8,
+        "index_written_bytes": 6539,
+        "index_written_bytes_under_lock": 6539,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_calls_under_lock": 1,
+        "native_tool_auth_read_bytes": 30123680,
+        "native_tool_auth_read_bytes_under_lock": 15061840,
+        "object_hash_bytes": 65099,
+        "object_hash_bytes_under_lock": 47133,
+        "object_json_bytes_parsed": 21799,
+        "object_json_bytes_parsed_under_lock": 1111,
+        "original_authentications": 2,
+        "original_authentications_under_lock": 1,
+        "owner_names": [
+          "music_bank_instrument_voice_state_canonical_owner_0"
+        ],
+        "phase_entries": 1,
+        "project_validation_serialized_bytes": 1112,
+        "project_validation_serialized_bytes_under_lock": 556,
+        "project_validations": 4,
+        "project_validations_under_lock": 2,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_media_read_bytes_under_lock": 0,
+        "shared_lock_held_seconds": 0.00011047899897675961,
+        "shared_lock_wait_seconds": 0.00014376301260199398,
+        "tool_binding_checks": 1,
+        "tool_binding_checks_under_lock": 1,
+        "tool_full_auth_checks": 1,
+        "tool_full_auth_checks_under_lock": 1
+      }
+    },
+    {
+      "completed_seconds": 0.150536903005559,
+      "fresh_reopen_and_exact_inverse": true,
+      "outside_lock_seconds": 0.11443999501352664,
+      "owner_key_bytes": 51,
+      "shared_prefix_peers": 32,
+      "work": {
+        "canonical_owner_opens": 1,
+        "component_view_constructions": 1,
+        "current_snapshot_constructions": 2,
+        "definition_object_hash_bytes": 17451,
+        "definition_object_hash_bytes_under_lock": 16770,
+        "exclusive_lock_held_seconds": 0.03609690799203236,
+        "exclusive_lock_wait_seconds": 0.00018307501159142703,
+        "image_hash_bytes": 3604480,
+        "image_hash_bytes_under_lock": 1802240,
+        "image_read_bytes": 3604480,
+        "image_read_bytes_under_lock": 1802240,
+        "index_directory_syncs": 1,
+        "index_directory_syncs_under_lock": 1,
+        "index_file_syncs": 8,
+        "index_file_syncs_under_lock": 8,
+        "index_fsync_seconds": 0.003459160987404175,
+        "index_fsync_seconds_under_lock": 0.003459160987404175,
+        "index_metadata_hash_bytes": 47648,
+        "index_metadata_hash_bytes_under_lock": 30363,
+        "index_objects_created": 8,
+        "index_objects_created_under_lock": 8,
+        "index_put_attempts": 8,
+        "index_put_attempts_under_lock": 8,
+        "index_written_bytes": 6539,
+        "index_written_bytes_under_lock": 6539,
+        "native_tool_auth_calls": 2,
+        "native_tool_auth_calls_under_lock": 1,
+        "native_tool_auth_read_bytes": 30123680,
+        "native_tool_auth_read_bytes_under_lock": 15061840,
+        "object_hash_bytes": 65099,
+        "object_hash_bytes_under_lock": 47133,
+        "object_json_bytes_parsed": 21799,
+        "object_json_bytes_parsed_under_lock": 1111,
+        "original_authentications": 2,
+        "original_authentications_under_lock": 1,
+        "owner_names": [
+          "music_bank_instrument_voice_state_canonical_owner_0"
+        ],
+        "phase_entries": 1,
+        "project_validation_serialized_bytes": 1112,
+        "project_validation_serialized_bytes_under_lock": 556,
+        "project_validations": 4,
+        "project_validations_under_lock": 2,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_media_read_bytes_under_lock": 0,
+        "shared_lock_held_seconds": 8.967499888967723e-05,
+        "shared_lock_wait_seconds": 9.074900299310684e-05,
+        "tool_binding_checks": 1,
+        "tool_binding_checks_under_lock": 1,
+        "tool_full_auth_checks": 1,
+        "tool_full_auth_checks_under_lock": 1
+      }
+    }
+  ],
+  "open": [
+    "Default mutable media and native-tool full authentication remain under lock.",
+    "Native copied-range failure.",
+    "allocation_plan, behaviour, history, probe, regenerate unproved.",
+    "Full run scoped diff 345.64ms and scope planning 272.67/323.55ms exceed 250ms. Earlier outliers remain retained.",
+    "Media authority is opt-in review only, not tool-source authority or portable sealing. No release/pilot qualification."
+  ],
+  "overhead": {
+    "final_authority_pre_freeze": {
+      "passed": 5,
+      "reason": "Final bound-callback and failure controls after test cleanup.",
+      "seconds": 10.95
+    },
+    "full_qualifications_so_far": 1,
+    "native_compile_seconds": 0,
+    "observer_repairs": [
+      "First profiling script lacked spawn guard; local-scope commands lookup stopped partial probe.",
+      "Procfd path resolution required typed sealed capabilities through canonical DiskSet reader.",
+      "Single review returns decision rather than receipt; assertion repaired.",
+      "31.62s semantic gate wait watched broad solver rather than actual local native stage."
+    ],
+    "private_media_admissions": 0
+  },
+  "schema": "restore-foreground-media-authority-v1",
+  "scope": "Review only. Explicit media authority; mutable native-tool authentication unchanged. No production defaults, target or original payloads.",
+  "sealed_authority": {
+    "authority": {
+      "input_binding_sha256": "c96ab512de5da318688d630c8f6317795987cb22238ec4a799274a90c56ecaf2",
+      "input_revision": "919dec45e515a7ff1f1d06072a88c20937df71b7efeab600c262e598021f9bf9",
+      "kind": "sealed_media_v1"
+    },
+    "independent_media_exact": true,
+    "pinned_save": {
+      "canonical_owner_opens": 1,
+      "component_view_constructions": 1,
+      "current_snapshot_constructions": 2,
+      "definition_object_hash_bytes": 17447,
+      "definition_object_hash_bytes_under_lock": 16766,
+      "exclusive_lock_held_seconds": 0.03648606200295035,
+      "exclusive_lock_wait_seconds": 4.414300201460719e-05,
+      "image_read_bytes": 0,
+      "image_read_bytes_under_lock": 0,
+      "index_directory_syncs": 1,
+      "index_directory_syncs_under_lock": 1,
+      "index_file_syncs": 5,
+      "index_file_syncs_under_lock": 5,
+      "index_fsync_seconds": 0.002164053003070876,
+      "index_fsync_seconds_under_lock": 0.002164053003070876,
+      "index_metadata_hash_bytes": 26856,
+      "index_metadata_hash_bytes_under_lock": 16713,
+      "index_objects_created": 5,
+      "index_objects_created_under_lock": 5,
+      "index_put_attempts": 5,
+      "index_put_attempts_under_lock": 5,
+      "index_written_bytes": 3285,
+      "index_written_bytes_under_lock": 3285,
+      "native_tool_auth_calls": 2,
+      "native_tool_auth_calls_under_lock": 1,
+      "native_tool_auth_read_bytes": 30123680,
+      "native_tool_auth_read_bytes_under_lock": 15061840,
+      "object_hash_bytes": 44303,
+      "object_hash_bytes_under_lock": 33479,
+      "object_json_bytes_parsed": 12035,
+      "object_json_bytes_parsed_under_lock": 163,
+      "owner_names": [
+        "main"
+      ],
+      "phase_entries": 1,
+      "project_validation_serialized_bytes": 1988,
+      "project_validation_serialized_bytes_under_lock": 994,
+      "project_validations": 4,
+      "project_validations_under_lock": 2,
+      "sealed_media_guard_checks": 4,
+      "sealed_media_guard_checks_under_lock": 2,
+      "sealed_media_read_bytes": 0,
+      "sealed_media_read_bytes_under_lock": 0,
+      "shared_lock_held_seconds": 8.491698827128857e-05,
+      "shared_lock_wait_seconds": 7.817801088094711e-05,
+      "tool_binding_checks": 1,
+      "tool_binding_checks_under_lock": 1,
+      "tool_full_auth_checks": 1,
+      "tool_full_auth_checks_under_lock": 1
+    }
+  },
+  "test_first_commit": "7b1fddb2"
+}

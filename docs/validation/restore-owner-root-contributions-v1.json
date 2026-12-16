@@ -1,0 +1,593 @@
+{
+  "base": "5fded8faa6f891299e5f2cf7708e2f5853749c7d",
+  "baseline": {
+    "facts": {
+      "actual": 92,
+      "expected": 93
+    },
+    "label_requests": {
+      "actual": 19,
+      "expected": 16
+    },
+    "normal_route": "safe refusal; raw/disk lifecycle red before qualification",
+    "receipt": "restore-owner-label-control-v1.json"
+  },
+  "files_sha256": {
+    "amiga_reversing/disasm/restoration_current_semantics.py": "e64a98d21ef8f02258e10716375521523a941bf587abcd4c86654d394cde8ff8",
+    "amiga_reversing/tools/definition_checkpoint.py": "9eceabbb9a99da549ee85368681f657dadd78b5ca4bb427005dccd74edb0cd7c",
+    "src/m68k_analysis_facts_v2.c": "a20246b2e7136c18b2a17241005aea0bc6b955f52d16f5a24fc557af096c9dd7",
+    "tests/test_restore_owner_label_control.py": "cde4de73724c120b7e69e30941ef1cae3ac1766fc30210f70d88ba8491e4c1f4"
+  },
+  "final": {
+    "command": "PYTHONPATH=. RESTORE_OWNER_VERIFY=1 python -m pytest -q tests/test_restore_owner_label_control.py::test_entry_reachability_change_is_explicitly_wider tests/test_restore_owner_label_control.py::test_native_wider_root_fact_replacement_matches_clean_reference tests/test_restore_owner_label_control.py::test_overlapping_root_contributions_remove_and_rejoin tests/test_restore_owner_label_control.py::test_wider_roots_compose_note_and_refuse_conflicting_publisher tests/test_restore_owner_label_control.py::test_unproved_prior_root_never_publishes_partial_facts tests/test_definition_control_reachability.py -k 'not frozen_export'",
+    "elapsed_seconds": 111.32,
+    "result": "15 passed, 1 deselected",
+    "tests": [
+      {
+        "seconds": 8.545,
+        "status": "pass",
+        "test": "test_entry_reachability_change_is_explicitly_wider[False]",
+        "wider_control": {
+          "actual_full_producer_calls": 1,
+          "disk": false,
+          "preflight": "wider semantic dependency family"
+        }
+      },
+      {
+        "independent_media": {
+          "coverage": {
+            "complete": true,
+            "direct_placements": [
+              {
+                "assembly_owner": "main",
+                "file": "RUN",
+                "media": "dos",
+                "member": "main",
+                "sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+                "size": 114,
+                "source_offset_bias": 0,
+                "spans": [
+                  {
+                    "length": 114,
+                    "source_offset": 0,
+                    "storage": {
+                      "offset": 465920
+                    }
+                  }
+                ]
+              },
+              {
+                "assembly_owner": "overlay",
+                "file": "overlay.bin",
+                "media": "custom",
+                "member": "overlay",
+                "sha256": "620ceb941395e4876037533f7c0bdc1d9f1f9684832277761556a1a26ffe3c46",
+                "size": 4,
+                "source_offset_bias": 0,
+                "spans": [
+                  {
+                    "length": 4,
+                    "source_offset": 0,
+                    "storage": {
+                      "offset": 256
+                    }
+                  }
+                ]
+              },
+              {
+                "assembly_owner": "palette",
+                "file": "palette.bin",
+                "media": "custom",
+                "member": "palette",
+                "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+                "size": 4,
+                "source_offset_bias": 0,
+                "spans": [
+                  {
+                    "length": 4,
+                    "source_offset": 0,
+                    "storage": {
+                      "offset": 512
+                    }
+                  }
+                ]
+              }
+            ],
+            "embedded_placements": [
+              {
+                "assembly_owner": "main",
+                "media": "dos",
+                "member": "return_view",
+                "owner_source_offset": 58,
+                "sha256": "ffe9aaeaa2a2d5048174df0b80599ef0197ec024c4b051bc9860cff58ef7f9f3",
+                "size": 2,
+                "spans": [
+                  {
+                    "length": 2,
+                    "source_offset": 0,
+                    "storage": {
+                      "offset": 465978
+                    }
+                  }
+                ],
+                "within_file": "RUN"
+              }
+            ],
+            "independent_redecode": true
+          },
+          "cross_owner_semantic_completeness": "not_verified",
+          "exact": true,
+          "media": {
+            "custom": {
+              "codec_receipt": {
+                "kind": "exact_byte_range_rebuild",
+                "redecoded": true,
+                "replaced_bytes": 8,
+                "untouched_bytes_preserved": true,
+                "write_coverage": [
+                  {
+                    "file": "overlay.bin",
+                    "sha256": "620ceb941395e4876037533f7c0bdc1d9f1f9684832277761556a1a26ffe3c46",
+                    "size": 4,
+                    "spans": [
+                      {
+                        "length": 4,
+                        "source_offset": 0,
+                        "storage": {
+                          "offset": 256
+                        }
+                      }
+                    ]
+                  },
+                  {
+                    "file": "palette.bin",
+                    "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+                    "size": 4,
+                    "spans": [
+                      {
+                        "length": 4,
+                        "source_offset": 0,
+                        "storage": {
+                          "offset": 512
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "sha256": "24044f158f241c7c48e57dd03572035730898d22e79d146d13b36985641f7d21",
+              "whole_file_exact": true
+            },
+            "dos": {
+              "codec_receipt": {
+                "kind": "exact_byte_range_rebuild",
+                "redecoded": true,
+                "replaced_bytes": 114,
+                "untouched_bytes_preserved": true,
+                "write_coverage": [
+                  {
+                    "file": "RUN",
+                    "sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+                    "size": 114,
+                    "spans": [
+                      {
+                        "length": 114,
+                        "source_offset": 0,
+                        "storage": {
+                          "offset": 465920
+                        }
+                      }
+                    ]
+                  }
+                ]
+              },
+              "sha256": "1124b0541afeb210dd3ff42eb042c01fc69bf18a33714e03d9e423252a85588f",
+              "whole_file_exact": true
+            }
+          },
+          "members": {
+            "main": {
+              "assembly_inputs": {
+                "source": "main.s",
+                "source_package_sha256": "82707b05f27e290e6740ab61dcd70528407e42a347e1f173802c775bf71f1cf6"
+              },
+              "assembly_tools": {
+                "native_backend_sha256": "2f6b9fa1093b1945c3c0bbfd23d5ac9259e2658306edf70c95eb0359baaaa4c9",
+                "native_target_cpu": "68000",
+                "vasm": {
+                  "authority": "captured_executable_v1",
+                  "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                  "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                  "size": 1079704
+                },
+                "vasm_arguments": [
+                  "-m68000",
+                  "-Fbin",
+                  "-quiet",
+                  "-no-opt",
+                  "-nosym"
+                ]
+              },
+              "bytes": 114,
+              "kind": "independent_assembly",
+              "native_exact": true,
+              "sha256": "7b25f153753744a9ddbe2147c9ec0093769addc7cf8a3da7119624d97955ed3e",
+              "source": "main.s",
+              "vasm_exact": true
+            },
+            "overlay": {
+              "assembly_inputs": {
+                "source": "overlay.s",
+                "source_package_sha256": "82707b05f27e290e6740ab61dcd70528407e42a347e1f173802c775bf71f1cf6"
+              },
+              "assembly_tools": {
+                "native_backend_sha256": "2f6b9fa1093b1945c3c0bbfd23d5ac9259e2658306edf70c95eb0359baaaa4c9",
+                "native_target_cpu": "68000",
+                "vasm": {
+                  "authority": "captured_executable_v1",
+                  "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                  "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                  "size": 1079704
+                },
+                "vasm_arguments": [
+                  "-m68000",
+                  "-Fbin",
+                  "-quiet",
+                  "-no-opt",
+                  "-nosym"
+                ]
+              },
+              "bytes": 4,
+              "kind": "independent_assembly",
+              "native_exact": true,
+              "sha256": "620ceb941395e4876037533f7c0bdc1d9f1f9684832277761556a1a26ffe3c46",
+              "source": "overlay.s",
+              "vasm_exact": true
+            },
+            "palette": {
+              "assembly_inputs": {
+                "source": "palette.s",
+                "source_package_sha256": "82707b05f27e290e6740ab61dcd70528407e42a347e1f173802c775bf71f1cf6"
+              },
+              "assembly_tools": {
+                "native_backend_sha256": "2f6b9fa1093b1945c3c0bbfd23d5ac9259e2658306edf70c95eb0359baaaa4c9",
+                "native_target_cpu": "68000",
+                "vasm": {
+                  "authority": "captured_executable_v1",
+                  "capture_implementation_sha256": "82a751560a8f3f3fca0651c6482f704a896950df6b2109b62a93e735fbd0d359",
+                  "sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+                  "size": 1079704
+                },
+                "vasm_arguments": [
+                  "-m68000",
+                  "-Fbin",
+                  "-quiet",
+                  "-no-opt",
+                  "-nosym"
+                ]
+              },
+              "bytes": 4,
+              "kind": "independent_assembly",
+              "native_exact": true,
+              "sha256": "9f64a747e1b97f131fabb6b447296c9b6f0201e79fb3c5356e6c77e89b6a806a",
+              "source": "palette.s",
+              "vasm_exact": true
+            },
+            "return_view": {
+              "bytes": 2,
+              "kind": "assembled_owner_slice",
+              "offset": 58,
+              "owner": "main",
+              "separate_analysis_owner": false,
+              "sha256": "ffe9aaeaa2a2d5048174df0b80599ef0197ec024c4b051bc9860cff58ef7f9f3"
+            }
+          },
+          "receipt_id": "a6ab250cacb84de98a406736df90b629244e47d0217e1ab6204c299cf55002da",
+          "runtime": "not tested",
+          "subject_revision": "38a19b281b8fabb0791a8509c0fa94541afc11c756eedab031f789d6d8bf5d23"
+        },
+        "seconds": 11.308,
+        "status": "pass",
+        "test": "test_entry_reachability_change_is_explicitly_wider[True]",
+        "wider_control": {
+          "actual_full_producer_calls": 1,
+          "disk": true,
+          "preflight": "wider semantic dependency family"
+        }
+      },
+      {
+        "multisets": {
+          "facts": {
+            "actual_count": 93,
+            "expected_count": 93,
+            "extra": [],
+            "missing": []
+          },
+          "label_requests": {
+            "actual_count": 16,
+            "expected_count": 16,
+            "extra": [],
+            "missing": []
+          }
+        },
+        "seconds": 5.542,
+        "status": "pass",
+        "test": "test_native_wider_root_fact_replacement_matches_clean_reference"
+      },
+      {
+        "lifecycle": {
+          "disk": false,
+          "exact_inverse": true,
+          "fresh_reopen": true,
+          "stages": [
+            {
+              "counts": {
+                "facts": 93,
+                "label_requests": 16
+              },
+              "spans_count": 32,
+              "stage": "add"
+            },
+            {
+              "counts": {
+                "facts": 91,
+                "label_requests": 16
+              },
+              "spans_count": 32,
+              "stage": "remove"
+            },
+            {
+              "counts": {
+                "facts": 93,
+                "label_requests": 16
+              },
+              "spans_count": 32,
+              "stage": "rejoin"
+            }
+          ]
+        },
+        "seconds": 18.289,
+        "status": "pass",
+        "test": "test_overlapping_root_contributions_remove_and_rejoin[False]"
+      },
+      {
+        "lifecycle": {
+          "disk": true,
+          "exact_inverse": true,
+          "fresh_reopen": true,
+          "stages": [
+            {
+              "counts": {
+                "facts": 93,
+                "label_requests": 16
+              },
+              "spans_count": 32,
+              "stage": "add"
+            },
+            {
+              "counts": {
+                "facts": 91,
+                "label_requests": 16
+              },
+              "spans_count": 32,
+              "stage": "remove"
+            },
+            {
+              "counts": {
+                "facts": 93,
+                "label_requests": 16
+              },
+              "spans_count": 32,
+              "stage": "rejoin"
+            }
+          ]
+        },
+        "seconds": 19.928,
+        "status": "pass",
+        "test": "test_overlapping_root_contributions_remove_and_rejoin[True]"
+      },
+      {
+        "concurrency": {
+          "conflicting_native_calls": 2,
+          "conflicting_publisher_refused": true,
+          "control_work": {
+            "admitted": 0,
+            "control_discovery_seconds": 0.000204,
+            "control_read_proof_passes": 1,
+            "prior_facts_count": 91,
+            "prior_instructions": 32,
+            "provenance_edge_reads": 2912,
+            "queue_iterations": 37,
+            "retained": 32,
+            "retracted": 0
+          },
+          "disjoint_native_calls": 1,
+          "disk": false,
+          "exact_inverse": true,
+          "listing_rows_built": 0,
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 100,
+            "accepted_cfg_input_instructions": 32,
+            "baseline_materialization_seconds": 0.12001988594420254,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 188,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.004517,
+              "platform_analysis_typed_graph_seconds": 0.000371,
+              "queue_iterations": 37
+            },
+            "original_bytes_authenticated": 114,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 35,
+            "whole_owner_document_materialized": true
+          },
+          "scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+          "unrelated_owners": 0,
+          "whole_owner_root_rebuild": true
+        },
+        "seconds": 11.139,
+        "status": "pass",
+        "test": "test_wider_roots_compose_note_and_refuse_conflicting_publisher[False-0]"
+      },
+      {
+        "concurrency": {
+          "conflicting_native_calls": 2,
+          "conflicting_publisher_refused": true,
+          "control_work": {
+            "admitted": 0,
+            "control_discovery_seconds": 0.000444,
+            "control_read_proof_passes": 1,
+            "prior_facts_count": 91,
+            "prior_instructions": 32,
+            "provenance_edge_reads": 2912,
+            "queue_iterations": 37,
+            "retained": 32,
+            "retracted": 0
+          },
+          "disjoint_native_calls": 1,
+          "disk": true,
+          "exact_inverse": true,
+          "listing_rows_built": 0,
+          "ordinary_work": {
+            "accepted_cfg_input_bytes": 100,
+            "accepted_cfg_input_instructions": 32,
+            "baseline_materialization_seconds": 0.1326168329687789,
+            "copied_definition_bytes": null,
+            "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+            "decoded_instruction_visits": null,
+            "distinct_semantic_owners_reopened": 1,
+            "materialized_definition_rows": 188,
+            "native_stages": {
+              "platform_analysis_typed_flow_seconds": 0.005852,
+              "platform_analysis_typed_graph_seconds": 0.000347,
+              "queue_iterations": 37
+            },
+            "original_bytes_authenticated": 114,
+            "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+            "source_selections_replanned": 35,
+            "whole_owner_document_materialized": true
+          },
+          "scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+          "unrelated_owners": 64,
+          "whole_owner_root_rebuild": true
+        },
+        "seconds": 20.845,
+        "status": "pass",
+        "test": "test_wider_roots_compose_note_and_refuse_conflicting_publisher[True-64]"
+      },
+      {
+        "seconds": 6.703,
+        "status": "pass",
+        "test": "test_unproved_prior_root_never_publishes_partial_facts[False]"
+      },
+      {
+        "seconds": 7.383,
+        "status": "pass",
+        "test": "test_unproved_prior_root_never_publishes_partial_facts[True]"
+      },
+      {
+        "seconds": 0.484,
+        "status": "pass",
+        "test": "test_current_root_name_is_rendered_but_explicit_source_owner_wins"
+      },
+      {
+        "seconds": 0.135,
+        "status": "pass",
+        "test": "test_changed_or_unknown_control_provenance_refuses[target]"
+      },
+      {
+        "seconds": 0.128,
+        "status": "pass",
+        "test": "test_changed_or_unknown_control_provenance_refuses[dynamic]"
+      },
+      {
+        "seconds": 0.138,
+        "status": "pass",
+        "test": "test_changed_or_unknown_control_provenance_refuses[dispatch]"
+      },
+      {
+        "seconds": 0.097,
+        "status": "pass",
+        "test": "test_changed_or_unknown_control_provenance_refuses[input]"
+      },
+      {
+        "seconds": 0.154,
+        "status": "pass",
+        "test": "test_unrooted_cycle_cannot_be_silently_withdrawn_as_owned_code"
+      }
+    ]
+  },
+  "iteration_accounting": {
+    "broader_focused_result": "18 pass, four refusals correct but diagnostic contract regressed; corrected in native validator, no assertions weakened. Included prior five cohorts because final -k overrode earlier selector, adding avoidable repeated lifecycle work.",
+    "broader_focused_seconds": 264.38,
+    "build_scope": "Changed C translation unit and relink, allocation tracking enabled; first build clock not retained.",
+    "final_incremental_compile_seconds": 9.484491720970254,
+    "final_qualification_seconds": 111.32,
+    "first_native_direct_seconds": 5.54,
+    "full_integrated_runs": 0,
+    "independent_media_gates": 1,
+    "independent_regressions_seconds": 40.97,
+    "initial_normal_lifecycle_seconds": 55.54,
+    "native_builds": 2,
+    "overlap": "Final qualification and independent runtime/allocation controls executed in separate processes concurrently; no source edits while either ran."
+  },
+  "native_sha256": "2f6b9fa1093b1945c3c0bbfd23d5ac9259e2658306edf70c95eb0359baaaa4c9",
+  "remaining": [
+    "Whole-owner root closure is intentional and reported, including 2912 prior provenance edge reads. No claim of region-bounded root changes.",
+    "Indirect control, unproved edges, relative dispatch, relocated/multi-section ownership and unsupported runtime mappings still refuse.",
+    "Original metadata hash/parse/index growth and 21-interaction label/control reds remain from the pinned prior receipt; no thresholds changed or broad rerun.",
+    "No migration/default promotion, engine re-admission waiver, private media, F.O.F.T. pilot or full integrated qualification.",
+    "No runtime/IRQ or cross-owner semantic completeness claim from independent media bytes."
+  ],
+  "retired": [
+    "definition_control_reconcile retained-edge/manual-reference/request producer",
+    "M68kFactsV2WorkQueue.definition_control skip-already-accepted branch",
+    "temporary canonical-root normal-save refusal",
+    "refusal-only normal test replaced by unproved-prior-edge fail-closed normal test"
+  ],
+  "scope": "Complete owner contribution replacement for the supported single unrelocated direct-control owner. Broad owner-local closure, not bounded region analysis. Same initial seed/fixed-point/reference/label producer, existing publisher.",
+  "separate_regressions": {
+    "command": "PYTHONPATH=. python -m pytest -q tests/test_current_runtime_definitions.py::test_normal_view_edit_retracts_absolute_callee_and_observation_never_admits_it tests/test_current_runtime_definitions.py::test_normal_view_rejects_out_of_bounds_ambiguous_and_stale_contexts tests/test_current_runtime_definitions.py::test_actual_indirect_call_still_refuses_view_reconciliation 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]' 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]'",
+    "elapsed_seconds": 40.97,
+    "later_assertions": "Not executed after first allocation ceiling failure.",
+    "red_actual": {
+      "allocation_requested_bytes": 3792386,
+      "allocation_requests": 354
+    },
+    "red_ceiling": {
+      "allocation_requested_bytes": 3777920,
+      "allocation_requests": 350
+    },
+    "result": "3 passed, 2 historical allocation reds unchanged",
+    "tests": [
+      {
+        "seconds": 15.761,
+        "status": "pass",
+        "test": "test_normal_view_edit_retracts_absolute_callee_and_observation_never_admits_it"
+      },
+      {
+        "seconds": 6.264,
+        "status": "pass",
+        "test": "test_normal_view_rejects_out_of_bounds_ambiguous_and_stale_contexts"
+      },
+      {
+        "seconds": 2.76,
+        "status": "pass",
+        "test": "test_actual_indirect_call_still_refuses_view_reconciliation"
+      },
+      {
+        "seconds": 6.52,
+        "status": "red",
+        "test": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]"
+      },
+      {
+        "seconds": 8.979,
+        "status": "red",
+        "test": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]"
+      }
+    ]
+  }
+}

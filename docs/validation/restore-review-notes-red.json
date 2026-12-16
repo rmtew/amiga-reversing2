@@ -1,0 +1,33 @@
+{
+  "schema": "restore-portable-notes-red-v1",
+  "revision": "43c5b5b7b23902a8f7f9a57b6ff7a68cd0627359",
+  "contract": "docs/contracts/restore-workflow-v13.json",
+  "contract_sha256": "08b008b12e7d4148ca8710548b4bc46af66f8a6f56837b0951f3cc09a94579a5",
+  "case": {
+    "admission_seconds": 0.730620372996782,
+    "correctness": "fail",
+    "fixture_payload_sha256": "44438ce95d7ce5ecb6c1891a558e9f05788d1ddbbc9383a34b01ea1a31c14be9",
+    "fixture_source": "tests/restore_workflow/original.s",
+    "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+    "id": "portable_review_notes",
+    "latency": "not_qualified",
+    "metrics": [
+      {
+        "budget": 5,
+        "minimum_samples": 4,
+        "name": "note_saves",
+        "operation": "interpret",
+        "qualified_by_correctness": false,
+        "sample_field": "durable_seconds",
+        "samples_seconds": [],
+        "status": "missing"
+      }
+    ],
+    "one_time_admission_seconds": 0.5603941059962381,
+    "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: review_note.add",
+    "total_seconds": 2.8238670290011214
+  },
+  "full_result_sha256": "373bf432a4cc5cf9643ca5a0d514a6aebb039c381a26b6abef4b1509a42ef925",
+  "scope": "Test-only current-state contract and normal CLI refusal before first note mutation. No retained behavior credit.",
+  "reproduce": "python -m tests.restore_workflow.run --implementation current --case portable_review_notes --receipt /tmp/review-notes-red.json"
+}

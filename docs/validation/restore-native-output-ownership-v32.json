@@ -1,0 +1,1492 @@
+{
+  "baseline": "b81695afc8a2efb211c1deb08b9e4fd7b2a555b3",
+  "baseline_engine_sha256": "7a5a6dfedb1a897c59f6176aff6ffd13368ee683b41645e20e7a6d5b560eb4b5",
+  "commands": {
+    "controls": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_native_output_ownership.py tests/test_restore_physical_nominal_cells.py tests/test_restore_region_call_contracts.py::test_call_contract_foreground_composition_and_real_conflict 'tests/test_restore_region_call_contracts.py::test_call_contract_unknown_or_escape_uses_safe_broad_path[memory-False]' 'tests/test_restore_region_call_contracts.py::test_call_contract_unknown_or_escape_uses_safe_broad_path[escape-True]' tests/test_owned_native_generation.py -q --tb=short",
+    "original_and_byte": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]' 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]' tests/test_scoped_publication_proof.py::test_publication_final_guard_rejects_late_same_size_object_mutation tests/test_restore_region_call_contracts.py::test_call_contract_frozen_exact_media_once -q --tb=short",
+    "resource_and_entry": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_native_output_ownership.py tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff 'tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[False-0]' 'tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[True-0]' -q --tb=short",
+    "unrelated_growth": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[32-0-False]' 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-32-True]' -q --tb=short",
+    "warm_before_after": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest 'tests/test_restore_warm_usable.py::test_repeated_normal_save_to_both_current_views[raw0]' 'tests/test_restore_warm_usable.py::test_repeated_normal_save_to_both_current_views[disk-code64]' -q --tb=short"
+  },
+  "decision": "Keep one source-output ownership simplification: material reduction in transient allocations and copies, not a solver-capacity or latency qualification. No further count tuning.",
+  "engine_sha256": "30c74f93c6dfa1f3c3ed10bbb4c9b671f2f33541d93b5a94e320ac640ddddc82",
+  "evidence": {
+    "after-warm": {
+      "elapsed_seconds": 26.494,
+      "tests": [
+        {
+          "elapsed_seconds": 9.433,
+          "failure": "AssertionError: [('mutable', 'usable_seconds', 0.34056966599928273, 0.3912379079993116), ('pinned', 'usable_seconds', 0.49175417900005414, 0.5436466880000808)]\nassert not [('mutable', 'usable_seconds', 0.34056966599928273, 0.3912379079993116), ('pinned', 'usable_seconds', 0.49175417900005414, 0.5436466880000808)]",
+          "result": "failed",
+          "test": "tests.test_restore_warm_usable::test_repeated_normal_save_to_both_current_views[raw0]",
+          "warm": {
+            "admission_seconds": 0.9849216349994094,
+            "cold_cli_inspect_seconds": 0.13082568000027095,
+            "commit_costs": {
+              "mutable": {
+                "authenticated_component_bytes": {
+                  "max": 42287,
+                  "median": 42287,
+                  "min": 42287
+                },
+                "authenticated_consumed_objects": {
+                  "max": 18,
+                  "median": 18,
+                  "min": 18
+                },
+                "authenticated_staged_metadata_bytes": {
+                  "max": 29440,
+                  "median": 28517,
+                  "min": 26813
+                },
+                "authenticated_written_objects": {
+                  "max": 55,
+                  "median": 55,
+                  "min": 55
+                },
+                "immutable_staging_seconds": {
+                  "max": 0.13855193000017607,
+                  "median": 0.08837667499938107,
+                  "min": 0.08444417500140844
+                },
+                "request_counts": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "staged_metadata_objects": {
+                  "max": 62,
+                  "median": 60,
+                  "min": 56
+                }
+              },
+              "pinned": {
+                "authenticated_component_bytes": {
+                  "max": 42267,
+                  "median": 42267,
+                  "min": 42267
+                },
+                "authenticated_consumed_objects": {
+                  "max": 18,
+                  "median": 18,
+                  "min": 18
+                },
+                "authenticated_staged_metadata_bytes": {
+                  "max": 29829,
+                  "median": 28907,
+                  "min": 28209
+                },
+                "authenticated_written_objects": {
+                  "max": 55,
+                  "median": 55,
+                  "min": 55
+                },
+                "immutable_staging_seconds": {
+                  "max": 0.21234291800101346,
+                  "median": 0.1989147829990543,
+                  "min": 0.17743861000053585
+                },
+                "request_counts": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "staged_metadata_objects": {
+                  "max": 61,
+                  "median": 59,
+                  "min": 58
+                }
+              }
+            },
+            "first_session_access_seconds": 0.09633303200098453,
+            "readback_mode": "sequential",
+            "session_startup_seconds": 0.8804813049991935,
+            "summary": {
+              "mutable": {
+                "durable_observed_seconds": {
+                  "count": 5,
+                  "max": 0.30149489699942933,
+                  "median": 0.2586676429982617,
+                  "min": 0.24253075600063312
+                },
+                "foreground_seconds": {
+                  "count": 5,
+                  "max": 0.039988204998735455,
+                  "median": 0.037593606999507756,
+                  "min": 0.03579254900068918
+                },
+                "parent_process_cpu_seconds": {
+                  "count": 5,
+                  "max": 0.323266882,
+                  "median": 0.2656521610000002,
+                  "min": 0.26043505300000014
+                },
+                "reference_read_seconds": {
+                  "count": 5,
+                  "max": 0.049006234999978915,
+                  "median": 0.04196350600068399,
+                  "min": 0.03809319799984223
+                },
+                "source_read_seconds": {
+                  "count": 5,
+                  "max": 0.044508873999802745,
+                  "median": 0.041518969999742694,
+                  "min": 0.04069100499873457
+                },
+                "undo_seconds": {
+                  "count": 5,
+                  "max": 0.10569203799968818,
+                  "median": 0.0921148159995937,
+                  "min": 0.08740218399907462
+                },
+                "usable_seconds": {
+                  "count": 5,
+                  "max": 0.3912379079993116,
+                  "median": 0.34056966599928273,
+                  "min": 0.32154763600010483
+                }
+              },
+              "pinned": {
+                "durable_observed_seconds": {
+                  "count": 5,
+                  "max": 0.5143545030005043,
+                  "median": 0.4622921549998864,
+                  "min": 0.4376156529997388
+                },
+                "foreground_seconds": {
+                  "count": 5,
+                  "max": 0.02305699799944705,
+                  "median": 0.020287364000978414,
+                  "min": 0.01208813400080544
+                },
+                "parent_process_cpu_seconds": {
+                  "count": 5,
+                  "max": 0.36626142500000025,
+                  "median": 0.31499641300000025,
+                  "min": 0.2935090350000005
+                },
+                "reference_read_seconds": {
+                  "count": 5,
+                  "max": 0.02264905300035025,
+                  "median": 0.013918009999542846,
+                  "min": 0.010558474001300056
+                },
+                "source_read_seconds": {
+                  "count": 5,
+                  "max": 0.0411672570007795,
+                  "median": 0.016141321999384672,
+                  "min": 0.015374175000033574
+                },
+                "undo_seconds": {
+                  "count": 5,
+                  "max": 0.10198058800051513,
+                  "median": 0.07013360900054977,
+                  "min": 0.06763150100050552
+                },
+                "usable_seconds": {
+                  "count": 5,
+                  "max": 0.5436466880000808,
+                  "median": 0.49175417900005414,
+                  "min": 0.46875740500036045
+                }
+              }
+            }
+          }
+        },
+        {
+          "elapsed_seconds": 16.039,
+          "failure": "AssertionError: [('mutable', 'usable_seconds', 0.3806423940004606, 0.39861599700088846), ('pinned', 'usable_seconds', 0.2891488510013005, 0.3000654780007608)]\nassert not [('mutable', 'usable_seconds', 0.3806423940004606, 0.39861599700088846), ('pinned', 'usable_seconds', 0.2891488510013005, 0.3000654780007608)]",
+          "result": "failed",
+          "test": "tests.test_restore_warm_usable::test_repeated_normal_save_to_both_current_views[disk-code64]",
+          "warm": {
+            "admission_seconds": 7.923349224000049,
+            "cold_cli_inspect_seconds": 0.13806752100026642,
+            "commit_costs": {
+              "mutable": {
+                "authenticated_component_bytes": {
+                  "max": 43797,
+                  "median": 43797,
+                  "min": 43797
+                },
+                "authenticated_consumed_objects": {
+                  "max": 18,
+                  "median": 18,
+                  "min": 18
+                },
+                "authenticated_staged_metadata_bytes": {
+                  "max": 21596,
+                  "median": 21596,
+                  "min": 21596
+                },
+                "authenticated_written_objects": {
+                  "max": 57,
+                  "median": 57,
+                  "min": 57
+                },
+                "immutable_staging_seconds": {
+                  "max": 0.12125650800044241,
+                  "median": 0.11263467599928845,
+                  "min": 0.10287003000121331
+                },
+                "request_counts": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "staged_metadata_objects": {
+                  "max": 44,
+                  "median": 44,
+                  "min": 44
+                }
+              },
+              "pinned": {
+                "authenticated_component_bytes": {
+                  "max": 43777,
+                  "median": 43777,
+                  "min": 43777
+                },
+                "authenticated_consumed_objects": {
+                  "max": 18,
+                  "median": 18,
+                  "min": 18
+                },
+                "authenticated_staged_metadata_bytes": {
+                  "max": 21596,
+                  "median": 21596,
+                  "min": 21596
+                },
+                "authenticated_written_objects": {
+                  "max": 57,
+                  "median": 57,
+                  "min": 57
+                },
+                "immutable_staging_seconds": {
+                  "max": 0.12299881399849255,
+                  "median": 0.11452599000040209,
+                  "min": 0.11096935099885741
+                },
+                "request_counts": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "staged_metadata_objects": {
+                  "max": 44,
+                  "median": 44,
+                  "min": 44
+                }
+              }
+            },
+            "first_session_access_seconds": 0.06343760999880033,
+            "readback_mode": "sequential",
+            "session_startup_seconds": 0.8854414710003766,
+            "summary": {
+              "mutable": {
+                "durable_observed_seconds": {
+                  "count": 5,
+                  "max": 0.30661119100113865,
+                  "median": 0.2870192410009622,
+                  "min": 0.2635403049989691
+                },
+                "foreground_seconds": {
+                  "count": 5,
+                  "max": 0.045376175999990664,
+                  "median": 0.042424352999660186,
+                  "min": 0.036968780999814044
+                },
+                "parent_process_cpu_seconds": {
+                  "count": 5,
+                  "max": 0.33015359900000085,
+                  "median": 0.3065298510000005,
+                  "min": 0.2840441879999993
+                },
+                "reference_read_seconds": {
+                  "count": 5,
+                  "max": 0.057823117000225466,
+                  "median": 0.04604315800133918,
+                  "min": 0.03632457200001227
+                },
+                "source_read_seconds": {
+                  "count": 5,
+                  "max": 0.05117855600110488,
+                  "median": 0.05021292200035532,
+                  "min": 0.045961647998410626
+                },
+                "undo_seconds": {
+                  "count": 5,
+                  "max": 0.17753631899904576,
+                  "median": 0.16088746599962178,
+                  "min": 0.1311712280003121
+                },
+                "usable_seconds": {
+                  "count": 5,
+                  "max": 0.39861599700088846,
+                  "median": 0.3806423940004606,
+                  "min": 0.35457651800061285
+                }
+              },
+              "pinned": {
+                "durable_observed_seconds": {
+                  "count": 5,
+                  "max": 0.26390546500078926,
+                  "median": 0.25155752600039705,
+                  "min": 0.2436375239994959
+                },
+                "foreground_seconds": {
+                  "count": 5,
+                  "max": 0.04234435899888922,
+                  "median": 0.028045303999533644,
+                  "min": 0.013641507999636815
+                },
+                "parent_process_cpu_seconds": {
+                  "count": 5,
+                  "max": 0.19837220199999983,
+                  "median": 0.19745630899999966,
+                  "min": 0.19606251699999966
+                },
+                "reference_read_seconds": {
+                  "count": 5,
+                  "max": 0.020393726999827777,
+                  "median": 0.017820996999944327,
+                  "min": 0.016368280001188396
+                },
+                "source_read_seconds": {
+                  "count": 5,
+                  "max": 0.024621327000204474,
+                  "median": 0.018339016000027186,
+                  "min": 0.01678860400170379
+                },
+                "undo_seconds": {
+                  "count": 5,
+                  "max": 0.12903584800005774,
+                  "median": 0.12346388600053615,
+                  "min": 0.12308157500046946
+                },
+                "usable_seconds": {
+                  "count": 5,
+                  "max": 0.3000654780007608,
+                  "median": 0.2891488510013005,
+                  "min": 0.2820636079995893
+                }
+              }
+            }
+          }
+        }
+      ],
+      "xml_sha256": "5276388f7cbcc8d97567b451e5478f67be81310764deb8210128994d3d0febfe"
+    },
+    "batch-final": {
+      "elapsed_seconds": 0.458,
+      "tests": [
+        {
+          "elapsed_seconds": 0.161,
+          "native_output_batch": {
+            "allocation_requests": 11,
+            "final_flatten_copy_bytes": 18238,
+            "output_arena_owned_bytes": 24840,
+            "output_capacity": 24576,
+            "output_peak_capacity": 24576,
+            "output_with_flatten_owned_bytes": 43079,
+            "reference_requested_bytes": 325981,
+            "reference_requests": 267,
+            "requested_bytes": 38879,
+            "selections": 64,
+            "serialized_bytes": 18238
+          },
+          "result": "pass",
+          "test": "tests.test_native_output_ownership::test_native_append_and_owned_outputs_are_byte_identical"
+        }
+      ],
+      "xml_sha256": "11931f1453292e5d7f8c47e0e0d6558b79198f3fdc89f329327f7ea69f084917"
+    },
+    "before-resource": {
+      "elapsed_seconds": 5.953,
+      "tests": [
+        {
+          "elapsed_seconds": 5.484,
+          "failure": "AssertionError: {'native_allocation_calls': 386, 'native_allocation_images': 1, 'native_allocation_requested_bytes': 2768552}\nassert 386 <= 350",
+          "resource": {
+            "disk": false,
+            "operation": "call_effect",
+            "preimage_mismatches": [],
+            "refusal": null,
+            "solver_capacity_copies": [
+              {
+                "graph_peak_capacity_bytes": 968808,
+                "node_state_capacity_bytes": 741664,
+                "node_state_live_bytes": 133680,
+                "node_workspace_owned_bytes": 852808,
+                "nodes": 11,
+                "typed_state_copy_bytes": 1971488,
+                "typed_state_copy_calls": 320,
+                "typed_state_copy_capacity_bytes": 10787840,
+                "visits": 54
+              },
+              {
+                "graph_peak_capacity_bytes": 270184,
+                "node_state_capacity_bytes": 202272,
+                "node_state_live_bytes": 36384,
+                "node_workspace_owned_bytes": 232584,
+                "nodes": 3,
+                "typed_state_copy_bytes": 296784,
+                "typed_state_copy_calls": 48,
+                "typed_state_copy_capacity_bytes": 1618176,
+                "visits": 6
+              }
+            ],
+            "worker_allocator": {
+              "native_allocation_calls": 386,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 2768552
+            }
+          },
+          "result": "failed",
+          "test": "tests.test_restore_native_resource_boundary::test_normal_native_resource_handoff[call_effect-False]"
+        }
+      ],
+      "xml_sha256": "3b90a2ed06aee8ac59c5ff238b523fc4243b301a3b23b40255134faef2526b4d"
+    },
+    "before-warm": {
+      "elapsed_seconds": 24.124,
+      "tests": [
+        {
+          "elapsed_seconds": 8.002,
+          "failure": "AssertionError: [('mutable', 'usable_seconds', 0.3222095179989992, 0.41125153199936904)]\nassert not [('mutable', 'usable_seconds', 0.3222095179989992, 0.41125153199936904)]",
+          "result": "failed",
+          "test": "tests.test_restore_warm_usable::test_repeated_normal_save_to_both_current_views[raw0]",
+          "warm": {
+            "admission_seconds": 1.10449396399963,
+            "cold_cli_inspect_seconds": 0.13071505800144223,
+            "commit_costs": {
+              "mutable": {
+                "authenticated_component_bytes": {
+                  "max": 42287,
+                  "median": 42287,
+                  "min": 42287
+                },
+                "authenticated_consumed_objects": {
+                  "max": 18,
+                  "median": 18,
+                  "min": 18
+                },
+                "authenticated_staged_metadata_bytes": {
+                  "max": 28517,
+                  "median": 27820,
+                  "min": 27511
+                },
+                "authenticated_written_objects": {
+                  "max": 55,
+                  "median": 55,
+                  "min": 55
+                },
+                "immutable_staging_seconds": {
+                  "max": 0.16283585400015,
+                  "median": 0.0894339749993378,
+                  "min": 0.08526675999928557
+                },
+                "request_counts": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "staged_metadata_objects": {
+                  "max": 60,
+                  "median": 59,
+                  "min": 57
+                }
+              },
+              "pinned": {
+                "authenticated_component_bytes": {
+                  "max": 42267,
+                  "median": 42267,
+                  "min": 42267
+                },
+                "authenticated_consumed_objects": {
+                  "max": 18,
+                  "median": 18,
+                  "min": 18
+                },
+                "authenticated_staged_metadata_bytes": {
+                  "max": 30835,
+                  "median": 28991,
+                  "min": 28209
+                },
+                "authenticated_written_objects": {
+                  "max": 55,
+                  "median": 55,
+                  "min": 55
+                },
+                "immutable_staging_seconds": {
+                  "max": 0.0914013800011162,
+                  "median": 0.08630009400076233,
+                  "min": 0.08260648400028003
+                },
+                "request_counts": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "staged_metadata_objects": {
+                  "max": 64,
+                  "median": 60,
+                  "min": 58
+                }
+              }
+            },
+            "first_session_access_seconds": 0.08591167200029304,
+            "readback_mode": "sequential",
+            "session_startup_seconds": 0.8698039459995925,
+            "summary": {
+              "mutable": {
+                "durable_observed_seconds": {
+                  "count": 5,
+                  "max": 0.3448911350005801,
+                  "median": 0.24996960499993293,
+                  "min": 0.2359527859989612
+                },
+                "foreground_seconds": {
+                  "count": 5,
+                  "max": 0.040157213999918895,
+                  "median": 0.03860172199892986,
+                  "min": 0.037718558000051416
+                },
+                "parent_process_cpu_seconds": {
+                  "count": 5,
+                  "max": 0.35390966499999976,
+                  "median": 0.26906140700000014,
+                  "min": 0.24634106000000022
+                },
+                "reference_read_seconds": {
+                  "count": 5,
+                  "max": 0.0354992949996813,
+                  "median": 0.03294430999994802,
+                  "min": 0.031907638998745824
+                },
+                "source_read_seconds": {
+                  "count": 5,
+                  "max": 0.0434090130002005,
+                  "median": 0.03603990700139548,
+                  "min": 0.03435560400066606
+                },
+                "undo_seconds": {
+                  "count": 5,
+                  "max": 0.09194767200096976,
+                  "median": 0.0747773179991782,
+                  "min": 0.07060712199927366
+                },
+                "usable_seconds": {
+                  "count": 5,
+                  "max": 0.41125153199936904,
+                  "median": 0.3222095179989992,
+                  "min": 0.314861093998843
+                }
+              },
+              "pinned": {
+                "durable_observed_seconds": {
+                  "count": 5,
+                  "max": 0.21298719399965194,
+                  "median": 0.20909410800049955,
+                  "min": 0.207090137000705
+                },
+                "foreground_seconds": {
+                  "count": 5,
+                  "max": 0.02256831299928308,
+                  "median": 0.021564087999649928,
+                  "min": 0.020727336001073127
+                },
+                "parent_process_cpu_seconds": {
+                  "count": 5,
+                  "max": 0.16949275200000002,
+                  "median": 0.16425146899999987,
+                  "min": 0.16121009300000022
+                },
+                "reference_read_seconds": {
+                  "count": 5,
+                  "max": 0.01214904900007241,
+                  "median": 0.010634107999067055,
+                  "min": 0.010089878000144381
+                },
+                "source_read_seconds": {
+                  "count": 5,
+                  "max": 0.013274861999889254,
+                  "median": 0.013111070000377367,
+                  "min": 0.012007282999547897
+                },
+                "undo_seconds": {
+                  "count": 5,
+                  "max": 0.055901301000631065,
+                  "median": 0.053471617999093723,
+                  "min": 0.05147842600126751
+                },
+                "usable_seconds": {
+                  "count": 5,
+                  "max": 0.23700890799955232,
+                  "median": 0.23321563199897355,
+                  "min": 0.2309991069996613
+                }
+              }
+            }
+          }
+        },
+        {
+          "elapsed_seconds": 14.903,
+          "failure": "AssertionError: [('mutable', 'usable_seconds', 0.3422270600003685, 0.3504401030004374), ('pinned', 'usable_seconds', 0.272118890999991, 0.2778968580005312)]\nassert not [('mutable', 'usable_seconds', 0.3422270600003685, 0.3504401030004374), ('pinned', 'usable_seconds', 0.272118890999991, 0.2778968580005312)]",
+          "result": "failed",
+          "test": "tests.test_restore_warm_usable::test_repeated_normal_save_to_both_current_views[disk-code64]",
+          "warm": {
+            "admission_seconds": 7.541211941999791,
+            "cold_cli_inspect_seconds": 0.13412186999994447,
+            "commit_costs": {
+              "mutable": {
+                "authenticated_component_bytes": {
+                  "max": 43797,
+                  "median": 43797,
+                  "min": 43797
+                },
+                "authenticated_consumed_objects": {
+                  "max": 18,
+                  "median": 18,
+                  "min": 18
+                },
+                "authenticated_staged_metadata_bytes": {
+                  "max": 21596,
+                  "median": 21596,
+                  "min": 21596
+                },
+                "authenticated_written_objects": {
+                  "max": 57,
+                  "median": 57,
+                  "min": 57
+                },
+                "immutable_staging_seconds": {
+                  "max": 0.10395442799926968,
+                  "median": 0.09378199700040568,
+                  "min": 0.09023362400148471
+                },
+                "request_counts": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "staged_metadata_objects": {
+                  "max": 44,
+                  "median": 44,
+                  "min": 44
+                }
+              },
+              "pinned": {
+                "authenticated_component_bytes": {
+                  "max": 43777,
+                  "median": 43777,
+                  "min": 43777
+                },
+                "authenticated_consumed_objects": {
+                  "max": 18,
+                  "median": 18,
+                  "min": 18
+                },
+                "authenticated_staged_metadata_bytes": {
+                  "max": 21596,
+                  "median": 21596,
+                  "min": 21596
+                },
+                "authenticated_written_objects": {
+                  "max": 57,
+                  "median": 57,
+                  "min": 57
+                },
+                "immutable_staging_seconds": {
+                  "max": 0.1072210640013509,
+                  "median": 0.09863979700094205,
+                  "min": 0.09609746200112568
+                },
+                "request_counts": [
+                  4,
+                  4,
+                  4,
+                  4,
+                  4
+                ],
+                "staged_metadata_objects": {
+                  "max": 44,
+                  "median": 44,
+                  "min": 44
+                }
+              }
+            },
+            "first_session_access_seconds": 0.04828678900048544,
+            "readback_mode": "sequential",
+            "session_startup_seconds": 0.7398785870009306,
+            "summary": {
+              "mutable": {
+                "durable_observed_seconds": {
+                  "count": 5,
+                  "max": 0.2662397600015538,
+                  "median": 0.25142053599847713,
+                  "min": 0.24318593099997088
+                },
+                "foreground_seconds": {
+                  "count": 5,
+                  "max": 0.037930771000901586,
+                  "median": 0.03664549999848532,
+                  "min": 0.03579409899975872
+                },
+                "parent_process_cpu_seconds": {
+                  "count": 5,
+                  "max": 0.27881210700000025,
+                  "median": 0.2721768959999995,
+                  "min": 0.25910720699999956
+                },
+                "reference_read_seconds": {
+                  "count": 5,
+                  "max": 0.04698576999908255,
+                  "median": 0.04246207699907245,
+                  "min": 0.03648133400020015
+                },
+                "source_read_seconds": {
+                  "count": 5,
+                  "max": 0.04839288900075189,
+                  "median": 0.04650331500124594,
+                  "min": 0.04079553400151781
+                },
+                "undo_seconds": {
+                  "count": 5,
+                  "max": 0.12739218500064453,
+                  "median": 0.12430897499871207,
+                  "min": 0.12132187400129624
+                },
+                "usable_seconds": {
+                  "count": 5,
+                  "max": 0.3504401030004374,
+                  "median": 0.3422270600003685,
+                  "min": 0.3278503080000519
+                }
+              },
+              "pinned": {
+                "durable_observed_seconds": {
+                  "count": 5,
+                  "max": 0.2417579030006891,
+                  "median": 0.23700983699927747,
+                  "min": 0.2240085720004572
+                },
+                "foreground_seconds": {
+                  "count": 5,
+                  "max": 0.037332243999117054,
+                  "median": 0.027028765000068233,
+                  "min": 0.025123941999481758
+                },
+                "parent_process_cpu_seconds": {
+                  "count": 5,
+                  "max": 0.18756686899999941,
+                  "median": 0.18240321000000037,
+                  "min": 0.17676045600000023
+                },
+                "reference_read_seconds": {
+                  "count": 5,
+                  "max": 0.016758322999521624,
+                  "median": 0.015655167000659276,
+                  "min": 0.014673484000013559
+                },
+                "source_read_seconds": {
+                  "count": 5,
+                  "max": 0.02146547099982854,
+                  "median": 0.019402260000788374,
+                  "min": 0.018041381001239643
+                },
+                "undo_seconds": {
+                  "count": 5,
+                  "max": 0.1420655389993044,
+                  "median": 0.11496603200066602,
+                  "min": 0.11317847600003006
+                },
+                "usable_seconds": {
+                  "count": 5,
+                  "max": 0.2778968580005312,
+                  "median": 0.272118890999991,
+                  "min": 0.2587518970012752
+                }
+              }
+            }
+          }
+        }
+      ],
+      "xml_sha256": "fbea59b8e022855d4fa03fda9d987fbe15627189c942bf5cbf3a835c65e78df8"
+    },
+    "final-controls": {
+      "elapsed_seconds": 124.887,
+      "tests": [
+        {
+          "elapsed_seconds": 0.118,
+          "native_output_batch": {
+            "allocation_requests": 11,
+            "output_capacity": 24576,
+            "output_peak_capacity": 24576,
+            "requested_bytes": 38879,
+            "selections": 64,
+            "serialized_bytes": 18238
+          },
+          "result": "pass",
+          "test": "tests.test_native_output_ownership::test_native_append_and_owned_outputs_are_byte_identical"
+        },
+        {
+          "elapsed_seconds": 7.682,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_real_physical_expression_is_a_native_before_input_and_output[False]"
+        },
+        {
+          "elapsed_seconds": 8.439,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_real_physical_expression_is_a_native_before_input_and_output[True]"
+        },
+        {
+          "elapsed_seconds": 2.87,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_omitted_physical_import_cannot_publish_partial_owned_cell[False]"
+        },
+        {
+          "elapsed_seconds": 3.705,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_omitted_physical_import_cannot_publish_partial_owned_cell[True]"
+        },
+        {
+          "elapsed_seconds": 4.659,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_retained_entry_uses_primary_cells_and_exact_inverse[False]"
+        },
+        {
+          "elapsed_seconds": 4.704,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_retained_entry_uses_primary_cells_and_exact_inverse[True]"
+        },
+        {
+          "elapsed_seconds": 3.628,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_retained_primary_context_refuses_omitted_or_wrong_owner_claim[False]"
+        },
+        {
+          "elapsed_seconds": 3.628,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_retained_primary_context_refuses_omitted_or_wrong_owner_claim[True]"
+        },
+        {
+          "elapsed_seconds": 2.119,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_epoch_replacement_requires_present_and_absent_entry_coverage[False]"
+        },
+        {
+          "elapsed_seconds": 2.648,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_epoch_replacement_requires_present_and_absent_entry_coverage[True]"
+        },
+        {
+          "elapsed_seconds": 0.001,
+          "result": "pass",
+          "test": "tests.test_restore_physical_nominal_cells::test_initial_native_capture_refuses_invalid_canonical_owner_binding"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": false,
+            "foreground_before_release": true,
+            "rival": "comment",
+            "useful_overlap_seconds": 0.31527395400007663
+          },
+          "elapsed_seconds": 6.389,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[comment-False]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": true,
+            "foreground_before_release": true,
+            "rival": "comment",
+            "useful_overlap_seconds": 0.3233526439998968
+          },
+          "elapsed_seconds": 7.796,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[comment-True]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": false,
+            "foreground_before_release": true,
+            "rival": "nominal",
+            "useful_overlap_seconds": 1.1146480019997398
+          },
+          "elapsed_seconds": 6.654,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[nominal-False]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": true,
+            "foreground_before_release": true,
+            "rival": "nominal",
+            "useful_overlap_seconds": 1.0767738180002198
+          },
+          "elapsed_seconds": 8.461,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[nominal-True]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": false,
+            "foreground_before_release": true,
+            "rival": "same_writer",
+            "useful_overlap_seconds": 0.711943088001135
+          },
+          "elapsed_seconds": 4.06,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[same_writer-False]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": true,
+            "foreground_before_release": true,
+            "rival": "same_writer",
+            "useful_overlap_seconds": 0.7027642490011203
+          },
+          "elapsed_seconds": 4.507,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[same_writer-True]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": false,
+            "foreground_before_release": true,
+            "rival": "callee_input",
+            "useful_overlap_seconds": 0.9808316609996837
+          },
+          "elapsed_seconds": 4.51,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[callee_input-False]"
+        },
+        {
+          "call_contract_overlap": {
+            "disk": true,
+            "foreground_before_release": true,
+            "rival": "callee_input",
+            "useful_overlap_seconds": 1.0086112370008777
+          },
+          "elapsed_seconds": 4.968,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_foreground_composition_and_real_conflict[callee_input-True]"
+        },
+        {
+          "elapsed_seconds": 6.628,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_unknown_or_escape_uses_safe_broad_path[memory-False]"
+        },
+        {
+          "elapsed_seconds": 8.437,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_unknown_or_escape_uses_safe_broad_path[escape-True]"
+        },
+        {
+          "elapsed_seconds": 0.447,
+          "result": "pass",
+          "test": "tests.test_owned_native_generation::test_actual_output_is_owned_before_serialization"
+        },
+        {
+          "elapsed_seconds": 0.012,
+          "result": "pass",
+          "test": "tests.test_owned_native_generation::test_complete_empty_is_not_unknown_or_import_ownership"
+        },
+        {
+          "elapsed_seconds": 0.469,
+          "result": "pass",
+          "test": "tests.test_owned_native_generation::test_full_and_selected_emit_stable_source_producer_ids"
+        },
+        {
+          "elapsed_seconds": 0.494,
+          "result": "pass",
+          "test": "tests.test_owned_native_generation::test_selected_generation_rejects_foreign_source_and_overlapping_bodies"
+        },
+        {
+          "elapsed_seconds": 0.545,
+          "result": "pass",
+          "test": "tests.test_owned_native_generation::test_saved_parent_requires_real_engine_readmission"
+        },
+        {
+          "elapsed_seconds": 11.399,
+          "result": "pass",
+          "test": "tests.test_owned_native_generation::test_normal_wide_output_generation_owns_every_body_before_publish[False]"
+        },
+        {
+          "elapsed_seconds": 4.129,
+          "failure": "ValueError: canonical publication requires its owned parent",
+          "result": "failed",
+          "test": "tests.test_owned_native_generation::test_normal_wide_output_generation_owns_every_body_before_publish[True]"
+        }
+      ],
+      "xml_sha256": "e57f66574b4948d16d04b74308bb520d49b4029d4582d9552d4e0da0297cd16c"
+    },
+    "final-original": {
+      "elapsed_seconds": 38.37,
+      "tests": [
+        {
+          "elapsed_seconds": 8.889,
+          "failure": "assert 308 == 350",
+          "growth": {
+            "code": 0,
+            "disk": false,
+            "storage": 0
+          },
+          "region_work": {
+            "affected_region_nodes": 14,
+            "copied_definition_bytes": 25924,
+            "native_allocation_calls": 308,
+            "native_allocation_requested_bytes": 2672615,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "unrelated_region_nodes": 0,
+            "whole_owner_document_materialized": false
+          },
+          "result": "failed",
+          "test": "tests.test_restore_region_call_contracts::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]"
+        },
+        {
+          "elapsed_seconds": 10.523,
+          "failure": "assert 308 == 350",
+          "growth": {
+            "code": 0,
+            "disk": true,
+            "storage": 0
+          },
+          "region_work": {
+            "affected_region_nodes": 14,
+            "copied_definition_bytes": 25527,
+            "native_allocation_calls": 308,
+            "native_allocation_requested_bytes": 2672615,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "unrelated_region_nodes": 0,
+            "whole_owner_document_materialized": false
+          },
+          "result": "failed",
+          "test": "tests.test_restore_region_call_contracts::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]"
+        },
+        {
+          "elapsed_seconds": 3.14,
+          "result": "pass",
+          "test": "tests.test_scoped_publication_proof::test_publication_final_guard_rejects_late_same_size_object_mutation[consumed-False]"
+        },
+        {
+          "elapsed_seconds": 3.468,
+          "result": "pass",
+          "test": "tests.test_scoped_publication_proof::test_publication_final_guard_rejects_late_same_size_object_mutation[consumed-True]"
+        },
+        {
+          "elapsed_seconds": 3.344,
+          "result": "pass",
+          "test": "tests.test_scoped_publication_proof::test_publication_final_guard_rejects_late_same_size_object_mutation[written-False]"
+        },
+        {
+          "elapsed_seconds": 3.088,
+          "result": "pass",
+          "test": "tests.test_scoped_publication_proof::test_publication_final_guard_rejects_late_same_size_object_mutation[written-True]"
+        },
+        {
+          "call_frozen_verification": {
+            "all_media_bytes_exact": true,
+            "independently_assembled_owners": [
+              "main",
+              "overlay",
+              "palette"
+            ],
+            "seconds": 0.693291400999442
+          },
+          "elapsed_seconds": 4.353,
+          "result": "pass",
+          "test": "tests.test_restore_region_call_contracts::test_call_contract_frozen_exact_media_once"
+        }
+      ],
+      "xml_sha256": "574f5670f85b601bc8ffed0b0e6a04d412c93e6a17e4fe92c4765c3473bb774f"
+    },
+    "first-resource": {
+      "elapsed_seconds": 25.263,
+      "tests": [
+        {
+          "elapsed_seconds": 0.097,
+          "result": "pass",
+          "test": "tests.test_native_output_ownership::test_native_append_and_owned_outputs_are_byte_identical"
+        },
+        {
+          "elapsed_seconds": 3.249,
+          "resource": {
+            "disk": false,
+            "operation": "field",
+            "preimage_mismatches": [],
+            "refusal": null,
+            "solver_capacity_copies": [
+              {
+                "graph_peak_capacity_bytes": 182848,
+                "node_state_capacity_bytes": 134848,
+                "node_state_live_bytes": 24256,
+                "node_workspace_owned_bytes": 155056,
+                "nodes": 2,
+                "typed_state_copy_bytes": 194048,
+                "typed_state_copy_calls": 32,
+                "typed_state_copy_capacity_bytes": 1078784,
+                "visits": 4
+              }
+            ],
+            "worker_allocator": {
+              "native_allocation_calls": 130,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 676758
+            }
+          },
+          "result": "pass",
+          "test": "tests.test_restore_native_resource_boundary::test_normal_native_resource_handoff[field-False]"
+        },
+        {
+          "elapsed_seconds": 2.809,
+          "resource": {
+            "disk": true,
+            "operation": "field",
+            "preimage_mismatches": [],
+            "refusal": null,
+            "solver_capacity_copies": [
+              {
+                "graph_peak_capacity_bytes": 182848,
+                "node_state_capacity_bytes": 134848,
+                "node_state_live_bytes": 24256,
+                "node_workspace_owned_bytes": 155056,
+                "nodes": 2,
+                "typed_state_copy_bytes": 194048,
+                "typed_state_copy_calls": 32,
+                "typed_state_copy_capacity_bytes": 1078784,
+                "visits": 4
+              }
+            ],
+            "worker_allocator": {
+              "native_allocation_calls": 130,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 676758
+            }
+          },
+          "result": "pass",
+          "test": "tests.test_restore_native_resource_boundary::test_normal_native_resource_handoff[field-True]"
+        },
+        {
+          "elapsed_seconds": 4.273,
+          "resource": {
+            "disk": false,
+            "operation": "call_effect",
+            "preimage_mismatches": [],
+            "refusal": null,
+            "solver_capacity_copies": [
+              {
+                "graph_peak_capacity_bytes": 968808,
+                "node_state_capacity_bytes": 741664,
+                "node_state_live_bytes": 133680,
+                "node_workspace_owned_bytes": 852808,
+                "nodes": 11,
+                "typed_state_copy_bytes": 1971488,
+                "typed_state_copy_calls": 320,
+                "typed_state_copy_capacity_bytes": 10787840,
+                "visits": 54
+              },
+              {
+                "graph_peak_capacity_bytes": 270184,
+                "node_state_capacity_bytes": 202272,
+                "node_state_live_bytes": 36384,
+                "node_workspace_owned_bytes": 232584,
+                "nodes": 3,
+                "typed_state_copy_bytes": 296784,
+                "typed_state_copy_calls": 48,
+                "typed_state_copy_capacity_bytes": 1618176,
+                "visits": 6
+              }
+            ],
+            "worker_allocator": {
+              "native_allocation_calls": 316,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 2681157
+            }
+          },
+          "result": "pass",
+          "test": "tests.test_restore_native_resource_boundary::test_normal_native_resource_handoff[call_effect-False]"
+        },
+        {
+          "elapsed_seconds": 4.392,
+          "resource": {
+            "disk": true,
+            "operation": "call_effect",
+            "preimage_mismatches": [],
+            "refusal": null,
+            "solver_capacity_copies": [
+              {
+                "graph_peak_capacity_bytes": 968808,
+                "node_state_capacity_bytes": 741664,
+                "node_state_live_bytes": 133680,
+                "node_workspace_owned_bytes": 852808,
+                "nodes": 11,
+                "typed_state_copy_bytes": 1971488,
+                "typed_state_copy_calls": 320,
+                "typed_state_copy_capacity_bytes": 10787840,
+                "visits": 54
+              },
+              {
+                "graph_peak_capacity_bytes": 270184,
+                "node_state_capacity_bytes": 202272,
+                "node_state_live_bytes": 36384,
+                "node_workspace_owned_bytes": 232584,
+                "nodes": 3,
+                "typed_state_copy_bytes": 296784,
+                "typed_state_copy_calls": 48,
+                "typed_state_copy_capacity_bytes": 1618176,
+                "visits": 6
+              }
+            ],
+            "worker_allocator": {
+              "native_allocation_calls": 316,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 2681157
+            }
+          },
+          "result": "pass",
+          "test": "tests.test_restore_native_resource_boundary::test_normal_native_resource_handoff[call_effect-True]"
+        },
+        {
+          "accepted_entry_provider": {
+            "bound_instruction_ffi_bytes": 14448,
+            "native_allocation_calls": 51,
+            "native_allocation_instrumentation": true,
+            "native_allocation_requested_bytes": 470930,
+            "native_original_copy_bytes": 0,
+            "native_state_retained": false,
+            "original_ffi_copy_bytes": 0,
+            "original_hash_bytes": 30,
+            "owned_native_arenas": {
+              "decode_arena_owned_bytes": 12680,
+              "graph_arena_owned_bytes": 163416,
+              "lookup_arena_owned_bytes": 42376,
+              "object_arena_owned_bytes": 16488
+            },
+            "policy_rows": {
+              "custom_structs": 3,
+              "entry_register_seeds": 4,
+              "function_summaries": 2,
+              "seeded_code_entrypoints": 0
+            },
+            "portable_input_deepcopy_count": 1,
+            "producer_rows": 3,
+            "solve_seconds": 0.008029975000681588,
+            "subject_serialized_bytes": 6475
+          },
+          "elapsed_seconds": 4.732,
+          "failure": "assert 51 <= 49",
+          "result": "failed",
+          "test": "tests.test_accepted_call_boundary::test_active_admission_owns_complete_source_sites[False-0]"
+        },
+        {
+          "accepted_entry_provider": {
+            "bound_instruction_ffi_bytes": 14448,
+            "native_allocation_calls": 51,
+            "native_allocation_instrumentation": true,
+            "native_allocation_requested_bytes": 470930,
+            "native_original_copy_bytes": 0,
+            "native_state_retained": false,
+            "original_ffi_copy_bytes": 0,
+            "original_hash_bytes": 30,
+            "owned_native_arenas": {
+              "decode_arena_owned_bytes": 12680,
+              "graph_arena_owned_bytes": 163416,
+              "lookup_arena_owned_bytes": 42376,
+              "object_arena_owned_bytes": 16488
+            },
+            "policy_rows": {
+              "custom_structs": 3,
+              "entry_register_seeds": 4,
+              "function_summaries": 2,
+              "seeded_code_entrypoints": 0
+            },
+            "portable_input_deepcopy_count": 1,
+            "producer_rows": 3,
+            "solve_seconds": 0.006434625000110827,
+            "subject_serialized_bytes": 6448
+          },
+          "elapsed_seconds": 5.274,
+          "failure": "assert 51 <= 49",
+          "result": "failed",
+          "test": "tests.test_accepted_call_boundary::test_active_admission_owns_complete_source_sites[True-0]"
+        }
+      ],
+      "xml_sha256": "63fd4f180944a05cba06abbfbe6c8a6eb063d26e8fe931024e4e47cf93572c77"
+    },
+    "growth-original": {
+      "elapsed_seconds": 31.587,
+      "tests": [
+        {
+          "elapsed_seconds": 18.941,
+          "failure": "assert 308 == 350",
+          "growth": {
+            "code": 32,
+            "disk": false,
+            "storage": 0
+          },
+          "region_work": {
+            "affected_region_nodes": 14,
+            "copied_definition_bytes": 25926,
+            "native_allocation_calls": 308,
+            "native_allocation_requested_bytes": 2672615,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "unrelated_region_nodes": 0,
+            "whole_owner_document_materialized": false
+          },
+          "result": "failed",
+          "test": "tests.test_restore_region_call_contracts::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[32-0-False]"
+        },
+        {
+          "elapsed_seconds": 12.24,
+          "failure": "assert 308 == 350",
+          "growth": {
+            "code": 0,
+            "disk": true,
+            "storage": 32
+          },
+          "region_work": {
+            "affected_region_nodes": 14,
+            "copied_definition_bytes": 25528,
+            "native_allocation_calls": 308,
+            "native_allocation_requested_bytes": 2672615,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "unrelated_region_nodes": 0,
+            "whole_owner_document_materialized": false
+          },
+          "result": "failed",
+          "test": "tests.test_restore_region_call_contracts::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-32-True]"
+        }
+      ],
+      "xml_sha256": "10e29305864bbc8c501bfdf8918017625da8a1f85c2de0643b3773e8b0ec4a54"
+    }
+  },
+  "functional_classification": {
+    "final_controls": "28 pass; one disk wide-body fixture fails before intended assertion at migrate_source_routing -> canonical publication requires its owned parent. Python caller/publisher files identical to b81695af; no native serializer in failing stack. Unexecuted, not a qualified disk wide-body result. Actual disk escape wider output, lifecycle, concurrent disjoint/refuse, source oracle and mutation controls pass separately.",
+    "frozen": "One candidate native+vasm independent byte proof passes; actual main/overlay/palette owners and complete media. No prior engine bytes reused.",
+    "latency": "All four medians worse in first uninstrumented sample comparison. No speedup or250ms pass. Raw pinned staging median/CPU increased while deterministic object/metadata counts decreased; cause not established. Keep actual distributions and qualification red, do not infer cache wins. These are ordinary field+note sessions, not call-effect latency.",
+    "original_350": "Original exact equality untouched. Base raw/disk and independently grown raw-code32/disk-storage32 reach308 ==350 and fail below target, not an over-budget allocation failure. The completed-worker <=350 gate newly pinned before implementation is green316 (was386).",
+    "original_49": "Raw/disk still51 <=49 fail;470930 requested bytes unchanged (second466630 ceiling also remains unsatisfied)."
+  },
+  "implementation": "dfb0dd5f",
+  "open": [
+    "49-entry and dense typed state/loop live-value representation debt unchanged.",
+    "Historical exact350 diagnostic remains literal red at308; no quota/expectation changed.",
+    "250ms warm and cold, v27cap/strict metadata and overall replacement not requalified on this engine.",
+    "Wide disk fixture setup unexecuted as classified; do not alter migration policy in this pass.",
+    "Legacy/migration decisions, packing, default/authority, targets/private media/FOFT untouched."
+  ],
+  "ownership_ledger": [
+    {
+      "buffer": "Authenticated raw and FFI source instructions/physical expressions",
+      "changes": "unchanged; no copy of original bytes or new retained cache",
+      "lifetime": "native call",
+      "owner": "Python operation, borrowed synchronously by C"
+    },
+    {
+      "buffer": "before/after policies, lookup arenas, effect rows, node workspace",
+      "changes": "unchanged; exact baseline required for preimage/retraction; dense maximum states remain",
+      "lifetime": "both solves, old typed-access result retained across second solve",
+      "owner": "native region operation"
+    },
+    {
+      "buffer": "typed source generation instruction/symbol/use/body arrays",
+      "changes": "same values and stable coordinates; chunks copy bytes before generation destruction",
+      "lifetime": "create -> serialize synchronously -> destroy",
+      "owner": "generation"
+    },
+    {
+      "buffer": "source output chunks",
+      "changes": "full/selected/global/retained-source serializers append through same implementation; no nested per-selection/global arena, string flatten and recopy",
+      "lifetime": "operation -> final flatten -> destruction",
+      "owner": "single result JsonBuilder"
+    },
+    {
+      "buffer": "FFI result string",
+      "changes": "one unavoidable final flattened string; standalone allocator APIs remain wrappers over the same serializer",
+      "lifetime": "result decode only",
+      "owner": "native caller, freed after Python decode"
+    },
+    {
+      "buffer": "storage/effect diagnostic strings",
+      "changes": "unchanged operation-level records; no per-row memory-layout expansion attempted",
+      "lifetime": "existing export/append/free",
+      "owner": "native region operation"
+    }
+  ],
+  "process": {
+    "before_contract": "C compile fails on absent append declarations; no normal byte evidence credited",
+    "build_span_scope": "edit-script write to completed build log; approximate wall interval, includes script application; header consumers recompiled because native interface changed",
+    "build_span_seconds_observed": 31.56,
+    "independent_frozen_runs": 1,
+    "integrated_runs": 0,
+    "native_batch_compile": "Focused C boundary harness only, not native engine rebuild",
+    "native_builds": 1,
+    "timing": "Before resource check overlapped initial warm setup; after warm isolated. No alternating engine timing proof; observed regressions retained.",
+    "unchanged_rebuilds": 0
+  },
+  "resource_limits": {
+    "calls_region_before_after": [
+      378,
+      308
+    ],
+    "calls_worker_before_after": [
+      386,
+      316
+    ],
+    "copy": "64-row output18238 bytes identical to per-item reference;11 vs267 requests. Reference creates and flattens each row then copies into outer builder. New append eliminates those intermediate flatten/copy bytes; final flatten still copies18238 bytes. Formatting and typed-state copies remain.",
+    "entry_calls_before_after": [
+      51,
+      51
+    ],
+    "field_calls_before_after": [
+      146,
+      130
+    ],
+    "field_requested_bytes_before_after": [
+      695783,
+      676758
+    ],
+    "peak": "Graph peak-capacity968808/270184 unchanged and is not total native live/peak. Output arena-owned/arena-capacity/flatten coexistence measured separately by batch witness. Full process allocator peak and cache misses unmeasured.",
+    "requested_bytes_region_before_after": [
+      2760010,
+      2672615
+    ],
+    "requested_bytes_worker_before_after": [
+      2768552,
+      2681157
+    ],
+    "state_capacity_and_logical_copies": "Producer852808 workspace,741664 typed capacity vs133680 live;320 copies1971488 logical bytes vs10787840 capacity-equivalent. Reader232584 workspace,202272 vs36384 live;48 copies296784 vs1618176. Exactly unchanged before/after."
+  },
+  "retirement": [
+    "Removed per-instruction allocated selection -> append -> free loops from selected region and retained routine source projection.",
+    "Full record selection capture appends to the operation directly. Complete program/generation globals use the same append implementation rather than a flattened nested global result.",
+    "Retain standalone allocator entry points for actual external ownership, wrapping one serializer; no competing source representation or second writer."
+  ],
+  "test_first": "c5fda823"
+}

@@ -1,0 +1,919 @@
+{
+  "schema": "restore-publication-runtime-pairs-v1",
+  "candidate_implementation": "1775cd08",
+  "candidate_canonical_commit": "f186ff78bec2b68a68ed798b97b8dc834afeee09",
+  "tested_candidate_commit": "fd6d92ca",
+  "source_tree_equivalence": {
+    "candidate_tree": "2517b97e4af5433594d6f48fc65ac731babbef23",
+    "canonical_tree": "2517b97e4af5433594d6f48fc65ac731babbef23",
+    "explanation": "Timing harness-only correction committed in detached checkout, then cherry-picked to draft. Exact tested commit retained; integrated run uses reachable canonical draft commit."
+  },
+  "parent_commit": "548df873167f21d212626fb3328deac25e6fb7e6",
+  "samples_per_cohort": 3,
+  "contract_seconds": 0.25,
+  "timing_scope": "actual normal live stdio CLI; heavy type rename -> durable job observation -> both producer/outside-reader source+outgoing-reference current views; exact inverse each iteration; one admission/warmup per fixture",
+  "mode": "explicit pinned raw / sealed disk only; mutable/default are not qualified by this timing study",
+  "initial_harness_rejection": {
+    "attempts": [
+      {
+        "version": "parent",
+        "cohort": "raw0",
+        "root": "/workspace/restore-publication-before",
+        "source": "548df873167f21d212626fb3328deac25e6fb7e6",
+        "engine": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+        "timer_sha256": "89a770e84d917f886bfe95accf24b509237eae1be3677b7e92eb1cd3c88aeaca",
+        "command": [
+          "/workspace/amiga-reversing/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[raw0]",
+          "--junitxml=/tmp/restore-publication-runtime-parent-raw0.xml"
+        ],
+        "xml": "/tmp/restore-publication-runtime-parent-raw0.xml",
+        "log": "/tmp/restore-publication-runtime-parent-raw0.log",
+        "exit_code": 1,
+        "test_elapsed_seconds": 4.044426542008296
+      },
+      {
+        "version": "candidate",
+        "cohort": "raw0",
+        "root": "/workspace/restore-publication-qualified",
+        "source": "1775cd08579fabbbbbf970ac01147a84d63a74e4",
+        "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+        "timer_sha256": "89a770e84d917f886bfe95accf24b509237eae1be3677b7e92eb1cd3c88aeaca",
+        "command": [
+          "/workspace/amiga-reversing/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[raw0]",
+          "--junitxml=/tmp/restore-publication-runtime-candidate-raw0.xml"
+        ],
+        "xml": "/tmp/restore-publication-runtime-candidate-raw0.xml",
+        "log": "/tmp/restore-publication-runtime-candidate-raw0.log",
+        "exit_code": 1,
+        "test_elapsed_seconds": 5.277248739002971
+      },
+      {
+        "version": "candidate",
+        "cohort": "raw64",
+        "root": "/workspace/restore-publication-qualified",
+        "source": "1775cd08579fabbbbbf970ac01147a84d63a74e4",
+        "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+        "timer_sha256": "89a770e84d917f886bfe95accf24b509237eae1be3677b7e92eb1cd3c88aeaca",
+        "command": [
+          "/workspace/amiga-reversing/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[raw64]",
+          "--junitxml=/tmp/restore-publication-runtime-candidate-raw64.xml"
+        ],
+        "xml": "/tmp/restore-publication-runtime-candidate-raw64.xml",
+        "log": "/tmp/restore-publication-runtime-candidate-raw64.log",
+        "exit_code": 1,
+        "test_elapsed_seconds": 4.631041556989658
+      },
+      {
+        "version": "parent",
+        "cohort": "raw64",
+        "root": "/workspace/restore-publication-before",
+        "source": "548df873167f21d212626fb3328deac25e6fb7e6",
+        "engine": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+        "timer_sha256": "89a770e84d917f886bfe95accf24b509237eae1be3677b7e92eb1cd3c88aeaca",
+        "command": [
+          "/workspace/amiga-reversing/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[raw64]",
+          "--junitxml=/tmp/restore-publication-runtime-parent-raw64.xml"
+        ],
+        "xml": "/tmp/restore-publication-runtime-parent-raw64.xml",
+        "log": "/tmp/restore-publication-runtime-parent-raw64.log",
+        "exit_code": 1,
+        "test_elapsed_seconds": 4.798174542011111
+      },
+      {
+        "version": "parent",
+        "cohort": "disk0",
+        "root": "/workspace/restore-publication-before",
+        "source": "548df873167f21d212626fb3328deac25e6fb7e6",
+        "engine": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+        "timer_sha256": "89a770e84d917f886bfe95accf24b509237eae1be3677b7e92eb1cd3c88aeaca",
+        "command": [
+          "/workspace/amiga-reversing/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[disk0]",
+          "--junitxml=/tmp/restore-publication-runtime-parent-disk0.xml"
+        ],
+        "xml": "/tmp/restore-publication-runtime-parent-disk0.xml",
+        "log": "/tmp/restore-publication-runtime-parent-disk0.log",
+        "exit_code": 1,
+        "test_elapsed_seconds": 3.710029609996127
+      },
+      {
+        "version": "candidate",
+        "cohort": "disk0",
+        "root": "/workspace/restore-publication-qualified",
+        "source": "1775cd08579fabbbbbf970ac01147a84d63a74e4",
+        "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+        "timer_sha256": "89a770e84d917f886bfe95accf24b509237eae1be3677b7e92eb1cd3c88aeaca",
+        "command": [
+          "/workspace/amiga-reversing/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[disk0]",
+          "--junitxml=/tmp/restore-publication-runtime-candidate-disk0.xml"
+        ],
+        "xml": "/tmp/restore-publication-runtime-candidate-disk0.xml",
+        "log": "/tmp/restore-publication-runtime-candidate-disk0.log",
+        "exit_code": 1,
+        "test_elapsed_seconds": 3.742200495005818
+      },
+      {
+        "version": "candidate",
+        "cohort": "disk64",
+        "root": "/workspace/restore-publication-qualified",
+        "source": "1775cd08579fabbbbbf970ac01147a84d63a74e4",
+        "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+        "timer_sha256": "89a770e84d917f886bfe95accf24b509237eae1be3677b7e92eb1cd3c88aeaca",
+        "command": [
+          "/workspace/amiga-reversing/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[disk64]",
+          "--junitxml=/tmp/restore-publication-runtime-candidate-disk64.xml"
+        ],
+        "xml": "/tmp/restore-publication-runtime-candidate-disk64.xml",
+        "log": "/tmp/restore-publication-runtime-candidate-disk64.log",
+        "exit_code": 1,
+        "test_elapsed_seconds": 4.945042300008936
+      },
+      {
+        "version": "parent",
+        "cohort": "disk64",
+        "root": "/workspace/restore-publication-before",
+        "source": "548df873167f21d212626fb3328deac25e6fb7e6",
+        "engine": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+        "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+        "timer_sha256": "89a770e84d917f886bfe95accf24b509237eae1be3677b7e92eb1cd3c88aeaca",
+        "command": [
+          "/workspace/amiga-reversing/.venv/bin/python",
+          "-m",
+          "pytest",
+          "-q",
+          "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[disk64]",
+          "--junitxml=/tmp/restore-publication-runtime-parent-disk64.xml"
+        ],
+        "xml": "/tmp/restore-publication-runtime-parent-disk64.xml",
+        "log": "/tmp/restore-publication-runtime-parent-disk64.log",
+        "exit_code": 1,
+        "test_elapsed_seconds": 4.678908779998892
+      }
+    ],
+    "result": "no edit or latency samples; typed live tool evidence fields were missing; correction uses existing protocol, no product code change"
+  },
+  "pairs": [
+    {
+      "version": "candidate",
+      "cohort": "raw0",
+      "root": "/workspace/restore-publication-qualified",
+      "source": "fd6d92ca5580989485046e6218d56fca3841df69",
+      "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+      "xml": "/tmp/restore-publication-runtime-candidate-raw0-valid.xml",
+      "log": "/tmp/restore-publication-runtime-candidate-raw0-valid.log",
+      "exit_code": 0,
+      "order_note": "Initial corrected-contract cohort; retained, not rerun.",
+      "failure": null,
+      "measurement": {
+        "disk": false,
+        "count": 0,
+        "engine": {
+          "path": "/workspace/amiga-flat-checkpoint/src/build/libamiga_backend.so",
+          "sha256": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409"
+        },
+        "authority": "pinned raw+tool",
+        "admission_seconds": 0.6055425600061426,
+        "cold_cli_current_seconds": 0.08149333600886166,
+        "cold_reopen_current_seconds": 0.26769434999732766,
+        "startup_seconds": 0.8766647510055918,
+        "first_current_seconds": 0.11317303999385331,
+        "warmup": {
+          "iteration": -1,
+          "foreground_seconds": 0.014696222002385184,
+          "durable_observed_seconds": 0.1477798659907421,
+          "usable_seconds": 0.17508729999826755,
+          "inverse_seconds": 0.03475315499235876,
+          "request_count": 9,
+          "semantic_runs": 1
+        },
+        "samples": [
+          {
+            "iteration": 0,
+            "foreground_seconds": 0.03148222899471875,
+            "durable_observed_seconds": 0.14265013199474197,
+            "usable_seconds": 0.16691057199204806,
+            "inverse_seconds": 0.03509771499375347,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 1,
+            "foreground_seconds": 0.018629496000357904,
+            "durable_observed_seconds": 0.1419651089963736,
+            "usable_seconds": 0.16522079199785367,
+            "inverse_seconds": 0.036575303005520254,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 2,
+            "foreground_seconds": 0.01567104300193023,
+            "durable_observed_seconds": 0.1319157149991952,
+            "usable_seconds": 0.15501063301053364,
+            "inverse_seconds": 0.03457679599523544,
+            "request_count": 9,
+            "semantic_runs": 1
+          }
+        ],
+        "summary": {
+          "foreground_seconds": {
+            "median": 0.018629496000357904,
+            "min": 0.01567104300193023,
+            "max": 0.03148222899471875
+          },
+          "durable_observed_seconds": {
+            "median": 0.1419651089963736,
+            "min": 0.1319157149991952,
+            "max": 0.14265013199474197
+          },
+          "usable_seconds": {
+            "median": 0.16522079199785367,
+            "min": 0.15501063301053364,
+            "max": 0.16691057199204806
+          }
+        }
+      },
+      "xml_sha256": "3979be82fa7ba04f6859dc27f277896509def344910b2747502f3b75f7e7b01f"
+    },
+    {
+      "version": "parent",
+      "cohort": "raw0",
+      "root": "/workspace/restore-publication-before",
+      "source": "548df873167f21d212626fb3328deac25e6fb7e6",
+      "engine": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+      "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+      "timer_sha256": "09957418dae0cc90b5dacdd3abe5068fb7e846b34879090bf484490f68a08b49",
+      "command": [
+        "/workspace/amiga-reversing/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[raw0]",
+        "--junitxml=/tmp/restore-publication-runtime-parent-raw0-valid.xml"
+      ],
+      "xml": "/tmp/restore-publication-runtime-parent-raw0-valid.xml",
+      "log": "/tmp/restore-publication-runtime-parent-raw0-valid.log",
+      "exit_code": 0,
+      "test_elapsed_seconds": 6.182582816996728,
+      "failure": null,
+      "measurement": {
+        "disk": false,
+        "count": 0,
+        "engine": {
+          "path": "/workspace/restore-publication-parent-build/libamiga_backend.so",
+          "sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef"
+        },
+        "authority": "pinned raw+tool",
+        "admission_seconds": 0.5976499240059638,
+        "cold_cli_current_seconds": 0.0897057410038542,
+        "cold_reopen_current_seconds": 0.15116070500516798,
+        "startup_seconds": 0.8673555489949649,
+        "first_current_seconds": 0.12386803000117652,
+        "warmup": {
+          "iteration": -1,
+          "foreground_seconds": 0.015220114000840113,
+          "durable_observed_seconds": 0.14764384999580216,
+          "usable_seconds": 0.17118862899951637,
+          "inverse_seconds": 0.03280248701048549,
+          "request_count": 9,
+          "semantic_runs": 1
+        },
+        "samples": [
+          {
+            "iteration": 0,
+            "foreground_seconds": 0.015929315995890647,
+            "durable_observed_seconds": 0.1468186199927004,
+            "usable_seconds": 0.16941062299883924,
+            "inverse_seconds": 0.03377557800558861,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 1,
+            "foreground_seconds": 0.017612629002542235,
+            "durable_observed_seconds": 0.13507565599866211,
+            "usable_seconds": 0.15759878800599836,
+            "inverse_seconds": 0.03501026600133628,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 2,
+            "foreground_seconds": 0.018578065995825455,
+            "durable_observed_seconds": 0.13933489099144936,
+            "usable_seconds": 0.16151109000202268,
+            "inverse_seconds": 0.03536816900304984,
+            "request_count": 9,
+            "semantic_runs": 1
+          }
+        ],
+        "summary": {
+          "foreground_seconds": {
+            "median": 0.017612629002542235,
+            "min": 0.015929315995890647,
+            "max": 0.018578065995825455
+          },
+          "durable_observed_seconds": {
+            "median": 0.13933489099144936,
+            "min": 0.13507565599866211,
+            "max": 0.1468186199927004
+          },
+          "usable_seconds": {
+            "median": 0.16151109000202268,
+            "min": 0.15759878800599836,
+            "max": 0.16941062299883924
+          }
+        }
+      },
+      "xml_sha256": "e964132e67e2ae32bf28da14fc8efabac54e5ab1961d3c1b9d5c51b9addf3ff1"
+    },
+    {
+      "version": "parent",
+      "cohort": "raw64",
+      "root": "/workspace/restore-publication-before",
+      "source": "548df873167f21d212626fb3328deac25e6fb7e6",
+      "engine": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+      "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+      "timer_sha256": "09957418dae0cc90b5dacdd3abe5068fb7e846b34879090bf484490f68a08b49",
+      "command": [
+        "/workspace/amiga-reversing/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[raw64]",
+        "--junitxml=/tmp/restore-publication-runtime-parent-raw64-valid.xml"
+      ],
+      "xml": "/tmp/restore-publication-runtime-parent-raw64-valid.xml",
+      "log": "/tmp/restore-publication-runtime-parent-raw64-valid.log",
+      "exit_code": 0,
+      "test_elapsed_seconds": 6.708152999999584,
+      "failure": null,
+      "measurement": {
+        "disk": false,
+        "count": 64,
+        "engine": {
+          "path": "/workspace/restore-publication-parent-build/libamiga_backend.so",
+          "sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef"
+        },
+        "authority": "pinned raw+tool",
+        "admission_seconds": 1.6130751280143159,
+        "cold_cli_current_seconds": 0.07997320899448823,
+        "cold_reopen_current_seconds": 0.23904310399666429,
+        "startup_seconds": 0.8595138739910908,
+        "first_current_seconds": 0.11864448100095615,
+        "warmup": {
+          "iteration": -1,
+          "foreground_seconds": 0.019879514002241194,
+          "durable_observed_seconds": 0.14038314500066917,
+          "usable_seconds": 0.16346695300308056,
+          "inverse_seconds": 0.03250117199786473,
+          "request_count": 9,
+          "semantic_runs": 1
+        },
+        "samples": [
+          {
+            "iteration": 0,
+            "foreground_seconds": 0.01657194500148762,
+            "durable_observed_seconds": 0.1334651799988933,
+            "usable_seconds": 0.15711850200023036,
+            "inverse_seconds": 0.03091382799902931,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 1,
+            "foreground_seconds": 0.04310244700172916,
+            "durable_observed_seconds": 0.13872292000451125,
+            "usable_seconds": 0.1608284310059389,
+            "inverse_seconds": 0.031012261999421753,
+            "request_count": 8,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 2,
+            "foreground_seconds": 0.011912465008208528,
+            "durable_observed_seconds": 0.12620354500540998,
+            "usable_seconds": 0.14776853600051254,
+            "inverse_seconds": 0.03220326999144163,
+            "request_count": 9,
+            "semantic_runs": 1
+          }
+        ],
+        "summary": {
+          "foreground_seconds": {
+            "median": 0.01657194500148762,
+            "min": 0.011912465008208528,
+            "max": 0.04310244700172916
+          },
+          "durable_observed_seconds": {
+            "median": 0.1334651799988933,
+            "min": 0.12620354500540998,
+            "max": 0.13872292000451125
+          },
+          "usable_seconds": {
+            "median": 0.15711850200023036,
+            "min": 0.14776853600051254,
+            "max": 0.1608284310059389
+          }
+        }
+      },
+      "xml_sha256": "10a91896af08b8462db9762df9bb02000b655298b5ee722974a94f53943e26e4"
+    },
+    {
+      "version": "candidate",
+      "cohort": "raw64",
+      "root": "/workspace/restore-publication-qualified",
+      "source": "fd6d92ca5580989485046e6218d56fca3841df69",
+      "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+      "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+      "timer_sha256": "09957418dae0cc90b5dacdd3abe5068fb7e846b34879090bf484490f68a08b49",
+      "command": [
+        "/workspace/amiga-reversing/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[raw64]",
+        "--junitxml=/tmp/restore-publication-runtime-candidate-raw64-valid.xml"
+      ],
+      "xml": "/tmp/restore-publication-runtime-candidate-raw64-valid.xml",
+      "log": "/tmp/restore-publication-runtime-candidate-raw64-valid.log",
+      "exit_code": 0,
+      "test_elapsed_seconds": 6.556731475997367,
+      "failure": null,
+      "measurement": {
+        "disk": false,
+        "count": 64,
+        "engine": {
+          "path": "/workspace/amiga-flat-checkpoint/src/build/libamiga_backend.so",
+          "sha256": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409"
+        },
+        "authority": "pinned raw+tool",
+        "admission_seconds": 1.5986028840125073,
+        "cold_cli_current_seconds": 0.08084770699497312,
+        "cold_reopen_current_seconds": 0.19781890900048893,
+        "startup_seconds": 0.7099183919926872,
+        "first_current_seconds": 0.06129503699776251,
+        "warmup": {
+          "iteration": -1,
+          "foreground_seconds": 0.01563845999771729,
+          "durable_observed_seconds": 0.14603907499986235,
+          "usable_seconds": 0.16838630799611565,
+          "inverse_seconds": 0.03385062000597827,
+          "request_count": 9,
+          "semantic_runs": 1
+        },
+        "samples": [
+          {
+            "iteration": 0,
+            "foreground_seconds": 0.014507254993077368,
+            "durable_observed_seconds": 0.14646142699348275,
+            "usable_seconds": 0.17269225299241953,
+            "inverse_seconds": 0.03678817499894649,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 1,
+            "foreground_seconds": 0.01388842600863427,
+            "durable_observed_seconds": 0.13910885401128326,
+            "usable_seconds": 0.16213618899928406,
+            "inverse_seconds": 0.03138037500320934,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 2,
+            "foreground_seconds": 0.02223273199342657,
+            "durable_observed_seconds": 0.14154663900262676,
+            "usable_seconds": 0.16315930600103457,
+            "inverse_seconds": 0.03293416800443083,
+            "request_count": 9,
+            "semantic_runs": 1
+          }
+        ],
+        "summary": {
+          "foreground_seconds": {
+            "median": 0.014507254993077368,
+            "min": 0.01388842600863427,
+            "max": 0.02223273199342657
+          },
+          "durable_observed_seconds": {
+            "median": 0.14154663900262676,
+            "min": 0.13910885401128326,
+            "max": 0.14646142699348275
+          },
+          "usable_seconds": {
+            "median": 0.16315930600103457,
+            "min": 0.16213618899928406,
+            "max": 0.17269225299241953
+          }
+        }
+      },
+      "xml_sha256": "c70590a058efa41e38fb601d42ef4a7ab697bcb450d7899a9e67da265ee50e59"
+    },
+    {
+      "version": "candidate",
+      "cohort": "disk0",
+      "root": "/workspace/restore-publication-qualified",
+      "source": "fd6d92ca5580989485046e6218d56fca3841df69",
+      "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+      "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+      "timer_sha256": "09957418dae0cc90b5dacdd3abe5068fb7e846b34879090bf484490f68a08b49",
+      "command": [
+        "/workspace/amiga-reversing/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[disk0]",
+        "--junitxml=/tmp/restore-publication-runtime-candidate-disk0-valid.xml"
+      ],
+      "xml": "/tmp/restore-publication-runtime-candidate-disk0-valid.xml",
+      "log": "/tmp/restore-publication-runtime-candidate-disk0-valid.log",
+      "exit_code": 0,
+      "test_elapsed_seconds": 5.8140265500114765,
+      "failure": null,
+      "measurement": {
+        "disk": true,
+        "count": 0,
+        "engine": {
+          "path": "/workspace/amiga-flat-checkpoint/src/build/libamiga_backend.so",
+          "sha256": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409"
+        },
+        "authority": "sealed media+tool",
+        "admission_seconds": 0.5926426170044579,
+        "cold_cli_current_seconds": 0.08843689599598292,
+        "cold_reopen_current_seconds": 0.229741595001542,
+        "startup_seconds": 0.7647755229991162,
+        "first_current_seconds": 0.12418011500267312,
+        "warmup": {
+          "iteration": -1,
+          "foreground_seconds": 0.03498902099090628,
+          "durable_observed_seconds": 0.17803308898874093,
+          "usable_seconds": 0.21020298299845308,
+          "inverse_seconds": 0.04287278398987837,
+          "request_count": 10,
+          "semantic_runs": 1
+        },
+        "samples": [
+          {
+            "iteration": 0,
+            "foreground_seconds": 0.018735495992586948,
+            "durable_observed_seconds": 0.15874800299934577,
+            "usable_seconds": 0.19257591100176796,
+            "inverse_seconds": 0.04711083599249832,
+            "request_count": 10,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 1,
+            "foreground_seconds": 0.029096237994963303,
+            "durable_observed_seconds": 0.1757718279986875,
+            "usable_seconds": 0.2060863340011565,
+            "inverse_seconds": 0.04132422700058669,
+            "request_count": 10,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 2,
+            "foreground_seconds": 0.032650569002726115,
+            "durable_observed_seconds": 0.14692330099933315,
+            "usable_seconds": 0.17769553000107408,
+            "inverse_seconds": 0.03969479800434783,
+            "request_count": 9,
+            "semantic_runs": 1
+          }
+        ],
+        "summary": {
+          "foreground_seconds": {
+            "median": 0.029096237994963303,
+            "min": 0.018735495992586948,
+            "max": 0.032650569002726115
+          },
+          "durable_observed_seconds": {
+            "median": 0.15874800299934577,
+            "min": 0.14692330099933315,
+            "max": 0.1757718279986875
+          },
+          "usable_seconds": {
+            "median": 0.19257591100176796,
+            "min": 0.17769553000107408,
+            "max": 0.2060863340011565
+          }
+        }
+      },
+      "xml_sha256": "a3885f0871de93bf98164730dc46eff083d602f993890781af1fef57eec4c079"
+    },
+    {
+      "version": "parent",
+      "cohort": "disk0",
+      "root": "/workspace/restore-publication-before",
+      "source": "548df873167f21d212626fb3328deac25e6fb7e6",
+      "engine": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+      "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+      "timer_sha256": "09957418dae0cc90b5dacdd3abe5068fb7e846b34879090bf484490f68a08b49",
+      "command": [
+        "/workspace/amiga-reversing/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[disk0]",
+        "--junitxml=/tmp/restore-publication-runtime-parent-disk0-valid.xml"
+      ],
+      "xml": "/tmp/restore-publication-runtime-parent-disk0-valid.xml",
+      "log": "/tmp/restore-publication-runtime-parent-disk0-valid.log",
+      "exit_code": 0,
+      "test_elapsed_seconds": 5.6943011109979125,
+      "failure": null,
+      "measurement": {
+        "disk": true,
+        "count": 0,
+        "engine": {
+          "path": "/workspace/restore-publication-parent-build/libamiga_backend.so",
+          "sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef"
+        },
+        "authority": "sealed media+tool",
+        "admission_seconds": 0.5821462729945779,
+        "cold_cli_current_seconds": 0.09242422100214753,
+        "cold_reopen_current_seconds": 0.1814198869979009,
+        "startup_seconds": 0.6791359899943927,
+        "first_current_seconds": 0.1230586290039355,
+        "warmup": {
+          "iteration": -1,
+          "foreground_seconds": 0.03440669100382365,
+          "durable_observed_seconds": 0.14681131599354558,
+          "usable_seconds": 0.18345953899552114,
+          "inverse_seconds": 0.04091034800512716,
+          "request_count": 9,
+          "semantic_runs": 1
+        },
+        "samples": [
+          {
+            "iteration": 0,
+            "foreground_seconds": 0.02497591399878729,
+            "durable_observed_seconds": 0.14341252500889823,
+            "usable_seconds": 0.17515707800339442,
+            "inverse_seconds": 0.04023576001054607,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 1,
+            "foreground_seconds": 0.03437794699857477,
+            "durable_observed_seconds": 0.14032517099985853,
+            "usable_seconds": 0.16992868199304212,
+            "inverse_seconds": 0.04079174700018484,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 2,
+            "foreground_seconds": 0.07660613799816929,
+            "durable_observed_seconds": 0.18829028400068637,
+            "usable_seconds": 0.22091231000376865,
+            "inverse_seconds": 0.04071993399702478,
+            "request_count": 9,
+            "semantic_runs": 1
+          }
+        ],
+        "summary": {
+          "foreground_seconds": {
+            "median": 0.03437794699857477,
+            "min": 0.02497591399878729,
+            "max": 0.07660613799816929
+          },
+          "durable_observed_seconds": {
+            "median": 0.14341252500889823,
+            "min": 0.14032517099985853,
+            "max": 0.18829028400068637
+          },
+          "usable_seconds": {
+            "median": 0.17515707800339442,
+            "min": 0.16992868199304212,
+            "max": 0.22091231000376865
+          }
+        }
+      },
+      "xml_sha256": "5605c01055fa55d02e242cc3ea4f5e00f85e73a9b9406413385aebeabb6eb898"
+    },
+    {
+      "version": "parent",
+      "cohort": "disk64",
+      "root": "/workspace/restore-publication-before",
+      "source": "548df873167f21d212626fb3328deac25e6fb7e6",
+      "engine": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+      "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+      "timer_sha256": "09957418dae0cc90b5dacdd3abe5068fb7e846b34879090bf484490f68a08b49",
+      "command": [
+        "/workspace/amiga-reversing/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[disk64]",
+        "--junitxml=/tmp/restore-publication-runtime-parent-disk64-valid.xml"
+      ],
+      "xml": "/tmp/restore-publication-runtime-parent-disk64-valid.xml",
+      "log": "/tmp/restore-publication-runtime-parent-disk64-valid.log",
+      "exit_code": 0,
+      "test_elapsed_seconds": 6.913766191995819,
+      "failure": null,
+      "measurement": {
+        "disk": true,
+        "count": 64,
+        "engine": {
+          "path": "/workspace/restore-publication-parent-build/libamiga_backend.so",
+          "sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef"
+        },
+        "authority": "sealed media+tool",
+        "admission_seconds": 1.730778911995003,
+        "cold_cli_current_seconds": 0.10638341199955903,
+        "cold_reopen_current_seconds": 0.17336200599675067,
+        "startup_seconds": 0.8138614509953186,
+        "first_current_seconds": 0.06294601000263356,
+        "warmup": {
+          "iteration": -1,
+          "foreground_seconds": 0.07461922999937087,
+          "durable_observed_seconds": 0.15459960800944827,
+          "usable_seconds": 0.1880836650088895,
+          "inverse_seconds": 0.04114221900817938,
+          "request_count": 8,
+          "semantic_runs": 1
+        },
+        "samples": [
+          {
+            "iteration": 0,
+            "foreground_seconds": 0.0686486269987654,
+            "durable_observed_seconds": 0.14949775701097678,
+            "usable_seconds": 0.18079052200482693,
+            "inverse_seconds": 0.040561928995884955,
+            "request_count": 8,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 1,
+            "foreground_seconds": 0.025272838000091724,
+            "durable_observed_seconds": 0.14941267399990465,
+            "usable_seconds": 0.1799120049981866,
+            "inverse_seconds": 0.04194846100290306,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 2,
+            "foreground_seconds": 0.037640238006133586,
+            "durable_observed_seconds": 0.1304623839969281,
+            "usable_seconds": 0.16332374401099514,
+            "inverse_seconds": 0.04860317599377595,
+            "request_count": 8,
+            "semantic_runs": 1
+          }
+        ],
+        "summary": {
+          "foreground_seconds": {
+            "median": 0.037640238006133586,
+            "min": 0.025272838000091724,
+            "max": 0.0686486269987654
+          },
+          "durable_observed_seconds": {
+            "median": 0.14941267399990465,
+            "min": 0.1304623839969281,
+            "max": 0.14949775701097678
+          },
+          "usable_seconds": {
+            "median": 0.1799120049981866,
+            "min": 0.16332374401099514,
+            "max": 0.18079052200482693
+          }
+        }
+      },
+      "xml_sha256": "5cd579853e053cabad2034fc228f6485c278fbb89287aec49b5b2d3b2571faef"
+    },
+    {
+      "version": "candidate",
+      "cohort": "disk64",
+      "root": "/workspace/restore-publication-qualified",
+      "source": "fd6d92ca5580989485046e6218d56fca3841df69",
+      "engine": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409",
+      "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+      "timer_sha256": "09957418dae0cc90b5dacdd3abe5068fb7e846b34879090bf484490f68a08b49",
+      "command": [
+        "/workspace/amiga-reversing/.venv/bin/python",
+        "-m",
+        "pytest",
+        "-q",
+        "tests/test_restore_publication_claim_set.py::test_paced_pinned_active_rename_to_usable_views[disk64]",
+        "--junitxml=/tmp/restore-publication-runtime-candidate-disk64-valid.xml"
+      ],
+      "xml": "/tmp/restore-publication-runtime-candidate-disk64-valid.xml",
+      "log": "/tmp/restore-publication-runtime-candidate-disk64-valid.log",
+      "exit_code": 1,
+      "test_elapsed_seconds": 7.227565025008516,
+      "failure": "AssertionError: {'durable_observed_seconds': {'max': 0.21808561799116433, 'median': 0.17566529699251987, 'min': 0.15615553999668919}, ...95995119214}, 'usable_seconds': {'max': 0.25111690699122846, 'median': 0.2099170979927294, 'min': 0.19126832998881582}}\nassert False\n +  where False = all(<generator object test_paced_pinned_active_rename_to_usable_views.<locals>.<genexpr> at 0x7f982742e5a0>)",
+      "measurement": {
+        "disk": true,
+        "count": 64,
+        "engine": {
+          "path": "/workspace/amiga-flat-checkpoint/src/build/libamiga_backend.so",
+          "sha256": "50da6aabf10ce75cc66d3e5faec1e64ab9d11c9e659c71921c89fb2ae92ef409"
+        },
+        "authority": "sealed media+tool",
+        "admission_seconds": 1.6705106159934076,
+        "cold_cli_current_seconds": 0.08090781199280173,
+        "cold_reopen_current_seconds": 0.23225344700040296,
+        "startup_seconds": 0.8162519329925999,
+        "first_current_seconds": 0.0696524670056533,
+        "warmup": {
+          "iteration": -1,
+          "foreground_seconds": 0.038785355995059945,
+          "durable_observed_seconds": 0.1653563510044478,
+          "usable_seconds": 0.22371750000456814,
+          "inverse_seconds": 0.045306719999643974,
+          "request_count": 9,
+          "semantic_runs": 1
+        },
+        "samples": [
+          {
+            "iteration": 0,
+            "foreground_seconds": 0.020816995995119214,
+            "durable_observed_seconds": 0.17566529699251987,
+            "usable_seconds": 0.2099170979927294,
+            "inverse_seconds": 0.041074995999224484,
+            "request_count": 10,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 1,
+            "foreground_seconds": 0.04297657799907029,
+            "durable_observed_seconds": 0.15615553999668919,
+            "usable_seconds": 0.19126832998881582,
+            "inverse_seconds": 0.049293246993329376,
+            "request_count": 9,
+            "semantic_runs": 1
+          },
+          {
+            "iteration": 2,
+            "foreground_seconds": 0.027899105989490636,
+            "durable_observed_seconds": 0.21808561799116433,
+            "usable_seconds": 0.25111690699122846,
+            "inverse_seconds": 0.05928204300289508,
+            "request_count": 11,
+            "semantic_runs": 1
+          }
+        ],
+        "summary": {
+          "foreground_seconds": {
+            "median": 0.027899105989490636,
+            "min": 0.020816995995119214,
+            "max": 0.04297657799907029
+          },
+          "durable_observed_seconds": {
+            "median": 0.17566529699251987,
+            "min": 0.15615553999668919,
+            "max": 0.21808561799116433
+          },
+          "usable_seconds": {
+            "median": 0.2099170979927294,
+            "min": 0.19126832998881582,
+            "max": 0.25111690699122846
+          }
+        }
+      },
+      "xml_sha256": "43c1df8824506507ceaa5d354a089d65b89de3ab649e97a2c694f08ce7547100"
+    }
+  ],
+  "outcome": "candidate disk64 251.1 ms max is red; all four candidate medians slower in this matched three-sample study; no latency win or causal explanation claimed",
+  "not_executed": "No retiming/tuning after miss; cold/admission clocks remain separate and no full cold gate is inferred."
+}

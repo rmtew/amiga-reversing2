@@ -1,0 +1,744 @@
+{
+  "candidate": "9eda740bdeed8c2a1d4282c69e2e575014d71aa7",
+  "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m tests.restore_workflow.run --implementation current --compatibility --receipt RESULT.json",
+  "compatibility": {
+    "counts": {
+      "pass": 159
+    },
+    "named_nodes": 74,
+    "node_set_sha256": "e1a156ec80b1079d0c35d84859eb5086a580e466a0c9f378a92d97408af5b016",
+    "seconds": 48.7517917350051,
+    "status": "pass",
+    "tests": 159,
+    "unchanged_mapping": true
+  },
+  "focused_followup": {
+    "additional_full_runs": 0,
+    "additional_native_builds": 0,
+    "durable_trace_location": "tests/restore_workflow/cases.py:673",
+    "file_backed_durable_probe": {
+      "cases": [
+        {
+          "correctness": "fail",
+          "id": "durable_undo_reopen",
+          "reason": "KeyError: 'source_selections'",
+          "total_seconds": 5.361108653014526
+        }
+      ],
+      "contract_sha256": "89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec",
+      "inputs_stable": true,
+      "native_backend_identity_stable": true,
+      "native_backend_sha256": "ceea011c6a611f4edf337f8ce1516e8c14ddc438e1c7f14bf2f69213407b32cb",
+      "revision": "9eda740bdeed8c2a1d4282c69e2e575014d71aa7",
+      "seconds": 6.7585825319984
+    },
+    "initial_probe_limit": "Multiprocessing fresh-reopen spawn cannot import a stdin script, causing an observer EOFError for durable_undo_reopen. Raw/disk scale tracebacks still reproduce scaling.py:64. This probe is not acceptance credit.",
+    "initial_stdin_probe_seconds": 7.6698523400118575,
+    "production_changes": 0,
+    "purpose": "Trace early failures without changing implementation, contract, expected gates or engine; not a second integrated qualification.",
+    "scale_trace_location": "tests/restore_workflow/scaling.py:64"
+  },
+  "full_result_canonical_sha256": "14e2fc1b1ffdac3e59299815344baadb7362c7e345d72f1412cf350cbfb5f8d2",
+  "full_result_file_sha256": "8f42e9cef8d6cbd6fa218d5591f39598b8fc779a25de8f526fefb957d8039285",
+  "latency_failures": [
+    {
+      "budget_seconds": 0.25,
+      "case": "rename",
+      "classification": "reproduced product defect",
+      "metric": "rename_save",
+      "qualified_by_case_correctness": true,
+      "samples_seconds": [
+        0.5665243490075227,
+        0.5451247350138146,
+        0.4679864659847226
+      ]
+    },
+    {
+      "budget_seconds": 0.25,
+      "case": "live_working_session",
+      "classification": "reproduced product defect",
+      "metric": "foreground_browse",
+      "qualified_by_case_correctness": false,
+      "samples_seconds": [
+        0.25608170600025915
+      ]
+    },
+    {
+      "budget_seconds": 0.25,
+      "case": "live_working_session",
+      "classification": "reproduced product defect",
+      "metric": "scoped_diff",
+      "qualified_by_case_correctness": false,
+      "samples_seconds": [
+        0.44539819497731514
+      ]
+    },
+    {
+      "budget_seconds": 0.25,
+      "case": "portable_review_notes",
+      "classification": "reproduced product defect",
+      "metric": "foreground_note_saves",
+      "qualified_by_case_correctness": true,
+      "samples_seconds": [
+        0.1793437660089694,
+        0.15477312399889342,
+        0.1706569230009336,
+        0.18074178899405524,
+        0.21492793099605478,
+        0.3250418499810621,
+        0.12426214400329627,
+        0.17126674801693298,
+        0.15419558100984432,
+        0.16749158402672037,
+        0.1549987230100669
+      ]
+    },
+    {
+      "budget_seconds": 0.25,
+      "case": "retained_local_scope_plans",
+      "classification": "reproduced product defect",
+      "metric": "local_scope_plan_foreground",
+      "qualified_by_case_correctness": true,
+      "samples_seconds": [
+        0.13643821098958142,
+        0.19259141499060206,
+        0.4524607700004708,
+        0.2223077859962359,
+        0.1668874100141693,
+        0.16875029398943298,
+        0.42342870400170796
+      ]
+    }
+  ],
+  "live_scoped_diff": {
+    "failure": [
+      "raw scoped diff object_hash_bytes grows with unrelated state",
+      "raw scoped diff object_json_bytes_parsed grows with unrelated state"
+    ],
+    "samples": [
+      {
+        "diff_seconds": 0.23064326200983487,
+        "failures": [],
+        "mode": "raw",
+        "object_hash_bytes": 248038,
+        "object_json_bytes_parsed": 104011,
+        "overlapping_control": false,
+        "project_owner_revision_checks": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "diff_seconds": 0.44539819497731514,
+        "failures": [],
+        "mode": "raw",
+        "object_hash_bytes": 410184,
+        "object_json_bytes_parsed": 172371,
+        "overlapping_control": false,
+        "project_owner_revision_checks": 0,
+        "unrelated_code": 64,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "diff_seconds": 0.3289384660020005,
+        "failures": [],
+        "mode": "raw",
+        "object_hash_bytes": 277518,
+        "object_json_bytes_parsed": 114605,
+        "overlapping_control": false,
+        "project_owner_revision_checks": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 16
+      },
+      {
+        "diff_seconds": 0.21639622998191044,
+        "failures": [],
+        "mode": "disk",
+        "object_hash_bytes": 273142,
+        "object_json_bytes_parsed": 114695,
+        "overlapping_control": false,
+        "project_owner_revision_checks": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      },
+      {
+        "diff_seconds": 0.22405279200756922,
+        "failures": [],
+        "mode": "disk",
+        "object_hash_bytes": 273142,
+        "object_json_bytes_parsed": 114695,
+        "overlapping_control": false,
+        "project_owner_revision_checks": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 8,
+        "unrelated_types": 0
+      },
+      {
+        "diff_seconds": 0.19758545499644242,
+        "failures": [],
+        "mode": "raw",
+        "object_hash_bytes": 205676,
+        "object_json_bytes_parsed": 88169,
+        "overlapping_control": true,
+        "project_owner_revision_checks": 0,
+        "unrelated_code": 0,
+        "unrelated_owners": 0,
+        "unrelated_types": 0
+      }
+    ],
+    "scope": "Full-render affected-set comparisons and real conflict/unrelated-edit assertions passed inside samples. Work and timing gates remain red; six samples are not a general region/SCC qualification."
+  },
+  "missing_metrics": [
+    {
+      "case": "durable_undo_reopen",
+      "classification": "unexecuted",
+      "metric": "cold_reopen",
+      "reason": "KeyError: 'source_selections'"
+    },
+    {
+      "case": "ordinary_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_foreground_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "ordinary_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_durable_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "ordinary_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_export_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "ordinary_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_cold_reopen_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "ordinary_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_browse_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "disk_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_foreground_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "disk_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_durable_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "disk_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_export_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "disk_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_cold_reopen_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "disk_work_scale",
+      "classification": "unexecuted",
+      "metric": "scaled_browse_max",
+      "reason": "KeyError: 'kind'"
+    },
+    {
+      "case": "machine_probe_raw",
+      "classification": "unexecuted",
+      "metric": "actual_raw_machine_observation",
+      "reason": "ValueError: real machine qualification requires a legal local COPPERLINE_ROM"
+    },
+    {
+      "case": "machine_probe_disk",
+      "classification": "unexecuted",
+      "metric": "actual_disk_member_machine_observation",
+      "reason": "AssertionError: wrong refusal: probe: Set COPPERLINE_ROM to a legal local Kickstart ROM."
+    }
+  ],
+  "next": [
+    "Repair only the test-side indexed-manifest adapters and pin focused red results before using their scale/corruption assertions. Preserve the frozen integrated baseline; do not rerun the whole suite for this repair.",
+    "Next semantic unit: changed call-effect/import contracts and shared-storage region boundaries. definition_region_storage.capture refuses a callee whose source depends on inputs (lines 378-386); save refuses moved fixed control/effect context (lines 755-760). Current closed nominal-storage permission does not include changed call summaries, reader/write SCCs, arbitrary aliases or cross-owner propagation. Prove boundary imports, complete region output replacement/retraction, and external-reader propagation with clean oracle and unknown/escape controls before widening.",
+    "Migration remains a separate precondition: source/backend/original identities must match; legacy v1 certificates remain read/inverse compatible but do not acquire v2 local-save permission. Explicit reviewed recertification and real saved-project/real-media proof are unexecuted. No private admission or cutover is authorized by this report."
+  ],
+  "pin": {
+    "contract": "docs/contracts/restore-workflow-v26.json",
+    "contract_sha256": "89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec",
+    "coverage_file": "docs/contracts/restore-workflow-coverage-v20.json",
+    "coverage_sha256": "0ee78de912cdfda52205b1f93c06504d4e70ae3ae148c23dbdea5bb01b3325a7",
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "native_backend_sha256": "ceea011c6a611f4edf337f8ce1516e8c14ddc438e1c7f14bf2f69213407b32cb",
+    "native_compilations": 0,
+    "native_identity_stable": true,
+    "qualification_files": 565,
+    "qualification_files_sha256": "e04ff491ab042a55ce897ebfaa861be23420cc32b4ea75317e43d865b54548c6",
+    "retained_file": "docs/contracts/restore-retained-capabilities-v20.json",
+    "retained_sha256": "e368c8436213e378ec6dd9221c1e0fcd17dc3797064bd4342eec497ce532f79d",
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "preserved_boundaries": [
+    "Mutable source/tool authority and all existing work/latency gates unchanged. Previous whole-image-under-lock evidence remains open; current scale adapters stopped before measuring it.",
+    "No expected unsupported boundary is relabelled as a current green requirement. Explicit broader semantic cases stay on the conservative asynchronous path.",
+    "No private game originals, ROMs, asset payloads, captures or generated game listings published.",
+    "No defaults, main, merge, target export, Pandora specialist tools or production cutover changes."
+  ],
+  "qualification": {
+    "case_counts": {
+      "fail": 6,
+      "pass": 46
+    },
+    "full_runs": 1,
+    "gates": {
+      "correctness_status": "fail",
+      "entry_point_status": "pass",
+      "inventory_status": "pass",
+      "latency_status": "fail",
+      "retained_coverage_status": "fail"
+    },
+    "harness_seconds": 1031.422355143004,
+    "process_wall_method": "Linux process start ticks against boot uptime to final stdout file mtime; approximate, distinct from harness timer.",
+    "process_wall_seconds_approx": 1032.2794938087463,
+    "release_qualified": false,
+    "status": "fail"
+  },
+  "red_scenarios": [
+    {
+      "case": "durable_undo_reopen",
+      "classification": "instrumentation/fixture issue",
+      "evidence": "Focused normal-route trace reaches tests/restore_workflow/cases.py:673 after inverse/fresh-reopen assertions and wrong-original refusal. The corruption selector directly indexes the serialized manifest groups, which is now an immutable metadata index, not an inline group dictionary. Touched-component corruption assertion and final case verdict remain unqualified.",
+      "observed": "KeyError: 'source_selections'"
+    },
+    {
+      "case": "ordinary_work_scale",
+      "classification": "instrumentation/fixture issue",
+      "evidence": "Focused normal-route trace reaches tests/restore_workflow/scaling.py:64. It iterates the serialized metadata-index descriptor as inline groups and raises before the first measured save. All fixed-touch save/work/latency assertions in this case are unexecuted.",
+      "observed": "KeyError: 'kind'"
+    },
+    {
+      "case": "disk_work_scale",
+      "classification": "instrumentation/fixture issue",
+      "evidence": "Same focused trace at scaling.py:64 after disk canonical-owner resolution. No disk scale row completes. Mutable full-authentication work remains required; this run does not newly measure or qualify that gate.",
+      "observed": "KeyError: 'kind'"
+    },
+    {
+      "case": "live_working_session",
+      "classification": "reproduced product defect",
+      "evidence": "All six samples complete the semantic/concurrency/clean-source checks; fixed-touch raw scoped diff object hash/JSON parse work grows with independently unrelated code and type definitions. Exact work gate remains red.",
+      "observed": "ContractFailure: combined live working session remains unqualified"
+    },
+    {
+      "case": "machine_probe_raw",
+      "classification": "unexecuted",
+      "evidence": "Legal local COPPERLINE_ROM prerequisite is absent. No emulator execution or observation timing is qualified.",
+      "observed": "ValueError: real machine qualification requires a legal local COPPERLINE_ROM"
+    },
+    {
+      "case": "machine_probe_disk",
+      "classification": "unexecuted",
+      "evidence": "Legal local COPPERLINE_ROM prerequisite is absent. Scope-negative requests run, then the intended later refusal encounters the ROM prerequisite instead. No machine execution, positive receipt, or disk machine timing is qualified; the assertion message is not evidence of a probe product failure.",
+      "observed": "AssertionError: wrong refusal: probe: Set COPPERLINE_ROM to a legal local Kickstart ROM."
+    }
+  ],
+  "retained_coverage": {
+    "classification": "instrumentation/fixture issue",
+    "counts": {
+      "excluded": 30,
+      "fail": 4,
+      "pass": 71
+    },
+    "evidence": "State/rollback rows inherit durable_undo_reopen failure. Behaviour/probe rows still require absent qualified_family_effect flags and routes in retained_scoped_routes; native_evidence_operations and authored_predicate_review passed separately, while machine probes were not executable. Do not waive the retained gate or infer broader profile qualification from those other cases.",
+    "reds": [
+      {
+        "assertions": {
+          "qualified_family_effect.operation:behaviour": false
+        },
+        "case": "retained_scoped_routes",
+        "effect_witness": false,
+        "id": "operations:behaviour",
+        "missing_routes": [
+          "behaviour"
+        ],
+        "routes": {
+          "behaviour": false
+        },
+        "status": "fail"
+      },
+      {
+        "assertions": {
+          "qualified_family_effect.operation:probe": false
+        },
+        "case": "retained_scoped_routes",
+        "effect_witness": false,
+        "id": "operations:probe",
+        "missing_routes": [
+          "probe"
+        ],
+        "routes": {
+          "probe": false
+        },
+        "status": "fail"
+      },
+      {
+        "assertions": {
+          "fresh_process_exact_inverse": false,
+          "unrelated_save_preserved": false
+        },
+        "case": "durable_undo_reopen",
+        "effect_witness": false,
+        "id": "operations:rollback",
+        "missing_routes": [],
+        "routes": {
+          "rollback": true
+        },
+        "status": "fail"
+      },
+      {
+        "assertions": {
+          "fresh_process_exact_inverse": false,
+          "unrelated_save_preserved": false
+        },
+        "case": "durable_undo_reopen",
+        "effect_witness": false,
+        "id": "operations:state",
+        "missing_routes": [],
+        "routes": {
+          "state": true
+        },
+        "status": "fail"
+      }
+    ],
+    "status": "fail"
+  },
+  "review_branch": "review/flat-definition-checkpoint",
+  "scenarios": [
+    {
+      "correctness": "pass",
+      "id": "references",
+      "latency": "pass",
+      "seconds": 5.8053923590050545
+    },
+    {
+      "correctness": "pass",
+      "id": "rename",
+      "latency": "fail",
+      "seconds": 12.74185205201502
+    },
+    {
+      "correctness": "pass",
+      "id": "comments",
+      "latency": "pass",
+      "seconds": 3.1388528590032365
+    },
+    {
+      "correctness": "pass",
+      "id": "types_create_change_remove",
+      "latency": "pass",
+      "seconds": 24.801335906988243
+    },
+    {
+      "correctness": "pass",
+      "id": "layouts_create_change_remove",
+      "latency": "pass",
+      "seconds": 8.835786727984669
+    },
+    {
+      "correctness": "pass",
+      "id": "record_binding",
+      "latency": "pass",
+      "seconds": 14.014260488998843
+    },
+    {
+      "correctness": "pass",
+      "id": "code_data_decisions",
+      "latency": "pass",
+      "seconds": 8.88976017999812
+    },
+    {
+      "correctness": "pass",
+      "id": "callers_shared_storage",
+      "latency": "pass",
+      "seconds": 34.1464836189989
+    },
+    {
+      "correctness": "fail",
+      "id": "durable_undo_reopen",
+      "latency": "not_qualified",
+      "seconds": 4.959213719004765
+    },
+    {
+      "correctness": "pass",
+      "id": "concurrent_unrelated",
+      "latency": "pass",
+      "seconds": 4.727881043014349
+    },
+    {
+      "correctness": "pass",
+      "id": "concurrent_conflict",
+      "latency": "pass",
+      "seconds": 8.89792851198581
+    },
+    {
+      "correctness": "pass",
+      "id": "frozen_verification_overlap",
+      "latency": "pass",
+      "seconds": 4.099047880008584
+    },
+    {
+      "correctness": "pass",
+      "id": "disk_set_replacement",
+      "latency": "pass",
+      "seconds": 15.077044581994414
+    },
+    {
+      "correctness": "pass",
+      "id": "concurrent_semantic_independent",
+      "latency": "pass",
+      "seconds": 25.00074576001498
+    },
+    {
+      "correctness": "pass",
+      "id": "data_definition_lifecycle",
+      "latency": "pass",
+      "seconds": 29.401489771989873
+    },
+    {
+      "correctness": "pass",
+      "id": "indirect_dependency_refusal",
+      "latency": "pass",
+      "seconds": 5.26639046301716
+    },
+    {
+      "correctness": "pass",
+      "id": "code_label_lifecycle",
+      "latency": "pass",
+      "seconds": 10.27871183899697
+    },
+    {
+      "correctness": "pass",
+      "id": "shared_code_reachability",
+      "latency": "pass",
+      "seconds": 24.963776995020453
+    },
+    {
+      "correctness": "fail",
+      "id": "ordinary_work_scale",
+      "latency": "not_qualified",
+      "seconds": 1.9782008409965783
+    },
+    {
+      "correctness": "fail",
+      "id": "disk_work_scale",
+      "latency": "not_qualified",
+      "seconds": 2.340461696003331
+    },
+    {
+      "correctness": "pass",
+      "id": "disk_data_owner",
+      "latency": "pass",
+      "seconds": 7.7026945279794745
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_equates",
+      "latency": "pass",
+      "seconds": 25.62309447300504
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_rsset",
+      "latency": "pass",
+      "seconds": 18.186844187992392
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_layout_metadata",
+      "latency": "pass",
+      "seconds": 11.342861786979483
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_element_reference",
+      "latency": "pass",
+      "seconds": 9.004994349001208
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_execution_views",
+      "latency": "pass",
+      "seconds": 14.983425740996609
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_observation_views",
+      "latency": "pass",
+      "seconds": 13.657390472013503
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_runtime_ranges",
+      "latency": "pass",
+      "seconds": 8.206583691004198
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_memory_regions",
+      "latency": "pass",
+      "seconds": 8.01223459999892
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_hardware_inputs",
+      "latency": "pass",
+      "seconds": 6.01535691798199
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_source_assets",
+      "latency": "pass",
+      "seconds": 4.640973722998751
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_output_policy",
+      "latency": "pass",
+      "seconds": 6.072753799991915
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_scoped_routes",
+      "latency": "pass",
+      "seconds": 9.334846476005623
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_member_input",
+      "latency": "pass",
+      "seconds": 2.4425097609928343
+    },
+    {
+      "correctness": "fail",
+      "id": "live_working_session",
+      "latency": "not_qualified",
+      "seconds": 41.26219157499145
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_seed_primitives",
+      "latency": "pass",
+      "seconds": 57.328523319010856
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_export_transport",
+      "latency": "pass",
+      "seconds": 4.4399252500152215
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_record_ranges",
+      "latency": "pass",
+      "seconds": 32.49919869698351
+    },
+    {
+      "correctness": "pass",
+      "id": "disk_record_ranges",
+      "latency": "pass",
+      "seconds": 44.19656627299264
+    },
+    {
+      "correctness": "pass",
+      "id": "portable_review_notes",
+      "latency": "fail",
+      "seconds": 32.63851597401663
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_string_selections",
+      "latency": "pass",
+      "seconds": 55.63829621998593
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_asset_pointer_selections",
+      "latency": "pass",
+      "seconds": 154.63854996699956
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_code_selections",
+      "latency": "pass",
+      "seconds": 31.286425655009225
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_atomic_reviews",
+      "latency": "pass",
+      "seconds": 26.243079895997653
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_local_scope_plans",
+      "latency": "fail",
+      "seconds": 19.655785315000685
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_frozen_build",
+      "latency": "pass",
+      "seconds": 11.814734270999907
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_allocation_plan",
+      "latency": "pass",
+      "seconds": 12.272207498986972
+    },
+    {
+      "correctness": "pass",
+      "id": "native_evidence_operations",
+      "latency": "pass",
+      "seconds": 18.222314387996448
+    },
+    {
+      "correctness": "pass",
+      "id": "legacy_publication_consumers",
+      "latency": "pass",
+      "seconds": 23.006744156999048
+    },
+    {
+      "correctness": "pass",
+      "id": "authored_predicate_review",
+      "latency": "pass",
+      "seconds": 15.549441310024122
+    },
+    {
+      "correctness": "fail",
+      "id": "machine_probe_raw",
+      "latency": "not_qualified",
+      "seconds": 1.3856469400052447
+    },
+    {
+      "correctness": "fail",
+      "id": "machine_probe_disk",
+      "latency": "not_qualified",
+      "seconds": 3.08444773600786
+    }
+  ],
+  "schema": "restore-integrated-v26-qualification-v1"
+}

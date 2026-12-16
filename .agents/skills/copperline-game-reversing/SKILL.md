@@ -27,6 +27,15 @@ future releases beside the pin and qualify them before switching defaults.
 | Where do two runs diverge? | Compare the smallest phase/register/RAM summaries first; narrow the first differing interval. | The pin has a native divergence tool, but the canonical runner has no integrated two-run admission/first-divergence command. |
 | Is timing the cause? | Capture a bounded profile or targeted CPU/chip-bus interval around the disputed event, with a known positive control. | Check dropped/omitted records and clock domains. A snapshot is not an access; DMA/register activity is not audible or visible output. |
 
+For physical-cell exclusion in the fixed A500OCS/512-KiB profile, account for
+Chip RAM mirrors as well as the nominal address. A CPU watch is not an
+all-engine exclusion; full slot files can be reprojected without replay. Keep
+architectural LONG watches separate from physical WORD transfers and do not
+invent instruction-PC tags for slot records. The
+[return-to-load case](../../../docs/validation/definition-a2-observed-cell-context.json)
+links one source-qualified store, continuous slot interval and getter evidence.
+It remains an observed context, not a global pointee or an editor fact.
+
 See the [pinned capability audit](references/capabilities.md) before choosing a
 native feature. Prefer a checked runner operation over an emulator-only feature.
 Do not use raw RPC to work around a missing runner operation.
@@ -64,6 +73,12 @@ in every checkout. Check dependencies before spending time on compilation.
 
 For two to four planned FoFT main-member checkpoint suffixes, use the existing
 CLI's [bounded session group](../../../docs/runtime/copperline-session-groups.md).
+The current group contract requires checkpoint loads and forbids saves; a cold
+case uses the ordinary single-session CLI. Preflight the complete phase grammar
+and reuse proved normal-input prerequisites before native preparation: capture
+validation alone does not check frame-budget predecessors, and avoid-breakpoints
+remain armed during phase hooks.
+
 It borrows one existing invocation-owned native artifact but starts a fresh
 emulator and rechecks inputs, revision and live source identity for every case.
 The measured first/subsequent compilation was 415.69/1.00 seconds; emulator time

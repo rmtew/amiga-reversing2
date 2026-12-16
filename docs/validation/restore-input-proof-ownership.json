@@ -1,0 +1,45 @@
+{
+  "base": "9acd5b05",
+  "green": {
+    "command": "PYTHONPATH=. python -m pytest tests/test_authenticated_media_concurrency.py tests/test_authenticated_media.py tests/test_current_disk_definitions.py -q",
+    "normal_routes": [
+      {
+        "completed_before_recovery_release": "True",
+        "mode": "cold",
+        "normal_browse_seconds": "0.33136128300247947",
+        "test": "test_unrelated_warm_normal_browse_finishes_before_cold_recovery_release[cold]"
+      },
+      {
+        "completed_before_recovery_release": "True",
+        "mode": "portable",
+        "normal_browse_seconds": "0.1784160850002081",
+        "test": "test_unrelated_warm_normal_browse_finishes_before_cold_recovery_release[portable]"
+      }
+    ],
+    "passed": 24,
+    "seconds": 15.46,
+    "tests": 24
+  },
+  "proofs": [
+    "B completes a real normal Restore browse before A recovery is released, for cold and cached portable A.",
+    "Input-set locks serialize only the same binding; global lock never encloses recovery/check/close.",
+    "LRU eviction releases cache ownership, not a retained proof; a real paused normal save persists its annotation after eviction.",
+    "Same-size mutation, replacement, modification during publication, watch loss/overflow/unavailability and portable fallback safeguards still pass."
+  ],
+  "red_control": {
+    "failed": 2,
+    "log_sha256": "66162cc434075c449707cd18a998b318b3202cbfd0d4287667d8f0a232d0a3af",
+    "reasons": [
+      "warm disk B blocked by unrelated cold recovery",
+      "cache eviction closed a retained callback, falsely reporting media change"
+    ],
+    "tests": 2
+  },
+  "remaining": [
+    "Whole-CFG/materialization/owner-validation scaling remains red.",
+    "Solver and source-cell representation work remains uncommitted and unqualified.",
+    "No merge/default/target changes or F.O.F.T. pilot."
+  ],
+  "schema": "restore-input-proof-ownership-v1",
+  "scope": "Input recovery ownership only; no bounded semantic-save or complete v8 qualification."
+}

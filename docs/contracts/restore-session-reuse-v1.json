@@ -1,0 +1,25 @@
+{
+  "schema": "restore-session-reuse-v1",
+  "status": "test-first architecture checkpoint; not a qualified replacement",
+  "authority": "Existing current definitions and authenticated originals; Git history. No cached object, native arena, renderer text or journal becomes authoritative.",
+  "normal_entry": "Existing RestorationClient / restoration CLI / server; one current-definition workflow",
+  "budgets_seconds": {"cold_saved_project_open": 3.0, "foreground": 0.25, "bounded_durable_save": 5.0, "background_dispatch": 0.25, "frozen_source_export": 5.0},
+  "unchanged_gates": {"workflow": "restore-workflow-v20.json", "correctness_scenarios": 46, "compatibility_tests": 159, "unproved_operations": ["allocation_plan", "behaviour", "history", "probe", "regenerate"], "native_defect": "facts_v2_copied_range_base_keeps_data_before_internal_entry"},
+  "decision": "One revision-owned resource model: authenticated input/tool capabilities, immutable canonical-owner snapshots, compact lazy source/dependency indexes, and frozen collectors over the same resources. Not caches attached to commands.",
+  "resource_key": ["project identity", "canonical owner", "owner revision", "input byte identity", "decoder/schema/renderer/settings identity", "exact positive and negative dependency identities"],
+  "first_cut": {
+    "tool_validation": "At most two complete image-content validations per ordinary operation (entry and completion/publication), independent of nested calls and unrelated owners; cold image admission is separate and measured. Consume an owned immutable loaded image. No timestamp or watch-only authentication.",
+    "repeat_export": "Same saved revision produces exactly the same file tree; authenticated source objects may be checked once per operation, but unchanged pages are not reparsed and unchanged owner rendering is not reconstructed.",
+    "annotation_export": "A note changes only its owner source. Reuse every unaffected owner; no eager project-wide materialization for the save. This is not proof of broad semantic reuse.",
+    "cold": "No journal or discovery. Rebuild disposable indexes lazily from required authenticated pages. Report cold authentication I/O, CPU, peak memory and first-use work; never hide admission or whole-member solve as startup."
+  },
+  "layout": {"authority": "Existing flat JSON pages; initially no on-disk schema migration", "hot": "Offset-sorted immutable page records, stable owner/section/offset and interned symbol IDs, sparse lookup indexes and dependency adjacency ranges", "cold": "Review prose, optional diagnostics, full export metadata and opaque asset bytes excluded from hot records", "scratch": "Bounded per-job reusable buffers, leased snapshot lifetime, copy only changed pages and bounded response rows", "growth": "If root owner/type directories force linear hot traversal or publication, migrate them to paged persistent maps using existing component objects; do not mask it with a warm cache."},
+  "invalidation": {"positive": "Exact read cells and source/alias/call effects", "negative": "Absent lookup plus namespace/interval queried; insertion invalidates that miss", "views": "Canonical owner identity plus selected view extent; independent same-address overlay never aliases", "unrelated_save": "Accept original computed delta with no whole-job discard/retry when dependencies still match", "overlap": "Explicit conflict or recompute, preserving accepted edits", "unknown": "Unknown effects remain conservative; wider job is visible and off foreground", "input": "Wrong/replaced same-size inputs, decoder/settings changes, corrupt consumed objects and stale revisions refuse; missing/lost watches use portable authentication", "eviction": "Eviction cannot invalidate an active lease; reconstruct disposable indexes after restart"},
+  "test_plan": {
+    "new_normal_witness": "tests/test_restore_session_reuse.py",
+    "scale": "Existing ordinary_work_scale and disk_work_scale: fixed touched dependencies, grow unrelated code, chunks, owners and media separately",
+    "composition": "Existing live_working_session, concurrent_unrelated/conflict, selective inverses, disjoint-field and negative dependency controls",
+    "frozen": "Existing frozen_verification_overlap, retained_frozen_build and independent native/vasm/media proof; never borrow cached proof conclusions",
+    "measurement": "Separate profiled cumulative costs from unprofiled latency. Count actual parsed/hashed/copied bytes, constructor/render work, graph visits and lock wait/hold. Python retained allocation deltas are not total allocations; native allocator/cache-miss counters unavailable until instrumented."
+  }
+}

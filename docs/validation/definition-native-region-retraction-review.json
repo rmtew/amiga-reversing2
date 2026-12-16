@@ -1,0 +1,170 @@
+{
+  "schema": "definition-native-region-retraction-review-v1",
+  "parent_framework": "a2ca79cbd0f4f272780e03d5b20b54c8f5662ab1",
+  "status": "native dependency/reset/retraction and fresh source-planner boundary implemented; durable Main edit remains unproved",
+  "scope": {
+    "production_default_changed": false,
+    "main_changed": false,
+    "target_changed": false,
+    "portable_type_writer_implemented": false,
+    "durable_Main_type_add_or_remove_tested": false,
+    "original_media_or_assets_in_commit": false
+  },
+  "implementation": {
+    "solver": "Full native analysis and candidate region recomputation share typed_flow_solve_region, typed_flow_process_node and typed_flow_recompute_node_input; no second resolver or transfer implementation.",
+    "dependency_selection": "Existing decoded static-source lookup admission is queried before testing whether an old type exists. Whole connected accepted CFG components include upstream/downstream ordinary edges, direct call-input edges and loop-cell dependencies. Same-type register seeds add frontiers; they do not kill incoming state.",
+    "retraction": "Resolved and unresolved typed accesses and affine-address observations in the selected component are withdrawn before the converged recording epoch. Root packets are reset, rather than merging old accepted results into the new solve.",
+    "bound": "Worklist visits are limited by selected-node count. Edges leaving the selected region cause failure. Discovery is not invoked. Selection scans the retained graph; transient queue/bitmap allocations remain sized by that graph.",
+    "source_planner": "m68k_render_ir_preview_recompute_record_region invokes the existing source-analysis builder and source planner into a fresh preview. Old global expression/declaration arrays are not overlaid. Full source planning remains separate, not bounded to selected instructions.",
+    "candidate_contract": "Explicit opt-in retains only an existing transient native workflow on an isolated candidate. The caller must freeze authenticated bytes, CFG/entry roots and unrelated policy. This internal boundary does not authenticate revisions, guard arbitrary policy edits, commit a flat checkpoint or promote a live owner. Failure after recomputation discards the candidate.",
+    "fallbacks": [
+      "missing opt-in retained CFG or multiple sections",
+      "owner overlapping admitted code",
+      "required interior source label invalidating a frozen instruction",
+      "unclosed calls, traps, indirect targets, missing branch targets or fallthrough",
+      "region memory stores without escape closure",
+      "shared storage, summaries, source domains, hardware/app/layout observations or incomplete loop/flow facts",
+      "nonconvergent selected solve"
+    ]
+  },
+  "discriminating_native_cases": [
+    {
+      "test": "typed_region_recompute_add_remove_and_upstream_seed",
+      "fixture": "64 synthetic bytes; 5 admitted instructions in two disconnected routines; physical data owner [32,64)",
+      "checks": [
+        "An initially missing source type at LEA has no reverse binding, yet enters the dependency scope.",
+        "Record binding add finds a symbolic cross-row consumer via the shared solver; removal withdraws it.",
+        "A seed frontier with no matching source-address query still includes the upstream LEA and entire component.",
+        "Input array-bound add retracts an unresolved field gap and resolves it; inverse removes the accepted field and restores the gap.",
+        "Before/add/remove complete source text and global expression/declaration/label/runtime-alias JSON match fresh full native solves over the same admitted input.",
+        "Exact inverse output includes the unrelated routine and all fixture data.",
+        "A required interior label refuses before retraction; old observations remain unchanged.",
+        "A shared-storage frontier refuses rather than treating register policy seeds as whole-state barriers."
+      ]
+    },
+    {
+      "test": "typed_region_recompute_call_effect_fallback",
+      "checks": [
+        "Real decoded direct call causes explicit wider fallback before region retraction."
+      ]
+    },
+    {
+      "test": "typed_region_recompute_memory_escape_fallback",
+      "checks": [
+        "Real decoded memory store causes explicit wider fallback before region retraction."
+      ]
+    }
+  ],
+  "measurement": {
+    "scope": "synthetic native region + existing source planner, not Main or durable edits",
+    "process_wall_seconds": 0.016455155971925706,
+    "operations": [
+      {
+        "selected_nodes": 3,
+        "graph_nodes": 5,
+        "selected_bytes": 10,
+        "solve_visits": 3,
+        "record_visits": 3,
+        "withdrawn_resolved": 0,
+        "withdrawn_unresolved": 0,
+        "withdrawn_affine": 1,
+        "dependency_cpu_seconds": 4e-06,
+        "recompute_cpu_seconds": 8.5e-05,
+        "planner_cpu_seconds": 0.000558
+      },
+      {
+        "selected_nodes": 3,
+        "graph_nodes": 5,
+        "selected_bytes": 10,
+        "solve_visits": 3,
+        "record_visits": 3,
+        "withdrawn_resolved": 1,
+        "withdrawn_unresolved": 0,
+        "withdrawn_affine": 1,
+        "dependency_cpu_seconds": 3e-06,
+        "recompute_cpu_seconds": 4.1e-05,
+        "planner_cpu_seconds": 0.000547
+      },
+      {
+        "selected_nodes": 3,
+        "graph_nodes": 5,
+        "selected_bytes": 10,
+        "solve_visits": 3,
+        "record_visits": 3,
+        "withdrawn_resolved": 0,
+        "withdrawn_unresolved": 1,
+        "withdrawn_affine": 0,
+        "dependency_cpu_seconds": 2e-06,
+        "recompute_cpu_seconds": 3.7e-05,
+        "planner_cpu_seconds": 0.000736
+      },
+      {
+        "selected_nodes": 3,
+        "graph_nodes": 5,
+        "selected_bytes": 10,
+        "solve_visits": 3,
+        "record_visits": 3,
+        "withdrawn_resolved": 1,
+        "withdrawn_unresolved": 0,
+        "withdrawn_affine": 0,
+        "dependency_cpu_seconds": 4e-06,
+        "recompute_cpu_seconds": 4.5e-05,
+        "planner_cpu_seconds": 0.000359
+      }
+    ]
+  },
+  "measurement_limits": {
+    "timings_are_Main": false,
+    "durable_commit_seconds": null,
+    "core_clock": "CPU seconds from clock(); external fixture process timing includes setup, clean comparisons and negative controls",
+    "first_outlier": "Keep the first observed dependency timing as recorded; do not average it away or transfer fixture timings to Main.",
+    "historical_comment_first_save_outlier_seconds": 0.48,
+    "historical_receipt": "definition-export-performance-review.json",
+    "earlier_iteration_first_dependency_cpu_outlier_seconds": 0.072113,
+    "earlier_iteration_note": "0.072113 s occurred in the preceding synthetic qualification iteration, before the final interior-label control; retained as an outlier, not a same-engine benchmark comparison."
+  },
+  "Main_acceptance": {
+    "input_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "owner_half_open": [
+      358904,
+      359040
+    ],
+    "existing_oracle_engine_sha256": "55f87a82c9018cd5854f01129c62fe4538973b8f899423aa5d7b8a23ea0be162",
+    "existing_clean_before_revision": "bd5da9eb2a1ac2b2d0b3cdfdded941cf4fb6310ba60e99c8542bafd53a00197f",
+    "existing_clean_added_revision": "d086000ae3716ae4c5cb37d3730118c23c5d5770f1e25210be0994f92ee11f4c",
+    "known_frontiers": 49,
+    "frontier_policy_seed_origins": [
+      "0x57A80",
+      "0x57BAA",
+      "0x57C06",
+      "0x57C48",
+      "0x57C58",
+      "0x57CA4",
+      "0x5880C"
+    ],
+    "current_Main_boundary_exercised": false,
+    "old_oracles_relabelled_for_new_engine": false,
+    "why_not_durable": "The new primitive requires a transient native workflow and refuses unclosed call/shared-storage/source-domain effects. It does not reconstruct that candidate from portable current definitions or compose the global effects needed to certify Main. The 49 saved observations are not a complete dependency graph, and no Main per-frontier closure or commit latency is claimed.",
+    "next_boundary": "Bind/reconstruct the disposable accepted CFG and retained outside contributions from a pinned flat revision, record the source-type reads of global summary/storage/control constructors (including misses), and rederive or explicitly refuse their affected outputs. Then qualify Main and the atomic writer against clean references on that exact engine.",
+    "prior_release_proof": "definition-checkpoint-source-consumer.json",
+    "new_Main_export_or_disk_gate": false
+  },
+  "pending_workflow_acceptance": {
+    "case": "At an address with no comment, add a comment, view it through a fresh bounded reader, remove it and verify exact revision/output undo; include first-comment and last-comment transitions.",
+    "status": "retained follow-up; existing replace_comment only supports replacement, no add/delete claim"
+  },
+  "validation": {
+    "focused_python": "78 passed in 17.00s on final native build",
+    "native_expected_baseline": "facts_v2_copied_range_base_keeps_data_before_internal_entry, test_m68k_ir.c:8137",
+    "iteration": "Initial absolute-LEA fixture lacked an admitted source target; changed to decoder-owned PC-relative LEA. An affine observation required region retraction too. These were synthetic preflight failures, not expensive Main retries.",
+    "extra_Main_analysis_runs": 0,
+    "extra_disk_runs": 0,
+    "native_passes": 881,
+    "native_failures": [
+      "FAIL facts_v2_copied_range_base_keeps_data_before_internal_entry"
+    ],
+    "diff_check": "passed",
+    "build": "make -j4 all passed"
+  },
+  "backend_sha256": "0162bbcc79902e6093c153b8faff5360ccc4b407d6658918aa6715da3715a5c2"
+}

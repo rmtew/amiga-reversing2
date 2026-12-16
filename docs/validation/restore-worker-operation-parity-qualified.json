@@ -1,0 +1,909 @@
+{
+  "base_commit": "4c916940e4e431390104706ae983c59beb7e5518",
+  "code_sha256": {
+    "amiga_reversing/tools/restoration_mcp.py": "0727a375ec4e5418acf79c15a9ac44784415c61f31f33d472f54e81ea88b99d5",
+    "tests/test_restore_worker_operation_parity.py": "a6ae0dd1f0fbee033a4b9994acfd7f979c69f811e5ef1b8bb64c8f147d18ac00"
+  },
+  "contract": {
+    "changed": false,
+    "file": "docs/contracts/restore-workflow-v26.json",
+    "sha256": "89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec"
+  },
+  "focused_tests": [
+    {
+      "node": "tests/test_restore_worker_operation_parity.py::test_worker_retained_source_operation_parity[plan-raw]",
+      "seconds": 4.721
+    },
+    {
+      "node": "tests/test_restore_worker_operation_parity.py::test_worker_retained_source_operation_parity[plan-disk_mutable]",
+      "seconds": 4.392
+    },
+    {
+      "node": "tests/test_restore_worker_operation_parity.py::test_worker_retained_source_operation_parity[plan-disk_pinned]",
+      "seconds": 4.859
+    },
+    {
+      "node": "tests/test_restore_worker_operation_parity.py::test_worker_retained_source_operation_parity[diff-raw]",
+      "seconds": 4.806
+    },
+    {
+      "node": "tests/test_restore_worker_operation_parity.py::test_worker_retained_source_operation_parity[diff-disk_mutable]",
+      "seconds": 4.986
+    },
+    {
+      "node": "tests/test_restore_worker_operation_parity.py::test_worker_retained_source_operation_parity[diff-disk_pinned]",
+      "seconds": 4.89
+    },
+    {
+      "node": "tests/test_restore_persistent_session.py::test_matched_cli_and_persistent_mcp_durable_edits[False]",
+      "seconds": 7.004
+    },
+    {
+      "node": "tests/test_restore_persistent_session.py::test_matched_cli_and_persistent_mcp_durable_edits[True]",
+      "seconds": 7.665
+    },
+    {
+      "node": "tests/test_restoration_transport.py::test_http_cli_effects_errors_and_no_redirect",
+      "seconds": 0.642
+    },
+    {
+      "node": "tests/test_restoration_transport.py::test_plain_local_client_does_not_load_unused_proxy_transport",
+      "seconds": 0.067
+    }
+  ],
+  "integration": {
+    "forwarding": [
+      "plan_local_scopes",
+      "query(kind=source_diff)"
+    ],
+    "new_tools": [
+      "restoration_plan_local_scopes",
+      "restoration_source_diff"
+    ],
+    "service_and_validation": "Existing RestorationClient, project owner/revision/input validators, source planner/diff and atomic writer. No new solver, cache, store, HTTP operation, auth semantics or default.",
+    "typed_contract": "Dedicated required selected-revision fields avoid relaxing the existing ordinary-query expected_revision and limit contract. Optional expected_revision on source diff asserts current HEAD separately from immutable selected revisions."
+  },
+  "iteration_accounting": {
+    "existing_four_focused_controls_seconds": 16.63,
+    "first_green_seconds": 26.15,
+    "full_rebuilds": 0,
+    "integrated_runs": 0,
+    "native_compiles": 0,
+    "normal_export_requests": 0,
+    "red_seconds": 16.61,
+    "strengthened_final_seconds": 29.72,
+    "test_strengthening": "Final adds older namespace after actual save, missing required selectors and zero replay/discovery counters; no lowered gate or alternate route."
+  },
+  "native_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+  "proofs": [
+    "Actual full plan dictionaries equal canonical normal CLI results in all modes.",
+    "Distinct old namespace remains selected after a real independent SDK comment save; same old expected current revision now refuses; inverse restores exact root.",
+    "Actual rename mutates real consumer operand at0 through SDK, completes exact job, matches canonical diff; includes both instruction operand and full source/global deltas via full response equality.",
+    "Old selected pair remains identical after undo; a stale current HEAD claim refuses. Missing either revision refuses.",
+    "Wrong canonical owner, same-address overlay plan mismatch, missing namespace and unavailable roots refuse. Valid overlay diff is empty and names overlay instead of leaking main changes.",
+    "Fresh worker interpreter reads exact inverse; no dependency on prior SDK/client result.",
+    "Zero observed ordinary journal replay/decision history, checkpoint discovery and whole-member listing builds. Rename broad reconciliation remains supported fallback, not bounded-proof credit."
+  ],
+  "python": "3.14.10",
+  "red_checkpoint": {
+    "commit": "4c916940",
+    "observed": "6 unknown-tool failures; three rename/actual SDK operand positive controls before missing diff",
+    "receipt_sha256": "04486e0253cbb0187e3eae765191d338a9e4265fcf907f1041552d9f610e0e2e"
+  },
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_worker_operation_parity.py",
+    "PYTHONPATH=. python -m pytest -q tests/test_restore_persistent_session.py::test_matched_cli_and_persistent_mcp_durable_edits tests/test_restoration_transport.py"
+  ],
+  "samples": [
+    {
+      "admission_seconds": 0.9637875409971457,
+      "authority_transition_seconds": null,
+      "exact_diff_historical_selection_and_inverse": true,
+      "fresh_worker_readback": true,
+      "group": "diff",
+      "missing_interaction": null,
+      "mode": "disk_mutable",
+      "ordinary_replay_discovery_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "positive_rename": true,
+      "rename_dispatch_seconds": 0.05750443701981567,
+      "rename_durable_seconds": 0.43563604101655073,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.09870214201509953,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.044256199995288625,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.05749822000507265,
+          "tool": "restoration_interpret"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0064555440039839596,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.011072420020354912,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0045530789939220995,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0035085130075458437,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.015467313991393894,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004504793992964551,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0037289150059223175,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004269385011866689,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0037479470192920417,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.003552507987478748,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0038583790010306984,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0031907219963613898,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004474004002986476,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0034628489811439067,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004712140012998134,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.055774770997231826,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.06697765999706462,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.006561275018611923,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.006413055001758039,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0014516460068989545,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0016681950073689222,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.051980132004246116,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.19688747299369425,
+          "tool": "restoration_rollback"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.053814077022252604,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.010204032005276531,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.17065792699577287,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.040178805007599294,
+          "tool": "restoration_inspect"
+        }
+      ],
+      "worker_restart_seconds": 0.9572945119871292,
+      "worker_start_seconds": 0.7637220149917994
+    },
+    {
+      "admission_seconds": 0.9481431560125202,
+      "authority_transition_seconds": null,
+      "exact_plan_and_refusals": true,
+      "fresh_worker_readback": true,
+      "group": "plan",
+      "independent_historical_namespace": true,
+      "missing_interaction": null,
+      "mode": "disk_mutable",
+      "ordinary_replay_discovery_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "positive_rename": false,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.05271854202146642,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.06752327899448574,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.03146853600628674,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.007555664022220299,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.019753367989324033,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.03872232299181633,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.026844552019611,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.04868635497405194,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.09643975799554028,
+          "tool": "restoration_interpret"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.09651798999402672,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.009296754986280575,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0018245289975311607,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.06888453697320074,
+          "tool": "restoration_rollback"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.05327936197863892,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.05282177802291699,
+          "tool": "restoration_inspect"
+        }
+      ],
+      "worker_restart_seconds": 0.73275602600188,
+      "worker_start_seconds": 0.6845025390211958
+    },
+    {
+      "admission_seconds": 0.8686417230055667,
+      "authority_transition_seconds": 0.15999149400158785,
+      "exact_diff_historical_selection_and_inverse": true,
+      "fresh_worker_readback": true,
+      "group": "diff",
+      "missing_interaction": null,
+      "mode": "disk_pinned",
+      "ordinary_replay_discovery_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "positive_rename": true,
+      "rename_dispatch_seconds": 0.02663467699312605,
+      "rename_durable_seconds": 0.4760114279924892,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.025721460988279432,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.015505313000176102,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.026628058985807,
+          "tool": "restoration_interpret"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0045680289913434535,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.01926845297566615,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.005452320008771494,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.01056836498901248,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.012809514009859413,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.005074746004538611,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0064957080176100135,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.03699861399945803,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.01373377800337039,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0077069080143701285,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0067529670195654035,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.017458469985285774,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.01052900799550116,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004339389008237049,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0226806320133619,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0461751350085251,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.006713184004183859,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.007273966009961441,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0026347060047555715,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0033078569977078587,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.017360060999635607,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.16023244499228895,
+          "tool": "restoration_rollback"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.03773777498281561,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.00424011898576282,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.022828387998742983,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.033069658995373175,
+          "tool": "restoration_inspect"
+        }
+      ],
+      "worker_restart_seconds": 0.8628685389994644,
+      "worker_start_seconds": 0.9164387789787725
+    },
+    {
+      "admission_seconds": 0.9272284069738816,
+      "authority_transition_seconds": 0.2038289199990686,
+      "exact_plan_and_refusals": true,
+      "fresh_worker_readback": true,
+      "group": "plan",
+      "independent_historical_namespace": true,
+      "missing_interaction": null,
+      "mode": "disk_pinned",
+      "ordinary_replay_discovery_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "positive_rename": false,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.034792146005202085,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.03790948499226943,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.008445668005151674,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.004100970982108265,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.012227439001435414,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0354430389998015,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.00930843100650236,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.017738879017997533,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.05877869200776331,
+          "tool": "restoration_interpret"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.028576412005349994,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.005313843983458355,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.002807843004120514,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.025781092001125216,
+          "tool": "restoration_rollback"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.03189607500098646,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.01762468699598685,
+          "tool": "restoration_inspect"
+        }
+      ],
+      "worker_restart_seconds": 0.9700062549964059,
+      "worker_start_seconds": 1.0684975850163028
+    },
+    {
+      "admission_seconds": 0.6852534269855823,
+      "authority_transition_seconds": null,
+      "exact_diff_historical_selection_and_inverse": true,
+      "fresh_worker_readback": true,
+      "group": "diff",
+      "missing_interaction": null,
+      "mode": "raw",
+      "ordinary_replay_discovery_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "positive_rename": true,
+      "rename_dispatch_seconds": 0.05116063298191875,
+      "rename_durable_seconds": 0.5067182409984525,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.04541546298423782,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.04968957498203963,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.05115274098352529,
+          "tool": "restoration_interpret"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0073169220122508705,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.018014436995144933,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0035299300216138363,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.010009899007854983,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.015629174013156444,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.012076665996573865,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.019820846995571628,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.005084064992843196,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.003780483006266877,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.004571794997900724,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.006924774992512539,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0042546500044409186,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.005252867995295674,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0037437989958561957,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.007483956986106932,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.005506325018359348,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0416577470023185,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.04158137700869702,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.02085995499510318,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.019272832985734567,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0019416980212554336,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.0015033860108815134,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.29007321601966396,
+          "tool": "restoration_rollback"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.043774574995040894,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.018715176003752276,
+          "tool": "restoration_source_diff"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.04557274200487882,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.042355747980764136,
+          "tool": "restoration_inspect"
+        }
+      ],
+      "worker_restart_seconds": 0.7261750400066376,
+      "worker_start_seconds": 1.0425799550139345
+    },
+    {
+      "admission_seconds": 0.6041111619852018,
+      "authority_transition_seconds": null,
+      "exact_plan_and_refusals": true,
+      "fresh_worker_readback": true,
+      "group": "plan",
+      "independent_historical_namespace": true,
+      "missing_interaction": null,
+      "mode": "raw",
+      "ordinary_replay_discovery_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "positive_rename": false,
+      "requests": [
+        {
+          "is_error": false,
+          "seconds": 0.10857420397223905,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.05580709999776445,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.02010117401368916,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.02039644797332585,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.020389312005136162,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.03027296398067847,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.04080281898495741,
+          "tool": "restoration_inspect"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.062329840002348647,
+          "tool": "restoration_interpret"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.0766472979739774,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.015365631988970563,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": true,
+          "seconds": 0.009759885986568406,
+          "tool": "restoration_plan_local_scopes"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.04705195699352771,
+          "tool": "restoration_rollback"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.05557762799435295,
+          "tool": "restoration_state"
+        },
+        {
+          "is_error": false,
+          "seconds": 0.03942078602267429,
+          "tool": "restoration_inspect"
+        }
+      ],
+      "worker_restart_seconds": 0.8231291580013931,
+      "worker_start_seconds": 1.0582272239844315
+    }
+  ],
+  "schema": "restore-worker-operation-parity-qualified-v1",
+  "status": "Two retained read operations are usable through actual SDK/stdio worker entry. This is a distinct focused milestone, not full workflow/latency/semantic qualification.",
+  "timing_definition": {
+    "admission": "Existing normal CLI admission/pin transition before connecting worker, measured separately. Server already admitted; ordinary worker measurements do not include/reclassify cold native project access.",
+    "durable": "Rename dispatch through observation of exact completed historical job, not background dispatch alone.",
+    "load": "Final focused parity and four separate compatibility controls ran in separate processes with some overlap. Keep raw observations; no statistical speedup claim or equivalent-load timing comparison.",
+    "tool_request": "Actual installed MCP SDK session.call_tool over stdio -> existing HTTP client -> resident normal service -> return, including wrapper transport and validation.",
+    "worker_start": "New stdio interpreter+SDK initialize, separately reported, not hidden in the first tool request or waved away. Restart separately timed."
+  },
+  "unchanged_gates": [
+    "Fresh CLI/server 250ms local-planning red is not rerun/relabelled.",
+    "No broader rename dependency/whole-owner work or scoped-diff exact-work closure.",
+    "Mutable native/media authentication and default authority unchanged; pinned cases admitted explicitly before worker timing using existing normal service.",
+    "No integrated/compatibility inventory rerun, full media rebuild, private target, migration/default cutover or merge.",
+    "This proves these two capabilities; it is not an audit/qualification of every remaining facade interaction."
+  ]
+}

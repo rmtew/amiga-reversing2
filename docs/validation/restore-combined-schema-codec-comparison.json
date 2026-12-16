@@ -1,0 +1,829 @@
+{
+  "base_commit": "9c80d2c265d984d5edadd419790720801aa430de",
+  "boundaries": [
+    "Draft only; no production/default/main/target/Pandora/private-media/merge changes",
+    "No integrated rerun or native rebuild",
+    "Test-only prototype is reproducibility scaffolding, not a second authoring path or migration reader"
+  ],
+  "comparison": {
+    "combined": {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 0.8087971629865933,
+        "exclusive_lock_wait_seconds": 0.0004955659969709814,
+        "filesystem_directory_syncs": 72,
+        "filesystem_file_syncs": 503,
+        "filesystem_fsync_seconds": 0.46564859978388995,
+        "immutable_object_written_bytes": 225450,
+        "immutable_objects_created": 501,
+        "index_node_lookups": 191,
+        "index_serialized_bytes": 179506
+      },
+      "adoption": "requires explicit new format/migration; counterfactual is not enabled",
+      "baseline_process_peak_rss_kib": 87916,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 0.1532496900181286,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "schema_owned",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 276145,
+      "objects_on_disk": 614,
+      "process_peak_rss_kib": 140912,
+      "python_query_traced_live_bytes": 154410,
+      "python_query_traced_peak_bytes": 15362070,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 99014,
+        "initial_bytes": 99014,
+        "objects": 223,
+        "parsed_bytes": 92834
+      },
+      "read_shape_bytes": {
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3234,
+        "owner-metadata": 4143,
+        "page": 89096,
+        "run": 490
+      },
+      "save_seconds": 0.9200737359933555,
+      "save_work": {
+        "exclusive_lock_held_seconds": 0.13657326198881492,
+        "exclusive_lock_wait_seconds": 4.031101707369089e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 115,
+        "filesystem_fsync_seconds": 0.11332841531839222,
+        "immutable_object_written_bytes": 50695,
+        "immutable_objects_created": 113,
+        "index_node_lookups": 9844,
+        "index_serialized_bytes": 54272
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 0
+    },
+    "current": {
+      "admission_work": {
+        "exclusive_lock_held_seconds": 0.6667779709969182,
+        "exclusive_lock_wait_seconds": 0.0005312449939083308,
+        "filesystem_directory_syncs": 72,
+        "filesystem_file_syncs": 374,
+        "filesystem_fsync_seconds": 0.40603098942665383,
+        "immutable_object_written_bytes": 170217,
+        "immutable_objects_created": 372,
+        "index_node_lookups": 294,
+        "index_serialized_bytes": 125171
+      },
+      "adoption": "current",
+      "baseline_process_peak_rss_kib": 88316,
+      "clean_source_equal": true,
+      "corrupt_race_stale_refused": true,
+      "diff_seconds": 0.2771333940036129,
+      "expected_diff": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Pair_geometry_field",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_geometry_field"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "fresh_process": true,
+      "geometry": "compressed_runs",
+      "inverse_exact": true,
+      "object_bytes_on_disk": 229717,
+      "objects_on_disk": 466,
+      "process_peak_rss_kib": 139992,
+      "python_query_traced_live_bytes": 15173,
+      "python_query_traced_peak_bytes": 15116921,
+      "read_set": {
+        "duplicate_initial_calls": 0,
+        "duplicate_parse_calls": 0,
+        "guard_bytes": 85851,
+        "initial_bytes": 85851,
+        "objects": 159,
+        "parsed_bytes": 80201
+      },
+      "read_shape_bytes": {
+        "definition": 2037,
+        "index": 14,
+        "leaf": 3207,
+        "owner-metadata": 3613,
+        "page": 72450,
+        "run": 4530
+      },
+      "save_seconds": 0.614665104978485,
+      "save_work": {
+        "exclusive_lock_held_seconds": 0.0788580410007853,
+        "exclusive_lock_wait_seconds": 4.013700527139008e-05,
+        "filesystem_directory_syncs": 10,
+        "filesystem_file_syncs": 96,
+        "filesystem_fsync_seconds": 0.10006678581703454,
+        "immutable_object_written_bytes": 59500,
+        "immutable_objects_created": 94,
+        "index_node_lookups": 10185,
+        "index_serialized_bytes": 63144
+      },
+      "unrelated_code": 0,
+      "unrelated_types": 0
+    },
+    "decision": "Reject. Initial/guard/parsed bytes, new-object/sync counts and measured save cost worsen despite fewer written bytes. Do not scale or adopt this design to hide the regression behind a gate.",
+    "initial_read_growth_bytes": 13163,
+    "new_file_syncs_growth": 19,
+    "new_objects_growth": 19,
+    "new_written_bytes_change": -8805
+  },
+  "design": {
+    "headers": "Version-tagged complete map/list header wire with naturally fixed-width integer/count/size fields, raw 32-byte digest fields and fixed 16-child page records. Semantic data payloads remain existing cold JSON. No omitted values, padded work or independent lookup store.",
+    "isolation": "Tests only, in a spawned worker. Context-owned geometry avoids module-integer races. No normal operation dispatches to this codec; default reader rejects its versioned descriptors/wire.",
+    "keys": "Version-tagged index descriptors bind utf8, source-family, coordinate and interval domains. The same OwnerIndex traversal and atomic writer are used; arbitrary mixed keys use the existing UTF-8 routing.",
+    "meaning": "Cold fields round-trip exactly; no source text, native arena, original bytes or asset payload stored in headers."
+  },
+  "gate_status": "raw scoped-diff work gate remains red; combined design rejected at representative base-cost check",
+  "iteration_accounting": {
+    "comparison_processes": 9,
+    "focused_comparison_and_unit_wall_seconds": 53.164,
+    "independent_full_media_runs": 0,
+    "integrated_runs": 0,
+    "native_builds": 0,
+    "profile_followup_reason": "Scope observers noticeably distorted the first CPU pass; one rename-only profile omitted those observers. No additional codec variants or scale rows were run after rejection.",
+    "profile_wall_seconds": 79.75478630498401,
+    "prototype_pre_measurement_repairs": [
+      "Keep the shared canonical empty-node digest/file identity",
+      "Include absent optional source-family fields in the explicit schema domain",
+      "Typed maps must report out-of-domain lookup as absent for value/list inverse; writes remain strict"
+    ],
+    "repeated_current_baseline_preparations": 3
+  },
+  "native_backend_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+  "production_changes": 0,
+  "profiled_next_gate": {
+    "finding": "Three real rename jobs each materialize 55 definition rows, reconcile the whole 9-instruction/28-byte accepted CFG and replan 12 selections. Six full authenticate_objects calls and 318 index puts appear in both profile modes. Existing native typed-flow timing is tiny on this public fixture. Planner profiles show repeated snapshot/index reads; broad name-collision scans are explicit in restoration_current_scopes.plan.",
+    "reproduce_recipe": {
+      "capture": "Use existing profiling.capture; suppress RPC capture for interpret/interpret_batch/state so their worker can own the profiler. Wrap the existing semantics._save with original capture(operation=semantic_job). Keep the same real-server, normal CLI and one writer.",
+      "cpu_only_control": "Repeat rename only without scope.measured and with RPC capture disabled; profile the same semantics._save.",
+      "entry": "tests.restore_workflow.run.run([rename, retained_local_scope_plans], implementation=current, run_compatibility=False)",
+      "limits": "Profiles are diagnostic; frozen budgets remain measured by the unchanged unprofiled harness. CPython async cProfile anomalies retained explicitly.",
+      "observer_pass": "Wrap run in existing scope.measured(); record work and actual job ordinary_work.",
+      "outputs": "Private *.pstats and local full results; only numeric function basenames/counters and declared limits published.",
+      "synchronization": "Existing gate/held-reader/staleness tests remain in the scenario; exclude the intentionally gated plan profile from CPU aggregates."
+    },
+    "scope": "Existing rename and retained_local_scope_plans normal-entry cases, mutable authority unchanged. Profile clocks are not comparable to unprofiled latency budgets.",
+    "separate_unchanged_baseline": "Integrated dbdf8524 receipt: rename 430\u2013552 ms; local-scope positive outliers 255/272 ms. No budget was altered or passed by this profile.",
+    "smallest_next_check": "Trace the normal rename definition/read/write cone and full materialization/authentication through current definitions before adding another fast path. Preserve mutable publication guards and source/global namespace collision semantics. Local-scope planner must keep its global collision proof; do not substitute a label-only shortcut.",
+    "with_scope_observers": {
+      "local_scope_plans": {
+        "correctness": "pass",
+        "samples": [
+          {
+            "durable_seconds": null,
+            "job_seconds": null,
+            "native_stages": null,
+            "operation": "plan_local_scopes",
+            "request_seconds": 0.5012455779942684,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.21120544499717653,
+              "server_route_seconds": 0.29004013299709186
+            }
+          },
+          {
+            "durable_seconds": null,
+            "job_seconds": null,
+            "native_stages": null,
+            "operation": "plan_local_scopes",
+            "request_seconds": 0.2874184030224569,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.10427342800539918,
+              "server_route_seconds": 0.18314497501705773
+            }
+          },
+          {
+            "durable_seconds": null,
+            "job_seconds": null,
+            "native_stages": null,
+            "operation": "plan_local_scopes",
+            "request_seconds": 0.41013550499337725,
+            "route_timing": {
+              "available": false,
+              "reason": "No unique same-process domain route in this client interval."
+            }
+          },
+          {
+            "durable_seconds": null,
+            "job_seconds": null,
+            "native_stages": null,
+            "operation": "plan_local_scopes",
+            "request_seconds": 0.40214897799887694,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.17606276800506748,
+              "server_route_seconds": 0.22608620999380946
+            }
+          },
+          {
+            "durable_seconds": null,
+            "job_seconds": null,
+            "native_stages": null,
+            "operation": "plan_local_scopes",
+            "request_seconds": 0.2951230669859797,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.09161403798498213,
+              "server_route_seconds": 0.20350902900099754
+            }
+          },
+          {
+            "durable_seconds": null,
+            "job_seconds": null,
+            "native_stages": null,
+            "operation": "plan_local_scopes",
+            "request_seconds": 0.3231504379946273,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.09628785698441789,
+              "server_route_seconds": 0.2268625810102094
+            }
+          },
+          {
+            "durable_seconds": null,
+            "job_seconds": null,
+            "native_stages": null,
+            "operation": "plan_local_scopes",
+            "request_seconds": 0.49334200398880057,
+            "route_timing": {
+              "available": false,
+              "reason": "No unique same-process domain route in this client interval."
+            }
+          }
+        ],
+        "total_seconds": 35.20529199298471
+      },
+      "plan_cpu_excluding_gated_profile": {
+        "limit": "cProfile cumulative times overlap and are not an additive wall partition. Some async entries have cumulative<self; those numerical entries must not be used for savings estimates. Call counts are corroborated by source/job work; this is diagnostic profiling, not latency qualification.",
+        "profiles": 17,
+        "reported_profile_seconds": 2.321673523000001,
+        "selected_calls": {
+          "c_backend.py:_require_loaded_native_identity": {
+            "calls": 94,
+            "cumulative_seconds": 0.42264649499999996,
+            "self_seconds": 0.001200891
+          },
+          "definition_components.py:_authenticate": {
+            "calls": 22,
+            "cumulative_seconds": 0.642111026,
+            "self_seconds": 0.0007726059999999999
+          },
+          "definition_components.py:_read": {
+            "calls": 802,
+            "cumulative_seconds": 0.144606001,
+            "self_seconds": 0.014649948999999999
+          },
+          "definition_components.py:open": {
+            "calls": 23,
+            "cumulative_seconds": 0.667123875,
+            "self_seconds": 0.00027344900000000004
+          },
+          "definition_group_index.py:__getitem__": {
+            "calls": 881,
+            "cumulative_seconds": 0.6446902930000001,
+            "self_seconds": 0.008512630000000002
+          },
+          "definition_project_index.py:__getitem__": {
+            "calls": 1257,
+            "cumulative_seconds": 0.787675226,
+            "self_seconds": 0.024213468000000002
+          },
+          "definition_project_index.py:_node": {
+            "calls": 14164,
+            "cumulative_seconds": 0.8317772820000002,
+            "self_seconds": 0.058695697
+          },
+          "restoration_current_scopes.py:plan": {
+            "calls": 11,
+            "cumulative_seconds": 1.123962113,
+            "self_seconds": 0.0013307409999999999
+          }
+        },
+        "self_cumulative_anomalies": 7
+      },
+      "rename": {
+        "correctness": "pass",
+        "samples": [
+          {
+            "durable_seconds": 2.246532526012743,
+            "job_seconds": 1.9874709080031607,
+            "native_stages": {
+              "authentication_seconds": 0.022654100001091138,
+              "construction_and_freshness_seconds": 0.01156198000535369,
+              "hydration_seconds": 0.0008073420030996203,
+              "listing_rows_built": 0,
+              "ordinary_work": {
+                "accepted_cfg_input_bytes": 28,
+                "accepted_cfg_input_instructions": 9,
+                "baseline_materialization_seconds": 0.4693427110032644,
+                "copied_definition_bytes": null,
+                "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+                "decoded_instruction_visits": null,
+                "distinct_semantic_owners_reopened": 1,
+                "materialized_definition_rows": 55,
+                "native_stages": {
+                  "platform_analysis_typed_flow_seconds": 0.000196,
+                  "platform_analysis_typed_graph_seconds": 0.00021,
+                  "queue_iterations": 0
+                },
+                "original_bytes_authenticated": 44,
+                "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+                "source_selections_replanned": 12,
+                "whole_owner_document_materialized": true
+              },
+              "scope": "whole_accepted_cfg_reconciliation",
+              "subject_accepted_instructions": 9
+            },
+            "operation": "interpret",
+            "request_seconds": 0.2000861770065967,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.12985498199122958,
+              "server_route_seconds": 0.07023119501536712
+            }
+          },
+          {
+            "durable_seconds": 1.5519431179855019,
+            "job_seconds": 1.2694109619769733,
+            "native_stages": {
+              "authentication_seconds": 0.016940617992077023,
+              "construction_and_freshness_seconds": 0.008197546005249023,
+              "hydration_seconds": 0.0009544870117679238,
+              "listing_rows_built": 0,
+              "ordinary_work": {
+                "accepted_cfg_input_bytes": 28,
+                "accepted_cfg_input_instructions": 9,
+                "baseline_materialization_seconds": 0.37855823599966243,
+                "copied_definition_bytes": null,
+                "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+                "decoded_instruction_visits": null,
+                "distinct_semantic_owners_reopened": 1,
+                "materialized_definition_rows": 55,
+                "native_stages": {
+                  "platform_analysis_typed_flow_seconds": 0.000236,
+                  "platform_analysis_typed_graph_seconds": 0.000107,
+                  "queue_iterations": 0
+                },
+                "original_bytes_authenticated": 44,
+                "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+                "source_selections_replanned": 12,
+                "whole_owner_document_materialized": true
+              },
+              "scope": "whole_accepted_cfg_reconciliation",
+              "subject_accepted_instructions": 9
+            },
+            "operation": "interpret",
+            "request_seconds": 0.19124897898291238,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.13258210697676986,
+              "server_route_seconds": 0.05866687200614251
+            }
+          },
+          {
+            "durable_seconds": 1.1675624580238946,
+            "job_seconds": 0.9401250540104229,
+            "native_stages": {
+              "authentication_seconds": 0.015508014999795705,
+              "construction_and_freshness_seconds": 0.004897462000371888,
+              "hydration_seconds": 0.0006463780009653419,
+              "listing_rows_built": 0,
+              "ordinary_work": {
+                "accepted_cfg_input_bytes": 28,
+                "accepted_cfg_input_instructions": 9,
+                "baseline_materialization_seconds": 0.2839795519830659,
+                "copied_definition_bytes": null,
+                "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+                "decoded_instruction_visits": null,
+                "distinct_semantic_owners_reopened": 1,
+                "materialized_definition_rows": 55,
+                "native_stages": {
+                  "platform_analysis_typed_flow_seconds": 0.000136,
+                  "platform_analysis_typed_graph_seconds": 9.6e-05,
+                  "queue_iterations": 0
+                },
+                "original_bytes_authenticated": 44,
+                "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+                "source_selections_replanned": 12,
+                "whole_owner_document_materialized": true
+              },
+              "scope": "whole_accepted_cfg_reconciliation",
+              "subject_accepted_instructions": 9
+            },
+            "operation": "interpret",
+            "request_seconds": 0.20142520501394756,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.10273260899703018,
+              "server_route_seconds": 0.09869259601691738
+            }
+          }
+        ],
+        "total_seconds": 25.397845045023132
+      },
+      "rename_cpu": {
+        "limit": "cProfile cumulative times overlap and are not an additive wall partition. Some async entries have cumulative<self; those numerical entries must not be used for savings estimates. Call counts are corroborated by source/job work; this is diagnostic profiling, not latency qualification.",
+        "profiles": 3,
+        "reported_profile_seconds": 4.259392810999998,
+        "selected_calls": {
+          "c_backend.py:_require_loaded_native_identity": {
+            "calls": 18,
+            "cumulative_seconds": 0.182418001,
+            "self_seconds": 0.000327584
+          },
+          "definition_checkpoint.py:reconcile_artifact": {
+            "calls": 4,
+            "cumulative_seconds": 0.054915193,
+            "self_seconds": 0.000141408
+          },
+          "definition_components.py:_authenticate": {
+            "calls": 6,
+            "cumulative_seconds": 0.006624321000000001,
+            "self_seconds": 0.000201924
+          },
+          "definition_components.py:_put": {
+            "calls": 386,
+            "cumulative_seconds": 1.26230713,
+            "self_seconds": 0.012197371
+          },
+          "definition_components.py:_read": {
+            "calls": 2363,
+            "cumulative_seconds": 0.10477678500000001,
+            "self_seconds": 0.047055502000000006
+          },
+          "definition_components.py:authenticate_objects": {
+            "calls": 6,
+            "cumulative_seconds": 1.453312951,
+            "self_seconds": 0.000286476
+          },
+          "definition_components.py:open": {
+            "calls": 3,
+            "cumulative_seconds": 0.0036381250000000003,
+            "self_seconds": 2.4582999999999998e-05
+          },
+          "definition_group_index.py:__getitem__": {
+            "calls": 1983,
+            "cumulative_seconds": 1.656521524,
+            "self_seconds": 0.013794897
+          },
+          "definition_project_index.py:__getitem__": {
+            "calls": 2569,
+            "cumulative_seconds": 1.7173995000000002,
+            "self_seconds": 0.05462641900000001
+          },
+          "definition_project_index.py:_node": {
+            "calls": 31504,
+            "cumulative_seconds": 0.103968578,
+            "self_seconds": 0.130562385
+          },
+          "definition_project_index.py:_put": {
+            "calls": 318,
+            "cumulative_seconds": 1.0019185380000002,
+            "self_seconds": 0.001208857
+          }
+        },
+        "self_cumulative_anomalies": 25
+      },
+      "run_seconds": 63.33738264499698
+    },
+    "without_scope_observers": {
+      "cpu": {
+        "limit": "cProfile cumulative times overlap and are not an additive wall partition. Some async entries have cumulative<self; those numerical entries must not be used for savings estimates. Call counts are corroborated by source/job work; this is diagnostic profiling, not latency qualification.",
+        "profiles": 3,
+        "reported_profile_seconds": 2.2940518080000016,
+        "selected_calls": {
+          "c_backend.py:_require_loaded_native_identity": {
+            "calls": 17,
+            "cumulative_seconds": 0.141176611,
+            "self_seconds": 0.000432219
+          },
+          "definition_checkpoint.py:reconcile_artifact": {
+            "calls": 1,
+            "cumulative_seconds": 0.039326977,
+            "self_seconds": 2.7014000000000003e-05
+          },
+          "definition_components.py:_authenticate": {
+            "calls": 6,
+            "cumulative_seconds": 0.0025757920000000004,
+            "self_seconds": 0.00016413000000000002
+          },
+          "definition_components.py:_put": {
+            "calls": 386,
+            "cumulative_seconds": 0.7474815370000001,
+            "self_seconds": 0.010984674
+          },
+          "definition_components.py:_read": {
+            "calls": 2361,
+            "cumulative_seconds": 0.37477657600000003,
+            "self_seconds": 0.034177227000000004
+          },
+          "definition_components.py:authenticate_objects": {
+            "calls": 6,
+            "cumulative_seconds": 0.709012568,
+            "self_seconds": 0.0009653650000000001
+          },
+          "definition_components.py:open": {
+            "calls": 3,
+            "cumulative_seconds": 0.0020051970000000002,
+            "self_seconds": 8.657200000000001e-05
+          },
+          "definition_group_index.py:__getitem__": {
+            "calls": 1985,
+            "cumulative_seconds": 1.224297114,
+            "self_seconds": 0.009292582
+          },
+          "definition_project_index.py:__getitem__": {
+            "calls": 2570,
+            "cumulative_seconds": 1.080949575,
+            "self_seconds": 0.041005911
+          },
+          "definition_project_index.py:_node": {
+            "calls": 31504,
+            "cumulative_seconds": 0.4639513930000001,
+            "self_seconds": 0.096427281
+          },
+          "definition_project_index.py:_put": {
+            "calls": 318,
+            "cumulative_seconds": 0.733368568,
+            "self_seconds": 0.0011375
+          }
+        },
+        "self_cumulative_anomalies": 25
+      },
+      "rename": {
+        "correctness": "pass",
+        "samples": [
+          {
+            "durable_seconds": 0.9491375919897109,
+            "job_seconds": 0.8056988519965671,
+            "native_stages": {
+              "authentication_seconds": 0.03297360401484184,
+              "construction_and_freshness_seconds": 0.006127241009380668,
+              "hydration_seconds": 0.000831455981824547,
+              "listing_rows_built": 0,
+              "ordinary_work": {
+                "accepted_cfg_input_bytes": 28,
+                "accepted_cfg_input_instructions": 9,
+                "baseline_materialization_seconds": 0.17889447099878453,
+                "copied_definition_bytes": null,
+                "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+                "decoded_instruction_visits": null,
+                "distinct_semantic_owners_reopened": 1,
+                "materialized_definition_rows": 55,
+                "native_stages": {
+                  "platform_analysis_typed_flow_seconds": 0.000631,
+                  "platform_analysis_typed_graph_seconds": 9.7e-05,
+                  "queue_iterations": 0
+                },
+                "original_bytes_authenticated": 44,
+                "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+                "source_selections_replanned": 12,
+                "whole_owner_document_materialized": true
+              },
+              "scope": "whole_accepted_cfg_reconciliation",
+              "subject_accepted_instructions": 9
+            },
+            "operation": "interpret",
+            "request_seconds": 0.13377874399884604,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.10199948199442588,
+              "server_route_seconds": 0.03177926200442016
+            }
+          },
+          {
+            "durable_seconds": 0.9504994640010409,
+            "job_seconds": 0.7928739830094855,
+            "native_stages": {
+              "authentication_seconds": 0.01389869800186716,
+              "construction_and_freshness_seconds": 0.004319245024817064,
+              "hydration_seconds": 0.0005861239915248007,
+              "listing_rows_built": 0,
+              "ordinary_work": {
+                "accepted_cfg_input_bytes": 28,
+                "accepted_cfg_input_instructions": 9,
+                "baseline_materialization_seconds": 0.1855219489953015,
+                "copied_definition_bytes": null,
+                "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+                "decoded_instruction_visits": null,
+                "distinct_semantic_owners_reopened": 1,
+                "materialized_definition_rows": 55,
+                "native_stages": {
+                  "platform_analysis_typed_flow_seconds": 0.000132,
+                  "platform_analysis_typed_graph_seconds": 0.000119,
+                  "queue_iterations": 0
+                },
+                "original_bytes_authenticated": 44,
+                "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+                "source_selections_replanned": 12,
+                "whole_owner_document_materialized": true
+              },
+              "scope": "whole_accepted_cfg_reconciliation",
+              "subject_accepted_instructions": 9
+            },
+            "operation": "interpret",
+            "request_seconds": 0.16612065499066375,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.09240073099499568,
+              "server_route_seconds": 0.07371992399566807
+            }
+          },
+          {
+            "durable_seconds": 0.9371790000004694,
+            "job_seconds": 0.7003030719934031,
+            "native_stages": {
+              "authentication_seconds": 0.018328386009670794,
+              "construction_and_freshness_seconds": 0.007472357014194131,
+              "hydration_seconds": 0.0009032569942064583,
+              "listing_rows_built": 0,
+              "ordinary_work": {
+                "accepted_cfg_input_bytes": 28,
+                "accepted_cfg_input_instructions": 9,
+                "baseline_materialization_seconds": 0.20991541098919697,
+                "copied_definition_bytes": null,
+                "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+                "decoded_instruction_visits": null,
+                "distinct_semantic_owners_reopened": 1,
+                "materialized_definition_rows": 55,
+                "native_stages": {
+                  "platform_analysis_typed_flow_seconds": 0.000133,
+                  "platform_analysis_typed_graph_seconds": 0.000235,
+                  "queue_iterations": 0
+                },
+                "original_bytes_authenticated": 44,
+                "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+                "source_selections_replanned": 12,
+                "whole_owner_document_materialized": true
+              },
+              "scope": "whole_accepted_cfg_reconciliation",
+              "subject_accepted_instructions": 9
+            },
+            "operation": "interpret",
+            "request_seconds": 0.21488517499528825,
+            "route_timing": {
+              "available": true,
+              "limit": "Remainder includes CLI startup, contract handshake, transport, JSON and process teardown; not partitioned further.",
+              "outside_server_seconds": 0.10697770197293721,
+              "server_route_seconds": 0.10790747302235104
+            }
+          }
+        ],
+        "total_seconds": 13.859043361997465
+      },
+      "run_seconds": 16.41740365998703
+    }
+  },
+  "qualified_controls": [
+    "Normal atomic field-plus-comment save, actual scoped result and clean full semantic source comparison",
+    "Consumed-node corruption, stale query and deterministic capture-to-guard mutation refusal",
+    "Exact inverse restores prior revision and historical diff stays exact",
+    "Typed coordinate ordering/floor/absence and unknown value-key lookup for first/last-comment inverse",
+    "Arbitrary mixed key fallback with Unicode/NUL and lexical floor",
+    "Held immutable index facade remains exact across child write/reset",
+    "Full nested cold meaning and primitive round-trip; truncated/trailing wire refusal",
+    "Default reader explicitly refuses the prototype version"
+  ],
+  "remaining_structural_blocker": {
+    "evidence": "Combined schema keys reduce textual route lengths and binary page sizes, but the consumed set expands from 159 to 223 immutable objects. Header bytes rise 3613 to 4143; page bytes from 72450 to 89096. The current compressed topology already avoids enough nodes that fixed typed paths plus generic complete tagged-map headers are not a free improvement.",
+    "next_decision": "A future representation needs a demonstrated way to reduce real selected routing objects and header decode footprint together. A static field-ID/record layout alone cannot erase the extra routing objects; no more fanout/depth trials were commissioned. Keep current format and exact gate."
+  },
+  "reproduce": "PYTHONPATH=. python -m pytest -q tests/test_restore_source_diff_readset.py::test_combined_schema_codec_compared_before_adoption tests/test_restore_source_diff_readset.py::test_combined_codec_domain_order_absence_and_wire_version",
+  "runs": [
+    {
+      "failed": 1,
+      "passed": 0,
+      "run": "restore-combined-codec-first",
+      "runner_wall_seconds": 8.577
+    },
+    {
+      "failed": 1,
+      "passed": 0,
+      "run": "restore-combined-codec-second",
+      "runner_wall_seconds": 9.352
+    },
+    {
+      "failed": 1,
+      "passed": 0,
+      "run": "restore-combined-codec-third",
+      "runner_wall_seconds": 11.043
+    },
+    {
+      "failed": 1,
+      "passed": 0,
+      "run": "restore-combined-codec-inverse",
+      "runner_wall_seconds": 6.48
+    },
+    {
+      "failed": 0,
+      "passed": 1,
+      "run": "restore-combined-codec-base",
+      "runner_wall_seconds": 7.253
+    },
+    {
+      "failed": 0,
+      "passed": 1,
+      "run": "restore-combined-codec-current",
+      "runner_wall_seconds": 8.938
+    },
+    {
+      "failed": 0,
+      "passed": 1,
+      "run": "restore-combined-codec-controls",
+      "runner_wall_seconds": 1.521
+    }
+  ],
+  "schema": "restore-combined-schema-codec-comparison-v1",
+  "separate_gates": [
+    "Mutable-source authentication under lock",
+    "Stale catalog/retained coverage mappings",
+    "Broader call/SCC semantic closure",
+    "Foreground 250-ms timing budgets"
+  ],
+  "source_sha256": {
+    "tests/restore_workflow/schema_codec_comparison.py": "216494059a0a96c6d994d8a7773daceced7aa0af917d07cfe312f5bb3978cd2e",
+    "tests/test_restore_source_diff_readset.py": "2dfbf0f24753962ae9cdd5d03c08fb0f90bd8bb9da7ddaa0586960ffda929475"
+  },
+  "unqualified_and_intentionally_not_run": [
+    "Unrelated code/types scaling of the rejected combined encoding; stopped at base-cost rejection",
+    "Fresh saved-format normal reopen/cross-host migration, crash recovery and default adoption of the new encoding",
+    "Production admitted codec/tool implementation binding and complete schema-domain coverage",
+    "Actual retained native held-reader lease under this encoding, concurrent semantic publication and independent full byte oracle"
+  ]
+}

@@ -1,0 +1,1134 @@
+{
+  "schema": "restore-workflow-regression-restoration-v1",
+  "status": "Eleven lost workflows restored through the same primary/reducer/publisher; NOT full replacement readiness.",
+  "scope": "Explicit opt-in append-first on fresh disposable public/synthetic raw and canonical-disk fixtures. No existing stores, migration, defaults/authority changes, merge, private media or FOFT.",
+  "implementation": "8b8aeb0da8e9bc017d62d4aa87126e3993629bc4",
+  "native_engine": "f3b7ef0c750e302edd2301097442a6278064d4c2a003517eac2a805a86851d92",
+  "vasm": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+  "exact_last_green": {
+    "source": "2db770d942bd0328a5af64e680ce15a122b3ee38",
+    "engine": "bd7b56f757fa7417b847bdec5261c37d7fb7c83478cb8016bc3f3cfc435d09b6",
+    "build": "Separate worktree, TRACK_ALLOCATIONS=1 on every instrumented object; debug-prefix-map restores original path. Recovered exact historical binary SHA. Candidate never rebuilt or substituted into the old source.",
+    "result": "All eleven original normal-entry workflows pass on this exact pair. No prior assertion was deleted or reclassified as incorrect. The 23833 parent was not used as the causal green comparison."
+  },
+  "regression_set": {
+    "file": "tests/test_restore_workflow_regressions.py",
+    "staged_test_result": {
+      "tests": 17,
+      "passed": 17,
+      "failures": []
+    },
+    "interpretation": "One module-scoped run of the original full CLI/server scenarios, twelve per-case assertions, plus five independent missing/incomplete/foreign authority controls. Seventeen pass before the final opaque-preflight tightening. Final clean integrated run below exercises that committed tightening. No adjacent component pass substitutes for a complete case.",
+    "workflows": [
+      {
+        "id": "rename",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "OperationRefusal: semantic propagation: dependency_conflict: current semantic definitions changed (binding input amiga_restore_contract_c6u0w0ii\u001fbinding_program); refresh and retry",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "The marker claim held the state function, not the consumed primary record. Claim the actual immutable marker plus unknown-domain membership and the existing consumer/destination claims."
+      },
+      {
+        "id": "record_binding",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "OperationRefusal: semantic propagation: accepted physical producer output is incomplete: owned data has non-nominal value or alias interpretation",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "The selected native producer rejected a legitimately absent type_binding during removal. Keep non-nominal reference/representation restrictions; permit actual nominal withdrawal through the same complete owned output producer."
+      },
+      {
+        "id": "callers_shared_storage",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "AssertionError: no recorded converged input: optional/absent diagnostics are not proof",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "Native converged rows existed but the retained reader required a retired whole-policy digest. Then exact full-source parity exposed lost native use provenance and generated-label provenance incorrectly imposed on an authored storage reference. Preserve actual source fields; do not invent observations."
+      },
+      {
+        "id": "retained_layout_metadata",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "OperationRefusal: semantic propagation: accepted physical producer output is incomplete: owned data has non-nominal value or alias interpretation",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "Plain scalar/clear ownership plus the physical-summary inverse being invoked for a complete generation changing cold declaration order. Retain the normal exact transaction inverse for that unsupported summary algebra."
+      },
+      {
+        "id": "retained_element_reference",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "OperationRefusal: semantic propagation: accepted physical producer output is incomplete: owned data has non-nominal value or alias interpretation",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "The plain scalar setup was unnecessarily rejected before the existing complete native interpretation/retraction lifecycle could execute."
+      },
+      {
+        "id": "retained_execution_views",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "OperationRefusal: semantic propagation: accepted physical preimage caller closure unknown",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "A naturally opaque caller subject was routed into a certified closed caller path and hard-refused. Explicit opaque native subject evidence now requests the existing complete producer before selected work. Missing/inconsistent accepted ownership still refuses without replay."
+      },
+      {
+        "id": "retained_observation_views",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "OperationRefusal: semantic propagation: accepted physical preimage caller closure unknown",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "Same shared contextual contribution preflight as execution views; unknown effects remain unknown and actual full native output is required."
+      },
+      {
+        "id": "retained_memory_regions",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "OperationRefusal: query: analysis_not_ready: accepted source references changed after region analysis",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "Normalized instruction operands lost name_is_generated; exact accepted source therefore differed from the native report and full oracle. Retain native use provenance, keeping the original exact source/report identity function unchanged."
+      },
+      {
+        "id": "retained_hardware_inputs",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "AssertionError: converged indexed input unavailable; omission is not unknown proof",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "Retained query did not recognize committed per-site observation authority after the primary header stopped claiming a whole-policy fingerprint. Validate typed scope/input/backend and consume actual selected native rows; missing rows remain unavailable."
+      },
+      {
+        "id": "retained_scoped_routes",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "OperationRefusal: semantic propagation: accepted physical producer output is incomplete: owned data has non-nominal value or alias interpretation",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "Plain scalar physical setup/retraction inherited the same over-restrictive nominal-only producer guard."
+      },
+      {
+        "id": "retained_record_ranges",
+        "historical_2db": "pass",
+        "actual_2db_exact_pair": "pass",
+        "candidate_9cdf": "fail",
+        "candidate_reason": "OperationRefusal: semantic propagation: accepted physical producer output is incomplete: owned data has non-nominal value or alias interpretation",
+        "final": "pass",
+        "final_reason": null,
+        "cause_and_repair": "Same plain scalar producer guard, then the physical participant subscripted the reducer-owned SelectedOwner despite its explicit get interface. Keep that typed ownership contract, without JSON translation or a second reducer."
+      }
+    ],
+    "composition_control": {
+      "id": "concurrent_semantic_independent",
+      "final": "pass"
+    }
+  },
+  "shared_contract": {
+    "producer": "Full and selected output retain exact native use provenance independently of spelling. Definition binding owns names/IDs; a generated defining label does not imply generated provenance for every use. Authored rename still withdraws generated spelling. No parallel source authority or post-render substitution.",
+    "observations": "Committed source-site contributions and exact typed complete scope/input/backend are the observation authority. Read actual selected native rows; absence is unavailable and unknown remains unknown. Current/frozen pins and final independent input/HEAD authentication unchanged. No fabricated converged evidence or refreshed logical proof.",
+    "context": "Only recorded opaque subject proofs can request complete analysis for incomplete caller closure. Missing/forged known graph flags refuse. The complete producer and existing atomic publisher own wider output; no second writer or selected-result reuse over unknown imports.",
+    "inverse": "Physical summary composition remains restricted to its policy collection algebra. A complete generation with declaration-order changes uses its existing exact transaction inverse and original conflict checks. Reducer-owned SelectedOwner is consumed through its typed interface.",
+    "tradeoff": "Contextual/opaque work is explicitly wider and off-lock; no bounded active/context or 250ms claim. Correct full lifecycle takes priority over a selected-path restriction. Exact native use flags slightly increase persisted host payload; physical caps are measured unchanged. No native allocation/kernel/storage-format change or cache claim."
+  },
+  "caps": {
+    "budget": "Unchanged350 native requests/save,1024 routes,8704 nodes and original index/hash/parse/write/lock bounds. Exact-total-equality stays diagnostic, not reclassified.",
+    "cap_and_safety": {
+      "tests": 19,
+      "passed": 18,
+      "failures": [
+        {
+          "case": "tests.test_restore_array_frontier::test_array_frontier_keeps_real_foreground_conflict[shared_type]",
+          "reason": "tests.restore_workflow.cases.OperationRefusal: semantic propagation: wider analysis required: materialized physical field owner"
+        }
+      ]
+    },
+    "completion": {
+      "tests": 6,
+      "passed": 6,
+      "failures": []
+    },
+    "rows": [
+      {
+        "test": "test_array_frontier_actual_work_and_frozen_bytes[0-raw-source-change]",
+        "disk": false,
+        "code_roots": 0,
+        "unrelated_owners": 0,
+        "unrelated_history": 0,
+        "source_change": true,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1113841,
+            "total_work": {
+              "index_node_lookups": 2904,
+              "budget_index_hash_bytes": 621963,
+              "budget_index_parse_bytes": 184125,
+              "budget_point_routes": 219,
+              "original_input_auth_bytes": 506,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 335,
+            "native_requested_bytes": 1905548,
+            "total_work": {
+              "index_node_lookups": 4992,
+              "budget_index_hash_bytes": 839800,
+              "budget_index_parse_bytes": 235199,
+              "budget_point_routes": 403,
+              "original_input_auth_bytes": 506,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      },
+      {
+        "test": "test_array_frontier_actual_work_and_frozen_bytes[64-raw-source-change]",
+        "disk": false,
+        "code_roots": 64,
+        "unrelated_owners": 0,
+        "unrelated_history": 0,
+        "source_change": true,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1114356,
+            "total_work": {
+              "index_node_lookups": 3114,
+              "budget_index_hash_bytes": 722921,
+              "budget_index_parse_bytes": 215882,
+              "budget_point_routes": 219,
+              "original_input_auth_bytes": 3322,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 337,
+            "native_requested_bytes": 1922482,
+            "total_work": {
+              "index_node_lookups": 5352,
+              "budget_index_hash_bytes": 964688,
+              "budget_index_parse_bytes": 276770,
+              "budget_point_routes": 404,
+              "original_input_auth_bytes": 3322,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      },
+      {
+        "test": "test_array_frontier_actual_work_and_frozen_bytes[64-canonical-disk-source-change]",
+        "disk": true,
+        "code_roots": 64,
+        "unrelated_owners": 0,
+        "unrelated_history": 0,
+        "source_change": true,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1114356,
+            "total_work": {
+              "index_node_lookups": 3671,
+              "budget_index_hash_bytes": 720549,
+              "budget_index_parse_bytes": 227180,
+              "budget_point_routes": 283,
+              "original_input_auth_bytes": 19827962,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 337,
+            "native_requested_bytes": 1922482,
+            "total_work": {
+              "index_node_lookups": 5884,
+              "budget_index_hash_bytes": 936526,
+              "budget_index_parse_bytes": 278491,
+              "budget_point_routes": 465,
+              "original_input_auth_bytes": 19827962,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      },
+      {
+        "test": "test_array_frontier_independent_owner_and_history_axes[disk-owner64]",
+        "disk": true,
+        "code_roots": 0,
+        "unrelated_owners": 64,
+        "unrelated_history": 0,
+        "source_change": true,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1113841,
+            "total_work": {
+              "index_node_lookups": 3751,
+              "budget_index_hash_bytes": 843443,
+              "budget_index_parse_bytes": 305420,
+              "budget_point_routes": 283,
+              "original_input_auth_bytes": 19825146,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 335,
+            "native_requested_bytes": 1905548,
+            "total_work": {
+              "index_node_lookups": 5586,
+              "budget_index_hash_bytes": 933822,
+              "budget_index_parse_bytes": 296204,
+              "budget_point_routes": 465,
+              "original_input_auth_bytes": 19825146,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      },
+      {
+        "test": "test_array_frontier_actual_work_and_frozen_bytes[0-raw-bounds]",
+        "disk": false,
+        "code_roots": 0,
+        "unrelated_owners": 0,
+        "unrelated_history": 0,
+        "source_change": false,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1113841,
+            "total_work": {
+              "index_node_lookups": 2935,
+              "budget_index_hash_bytes": 619040,
+              "budget_index_parse_bytes": 183682,
+              "budget_point_routes": 219,
+              "original_input_auth_bytes": 506,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 337,
+            "native_requested_bytes": 1910354,
+            "total_work": {
+              "index_node_lookups": 5002,
+              "budget_index_hash_bytes": 846057,
+              "budget_index_parse_bytes": 238699,
+              "budget_point_routes": 407,
+              "original_input_auth_bytes": 506,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      },
+      {
+        "test": "test_array_frontier_actual_work_and_frozen_bytes[0-canonical-disk-bounds]",
+        "disk": true,
+        "code_roots": 0,
+        "unrelated_owners": 0,
+        "unrelated_history": 0,
+        "source_change": false,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1113841,
+            "total_work": {
+              "index_node_lookups": 3495,
+              "budget_index_hash_bytes": 621529,
+              "budget_index_parse_bytes": 196709,
+              "budget_point_routes": 283,
+              "original_input_auth_bytes": 19825146,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 337,
+            "native_requested_bytes": 1910354,
+            "total_work": {
+              "index_node_lookups": 5548,
+              "budget_index_hash_bytes": 822747,
+              "budget_index_parse_bytes": 242256,
+              "budget_point_routes": 469,
+              "original_input_auth_bytes": 19825146,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      },
+      {
+        "test": "test_array_frontier_actual_work_and_frozen_bytes[0-canonical-disk-source-change]",
+        "disk": true,
+        "code_roots": 0,
+        "unrelated_owners": 0,
+        "unrelated_history": 0,
+        "source_change": true,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1113841,
+            "total_work": {
+              "index_node_lookups": 3469,
+              "budget_index_hash_bytes": 624658,
+              "budget_index_parse_bytes": 197194,
+              "budget_point_routes": 283,
+              "original_input_auth_bytes": 19825146,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 335,
+            "native_requested_bytes": 1905548,
+            "total_work": {
+              "index_node_lookups": 5539,
+              "budget_index_hash_bytes": 816017,
+              "budget_index_parse_bytes": 238340,
+              "budget_point_routes": 465,
+              "original_input_auth_bytes": 19825146,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      },
+      {
+        "test": "test_array_frontier_actual_work_and_frozen_bytes[64-raw-bounds]",
+        "disk": false,
+        "code_roots": 64,
+        "unrelated_owners": 0,
+        "unrelated_history": 0,
+        "source_change": false,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1114356,
+            "total_work": {
+              "index_node_lookups": 3143,
+              "budget_index_hash_bytes": 718712,
+              "budget_index_parse_bytes": 214903,
+              "budget_point_routes": 219,
+              "original_input_auth_bytes": 3322,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 337,
+            "native_requested_bytes": 1910872,
+            "total_work": {
+              "index_node_lookups": 5367,
+              "budget_index_hash_bytes": 975047,
+              "budget_index_parse_bytes": 281916,
+              "budget_point_routes": 408,
+              "original_input_auth_bytes": 3322,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      },
+      {
+        "test": "test_array_frontier_actual_work_and_frozen_bytes[64-canonical-disk-bounds]",
+        "disk": true,
+        "code_roots": 64,
+        "unrelated_owners": 0,
+        "unrelated_history": 0,
+        "source_change": false,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1114356,
+            "total_work": {
+              "index_node_lookups": 3708,
+              "budget_index_hash_bytes": 722904,
+              "budget_index_parse_bytes": 228383,
+              "budget_point_routes": 283,
+              "original_input_auth_bytes": 19827962,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 337,
+            "native_requested_bytes": 1910872,
+            "total_work": {
+              "index_node_lookups": 5903,
+              "budget_index_hash_bytes": 947388,
+              "budget_index_parse_bytes": 283905,
+              "budget_point_routes": 469,
+              "original_input_auth_bytes": 19827962,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      },
+      {
+        "test": "test_array_frontier_independent_owner_and_history_axes[raw-history8]",
+        "disk": false,
+        "code_roots": 0,
+        "unrelated_owners": 0,
+        "unrelated_history": 8,
+        "source_change": true,
+        "per_save": {
+          "foreground": {
+            "index_failures": [],
+            "native_requests": 185,
+            "native_requested_bytes": 1113841,
+            "total_work": {
+              "index_node_lookups": 2920,
+              "budget_index_hash_bytes": 631151,
+              "budget_index_parse_bytes": 187464,
+              "budget_point_routes": 219,
+              "original_input_auth_bytes": 506,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          },
+          "background": {
+            "index_failures": [],
+            "native_requests": 335,
+            "native_requested_bytes": 1905548,
+            "total_work": {
+              "index_node_lookups": 5024,
+              "budget_index_hash_bytes": 850391,
+              "budget_index_parse_bytes": 238866,
+              "budget_point_routes": 403,
+              "original_input_auth_bytes": 506,
+              "native_tool_auth_read_bytes": 162765064
+            }
+          }
+        }
+      }
+    ],
+    "coverage": "Original eight raw/disk base/code64 bounds/source-change rows plus independent disk-owner64 and raw-history8. Each includes actual current source+outgoing references, independent full semantic/fact/source/effect comparison, zero unrelated source payload, cold exact non-LIFO inverse; base cases include actual native+vasm frozen bytes.",
+    "known_block": "One shared_type conflict test stops before intended conflict at foreground materialized physical field rename. No conflict pass credited. The exact2db source/engine sequential foreground control reproduces the same refusal with HEAD/source preserved; guard is unchanged from2db. Namespace and array-withdrawal conflict controls pass."
+  },
+  "lifecycle": {
+    "result": {
+      "tests": 14,
+      "passed": 14,
+      "failures": []
+    },
+    "coverage": "Seven durable crash boundaries retaining complete exact pins; actual original/new-extent mutations refuse; before/after-native independent physical clients compose with exact cold inverse; three native-preparation fault positions release ownership. Fourteen pass at committed candidate; full stronger last-check diagnostic unchanged."
+  },
+  "integrated": {
+    "runs_after_restoration": 1,
+    "source": "8b8aeb0da8e9bc017d62d4aa87126e3993629bc4",
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "native_identity_stable": true,
+    "correctness_pass": 29,
+    "total": 52,
+    "compatibility_pass": 159,
+    "compatibility_total": 159,
+    "cases": [
+      {
+        "id": "references",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "execution": null
+      },
+      {
+        "id": "rename",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "comments",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "types_create_change_remove",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "layouts_create_change_remove",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "record_binding",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "code_data_decisions",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "callers_shared_storage",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "durable_undo_reopen",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "concurrent_unrelated",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "concurrent_conflict",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "frozen_verification_overlap",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "AssertionError: old receipt refusal did not identify stale proof (unsupported review is not evidence)",
+        "execution": null
+      },
+      {
+        "id": "disk_set_replacement",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "AssertionError: normal disk state lacks the exact linked-view owner/offset mapping",
+        "execution": null
+      },
+      {
+        "id": "concurrent_semantic_independent",
+        "historical_2db": "fail",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "data_definition_lifecycle",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "indirect_dependency_refusal",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "code_label_lifecycle",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "shared_code_reachability",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "ordinary_work_scale",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "disk_work_scale",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "ContractFailure: disk ordinary work scales with unrelated input",
+        "execution": null
+      },
+      {
+        "id": "disk_data_owner",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: semantic propagation: invalid or wrong-owner authored type subject",
+        "execution": null
+      },
+      {
+        "id": "retained_equates",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_rsset",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_layout_metadata",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_element_reference",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_execution_views",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_observation_views",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_runtime_ranges",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_memory_regions",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_hardware_inputs",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_source_assets",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "execution": null
+      },
+      {
+        "id": "retained_output_policy",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "execution": null
+      },
+      {
+        "id": "retained_scoped_routes",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_member_input",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: inspect: append requires an accepted canonical owner",
+        "execution": null
+      },
+      {
+        "id": "live_working_session",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "ContractFailure: combined live working session remains unqualified",
+        "execution": null
+      },
+      {
+        "id": "retained_seed_primitives",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_export_transport",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "execution": null
+      },
+      {
+        "id": "retained_record_ranges",
+        "historical_2db": "pass",
+        "a2": "fail",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "disk_record_ranges",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: inspect: append requires an accepted canonical owner",
+        "execution": null
+      },
+      {
+        "id": "portable_review_notes",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: append intent has no owned semantic generation; no storage fallback",
+        "execution": null
+      },
+      {
+        "id": "retained_string_selections",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "execution": null
+      },
+      {
+        "id": "retained_asset_pointer_selections",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "execution": null
+      },
+      {
+        "id": "retained_code_selections",
+        "historical_2db": "pass",
+        "a2": "pass",
+        "correctness": "pass",
+        "latency": "pass",
+        "reason": null,
+        "execution": null
+      },
+      {
+        "id": "retained_atomic_reviews",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: review_batch: append fixture operation unsupported; no storage fallback: review_batch",
+        "execution": null
+      },
+      {
+        "id": "retained_local_scope_plans",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: state: accepted native source producer requires wider imports",
+        "execution": null
+      },
+      {
+        "id": "retained_frozen_build",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: build: [Errno 2] No such file or directory: '${ROOT}/targets/${TARGET}/manifest.json'",
+        "execution": null
+      },
+      {
+        "id": "retained_allocation_plan",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: state: append fixture lacks complete native nominal or region coverage",
+        "execution": null
+      },
+      {
+        "id": "native_evidence_operations",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: behaviour: append fixture operation unsupported; no storage fallback: behaviour",
+        "execution": null
+      },
+      {
+        "id": "legacy_publication_consumers",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: history: append fixture operation unsupported; no storage fallback: history",
+        "execution": null
+      },
+      {
+        "id": "authored_predicate_review",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "not_qualified",
+        "reason": "AssertionError: normal behaviour endpoint must return an actual evaluation receipt before authored review: {'error': 'append fixture operation unsupported; no storage fallback: behaviour', 'ok': False, 'web_app_contract_version': 2}",
+        "execution": null
+      },
+      {
+        "id": "machine_probe_raw",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "unmeasured",
+        "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity",
+        "execution": "unexecuted_required_inputs_unavailable"
+      },
+      {
+        "id": "machine_probe_disk",
+        "historical_2db": "fail",
+        "a2": "fail",
+        "correctness": "fail",
+        "latency": "unmeasured",
+        "reason": "machine prerequisite preflight failed: COPPERLINE_ROM is not configured; reviewed Copperline executable unavailable: ValueError; boot_rom differs from the reviewed machine input identity; executable differs from the reviewed machine input identity",
+        "execution": "unexecuted_required_inputs_unavailable"
+      }
+    ],
+    "interpretation": "Focused intermediate runs are not integrated totals. Historical28/52 is2db; a2 was18/52. This is a fresh clean committed source/engine result with exact per-case dispositions; no timing claim from correctness or caps."
+  },
+  "machine": {
+    "expected": {
+      "boot_rom": {
+        "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+        "size": 524288
+      },
+      "executable": {
+        "sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+        "size": 99123512
+      }
+    },
+    "reviewed_manifest_sha256": "722608b3b5cf4f4f45dc4f527d65f9aeb38234320ec891f6bde37733f0f5cd8c",
+    "preflight": {
+      "status": "unavailable",
+      "inputs": {},
+      "errors": [
+        "COPPERLINE_ROM is not configured",
+        "reviewed Copperline executable unavailable: ValueError",
+        "boot_rom differs from the reviewed machine input identity",
+        "executable differs from the reviewed machine input identity"
+      ]
+    },
+    "authorized_lookup": {
+      "environment_configured": {
+        "COPPERLINE_ROM": false,
+        "COPPERLINE_BINARY": false
+      },
+      "reviewed_default_cache_exists": false,
+      "reviewed_installed_default": null,
+      "public_tool_candidates": []
+    },
+    "scope": "No private media searched or acquired; no AROS substitution. No already-reviewed configured or public installed input pair available."
+  },
+  "remaining": [
+    "Missing reviewed machine inputs leave both probes unexecuted; public tool/cache/configured paths checked, no private acquisition or AROS substitution.",
+    "Materialized physical field mutations remain a pre-existing producer boundary. Shared-type concurrent test has not reached its actual conflict assertion; no ignored guard or fallback.",
+    "Canonical disk owner/member/linked projections, broad disk scaling and frozen verification overlap retain exact integrated reds; standalone export is not overlap qualification.",
+    "Unsupported review/behaviour/history/build/plan endpoints and admission-incomplete fixtures remain explicit product/setup reds, not inferred empty or pass.",
+    "Mutable and disk-pinned250ms/tails remain separate red gates. No profiling, paired retiming, throughput/cache or global locality claim in this correctness restoration.",
+    "Wider context work and independent native absolute/resource/exact-equality diagnostics outside tested physical lane are not waived by these scoped cap passes."
+  ],
+  "evidence_limit": "Original temporary module-focused full report aged out under pytest retention before archival. Original twelve case properties are preserved in JUnit XML and explicitly extracted; no full receipt reconstructed. Final clean integrated receipt and exact old/candidate causal receipts are intact.",
+  "artifacts": {
+    "candidate-red.json": {
+      "path": "docs/validation/restore-workflow-regression-restoration/candidate-red.json.gz",
+      "bytes": 592407,
+      "sha256": "3a6162379d61ee620e6c2ac680af7406c78ef41687cede16b1c0a0183e9c9bed",
+      "compressed_sha256": "dd83705dd702a735054fd2f92978e0c0c51c44f9e98424424b9f15bdeb58e6c1"
+    },
+    "exact-last-green.json": {
+      "path": "docs/validation/restore-workflow-regression-restoration/exact-last-green.json.gz",
+      "bytes": 997228,
+      "sha256": "5e568c8f19f0bb19a7036eee788452765bf6bf8b71317b61beffa0545dd0c58e",
+      "compressed_sha256": "4e2ba0327cb89217e671cb405b7d41ca00eacd8549d1dd1bea5a9a9e8a19acdb"
+    },
+    "exact-last-green-build.log": {
+      "path": "docs/validation/restore-workflow-regression-restoration/exact-last-green-build.log.gz",
+      "bytes": 104916,
+      "sha256": "f00c8c6632a1f1d66d904bb17cd330c0a891f555574a47aa26d27d31f43cd99f",
+      "compressed_sha256": "97d5b8f8ea7edc4fe9540f1ef04fa0fb6dc8936e74674ced8795ac41fd6dd85e"
+    },
+    "restored-normal-tests.xml": {
+      "path": "docs/validation/restore-workflow-regression-restoration/restored-normal-tests.xml.gz",
+      "bytes": 11920505,
+      "sha256": "ac5a7e72e39ef675a4848bc58b9a92f0aade6de4f49ff48ea2b7f90c440bd0e8",
+      "compressed_sha256": "13d033e381213eeb667a3fe2ef4f7be7ea055dfe542ade8e9944ffba07bbbcf6"
+    },
+    "restored-normal-cases-extracted.json": {
+      "path": "docs/validation/restore-workflow-regression-restoration/restored-normal-cases-extracted.json.gz",
+      "bytes": 14170813,
+      "sha256": "0b5398151db92c01346f4306c6fce473d5b5d14a9995288d912e2d5607b01e12",
+      "compressed_sha256": "a1a538145816262b77fc2f167e8405c3fcc1b6a3a485adb1392bdc9aa1d3a949"
+    },
+    "caps-and-safety.xml": {
+      "path": "docs/validation/restore-workflow-regression-restoration/caps-and-safety.xml.gz",
+      "bytes": 9122400,
+      "sha256": "7a544f96d6d2a94bec9e4f35ae25d8bb94c9ddb4021615af4a567d7f2591ae2f",
+      "compressed_sha256": "edfda601741d4fbf796b0cab705a8bd66542f52b038eb9e4ebfec32b8c9cf9f5"
+    },
+    "cap-completion.xml": {
+      "path": "docs/validation/restore-workflow-regression-restoration/cap-completion.xml.gz",
+      "bytes": 13304733,
+      "sha256": "5a0708180f8d2fad9e1740ee60dbfb49cebdb5c95d1cf0bc45bff68c26c27a4e",
+      "compressed_sha256": "5ac571c17341aac66c3874f84a0fbb8df518f4120b294dc55579df2ae68f7c14"
+    },
+    "final-lifecycle.xml": {
+      "path": "docs/validation/restore-workflow-regression-restoration/final-lifecycle.xml.gz",
+      "bytes": 2942,
+      "sha256": "e7ecdfd50698aced9da9be107615cec1e24e5c025957ecbc61e47df0d99c1206",
+      "compressed_sha256": "955ea214a6851ecd612599e1e42e9961c813cec21dbd1fb49db5aa4bf22695e7"
+    },
+    "prior-shared-field-refusal.json": {
+      "path": "docs/validation/restore-workflow-regression-restoration/prior-shared-field-refusal.json.gz",
+      "bytes": 330,
+      "sha256": "16d2f6f173eef96fd9c9402368b7eef12478f37e5326aa238fb6241fe9e436f6",
+      "compressed_sha256": "91124e97b32b5698c6b9a063b0431e2219c40aeddbff161c8da7347618975e59"
+    },
+    "reviewed-machine-check.json": {
+      "path": "docs/validation/restore-workflow-regression-restoration/reviewed-machine-check.json.gz",
+      "bytes": 1115,
+      "sha256": "4da578d2688fd185bae4c3ac72296073a5ec935b1d2a3c963d930f8e5efca9f3",
+      "compressed_sha256": "3993d11aea4db02d6cd0392bd69779caecda68d62f5594e93bcd1319ebd78cd3"
+    },
+    "final-integrated.json": {
+      "path": "docs/validation/restore-workflow-regression-restoration/final-integrated.json.gz",
+      "bytes": 7008128,
+      "sha256": "de7ae4bf035e8c45dffedd736b8716e6ab35fcaaa1b7cb27a0f1040e602f6a54",
+      "compressed_sha256": "fff5a2aaa027c9ed4f89776ef07034797718f19fe63ce343cd7dd0892148a576"
+    },
+    "source-use-provenance-counterexample.json": {
+      "path": "docs/validation/restore-workflow-regression-restoration/source-use-provenance-counterexample.json.gz",
+      "bytes": 176790,
+      "sha256": "702d29905200f77826745817d0c35571df684a37bc3e50127009b179eeea0393",
+      "compressed_sha256": "96b3a3ce7c5dd3993e84989cd0251cc1da0c630251357926eeee4d1ca1b63858"
+    }
+  }
+}

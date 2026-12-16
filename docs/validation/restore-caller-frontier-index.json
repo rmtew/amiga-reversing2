@@ -1,0 +1,891 @@
+{
+  "schema": "restore-caller-frontier-and-index-delta-v1",
+  "baseline": "3fbb3862ceca488222262e3d2c0b40b1bf4339a2",
+  "engine_sha256": "afbe0e92dc3a92a7219d61977d1e7079020f57a72ef28043fb6b02772a11487d",
+  "authority_changed": false,
+  "semantic_save_bounded": false,
+  "total_diff_work_qualified": false,
+  "full_frozen_workflow_suite_run": false,
+  "native_rebuilds": 0,
+  "qualification": {
+    "tests": 48,
+    "failures": 0,
+    "seconds": 158.46,
+    "command": "PYTHONPATH=. python -m pytest tests/test_restore_caller_session.py tests/test_definition_group_index.py tests/test_definition_mixed_batches.py tests/test_restore_live_session_contract.py -q",
+    "source_sha256": {
+      "amiga_reversing/tools/definition_project_index.py": "1090ff3cb4fa8c965dc85b9c21d2fbb50cc2efd2bc4da9ec995a5460bf145d73",
+      "amiga_reversing/tools/definition_group_index.py": "b031810920343404514eb3477c1a662b09c4e13e1e1931a4d982efa56e30135a",
+      "amiga_reversing/tools/definition_source_diff.py": "0eac8c80715b16a18d90bf51f528e9677dc7a2375288eecb95d2cc97e434a75c",
+      "tests/test_restore_caller_session.py": "856a33e08cb05b5db4447cb7c619f182b229407392c058252d2cf26dbdb0dee6",
+      "tests/test_definition_group_index.py": "bfd568872632f544e6f67343061b11aab3899050d2a8ed9b76d6dacd7bd620c6"
+    }
+  },
+  "samples": [
+    {
+      "unrelated": 0,
+      "unrelated_storage": 0,
+      "save_seconds": 0.9706039459852036,
+      "foreground_overlap_seconds": 0.2835921260120813,
+      "diff_seconds": 0.15293829899746925,
+      "affected_routines": [
+        0
+      ],
+      "unassigned": [],
+      "propagation_work": {
+        "phases": {
+          "subsystem_save:GET": {
+            "phase_entries": 7,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_save:interpret_batch": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 674,
+            "component_view_constructions": 4,
+            "object_hash_bytes": 58836,
+            "index_metadata_hash_bytes": 57476,
+            "definition_object_hash_bytes": 1360
+          },
+          "subsystem_save:semantic_job": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "object_hash_bytes": 776040,
+            "index_metadata_hash_bytes": 370495,
+            "definition_object_hash_bytes": 405545,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4874,
+            "index_serialized_bytes": 86431,
+            "index_file_syncs": 100,
+            "owner_metadata_serialized_bytes": 1833
+          },
+          "subsystem_save:inspect": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 674,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 63320,
+            "index_metadata_hash_bytes": 61614,
+            "definition_object_hash_bytes": 1706
+          },
+          "subsystem_save:interpret": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4874,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 98390,
+            "index_metadata_hash_bytes": 72979,
+            "definition_object_hash_bytes": 25411,
+            "index_serialized_bytes": 11132,
+            "index_file_syncs": 17,
+            "owner_metadata_serialized_bytes": 247
+          },
+          "subsystem_save:state": {
+            "phase_entries": 4,
+            "native_tool_auth_read_bytes": 0
+          }
+        }
+      },
+      "diff_work": {
+        "phases": {
+          "subsystem_diff:GET": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_diff:query": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 2022,
+            "object_hash_bytes": 239826,
+            "index_metadata_hash_bytes": 217786,
+            "definition_object_hash_bytes": 22040
+          }
+        }
+      },
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 40,
+        "accepted_cfg_input_instructions": 13,
+        "baseline_materialization_seconds": 0.06480393299716525,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 82,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.003215,
+          "platform_analysis_typed_graph_seconds": 0.000125,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 58,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 17,
+        "whole_owner_document_materialized": true
+      },
+      "control_extent_revalidation": {
+        "checked": 2,
+        "native_c_calls": 1,
+        "native_nodes": 7,
+        "native_visits": 7,
+        "packed_instruction_definitions": 7,
+        "python_source_copy_bytes": 58,
+        "refused": 0,
+        "reused": 1,
+        "revalidation_attempts": 1,
+        "seconds": 0.0028254670032765716
+      },
+      "scope": "whole_accepted_cfg_reconciliation"
+    },
+    {
+      "unrelated": 32,
+      "unrelated_storage": 0,
+      "save_seconds": 2.059902504988713,
+      "foreground_overlap_seconds": 0.32437956900685094,
+      "diff_seconds": 0.2281123280117754,
+      "affected_routines": [
+        0
+      ],
+      "unassigned": [],
+      "propagation_work": {
+        "phases": {
+          "subsystem_save:GET": {
+            "phase_entries": 13,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_save:interpret_batch": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 675,
+            "component_view_constructions": 4,
+            "object_hash_bytes": 65040,
+            "index_metadata_hash_bytes": 63680,
+            "definition_object_hash_bytes": 1360
+          },
+          "subsystem_save:semantic_job": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "object_hash_bytes": 3390487,
+            "index_metadata_hash_bytes": 975813,
+            "definition_object_hash_bytes": 2414674,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4881,
+            "index_serialized_bytes": 289137,
+            "index_file_syncs": 105,
+            "owner_metadata_serialized_bytes": 4652
+          },
+          "subsystem_save:inspect": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 675,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 69524,
+            "index_metadata_hash_bytes": 67818,
+            "definition_object_hash_bytes": 1706
+          },
+          "subsystem_save:interpret": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4881,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 104594,
+            "index_metadata_hash_bytes": 79183,
+            "definition_object_hash_bytes": 25411,
+            "index_serialized_bytes": 11132,
+            "index_file_syncs": 17,
+            "owner_metadata_serialized_bytes": 247
+          },
+          "subsystem_save:state": {
+            "phase_entries": 10,
+            "native_tool_auth_read_bytes": 0
+          }
+        }
+      },
+      "diff_work": {
+        "phases": {
+          "subsystem_diff:GET": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_diff:query": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 2025,
+            "object_hash_bytes": 361100,
+            "index_metadata_hash_bytes": 297888,
+            "definition_object_hash_bytes": 63212
+          }
+        }
+      },
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 360,
+        "accepted_cfg_input_instructions": 141,
+        "baseline_materialization_seconds": 0.3725624889775645,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 818,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.010418,
+          "platform_analysis_typed_graph_seconds": 0.002282,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 378,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 145,
+        "whole_owner_document_materialized": true
+      },
+      "control_extent_revalidation": {
+        "checked": 34,
+        "native_c_calls": 1,
+        "native_nodes": 7,
+        "native_visits": 7,
+        "packed_instruction_definitions": 7,
+        "python_source_copy_bytes": 378,
+        "refused": 0,
+        "reused": 33,
+        "revalidation_attempts": 1,
+        "seconds": 0.00842292801826261
+      },
+      "scope": "whole_accepted_cfg_reconciliation"
+    },
+    {
+      "unrelated": 0,
+      "unrelated_storage": 32,
+      "save_seconds": 1.0111420179891866,
+      "foreground_overlap_seconds": 0.31297631401685067,
+      "diff_seconds": 0.19338133998098783,
+      "affected_routines": [
+        0
+      ],
+      "unassigned": [],
+      "propagation_work": {
+        "phases": {
+          "subsystem_save:GET": {
+            "phase_entries": 7,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_save:interpret_batch": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 675,
+            "component_view_constructions": 4,
+            "object_hash_bytes": 58838,
+            "index_metadata_hash_bytes": 57478,
+            "definition_object_hash_bytes": 1360
+          },
+          "subsystem_save:semantic_job": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "object_hash_bytes": 1023171,
+            "index_metadata_hash_bytes": 463507,
+            "definition_object_hash_bytes": 559664,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4881,
+            "index_serialized_bytes": 112102,
+            "index_file_syncs": 100,
+            "owner_metadata_serialized_bytes": 1833
+          },
+          "subsystem_save:inspect": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 675,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 65222,
+            "index_metadata_hash_bytes": 63516,
+            "definition_object_hash_bytes": 1706
+          },
+          "subsystem_save:interpret": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4881,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 100292,
+            "index_metadata_hash_bytes": 74881,
+            "definition_object_hash_bytes": 25411,
+            "index_serialized_bytes": 11132,
+            "index_file_syncs": 17,
+            "owner_metadata_serialized_bytes": 247
+          },
+          "subsystem_save:state": {
+            "phase_entries": 4,
+            "native_tool_auth_read_bytes": 0
+          }
+        }
+      },
+      "diff_work": {
+        "phases": {
+          "subsystem_diff:GET": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_diff:query": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 2025,
+            "object_hash_bytes": 239836,
+            "index_metadata_hash_bytes": 217792,
+            "definition_object_hash_bytes": 22044
+          }
+        }
+      },
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 40,
+        "accepted_cfg_input_instructions": 13,
+        "baseline_materialization_seconds": 0.10619171700091101,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 146,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.002323,
+          "platform_analysis_typed_graph_seconds": 0.000294,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 122,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 49,
+        "whole_owner_document_materialized": true
+      },
+      "control_extent_revalidation": {
+        "checked": 2,
+        "native_c_calls": 1,
+        "native_nodes": 7,
+        "native_visits": 7,
+        "packed_instruction_definitions": 7,
+        "python_source_copy_bytes": 122,
+        "refused": 0,
+        "reused": 1,
+        "revalidation_attempts": 1,
+        "seconds": 0.0033341700036544353
+      },
+      "scope": "whole_accepted_cfg_reconciliation"
+    }
+  ],
+  "summary_lifecycle": [
+    {
+      "mode": "identity",
+      "save_seconds": 0.8068317709839903,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 40,
+        "accepted_cfg_input_instructions": 13,
+        "baseline_materialization_seconds": 0.06349214201327413,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 98,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.002854,
+          "platform_analysis_typed_graph_seconds": 0.000209,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 74,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 25,
+        "whole_owner_document_materialized": true
+      }
+    },
+    {
+      "mode": "clobber",
+      "save_seconds": 0.6968648129841313,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 40,
+        "accepted_cfg_input_instructions": 13,
+        "baseline_materialization_seconds": 0.10110576401348226,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 98,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.001799,
+          "platform_analysis_typed_graph_seconds": 0.000175,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 74,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 25,
+        "whole_owner_document_materialized": true
+      }
+    },
+    {
+      "mode": "absent",
+      "save_seconds": 0.6548773050017189,
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 40,
+        "accepted_cfg_input_instructions": 13,
+        "baseline_materialization_seconds": 0.0737004539987538,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 98,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.000826,
+          "platform_analysis_typed_graph_seconds": 0.000159,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 74,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 25,
+        "whole_owner_document_materialized": true
+      }
+    }
+  ],
+  "iteration_costs": {
+    "initial_combined_scale_lifecycle": {
+      "passed": 3,
+      "failed": 1,
+      "seconds": 33.49,
+      "reason": "Lifecycle fixture used authored ID after reducer assigned a new assertion identity; fixed to read current accepted ID."
+    },
+    "second_lifecycle": {
+      "failed": 1,
+      "seconds": 8.46,
+      "reason": "Invalid oracle expectation: absent authored summary may leave independently inferred direct-callee preservation. Now compare clean and require control-proof withdrawal."
+    },
+    "immutable_delta_red": {
+      "failed": 3,
+      "seconds": 1.6,
+      "reason": "Missing shared immutable changed_keys operation."
+    },
+    "immutable_delta_green": {
+      "passed": 3,
+      "seconds": 2.04
+    },
+    "source_row_integration_green": {
+      "passed": 4,
+      "seconds": 2.58
+    }
+  },
+  "limitations": [
+    "Call/storage saves still materialize and replan whole canonical owner; scaled work gate remains red.",
+    "Routine memory-access records are sites, not complete physical cell/alias dependency sets.",
+    "Routine attribution scans all boundary descriptors; changed group order vectors and full mutable authentication remain.",
+    "Native copy/allocation/visit totals unavailable; materialized rows are not a byte-copy estimate.",
+    "No private media, production/default/target change, full v26 qualification or cutover."
+  ],
+  "final_focus": {
+    "tests": 7,
+    "failures": 0,
+    "seconds": 26.38,
+    "command": "PYTHONPATH=. python -m pytest tests/test_definition_group_index.py tests/test_restore_caller_session.py -k 'immutable_delta or source_row_delta or fixed_touch' -q",
+    "source_sha256": {
+      "amiga_reversing/tools/definition_project_index.py": "1090ff3cb4fa8c965dc85b9c21d2fbb50cc2efd2bc4da9ec995a5460bf145d73",
+      "amiga_reversing/tools/definition_group_index.py": "b031810920343404514eb3477c1a662b09c4e13e1e1931a4d982efa56e30135a",
+      "amiga_reversing/tools/definition_source_diff.py": "a120f5e61146f4037e323d74b70dba3ff1a27b276b1618f1210ba814e5b76add",
+      "tests/test_restore_caller_session.py": "856a33e08cb05b5db4447cb7c619f182b229407392c058252d2cf26dbdb0dee6",
+      "tests/test_definition_group_index.py": "aa3ad169ebe7dd910ad7921844ced41f93ea4c39c5eccbc7b0441d428fe23a6f"
+    }
+  },
+  "final_samples": [
+    {
+      "unrelated": 0,
+      "unrelated_storage": 0,
+      "save_seconds": 1.128253841015976,
+      "foreground_overlap_seconds": 0.3060792440082878,
+      "diff_seconds": 0.2839567830087617,
+      "affected_routines": [
+        0
+      ],
+      "unassigned": [],
+      "propagation_work": {
+        "phases": {
+          "subsystem_save:GET": {
+            "phase_entries": 7,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_save:interpret_batch": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 674,
+            "component_view_constructions": 4,
+            "object_hash_bytes": 58836,
+            "index_metadata_hash_bytes": 57476,
+            "definition_object_hash_bytes": 1360
+          },
+          "subsystem_save:semantic_job": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "object_hash_bytes": 776040,
+            "index_metadata_hash_bytes": 370495,
+            "definition_object_hash_bytes": 405545,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4874,
+            "index_serialized_bytes": 86431,
+            "index_file_syncs": 100,
+            "owner_metadata_serialized_bytes": 1833
+          },
+          "subsystem_save:inspect": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 674,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 63320,
+            "index_metadata_hash_bytes": 61614,
+            "definition_object_hash_bytes": 1706
+          },
+          "subsystem_save:interpret": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4874,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 98390,
+            "index_metadata_hash_bytes": 72979,
+            "definition_object_hash_bytes": 25411,
+            "index_serialized_bytes": 11132,
+            "index_file_syncs": 17,
+            "owner_metadata_serialized_bytes": 247
+          },
+          "subsystem_save:state": {
+            "phase_entries": 4,
+            "native_tool_auth_read_bytes": 0
+          }
+        }
+      },
+      "diff_work": {
+        "phases": {
+          "subsystem_diff:GET": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_diff:query": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 2022,
+            "object_hash_bytes": 239826,
+            "index_metadata_hash_bytes": 217786,
+            "definition_object_hash_bytes": 22040
+          }
+        }
+      },
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 40,
+        "accepted_cfg_input_instructions": 13,
+        "baseline_materialization_seconds": 0.0707199870084878,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 82,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.003448,
+          "platform_analysis_typed_graph_seconds": 0.000375,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 58,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 17,
+        "whole_owner_document_materialized": true
+      },
+      "control_extent_revalidation": {
+        "checked": 2,
+        "native_c_calls": 1,
+        "native_nodes": 7,
+        "native_visits": 7,
+        "packed_instruction_definitions": 7,
+        "python_source_copy_bytes": 58,
+        "refused": 0,
+        "reused": 1,
+        "revalidation_attempts": 1,
+        "seconds": 0.006919070990988985
+      },
+      "scope": "whole_accepted_cfg_reconciliation"
+    },
+    {
+      "unrelated": 32,
+      "unrelated_storage": 0,
+      "save_seconds": 2.0778687929851003,
+      "foreground_overlap_seconds": 0.3060055800015107,
+      "diff_seconds": 0.1884022689773701,
+      "affected_routines": [
+        0
+      ],
+      "unassigned": [],
+      "propagation_work": {
+        "phases": {
+          "subsystem_save:GET": {
+            "phase_entries": 12,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_save:interpret_batch": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 675,
+            "component_view_constructions": 4,
+            "object_hash_bytes": 65040,
+            "index_metadata_hash_bytes": 63680,
+            "definition_object_hash_bytes": 1360
+          },
+          "subsystem_save:semantic_job": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "object_hash_bytes": 3390487,
+            "index_metadata_hash_bytes": 975813,
+            "definition_object_hash_bytes": 2414674,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4881,
+            "index_serialized_bytes": 289137,
+            "index_file_syncs": 105,
+            "owner_metadata_serialized_bytes": 4652
+          },
+          "subsystem_save:inspect": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 675,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 69524,
+            "index_metadata_hash_bytes": 67818,
+            "definition_object_hash_bytes": 1706
+          },
+          "subsystem_save:interpret": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4881,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 104594,
+            "index_metadata_hash_bytes": 79183,
+            "definition_object_hash_bytes": 25411,
+            "index_serialized_bytes": 11132,
+            "index_file_syncs": 17,
+            "owner_metadata_serialized_bytes": 247
+          },
+          "subsystem_save:state": {
+            "phase_entries": 9,
+            "native_tool_auth_read_bytes": 0
+          }
+        }
+      },
+      "diff_work": {
+        "phases": {
+          "subsystem_diff:GET": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_diff:query": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 2025,
+            "object_hash_bytes": 361100,
+            "index_metadata_hash_bytes": 297888,
+            "definition_object_hash_bytes": 63212
+          }
+        }
+      },
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 360,
+        "accepted_cfg_input_instructions": 141,
+        "baseline_materialization_seconds": 0.3385242880031001,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 818,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.008944,
+          "platform_analysis_typed_graph_seconds": 0.002421,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 378,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 145,
+        "whole_owner_document_materialized": true
+      },
+      "control_extent_revalidation": {
+        "checked": 34,
+        "native_c_calls": 1,
+        "native_nodes": 7,
+        "native_visits": 7,
+        "packed_instruction_definitions": 7,
+        "python_source_copy_bytes": 378,
+        "refused": 0,
+        "reused": 33,
+        "revalidation_attempts": 1,
+        "seconds": 0.0059845840150956064
+      },
+      "scope": "whole_accepted_cfg_reconciliation"
+    },
+    {
+      "unrelated": 0,
+      "unrelated_storage": 32,
+      "save_seconds": 1.2363139429944567,
+      "foreground_overlap_seconds": 0.3288033760036342,
+      "diff_seconds": 0.18276645202422515,
+      "affected_routines": [
+        0
+      ],
+      "unassigned": [],
+      "propagation_work": {
+        "phases": {
+          "subsystem_save:GET": {
+            "phase_entries": 8,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_save:interpret_batch": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 675,
+            "component_view_constructions": 4,
+            "object_hash_bytes": 58838,
+            "index_metadata_hash_bytes": 57478,
+            "definition_object_hash_bytes": 1360
+          },
+          "subsystem_save:semantic_job": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "object_hash_bytes": 1023171,
+            "index_metadata_hash_bytes": 463507,
+            "definition_object_hash_bytes": 559664,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4881,
+            "index_serialized_bytes": 112102,
+            "index_file_syncs": 100,
+            "owner_metadata_serialized_bytes": 1833
+          },
+          "subsystem_save:inspect": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 1,
+            "owner_manifest_serialized_bytes": 675,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 65222,
+            "index_metadata_hash_bytes": 63516,
+            "definition_object_hash_bytes": 1706
+          },
+          "subsystem_save:interpret": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 4881,
+            "component_view_constructions": 1,
+            "object_hash_bytes": 100292,
+            "index_metadata_hash_bytes": 74881,
+            "definition_object_hash_bytes": 25411,
+            "index_serialized_bytes": 11132,
+            "index_file_syncs": 17,
+            "owner_metadata_serialized_bytes": 247
+          },
+          "subsystem_save:state": {
+            "phase_entries": 5,
+            "native_tool_auth_read_bytes": 0
+          }
+        }
+      },
+      "diff_work": {
+        "phases": {
+          "subsystem_diff:GET": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 0
+          },
+          "subsystem_diff:query": {
+            "phase_entries": 1,
+            "native_tool_auth_read_bytes": 28712688,
+            "current_snapshot_constructions": 3,
+            "owner_manifest_serialized_bytes": 2025,
+            "object_hash_bytes": 239836,
+            "index_metadata_hash_bytes": 217792,
+            "definition_object_hash_bytes": 22044
+          }
+        }
+      },
+      "ordinary_work": {
+        "accepted_cfg_input_bytes": 40,
+        "accepted_cfg_input_instructions": 13,
+        "baseline_materialization_seconds": 0.10417321001295932,
+        "copied_definition_bytes": null,
+        "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+        "decoded_instruction_visits": null,
+        "distinct_semantic_owners_reopened": 1,
+        "materialized_definition_rows": 146,
+        "native_stages": {
+          "platform_analysis_typed_flow_seconds": 0.002597,
+          "platform_analysis_typed_graph_seconds": 0.000142,
+          "queue_iterations": 0
+        },
+        "original_bytes_authenticated": 122,
+        "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+        "source_selections_replanned": 49,
+        "whole_owner_document_materialized": true
+      },
+      "control_extent_revalidation": {
+        "checked": 2,
+        "native_c_calls": 1,
+        "native_nodes": 7,
+        "native_visits": 7,
+        "packed_instruction_definitions": 7,
+        "python_source_copy_bytes": 122,
+        "refused": 0,
+        "reused": 1,
+        "revalidation_attempts": 1,
+        "seconds": 0.005076442990684882
+      },
+      "scope": "whole_accepted_cfg_reconciliation"
+    }
+  ],
+  "immutable_delta": [
+    {
+      "unrelated_keys": 0,
+      "nodes_opened": 20
+    },
+    {
+      "unrelated_keys": 128,
+      "nodes_opened": 20
+    }
+  ],
+  "assertions": {
+    "paired_delta_skips_all_unchanged_leaves": true,
+    "run_split_merge_unicode_empty_same_root": true,
+    "changed_path_corruption_refuses": true,
+    "row_delta_forbids_mapping_iteration": true,
+    "clean_effect_replacement_and_removal": true,
+    "clean_storage_declaration_removal": true,
+    "raw_disk_conflict_and_foreground_compose": true,
+    "no_original_job_discard_or_retry": true,
+    "fresh_reopen_and_exact_selective_inverse": true,
+    "native_and_vasm_frozen_proofs": "existing public caller raw/disk controls in 48-case run; no private media gate"
+  },
+  "work_instrumentation": {
+    "schema": "restore-test-scope-v1",
+    "scope": "Python I/O, codec, component and writer hooks; native visits require a separate measured producer.",
+    "request_claims": true,
+    "owner_manifest_serialized_bytes": true,
+    "owner_metadata_serialized_bytes": true,
+    "index_serialized_bytes": true,
+    "comment_code_auth_bytes": true,
+    "native_tool_auth_read_bytes": true,
+    "current_snapshot_constructions": true,
+    "component_view_constructions": true,
+    "owner_render_calls": true,
+    "source_dto_constructions": true,
+    "definition_object_hash_bytes": true,
+    "index_metadata_hash_bytes": true,
+    "tool_binding_checks": true,
+    "index_persistence": true,
+    "all_object_writes_and_durability": true,
+    "sealed_media_guard_checks": true,
+    "sealed_media_read_bytes": true,
+    "sealed_native_guard_checks": true,
+    "sealed_native_auth_read_bytes": true
+  }
+}

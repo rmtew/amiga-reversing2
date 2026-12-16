@@ -1,0 +1,47 @@
+{
+  "checks": {
+    "checkpoint_python_suite": {
+      "passed": 31,
+      "seconds": 5.13
+    },
+    "diff_check": "passed",
+    "explicit_capture": "actual native entry exercised with instruction, typed owner and unknown tail fixtures",
+    "native_suite": {
+      "classification": "previously recorded baseline; no new failures",
+      "failed": 1,
+      "failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+      "passed": 873
+    },
+    "populated_extra_tail": "ignored by original entry; reference source package unchanged",
+    "retained_v3_backend_default_callers": {
+      "deselected": 4,
+      "passed": 27,
+      "seconds": 5.07
+    },
+    "ruff": "passed"
+  },
+  "main_status": {
+    "analyser_free_complete_export": false,
+    "bounded_semantic_edit_and_removal": false,
+    "last_main_qualified_commit": "be0bd190b7e8a5fe49a26a36dbd5afaab64d9b28",
+    "new_main_run": false,
+    "new_media_gate": false
+  },
+  "opt_in_callback": "explicit additional argument; never read beyond the original IO record",
+  "opt_in_entry_point": "platform_file_definition_checkpoint_with_selection_sink_raw_path_create",
+  "original_entry_point": "platform_file_definition_checkpoint_raw_path_create",
+  "original_io_field_count": 7,
+  "original_io_layout_preserved": true,
+  "parent_commit": "aad98784",
+  "remaining": "Complete global source-definition capture and independent existing-emitter consumption, followed by fresh Main parity and the semantic edit/removal test.",
+  "schema": "definition-checkpoint-selection-api-compatibility-review-v1",
+  "source_file_sha256": {
+    "amiga_reversing/tools/definition_checkpoint.py": "0e20d7f12d201559e52595dd8d725a49f9c32943ed33b1f4ac099d9b7e59eca5",
+    "src/m68k_analysis_facts_v2.c": "48c6b392422d7893239270145ef843939f7a5a47460541b5ae4b98b624c04fa5",
+    "src/m68k_analysis_facts_v2.h": "f6245b1a4b80b27209c513d75576ecb68b04bd0dca8e34111a3c912a17541c48",
+    "src/platform_file_lib.c": "856c0140b2b06c01bf734adf34b4e9510e92d79e75e20ce92fa0d2c6ca530079",
+    "src/platform_file_lib.h": "ce0d44418421949fddc53ed59f50dfc66728c60778701ac7eaa3a62dc32a27b0",
+    "tests/test_definition_checkpoint.py": "9e9f10b2a6fb89ed90aa35949bc57bdcc02c1c78a71c146347a82c3a0553d2d5"
+  },
+  "status": "review_only_partial_architecture_proof"
+}

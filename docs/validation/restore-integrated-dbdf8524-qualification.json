@@ -1,0 +1,1147 @@
+{
+  "candidate": "dbdf8524a078d5ba4321abf0d3eb2bb7674b06b9",
+  "command": "COPPERLINE_ROM=<reviewed local Kickstart> COPPERLINE_BINARY=<reviewed local Copperline> PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt RESULT.json",
+  "compatibility": {
+    "mapping_unchanged": true,
+    "named_nodes": 74,
+    "node_set_sha256": "4b3d9b26bd6a0bb6a77ba50f69a040e41d7f20ac9a47dd01e318928f97a98244",
+    "seconds": 45.76900187099818,
+    "status": "pass",
+    "test_counts": {
+      "pass": 159
+    }
+  },
+  "disk_scale": [
+    {
+      "admission_seconds": 0.9202146140160039,
+      "browse_seconds": 0.13551259398809634,
+      "cold_reopen_seconds": 0.20869159197900444,
+      "durable_seconds": 0.527181648008991,
+      "export_seconds": 0.4409926620137412,
+      "forbidden_replay_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "foreground_seconds": 0.1772650660132058,
+      "fresh_inverse": true,
+      "media_bytes": 1802240,
+      "mode": "owners",
+      "publication_work": {
+        "exclusive_lock_held_seconds": 0.0850339779863134,
+        "exclusive_lock_wait_seconds": 8.83979955688119e-05,
+        "image_hash_bytes_under_lock": 1802240,
+        "native_tool_auth_read_bytes_under_lock": 14410168,
+        "object_hash_bytes_under_lock": 195964,
+        "owner_manifest_serialized_bytes_under_lock": 3405,
+        "project_validation_serialized_bytes_under_lock": 556
+      },
+      "unrelated_owners": 0,
+      "unrelated_owners_preserved": true
+    },
+    {
+      "admission_seconds": 1.2369002119812649,
+      "browse_seconds": 0.13206738801090978,
+      "cold_reopen_seconds": 0.23221893000300042,
+      "durable_seconds": 0.5676901569822803,
+      "export_seconds": 1.0179357310116757,
+      "forbidden_replay_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "foreground_seconds": 0.15919659499195404,
+      "fresh_inverse": true,
+      "media_bytes": 1802240,
+      "mode": "owners",
+      "publication_work": {
+        "exclusive_lock_held_seconds": 0.10737295498256572,
+        "exclusive_lock_wait_seconds": 6.892302189953625e-05,
+        "image_hash_bytes_under_lock": 1802240,
+        "native_tool_auth_read_bytes_under_lock": 14410168,
+        "object_hash_bytes_under_lock": 195964,
+        "owner_manifest_serialized_bytes_under_lock": 3405,
+        "project_validation_serialized_bytes_under_lock": 556
+      },
+      "unrelated_owners": 8,
+      "unrelated_owners_preserved": true
+    },
+    {
+      "admission_seconds": 2.536012241995195,
+      "browse_seconds": 0.15588491299422458,
+      "cold_reopen_seconds": 0.2436842470197007,
+      "durable_seconds": 0.6106443799799308,
+      "export_seconds": 3.010626766976202,
+      "forbidden_replay_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "foreground_seconds": 0.1555010599840898,
+      "fresh_inverse": true,
+      "media_bytes": 1802240,
+      "mode": "owners",
+      "publication_work": {
+        "exclusive_lock_held_seconds": 0.08960608500638045,
+        "exclusive_lock_wait_seconds": 5.579399294219911e-05,
+        "image_hash_bytes_under_lock": 1802240,
+        "native_tool_auth_read_bytes_under_lock": 14410168,
+        "object_hash_bytes_under_lock": 195966,
+        "owner_manifest_serialized_bytes_under_lock": 3405,
+        "project_validation_serialized_bytes_under_lock": 556
+      },
+      "unrelated_owners": 32,
+      "unrelated_owners_preserved": true
+    },
+    {
+      "admission_seconds": 0.8796009109937586,
+      "browse_seconds": 0.12710631202207878,
+      "cold_reopen_seconds": 0.20513304800260812,
+      "durable_seconds": 0.5991788289975375,
+      "export_seconds": 0.4100953619927168,
+      "forbidden_replay_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "foreground_seconds": 0.1467736249906011,
+      "fresh_inverse": true,
+      "media_bytes": 2703360,
+      "mode": "media",
+      "publication_work": {
+        "exclusive_lock_held_seconds": 0.11336933099664748,
+        "exclusive_lock_wait_seconds": 6.427400512620807e-05,
+        "image_hash_bytes_under_lock": 2703360,
+        "native_tool_auth_read_bytes_under_lock": 14410168,
+        "object_hash_bytes_under_lock": 195966,
+        "owner_manifest_serialized_bytes_under_lock": 3405,
+        "project_validation_serialized_bytes_under_lock": 556
+      },
+      "unrelated_owners": 0,
+      "unrelated_owners_preserved": true
+    },
+    {
+      "admission_seconds": 1.051104768004734,
+      "browse_seconds": 0.13355361798312515,
+      "cold_reopen_seconds": 0.21167962197796442,
+      "durable_seconds": 0.5402693320065737,
+      "export_seconds": 0.4145320469979197,
+      "forbidden_replay_work": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "foreground_seconds": 0.20112263900227845,
+      "fresh_inverse": true,
+      "media_bytes": 4505600,
+      "mode": "media",
+      "publication_work": {
+        "exclusive_lock_held_seconds": 0.07872886001132429,
+        "exclusive_lock_wait_seconds": 4.802597686648369e-05,
+        "image_hash_bytes_under_lock": 4505600,
+        "native_tool_auth_read_bytes_under_lock": 14410168,
+        "object_hash_bytes_under_lock": 195966,
+        "owner_manifest_serialized_bytes_under_lock": 3405,
+        "project_validation_serialized_bytes_under_lock": 556
+      },
+      "unrelated_owners": 0,
+      "unrelated_owners_preserved": true
+    }
+  ],
+  "full_result_canonical_sha256": "0025611b30eaecfe5588cb82aaa509673196a7545cc0aaee96418b3e9533468d",
+  "full_result_file_sha256": "272fa260af25fffe1f0e4a29d6b9de7f7e5b31d5b4865ed2b90165b7ff2ee1a9",
+  "inventory_red": {
+    "changed_catalog_definitions": [
+      "target.function_summary.add"
+    ],
+    "classification": "harness catalog identity drift; explicit import schema introduced in candidate, contract unchanged",
+    "scoped_catalog_errors": [],
+    "unmapped_target_commands": []
+  },
+  "latency_failures": [
+    {
+      "budget": 0.25,
+      "case": "rename",
+      "classification": "reproduced product latency miss",
+      "command_ids": [
+        "label.rename"
+      ],
+      "minimum_samples": 1,
+      "name": "rename_save",
+      "operation": "interpret",
+      "qualified_by_correctness": true,
+      "sample_field": "durable_seconds",
+      "samples_seconds": [
+        0.5522214969969355,
+        0.5372089190059341,
+        0.4302751389914192
+      ],
+      "status": "over_budget"
+    },
+    {
+      "budget": 0.25,
+      "case": "retained_local_scope_plans",
+      "classification": "reproduced product latency miss",
+      "minimum_samples": 3,
+      "name": "local_scope_plan_foreground",
+      "operation": "plan_local_scopes",
+      "qualified_by_correctness": true,
+      "samples_seconds": [
+        0.1455508820072282,
+        0.13811722700484097,
+        0.2546517869923264,
+        0.13721684401389211,
+        0.1536963100079447,
+        0.1452788139868062,
+        0.2719066530116834
+      ],
+      "status": "over_budget"
+    }
+  ],
+  "live_scoped_diff": [
+    {
+      "background_outcome": "accepted",
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.1707707070163451,
+      "diff_work": {
+        "index_node_lookups": 1010,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 184762,
+        "object_json_bytes_parsed": 84867
+      },
+      "discarded_work": 0,
+      "foreground_browse_seconds": 0.12502580898581073,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.6996867489942815,
+      "missing_change_negative_control": true,
+      "mode": "raw",
+      "oracle": {
+        "affected_routines": [
+          6,
+          12
+        ],
+        "operands": [
+          {
+            "after": "Pair_updated",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          },
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_updated"
+            },
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "overlapping_control": false,
+      "retried_work": 0,
+      "semantic_work": {
+        "copied_definition_bytes": 3621,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 6,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "unrelated_code": 0,
+      "unrelated_owners": 0,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 0.6996881550003309
+    },
+    {
+      "background_outcome": "accepted",
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.16973980399779975,
+      "diff_work": {
+        "index_node_lookups": 1066,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 209596,
+        "object_json_bytes_parsed": 97275
+      },
+      "discarded_work": 0,
+      "foreground_browse_seconds": 0.11797427799319848,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 1.436760554992361,
+      "missing_change_negative_control": true,
+      "mode": "raw",
+      "oracle": {
+        "affected_routines": [
+          6,
+          12
+        ],
+        "operands": [
+          {
+            "after": "Pair_updated",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          },
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_updated"
+            },
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "overlapping_control": false,
+      "retried_work": 0,
+      "semantic_work": {
+        "copied_definition_bytes": 3621,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 6,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "unrelated_code": 64,
+      "unrelated_owners": 0,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 1.4367615959781688
+    },
+    {
+      "background_outcome": "accepted",
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.1651529369992204,
+      "diff_work": {
+        "index_node_lookups": 1016,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 188902,
+        "object_json_bytes_parsed": 86935
+      },
+      "discarded_work": 0,
+      "foreground_browse_seconds": 0.11855195098905824,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.7367102819844149,
+      "missing_change_negative_control": true,
+      "mode": "raw",
+      "oracle": {
+        "affected_routines": [
+          6,
+          12
+        ],
+        "operands": [
+          {
+            "after": "Pair_updated",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          },
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_updated"
+            },
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "overlapping_control": false,
+      "retried_work": 0,
+      "semantic_work": {
+        "copied_definition_bytes": 3621,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 6,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "unrelated_code": 0,
+      "unrelated_owners": 0,
+      "unrelated_types": 16,
+      "useful_overlap_seconds": 0.7367106339952443
+    },
+    {
+      "background_outcome": "accepted",
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.17703080701176077,
+      "diff_work": {
+        "index_node_lookups": 1130,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 212956,
+        "object_json_bytes_parsed": 96814
+      },
+      "discarded_work": 0,
+      "foreground_browse_seconds": 0.11728186201071367,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.7365847760229371,
+      "missing_change_negative_control": true,
+      "mode": "disk",
+      "oracle": {
+        "affected_routines": [
+          6,
+          12
+        ],
+        "operands": [
+          {
+            "after": "Pair_updated",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          },
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_updated"
+            },
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "overlapping_control": false,
+      "retried_work": 0,
+      "semantic_work": {
+        "copied_definition_bytes": 3621,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 6,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "unrelated_code": 0,
+      "unrelated_owners": 0,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 0.7365851340000518
+    },
+    {
+      "background_outcome": "accepted",
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.19024272199021652,
+      "diff_work": {
+        "index_node_lookups": 1130,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 212956,
+        "object_json_bytes_parsed": 96814
+      },
+      "discarded_work": 0,
+      "foreground_browse_seconds": 0.1322239450237248,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.7487355580087751,
+      "missing_change_negative_control": true,
+      "mode": "disk",
+      "oracle": {
+        "affected_routines": [
+          6,
+          12
+        ],
+        "operands": [
+          {
+            "after": "Pair_updated",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          },
+          {
+            "after": "Other_extra",
+            "before": null,
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 12
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_updated"
+            },
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 12,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "overlapping_control": false,
+      "retried_work": 0,
+      "semantic_work": {
+        "copied_definition_bytes": 3621,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 6,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "unrelated_code": 0,
+      "unrelated_owners": 8,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 0.7487358970101923
+    },
+    {
+      "background_outcome": "conflict",
+      "diff_full_snapshot_calls": 0,
+      "diff_seconds": 0.19492309499764815,
+      "diff_work": {
+        "index_node_lookups": 596,
+        "native_tool_auth_read_bytes": 28820336,
+        "object_hash_bytes": 147056,
+        "object_json_bytes_parsed": 68689
+      },
+      "discarded_work": 1,
+      "foreground_browse_seconds": 0.13413190399296582,
+      "foreground_completed_before_release": true,
+      "foreground_durable_seconds": 0.7316424029995687,
+      "missing_change_negative_control": true,
+      "mode": "raw",
+      "oracle": {
+        "affected_routines": [
+          6
+        ],
+        "operands": [
+          {
+            "after": "Other_extra",
+            "before": "Pair_second",
+            "operand_index": 0,
+            "section_index": 0,
+            "source_offset": 6
+          }
+        ],
+        "references": {
+          "added": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Other_extra"
+            }
+          ],
+          "removed": [
+            {
+              "operand_index": 0,
+              "physical_target": null,
+              "section_index": 0,
+              "source_offset": 6,
+              "symbol": "Pair_second"
+            }
+          ]
+        }
+      },
+      "overlapping_control": true,
+      "retried_work": 0,
+      "semantic_work": {
+        "copied_definition_bytes": 3621,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 6,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "unrelated_code": 0,
+      "unrelated_owners": 0,
+      "unrelated_types": 0,
+      "useful_overlap_seconds": 0.731642770988401
+    }
+  ],
+  "machine_preflight": {
+    "errors": [],
+    "inputs": {
+      "boot_rom": {
+        "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+        "size": 524288
+      },
+      "executable": {
+        "sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+        "size": 99123512
+      }
+    },
+    "status": "available"
+  },
+  "next_ranked": [
+    {
+      "blocker": "Raw scoped-diff authenticated work grows with unrelated routing nodes",
+      "next": "Existing index encoding cut documented in audit: certify stable routing geometry without another index or relaxed counters. No duplicate exact-object read remains to remove.",
+      "rank": 1,
+      "reason": "Clear fixed-touch product work failure despite sub-250-ms stopwatch values."
+    },
+    {
+      "blocker": "Mutable-path whole-image/tool validation under exclusive publication lock",
+      "next": "Qualify the explicitly approved pinned authority workflow under a reviewed contract; preserve mutable fallback and its honest red. No watcher or pre-lock hash substitute.",
+      "rank": 2,
+      "reason": "Exact mutable-source currency requires validation; changing authority silently is prohibited."
+    },
+    {
+      "blocker": "Remaining semantic closure and global qualification",
+      "next": "One-hop declared register import uses whole affected owners; typed/memory/alias/recursive call contracts and arbitrary SCCs remain conservative. Extend only a demonstrated reconstruction workflow.",
+      "rank": 3,
+      "reason": "Do not infer broad semantic coverage from byte exactness or two-owner register fixture."
+    },
+    {
+      "blocker": "Rename and local-scope foreground misses",
+      "next": "Matched shared session/authority stage profiles before further implementation; preserve full request and durable clocks.",
+      "rank": 4,
+      "reason": "Rename 430\u2013552 ms and two local-plan samples 255/272 ms exceed unchanged 250-ms gate."
+    },
+    {
+      "blocker": "Stale catalog/retained assertion bindings",
+      "next": "Focused contract-mapping controls using actual dedicated normal-route effects, preserving this run and expected failure first; review contract evolution separately.",
+      "rank": 5,
+      "reason": "No threshold/coverage changes or green-by-exclusion in this qualification."
+    }
+  ],
+  "pin": {
+    "contract_sha256": "89abc1e37b8ef10eaf2d1442aab7541bda1a5e8ef06c13916e86b7f66a1f85ec",
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "native_backend_identity_stable": true,
+    "native_backend_sha256": "11e59b3f1ea3d51ccf1f2b978876dc625fe25f51426e544fd96bd025e76cc7b1",
+    "qualification_files_count": 570,
+    "qualification_files_sha256": "ee87c28f62f37e8d08c753434871c1b7e0d9e309c1074ceecc7d9362cf788f40",
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "prerequisites_or_unexecuted": [],
+  "preserved_boundaries": [
+    "No integrated rerun, native rebuild, compatibility fixture changes or tactical production fix.",
+    "Byte rebuild checks and semantic oracle/evidence coverage are distinct.",
+    "One-hop independent full media oracle was on the first green frozen revision recorded in restore-canonical-callable-qualification.json; this integrated run does not relabel that receipt.",
+    "No private media/pilot, input authority/default/main/target/Pandora change or merge."
+  ],
+  "process_accounting": {
+    "additional_full_media_runs": 0,
+    "compatibility_seconds": 45.76900187099818,
+    "fixture_repairs": 0,
+    "full_runs": 1,
+    "native_builds": 0,
+    "note": "Single unchanged harness run includes its existing public frozen rebuild/probe cases; no separate oracle or timing replay commissioned.",
+    "one_time_admission_seconds_sum": 25.949399277189514,
+    "production_changes": 0,
+    "scenario_seconds_sum": 973.3561328780779,
+    "static_inventory_seconds": 0.3677272880158853,
+    "total_seconds": 1022.2192265049962
+  },
+  "qualification": {
+    "gates": {
+      "correctness_status": "fail",
+      "entry_point_status": "pass",
+      "inventory_status": "fail",
+      "latency_status": "fail",
+      "retained_coverage_status": "fail"
+    },
+    "release_qualified": false,
+    "scenario_counts": {
+      "fail": 2,
+      "pass": 50
+    },
+    "scope": "Public synthetic normal-entry and compatibility qualification; not private real-media pilot, global semantic coverage or cutover.",
+    "status": "fail"
+  },
+  "red_scenarios": [
+    {
+      "classification": "reproduced product work defect",
+      "id": "disk_work_scale",
+      "reason": "ContractFailure: disk ordinary work scales with unrelated input"
+    },
+    {
+      "classification": "reproduced product work defect",
+      "id": "live_working_session",
+      "reason": "ContractFailure: combined live working session remains unqualified"
+    }
+  ],
+  "retained_coverage_red": {
+    "checklist_counts": {
+      "not_yet_proven": 0,
+      "out_of_scope": 30,
+      "proven_on_replacement": 118,
+      "retired": 0
+    },
+    "classification": "stale harness evidence bindings, not credited green; dedicated normal effects exist but frozen assertions target old placeholder scenario",
+    "contract_changed": false,
+    "existing_effect_evidence": {
+      "authored_predicate_review": "pass",
+      "machine_probe_disk": "pass",
+      "machine_probe_raw": "pass",
+      "native_evidence_operations": "pass"
+    },
+    "groups": [
+      {
+        "assertions": {
+          "qualified_family_effect.operation:behaviour": false
+        },
+        "case": "retained_scoped_routes",
+        "effect_witness": false,
+        "id": "operations:behaviour",
+        "missing_routes": [
+          "behaviour"
+        ],
+        "routes": {
+          "behaviour": false
+        },
+        "status": "fail"
+      },
+      {
+        "assertions": {
+          "qualified_family_effect.operation:probe": false
+        },
+        "case": "retained_scoped_routes",
+        "effect_witness": false,
+        "id": "operations:probe",
+        "missing_routes": [
+          "probe"
+        ],
+        "routes": {
+          "probe": false
+        },
+        "status": "fail"
+      }
+    ]
+  },
+  "review_branch": "review/flat-definition-checkpoint",
+  "scenarios": [
+    {
+      "correctness": "pass",
+      "id": "references",
+      "latency": "pass",
+      "total_seconds": 4.5463753000076395
+    },
+    {
+      "correctness": "pass",
+      "id": "rename",
+      "latency": "fail",
+      "total_seconds": 11.508803575008642
+    },
+    {
+      "correctness": "pass",
+      "id": "comments",
+      "latency": "pass",
+      "total_seconds": 3.033102752000559
+    },
+    {
+      "correctness": "pass",
+      "id": "types_create_change_remove",
+      "latency": "pass",
+      "total_seconds": 22.451921086991206
+    },
+    {
+      "correctness": "pass",
+      "id": "layouts_create_change_remove",
+      "latency": "pass",
+      "total_seconds": 8.234305270016193
+    },
+    {
+      "correctness": "pass",
+      "id": "record_binding",
+      "latency": "pass",
+      "total_seconds": 13.234607950987993
+    },
+    {
+      "correctness": "pass",
+      "id": "code_data_decisions",
+      "latency": "pass",
+      "total_seconds": 8.89220466199913
+    },
+    {
+      "correctness": "pass",
+      "id": "callers_shared_storage",
+      "latency": "pass",
+      "total_seconds": 30.720040166022955
+    },
+    {
+      "correctness": "pass",
+      "id": "durable_undo_reopen",
+      "latency": "pass",
+      "total_seconds": 4.612231637991499
+    },
+    {
+      "correctness": "pass",
+      "id": "concurrent_unrelated",
+      "latency": "pass",
+      "total_seconds": 4.114986568980385
+    },
+    {
+      "correctness": "pass",
+      "id": "concurrent_conflict",
+      "latency": "pass",
+      "total_seconds": 7.336694899015129
+    },
+    {
+      "correctness": "pass",
+      "id": "frozen_verification_overlap",
+      "latency": "pass",
+      "total_seconds": 3.2709071630088147
+    },
+    {
+      "correctness": "pass",
+      "id": "disk_set_replacement",
+      "latency": "pass",
+      "total_seconds": 13.06235828102217
+    },
+    {
+      "correctness": "pass",
+      "id": "concurrent_semantic_independent",
+      "latency": "pass",
+      "total_seconds": 19.348718749999534
+    },
+    {
+      "correctness": "pass",
+      "id": "data_definition_lifecycle",
+      "latency": "pass",
+      "total_seconds": 22.45910231801099
+    },
+    {
+      "correctness": "pass",
+      "id": "indirect_dependency_refusal",
+      "latency": "pass",
+      "total_seconds": 3.378824876010185
+    },
+    {
+      "correctness": "pass",
+      "id": "code_label_lifecycle",
+      "latency": "pass",
+      "total_seconds": 6.914588316023583
+    },
+    {
+      "correctness": "pass",
+      "id": "shared_code_reachability",
+      "latency": "pass",
+      "total_seconds": 16.189627916988684
+    },
+    {
+      "correctness": "pass",
+      "id": "ordinary_work_scale",
+      "latency": "pass",
+      "total_seconds": 58.318136407993734
+    },
+    {
+      "correctness": "fail",
+      "id": "disk_work_scale",
+      "latency": "not_qualified",
+      "total_seconds": 50.82777028498822
+    },
+    {
+      "correctness": "pass",
+      "id": "disk_data_owner",
+      "latency": "pass",
+      "total_seconds": 5.409282314998563
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_equates",
+      "latency": "pass",
+      "total_seconds": 19.98739446498803
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_rsset",
+      "latency": "pass",
+      "total_seconds": 15.18437768999138
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_layout_metadata",
+      "latency": "pass",
+      "total_seconds": 9.198345906013856
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_element_reference",
+      "latency": "pass",
+      "total_seconds": 6.909177399997134
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_execution_views",
+      "latency": "pass",
+      "total_seconds": 13.245222369994735
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_observation_views",
+      "latency": "pass",
+      "total_seconds": 11.620612649974646
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_runtime_ranges",
+      "latency": "pass",
+      "total_seconds": 6.851264230004745
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_memory_regions",
+      "latency": "pass",
+      "total_seconds": 7.18490427499637
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_hardware_inputs",
+      "latency": "pass",
+      "total_seconds": 5.264379397005541
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_source_assets",
+      "latency": "pass",
+      "total_seconds": 3.9826081260107458
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_output_policy",
+      "latency": "pass",
+      "total_seconds": 5.445786386990221
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_scoped_routes",
+      "latency": "pass",
+      "total_seconds": 8.26066651198198
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_member_input",
+      "latency": "pass",
+      "total_seconds": 1.9365644579811487
+    },
+    {
+      "correctness": "fail",
+      "id": "live_working_session",
+      "latency": "not_qualified",
+      "total_seconds": 37.98457560501993
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_seed_primitives",
+      "latency": "pass",
+      "total_seconds": 52.92688612098573
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_export_transport",
+      "latency": "pass",
+      "total_seconds": 3.7174916660005692
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_record_ranges",
+      "latency": "pass",
+      "total_seconds": 30.04873832000885
+    },
+    {
+      "correctness": "pass",
+      "id": "disk_record_ranges",
+      "latency": "pass",
+      "total_seconds": 42.22780247600167
+    },
+    {
+      "correctness": "pass",
+      "id": "portable_review_notes",
+      "latency": "pass",
+      "total_seconds": 31.342915571003687
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_string_selections",
+      "latency": "pass",
+      "total_seconds": 54.43554430900258
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_asset_pointer_selections",
+      "latency": "pass",
+      "total_seconds": 132.26889993200894
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_code_selections",
+      "latency": "pass",
+      "total_seconds": 32.356726794008864
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_atomic_reviews",
+      "latency": "pass",
+      "total_seconds": 25.063378531020135
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_local_scope_plans",
+      "latency": "fail",
+      "total_seconds": 15.372133847005898
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_frozen_build",
+      "latency": "pass",
+      "total_seconds": 8.111614149995148
+    },
+    {
+      "correctness": "pass",
+      "id": "retained_allocation_plan",
+      "latency": "pass",
+      "total_seconds": 11.73137981200125
+    },
+    {
+      "correctness": "pass",
+      "id": "native_evidence_operations",
+      "latency": "pass",
+      "total_seconds": 16.00434625399066
+    },
+    {
+      "correctness": "pass",
+      "id": "legacy_publication_consumers",
+      "latency": "pass",
+      "total_seconds": 20.63148952598567
+    },
+    {
+      "correctness": "pass",
+      "id": "authored_predicate_review",
+      "latency": "pass",
+      "total_seconds": 8.785477445024299
+    },
+    {
+      "correctness": "pass",
+      "id": "machine_probe_raw",
+      "latency": "pass",
+      "total_seconds": 9.848149733006721
+    },
+    {
+      "correctness": "pass",
+      "id": "machine_probe_disk",
+      "latency": "pass",
+      "total_seconds": 7.562688422010979
+    }
+  ],
+  "schema": "restore-integrated-candidate-qualification-v1"
+}

@@ -1,0 +1,198 @@
+{
+  "schema": "restore-current-definition-session-review-v1",
+  "parent_commit": "c0d0891c5358eee5f90c6b86efc971f17ef773a3",
+  "scope": {
+    "review_only": true,
+    "production_main_defaults_targets_changed": false,
+    "native_backend_changed": false,
+    "original_payloads_generated_sources_or_captures_committed": false
+  },
+  "subject": {
+    "member": "main",
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "backend_sha256": "2c14ec67960a3d709fccf3916c3c41bb9d8935ebc64e0bce8fa9901713601696",
+    "current_baseline_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+    "new_Main_admissions": 0,
+    "ordinary_Main_whole_member_analysis_runs": 0,
+    "ordinary_Main_source_plans": 0
+  },
+  "coherent_session": {
+    "route": "existing definition_edit_session JSON-lines client, fresh process for each session",
+    "chain": "Browse AudioUpdateVoice direct call at source $57BC0, AudioUpdatePeriodModulation root $57CA4 and instrument consumer $57CCE. Repeat three times. Add/read/replace a scoped annotation. Toggle nominal input role subsets A3, none, A2; inspect both actual consumers and the annotation after each save. Reset, remove annotation, repeat a warm disable/reset, refuse adjacent unqualified caller, verify the original typed view remains usable.",
+    "commands_per_session": 33,
+    "successful_role_commands_per_session": 6,
+    "all_33_returned_revisions_equal_across_runs": true,
+    "timings": {
+      "before": {
+        "commands": 33,
+        "cold_ready_seconds": 0.397396105050575,
+        "sum_request_wall_seconds": 15.127561838016845,
+        "durable_role_commands_seconds": {
+          "min": 1.661269887990784,
+          "median": 2.1730866304715164,
+          "max": 2.7353678990039043
+        },
+        "views_seconds": {
+          "min": 0.03444325301097706,
+          "median": 0.04022253805305809,
+          "max": 0.16362606699112803
+        },
+        "annotations_seconds": {
+          "min": 0.17996997601585463,
+          "median": 0.19108743098331615,
+          "max": 0.3071400200133212
+        },
+        "exact_inverse": true,
+        "command_input_and_revision_trace_sha256": "59c6eb78b30d05b2afd3f4b6c6efdcfa7c4592e0501b27539c54af8b03b214b3",
+        "adjacent_caller_refusal": {
+          "error": "routine requires unique already accepted input roles",
+          "seconds": 0.22405466897180304
+        }
+      },
+      "after": {
+        "commands": 33,
+        "cold_ready_seconds": 0.3241406219894998,
+        "sum_request_wall_seconds": 11.477996613888536,
+        "durable_role_commands_seconds": {
+          "min": 1.2646447980077937,
+          "median": 1.5134335070033558,
+          "max": 2.057701632962562
+        },
+        "views_seconds": {
+          "min": 0.03006598196225241,
+          "median": 0.041942301962990314,
+          "max": 0.13508353603538126
+        },
+        "annotations_seconds": {
+          "min": 0.1896410890039988,
+          "median": 0.20269312197342515,
+          "max": 0.24687242100480944
+        },
+        "exact_inverse": true,
+        "command_input_and_revision_trace_sha256": "59c6eb78b30d05b2afd3f4b6c6efdcfa7c4592e0501b27539c54af8b03b214b3",
+        "adjacent_caller_refusal": {
+          "error": "routine requires unique already accepted input roles",
+          "seconds": 0.3164119570283219
+        }
+      },
+      "final": {
+        "commands": 33,
+        "cold_ready_seconds": 0.42953165399376303,
+        "sum_request_wall_seconds": 17.10842131805839,
+        "durable_role_commands_seconds": {
+          "min": 1.3309831639635377,
+          "median": 2.1334830900013912,
+          "max": 3.766476783028338
+        },
+        "views_seconds": {
+          "min": 0.038068464025855064,
+          "median": 0.05333645100472495,
+          "max": 0.13918681599898264
+        },
+        "annotations_seconds": {
+          "min": 0.29349421500228345,
+          "median": 0.30980552901746705,
+          "max": 0.4170334190130234
+        },
+        "exact_inverse": true,
+        "command_input_and_revision_trace_sha256": "59c6eb78b30d05b2afd3f4b6c6efdcfa7c4592e0501b27539c54af8b03b214b3",
+        "adjacent_caller_refusal": {
+          "error": "routine requires unique already accepted input roles",
+          "seconds": 0.1416388300131075
+        }
+      },
+      "reused": {
+        "commands": 33,
+        "cold_ready_seconds": 0.40697257098509,
+        "sum_request_wall_seconds": 13.445887807174586,
+        "durable_role_commands_seconds": {
+          "min": 0.7209658169886097,
+          "median": 1.441449184465455,
+          "max": 3.7999467619811185
+        },
+        "views_seconds": {
+          "min": 0.03391874901717529,
+          "median": 0.06376013596309349,
+          "max": 0.16212529700715095
+        },
+        "annotations_seconds": {
+          "min": 0.23218951397575438,
+          "median": 0.3751510580186732,
+          "max": 0.47884724399773404
+        },
+        "exact_inverse": true,
+        "command_input_and_revision_trace_sha256": "59c6eb78b30d05b2afd3f4b6c6efdcfa7c4592e0501b27539c54af8b03b214b3",
+        "adjacent_caller_refusal": {
+          "error": "routine requires unique already accepted input roles",
+          "seconds": 0.13088393001817167
+        }
+      }
+    },
+    "interpretation": "These are full unprofiled request/response wall times on the same machine, exact original/checkpoint/backend and command sequence. Host/file scheduling varied substantially: the intermediate session improved, the subsequent final session slowed, and the last session still has a 3.80 s first-save outlier. Do not claim a uniformly instant workflow or a controlled overall speedup. No native/Main admission was hidden in any session."
+  },
+  "fresh_eyes_findings": [
+    {
+      "finding": "Interior register-input declarations were not checked by the local source-role writer. Importing only root roles can omit a distinct interior contract even when baseline field spellings happen to match.",
+      "fix": "Refuse an interior entry_register_seed before any native candidate work. Wider handling remains unsupported.",
+      "control": "New full-migration synthetic fixture has matching Cell roles at root and interior offset 6. Against pinned parent preflight it reached the deliberately blocked native boundary; after the fix it refuses before that boundary with unchanged HEAD. No claim that a bad release output was produced."
+    },
+    {
+      "finding": "Read-only ownership checks deep-copied all 107,848 Main facts plus other flat catalog rows. The expression table was also copied multiple times within one request.",
+      "fix": "Private read-only row iteration through the same authenticated immutable components; retain complete/unique ordinal checks. Public value() still deep-copies. Reconcile one request-local expression table instead of recopying it.",
+      "measured_profile": {
+        "before_total_instrumented_seconds": 8.821,
+        "after_total_instrumented_seconds": 4.011,
+        "before_deepcopy_cumulative_seconds": 5.552,
+        "after_deepcopy_cumulative_seconds": 0.666,
+        "before_deepcopy_calls_including_recursive": 5875633,
+        "after_deepcopy_calls_including_recursive": 401820,
+        "before_value_calls": 11,
+        "after_value_calls": 3,
+        "before_control_preflight_seconds": 6.046,
+        "after_control_preflight_seconds": 1.506
+      },
+      "profile_limit": "cProfile magnifies call-heavy work; these are like-input instrumented observations, not normal client latency. The cold JSON parse stage remained about 1.1 s under profiling. No proof or authentication was removed."
+    },
+    {
+      "finding": "Every successful annotation/routine save discarded the reader's already-parsed unchanged components.",
+      "fix": "Successor readers retain only buffers referenced by identical SHA-256 and size descriptors in both immutable manifests. They own separate lookup dictionaries; changed/unreferenced components are dropped. This is reuse of the existing JSON reader, not a persisted cache, analysis database or native arena.",
+      "controls": [
+        "Old view stays exact after new typing; changed source page is read independently",
+        "Public values are detached copies; private flat rows are protected at the top level",
+        "Fact buffer identity survives typing and annotations only when descriptor matches",
+        "Tampering a reused on-disk component still refuses before mutation",
+        "Every writer/export retains fresh original, tool, component and stale-parent authentication"
+      ]
+    },
+    {
+      "finding": "Multiple disjoint routine transforms retain global expression ordering dependencies. Arbitrary non-LIFO undo is not qualified.",
+      "fix": "Keep conservative refusal but explain that undoing later source views can restore the prior expression identity without readmission.",
+      "control": "Two independently admitted synthetic routines: earlier undo refuses, later undo returns exact first-transform revision, earlier undo then returns exact baseline. No admission is needed for that recovery."
+    }
+  ],
+  "reviewed_limits": {
+    "usable": "Current-definition cold browse, repeated bounded rendered lookup, lexical add/replace/remove, scalar routine source-role subsets, durable save/fresh readback/exact inverse, concurrent-annotation refusal/refresh and authenticated immutable parsed-row reuse.",
+    "still_experimental": "No arbitrary new record/layout, call-dependent or shared-memory/alias edit is admitted by this source-only routine lane. The adjacent real AudioUpdateVoice caller refuses quickly for missing independent accepted input roles; this does not prove its call/effect closure. Existing wider owner work can still require slow explicit preparation/fallback.",
+    "not_a_global_seed_change": "source_routine_inputs owns local operand interpretation, not legacy global input policy or global value/alias/diagnostic facts.",
+    "remaining_waits": "First-use component hydration, authentication, source/expression reconciliation and durable publication remain. The shared native routine solve stays bounded at 17 nodes; no whole-Main solver is run by these commands.",
+    "no_release_claim": "No emitter/native backend or final source definitions changed. All session revision identities match the prior exact subject. Prior regional clean/native/vasm proof is retained, not rerun or promoted into disk/runtime evidence."
+  },
+  "tests": {
+    "focused_python_passes": 106,
+    "focused_python_seconds": 56.08,
+    "ruff_and_diff_check": "passed",
+    "new_controls": [
+      "interior input refusal before native",
+      "readonly row equivalence/public-copy isolation/ordinal rejection",
+      "multi-routine reverse-order exact undo",
+      "unchanged-buffer reuse and unreferenced-buffer dropping",
+      "reused-buffer tamper refusal/old-reader stability"
+    ],
+    "native": "Not rerun: native backend unchanged at pinned identity. Prior exact-engine receipt records 902 passes and known copied-range baseline failure; no new native pass claim.",
+    "not_run": "No Main admission, full Main export, assembly or media gate, emulator, target export, merge or default switch. Synthetic clean controls use ordinary native admission; original media remains private."
+  },
+  "exploratory_retry": "A private profiler script was initially named profile.py and shadowed the Python standard library. It failed before mutation; HEAD was checked unchanged and the script renamed. The failed interior guard control is intentional and reproduced on the pinned parent."
+}

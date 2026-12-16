@@ -1,0 +1,275 @@
+{
+  "schema": "restore-a2-return-next-update-context-review-v1",
+  "parent_commit": "fb2802cb3f89084d45608f539aa2dbe0e13630da",
+  "backend_sha256": "c6473d22153f3fea5371859a3bee301e0daee3d7a55314029bebd99adb6dc59a",
+  "input": {
+    "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "size": 489472
+  },
+  "scope": "Review-only evidence/fixture qualification. No new runtime, admission, source save, render or release gate. Existing current-definition and target state are unchanged.",
+  "retained_original_run": {
+    "published_evidence": "docs/analysis/foft-natural-startup-terminal.json",
+    "private_receipt_sha256": "d995a6bdd21d55b7f8af5526b594fda0ce301841466a0ecc964906b15db31253",
+    "retained_receipt_hash_rechecked": true,
+    "source_revision": "20621bfa1a7e5b83a8a09975d30a88171e0496ba43d87edccc533267fa478a35",
+    "runtime_release": "1.0.0",
+    "guest_memory_writes": 0,
+    "guest_register_writes": 0,
+    "observations": [
+      {
+        "phase": "startup_voice_entry",
+        "runtime_pc": 361088,
+        "source_offset": 359040,
+        "cck": 744403989,
+        "frame": 10477,
+        "retired_instructions": 123144292,
+        "selected_registers": {
+          "a0": 364780,
+          "a1": 361054,
+          "a2": 14676128,
+          "a3": 362402
+        },
+        "physical_cell": {
+          "address": 361084,
+          "width": 4,
+          "value": 364780
+        },
+        "header": {
+          "runtime_span": [
+            364780,
+            364808
+          ],
+          "source_span": [
+            362732,
+            362760
+          ],
+          "sha256": "5ea02157dfdb080b05bcd43f014c8032a0164f1b3d4a9eb65e3a32f90273c169",
+          "original_source_exact": true
+        }
+      },
+      {
+        "phase": "startup_sample_programmed",
+        "runtime_pc": 361132,
+        "source_offset": 359084,
+        "cck": 744404071,
+        "frame": 10477,
+        "retired_instructions": 123144303,
+        "selected_registers": {
+          "a0": 364780,
+          "a1": 361054,
+          "a2": 14676176,
+          "a3": 366978
+        },
+        "physical_cell": {
+          "address": 361084,
+          "width": 4,
+          "value": 364780
+        },
+        "header": {
+          "runtime_span": [
+            364780,
+            364808
+          ],
+          "source_span": [
+            362732,
+            362760
+          ],
+          "sha256": "5ea02157dfdb080b05bcd43f014c8032a0164f1b3d4a9eb65e3a32f90273c169",
+          "original_source_exact": true
+        }
+      },
+      {
+        "phase": "startup_voice_published",
+        "runtime_pc": 361278,
+        "source_offset": 359230,
+        "cck": 744404267,
+        "frame": 10477,
+        "retired_instructions": 123144334,
+        "selected_registers": {
+          "a0": 364780,
+          "a1": 361054,
+          "a2": 14676176,
+          "a3": 361560
+        },
+        "physical_cell": {
+          "address": 361084,
+          "width": 4,
+          "value": 364780
+        },
+        "header": {
+          "runtime_span": [
+            364780,
+            364808
+          ],
+          "source_span": [
+            362732,
+            362760
+          ],
+          "sha256": "5ea02157dfdb080b05bcd43f014c8032a0164f1b3d4a9eb65e3a32f90273c169",
+          "original_source_exact": true
+        }
+      },
+      {
+        "phase": "startup_voice_three_phase_two",
+        "runtime_pc": 361382,
+        "source_offset": 359334,
+        "cck": 744473349,
+        "frame": 10478,
+        "retired_instructions": 123155934,
+        "selected_registers": {
+          "a0": 361478,
+          "a1": 14676160,
+          "a2": 364892,
+          "a3": 361020
+        },
+        "physical_cell": {
+          "address": 361084,
+          "width": 4,
+          "value": 364780
+        },
+        "header": {
+          "runtime_span": [
+            364780,
+            364808
+          ],
+          "source_span": [
+            362732,
+            362760
+          ],
+          "sha256": "5ea02157dfdb080b05bcd43f014c8032a0164f1b3d4a9eb65e3a32f90273c169",
+          "original_source_exact": true
+        }
+      },
+      {
+        "phase": "startup_dma_enable",
+        "runtime_pc": 361608,
+        "source_offset": 359560,
+        "cck": 744473485,
+        "frame": 10478,
+        "retired_instructions": 123155957,
+        "selected_registers": {
+          "a0": 361560,
+          "a1": 14676176,
+          "a2": 364780,
+          "a3": 361054
+        },
+        "physical_cell": {
+          "address": 361084,
+          "width": 4,
+          "value": 364780
+        },
+        "header": {
+          "runtime_span": [
+            364780,
+            364808
+          ],
+          "source_span": [
+            362732,
+            362760
+          ],
+          "sha256": "5ea02157dfdb080b05bcd43f014c8032a0164f1b3d4a9eb65e3a32f90273c169",
+          "original_source_exact": true
+        }
+      }
+    ],
+    "captured_68000_setter_RTE_return_PC": 67872,
+    "sample_agreement_only": true,
+    "all_engine_write_coverage_from_setter_to_getter": false,
+    "actual_getter_PC_captured": false,
+    "profiles_start_after_gap": true,
+    "same_value_store_limit": "The sampled instrument LONG is already 0x590EC before the programmer reaches its store and remains so at RTE. Equality or a WORD-change last_writer cannot establish that the source store did not execute; source windows and the path are separate evidence."
+  },
+  "game_evidence_gap": {
+    "last_setter_stop_runtime_pc": 361278,
+    "actual_getter_runtime_pc": 361394,
+    "first_later_post_getter_stop_runtime_pc": 361608,
+    "pointer_cell_runtime_span": [
+      361084,
+      361088
+    ],
+    "possible_gap_CCK": [
+      744404267,
+      744473485
+    ],
+    "gap_retired_instruction_difference": 11623,
+    "first_later_selector_limit": "Runtime 0x583A6 is before LEA voice3; captured A3 is voice2 0x5823C, not the receiver root 0x5825E.",
+    "bank_lifetime": "Canonical instruction windows and one header agree with original Main at selected points; no full live-bank identity or intervening bank-write exclusion is implied.",
+    "missing_observation": "For one admitted Main bank/load epoch, stop after the real +30 LONG store/RTE point with A1=0x5825E; cover all writes intersecting 0x5827C..0x58280 until the next actual 0x583B2 with A3=0x5825E, capture the pre-read LONG and immediate post-MOVEA A2. Any overlapping write must be attributed, not ignored. Check live source windows and the mapped instrument header at that same context. A snapshot pair or last-writer that ignores same-value stores is insufficient."
+  },
+  "framework_gap": {
+    "physical_root_alone": "Tested with source origin 0x57A5E and unique source-to-runtime mapping +0x800 as an explicit fixture premise; memory stays unknown and A2 stays unknown. It does not claim this premise was admitted as a live Main context.",
+    "known_entry_memory": "The provider deliberately rejects memory_unknown=0 before any visits; there is no current named entry-cell/value interface to supply a must-definition.",
+    "separate_from_local_transfer": "The prior alias fix qualifies local stored-pointer add/withdrawal inside one closed flow. It does not reconstruct a prior invocation or import shared cells across RTE.",
+    "production_locations": [
+      "src/m68k_analysis_render_lookup.c:typed_flow_provided_entry",
+      "src/m68k_render_lookup_internal.h:M68kRoutineInputDefinition",
+      "src/m68k_render_ir.c:routine_source_inputs"
+    ],
+    "smallest_required_cut": "A context-bound entry-cell/value definition with physical/origin identity and dependency provenance, consumed by the existing storage transfer. Static use needs a closed must-reaching-definition/effect interval. A runtime witness can certify only its immutable run/stop context and must not become a global field pointee."
+  },
+  "native_fixture_modes": [
+    {
+      "mode": "nominal",
+      "fresh_process_wall_seconds": 0.4735225909971632,
+      "returncode": 0,
+      "key_output": [
+        "pointer consumer=57bb2 base=A3 field=Audio2+30 width=4 field_size=4 result=unknown",
+        "pointer consumer=57bb2 base=A3 field=Audio2+30 width=4 field_size=4 result=unknown",
+        "exit consumer=ffffffff target=57bc0 A2=unknown",
+        "exit consumer=ffffffff target=57bc0 A3=Audio2",
+        "rc=0 reason=routine recomputed; complete writer dependency admission not claimed nodes=7 visits=7 prepared_seconds=0.206765000 solve_seconds=0.018561901",
+        "clean regional fields=9 equal=1 seconds=0.228754631",
+        "whole-caller refusal rc=1 reason=call requires admitted input/effect boundary visits=0 seconds=0.000050444"
+      ]
+    },
+    {
+      "mode": "physical-voice3",
+      "fresh_process_wall_seconds": 0.3997877719812095,
+      "returncode": 0,
+      "key_output": [
+        "pointer consumer=57bb2 base=A3 field=Audio2+30 width=4 field_size=4 result=unknown",
+        "pointer consumer=57bb2 base=A3 field=Audio2+30 width=4 field_size=4 result=unknown",
+        "exit consumer=ffffffff target=57bc0 A2=unknown",
+        "exit consumer=ffffffff target=57bc0 A3=Audio2",
+        "rc=0 reason=routine recomputed; complete writer dependency admission not claimed nodes=7 visits=7 prepared_seconds=0.189418348 solve_seconds=0.016115467",
+        "clean regional fields=9 equal=1 seconds=0.177526506",
+        "whole-caller refusal rc=1 reason=call requires admitted input/effect boundary visits=0 seconds=0.000045609"
+      ]
+    },
+    {
+      "mode": "memory-claim",
+      "fresh_process_wall_seconds": 0.09671790600987151,
+      "returncode": 0,
+      "key_output": [
+        "rc=-1 reason=invalid routine subject nodes=7 visits=0 prepared_seconds=0.078083136 solve_seconds=0.002738773",
+        "known-memory-provider refused=-1 visits=0 failed=1"
+      ]
+    }
+  ],
+  "positive_Main_A2_save": false,
+  "positive_Main_A2_dependency_withdrawal_claimed": false,
+  "next_step": "Obtain or statically close the specific setter-to-getter interval first; do not globally mark Audio2.instrument_ptr as a pointer or import the later snapshot into the earlier getter. Only then implement/qualify the entry-cell boundary and its stale/alias/bank invalidation.",
+  "qualification": {
+    "fixture": "tests/fixtures/definition_pointer_boundary_main.c",
+    "build": "cc -std=c11 -D_POSIX_C_SOURCE=200809L -Isrc tests/fixtures/definition_pointer_boundary_main.c -Lsrc/build -lamiga_backend -lm -lcrypto -Wl,-rpath,<repo>/src/build -o <private>/probe",
+    "run": "<private>/probe <authenticated Main> <pinned canonical types JSON> [physical-voice3|memory-claim]",
+    "fresh_process_modes_passed": 3,
+    "negative_controls": [
+      {
+        "control": "wrong_same_size_original",
+        "exit_code": 10
+      },
+      {
+        "control": "wrong_type_context",
+        "exit_code": 11
+      },
+      {
+        "control": "unknown_fixture_mode",
+        "exit_code": 2
+      }
+    ],
+    "core_library_changed": false,
+    "new_render_assembly_media_or_admission_runs": 0,
+    "prior_edit_withdrawal_controls": "The preceding alias-fix receipt qualifies six synthetic durable local-cell controls; these are not a positive Main save or an RTE lifetime proof."
+  }
+}

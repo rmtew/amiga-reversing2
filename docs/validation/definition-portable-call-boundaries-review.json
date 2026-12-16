@@ -1,0 +1,224 @@
+{
+  "schema": "definition-portable-call-boundaries-review-v1",
+  "parent_framework": "1643ba362eb5efef8d4c662dbd85049c5af854ad",
+  "scope": {
+    "draft_PR": 1,
+    "production_defaults_main_targets_changed": false,
+    "new_CLI_operations": false,
+    "native_arena_cache_or_journal_persisted": false,
+    "private_originals_or_definition_snapshot_published": false,
+    "wider_Main_semantic_writer_qualified": false
+  },
+  "implemented": {
+    "admission": "definition_call_boundaries.admit, platform_file_call_boundaries_raw_path and m68k_render_ir_call_boundaries reconstruct accepted instruction boundaries, run the existing direct-call contract constructor and export selected summaries with the existing source-analysis JSON writer. No typed callback/final-flow baseline or source plan.",
+    "definitions": "Selected call-site coordinates and target-known/opaque decision; full existing named summary effect definitions including UNKNOWN/INVALID terminals, input/result interfaces, SCC provenance and explicit unknowns. No generated listing, raw payload, native packet or base64 source package.",
+    "binding": "Expected accepted definition revision required. Original length/SHA-256 freshly checked; whole accepted-fact fingerprint, semantic-policy fingerprint, original context, accepted backend, producer native backend and Python codec identity are explicit. Dependency granularity is conservatively the whole pinned accepted subject, not a proved per-callee minimal read set.",
+    "cold_consumer": "Boundaries opens only the small definition file and authenticated original, checks externally pinned revision/subject, engine/codec and structural relationships, and serves selected queries. It does not reopen a whole checkpoint, hydrate accepted instructions, replay journals or run member analysis.",
+    "transfer": "Effects are translated losslessly into the existing function-summary metadata grammar and applied by typed_state_apply_function_summary_effects, the ordinary transfer helper. This representative importer deliberately refuses typed inputs/results and invalid terminals. It is an effect projection, not the entire call-input/result pipeline.",
+    "unknown": "Opaque site retains target_known:false despite three static xrefs. Its probe uses the ordinary unknown-effect transfer and clears modeled registers/canonical memory. require_closed refuses; unknown never becomes an empty effect or a complete target set.",
+    "authority": "Flat named definitions are pinned by an external expected immutable revision. Probe masks are admission regression observations, not live values, source-defining evidence or a complete proof for arbitrary caller contexts. No edits or promotion are authorized by the probe."
+  },
+  "real_Main": {
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "accepted_subject": {
+      "accepted_backend": "9540b63bb3c3235381c7d9dd27ed27134559274d895e2d2dea87de2ec67be627",
+      "accepted_facts_sha256": "87d6b29f0c8cb6958eb25d55283f224c00c0865b0b7762e3ffb906d9d64e4caa",
+      "accepted_revision": "c035591bfd853c0a8a709150069df9384020a0a1a44bd645c051e476d235b379",
+      "context": {
+        "entry_address": 2048,
+        "load_address": 2048,
+        "platform": "amiga-raw"
+      },
+      "input": {
+        "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+        "size": 489472
+      },
+      "semantic_policy_sha256": "e2677328fb13b18c95db12fe815ccf5d6d3d7a045cbfe4e1b82f9902edb79389"
+    },
+    "producer_backend": "d5e931d6af947b4ab3b91f51a7ee4016e9262b74cb2bafef5019bcb5aec3720b",
+    "producer_codec": "c25ae8192fe278dca6d98c037f23332c90c92bc1ec1e3384f1b446c493f21688",
+    "definition_revision": "234a5f0dc38ebb001f2f62ca435ee0ffb2f64001c7ef4d5a9d9f71f4e9677668",
+    "definition_bytes": 5269,
+    "admission_once": {
+      "subject_checks_seconds": 2.3049595130141824,
+      "hydration_seconds": 4.919115279975813,
+      "native_admission_seconds": 3.4299322009901516,
+      "total_seconds": 10.68282551097218,
+      "typed_flow_runs": 0,
+      "journal_replays": 0
+    },
+    "inside_process_parse_to_write_seconds": 13.553004764951766,
+    "admission_timing_limit": "Parse-to-write begins after interpreter/import startup; fresh-process cold-reuse wall timings below include startup. Admission was repeated once after strengthening codec/selection guards; initial exploratory capture was 21.64 seconds. No full typed baseline was repeated.",
+    "cold_fresh_processes": [
+      {
+        "fresh_process_wall_seconds": 0.9846642919583246,
+        "open_seconds": 0.16857809200882912,
+        "full_inside_process_seconds": 0.9236898270319216,
+        "results": [
+          {
+            "offset": 359300,
+            "target_known": true,
+            "query_seconds": 0.05141328397439793,
+            "closure_check_seconds": 0.06281828397186473,
+            "closed": false,
+            "reason": "unknown call effect component; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 254,
+              "preserved_address_mask": 190,
+              "canonical_cells_remaining": 0
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.10052983299829066
+          },
+          {
+            "offset": 359360,
+            "target_known": true,
+            "query_seconds": 0.0578636999707669,
+            "closure_check_seconds": 0.05592925997916609,
+            "closed": false,
+            "reason": "typed interface/results require wider boundary import",
+            "effect_probe": null,
+            "probe_error": "typed interface/results require wider boundary import",
+            "effect_probe_seconds": 0.0486268230015412
+          },
+          {
+            "offset": 359376,
+            "target_known": false,
+            "query_seconds": 0.05072275997372344,
+            "closure_check_seconds": 0.04116981098195538,
+            "closed": false,
+            "reason": "opaque call has no complete target/effect contract; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 0,
+              "preserved_address_mask": 0,
+              "canonical_cells_remaining": 0
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.07504839496687055
+          }
+        ],
+        "whole_checkpoint_reads": 0,
+        "typed_flow_runs": 0,
+        "journal_replays": 0
+      },
+      {
+        "fresh_process_wall_seconds": 0.7529445930267684,
+        "open_seconds": 0.06352241401327774,
+        "full_inside_process_seconds": 0.6912463319604285,
+        "results": [
+          {
+            "offset": 359300,
+            "target_known": true,
+            "query_seconds": 0.04940503498073667,
+            "closure_check_seconds": 0.04431411001132801,
+            "closed": false,
+            "reason": "unknown call effect component; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 254,
+              "preserved_address_mask": 190,
+              "canonical_cells_remaining": 0
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.08027874899562448
+          },
+          {
+            "offset": 359360,
+            "target_known": true,
+            "query_seconds": 0.047764641989488155,
+            "closure_check_seconds": 0.04649162502028048,
+            "closed": false,
+            "reason": "typed interface/results require wider boundary import",
+            "effect_probe": null,
+            "probe_error": "typed interface/results require wider boundary import",
+            "effect_probe_seconds": 0.04975221096538007
+          },
+          {
+            "offset": 359376,
+            "target_known": false,
+            "query_seconds": 0.04825744201662019,
+            "closure_check_seconds": 0.04530204995535314,
+            "closed": false,
+            "reason": "opaque call has no complete target/effect contract; wider analysis required",
+            "effect_probe": {
+              "preserved_data_mask": 0,
+              "preserved_address_mask": 0,
+              "canonical_cells_remaining": 0
+            },
+            "probe_error": null,
+            "effect_probe_seconds": 0.08354028197936714
+          }
+        ],
+        "whole_checkpoint_reads": 0,
+        "typed_flow_runs": 0,
+        "journal_replays": 0
+      }
+    ],
+    "selected_calls": [
+      {
+        "source_offset": 359300,
+        "target_known": true,
+        "target_offset": 359694,
+        "effect_probe": {
+          "canonical_cells_remaining": 0,
+          "preserved_address_mask": 190,
+          "preserved_data_mask": 254
+        }
+      },
+      {
+        "source_offset": 359360,
+        "target_known": true,
+        "target_offset": 359588,
+        "effect_probe": {
+          "canonical_cells_remaining": 0,
+          "preserved_address_mask": 255,
+          "preserved_data_mask": 254
+        }
+      },
+      {
+        "source_offset": 359376,
+        "target_known": false,
+        "target_offset": null,
+        "effect_probe": {
+          "canonical_cells_remaining": 0,
+          "preserved_address_mask": 0,
+          "preserved_data_mask": 0
+        }
+      }
+    ],
+    "limits": "Audio master fade target is known but memory and escapes remain UNKNOWN. Period modulation has an A3 input-relative write and UNKNOWN escapes; the representative importer refuses its input/result boundary. JSR at source $57BD0 remains opaque. No selected audio call has a complete supported effect contract for a wider durable type edit.",
+    "no_durable_Main_add_remove": "Not attempted: none of these selected connected audio boundaries qualifies. No alternative point operation or invented closed callback was used as a substitute. This change proves portable admission/reload/effect consumption and fast refusal, not wider Main authoring or clean whole-Main findings/source parity."
+  },
+  "architectural_result": {
+    "baseline": "1643ba36 Main preparation was 115.45 CPU seconds, with 80.88 in typed callback/final flow. That complete baseline is absent from this cold path; the new scope is a selected call-definition query/refusal, not equivalent full analysis.",
+    "ordinary_checks": "Fresh-process replay monkeypatched admission, migrate/open_artifact and prepare_program to fail if reached. Native cold effect projection loads only one small summary policy and calls the ordinary effect helper, without object/member preparation.",
+    "remaining_integration": [
+      "Import typed summary inputs/results and required named layout definitions into the same ordinary call-input/result transfer, without dropping interfaces",
+      "Admit portable producer/input and negative-query dependency boundaries for the changed owner, not entire per-node solver packets",
+      "Compose storage/alias and call effects; only propagate or retract changed modeled outputs, keeping UNKNOWN domains conservative",
+      "Reconcile local expressions/declarations and atomic current-definition saves with stale-base/concurrent annotation controls; the existing global owner operation still uses its old preparation until this is qualified"
+    ],
+    "next_design": "Use these existing summary definitions as current semantic truth, with named producer-origin and alias dependencies admitted once. Build only disposable indexes and the affected input/output cone on demand. The next cut is complete call-input/result import plus owner dependency closure, not another instruction guard or enumerating every callback.",
+    "budgets": "Cold boundary open and selected query/refusal satisfy 3 s / 250 ms in these samples. Durable semantic edit and export budgets are not measured or claimed. Default browse/comment/edit routing is unchanged."
+  },
+  "validation": {
+    "build": "make -j4 all passed",
+    "native_passed": 898,
+    "known_baseline_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry (src/test_m68k_ir.c:8137)",
+    "focused_python_passed": 98,
+    "focused_python_seconds": 30.53,
+    "controls": [
+      "Deterministic admission twice on synthetic accepted code",
+      "Admitted effect definitions equal clean full-analysis summary effects on synthetic caller/callee",
+      "Fresh process uses only definitions, subject identity and original bytes, with no history/source package/native artifact",
+      "Direct callee clobber and opaque all-state kill survive policy rehydration through the shared ordinary helper",
+      "Same-size wrong original, stale source revision/subject, wrong codec/schema/backend and changed live files refuse",
+      "Changed effect cannot match its admitted transfer observation; target mismatches, opaque-target inventions, duplicate sites and unowned summaries refuse",
+      "Existing scalar destination/alias, resident add/remove/undo and split-client foreground controls remain passing"
+    ],
+    "not_run": "No emulator, Main whole-analysis reference, full export/assembly or independent disk gate. No target export or release subject changed.",
+    "additional_codec_control": "1 passed in 0.76s"
+  }
+}

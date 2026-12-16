@@ -168,7 +168,7 @@ int m68k_analysis_render_lookup_refine_source_domains(M68kRenderLookup *lookup,
           M68K_RENDER_TABLE_CONTRACT_VALID || !typed_source_domain_span(analysis, value, &minimum, &maximum)) continue;
     if (typed_source_domain_add(lookup, analysis, request, value) < 0) return -1;
   }
-  if (!lookup->source_domain_count && !closed) { m68k_analysis_render_lookup_release_source_flow(lookup); return 0; }
+  if (!lookup->source_domain_count && !closed) { if(!lookup->retain_edit_flow) m68k_analysis_render_lookup_release_source_flow(lookup); return 0; }
   /* The loop proof borrows node packets. The ordinary solver recomputes its
    * scalar proof and all input states; graph/index/CFG storage is reused. */
   M68kRenderTypedFlowWorkflow *flow = lookup->pending_source_flow;

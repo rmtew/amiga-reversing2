@@ -1,0 +1,2471 @@
+{
+  "schema": "restore-native-operation-pipeline-v1",
+  "product": "909eea5b68b441d2d31ee6b0b1c623a81c9024cb",
+  "main_product": "45fa81b1d47e4d906b204189ba611ffe8ba9d7bd",
+  "native_sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+  "native_original_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+  "vasm_sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+  "preflight": "exact source/engine/vasm hashes and allocator/fault/lifetime symbols checked in detached checkout before tests; no rebuild during qualification",
+  "builds": [
+    {
+      "log": "restore-pipeline-attribution-build.log",
+      "sha256": "8d994ef6434a9b626e6f47a04827da42532615a5dcfc7a0f82a2594e8d1b3c3c",
+      "rebuilt_objects": 1,
+      "all_rebuilt_objects_track_allocations": true,
+      "command": "make -j2 TRACK_ALLOCATIONS=1 src/build/libamiga_backend.so"
+    },
+    {
+      "log": "restore-native-pipeline-build.log",
+      "sha256": "765820d6da4215da3fa51e6290698c5cc0bdc6aebb5defa22a757fd1419f25c6",
+      "rebuilt_objects": 68,
+      "all_rebuilt_objects_track_allocations": true,
+      "command": "make -j2 TRACK_ALLOCATIONS=1 src/build/libamiga_backend.so"
+    },
+    {
+      "log": "restore-native-pipeline-reset-build.log",
+      "sha256": "b5ee8da926ad0905784756ee3c3e70616a0caffcfb8b79cad691d0acd3a86587",
+      "rebuilt_objects": 1,
+      "all_rebuilt_objects_track_allocations": true,
+      "command": "make -j2 TRACK_ALLOCATIONS=1 src/build/libamiga_backend.so"
+    },
+    {
+      "log": "restore-native-pipeline-fault-build.log",
+      "sha256": "eb7bd03917797bf90844866b9a14ce299bf1c11075a617ba0107d6ceb2be293b",
+      "rebuilt_objects": 2,
+      "all_rebuilt_objects_track_allocations": true,
+      "command": "make -j2 TRACK_ALLOCATIONS=1 src/build/libamiga_backend.so"
+    },
+    {
+      "log": "restore-native-pipeline-format-build.log",
+      "sha256": "f46c44d3a2e9b8cf9c26a92052a96a76677db40ce80366cdc86b9125d8aea78f",
+      "rebuilt_objects": 1,
+      "all_rebuilt_objects_track_allocations": true,
+      "command": "make -j2 TRACK_ALLOCATIONS=1 src/build/libamiga_backend.so"
+    }
+  ],
+  "runs": {
+    "attribution": {
+      "source": "1ec79d8d + additive stage instrumentation",
+      "engine_sha256": "7b8e5ae3d147cad8d5ef345da07f68dfbb469240624626670f52e075ce248c90",
+      "xml_sha256": "72a927ae054c94b21af0164e6820e412f7b73eec3c51b2487ec430f97dab060e",
+      "tests": 2,
+      "failures": 0,
+      "seconds": 17.743,
+      "cases": [
+        {
+          "selector": "tests/test_restore_operation_working_set.py::test_normal_active_generation_has_one_typed_preparation[False]",
+          "seconds": 7.608,
+          "outcome": "pass",
+          "active_operation": {
+            "disk": false,
+            "violations": [
+              "budget_total_routes: 1250 > 1024"
+            ],
+            "native_calls": 528,
+            "native_requested_bytes": 2805523,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_bundles": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    42,
+                    70365
+                  ],
+                  "input_decode": [
+                    16,
+                    43744
+                  ],
+                  "lookups": [
+                    6,
+                    32976
+                  ],
+                  "solves": [
+                    90,
+                    924500
+                  ]
+                },
+                "node_workspace_allocations": 1,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 391711,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 1991072,
+                "scalar_word_copy_bytes": 480,
+                "native_allocator": {
+                  "calls": 166,
+                  "enabled": true,
+                  "requested_bytes": 1105721,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    52560
+                  ],
+                  "input_decode": [
+                    16,
+                    43744
+                  ],
+                  "lookups": [
+                    6,
+                    32976
+                  ],
+                  "solves": [
+                    56,
+                    419492
+                  ]
+                },
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 185368,
+                "graph_peak_capacity_bytes": 214647,
+                "slot_arena_owned_bytes": 69848,
+                "slot_arena_peak_capacity": 69680,
+                "owned_state_copy_bytes": 302496,
+                "scalar_word_copy_bytes": 64,
+                "native_allocator": {
+                  "calls": 126,
+                  "enabled": true,
+                  "requested_bytes": 576928,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    52558
+                  ],
+                  "input_decode": [
+                    16,
+                    43744
+                  ],
+                  "lookups": [
+                    6,
+                    32976
+                  ],
+                  "solves": [
+                    44,
+                    333134
+                  ]
+                },
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 156648,
+                "graph_peak_capacity_bytes": 176130,
+                "slot_arena_owned_bytes": 41128,
+                "slot_arena_peak_capacity": 40992,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485122,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    52562
+                  ],
+                  "input_decode": [
+                    16,
+                    43744
+                  ],
+                  "lookups": [
+                    6,
+                    32976
+                  ],
+                  "solves": [
+                    44,
+                    333136
+                  ]
+                },
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 156648,
+                "graph_peak_capacity_bytes": 176130,
+                "slot_arena_owned_bytes": 41128,
+                "slot_arena_peak_capacity": 40992,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485138,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              }
+            ],
+            "host_work": {
+              "budget_point_routes": 714,
+              "budget_range_routes": 536,
+              "index_node_lookups": 8544,
+              "budget_index_hash_bytes_under_lock": 225494
+            },
+            "scope": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_operation_working_set.py::test_normal_active_generation_has_one_typed_preparation[True]",
+          "seconds": 8.77,
+          "outcome": "pass",
+          "active_operation": {
+            "disk": true,
+            "violations": [
+              "budget_total_routes: 1380 > 1024",
+              "index_node_lookups: 9600 > 8704"
+            ],
+            "native_calls": 528,
+            "native_requested_bytes": 2805523,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_bundles": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    42,
+                    70365
+                  ],
+                  "input_decode": [
+                    16,
+                    43744
+                  ],
+                  "lookups": [
+                    6,
+                    32976
+                  ],
+                  "solves": [
+                    90,
+                    924500
+                  ]
+                },
+                "node_workspace_allocations": 1,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 391711,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 1991072,
+                "scalar_word_copy_bytes": 480,
+                "native_allocator": {
+                  "calls": 166,
+                  "enabled": true,
+                  "requested_bytes": 1105721,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    52560
+                  ],
+                  "input_decode": [
+                    16,
+                    43744
+                  ],
+                  "lookups": [
+                    6,
+                    32976
+                  ],
+                  "solves": [
+                    56,
+                    419492
+                  ]
+                },
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 185368,
+                "graph_peak_capacity_bytes": 214647,
+                "slot_arena_owned_bytes": 69848,
+                "slot_arena_peak_capacity": 69680,
+                "owned_state_copy_bytes": 302496,
+                "scalar_word_copy_bytes": 64,
+                "native_allocator": {
+                  "calls": 126,
+                  "enabled": true,
+                  "requested_bytes": 576928,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    52558
+                  ],
+                  "input_decode": [
+                    16,
+                    43744
+                  ],
+                  "lookups": [
+                    6,
+                    32976
+                  ],
+                  "solves": [
+                    44,
+                    333134
+                  ]
+                },
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 156648,
+                "graph_peak_capacity_bytes": 176130,
+                "slot_arena_owned_bytes": 41128,
+                "slot_arena_peak_capacity": 40992,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485122,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    52562
+                  ],
+                  "input_decode": [
+                    16,
+                    43744
+                  ],
+                  "lookups": [
+                    6,
+                    32976
+                  ],
+                  "solves": [
+                    44,
+                    333136
+                  ]
+                },
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 156648,
+                "graph_peak_capacity_bytes": 176130,
+                "slot_arena_owned_bytes": 41128,
+                "slot_arena_peak_capacity": 40992,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 112,
+                  "enabled": true,
+                  "requested_bytes": 485138,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              }
+            ],
+            "host_work": {
+              "budget_point_routes": 834,
+              "budget_range_routes": 546,
+              "index_node_lookups": 9600,
+              "budget_index_hash_bytes_under_lock": 212695
+            },
+            "scope": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    "development_controls": {
+      "source": "same product files as45fa81b1",
+      "engine_sha256": "306b09a3d0b7388eb86d9c3bbdfe2b6e2f1cd122af070274194aa8b47a443534",
+      "xml_sha256": "dd7e1b0e22df6276f0b9bfbe163257059a5aeafc9901227e6aa2e84610e941a5",
+      "tests": 25,
+      "failures": 6,
+      "seconds": 122.639,
+      "cases": [
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline[False]",
+          "seconds": 6.884,
+          "outcome": "fail",
+          "failure": "assert 352 <= 350",
+          "active_operation": {
+            "disk": false,
+            "violations": [
+              "budget_total_routes: 1250 > 1024"
+            ],
+            "native_calls": 352,
+            "native_requested_bytes": 1777846,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_bundles": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    53101
+                  ],
+                  "input_decode": [
+                    5,
+                    12680
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    81,
+                    730332
+                  ]
+                },
+                "pipeline_input_builds": 1,
+                "pipeline_epoch": 1,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 1,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 391711,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 1991072,
+                "scalar_word_copy_bytes": 480,
+                "native_allocator": {
+                  "calls": 150,
+                  "enabled": true,
+                  "requested_bytes": 882859,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26432
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    38,
+                    228020
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 2,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 313079,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 302496,
+                "scalar_word_copy_bytes": 64,
+                "native_allocator": {
+                  "calls": 70,
+                  "enabled": true,
+                  "requested_bytes": 270363,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26430
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199102
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 3,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 235997,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26434
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199104
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 4,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 236013,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              }
+            ],
+            "host_work": {
+              "budget_point_routes": 714,
+              "budget_range_routes": 536,
+              "index_node_lookups": 8544,
+              "budget_index_hash_bytes_under_lock": 225494
+            },
+            "scope": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline[True]",
+          "seconds": 6.756,
+          "outcome": "fail",
+          "failure": "assert 352 <= 350",
+          "active_operation": {
+            "disk": true,
+            "violations": [
+              "budget_total_routes: 1380 > 1024",
+              "index_node_lookups: 9600 > 8704"
+            ],
+            "native_calls": 352,
+            "native_requested_bytes": 1777846,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_bundles": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    53101
+                  ],
+                  "input_decode": [
+                    5,
+                    12680
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    81,
+                    730332
+                  ]
+                },
+                "pipeline_input_builds": 1,
+                "pipeline_epoch": 1,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 1,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 391711,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 1991072,
+                "scalar_word_copy_bytes": 480,
+                "native_allocator": {
+                  "calls": 150,
+                  "enabled": true,
+                  "requested_bytes": 882859,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26432
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    38,
+                    228020
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 2,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 313079,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 302496,
+                "scalar_word_copy_bytes": 64,
+                "native_allocator": {
+                  "calls": 70,
+                  "enabled": true,
+                  "requested_bytes": 270363,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26430
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199102
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 3,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 235997,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26434
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199104
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 4,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 236013,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              }
+            ],
+            "host_work": {
+              "budget_point_routes": 834,
+              "budget_range_routes": 546,
+              "index_node_lookups": 9600,
+              "budget_index_hash_bytes_under_lock": 212695
+            },
+            "scope": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[setup-1]",
+          "seconds": 1.84,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[setup-4]",
+          "seconds": 1.931,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-1]",
+          "seconds": 2.079,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-8]",
+          "seconds": 1.934,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-24]",
+          "seconds": 1.871,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-60]",
+          "seconds": 1.991,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-100]",
+          "seconds": 2.002,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-145]",
+          "seconds": 1.82,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff[field-False]",
+          "seconds": 2.156,
+          "outcome": "pass",
+          "ordinary_control": {
+            "disk": false,
+            "operation": "field",
+            "allocator": {
+              "native_allocation_calls": 101,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 469214
+            },
+            "refusal": null,
+            "preimage_mismatches": []
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff[field-True]",
+          "seconds": 2.813,
+          "outcome": "pass",
+          "ordinary_control": {
+            "disk": true,
+            "operation": "field",
+            "allocator": {
+              "native_allocation_calls": 101,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 469214
+            },
+            "refusal": null,
+            "preimage_mismatches": []
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff[call_effect-False]",
+          "seconds": 3.845,
+          "outcome": "pass",
+          "ordinary_control": {
+            "disk": false,
+            "operation": "call_effect",
+            "allocator": {
+              "native_allocation_calls": 266,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 1604174
+            },
+            "refusal": null,
+            "preimage_mismatches": []
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff[call_effect-True]",
+          "seconds": 4.789,
+          "outcome": "pass",
+          "ordinary_control": {
+            "disk": true,
+            "operation": "call_effect",
+            "allocator": {
+              "native_allocation_calls": 266,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 1604174
+            },
+            "refusal": null,
+            "preimage_mismatches": []
+          }
+        },
+        {
+          "selector": "tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[False-0]",
+          "seconds": 6.434,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[True-0]",
+          "seconds": 6.67,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[False-64]",
+          "seconds": 26.114,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[True-64]",
+          "seconds": 23.578,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_affected_generation_abort_releases_native_lifetime[1]",
+          "seconds": 2.073,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_affected_generation_abort_releases_native_lifetime[4]",
+          "seconds": 2.185,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_native_typed_state_locality.py::test_selected_state_copies_ignore_inactive_capacity",
+          "seconds": 3.661,
+          "outcome": "fail",
+          "failure": "assert 111320 == (11 * 77520)"
+        },
+        {
+          "selector": "tests/test_native_typed_state_locality.py::test_state_copy_preserves_live_cells_and_ignores_poisoned_tails",
+          "seconds": 0.217,
+          "outcome": "fail",
+          "failure": "subprocess.CalledProcessError: Command '['cc', '-std=c11', '-fsanitize=undefined', '-I', '/workspace/amiga-flat-checkpoint/src', '/tmp/pytest-of-agent/pytest-3064/test_state_copy_preserves_live0/packet.c', '-o', '/tmp/pytest-of-agent/pytest-3064/test_state_copy_preserves_live0/packet']' returned non-zero exit status 1."
+        },
+        {
+          "selector": "tests/test_native_typed_state_locality.py::test_fixture_package_comparison_preserves_body_and_exact_paths",
+          "seconds": 0.001,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_native_typed_state_locality.py::test_retained_flow_node_snapshot_owns_its_mutable_value",
+          "seconds": 0.052,
+          "outcome": "fail",
+          "failure": "subprocess.CalledProcessError: Command '['cc', '-std=c11', '-fsanitize=undefined', '-I', '/workspace/amiga-flat-checkpoint/src', '/tmp/pytest-of-agent/pytest-3064/test_retained_flow_node_snapsh0/snapshot.c', '-o', '/tmp/pytest-of-agent/pytest-3064/test_retained_flow_node_snapsh0/snapshot']' returned non-zero exit status 1."
+        },
+        {
+          "selector": "tests/test_native_typed_state_locality.py::test_new_stack_slot_cannot_resurrect_inactive_memory_base",
+          "seconds": 7.405,
+          "outcome": "fail",
+          "failure": "subprocess.CalledProcessError: Command '['cc', '-std=c11', '-D_POSIX_C_SOURCE=200809L', '-O1', '-ffunction-sections', '-fdata-sections', '-I', '/workspace/amiga-flat-checkpoint/src', '/tmp/pytest-of-agent/pytest-3064/test_new_stack_slot_cannot_res0/stack-reset.c', '-Wl,--gc-sections', '-lm', '-lcrypto', '-o', '/tmp/pytest-of-agent/pytest-3064/test_new_stack_slot_cannot_res0/stack-reset']' returned non-zero exit status 1."
+        }
+      ]
+    },
+    "current_state_controls": {
+      "source": "same product files as45fa81b1",
+      "engine_sha256": "306b09a3d0b7388eb86d9c3bbdfe2b6e2f1cd122af070274194aa8b47a443534",
+      "xml_sha256": "2a6848908fbfd4d0926e82d7d881a13fde424eb091669a6e3974cdd6f2a49f72",
+      "tests": 6,
+      "failures": 0,
+      "seconds": 25.853,
+      "cases": [
+        {
+          "selector": "tests/test_native_flow_snapshots.py::test_shared_primary_mutation_faults_and_actual_transfer",
+          "seconds": 19.207,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_native_flow_snapshots.py::test_retained_region_scc_cases_keep_clean_semantics",
+          "seconds": 3.423,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_native_region_effects.py::test_unchanged_opaque_partition_is_a_kill_not_an_empty_effect",
+          "seconds": 0.644,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_native_region_effects.py::test_changed_opaque_domain_invalidates_even_if_combined_kill_is_unchanged[memory]",
+          "seconds": 0.914,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_native_region_effects.py::test_changed_opaque_domain_invalidates_even_if_combined_kill_is_unchanged[escapes]",
+          "seconds": 0.592,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_native_region_effects.py::test_absent_call_is_not_a_configured_unknown",
+          "seconds": 0.617,
+          "outcome": "pass"
+        }
+      ]
+    },
+    "parent_helper_comparison": {
+      "source": "8ea1a9e3 parent native headers (unchanged through1ec79d8d)",
+      "engine_sha256": "standalone parent header compilation; no engine execution",
+      "xml_sha256": "b02bdbc2f6366c1e05916e368cd262d58578e929af0bd0892316c74fd230c3f6",
+      "tests": 3,
+      "failures": 3,
+      "seconds": 8.339,
+      "cases": [
+        {
+          "selector": "tests/test_native_typed_state_locality.py::test_state_copy_preserves_live_cells_and_ignores_poisoned_tails",
+          "seconds": 0.276,
+          "outcome": "fail",
+          "failure": "subprocess.CalledProcessError: Command '['cc', '-std=c11', '-fsanitize=undefined', '-I', '/workspace/restore-working-inputs-qualified/src', '/tmp/pytest-of-agent/pytest-3065/test_state_copy_preserves_live0/packet.c', '-o', '/tmp/pytest-of-agent/pytest-3065/test_state_copy_preserves_live0/packet']' returned non-zero exit status 1."
+        },
+        {
+          "selector": "tests/test_native_typed_state_locality.py::test_retained_flow_node_snapshot_owns_its_mutable_value",
+          "seconds": 0.081,
+          "outcome": "fail",
+          "failure": "subprocess.CalledProcessError: Command '['cc', '-std=c11', '-fsanitize=undefined', '-I', '/workspace/restore-working-inputs-qualified/src', '/tmp/pytest-of-agent/pytest-3065/test_retained_flow_node_snapsh0/snapshot.c', '-o', '/tmp/pytest-of-agent/pytest-3065/test_retained_flow_node_snapsh0/snapshot']' returned non-zero exit status 1."
+        },
+        {
+          "selector": "tests/test_native_typed_state_locality.py::test_new_stack_slot_cannot_resurrect_inactive_memory_base",
+          "seconds": 7.309,
+          "outcome": "fail",
+          "failure": "subprocess.CalledProcessError: Command '['cc', '-std=c11', '-D_POSIX_C_SOURCE=200809L', '-O1', '-ffunction-sections', '-fdata-sections', '-I', '/workspace/restore-working-inputs-qualified/src', '/tmp/pytest-of-agent/pytest-3065/test_new_stack_slot_cannot_res0/stack-reset.c', '-Wl,--gc-sections', '-lm', '-lcrypto', '-o', '/tmp/pytest-of-agent/pytest-3065/test_new_stack_slot_cannot_res0/stack-reset']' returned non-zero exit status 1."
+        }
+      ]
+    },
+    "fixed_source": {
+      "source": "45fa81b1d47e4d906b204189ba611ffe8ba9d7bd",
+      "engine_sha256": "306b09a3d0b7388eb86d9c3bbdfe2b6e2f1cd122af070274194aa8b47a443534",
+      "xml_sha256": "135ecb4a7785116cbdc0a96afb5472ecd10dd21e973f31d43e3a17a2fce31f2f",
+      "tests": 26,
+      "failures": 4,
+      "seconds": 97.754,
+      "cases": [
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline[False]",
+          "seconds": 6.422,
+          "outcome": "fail",
+          "failure": "assert 352 <= 350",
+          "active_operation": {
+            "disk": false,
+            "violations": [
+              "budget_total_routes: 1250 > 1024"
+            ],
+            "native_calls": 352,
+            "native_requested_bytes": 1777846,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_bundles": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    53101
+                  ],
+                  "input_decode": [
+                    5,
+                    12680
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    81,
+                    730332
+                  ]
+                },
+                "pipeline_input_builds": 1,
+                "pipeline_epoch": 1,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 1,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 391711,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 1991072,
+                "scalar_word_copy_bytes": 480,
+                "native_allocator": {
+                  "calls": 150,
+                  "enabled": true,
+                  "requested_bytes": 882859,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26432
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    38,
+                    228020
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 2,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 313079,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 302496,
+                "scalar_word_copy_bytes": 64,
+                "native_allocator": {
+                  "calls": 70,
+                  "enabled": true,
+                  "requested_bytes": 270363,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26430
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199102
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 3,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 235997,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26434
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199104
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 4,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 236013,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              }
+            ],
+            "host_work": {
+              "budget_point_routes": 714,
+              "budget_range_routes": 536,
+              "index_node_lookups": 8544,
+              "budget_index_hash_bytes_under_lock": 225415
+            },
+            "scope": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline[True]",
+          "seconds": 6.046,
+          "outcome": "fail",
+          "failure": "assert 352 <= 350",
+          "active_operation": {
+            "disk": true,
+            "violations": [
+              "budget_total_routes: 1380 > 1024",
+              "index_node_lookups: 9600 > 8704"
+            ],
+            "native_calls": 352,
+            "native_requested_bytes": 1777846,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_bundles": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    53101
+                  ],
+                  "input_decode": [
+                    5,
+                    12680
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    81,
+                    730332
+                  ]
+                },
+                "pipeline_input_builds": 1,
+                "pipeline_epoch": 1,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 1,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 391711,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 1991072,
+                "scalar_word_copy_bytes": 480,
+                "native_allocator": {
+                  "calls": 150,
+                  "enabled": true,
+                  "requested_bytes": 882859,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26432
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    38,
+                    228020
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 2,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 313079,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 302496,
+                "scalar_word_copy_bytes": 64,
+                "native_allocator": {
+                  "calls": 70,
+                  "enabled": true,
+                  "requested_bytes": 270363,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26430
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199102
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 3,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 235997,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26434
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199104
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 4,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 236013,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              }
+            ],
+            "host_work": {
+              "budget_point_routes": 834,
+              "budget_range_routes": 546,
+              "index_node_lookups": 9600,
+              "budget_index_hash_bytes_under_lock": 212695
+            },
+            "scope": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[setup-1]",
+          "seconds": 2.071,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[setup-4]",
+          "seconds": 1.915,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-1]",
+          "seconds": 1.906,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-8]",
+          "seconds": 1.928,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-24]",
+          "seconds": 1.814,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-60]",
+          "seconds": 2.098,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-100]",
+          "seconds": 2.266,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-145]",
+          "seconds": 1.92,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_operation_arena_reset_reuses_only_capacity_and_failed_growth_is_atomic",
+          "seconds": 0.015,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[False-code-64]",
+          "seconds": 6.145,
+          "outcome": "fail",
+          "failure": "AssertionError: ['budget_total_routes: 1250 > 1024']\nassert not ['budget_total_routes: 1250 > 1024']\n +  where ['budget_total_routes: 1250 > 1024'] = <function violations at 0x7ffbb7d98720>({'__coverage__': {'all_object_writes_and_durability': True, 'assembly_tool_authentication': True, 'authenticated_objec...94, 'stdlib_json_parse_calls': 12, 'stdlib_json_serialization_calls': 16, 'stdlib_json_serialized_bytes': 264594}, ...})",
+          "active_operation": {
+            "disk": false,
+            "violations": [
+              "budget_total_routes: 1250 > 1024"
+            ],
+            "native_calls": 352,
+            "native_requested_bytes": 1777846,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_bundles": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    53101
+                  ],
+                  "input_decode": [
+                    5,
+                    12680
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    81,
+                    730332
+                  ]
+                },
+                "pipeline_input_builds": 1,
+                "pipeline_epoch": 1,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 1,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 391711,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 1991072,
+                "scalar_word_copy_bytes": 480,
+                "native_allocator": {
+                  "calls": 150,
+                  "enabled": true,
+                  "requested_bytes": 882859,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26432
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    38,
+                    228020
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 2,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 313079,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 302496,
+                "scalar_word_copy_bytes": 64,
+                "native_allocator": {
+                  "calls": 70,
+                  "enabled": true,
+                  "requested_bytes": 270363,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26430
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199102
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 3,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 235997,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26434
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199104
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 4,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 236013,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              }
+            ],
+            "host_work": {
+              "budget_point_routes": 714,
+              "budget_range_routes": 536,
+              "index_node_lookups": 8550,
+              "budget_index_hash_bytes_under_lock": 225650
+            },
+            "scope": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[True-code-64]",
+          "seconds": 6.228,
+          "outcome": "fail",
+          "failure": "AssertionError: ['budget_total_routes: 1380 > 1024', 'index_node_lookups: 9600 > 8704']\nassert not ['budget_total_routes: 1380 > 1024', 'index_node_lookups: 9600 > 8704']\n +  where ['budget_total_routes: 1380 > 1024', 'index_node_lookups: 9600 > 8704'] = <function violations at 0x7ffbb7d98720>({'__coverage__': {'all_object_writes_and_durability': True, 'assembly_tool_authentication': True, 'authenticated_objec...34, 'stdlib_json_parse_calls': 12, 'stdlib_json_serialization_calls': 16, 'stdlib_json_serialized_bytes': 271554}, ...})",
+          "active_operation": {
+            "disk": true,
+            "violations": [
+              "budget_total_routes: 1380 > 1024",
+              "index_node_lookups: 9600 > 8704"
+            ],
+            "native_calls": 352,
+            "native_requested_bytes": 1777846,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_bundles": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    53101
+                  ],
+                  "input_decode": [
+                    5,
+                    12680
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    81,
+                    730332
+                  ]
+                },
+                "pipeline_input_builds": 1,
+                "pipeline_epoch": 1,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 1,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 391711,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 1991072,
+                "scalar_word_copy_bytes": 480,
+                "native_allocator": {
+                  "calls": 150,
+                  "enabled": true,
+                  "requested_bytes": 882859,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26432
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    38,
+                    228020
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 2,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 313079,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 302496,
+                "scalar_word_copy_bytes": 64,
+                "native_allocator": {
+                  "calls": 70,
+                  "enabled": true,
+                  "requested_bytes": 270363,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26430
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199102
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 3,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 235997,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26434
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199104
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 4,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 236013,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              }
+            ],
+            "host_work": {
+              "budget_point_routes": 834,
+              "budget_range_routes": 546,
+              "index_node_lookups": 9600,
+              "budget_index_hash_bytes_under_lock": 212695
+            },
+            "scope": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff[field-False]",
+          "seconds": 2.258,
+          "outcome": "pass",
+          "ordinary_control": {
+            "disk": false,
+            "operation": "field",
+            "allocator": {
+              "native_allocation_calls": 101,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 469214
+            },
+            "refusal": null,
+            "preimage_mismatches": []
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff[field-True]",
+          "seconds": 2.841,
+          "outcome": "pass",
+          "ordinary_control": {
+            "disk": true,
+            "operation": "field",
+            "allocator": {
+              "native_allocation_calls": 101,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 469214
+            },
+            "refusal": null,
+            "preimage_mismatches": []
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff[call_effect-False]",
+          "seconds": 3.813,
+          "outcome": "pass",
+          "ordinary_control": {
+            "disk": false,
+            "operation": "call_effect",
+            "allocator": {
+              "native_allocation_calls": 266,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 1604174
+            },
+            "refusal": null,
+            "preimage_mismatches": []
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_resource_boundary.py::test_normal_native_resource_handoff[call_effect-True]",
+          "seconds": 4.868,
+          "outcome": "pass",
+          "ordinary_control": {
+            "disk": true,
+            "operation": "call_effect",
+            "allocator": {
+              "native_allocation_calls": 266,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 1604174
+            },
+            "refusal": null,
+            "preimage_mismatches": []
+          }
+        },
+        {
+          "selector": "tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[False-0]",
+          "seconds": 5.508,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_accepted_call_boundary.py::test_active_admission_owns_complete_source_sites[True-0]",
+          "seconds": 5.619,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow",
+          "seconds": 11.893,
+          "outcome": "pass",
+          "frozen_disk": {
+            "exact": true,
+            "pin": {
+              "revision": "79b9dc011ee911c6232f370b676c4f96c320c75301f5b48a470feb413fe1f685",
+              "snapshot": "dcbe6dde48ee156a9e596ade31abbee0e2979aa62e4cfeb3eddcd183c2f25f3a"
+            },
+            "source_package_sha256": "7bfb38239becb454c90e6e7e2cbbb3cb08bc8dbdd988ce53c4676087296bdb9c"
+          },
+          "frozen_multi_owner": {
+            "backend": "append-first",
+            "distinct_accepted_owners": [
+              "main",
+              "overlay",
+              "extra_0",
+              "palette"
+            ],
+            "actual_coupled_roots": 1,
+            "affected_owners": [
+              "main",
+              "overlay"
+            ],
+            "unrelated_owner_unchanged": true,
+            "frozen_media_exact": true,
+            "historical_export_after_inverse": true,
+            "selective_inverse_preserved_unrelated_owner": true,
+            "identity_rule": "pending; not asserted"
+          }
+        },
+        {
+          "selector": "tests/test_restore_primary_multi_owner.py::test_append_shared_caller_change_refuses_coupled_publication",
+          "seconds": 7.087,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse[False]",
+          "seconds": 2.703,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_real_clients_compose_or_refuse[True]",
+          "seconds": 2.817,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_refuses_changed_opaque_closure",
+          "seconds": 1.676,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_unchanged_consumed_source_remains_fresh_at_publication",
+          "seconds": 1.487,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_independent_frozen_raw_bytes",
+          "seconds": 1.426,
+          "outcome": "pass"
+        }
+      ]
+    },
+    "format_correction": {
+      "source": "909eea5b68b441d2d31ee6b0b1c623a81c9024cb",
+      "engine_sha256": "ac8be45c2f6de52da4c7a7b07cbf244a969f5c80d34db431de532418b5e95eef",
+      "xml_sha256": "d055849b843badb2f2871ccead6efd04211810ab3a45edc8b9d6297333a39ff7",
+      "tests": 4,
+      "failures": 1,
+      "seconds": 23.276,
+      "cases": [
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_native_generation_pipeline[False]",
+          "seconds": 6.862,
+          "outcome": "fail",
+          "failure": "assert 352 <= 350",
+          "active_operation": {
+            "disk": false,
+            "violations": [
+              "budget_total_routes: 1250 > 1024"
+            ],
+            "native_calls": 352,
+            "native_requested_bytes": 1777846,
+            "native_join_allocator": {
+              "calls": 6,
+              "requested_bytes": 8400
+            },
+            "native_input_allocator": {
+              "calls": 0,
+              "requested_bytes": 0
+            },
+            "native_bundles": [
+              {
+                "nodes": 11,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    34,
+                    53101
+                  ],
+                  "input_decode": [
+                    5,
+                    12680
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    81,
+                    730332
+                  ]
+                },
+                "pipeline_input_builds": 1,
+                "pipeline_epoch": 1,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 1,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 391711,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 1991072,
+                "scalar_word_copy_bytes": 480,
+                "native_allocator": {
+                  "calls": 150,
+                  "enabled": true,
+                  "requested_bytes": 882859,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 3,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26432
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    38,
+                    228020
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 2,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 313079,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 302496,
+                "scalar_word_copy_bytes": 64,
+                "native_allocator": {
+                  "calls": 70,
+                  "enabled": true,
+                  "requested_bytes": 270363,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26430
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199102
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 3,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 235997,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              },
+              {
+                "nodes": 2,
+                "phase_solves": 2,
+                "pipeline_allocations": {
+                  "capture_export": [
+                    24,
+                    26434
+                  ],
+                  "input_decode": [
+                    3,
+                    4200
+                  ],
+                  "lookups": [
+                    0,
+                    0
+                  ],
+                  "solves": [
+                    30,
+                    199104
+                  ]
+                },
+                "pipeline_input_builds": 0,
+                "pipeline_epoch": 4,
+                "pipeline_owned_bytes": 280568,
+                "pipeline_capture_capacity": 12928,
+                "pipeline_lookup_capacity": 42240,
+                "pipeline_decode_capacity": 12544,
+                "node_workspace_allocations": 0,
+                "node_workspace_owned_bytes": 111320,
+                "graph_retained_owned_bytes": 283800,
+                "graph_peak_capacity_bytes": 303250,
+                "slot_arena_owned_bytes": 168280,
+                "slot_arena_peak_capacity": 168112,
+                "owned_state_copy_bytes": 194048,
+                "scalar_word_copy_bytes": 32,
+                "native_allocator": {
+                  "calls": 60,
+                  "enabled": true,
+                  "requested_bytes": 236013,
+                  "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+                }
+              }
+            ],
+            "host_work": {
+              "budget_point_routes": 714,
+              "budget_range_routes": 536,
+              "index_node_lookups": 8547,
+              "budget_index_hash_bytes_under_lock": 225798
+            },
+            "scope": [
+              [
+                58,
+                96
+              ],
+              [
+                98,
+                108
+              ],
+              [
+                24,
+                30
+              ],
+              [
+                108,
+                114
+              ]
+            ]
+          }
+        },
+        {
+          "selector": "tests/test_restore_native_pipeline.py::test_normal_pipeline_allocator_refusal_is_atomic_and_cleans_scratch[bundle-145]",
+          "seconds": 2.076,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_independent_frozen_raw_bytes",
+          "seconds": 1.518,
+          "outcome": "pass"
+        },
+        {
+          "selector": "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow",
+          "seconds": 11.587,
+          "outcome": "pass",
+          "frozen_disk": {
+            "exact": true,
+            "pin": {
+              "revision": "959c507100e39aaeeb338a67304767a7119665fa8577ddb7d22b69fca2278b8d",
+              "snapshot": "fa20e9b240a6e2355d5761818faa7d6d8ce632ab758806d604e911848f60258a"
+            },
+            "source_package_sha256": "7f87b3ed05013db5f94eb68b31aba20d17d9e65cc081f5bc6e10d6f854834985"
+          },
+          "frozen_multi_owner": {
+            "backend": "append-first",
+            "distinct_accepted_owners": [
+              "main",
+              "overlay",
+              "extra_0",
+              "palette"
+            ],
+            "actual_coupled_roots": 1,
+            "affected_owners": [
+              "main",
+              "overlay"
+            ],
+            "unrelated_owner_unchanged": true,
+            "frozen_media_exact": true,
+            "historical_export_after_inverse": true,
+            "selective_inverse_preserved_unrelated_owner": true,
+            "identity_rule": "pending; not asserted"
+          }
+        }
+      ]
+    }
+  },
+  "ownership": {
+    "input": "one operation-owned object and runtime mapping, borrowing exact authenticated immutable bytes; each region rebuilds only its own decode/presence in reusable scratch",
+    "lookup": "exclusive loan of resettable arena to same lookup builder; mutable flow and slot values do not survive reset",
+    "value_storage": "operation-owned slot arena, a fresh zeroed pool and free bins per solve; node/loop/SCC values stay uniquely owned until their existing release",
+    "capture": "ordinary globals/emitter using resettable plan scratch; before/after JSON detaches to independently owned output before scratch reset; canonical owned array constructor unchanged",
+    "cleanup": "single workspace destructor releases pipeline, node capacity, solve and slot arenas; fault controls assert constructor/destructor balance and zero live pipelines on the same worker",
+    "retired": "per-bundle input object/mapping owners; per-phase lookup/typed-slot/plan arena ownership churn; per-bundle policy-view arena churn; one shared semantic implementation remains",
+    "scope": "review-build counters/faults are TLS diagnostics, not a persistent semantic cache/authority. Pipeline pointers never survive operation. No cross-request state reuse"
+  },
+  "interpretation": {
+    "actual_counts": "original pin526 requests/2800915 B; attribution528/2805523 B (additive diagnostics cost is visible); candidate352/1777846 B. No observer subtraction/normalization: active350 request cap remains RED; byte cap2768552 passes",
+    "ordinary": "raw/disk call-effect266 requests/1604174 B, field101/469214 B; retained-entry49/466630 assertions pass. These are controls, not a general replacement score",
+    "host": "native change leaves raw1250 routes and disk1380 routes/9600 nodes red. Policy/namespace routing is separate; storage/publisher unchanged",
+    "capacity": "pipeline_owned_bytes280568 includes pipeline/input arenas, decode/lookup/capture/views and slot arena; not whole-process peak. Repeated rows refer to SAME operation capacity and must not be summed. Decode12544, lookup42240, capture12928 capacity are stable across four epochs",
+    "movement": "recorded owned-state movement2681664 B and scalar-word movement608 B unchanged; no zero-copy or hardware-cache claim",
+    "faults": "setup1/4 and bundle1/8/24/60/100/145 injected native allocation refusals keep HEAD/current source, destroy scratch, then retry/inverse successfully. Allocation failure is distinct from semantic widening in the qualified tracked engine. Non-instrumented fault controls are not claimed",
+    "initial_defect": "first disposable admission run segfaulted (exit139): decode-section rebuild dropped borrowed-arena flag and teardown freed loan twice. Corrected reset preserves flag; normal admission/revision/fault controls cover corrected path. No private/live data involved",
+    "stale_helpers": "three standalone typed-state helper compile failures reproduce on parent headers. Dense node-size assertion expects77520 but sizeof(node)=10120 on BOTH parent and candidate; stale test untouched, not relabelled pass. Current mutation/transfer/fault and18 retained SCC controls separately pass",
+    "format_followup": "size_t diagnostic argument correction only; final native pin rechecked with raw normal active lifetime, late refusal and independent raw/all-member frozen proofs. Previous22/4 run remains separately pinned; no repeat full matrix",
+    "timing_integrated": "unexecuted/blocked: active native request and host routing gates remain red. No250ms or end-to-end speed credit from allocation counters"
+  },
+  "unchanged_budgets": {
+    "active_native_requests": 350,
+    "active_native_requested_bytes": 2768552,
+    "entry_requests": 49,
+    "entry_requested_bytes": 466630,
+    "routes": 1024,
+    "nodes": 8704,
+    "usable_seconds": 0.25
+  },
+  "restrictions": "fresh disposable public fixtures only; no old stores, migration, default/input authority, targets/private media/FOFT or merge"
+}

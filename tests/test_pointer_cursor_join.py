@@ -3,6 +3,7 @@ import os
 import shutil
 import subprocess
 from pathlib import Path
+
 import pytest
 
 
@@ -46,6 +47,26 @@ int main(void) {
  assert(typed_reg_values_equal(&x,&y));
  assert(x.known && x.struct_id==AMIGA_OS_STRUCT_ID_LIB && !x.pointer_value_known);
  assert(!x.array_element_count && !x.array_element_index);
+ /* Independently proved CPU bits are not a symbolic array position.
+  * Distinct finite inputs survive that join, but an unknown path withdraws
+  * the raw claim; adding a type must never manufacture an exact address. */
+ a.raw_long_value_known=a.raw_long_candidate_count=1;
+ a.raw_long_value=a.raw_long_candidates[0]=0x1000;
+ b.raw_long_value_known=b.raw_long_candidate_count=1;
+ b.raw_long_value=b.raw_long_candidates[0]=0x1022;
+ x=a;y=b;typed_reg_merge(&x,&b, NULL);typed_reg_merge(&y,&a, NULL);
+ assert(!x.pointer_value_known && !y.pointer_value_known);
+ assert(x.raw_long_value_known && y.raw_long_value_known);
+ assert(x.raw_long_candidate_count==2 && y.raw_long_candidate_count==2);
+ for(unsigned i=0;i<2;++i) {
+   assert(x.raw_long_candidates[i]==0x1000 || x.raw_long_candidates[i]==0x1022);
+   assert(y.raw_long_candidates[i]==0x1000 || y.raw_long_candidates[i]==0x1022);
+ }
+ assert(x.raw_long_candidates[0]!=x.raw_long_candidates[1]);
+ assert(y.raw_long_candidates[0]!=y.raw_long_candidates[1]);
+ b.raw_long_value_known=b.raw_long_candidate_count=0;
+ x=a;typed_reg_merge(&x,&b, NULL);assert(!x.raw_long_value_known);
+ a.raw_long_value_known=a.raw_long_candidate_count=0;
  /* Losing bounds alone at element zero must not erase a common field
   * coordinate, exact pointer or pointee contract. */
  a.array_element_index=0;a.byte_cursor=4;b=a;b.array_element_count=0;

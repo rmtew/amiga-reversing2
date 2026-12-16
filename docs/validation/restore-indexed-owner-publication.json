@@ -1,0 +1,319 @@
+{
+  "after": [
+    {
+      "code": 0,
+      "disk": false,
+      "seconds": 0.17167096701450646,
+      "work": {
+        "definition_object_hash_bytes_under_lock": 1703,
+        "exclusive_lock_held_seconds": 0.04485484299948439,
+        "exclusive_lock_wait_seconds": 5.589798092842102e-05,
+        "image_read_bytes_under_lock": 0,
+        "index_directory_syncs_under_lock": null,
+        "index_file_syncs_under_lock": 17,
+        "index_metadata_hash_bytes_under_lock": 53738,
+        "index_objects_created_under_lock": 17,
+        "index_serialized_bytes_under_lock": 11130,
+        "index_written_bytes_under_lock": 11116,
+        "native_tool_auth_read_bytes_under_lock": 14341664,
+        "object_hash_bytes_under_lock": 55441,
+        "owner_manifest_serialized_bytes_under_lock": 2100,
+        "owner_metadata_serialized_bytes_under_lock": 247
+      }
+    },
+    {
+      "code": 64,
+      "disk": false,
+      "seconds": 0.16708277899306267,
+      "work": {
+        "definition_object_hash_bytes_under_lock": 1703,
+        "exclusive_lock_held_seconds": 0.04629393300274387,
+        "exclusive_lock_wait_seconds": 0.00019938198965974152,
+        "image_read_bytes_under_lock": 0,
+        "index_directory_syncs_under_lock": null,
+        "index_file_syncs_under_lock": 17,
+        "index_metadata_hash_bytes_under_lock": 58908,
+        "index_objects_created_under_lock": 17,
+        "index_serialized_bytes_under_lock": 11130,
+        "index_written_bytes_under_lock": 11116,
+        "native_tool_auth_read_bytes_under_lock": 14341664,
+        "object_hash_bytes_under_lock": 60611,
+        "owner_manifest_serialized_bytes_under_lock": 2103,
+        "owner_metadata_serialized_bytes_under_lock": 247
+      }
+    },
+    {
+      "code": 0,
+      "disk": true,
+      "seconds": 0.2148060240142513,
+      "work": {
+        "definition_object_hash_bytes_under_lock": 1703,
+        "exclusive_lock_held_seconds": 0.09977607900509611,
+        "exclusive_lock_wait_seconds": 4.772900138050318e-05,
+        "image_read_bytes_under_lock": 1802240,
+        "index_directory_syncs_under_lock": 1,
+        "index_file_syncs_under_lock": 22,
+        "index_metadata_hash_bytes_under_lock": 70976,
+        "index_objects_created_under_lock": 22,
+        "index_serialized_bytes_under_lock": 14415,
+        "index_written_bytes_under_lock": 14401,
+        "native_tool_auth_read_bytes_under_lock": 14341664,
+        "object_hash_bytes_under_lock": 72679,
+        "owner_manifest_serialized_bytes_under_lock": 2385,
+        "owner_metadata_serialized_bytes_under_lock": 247
+      }
+    },
+    {
+      "code": 64,
+      "disk": true,
+      "seconds": 0.2067021149850916,
+      "work": {
+        "definition_object_hash_bytes_under_lock": 1703,
+        "exclusive_lock_held_seconds": 0.06496259398409165,
+        "exclusive_lock_wait_seconds": 5.114902160130441e-05,
+        "image_read_bytes_under_lock": 1802240,
+        "index_directory_syncs_under_lock": 1,
+        "index_file_syncs_under_lock": 22,
+        "index_metadata_hash_bytes_under_lock": 76147,
+        "index_objects_created_under_lock": 22,
+        "index_serialized_bytes_under_lock": 14415,
+        "index_written_bytes_under_lock": 14401,
+        "native_tool_auth_read_bytes_under_lock": 14341664,
+        "object_hash_bytes_under_lock": 77850,
+        "owner_manifest_serialized_bytes_under_lock": 2388,
+        "owner_metadata_serialized_bytes_under_lock": 247
+      }
+    }
+  ],
+  "architecture": {
+    "current": "Small v2 owner root binds immutable group and chunk indexes through existing OwnerIndex and shared atomic publisher. Complete current state; no delta chain, journal authority, native cache, source output or second writer.",
+    "lookup": "Existing compressed index gains validated predecessor lookup. Disjoint source extents are admission invariant; cross-page overlap refuses rather than hiding an owner.",
+    "retirement": "No v1 inline owner writer. Existing read-only v1 reader remains solely for old inputs until real saved-project migration qualifies. Explicit normal state migration stages all canonical owners and publishes one project root.",
+    "successor": "Retired complete old/new descriptor scans for parsed-page retention; request resources already own authenticated shared values."
+  },
+  "baseline": "9dea0dd7c970aff8cc7568ad2cf15845a88f7f7c",
+  "baseline_result": {
+    "boundary": "Raw and disk normal replacement. Reopen, exact undo and package equality precede failing metadata work assertion.",
+    "failed": 2,
+    "seconds": 14.0
+  },
+  "before": [
+    {
+      "code": 0,
+      "disk": false,
+      "seconds": 0.11071542100398801,
+      "work": {
+        "definition_object_hash_bytes_under_lock": 1703,
+        "exclusive_lock_held_seconds": 0.01629258197499439,
+        "exclusive_lock_wait_seconds": 4.483800148591399e-05,
+        "image_read_bytes_under_lock": 0,
+        "index_directory_syncs_under_lock": null,
+        "index_file_syncs_under_lock": null,
+        "index_metadata_hash_bytes_under_lock": null,
+        "index_objects_created_under_lock": null,
+        "index_serialized_bytes_under_lock": null,
+        "index_written_bytes_under_lock": null,
+        "native_tool_auth_read_bytes_under_lock": 14341664,
+        "object_hash_bytes_under_lock": 1703,
+        "owner_manifest_serialized_bytes_under_lock": 36726,
+        "owner_metadata_serialized_bytes_under_lock": null
+      }
+    },
+    {
+      "code": 64,
+      "disk": false,
+      "seconds": 0.14415304097929038,
+      "work": {
+        "definition_object_hash_bytes_under_lock": 1703,
+        "exclusive_lock_held_seconds": 0.024986636999528855,
+        "exclusive_lock_wait_seconds": 4.68800135422498e-05,
+        "image_read_bytes_under_lock": 0,
+        "index_directory_syncs_under_lock": null,
+        "index_file_syncs_under_lock": null,
+        "index_metadata_hash_bytes_under_lock": null,
+        "index_objects_created_under_lock": null,
+        "index_serialized_bytes_under_lock": null,
+        "index_written_bytes_under_lock": null,
+        "native_tool_auth_read_bytes_under_lock": 14341664,
+        "object_hash_bytes_under_lock": 1703,
+        "owner_manifest_serialized_bytes_under_lock": 237837,
+        "owner_metadata_serialized_bytes_under_lock": null
+      }
+    },
+    {
+      "code": 0,
+      "disk": true,
+      "seconds": 0.13032733701402321,
+      "work": {
+        "definition_object_hash_bytes_under_lock": 1703,
+        "exclusive_lock_held_seconds": 0.026818459009518847,
+        "exclusive_lock_wait_seconds": 3.8842990761622787e-05,
+        "image_read_bytes_under_lock": 1802240,
+        "index_directory_syncs_under_lock": 1,
+        "index_file_syncs_under_lock": 5,
+        "index_metadata_hash_bytes_under_lock": 17252,
+        "index_objects_created_under_lock": 5,
+        "index_serialized_bytes_under_lock": null,
+        "index_written_bytes_under_lock": 3285,
+        "native_tool_auth_read_bytes_under_lock": 14341664,
+        "object_hash_bytes_under_lock": 18955,
+        "owner_manifest_serialized_bytes_under_lock": 36543,
+        "owner_metadata_serialized_bytes_under_lock": null
+      }
+    },
+    {
+      "code": 64,
+      "disk": true,
+      "seconds": 0.13536498599569313,
+      "work": {
+        "definition_object_hash_bytes_under_lock": 1703,
+        "exclusive_lock_held_seconds": 0.03366757900221273,
+        "exclusive_lock_wait_seconds": 4.59540169686079e-05,
+        "image_read_bytes_under_lock": 1802240,
+        "index_directory_syncs_under_lock": 1,
+        "index_file_syncs_under_lock": 5,
+        "index_metadata_hash_bytes_under_lock": 17253,
+        "index_objects_created_under_lock": 5,
+        "index_serialized_bytes_under_lock": null,
+        "index_written_bytes_under_lock": 3285,
+        "native_tool_auth_read_bytes_under_lock": 14341664,
+        "object_hash_bytes_under_lock": 18956,
+        "owner_manifest_serialized_bytes_under_lock": 237651,
+        "owner_metadata_serialized_bytes_under_lock": null
+      }
+    }
+  ],
+  "first_indexed_attempt": {
+    "qualification": "Rejected as insufficient: observed total index hashing still scales 58112 to 232749 raw bytes under lock. Strengthened gate and predecessor lookup before final candidate. No credit for hiding work in index files.",
+    "seconds": 24.86,
+    "test_result_then": "2 pass on root/definition-only gate"
+  },
+  "fixture_correction_and_direct_guard": "5471dc95",
+  "fixture_identity": {
+    "tests/restore_workflow/persistent_session.py": "644671cda3dc2f4813cb16d130037d7aa96d920173d1ded2cd59c07e1b008631",
+    "tests/restore_workflow/scope.py": "7fff0c81ab878eb3205af59be3f5ba67cbb2c7ba4911a2d33f2e7eb671b7f1ac",
+    "tests/restore_workflow/working_session.py": "fdcde367cbe8df15f8c85c31f10632d876cb09bf67cd375d5ee1e7ff3d44135b",
+    "tests/test_definition_group_index.py": "b35f19b0c5d25e7d7444e023c1cee0a3114034c703ae4dfb3d0b798cb94958b9",
+    "tests/test_restore_shared_comment_writer.py": "ff9949d098e5a0b1b4984b09b81e6c09808388a959d4ed6b93a4604dd770fb4b"
+  },
+  "frozen_build": {
+    "correctness": "pass",
+    "evidence": {
+      "actual_persisted_media": true,
+      "canonical_and_linked_inputs": true,
+      "foreground_save_and_state_seconds": 0.4105765330023132,
+      "fresh_readback": true,
+      "frozen_build_overlap_seconds": 0.7495251840155106,
+      "frozen_overlap": true,
+      "no_replay_after_reopen": true,
+      "opaque_tail_exact": true,
+      "ordinary_work_after_cold_reopen": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "regenerate_requires_explicit_publication": true,
+      "stale_proof_refused_matching_accepted": true,
+      "wrong_scope_and_stale_refused": true
+    },
+    "full_runner_status": "fail",
+    "production_pin": "1ba6829d",
+    "seconds": 9.931006384984357,
+    "unexecuted_required_cases": 51
+  },
+  "log_sha256": {
+    "restore-owner-metadata-direct-pinned.log": "49ae1d28768606678fb46a3a1115bec23f60c30f324650f113d9783ee5d44d57",
+    "restore-owner-metadata-fixtures.log": "32eae3cb0d73f6edd1c4ae5d32dcc322a0b4b283c6434b2d5de2589661f48d38",
+    "restore-owner-metadata-frozen.json": "da6c0031fc2b51ff225c9a0e6d3675118bd0325d3e0d189bb3d99c983b26bd5a",
+    "restore-owner-metadata-migration-final.log": "28885bd11d96db1b7f5fea6e1be4196847fca638979b6b9704b8828540f7ad5e",
+    "restore-owner-metadata-mutation.log": "d9c79f702a9fa4f7a8ad8b7a5e5a358db8b86be07ca16d03758ea4f0c7e9e9bc",
+    "restore-owner-metadata-pinned.log": "fe38e14de210e11c1942af57226d5ce97514fbc6941d6722212af47bca5600b4",
+    "restore-owner-metadata-safety.log": "01fcc90aafb475b1a524b2820a53092786d75ddf1d15477e67be126616b89ee8",
+    "restore-owner-root-first.log": "c563a860679fc7febc0be1ce4ced53220722fcee8a8332b99524254c631e9a12",
+    "restore-owner-root-metered.log": "47ae3b95f04e2584974b6cde9ff6fa9bec69e7d7d838d6b47413a77deca32394",
+    "restore-owner-root-red.log": "2ba8ecd6d860696714fd62e718c836a9ede97eac30052d0dc4fba0dbc0273aea",
+    "restore-owner-root-second.log": "72ef0b31c4196e6b57f6378f8f3db868463a7e53da0b69eb6ae52f8f215aa587"
+  },
+  "metric_notes": [
+    "Canonical byte counters count actual serialization work, including sealing; they are not unique file sizes.",
+    "Object hash bytes include all indexed metadata, not only payload chunks.",
+    "New owner-header/index serialization counters were absent at baseline and are null there, not zero or inferred.",
+    "Metadata hash search depth increases by about 5.17 KiB at 64 extra code blocks; no complete inventory scan. Gates cap total measured work, not only root size.",
+    "Index sync/object counts measure actual index writes; they do not claim all filesystem syncs.",
+    "Timings are samples, not a general speedup. Under-lock path-copy syncs add fixed work; prior first-save/outlier and 250 ms failures remain."
+  ],
+  "native": {
+    "bytes": 14341664,
+    "compiled_this_pass": false,
+    "sha256": "fa8514b6ab3aa2fde81291ba4d7b2b53ce3d8b6c6c6bbf2e186d9b055ad22bdc"
+  },
+  "open_findings": [
+    "Mutable tool/media authentication under lock remains unchanged and red.",
+    "Path-copy metadata adds 17 raw / 22 disk new index objects and file syncs in these fixed-touch samples; fixed overhead is not a latency qualification.",
+    "Ordered group headers and comment membership regrouping still scale when actually consumed/changed; broader semantic preparation remains conservative.",
+    "Native copied-range/legacy raw-reference, retained capability, full-stack audit, real migration/pilot and cutover gates remain open.",
+    "Probe scratch/ADF cleanup follow-up unchanged; Pandora CPU/DMA specialist tools preserved.",
+    "Real F.O.F.T., cross-host and native-upgrade migration not exercised."
+  ],
+  "process_accounting": {
+    "broad_selected_qualification_runs": 1,
+    "focused_iteration_seconds": {
+      "affected_fixture_corrections_3_pass": 12.85,
+      "baseline": 14.0,
+      "final_affected_migration_4_pass": 16.05,
+      "initial_index_then_stronger_gate": 24.86,
+      "metered_scale_3_pass": 21.42,
+      "normal_metadata_mutation_and_notes_9_pass": 30.54,
+      "predecessor_scale": 25.66,
+      "safety_44_pass_2_fixture_fail": 52.89
+    },
+    "full_suite_runs": 0,
+    "native_compiles": 0,
+    "observer_note": "One temporary trace script hit a spawn/standalone observer setup error (7.53 s), not production behavior; a bounded in-process save trace identified the scan. No native replay or full qualification was repeated to diagnose it.",
+    "private_media_admissions": 0,
+    "selected_independent_rebuilds": 1
+  },
+  "production_candidate": "1ba6829ddbefc7432e8c5a0f3834fdd8cf29c250",
+  "qualification": {
+    "corrected_affected_run": {
+      "passed": 4,
+      "production_unchanged": true,
+      "seconds": 16.05
+    },
+    "coverage": [
+      "raw/disk source and asset tree exact reopen/inverse",
+      "disjoint gated saves compose and overlapping saves refuse",
+      "corrupt referenced group or chunk metadata before/during commit refuses",
+      "mutable same-size/mmap mutation, stale rival and interruption controls",
+      "all canonical code/data owner encoding migration with no replay/discovery",
+      "read-only old inputs, stale migration refusal and retry after staged interruption",
+      "old/source/header/backend mismatch, ordered comments and wider semantic composition"
+    ],
+    "direct_no_request_frame_pinned": {
+      "passed": 1,
+      "seconds": 1.65,
+      "timing_from_log": true
+    },
+    "failed": 1,
+    "failure": "Test fixture attempted to rewrite an already identical read-only old manifest while expanding migration to all canonical owners. Stopped before migration assertion; not an implementation pass.",
+    "full_acceptance": "Not run; remains red. This is selected subsystem qualification, not real-project migration.",
+    "passed": 137,
+    "post_qualification_test_only_cleanup": "Removed two unused imports; executable test bodies and production candidate unchanged.",
+    "production_pin": "1ba6829d",
+    "seconds": 197.23,
+    "warnings": 8
+  },
+  "reproduction": {
+    "affected_migration_only": "PYTHONPATH=. python -m pytest -q tests/test_definition_group_index.py::test_normal_old_inline_owner_read_migrate_save_inverse tests/test_definition_group_index.py::test_direct_component_writer_rechecks_consumed_index_without_request_frame tests/test_definition_group_index.py::test_project_metadata_migration_interruption_never_publishes_partial_owners",
+    "focused_qualification": "PYTHONPATH=. python -m pytest -q -s tests/test_definition_group_index.py tests/test_restore_shared_comment_writer.py tests/test_definition_components.py tests/test_definition_mixed_batches.py tests/test_current_disk_definitions.py tests/test_current_review_notes.py tests/test_restore_mutable_boundary.py::test_published_read_progresses_during_mutable_writer_authentication tests/test_restore_mutable_boundary.py::test_mutable_failed_publication_keeps_prior_head_and_reopens tests/test_authenticated_media.py::test_normal_cli_change_during_edit_refuses_without_moving_head tests/test_source_definition_records.py",
+    "independent_frozen": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case retained_frozen_build --receipt RECEIPT.json",
+    "publication_scale": "PYTHONPATH=. python -m pytest -q -s tests/test_restore_shared_comment_writer.py::test_replacement_publication_does_not_reencode_unrelated_owner_metadata"
+  },
+  "schema": "restore-indexed-owner-publication-v1",
+  "scope": "Public synthetic raw/disk normal Restore. No authority/default switch, private admission, pilot, target publication, main change or merge.",
+  "test_first": [
+    "027dc71f",
+    "020a4e3a"
+  ]
+}

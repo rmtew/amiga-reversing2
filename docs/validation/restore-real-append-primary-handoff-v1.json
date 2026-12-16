@@ -1,0 +1,340 @@
+{
+  "schema": "restore-real-append-primary-handoff-v1",
+  "base_source": "58569bf1e0f7613ac0d0cb1551e8054b4e2d5a48",
+  "authorization": "Richard: Test it through real Restore saves; Sentinel_33049c397dc88191814c8cf6c1d27116",
+  "test_sha256": "6169ce2d08994028a2b71364838404b4cc16435ec4fa5ee06b68f6b0db56bd16",
+  "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest -q tests/test_restore_append_primary_handoff.py -o junit_family=legacy --junitxml=/tmp/restore-append-primary-handoff.xml",
+  "result": {
+    "baseline_raw_disk_passed": 2,
+    "strict_handoff_raw_disk_red": 2,
+    "seconds": 9.236,
+    "exit_code": 1,
+    "fixture_or_native_failure": false
+  },
+  "engine_preflight": {
+    "sha256": "ddc6a2a2b167bcebfd88051aa8b7b0fa57a3e8db33b2c9c824e0f5d75c79eef6",
+    "matches_reviewed_v40_engine": true,
+    "m68k_allocation_counts_enabled": 1,
+    "selected_object_allocator_symbols": {
+      "src/build/linux/m68k_disassembler.o": [],
+      "src/build/linux/m68k_analysis_facts_v2.o": [
+        "U m68k_counted_calloc",
+        "U m68k_counted_malloc"
+      ],
+      "src/build/linux/platform_file_core.o": []
+    },
+    "dry_run": "make -n -B TRACK_ALLOCATIONS=1 src/build/linux/m68k_disassembler.o",
+    "dry_run_flags": [
+      "-DM68K_TRACK_ALLOCATIONS",
+      "-include src/util_allocation_scope.h"
+    ],
+    "native_rebuilt": false,
+    "limitation": "No new resource qualification or assertion that a dry run proves historical per-object compile commands; the exact engine matches the reviewed instrumented pin."
+  },
+  "observations": [
+    {
+      "disk": false,
+      "strict": false,
+      "native_completed": true,
+      "first_nested_dependency": {
+        "shape": [
+          "next",
+          "run"
+        ],
+        "child_identity_kind": "digest-only",
+        "consumer_stack": [
+          {
+            "function": "_put",
+            "path": "amiga_reversing/tools/definition_project_index.py",
+            "line": 73
+          },
+          {
+            "function": "changed",
+            "path": "amiga_reversing/tools/definition_project_index.py",
+            "line": 626
+          },
+          {
+            "function": "changed",
+            "path": "amiga_reversing/tools/definition_group_index.py",
+            "line": 184
+          },
+          {
+            "function": "replace",
+            "path": "amiga_reversing/tools/definition_policy_records.py",
+            "line": 166
+          },
+          {
+            "function": "_save",
+            "path": "amiga_reversing/tools/definition_type_scopes.py",
+            "line": 1006
+          },
+          {
+            "function": "save",
+            "path": "amiga_reversing/tools/definition_type_scopes.py",
+            "line": 859
+          },
+          {
+            "function": "_save_impl",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 307
+          },
+          {
+            "function": "_save",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 276
+          },
+          {
+            "function": "call",
+            "path": "amiga_reversing/tools/definition_resources.py",
+            "line": 412
+          },
+          {
+            "function": "worker",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 197
+          }
+        ]
+      },
+      "saved": true,
+      "refusal": null,
+      "source_unchanged_on_refusal": false,
+      "backend_implemented": false,
+      "scope": "normal field+note preparation seam; not append backend qualification"
+    },
+    {
+      "disk": true,
+      "strict": false,
+      "native_completed": true,
+      "first_nested_dependency": {
+        "shape": [
+          "next",
+          "run"
+        ],
+        "child_identity_kind": "digest-only",
+        "consumer_stack": [
+          {
+            "function": "_put",
+            "path": "amiga_reversing/tools/definition_project_index.py",
+            "line": 73
+          },
+          {
+            "function": "changed",
+            "path": "amiga_reversing/tools/definition_project_index.py",
+            "line": 626
+          },
+          {
+            "function": "changed",
+            "path": "amiga_reversing/tools/definition_group_index.py",
+            "line": 184
+          },
+          {
+            "function": "replace",
+            "path": "amiga_reversing/tools/definition_policy_records.py",
+            "line": 166
+          },
+          {
+            "function": "_save",
+            "path": "amiga_reversing/tools/definition_type_scopes.py",
+            "line": 1006
+          },
+          {
+            "function": "save",
+            "path": "amiga_reversing/tools/definition_type_scopes.py",
+            "line": 859
+          },
+          {
+            "function": "_save_impl",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 307
+          },
+          {
+            "function": "_save",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 276
+          },
+          {
+            "function": "call",
+            "path": "amiga_reversing/tools/definition_resources.py",
+            "line": 412
+          },
+          {
+            "function": "worker",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 197
+          }
+        ]
+      },
+      "saved": true,
+      "refusal": null,
+      "source_unchanged_on_refusal": false,
+      "backend_implemented": false,
+      "scope": "normal field+note preparation seam; not append backend qualification"
+    },
+    {
+      "disk": false,
+      "strict": true,
+      "native_completed": true,
+      "first_nested_dependency": {
+        "shape": [
+          "next",
+          "run"
+        ],
+        "child_identity_kind": "digest-only",
+        "consumer_stack": [
+          {
+            "function": "_put",
+            "path": "amiga_reversing/tools/definition_project_index.py",
+            "line": 73
+          },
+          {
+            "function": "changed",
+            "path": "amiga_reversing/tools/definition_project_index.py",
+            "line": 626
+          },
+          {
+            "function": "changed",
+            "path": "amiga_reversing/tools/definition_group_index.py",
+            "line": 184
+          },
+          {
+            "function": "replace",
+            "path": "amiga_reversing/tools/definition_policy_records.py",
+            "line": 166
+          },
+          {
+            "function": "_save",
+            "path": "amiga_reversing/tools/definition_type_scopes.py",
+            "line": 1006
+          },
+          {
+            "function": "save",
+            "path": "amiga_reversing/tools/definition_type_scopes.py",
+            "line": 859
+          },
+          {
+            "function": "_save_impl",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 307
+          },
+          {
+            "function": "_save",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 276
+          },
+          {
+            "function": "call",
+            "path": "amiga_reversing/tools/definition_resources.py",
+            "line": 412
+          },
+          {
+            "function": "worker",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 197
+          }
+        ]
+      },
+      "saved": false,
+      "refusal": "semantic propagation: append primary handoff blocked: real save preparation persists old digest-only routing",
+      "source_unchanged_on_refusal": true,
+      "backend_implemented": false,
+      "scope": "normal field+note preparation seam; not append backend qualification"
+    },
+    {
+      "disk": true,
+      "strict": true,
+      "native_completed": true,
+      "first_nested_dependency": {
+        "shape": [
+          "next",
+          "run"
+        ],
+        "child_identity_kind": "digest-only",
+        "consumer_stack": [
+          {
+            "function": "_put",
+            "path": "amiga_reversing/tools/definition_project_index.py",
+            "line": 73
+          },
+          {
+            "function": "changed",
+            "path": "amiga_reversing/tools/definition_project_index.py",
+            "line": 626
+          },
+          {
+            "function": "changed",
+            "path": "amiga_reversing/tools/definition_group_index.py",
+            "line": 184
+          },
+          {
+            "function": "replace",
+            "path": "amiga_reversing/tools/definition_policy_records.py",
+            "line": 166
+          },
+          {
+            "function": "_save",
+            "path": "amiga_reversing/tools/definition_type_scopes.py",
+            "line": 1006
+          },
+          {
+            "function": "save",
+            "path": "amiga_reversing/tools/definition_type_scopes.py",
+            "line": 859
+          },
+          {
+            "function": "_save_impl",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 307
+          },
+          {
+            "function": "_save",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 276
+          },
+          {
+            "function": "call",
+            "path": "amiga_reversing/tools/definition_resources.py",
+            "line": 412
+          },
+          {
+            "function": "worker",
+            "path": "amiga_reversing/disasm/restoration_current_semantics.py",
+            "line": 197
+          }
+        ]
+      },
+      "saved": false,
+      "refusal": "semantic propagation: append primary handoff blocked: real save preparation persists old digest-only routing",
+      "source_unchanged_on_refusal": true,
+      "backend_implemented": false,
+      "scope": "normal field+note preparation seam; not append backend qualification"
+    }
+  ],
+  "blocker": {
+    "name": "Storage-coupled semantic preparation before primary publication",
+    "first_actual_path": [
+      "definition_type_scopes._save:1006",
+      "definition_policy_records.replace:166",
+      "MetadataMap.changed:184",
+      "OwnerIndex.changed:626",
+      "definition_project_index._put:73"
+    ],
+    "why": "After the real selected solver completes, policy replacement persists a nested hash-only index before handing the result to the publisher. The physical reader resolves children as objects/<digest>.json; the seam is not a flat logical changed-record batch. A put/read backend shim would preserve/wrap this old graph, explicitly forbidden by the assignment.",
+    "classification": "Missing shared producer/storage interface demonstrated on current normal routes, not an observed defect or performance rejection of an implemented append backend.",
+    "smallest_exit": "Shared policy/owned-source preparation returns keyed logical replacements, retractions and positive/negative claims without MetadataMap.changed physical persistence; same atomic publisher and current consumers use the chosen primary reader. Then the strict raw/disk field+note controls must reach real durable acknowledgement and composite view without old run/page writes."
+  },
+  "backend_implemented": false,
+  "production_code_changed": false,
+  "unexecuted": [
+    "Opt-in append backend admission and real durable save",
+    "Matched baseline/candidate warm/cold/admission timing and working allocations",
+    "Candidate v27 and v40 gates",
+    "Append candidate rebase/conflict/held-reader/crash/inverse/frozen lifecycle",
+    "Independent native+vasm media byte oracle on an append candidate"
+  ],
+  "limits": [
+    "Stopped at this prerequisite as instructed; no packed-object shim, translated JSON model, alternate semantic solver or false candidate benchmark.",
+    "Baseline uses fresh disposable raw/canonical disk public fixture projects, normal CLI/server and actual selected solver. Strict observer refuses the first old route write, verifies unchanged exact current inspect response, and fails only the intended handoff assertion.",
+    "Initial observer confined to ProposedGroups missed the actual earlier policy write and failed its baseline observation assertion; repaired with actual writer stack capture before accepting these results. This was observer repair, not a product fix.",
+    "All prior integrity/crash/exact-pin/cap/resource tests remain unchanged; no inherited pass or250ms claim. No existing/live/private/FOFT media, production/default/authority/migration changes."
+  ]
+}

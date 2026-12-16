@@ -1,0 +1,10 @@
+{
+  "boot_rom": {
+    "sha256": "1d68ba18412501d2a4b307a0a632b94a50b839c2c7c5ff2df6de2c38b99a921f",
+    "size": 524288
+  },
+  "executable": {
+    "sha256": "5020fe4c72fea47020964605622ff8cf4c423a54117ab850783968a0c03512b5",
+    "size": 99123512
+  }
+}

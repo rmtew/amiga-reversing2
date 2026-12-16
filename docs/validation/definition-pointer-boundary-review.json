@@ -1,0 +1,182 @@
+{
+  "schema": "restore-pointer-boundary-review-v1",
+  "parent_commit": "efe89a57e3346e3c8156a5a97bd6182949bf9678",
+  "backend_sha256": "863e42e90164b9753f965061651f0c44d5b191c0b7f3ac5c0d38bd3b651a1644",
+  "scope": {
+    "review_only": true,
+    "production_defaults_main_targets_changed": false,
+    "whole_Main_admissions": 0,
+    "media_or_export_gates": 0,
+    "runtime_runs": 0,
+    "private_payloads_committed": false
+  },
+  "real_Main": {
+    "input_sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+    "size": 489472,
+    "accepted_definitions_backend_sha256": "2c14ec67960a3d709fccf3916c3c41bb9d8935ebc64e0bce8fa9901713601696",
+    "accepted_component_revision": "39d4a59144f3e56016196fc306e644ba77304456bb02667901ff3b5e1bf09643",
+    "types_json_sha256": "2a9a1e3d2ad5cb5aa12de1b2089e8721de19f6ea7e252aee66f02292c91c5210",
+    "accepted_context_check": "Custom structures exactly match retained accepted Main definitions; A3 Audio2 entry role and each decoded instruction span checked against that checkpoint. Old backend identity retained, never resealed. Current engine re-decodes selected bytes only.",
+    "producer_source_span": [
+      "0x57BAA",
+      "0x57BC0"
+    ],
+    "producer_nodes": 7,
+    "producer_operand_bindings": 4,
+    "joined_exit": "0x57BC0",
+    "exit_roles": {
+      "A2": null,
+      "A3": "Audio2"
+    },
+    "callee_source_span": [
+      "0x57CA4",
+      "0x57CDE"
+    ],
+    "callee_nodes": 17,
+    "callee_operand_bindings": 9,
+    "unresolved_instrument_read": "0x57CCE",
+    "clean_regional_reference": "Exact M68kRenderTypedAccess rows equal independent ordinary regional solve, same engine/types, A3 only; not whole-Main diagnostics or source/export parity.",
+    "fresh_fixture_process_wall_seconds": 0.8252220100257546,
+    "fixture_output": [
+      "pointer consumer=57bb2 base=A3 field=Audio2+30 width=4 field_size=4 result=unknown",
+      "pointer consumer=57bb2 base=A3 field=Audio2+30 width=4 field_size=4 result=unknown",
+      "exit consumer=ffffffff target=57bc0 A2=unknown",
+      "exit consumer=ffffffff target=57bc0 A3=Audio2",
+      "rc=0 reason=routine recomputed; complete writer dependency admission not claimed nodes=7 visits=7 prepared_seconds=0.406686413 solve_seconds=0.021506914",
+      "binding 57baa Audio2_playback_phase",
+      "binding 57bb2 Audio2_instrument_ptr",
+      "binding 57bb6 Audio2_hold_ticks",
+      "binding 57bbc Audio2_hold_ticks",
+      "callee rc=0 nodes=17 visits=17 solve_seconds=0.007342828",
+      "callee binding 57ca4 Audio2_initial_ramp_ticks",
+      "callee binding 57cb2 Audio2_initial_period_step",
+      "callee binding 57cb6 Audio2_period_modulation",
+      "callee binding 57cba Audio2_initial_ramp_ticks",
+      "callee binding 57cc0 Audio2_alternating_period_step",
+      "callee binding 57cc4 Audio2_period_modulation",
+      "callee binding 57cc8 Audio2_alternating_countdown",
+      "callee binding 57cd4 Audio2_alternating_countdown",
+      "callee binding 57cd8 Audio2_alternating_period_step",
+      "clean regional fields=9 equal=1 seconds=0.347214343",
+      "whole-caller refusal rc=1 reason=call requires admitted input/effect boundary visits=0 seconds=0.000055287"
+    ],
+    "whole_caller_refusal": "call requires admitted input/effect boundary; zero visits. No A2 pointee inferred from its scalar LONG source field, initializer, or callee role.",
+    "durable_Main_dependent_edit": false
+  },
+  "durable_pointer_writer": {
+    "fixture": "Container.child -> A0 -> Cell.value, closed routine",
+    "one_time_synthetic_admission_seconds": 0.4760266650118865,
+    "save_fresh_reopen_readback_seconds": 0.36564377800095826,
+    "inverse_save_seconds": 0.14452413702383637,
+    "commit_profile": {
+      "scope": "routine-source-inputs",
+      "prepare_seconds": 0.12263563700253144,
+      "native_seconds": 0.004620165971573442,
+      "native_nodes": 3,
+      "owned_scalar_operands": 2,
+      "changed_instruction_definitions": 2,
+      "native_visits": 3,
+      "lock_wait_seconds": 0.00023726699873805046,
+      "lock_hold_seconds": 0.07641521299956366,
+      "request_to_save_seconds": 0.1992888519889675,
+      "whole_member_analysis_runs": 0,
+      "source_plans": 0
+    },
+    "exact_inverse_revision": true,
+    "native_vasm": [
+      {
+        "state": "baseline",
+        "native_vasm_exact_bytes": 10
+      },
+      {
+        "state": "withdrawn",
+        "native_vasm_exact_bytes": 10
+      }
+    ],
+    "vasm_flags": [
+      "-Fbin",
+      "-m68000",
+      "-no-opt"
+    ],
+    "fresh_process_client": "Existing definition_edit_session: withdrawn operand + annotation read; reset restores operand and preserves annotation; remove note restores exact baseline revision."
+  },
+  "controls": {
+    "same_size_wrong_bytes": 10,
+    "missing_bytes": 3,
+    "wrong_context": 11,
+    "old_Main_engine_refusal": "incompatible current state backend"
+  },
+  "limits": [
+    "Source-region exit projections are read-only evidence, not self-authenticating caller admission or an atomic multi-owner writer.",
+    "Only agreed nominal register roles cross the test boundary. Memory, stack and platform remain unknown; origin descriptions do not prove physical aliases or lifetimes.",
+    "No new original-media, Main assembly/export tree, full diagnostics, runtime or disk-placement proof is claimed. Existing release proof remains independent.",
+    "The real Main wider edit remains blocked on a proved pointee/shared-slot lifetime and current call/effect admission. No target-specific override or hidden whole-Main solve was added."
+  ],
+  "tests": {
+    "focused_python": {
+      "passed": 76,
+      "wall_seconds": 40.18,
+      "files": [
+        "tests/test_definition_routine_inputs.py",
+        "tests/test_definition_expression_ownership.py",
+        "tests/test_definition_components.py",
+        "tests/test_definition_call_boundaries.py",
+        "tests/test_definition_record_view.py"
+      ]
+    },
+    "native": {
+      "passed": 905,
+      "failed": 1,
+      "preexisting_failure": "facts_v2_copied_range_base_keeps_data_before_internal_entry",
+      "new_controls": [
+        "pointer_boundary_producer_consumer_and_retraction",
+        "pointer_boundary_join_preserves_agreement",
+        "pointer_boundary_join_keeps_unknown"
+      ],
+      "pointer_negatives": [
+        "scalar LONG field",
+        "two-byte pointer declaration",
+        "non-field boundary",
+        "absent pointee type",
+        "unknown predecessor",
+        "unaccepted/interior exit",
+        "open exit submitted to closed-routine API"
+      ]
+    },
+    "writer_controls": [
+      "test_pointer_producer_durable_withdrawal_and_inverse",
+      "test_pointer_producer_matches_clean_role_removal",
+      "test_scalar_long_is_not_a_pointee_contract",
+      "test_pointer_producer_fresh_client_annotation_and_inverse",
+      "test_pointer_producer_source_round_trip"
+    ],
+    "lint_and_diff_check": "ruff check and git diff --check pass",
+    "qualification_notes": [
+      "The optional measurement subprocess first failed without PYTHONPATH=.; correct repo invocation passed. No production change was made for that invocation error.",
+      "Initial pointer test fixtures lacked the required role note/comment lane; fixed their admission policy before qualification.",
+      "Vasm uses -no-opt to retain the original displacement encoding. No assembler or preservation policy was relaxed."
+    ]
+  },
+  "replay": {
+    "fixture": "tests/fixtures/definition_pointer_boundary_main.c",
+    "build": [
+      "cc",
+      "-O2",
+      "-Isrc",
+      "tests/fixtures/definition_pointer_boundary_main.c",
+      "-Lsrc/build",
+      "-lamiga_backend",
+      "-lcrypto",
+      "-Wl,-rpath,$PWD/src/build",
+      "-o",
+      "$PRIVATE/probe"
+    ],
+    "types_input": "definition_checkpoint.canonical({\"custom_structs\": pinned_checkpoint[\"policy\"][\"custom_structs\"]})",
+    "run": [
+      "$PRIVATE/probe",
+      "$PRIVATE/authenticated-Main.bin",
+      "$PRIVATE/types.json"
+    ],
+    "binding_limit": "Pinned real-Main regression fixture only. It validates original/type-context bytes, but does not open or qualify an arbitrary portable owner, save a Main edit, or claim accepted backend compatibility."
+  }
+}

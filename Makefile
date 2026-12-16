@@ -3,6 +3,9 @@
 CC ?= cc
 CFLAGS ?= -O2 -g
 CPPFLAGS += -Isrc -D_POSIX_C_SOURCE=200809L
+ifeq ($(TRACK_ALLOCATIONS),1)
+CPPFLAGS += -DM68K_TRACK_ALLOCATIONS -include src/util_allocation_scope.h
+endif
 CFLAGS += -std=c11 -fPIC -Wall -Wextra
 LDLIBS += -lm -lcrypto
 BUILD := src/build

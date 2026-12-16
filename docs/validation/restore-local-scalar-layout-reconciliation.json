@@ -1,0 +1,1251 @@
+{
+  "fixture_correction": {
+    "change": "Dedicated propagating-call.s preserves the nominal consumer, foreground offsets and all overlap assertions; a real direct call requires the existing wider solver.",
+    "expected_contract_or_budget_changes": false,
+    "old_result": "The successful local leaf route no longer enters dc.reconcile_artifact; concurrent_unrelated correctly failed its missing-native-barrier assertion.",
+    "result": "Normal CLI foreground comment/browse finishes while the genuine solver is gated. Original gated job accepted without discard/retry; named operand and comment survive fresh reopen."
+  },
+  "fixture_scope": "Public synthetic raw and disk inputs only. No F.O.F.T. pilot, production/default/target change or original media.",
+  "focused_tests": [
+    {
+      "command": "pytest tests/test_definition_components.py tests/test_definition_routine_inputs.py tests/test_definition_type_kernel.py tests/test_definition_type_scopes.py tests/test_authenticated_media.py tests/test_authenticated_media_concurrency.py tests/test_current_disk_definitions.py -q",
+      "passed": 87,
+      "seconds": 49.38
+    },
+    {
+      "command": "pytest tests/test_definition_entry_cells.py tests/test_definition_call_boundaries.py tests/test_definition_call_inputs.py tests/test_current_definition_intents.py tests/test_current_definition_data_scope.py -q",
+      "passed": 90,
+      "seconds": 29.39
+    },
+    {
+      "command": "pytest tests/test_definition_type_scopes.py tests/test_restore_workflow_contract.py tests/test_restore_workflow_catalog_roles.py -q",
+      "limit": "Before the final first-comment concurrency control was added.",
+      "passed": 73,
+      "seconds": 8.19
+    },
+    {
+      "command": "pytest tests/test_definition_type_scopes.py -q",
+      "limit": "Final focused source-scope suite, includes offset 0/4, miss/resolution, clean agreement, exact inverse, stale seed, real conflict and first-comment reconciliation without native retry.",
+      "passed": 7,
+      "seconds": 5.13
+    }
+  ],
+  "full_v8": {
+    "baseline_correctness": {
+      "failed": 17,
+      "passed": 17
+    },
+    "cases": [
+      {
+        "correctness": "pass",
+        "id": "references",
+        "latency": "fail"
+      },
+      {
+        "correctness": "pass",
+        "id": "rename",
+        "latency": "fail"
+      },
+      {
+        "correctness": "pass",
+        "id": "comments",
+        "latency": "fail"
+      },
+      {
+        "correctness": "fail",
+        "id": "types_create_change_remove",
+        "latency": "not_qualified",
+        "reason": "AssertionError: type rename did not move the actual nominal consumer"
+      },
+      {
+        "correctness": "pass",
+        "id": "layouts_create_change_remove",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "record_binding",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "code_data_decisions",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "callers_shared_storage",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "durable_undo_reopen",
+        "latency": "fail"
+      },
+      {
+        "correctness": "pass",
+        "id": "concurrent_unrelated",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "concurrent_conflict",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "frozen_verification_overlap",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "disk_set_replacement",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "concurrent_semantic_independent",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "data_definition_lifecycle",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "indirect_dependency_refusal",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "code_label_lifecycle",
+        "latency": "pass"
+      },
+      {
+        "correctness": "pass",
+        "id": "shared_code_reachability",
+        "latency": "pass"
+      },
+      {
+        "correctness": "fail",
+        "id": "ordinary_work_scale",
+        "latency": "not_qualified",
+        "reason": "ContractFailure: cold ordinary work is not bounded"
+      },
+      {
+        "correctness": "fail",
+        "id": "disk_work_scale",
+        "latency": "not_qualified",
+        "reason": "ContractFailure: disk ordinary work scales with unrelated input"
+      },
+      {
+        "correctness": "fail",
+        "id": "disk_data_owner",
+        "latency": "not_qualified",
+        "reason": "ContractFailure: normal data-owner browse is unavailable; atomic data save not qualified"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_equates",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.equate.add"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_rsset",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.rsset_region.add"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_layout_metadata",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.layout.describe"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_element_reference",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.data_block.element.interpret_ref"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_execution_views",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.execution_view.add"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_observation_views",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_observation_view.add"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_runtime_ranges",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.runtime_data_range.add"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_memory_regions",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.memory_region.add"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_hardware_inputs",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.code.hardware_indexed_input.add"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_source_assets",
+        "latency": "not_qualified",
+        "reason": "AssertionError: verification did not certify the actual frozen exported source/asset tree"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_output_policy",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: interpret: current-definition catalog mutation not yet implemented: target.source_output.configure"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_scoped_routes",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: inspect: no accepted rendered instruction at this source position"
+      },
+      {
+        "correctness": "fail",
+        "id": "retained_member_input",
+        "latency": "not_qualified",
+        "reason": "OperationRefusal: inspect: [Errno 2] No such file or directory: private temporary input path unavailable"
+      }
+    ],
+    "command": "python -m tests.restore_workflow.run --implementation current --compatibility --receipt RECEIPT.json",
+    "compatibility": {
+      "exit_code": 0,
+      "seconds": 47.47864909600321,
+      "status": "pass"
+    },
+    "compatibility_selected_nodes": 69,
+    "compatibility_tests_passed": 150,
+    "compatibility_tests_total": 150,
+    "correctness_failed": 17,
+    "correctness_passed": 17,
+    "inputs_stable": true,
+    "native_backend_identity_stable": true,
+    "receipt_sha256": "371e8483b2cb2359d25b2c14d175159486c42b98d66e624f0134ae76399139f7",
+    "retained_checklist_counts": {
+      "not_yet_proven": 90,
+      "out_of_scope": 30,
+      "proven_on_replacement": 28,
+      "retired": 0
+    },
+    "seconds": 379.6722253659973,
+    "status": "fail"
+  },
+  "native_backend_sha256": "8d44fdb2e14c1f34c8ebec87a90415a37b95080eb5b5540c36ef5fc32c2d0b35",
+  "proof_boundary": [
+    "Normal type commands select an admission-derived portable nominal scalar input/consumer definition. No second solver or interpreter.",
+    "The existing native routine solver resolves both old and changed layouts, including recorded negative lookups; existing source definition materializer builds retracted/new operands and layout declarations.",
+    "Only closed sequential read-only nominal owners qualify. Calls, branches, shared/absolute/stack memory, address-register writes, EA updates, physical records, pointer/nested fields and uncertain or changed provenance retain the explicit wider path.",
+    "Source instructions have address-owned cells; ordered expression/declaration segments retain canonical flat source ordering. Ordinary save does not build current.document() or an accepted whole-member graph on this admitted path.",
+    "Existing complete object authentication under the writer lock remains. This is NOT a bounded persisted-save qualification.",
+    "Missing/stale owner admission falls back visibly; old current projects are not silently treated as having new semantic boundary records."
+  ],
+  "remaining": [
+    "Raw browse/save: local solver work is fixed, but save authentication still reads unrelated immutable object files. ScopedComponentUpdate.commit calls live.authenticate_objects under the writer lock; this must not be removed without an authenticated storage boundary and corruption controls.",
+    "Disk requests: ProjectDefinitions._validate checks every owner revision; writer repeats it through current_head. Manifest serialization/copy also remains visible. A selected-owner authentication boundary must preserve complete project admission and immutable/stale/wrong-owner safeguards.",
+    "Raw input/tool authentication, manifest descriptor traversal and the full custom-layout declaration segment are still broader than the selected routine; native/copied-definition counters do not claim those costs vanished.",
+    "Portable unsupported-watch input recovery remains full authentication, not a bounded I/O claim. Existing Linux input-proof controls are acceleration only.",
+    "Selective semantic undo still takes the conservative wider path. Unsupported retained operations, data-owner route, source/asset receipt binding and missing member fixture stay red.",
+    "F.O.F.T. pilot, one-time saved-project migration/old-path retirement and production release remain prohibited until all acceptance gates qualify.",
+    "Clean comparisons cover rendered definitions/source/globals/presentation, not complete optional whole-member diagnostic or source-dependency-report parity. Those reports remain outside the timed local path."
+  ],
+  "review_base": "0dc40fa5dfa942c8e25dfda1406308196b7472ce",
+  "scaling": {
+    "disk_work_scale": {
+      "baseline": [
+        {
+          "accepted_cfg_input_instructions": 2,
+          "materialized_definition_rows": 11,
+          "mode": "owners",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": null
+        },
+        {
+          "accepted_cfg_input_instructions": 2,
+          "materialized_definition_rows": 11,
+          "mode": "owners",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": null
+        },
+        {
+          "accepted_cfg_input_instructions": 2,
+          "materialized_definition_rows": 11,
+          "mode": "owners",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": null
+        },
+        {
+          "accepted_cfg_input_instructions": 2,
+          "materialized_definition_rows": 11,
+          "mode": "media",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": null
+        },
+        {
+          "accepted_cfg_input_instructions": 2,
+          "materialized_definition_rows": 11,
+          "mode": "media",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": null
+        }
+      ],
+      "comparison_limit": "Same public fixtures; backend and current-definition partition changed. Work counts show the removed stage, not an apples-to-apples latency benchmark.",
+      "failed_work_requirements": [
+        "local_request_walks_all_project_owners"
+      ],
+      "samples": [
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3251,
+              "shared_lock_held_seconds": 0.00013048399705439806,
+              "shared_lock_wait_seconds": 0.0001123589972849004
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "extraction_bytes": 14,
+              "image_hash_bytes": 5406720,
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3251,
+              "recoveries": 1,
+              "shared_lock_held_seconds": 8.570399950258434e-05,
+              "shared_lock_wait_seconds": 9.364100696984679e-05
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3251,
+              "shared_lock_held_seconds": 0.00011546200403245166,
+              "shared_lock_wait_seconds": 0.0001074699976015836
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.03470785199897364,
+              "exclusive_lock_wait_seconds": 4.976199852535501e-05,
+              "object_hash_bytes": 13686,
+              "object_hash_bytes_under_lock": 9503,
+              "object_json_bytes_parsed": 4183,
+              "project_owner_revision_checks": 6,
+              "project_owner_revision_checks_under_lock": 6,
+              "project_validation_serialized_bytes": 6502,
+              "project_validation_serialized_bytes_under_lock": 6502
+            },
+            "save:state": {
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3251,
+              "shared_lock_held_seconds": 0.0001877249960671179,
+              "shared_lock_wait_seconds": 0.00023511700419476256
+            }
+          },
+          "admitted_chunk_count": 9,
+          "browse_seconds": 0.216696695999417,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.21224827300466131,
+          "durable_seconds": 0.32253064600081416,
+          "export_seconds": 0.7596214029981638,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.15783234999980778,
+          "fresh_inverse": true,
+          "media_bytes": 1802240,
+          "mode": "owners",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 339,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.15902264299802482,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 0.8088145509973401,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 11,
+              "project_validation_serialized_bytes": 7731,
+              "shared_lock_held_seconds": 7.455000013578683e-05,
+              "shared_lock_wait_seconds": 8.147198968799785e-05
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "extraction_bytes": 46,
+              "image_hash_bytes": 5406720,
+              "project_owner_revision_checks": 11,
+              "project_validation_serialized_bytes": 7731,
+              "recoveries": 1,
+              "shared_lock_held_seconds": 9.66059960774146e-05,
+              "shared_lock_wait_seconds": 0.00011528800678206608
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 11,
+              "project_validation_serialized_bytes": 7731,
+              "shared_lock_held_seconds": 7.56820008973591e-05,
+              "shared_lock_wait_seconds": 7.905300299171358e-05
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.0343112869959441,
+              "exclusive_lock_wait_seconds": 3.760200343094766e-05,
+              "object_hash_bytes": 13686,
+              "object_hash_bytes_under_lock": 9503,
+              "object_json_bytes_parsed": 4183,
+              "project_owner_revision_checks": 22,
+              "project_owner_revision_checks_under_lock": 22,
+              "project_validation_serialized_bytes": 15462,
+              "project_validation_serialized_bytes_under_lock": 15462
+            },
+            "save:state": {
+              "project_owner_revision_checks": 11,
+              "project_validation_serialized_bytes": 7731,
+              "shared_lock_held_seconds": 8.038099622353911e-05,
+              "shared_lock_wait_seconds": 8.221199823310599e-05
+            }
+          },
+          "admitted_chunk_count": 9,
+          "browse_seconds": 0.1734536840012879,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.19297747499513207,
+          "durable_seconds": 0.29659428900049534,
+          "export_seconds": 1.9957758060045308,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.17247869199491106,
+          "fresh_inverse": true,
+          "media_bytes": 1802240,
+          "mode": "owners",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 339,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.11168340899894247,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 2.1191181679969304,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 35,
+              "project_validation_serialized_bytes": 21303,
+              "shared_lock_held_seconds": 8.510499901603907e-05,
+              "shared_lock_wait_seconds": 8.99379956535995e-05
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "extraction_bytes": 142,
+              "image_hash_bytes": 5406720,
+              "project_owner_revision_checks": 35,
+              "project_validation_serialized_bytes": 21303,
+              "recoveries": 1,
+              "shared_lock_held_seconds": 0.00011798700870713219,
+              "shared_lock_wait_seconds": 0.0001970859957509674
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 35,
+              "project_validation_serialized_bytes": 21303,
+              "shared_lock_held_seconds": 7.398999150609598e-05,
+              "shared_lock_wait_seconds": 7.93510043877177e-05
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.03716440599964699,
+              "exclusive_lock_wait_seconds": 6.076799763832241e-05,
+              "object_hash_bytes": 13686,
+              "object_hash_bytes_under_lock": 9503,
+              "object_json_bytes_parsed": 4183,
+              "project_owner_revision_checks": 70,
+              "project_owner_revision_checks_under_lock": 70,
+              "project_validation_serialized_bytes": 42606,
+              "project_validation_serialized_bytes_under_lock": 42606
+            },
+            "save:state": {
+              "project_owner_revision_checks": 35,
+              "project_validation_serialized_bytes": 21303,
+              "shared_lock_held_seconds": 7.249100599437952e-05,
+              "shared_lock_wait_seconds": 7.917200127849355e-05
+            }
+          },
+          "admitted_chunk_count": 9,
+          "browse_seconds": 0.26330896400031634,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.23484475500299595,
+          "durable_seconds": 0.3708327409985941,
+          "export_seconds": 6.686252510000486,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.19248995000089053,
+          "fresh_inverse": true,
+          "media_bytes": 1802240,
+          "mode": "owners",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 339,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.12499575300171273,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 6.2958333830029005,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3252,
+              "shared_lock_held_seconds": 7.36559959477745e-05,
+              "shared_lock_wait_seconds": 8.381799852941185e-05
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "extraction_bytes": 14,
+              "image_hash_bytes": 8110080,
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3252,
+              "recoveries": 1,
+              "shared_lock_held_seconds": 0.0002470379986334592,
+              "shared_lock_wait_seconds": 0.00012306100688874722
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3252,
+              "shared_lock_held_seconds": 7.14859997970052e-05,
+              "shared_lock_wait_seconds": 7.560600352007896e-05
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.03800879199843621,
+              "exclusive_lock_wait_seconds": 0.00024736900377320126,
+              "object_hash_bytes": 13686,
+              "object_hash_bytes_under_lock": 9503,
+              "object_json_bytes_parsed": 4183,
+              "project_owner_revision_checks": 6,
+              "project_owner_revision_checks_under_lock": 6,
+              "project_validation_serialized_bytes": 6504,
+              "project_validation_serialized_bytes_under_lock": 6504
+            },
+            "save:state": {
+              "project_owner_revision_checks": 6,
+              "project_validation_serialized_bytes": 6504,
+              "shared_lock_held_seconds": 0.0002577740015112795,
+              "shared_lock_wait_seconds": 0.00041530299495207146
+            }
+          },
+          "admitted_chunk_count": 9,
+          "browse_seconds": 0.20075734100100817,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.21200023299752502,
+          "durable_seconds": 0.4428698519986938,
+          "export_seconds": 0.6661866620052024,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.160377227999561,
+          "fresh_inverse": true,
+          "media_bytes": 2703360,
+          "mode": "media",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 339,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.164545897001517,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 0.8147393639956135,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3252,
+              "shared_lock_held_seconds": 9.971700637834147e-05,
+              "shared_lock_wait_seconds": 7.983399700606242e-05
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "extraction_bytes": 14,
+              "image_hash_bytes": 13516800,
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3252,
+              "recoveries": 1,
+              "shared_lock_held_seconds": 0.00013399100134847686,
+              "shared_lock_wait_seconds": 0.00014067300071474165
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "project_owner_revision_checks": 3,
+              "project_validation_serialized_bytes": 3252,
+              "shared_lock_held_seconds": 6.915500853210688e-05,
+              "shared_lock_wait_seconds": 7.611499313497916e-05
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.02911928800313035,
+              "exclusive_lock_wait_seconds": 2.65809940174222e-05,
+              "object_hash_bytes": 13686,
+              "object_hash_bytes_under_lock": 9503,
+              "object_json_bytes_parsed": 4183,
+              "project_owner_revision_checks": 6,
+              "project_owner_revision_checks_under_lock": 6,
+              "project_validation_serialized_bytes": 6504,
+              "project_validation_serialized_bytes_under_lock": 6504
+            },
+            "save:state": {
+              "project_owner_revision_checks": 6,
+              "project_validation_serialized_bytes": 6504,
+              "shared_lock_held_seconds": 0.00013527699775295332,
+              "shared_lock_wait_seconds": 0.00013760500587522984
+            }
+          },
+          "admitted_chunk_count": 9,
+          "browse_seconds": 0.1788705309954821,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b63b9ab2932d5a6760fb2949d66b58d7b7b2bf85749700a4ac69c28e7d36becd"
+          },
+          "cold_reopen_seconds": 0.2261019900033716,
+          "durable_seconds": 0.39186933399469126,
+          "export_seconds": 0.6188666649977677,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.14530613699753303,
+          "fresh_inverse": true,
+          "media_bytes": 4505600,
+          "mode": "media",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 339,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.15227574500022456,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 0.7879712670037406,
+          "unrelated_owners_preserved": true
+        }
+      ],
+      "status": "fail"
+    },
+    "ordinary_work_scale": {
+      "baseline": [
+        {
+          "accepted_cfg_input_instructions": 2,
+          "materialized_definition_rows": 13,
+          "mode": "code",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": 0
+        },
+        {
+          "accepted_cfg_input_instructions": 130,
+          "materialized_definition_rows": 589,
+          "mode": "code",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": 64
+        },
+        {
+          "accepted_cfg_input_instructions": 386,
+          "materialized_definition_rows": 1741,
+          "mode": "code",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": 192
+        },
+        {
+          "accepted_cfg_input_instructions": 6,
+          "materialized_definition_rows": 35,
+          "mode": "chunks",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": 2
+        },
+        {
+          "accepted_cfg_input_instructions": 18,
+          "materialized_definition_rows": 101,
+          "mode": "chunks",
+          "scope": "whole_accepted_cfg_reconciliation",
+          "unrelated": 8
+        }
+      ],
+      "comparison_limit": "Same public fixtures; backend and current-definition partition changed. Work counts show the removed stage, not an apples-to-apples latency benchmark.",
+      "failed_work_requirements": [
+        "local_request_reads_unrelated_saved_chunks"
+      ],
+      "samples": [
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 6.34320022072643e-05,
+              "shared_lock_wait_seconds": 7.842099148547277e-05
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "shared_lock_held_seconds": 8.738200995139778e-05,
+              "shared_lock_wait_seconds": 0.00010319799912394956
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 7.537299825344235e-05,
+              "shared_lock_wait_seconds": 0.00011156500113429502
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.025994739000452682,
+              "exclusive_lock_wait_seconds": 3.192100120941177e-05,
+              "object_hash_bytes": 14422,
+              "object_hash_bytes_under_lock": 10239,
+              "object_json_bytes_parsed": 4183
+            },
+            "save:state": {
+              "shared_lock_held_seconds": 6.342100095935166e-05,
+              "shared_lock_wait_seconds": 6.487299833679572e-05
+            }
+          },
+          "admitted_chunk_count": 10,
+          "browse_seconds": 0.17141981099848635,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "b899bdd8408d9c33aeb199f8ee1ac8ccdbac6d99ef77348ce79aaabd5dc42a7f"
+          },
+          "cold_reopen_seconds": 0.20027556500281207,
+          "durable_seconds": 0.30895310699997935,
+          "export_seconds": 0.1823239610021119,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.14127446500060614,
+          "fresh_inverse": true,
+          "mode": "code",
+          "original_bytes": 8,
+          "payload_sha256": "88016e26f1154faa6be9b641617df6c776973b2c3bfc20c40bad5c0fd7d04201",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 466,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.1357008089980809,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 0.35085948599589756,
+          "unrelated": 0,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 8.863699622452259e-05,
+              "shared_lock_wait_seconds": 0.00011482099944259971
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "shared_lock_held_seconds": 0.00010361200838815421,
+              "shared_lock_wait_seconds": 0.00012200299534015357
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 0.00011208200157852843,
+              "shared_lock_wait_seconds": 0.00018563499907031655
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.036274910999054555,
+              "exclusive_lock_wait_seconds": 6.23500018264167e-05,
+              "object_hash_bytes": 253963,
+              "object_hash_bytes_under_lock": 249778,
+              "object_json_bytes_parsed": 4185
+            },
+            "save:state": {
+              "shared_lock_held_seconds": 0.0004078010024386458,
+              "shared_lock_wait_seconds": 0.0349668099952396
+            }
+          },
+          "admitted_chunk_count": 203,
+          "browse_seconds": 0.16477541699714493,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "f3f67b67121a5a1c0997467348164913afb7919cda4dcef68ff54b81eded0650"
+          },
+          "cold_reopen_seconds": 0.23919369099894539,
+          "durable_seconds": 0.30596424500254216,
+          "export_seconds": 0.26742296700103907,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.13739186900056666,
+          "fresh_inverse": true,
+          "mode": "code",
+          "original_bytes": 264,
+          "payload_sha256": "1885ba06fc296911d5e5f6a4431d5ddd8dbb8140442d4635a60d3d7fd8cd54df",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 17144,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.16363722499954747,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 0.43658645499817794,
+          "unrelated": 64,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 7.156599895097315e-05,
+              "shared_lock_wait_seconds": 8.358000195585191e-05
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "shared_lock_held_seconds": 8.552199142286554e-05,
+              "shared_lock_wait_seconds": 0.00010601200483506545
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 9.1966001491528e-05,
+              "shared_lock_wait_seconds": 0.00018165199435316026
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.05678652599453926,
+              "exclusive_lock_wait_seconds": 4.1077000787481666e-05,
+              "object_hash_bytes": 735285,
+              "object_hash_bytes_under_lock": 731100,
+              "object_json_bytes_parsed": 4185
+            },
+            "save:state": {
+              "shared_lock_held_seconds": 0.0003485769993858412,
+              "shared_lock_wait_seconds": 0.04625728600512957
+            }
+          },
+          "admitted_chunk_count": 587,
+          "browse_seconds": 0.15779864600335713,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "4dbe0fd85063752afab1625f25e3a2ac04165f8b485af65f4716c7680bace723"
+          },
+          "cold_reopen_seconds": 0.2006653280041064,
+          "durable_seconds": 0.3664309309970122,
+          "export_seconds": 0.46813409899914404,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.19754060600098455,
+          "fresh_inverse": true,
+          "mode": "code",
+          "original_bytes": 776,
+          "payload_sha256": "dca2423c7e4f20276042b5df1b7e986a9a09cdf4df7ac81f397fe8b18d55f41f",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 50680,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.16872528800013242,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 0.6411074240022572,
+          "unrelated": 192,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 8.018200605874881e-05,
+              "shared_lock_wait_seconds": 9.469499491387978e-05
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "shared_lock_held_seconds": 0.00010604999988572672,
+              "shared_lock_wait_seconds": 0.00012374700600048527
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 6.802999996580184e-05,
+              "shared_lock_wait_seconds": 7.576200005132705e-05
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.03517641500366153,
+              "exclusive_lock_wait_seconds": 8.810599683783948e-05,
+              "object_hash_bytes": 23087,
+              "object_hash_bytes_under_lock": 18900,
+              "object_json_bytes_parsed": 4187
+            },
+            "save:state": {
+              "shared_lock_held_seconds": 0.0006598010004381649,
+              "shared_lock_wait_seconds": 0.0047633180001867
+            }
+          },
+          "admitted_chunk_count": 26,
+          "browse_seconds": 0.16286313599994173,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "15006e61ccf439447f7fe612299acdec11118896b204a164eea85e39775b45a6"
+          },
+          "cold_reopen_seconds": 0.19179058200097643,
+          "durable_seconds": 0.3953523470045184,
+          "export_seconds": 0.19504908000089927,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.1513645790037117,
+          "fresh_inverse": true,
+          "mode": "chunks",
+          "original_bytes": 32774,
+          "payload_sha256": "549f3afe5bba5f9b6d703ecb9fd7d2ebe00c4b407777be1eada6b40707fdb44e",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 1280,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.12263277800229844,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 0.31860423399484716,
+          "unrelated": 2,
+          "unrelated_owners_preserved": true
+        },
+        {
+          "actual_scope": {
+            "browse:GET": {},
+            "browse:inspect": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 0.00012685300316661596,
+              "shared_lock_wait_seconds": 9.44540006457828e-05
+            },
+            "cold_open:GET": {},
+            "cold_open:state": {
+              "shared_lock_held_seconds": 0.00010199099779129028,
+              "shared_lock_wait_seconds": 0.00019623299886006862
+            },
+            "save:GET": {},
+            "save:interpret": {
+              "object_hash_bytes": 832,
+              "object_json_bytes_parsed": 832,
+              "shared_lock_held_seconds": 0.00011723500210791826,
+              "shared_lock_wait_seconds": 8.655300189275295e-05
+            },
+            "save:semantic_job": {
+              "exclusive_lock_held_seconds": 0.03778745699673891,
+              "exclusive_lock_wait_seconds": 0.000152853004692588,
+              "object_hash_bytes": 49112,
+              "object_hash_bytes_under_lock": 44924,
+              "object_json_bytes_parsed": 4188
+            },
+            "save:state": {
+              "shared_lock_held_seconds": 0.0005076520028524101,
+              "shared_lock_wait_seconds": 0.02155191000929335
+            }
+          },
+          "admitted_chunk_count": 74,
+          "browse_seconds": 0.2127982680030982,
+          "clean_reference": {
+            "facts_equal": {
+              "source_globals": true,
+              "source_presentation": true,
+              "source_selections": true
+            },
+            "limit": "Full clean oracle is untimed reference work, outside the ordinary edit path.",
+            "source_equal": true,
+            "source_sha256": "d58644e82f75ecc45085fa760c503f24ccac126e46b89aee760f2f3a1d5e02c4"
+          },
+          "cold_reopen_seconds": 0.159930928995891,
+          "durable_seconds": 0.46502452000277117,
+          "export_seconds": 0.253970981000748,
+          "forbidden_replay_work": {
+            "checkpoint_discovery": 0,
+            "decision_history_reads": 0,
+            "history_replay_passes": 0,
+            "whole_member_builds": 0
+          },
+          "foreground_seconds": 0.15625872000236996,
+          "fresh_inverse": true,
+          "mode": "chunks",
+          "original_bytes": 131078,
+          "payload_sha256": "bd1190930ca1c6da4f2333b4e9f0e545c99288bedb4aed62066df5c67dff3c6e",
+          "reconciliation": {
+            "metadata_descriptor_bytes": 3724,
+            "native_visits": 4,
+            "ordinary_work": {
+              "copied_definition_bytes": 3360,
+              "counter_limits": "Canonical bytes of copied JSON definition values; native decoded candidates and solver visits. Immutable manifest descriptor work is separate. Complete object authentication remains in the existing writer.",
+              "decoded_instruction_visits": 2,
+              "definition_materializations": 6,
+              "dependency_nodes_visited": 4,
+              "distinct_semantic_owners_reopened": 1,
+              "source_selections_replanned": 2,
+              "whole_owner_document_materialized": false
+            },
+            "publication_authentication": "existing full-object check; not bounded yet",
+            "scope": "closed_scalar_type_owners",
+            "seconds": 0.16597936100151855,
+            "selected_nodes": 2
+          },
+          "reference_seconds": 0.5644494079970173,
+          "unrelated": 8,
+          "unrelated_owners_preserved": true
+        }
+      ],
+      "status": "fail"
+    }
+  },
+  "schema": "restore-local-scalar-layout-reconciliation-v1",
+  "source_files_sha256": {
+    "amiga_reversing/disasm/restoration_current_semantics.py": "d0b99bcfd1d5ec937535ea78e8babb8aceea5483bf7697ebbc8752c233722b24",
+    "amiga_reversing/tools/definition_components.py": "6c11c3b5d132db606be010758a849eaf64ed71d3563994184e945ce320213154",
+    "amiga_reversing/tools/definition_routine_inputs.py": "4e43dca7621966a6eb8bb673453e26914b3168d92ff759d300977f8f8208991e",
+    "amiga_reversing/tools/definition_type_scopes.py": "d3ea7804f325cb9f468271234fce6cc70ab0cb8d641f00f136833000867dc939",
+    "src/m68k_render_ir.c": "e84897ef2f57d194fc9a7ed818045e4ea9d04db39b1aa5a8967f3e03c7ad344a",
+    "src/platform_file_lib.c": "bf37f2ddea128b687a17048e59cee878e097f0a3d8004ff2f9ddbd2a7476450c",
+    "tests/restore_workflow/propagating-call.s": "36d72ce4a3d47173bbe340263025fc403722bb9da486bd989c74370206c1ae17",
+    "tests/restore_workflow/run.py": "837208a5c867c6a4c869fe604285038b1f8370b725d58669c37a476ef9f69d7a",
+    "tests/test_definition_type_kernel.py": "f19648220c3f84c4f7f39b102a030a2d153b3f4d5936b0f3e4aa47be0c3a47e0",
+    "tests/test_definition_type_scopes.py": "45e0324480a9df060f2e8242fe5fb2350d61cade99fca3996d3b711d72b066fb"
+  }
+}

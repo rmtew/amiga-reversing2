@@ -47,12 +47,20 @@ def test_incomplete_scalar_solve_publishes_no_stale_count(tmp_path):
     compiler=shutil.which('cc');backend=Path(os.environ.get('AMIGA_TEST_BACKEND',root/'src/build/libamiga_backend.so'))
     if not compiler or not backend.exists():pytest.skip('host compiler and backend required')
     source=tmp_path/'scalar-limit.c'
-    source.write_text(r'''#include "m68k_analysis_render_lookup.c"
+    source.write_text(r'''#include "util_allocation_scope.h"
+static unsigned fail_next_native_allocation;
+static void *scratch_fault_malloc(size_t n) {
+  if(fail_next_native_allocation){fail_next_native_allocation=0;return NULL;}
+  return m68k_counted_malloc(n);
+}
+#undef malloc
+#define malloc scratch_fault_malloc
+#include "m68k_analysis_render_lookup.c"
 #include <assert.h>
 int main(void) {
   M68kObject object; M68kSection section={0}; M68kDecodeIR decode;
   M68kRenderLookup lookup={0}; M68kRenderTypedFlowGraph graph={0};
-  M68kRenderTypedFlowNode nodes[2]={{0}}; Arena *arena=arena_create(65536);
+  M68kRenderTypedFlowNode nodes[2]={{0}}; Arena *arena=arena_create(4096);
   uint8_t raw[]={0x4e,0x71,0x4e,0x75}; size_t offsets[]={0,0,1},pred[]={0};
   assert(arena && !m68k_object_create(&object));
   section.kind=M68K_SECTION_CODE;section.data=raw;section.size=section.data_size=4;
@@ -67,17 +75,46 @@ int main(void) {
   nodes[1].platform_out.word_values[6].lower_bound=44;nodes[1].platform_out.word_values[6].upper_bound=32767;
   graph.nodes=nodes;graph.node_count=2;graph.predecessor_offsets=offsets;graph.predecessors=pred;
   lookup.arena=arena_create(65536);assert(lookup.arena);
+  object.platform_backend_kind=M68K_PLATFORM_BACKEND_AMIGA_HUNK;lookup.object=&object;
+  for(size_t i=0;i<2;++i){const M68kDecodeCandidate *candidate=nodes[i].candidate;
+    assert(typed_flow_node_initialize(nodes+i,typed_lookup_slots(&lookup)));nodes[i].candidate=candidate;}
+  nodes[0].is_root=1;nodes[0].successor_count=1;nodes[0].successors=successors;
+  nodes[1].platform_out.word_values[7].count=1;nodes[1].platform_out.word_values[7].values[0]=19;
+  nodes[1].platform_out.word_values[6].has_bounds=1;
+  nodes[1].platform_out.word_values[6].lower_bound=44;nodes[1].platform_out.word_values[6].upper_bound=32767;
+  /* Fail the real reservation before any solve result can publish. */
+  fail_next_native_allocation=1;
+  assert(hardware_relative_analyze_graph(&lookup,&decode.sections[0],&graph,arena,0)<0);
+  assert(!fail_next_native_allocation && !graph.word_scratch);
+  assert(!nodes[1].word_proof_ready && !nodes[1].platform_out.word_values[7].count);
+  /* Two independently recomputed WORD passes have nonoverlapping scratch
+   * lifetimes. Capacity may survive, semantic results must not. */
+  assert(!hardware_relative_analyze_graph(&lookup,&decode.sections[0],&graph,arena,0));
+  M68kAllocationCounts first=m68k_allocation_counts();
+  assert(!hardware_relative_analyze_graph(&lookup,&decode.sections[0],&graph,arena,0));
+  M68kAllocationCounts second=m68k_allocation_counts();
+  assert(first.enabled && second.enabled);
+  assert(second.calls==first.calls && "WORD pass reserves the same scratch again");
+  assert(graph.word_scratch && graph.word_scratch_uses==2);
+  graph.word_scratch->borrowed=1;
+  assert(hardware_relative_analyze_graph(&lookup,&decode.sections[0],&graph,arena,0)<0);
+  graph.word_scratch->borrowed=0;
+  nodes[1].platform_out.word_values[7].count=1;nodes[1].platform_out.word_values[7].values[0]=19;
+  nodes[1].platform_out.word_values[6].has_bounds=1;
+  nodes[1].platform_out.word_values[6].lower_bound=44;nodes[1].platform_out.word_values[6].upper_bound=32767;
   assert(!setenv("AMIGA_REVERSING_TYPED_FLOW_MAX_NODE_VISITS","1",1));
   assert(!hardware_relative_analyze_graph(&lookup,&decode.sections[0],&graph,arena,1));
   assert(nodes[1].platform_out.word_values[7].count==0);
   assert(!nodes[1].platform_out.word_values[6].has_bounds);
   assert(lookup.typed_flow_incomplete_count==1 && lookup.typed_flow_incomplete[0].hit_count==1);
   assert(lookup.typed_flow_incomplete[0].offset==2);
-  m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);arena_destroy(lookup.arena);arena_destroy(arena);return 0;
+  typed_flow_release_word_scratch(&graph);assert(!graph.word_scratch && graph.word_scratch_peak_bytes);
+  typed_flow_graph_destroy(&graph);assert(!graph.word_scratch);
+  m68k_decode_ir_destroy(&decode);m68k_object_destroy(&object);m68k_analysis_render_lookup_release_typed_values(&lookup);arena_destroy(lookup.arena);arena_destroy(arena);return 0;
 }
 ''')
     exe=tmp_path/'scalar-limit'
-    built=subprocess.run([compiler,'-Isrc','-Isrc/generated','-D_POSIX_C_SOURCE=200809L','-w',str(source),
+    built=subprocess.run([compiler,'-Isrc','-Isrc/generated','-D_POSIX_C_SOURCE=200809L','-DM68K_TRACK_ALLOCATIONS','-include','src/util_allocation_scope.h','-w',str(source),
         str(backend),f'-Wl,-rpath,{backend.parent}','-lm','-o',str(exe)],cwd=root,capture_output=True,text=True,timeout=60)
     assert built.returncode==0,built.stderr
     result=subprocess.run([str(exe)],capture_output=True,text=True,timeout=10)

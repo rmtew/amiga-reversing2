@@ -1,0 +1,922 @@
+{
+  "schema": "restore-accepted-project-primary-receipt-v1",
+  "product": "c43c354ca3a8bc02f3920c1703f00b0df042204a",
+  "exact_reader_completion": "c3214f6bb96ab4b248f7523d3940bfd64a3c73b6",
+  "native_sha256": "71d67ab13b1d5dd97fa9aadfaacc6d6c6a84801e389d6400cdd2464783d2901a",
+  "vasm_sha256": "413e284020125f42709486dfe09907cab3dd9f3c2ea41017c190f8ea68f30825",
+  "native_build": "unchanged existing qualified instrumented engine; allocation export symbol verified; no rebuild",
+  "entry": "actual Restore CLI/server with explicit append-first fresh synthetic public fixtures",
+  "scope": "one owner-qualified accepted project primary for policy/source/declarations/observations and canonical callable relationships; complete and selected reducer/publisher; no component fallback",
+  "runs": {
+    "fixed_sentinels": {
+      "source": "c43c354ca3a8bc02f3920c1703f00b0df042204a",
+      "xml_sha256": "f37f4f1b397bbcb53c88fb2e9c584823c840c6378784a2f5e771a876c10e60f9",
+      "seconds": 108.533,
+      "tests": 61,
+      "failures": 1,
+      "skipped": 0,
+      "cases": [
+        {
+          "selector": "tests/test_restore_project_primary.py::test_one_primary_claim_per_accepted_record",
+          "seconds": 1.322,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_project_primary.py::test_normal_project_callable_cone_and_exact_inverse",
+          "seconds": 4.599,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_project_primary.py::test_primary_metadata_selection_skips_source_body",
+          "seconds": 0.963,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_interruption_selects_one_committed_root[data_appended]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_interruption_selects_one_committed_root[data_synced]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_interruption_selects_one_committed_root[head_written]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_interruption_selects_one_committed_root[head_synced]",
+          "seconds": 0.01,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_interruption_selects_one_committed_root[checked]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_interruption_selects_one_committed_root[replaced]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_interruption_selects_one_committed_root[directory_synced]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_before_check_mutation_refuses_head[consumed]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_before_check_mutation_refuses_head[produced]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_before_check_mutation_refuses_head[truncated]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_real_primary_exact_pin_history_and_absence",
+          "seconds": 0.02,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_preparation_builds_only_final_reachable_tree",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_structural_prefix_diff_never_reads_unchanged_payload",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_two_staged_writers_charge_orphans_and_refuse_moved_root",
+          "seconds": 0.015,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_shared_readset_still_rechecks_actual_bytes_and_expires",
+          "seconds": 0.006,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_ordered_routes_batch_and_diff_match_key_oracle",
+          "seconds": 0.04,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_prepared_tree_cannot_escape_or_masquerade_as_physical_pin",
+          "seconds": 0.005,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_direct_ref_fields_are_independently_checked[offset]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_direct_ref_fields_are_independently_checked[size]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_direct_ref_fields_are_independently_checked[digest]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_direct_ref_fields_are_independently_checked[meaning]",
+          "seconds": 0.006,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_actual_header_and_body_are_in_final_guard[consumed_header]",
+          "seconds": 0.006,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_actual_header_and_body_are_in_final_guard[consumed_body]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_actual_header_and_body_are_in_final_guard[produced_header]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_actual_header_and_body_are_in_final_guard[produced_body]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_forged_child_is_not_consumable[offset]",
+          "seconds": 0.004,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_forged_child_is_not_consumable[size]",
+          "seconds": 0.004,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_forged_child_is_not_consumable[digest]",
+          "seconds": 0.005,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_forged_child_is_not_consumable[meaning]",
+          "seconds": 0.005,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_forged_child_is_not_consumable[key]",
+          "seconds": 0.005,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_forged_child_is_not_consumable[truncated]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_crash_retains_complete_exact_pins[data_appended]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_crash_retains_complete_exact_pins[data_synced]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_crash_retains_complete_exact_pins[head_written]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_crash_retains_complete_exact_pins[head_synced]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_crash_retains_complete_exact_pins[checked]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_crash_retains_complete_exact_pins[replaced]",
+          "seconds": 0.008,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_extent_integrity.py::test_typed_primary_crash_retains_complete_exact_pins[directory_synced]",
+          "seconds": 0.007,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow",
+          "seconds": 4.763,
+          "result": "fail",
+          "failure": "tests.restore_workflow.cases.OperationRefusal: verify: [Errno 2] No such file or directory: '${ROOT}/tools/vasmm68k_mot.exe'"
+        },
+        {
+          "selector": "tests/test_restore_primary_multi_owner.py::test_append_shared_caller_change_refuses_coupled_publication",
+          "seconds": 8.404,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_primary_state_design.py::test_whole_primary_acceptance_matrix_keeps_all_scope_and_budgets",
+          "seconds": 0.229,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff[False]",
+          "seconds": 1.733,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_primary_state_design.py::test_whole_primary_type_identity_handoff[True]",
+          "seconds": 2.294,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_identity_lifecycle_pending.py::test_append_identity_lifecycle_requires_public_definition_read",
+          "seconds": 0.859,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[False-0-code]",
+          "seconds": 6.839,
+          "result": "pass",
+          "paired_field": [
+            {
+              "backend": "components",
+              "disk": false,
+              "axis": "code",
+              "unrelated": 0,
+              "work": {
+                "budget_index_hash_bytes": 366862,
+                "index_node_lookups": 7578,
+                "budget_index_parse_bytes": 188550,
+                "budget_index_written_bytes": 50841,
+                "budget_index_hash_bytes_under_lock": 137345,
+                "budget_point_routes": 718,
+                "budget_range_routes": 0,
+                "native_allocation_calls": 118,
+                "native_allocation_requested_bytes": 568983,
+                "total_routes": 718
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            },
+            {
+              "backend": "append-first",
+              "disk": false,
+              "axis": "code",
+              "unrelated": 0,
+              "work": {
+                "budget_index_hash_bytes": 261997,
+                "index_node_lookups": 4398,
+                "budget_index_parse_bytes": 82260,
+                "budget_index_written_bytes": 14110,
+                "budget_index_hash_bytes_under_lock": 64706,
+                "budget_point_routes": 452,
+                "budget_range_routes": 124,
+                "native_allocation_calls": 114,
+                "native_allocation_requested_bytes": 564676,
+                "total_routes": 576
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            }
+          ]
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[True-0-code]",
+          "seconds": 9.079,
+          "result": "pass",
+          "paired_field": [
+            {
+              "backend": "components",
+              "disk": true,
+              "axis": "code",
+              "unrelated": 0,
+              "work": {
+                "budget_index_hash_bytes": 438842,
+                "index_node_lookups": 7912,
+                "budget_index_parse_bytes": 214050,
+                "budget_index_written_bytes": 56667,
+                "budget_index_hash_bytes_under_lock": 150936,
+                "budget_point_routes": 770,
+                "budget_range_routes": 0,
+                "native_allocation_calls": 118,
+                "native_allocation_requested_bytes": 568983,
+                "total_routes": 770
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            },
+            {
+              "backend": "append-first",
+              "disk": true,
+              "axis": "code",
+              "unrelated": 0,
+              "work": {
+                "budget_index_hash_bytes": 290868,
+                "index_node_lookups": 5139,
+                "budget_index_parse_bytes": 100308,
+                "budget_index_written_bytes": 13164,
+                "budget_index_hash_bytes_under_lock": 61373,
+                "budget_point_routes": 548,
+                "budget_range_routes": 131,
+                "native_allocation_calls": 114,
+                "native_allocation_requested_bytes": 564676,
+                "total_routes": 679
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            }
+          ]
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[False-64-code]",
+          "seconds": 13.368,
+          "result": "pass",
+          "paired_field": [
+            {
+              "backend": "components",
+              "disk": false,
+              "axis": "code",
+              "unrelated": 64,
+              "work": {
+                "budget_index_hash_bytes": 400669,
+                "index_node_lookups": 7773,
+                "budget_index_parse_bytes": 201974,
+                "budget_index_written_bytes": 52262,
+                "budget_index_hash_bytes_under_lock": 147956,
+                "budget_point_routes": 718,
+                "budget_range_routes": 0,
+                "native_allocation_calls": 118,
+                "native_allocation_requested_bytes": 568983,
+                "total_routes": 718
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            },
+            {
+              "backend": "append-first",
+              "disk": false,
+              "axis": "code",
+              "unrelated": 64,
+              "work": {
+                "budget_index_hash_bytes": 306427,
+                "index_node_lookups": 4595,
+                "budget_index_parse_bytes": 97925,
+                "budget_index_written_bytes": 15387,
+                "budget_index_hash_bytes_under_lock": 75252,
+                "budget_point_routes": 452,
+                "budget_range_routes": 124,
+                "native_allocation_calls": 114,
+                "native_allocation_requested_bytes": 564676,
+                "total_routes": 576
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            }
+          ]
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[True-64-code]",
+          "seconds": 16.369,
+          "result": "pass",
+          "paired_field": [
+            {
+              "backend": "components",
+              "disk": true,
+              "axis": "code",
+              "unrelated": 64,
+              "work": {
+                "budget_index_hash_bytes": 470804,
+                "index_node_lookups": 8104,
+                "budget_index_parse_bytes": 230553,
+                "budget_index_written_bytes": 58087,
+                "budget_index_hash_bytes_under_lock": 161320,
+                "budget_point_routes": 770,
+                "budget_range_routes": 0,
+                "native_allocation_calls": 118,
+                "native_allocation_requested_bytes": 568983,
+                "total_routes": 770
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            },
+            {
+              "backend": "append-first",
+              "disk": true,
+              "axis": "code",
+              "unrelated": 64,
+              "work": {
+                "budget_index_hash_bytes": 334390,
+                "index_node_lookups": 5336,
+                "budget_index_parse_bytes": 115549,
+                "budget_index_written_bytes": 14493,
+                "budget_index_hash_bytes_under_lock": 71755,
+                "budget_point_routes": 548,
+                "budget_range_routes": 131,
+                "native_allocation_calls": 114,
+                "native_allocation_requested_bytes": 564676,
+                "total_routes": 679
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            }
+          ]
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_real_append_primary_work_cap[True-64-owners]",
+          "seconds": 16.067,
+          "result": "pass",
+          "paired_field": [
+            {
+              "backend": "components",
+              "disk": true,
+              "axis": "owners",
+              "unrelated": 64,
+              "work": {
+                "budget_index_hash_bytes": 482189,
+                "index_node_lookups": 7999,
+                "budget_index_parse_bytes": 233645,
+                "budget_index_written_bytes": 62470,
+                "budget_index_hash_bytes_under_lock": 166353,
+                "budget_point_routes": 770,
+                "budget_range_routes": 0,
+                "native_allocation_calls": 118,
+                "native_allocation_requested_bytes": 568983,
+                "total_routes": 770
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            },
+            {
+              "backend": "append-first",
+              "disk": true,
+              "axis": "owners",
+              "unrelated": 64,
+              "work": {
+                "budget_index_hash_bytes": 502103,
+                "index_node_lookups": 6331,
+                "budget_index_parse_bytes": 201282,
+                "budget_index_written_bytes": 13243,
+                "budget_index_hash_bytes_under_lock": 64478,
+                "budget_point_routes": 676,
+                "budget_range_routes": 131,
+                "native_allocation_calls": 114,
+                "native_allocation_requested_bytes": 564676,
+                "total_routes": 807
+              },
+              "violations": [],
+              "unrelated_source_payloads": []
+            }
+          ]
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_append_normal_two_clients_rebase_or_refuse[False-False]",
+          "seconds": 1.946,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_append_normal_two_clients_rebase_or_refuse[False-True]",
+          "seconds": 2.428,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_append_normal_two_clients_rebase_or_refuse[True-False]",
+          "seconds": 1.79,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_append_normal_two_clients_rebase_or_refuse[True-True]",
+          "seconds": 2.03,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_append_real_final_guard_refuses_mutated_inputs[consumed_extent-False]",
+          "seconds": 1.591,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_append_real_final_guard_refuses_mutated_inputs[consumed_extent-True]",
+          "seconds": 2.415,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_append_real_final_guard_refuses_mutated_inputs[original-False]",
+          "seconds": 2.145,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_append_real_final_guard_refuses_mutated_inputs[original-True]",
+          "seconds": 2.269,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_primary_handoff.py::test_append_current_read_refuses_same_logical_different_physical_head",
+          "seconds": 1.058,
+          "result": "pass"
+        }
+      ]
+    },
+    "focused_final_frontier": {
+      "source": "c43c354ca3a8bc02f3920c1703f00b0df042204a",
+      "xml_sha256": "d88c3b39dac02632e79b1dd6b6c3562e8902d1df89f4d84913473518aa108e69",
+      "seconds": 33.68,
+      "tests": 5,
+      "failures": 2,
+      "skipped": 0,
+      "cases": [
+        {
+          "selector": "tests/test_restore_primary_multi_owner.py::test_append_positive_multi_owner_workflow",
+          "seconds": 13.318,
+          "result": "pass",
+          "frozen_oracle": {
+            "affected_owners": [
+              "main",
+              "overlay"
+            ],
+            "atomic_roots": 1,
+            "frozen_package_sha256": "f73be849816d2fef64be8fc2bd72f5f2deaf8494cd54c6f23cc724ffa52a4351",
+            "exact": true,
+            "definition_root_pin": {
+              "revision": "70c26e2c25a5eec46274275eeafa8e2af2ba9f87ca166146601675488a2bcfa5",
+              "snapshot": "457aba1f05b344f19474c3f7b30cae4db56f79b831b54400353381b6c235620e"
+            },
+            "full_result_sha256": "8a7b2876a2565c2879ea9de4ba279329cd980c31c2c759a6b8d51237af8cc8cd"
+          },
+          "multi_owner": {
+            "backend": "append-first",
+            "distinct_accepted_owners": [
+              "main",
+              "overlay",
+              "extra_0",
+              "palette"
+            ],
+            "actual_coupled_roots": 1,
+            "affected_owners": [
+              "main",
+              "overlay"
+            ],
+            "unrelated_owner_unchanged": true,
+            "frozen_media_exact": true,
+            "historical_export_after_inverse": true,
+            "selective_inverse_preserved_unrelated_owner": true,
+            "identity_rule": "pending; not asserted"
+          }
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[False-code-64]",
+          "seconds": 6.785,
+          "result": "fail",
+          "failure": "AssertionError: ['budget_total_routes: 1348 > 1024', 'index_node_lookups: 10479 > 8704']\nassert not ['budget_total_routes: 1348 > 1024', 'index_node_lookups: 10479 > 8704']\n +  where ['budget_total_routes: 1348 > 1024', 'index_node_lookups: 10479 > 8704'] = <function violations at 0x7f6074b86770>({'__coverage__': {'all_object_writes_and_durability': True, 'assembly_tool_authentication': True, 'authenticated_objec...94, 'stdlib_json_parse_calls': 12, 'stdlib_json_serialization_calls': 16, 'stdlib_json_serialized_bytes': 264594}, ...})",
+          "active_type": {
+            "disk": false,
+            "axis": "code",
+            "count": 64,
+            "work": {
+              "budget_index_hash_bytes": 921031,
+              "index_node_lookups": 10479,
+              "budget_index_parse_bytes": 238119,
+              "budget_index_written_bytes": 103408,
+              "budget_index_hash_bytes_under_lock": 228332,
+              "budget_point_routes": 812,
+              "budget_range_routes": 536,
+              "native_allocation_calls": 526,
+              "native_allocation_requested_bytes": 2800915,
+              "total_routes": 1348
+            },
+            "violations": [
+              "budget_total_routes: 1348 > 1024",
+              "index_node_lookups: 10479 > 8704"
+            ],
+            "phases": {
+              "active_type_save:other": {
+                "budget_index_hash_bytes": 228332
+              },
+              "active_type_save:GET": {
+                "route_elapsed_seconds": 0.0001044429955072701
+              },
+              "active_type_save:interpret": {
+                "budget_point_routes": 17,
+                "index_node_lookups": 137,
+                "budget_index_hash_bytes": 41496,
+                "budget_index_parse_bytes": 20397,
+                "route_elapsed_seconds": 0.043332478002412245
+              },
+              "active_type_save:semantic_job": {
+                "budget_point_routes": 675,
+                "index_node_lookups": 9264,
+                "budget_index_hash_bytes": 458341,
+                "budget_index_parse_bytes": 123227,
+                "budget_range_routes": 500,
+                "budget_index_written_bytes": 103408,
+                "budget_index_hash_bytes_under_lock": 228332,
+                "native_allocation_calls": 526,
+                "native_allocation_requested_bytes": 2800915,
+                "route_elapsed_seconds": 0.2169042659952538
+              },
+              "active_type_save:state": {
+                "route_elapsed_seconds": 0.00032224699680227786
+              },
+              "active_type_current:other": {},
+              "active_type_current:GET": {
+                "route_elapsed_seconds": 0.00012422300642356277
+              },
+              "active_type_current:inspect": {
+                "budget_point_routes": 120,
+                "index_node_lookups": 1078,
+                "budget_index_hash_bytes": 192862,
+                "budget_index_parse_bytes": 94495,
+                "budget_range_routes": 36,
+                "route_elapsed_seconds": 0.0626145909918705
+              }
+            }
+          }
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[True-code-64]",
+          "seconds": 7.201,
+          "result": "fail",
+          "failure": "AssertionError: ['budget_total_routes: 1478 > 1024', 'index_node_lookups: 11529 > 8704']\nassert not ['budget_total_routes: 1478 > 1024', 'index_node_lookups: 11529 > 8704']\n +  where ['budget_total_routes: 1478 > 1024', 'index_node_lookups: 11529 > 8704'] = <function violations at 0x7f6074b86770>({'__coverage__': {'all_object_writes_and_durability': True, 'assembly_tool_authentication': True, 'authenticated_objec...34, 'stdlib_json_parse_calls': 12, 'stdlib_json_serialization_calls': 16, 'stdlib_json_serialized_bytes': 271554}, ...})",
+          "active_type": {
+            "disk": true,
+            "axis": "code",
+            "count": 64,
+            "work": {
+              "budget_index_hash_bytes": 914130,
+              "index_node_lookups": 11529,
+              "budget_index_parse_bytes": 248831,
+              "budget_index_written_bytes": 99055,
+              "budget_index_hash_bytes_under_lock": 215061,
+              "budget_point_routes": 932,
+              "budget_range_routes": 546,
+              "native_allocation_calls": 526,
+              "native_allocation_requested_bytes": 2800915,
+              "total_routes": 1478
+            },
+            "violations": [
+              "budget_total_routes: 1478 > 1024",
+              "index_node_lookups: 11529 > 8704"
+            ],
+            "phases": {
+              "active_type_save:other": {
+                "index_node_lookups": 4,
+                "budget_index_hash_bytes": 215061
+              },
+              "active_type_save:GET": {
+                "route_elapsed_seconds": 9.231999865733087e-05
+              },
+              "active_type_save:interpret": {
+                "budget_point_routes": 32,
+                "index_node_lookups": 268,
+                "budget_index_hash_bytes": 48282,
+                "budget_index_parse_bytes": 23816,
+                "budget_range_routes": 1,
+                "route_elapsed_seconds": 0.08944704700843431
+              },
+              "active_type_save:semantic_job": {
+                "budget_point_routes": 720,
+                "index_node_lookups": 9627,
+                "budget_index_hash_bytes": 434725,
+                "budget_index_parse_bytes": 118600,
+                "budget_range_routes": 505,
+                "budget_index_written_bytes": 99055,
+                "budget_index_hash_bytes_under_lock": 215061,
+                "native_allocation_calls": 526,
+                "native_allocation_requested_bytes": 2800915,
+                "route_elapsed_seconds": 0.23446846299339086
+              },
+              "active_type_save:state": {
+                "route_elapsed_seconds": 0.00041973502084147185
+              },
+              "active_type_current:other": {},
+              "active_type_current:GET": {
+                "route_elapsed_seconds": 0.00028601998928934336
+              },
+              "active_type_current:inspect": {
+                "budget_point_routes": 180,
+                "index_node_lookups": 1630,
+                "budget_index_hash_bytes": 216062,
+                "budget_index_parse_bytes": 106415,
+                "budget_range_routes": 40,
+                "route_elapsed_seconds": 0.10017721400072332
+              }
+            }
+          }
+        },
+        {
+          "selector": "tests/test_restore_append_semantic_generation.py::test_append_complete_generation_raw_disk_pinned_reopen_inverse[False]",
+          "seconds": 2.433,
+          "result": "pass"
+        },
+        {
+          "selector": "tests/test_restore_append_semantic_generation.py::test_append_complete_generation_raw_disk_pinned_reopen_inverse[True]",
+          "seconds": 2.506,
+          "result": "pass"
+        }
+      ]
+    },
+    "parent_work": {
+      "source": "19ead6145b8a03094514985a4562fb227e8668c6",
+      "xml_sha256": "8b7e9ee0ba82bad2a40c0a70544283838599ac4015fabb73c2ca7f587208bcda",
+      "seconds": 20.198,
+      "tests": 2,
+      "failures": 2,
+      "skipped": 0,
+      "cases": [
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[False-code-64]",
+          "seconds": 9.186,
+          "result": "fail",
+          "failure": "AssertionError: ['active_type_save:semantic_job: hash phase cap', 'budget_total_routes: 1379 > 1024', 'index_node_lookups: 11802 > 8704', 'budget_point_routes: 1067 > 1024', 'budget_index_hash_bytes_under_lock: 294364 > 262144']\nassert not ['active_type_save:semantic_job: hash phase cap', 'budget_total_routes: 1379 > 1024', 'index_node_lookups: 11802 > 8704', 'budget_point_routes: 1067 > 1024', 'budget_index_hash_bytes_under_lock: 294364 > 262144']\n +  where ['active_type_save:semantic_job: hash phase cap', 'budget_total_routes: 1379 > 1024', 'index_node_lookups: 11802 > 8704', 'budget_point_routes: 1067 > 1024', 'budget_index_hash_bytes_under_lock: 294364 > 262144'] = <function violations at 0x7f32f983acf0>({'__coverage__': {'all_object_writes_and_durability': True, 'assembly_tool_authentication': True, 'authenticated_objec...94, 'stdlib_json_parse_calls': 12, 'stdlib_json_serialization_calls': 16, 'stdlib_json_serialized_bytes': 264594}, ...})",
+          "active_type": {
+            "disk": false,
+            "axis": "code",
+            "count": 64,
+            "work": {
+              "budget_index_hash_bytes": 1184351,
+              "index_node_lookups": 11802,
+              "budget_index_parse_bytes": 245794,
+              "budget_index_written_bytes": 136923,
+              "budget_index_hash_bytes_under_lock": 294364,
+              "budget_point_routes": 1067,
+              "budget_range_routes": 312,
+              "native_allocation_calls": 526,
+              "native_allocation_requested_bytes": 2800915,
+              "total_routes": 1379
+            },
+            "violations": [
+              "active_type_save:semantic_job: hash phase cap",
+              "budget_total_routes: 1379 > 1024",
+              "index_node_lookups: 11802 > 8704",
+              "budget_point_routes: 1067 > 1024",
+              "budget_index_hash_bytes_under_lock: 294364 > 262144"
+            ],
+            "phases": {
+              "active_type_save:other": {
+                "budget_index_hash_bytes": 294364
+              },
+              "active_type_save:GET": {
+                "route_elapsed_seconds": 0.0001263349986402318
+              },
+              "active_type_save:interpret": {
+                "budget_point_routes": 19,
+                "index_node_lookups": 147,
+                "budget_index_hash_bytes": 54938,
+                "budget_index_parse_bytes": 24631,
+                "route_elapsed_seconds": 0.05750808400625829
+              },
+              "active_type_save:semantic_job": {
+                "budget_point_routes": 912,
+                "index_node_lookups": 10502,
+                "budget_index_hash_bytes": 590397,
+                "budget_index_parse_bytes": 113651,
+                "budget_range_routes": 312,
+                "budget_index_written_bytes": 136923,
+                "budget_index_hash_bytes_under_lock": 294364,
+                "native_allocation_calls": 526,
+                "native_allocation_requested_bytes": 2800915,
+                "route_elapsed_seconds": 0.23677414700796362
+              },
+              "active_type_save:state": {
+                "route_elapsed_seconds": 0.00041518699435982853
+              },
+              "active_type_current:other": {},
+              "active_type_current:GET": {
+                "route_elapsed_seconds": 0.00017595000099390745
+              },
+              "active_type_current:inspect": {
+                "budget_point_routes": 136,
+                "index_node_lookups": 1153,
+                "budget_index_hash_bytes": 244652,
+                "budget_index_parse_bytes": 107512,
+                "route_elapsed_seconds": 0.06735092801682185
+              }
+            }
+          }
+        },
+        {
+          "selector": "tests/test_restore_append_type_frontier.py::test_active_type_frontier_unchanged_work_cap[True-code-64]",
+          "seconds": 7.936,
+          "result": "fail",
+          "failure": "AssertionError: ['active_type_save:semantic_job: hash phase cap', 'budget_total_routes: 1385 > 1024', 'index_node_lookups: 11840 > 8704', 'budget_point_routes: 1073 > 1024', 'budget_index_hash_bytes_under_lock: 272423 > 262144']\nassert not ['active_type_save:semantic_job: hash phase cap', 'budget_total_routes: 1385 > 1024', 'index_node_lookups: 11840 > 8704', 'budget_point_routes: 1073 > 1024', 'budget_index_hash_bytes_under_lock: 272423 > 262144']\n +  where ['active_type_save:semantic_job: hash phase cap', 'budget_total_routes: 1385 > 1024', 'index_node_lookups: 11840 > 8704', 'budget_point_routes: 1073 > 1024', 'budget_index_hash_bytes_under_lock: 272423 > 262144'] = <function violations at 0x7f32f983acf0>({'__coverage__': {'all_object_writes_and_durability': True, 'assembly_tool_authentication': True, 'authenticated_objec...10, 'stdlib_json_parse_calls': 12, 'stdlib_json_serialization_calls': 16, 'stdlib_json_serialized_bytes': 268666}, ...})",
+          "active_type": {
+            "disk": true,
+            "axis": "code",
+            "count": 64,
+            "work": {
+              "budget_index_hash_bytes": 1131399,
+              "index_node_lookups": 11840,
+              "budget_index_parse_bytes": 225520,
+              "budget_index_written_bytes": 130590,
+              "budget_index_hash_bytes_under_lock": 272423,
+              "budget_point_routes": 1073,
+              "budget_range_routes": 312,
+              "native_allocation_calls": 526,
+              "native_allocation_requested_bytes": 2800915,
+              "total_routes": 1385
+            },
+            "violations": [
+              "active_type_save:semantic_job: hash phase cap",
+              "budget_total_routes: 1385 > 1024",
+              "index_node_lookups: 11840 > 8704",
+              "budget_point_routes: 1073 > 1024",
+              "budget_index_hash_bytes_under_lock: 272423 > 262144"
+            ],
+            "phases": {
+              "active_type_save:other": {
+                "budget_index_hash_bytes": 272423
+              },
+              "active_type_save:GET": {
+                "route_elapsed_seconds": 0.00010316500265616924
+              },
+              "active_type_save:interpret": {
+                "budget_point_routes": 20,
+                "index_node_lookups": 153,
+                "budget_index_hash_bytes": 58198,
+                "budget_index_parse_bytes": 23210,
+                "route_elapsed_seconds": 0.026677522007958032
+              },
+              "active_type_save:semantic_job": {
+                "budget_point_routes": 913,
+                "index_node_lookups": 10510,
+                "budget_index_hash_bytes": 546488,
+                "budget_index_parse_bytes": 101859,
+                "budget_range_routes": 312,
+                "budget_index_written_bytes": 130590,
+                "budget_index_hash_bytes_under_lock": 272423,
+                "native_allocation_calls": 526,
+                "native_allocation_requested_bytes": 2800915,
+                "route_elapsed_seconds": 0.22930455498863012
+              },
+              "active_type_save:state": {
+                "route_elapsed_seconds": 0.0008717250020708889
+              },
+              "active_type_current:other": {},
+              "active_type_current:GET": {
+                "route_elapsed_seconds": 0.00014681999164167792
+              },
+              "active_type_current:inspect": {
+                "budget_point_routes": 140,
+                "index_node_lookups": 1177,
+                "budget_index_hash_bytes": 254290,
+                "budget_index_parse_bytes": 100451,
+                "route_elapsed_seconds": 0.09477664802398067
+              }
+            }
+          }
+        }
+      ]
+    },
+    "exact_project_reader": {
+      "source": "c3214f6bb96ab4b248f7523d3940bfd64a3c73b6",
+      "xml_sha256": "af1e336a3abfe96c09a1c6d18cbc126a25804e1d251e323b6d5587756b2127b8",
+      "seconds": 6.472,
+      "tests": 1,
+      "failures": 0,
+      "skipped": 0,
+      "cases": [
+        {
+          "selector": "tests/test_restore_project_primary.py::test_normal_project_callable_cone_and_exact_inverse",
+          "seconds": 5.196,
+          "result": "pass"
+        }
+      ]
+    }
+  },
+  "interpretation": {
+    "fixed_sentinels": "60 pass, 1 missing-vasm checkout launch failure. Not an integrated sweep; do not add overlapping passes. Tool link verified before targeted rerun.",
+    "focused_final_frontier": "multi-owner full byte scene and raw/disk sealed controls pass; two active code64 route/node assertions remain red",
+    "work_observer": "metadata-only header parses and metadata point routes counted explicitly; body through already selected ref does not fabricate a second traversal; no counter exclusion",
+    "allocation": "active rename 526 requests/2800915 bytes on parent and candidate; unchanged 350/2768552 references remain red. Entry limits not requalified. No Python/whole-process peak or cache measurement.",
+    "latency": "no new paced warm/cold 250ms qualification; instrumented per-request elapsed is attribution only",
+    "frozen_reader": "additional exact-pin and prior-logical generation read completes same committed project reader; output producer/emitter unchanged",
+    "integrated": "unexecuted: cheap active work sentinels remain red",
+    "remaining_boundary": "shared selected semantic-job routing/preparation/verification still exceeds routes/nodes; whole affected-owner reconciliation remains for canonical call cones; no general transitive/unknown closure claim"
+  },
+  "unchanged_caps": {
+    "nodes": 8704,
+    "routes": 1024,
+    "locked_hash_bytes": 262144,
+    "total_hash_bytes": 2097152,
+    "total_parse_bytes": 1048576,
+    "written_bytes": 262144
+  },
+  "prohibited_actions": "no existing stores/migration/default/authority/target/private-media/FOFT/merge changes"
+}

@@ -1,0 +1,354 @@
+{
+  "baseline": "1031d2a4399c019d98fe2d36c84dbc52e0fd2f86",
+  "boundaries": "Draft only; defaults/main/published targets unchanged; no private originals, extracted assets or runtime captures.",
+  "candidate": "40def96eb1f52c8972fa000273c7afe4ba5c7ab8",
+  "concurrency": {
+    "concurrent_conflict": {
+      "background_error": "semantic propagation: dependency_conflict: overlapping owner definitions",
+      "background_outcome": "conflict",
+      "busy_rejection_is_dependency_proof": false,
+      "discarded_work": 1,
+      "foreground_before_release": true,
+      "retried_work": 0,
+      "useful_overlap_seconds": 0.6008996820019092
+    },
+    "concurrent_semantic_independent": {
+      "background_outcome": "accepted",
+      "busy_rejection_is_dependency_proof": false,
+      "composition": {
+        "consumers": 3,
+        "native_reruns": 0,
+        "owners": 1,
+        "source_partition": "unchanged"
+      },
+      "discarded_work": 0,
+      "foreground_before_release": true,
+      "non_lifo_undo": "first operand withdrawn, second retained after fresh clean comparison",
+      "retried_work": 0,
+      "useful_overlap_seconds": 0.9653269179980271
+    },
+    "concurrent_unrelated": {
+      "discarded_work": 0,
+      "foreground_before_release": true,
+      "reconciled_components": 1,
+      "retried_work": 0,
+      "useful_overlap_seconds": 0.4457123629981652
+    }
+  },
+  "contract_file": "docs/contracts/restore-workflow-v21.json",
+  "contract_sha256": "2761793abdeca804ccf8676c455c957328f06692d59161b6d7f166c361938b45",
+  "current_samples": {
+    "allocation_plan": {
+      "clean_agreement": true,
+      "fresh_reopen": true,
+      "native_candidate_and_actual_geometry": true,
+      "readonly_and_exact_inverse": true,
+      "samples": [
+        {
+          "clean_equal": true,
+          "fresh_equal": true,
+          "mode": "raw",
+          "readonly_source_exact": true,
+          "unresolved": false
+        },
+        {
+          "clean_equal": true,
+          "fresh_equal": true,
+          "mode": "disk",
+          "readonly_source_exact": true,
+          "unresolved": false
+        },
+        {
+          "clean_equal": true,
+          "fresh_equal": true,
+          "mode": "raw",
+          "readonly_source_exact": true,
+          "unresolved": true
+        }
+      ],
+      "scope": "Canonical owner declared geometry only; no runtime allocator observation, patch or derived-image admission.",
+      "scope_and_stale_refused": true
+    },
+    "frozen_build": {
+      "actual_persisted_media": true,
+      "canonical_and_linked_inputs": true,
+      "foreground_save_and_state_seconds": 0.40778771400800906,
+      "fresh_readback": true,
+      "frozen_build_overlap_seconds": 0.8563013120001415,
+      "frozen_overlap": true,
+      "no_replay_after_reopen": true,
+      "opaque_tail_exact": true,
+      "ordinary_work_after_cold_reopen": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "regenerate": "Unqualified: legacy source-file consumers still require it; current export renders directly.",
+      "stale_proof_refused_matching_accepted": true,
+      "wrong_scope_and_stale_refused": true
+    },
+    "live_session": {
+      "completed_save_max_seconds": 0.26866392299416475,
+      "diff_max_seconds": 0.17033980700944085,
+      "failures": [],
+      "foreground_max_seconds": 0.12400081599480473,
+      "frozen_rebuild_count": 1,
+      "timing_limit": "A missing completion is not a zero-valued success; correctness remains red."
+    },
+    "rename_durable_seconds": [
+      0.21694640000350773,
+      0.2128558249969501,
+      0.2416169250063831
+    ]
+  },
+  "default_mutable_work": [
+    {
+      "cold_reopen_seconds": 0.1919094790064264,
+      "durable_seconds": 0.2635737560049165,
+      "export_seconds": 0.1896109679946676,
+      "foreground_seconds": 0.13285734300734475,
+      "fresh_inverse": true,
+      "media_bytes": 1802240,
+      "mode": "owners",
+      "unrelated_owners": 0,
+      "unrelated_owners_preserved": true,
+      "work": {
+        "save:semantic_job": {
+          "exclusive_lock_held_seconds": 0.03803033800795674,
+          "exclusive_lock_wait_seconds": 4.3723994167521596e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31808,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "undo:rollback": {
+          "exclusive_lock_held_seconds": 0.022497561003547162,
+          "exclusive_lock_wait_seconds": 4.470499698072672e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 19467,
+          "project_validation_serialized_bytes_under_lock": 556
+        }
+      }
+    },
+    {
+      "cold_reopen_seconds": 0.19524042199191172,
+      "durable_seconds": 0.2560025150014553,
+      "export_seconds": 0.26447483399533667,
+      "foreground_seconds": 0.12996229599229991,
+      "fresh_inverse": true,
+      "media_bytes": 1802240,
+      "mode": "owners",
+      "unrelated_owners": 8,
+      "unrelated_owners_preserved": true,
+      "work": {
+        "save:semantic_job": {
+          "exclusive_lock_held_seconds": 0.03032281900232192,
+          "exclusive_lock_wait_seconds": 3.9111997466534376e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31808,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "undo:rollback": {
+          "exclusive_lock_held_seconds": 0.020296814996981993,
+          "exclusive_lock_wait_seconds": 3.876100527122617e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 19467,
+          "project_validation_serialized_bytes_under_lock": 556
+        }
+      }
+    },
+    {
+      "cold_reopen_seconds": 0.3026788869901793,
+      "durable_seconds": 0.6051122409990057,
+      "export_seconds": 0.8664972949918592,
+      "foreground_seconds": 0.2336996269878,
+      "fresh_inverse": true,
+      "media_bytes": 1802240,
+      "mode": "owners",
+      "unrelated_owners": 32,
+      "unrelated_owners_preserved": true,
+      "work": {
+        "save:semantic_job": {
+          "exclusive_lock_held_seconds": 0.06914713198784739,
+          "exclusive_lock_wait_seconds": 0.0001558090007165447,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "undo:rollback": {
+          "exclusive_lock_held_seconds": 0.1750388600048609,
+          "exclusive_lock_wait_seconds": 4.068500129505992e-05,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 19468,
+          "project_validation_serialized_bytes_under_lock": 556
+        }
+      }
+    },
+    {
+      "cold_reopen_seconds": 0.20875858199724462,
+      "durable_seconds": 0.22771159499825444,
+      "export_seconds": 0.14365291901049204,
+      "foreground_seconds": 0.11429928899451625,
+      "fresh_inverse": true,
+      "media_bytes": 2703360,
+      "mode": "media",
+      "unrelated_owners": 0,
+      "unrelated_owners_preserved": true,
+      "work": {
+        "save:semantic_job": {
+          "exclusive_lock_held_seconds": 0.0433975660125725,
+          "exclusive_lock_wait_seconds": 4.166799772065133e-05,
+          "image_read_bytes_under_lock": 2703360,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "undo:rollback": {
+          "exclusive_lock_held_seconds": 0.021144230995560065,
+          "exclusive_lock_wait_seconds": 3.666400152724236e-05,
+          "image_read_bytes_under_lock": 2703360,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 19468,
+          "project_validation_serialized_bytes_under_lock": 556
+        }
+      }
+    },
+    {
+      "cold_reopen_seconds": 0.3789374019979732,
+      "durable_seconds": 0.365100135008106,
+      "export_seconds": 0.14944094700331334,
+      "foreground_seconds": 0.1549235660058912,
+      "fresh_inverse": true,
+      "media_bytes": 4505600,
+      "mode": "media",
+      "unrelated_owners": 0,
+      "unrelated_owners_preserved": true,
+      "work": {
+        "save:semantic_job": {
+          "exclusive_lock_held_seconds": 0.09927521400095429,
+          "exclusive_lock_wait_seconds": 4.213099600747228e-05,
+          "image_read_bytes_under_lock": 4505600,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 31810,
+          "project_validation_serialized_bytes_under_lock": 556
+        },
+        "undo:rollback": {
+          "exclusive_lock_held_seconds": 0.026518851998844184,
+          "exclusive_lock_wait_seconds": 3.966200165450573e-05,
+          "image_read_bytes_under_lock": 4505600,
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "object_hash_bytes_under_lock": 19468,
+          "project_validation_serialized_bytes_under_lock": 556
+        }
+      }
+    }
+  ],
+  "focused": {
+    "allocation_case_seconds": 7.81724326001131,
+    "allocation_normal_requests": 41,
+    "metadata_wire_roundtrip_passed": 1,
+    "metadata_wire_roundtrip_seconds": 0.19,
+    "python_controls_passed": 47,
+    "python_seconds": 9.33
+  },
+  "full_result_sha256": "a4141f10625963890465c2b500398fce16ac6edb2037640be57467ec6fe33542",
+  "iteration_accounting": {
+    "compile_setup": "Observed about 16s changed native test object; about 9s changed renderer/relink; two small source-codec rebuilds about 1s each. No repeated unchanged compile. Native units about 8s per changed test/engine checkpoint.",
+    "exports": "Public synthetic owner exports/clean comparisons only, included in focused scenarios and this one full run. No F.O.F.T. or unchanged target export.",
+    "fixture_observer": "Several short setup probes corrected complete metadata provenance, assembly line bounds and raw/disk response shape. A tuple-vs-JSON comparison was repaired and the intended missing-layout failure reproduced before qualifying transport. These are setup repairs, not production retries or speed wins.",
+    "full_runs": 1,
+    "private_media_admission_seconds": 0
+  },
+  "latency_failures": [
+    {
+      "budget": 0.25,
+      "case": "retained_local_scope_plans",
+      "minimum_samples": 3,
+      "name": "local_scope_plan_foreground",
+      "operation": "plan_local_scopes",
+      "qualified_by_correctness": true,
+      "samples_seconds": [
+        0.11854976600443479,
+        0.11784012800490018,
+        0.2293201740103541,
+        0.13905244501074776,
+        0.15667029400356114,
+        0.12469340200186707,
+        0.2577860769961262
+      ],
+      "status": "over_budget"
+    }
+  ],
+  "native_backend_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+  "native_correctness": {
+    "copied_range_fixture_native_exact_bytes": 44,
+    "copied_range_fixture_vasm_no_opt_exact_bytes": 44,
+    "failed": 0,
+    "passed": 908,
+    "scope": "Native/vasm exact bytes; no new game/runtime witness or real-media pilot."
+  },
+  "native_image_size": 15062208,
+  "open": [
+    "Mutable authority keeps full tool/media authentication and its red fixed-touch gate.",
+    "Current local-scope 257.8ms misses 250ms; prior first rename 364ms, plan 303ms and scoped diff 346ms remain visible.",
+    "Distinct-engine hot swapping is not qualified; identical-image old/new revision and detached-build ownership is tested.",
+    "Four retained operations, full-stack audit and reviewed migration/cutover remain open."
+  ],
+  "qualification": {
+    "cases": {
+      "failed": [
+        {
+          "failed_work_requirements": [
+            "whole_image_hash_under_writer_lock"
+          ],
+          "id": "disk_work_scale",
+          "reason": "ContractFailure: disk ordinary work scales with unrelated input"
+        }
+      ],
+      "passed": 46,
+      "total": 47
+    },
+    "compatibility": {
+      "passed": 159,
+      "seconds": 40.41293786899769,
+      "status": "pass",
+      "total": 159
+    },
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "native_identity_stable": true,
+    "one_full_run": true,
+    "qualification_files_count": 549,
+    "qualification_files_sha256": "1d854d33afc9e26109557b53ab4adc8b00a0dd4df558dbbf53f69fc08ea9a782",
+    "release_qualified": false,
+    "seconds": 728.8467110769998,
+    "status": "fail",
+    "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "reproduce": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt RESULT.json",
+  "retained": {
+    "entries": {
+      "not_yet_proven": 4,
+      "out_of_scope": 30,
+      "proven_on_replacement": 114
+    },
+    "groups": {
+      "excluded": 30,
+      "fail": 4,
+      "pass": 71
+    },
+    "unproved": [
+      "operations:behaviour",
+      "operations:history",
+      "operations:probe",
+      "operations:regenerate"
+    ]
+  },
+  "schema": "restore-coherent-candidate-qualification-v1"
+}

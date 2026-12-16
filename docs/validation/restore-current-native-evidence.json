@@ -1,0 +1,225 @@
+{
+  "baseline": "d14019e658cc5a90c399d8e42913d67c1a8c31df",
+  "focused": {
+    "controls_passed": 52,
+    "controls_seconds": 13.39,
+    "evidence": {
+      "annotation_composition": true,
+      "contract_review_invalidation": true,
+      "exact_undo": true,
+      "fresh_no_history": true,
+      "negative_predicates": true,
+      "original_word_and_return": true,
+      "probe_verified_bytes": true,
+      "readonly": true,
+      "reviewed_native_predicate": true,
+      "scope": "Native modeled CPU fixture; no machine, audible, IRQ, DMA or all-input equivalence."
+    },
+    "metrics": [
+      {
+        "minimum_samples": 3,
+        "name": "explicit_native_predicate",
+        "operation": "behaviour",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.12217330200655852,
+          0.29297049100568984,
+          0.11107028399419505
+        ],
+        "status": "unbudgeted"
+      },
+      {
+        "minimum_samples": 2,
+        "name": "explicit_native_probe",
+        "operation": "probe",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.11718028500035871,
+          0.10860691199195571
+        ],
+        "status": "unbudgeted"
+      }
+    ],
+    "normal_requests": 79,
+    "seconds": 10.89332628599368,
+    "status": "pass"
+  },
+  "full_qualification": {
+    "candidate": "131bf1df881a1fc0ae936ddde4f21fbc976d98dc",
+    "cases_passed": 47,
+    "cases_total": 48,
+    "compatibility_passed": 159,
+    "compatibility_seconds": 41.27854650700465,
+    "compatibility_total": 159,
+    "failed_cases": [
+      {
+        "id": "disk_work_scale",
+        "reason": "ContractFailure: disk ordinary work scales with unrelated input"
+      }
+    ],
+    "full_result_sha256": "9c97eb8b7d67612b65734e3d0aee6b174189ce6deadde8d8ec96fa958e58dcbb",
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "latency_misses": [
+      {
+        "budget": 0.25,
+        "case": "rename",
+        "command_ids": [
+          "label.rename"
+        ],
+        "minimum_samples": 1,
+        "name": "rename_save",
+        "operation": "interpret",
+        "qualified_by_correctness": true,
+        "sample_field": "durable_seconds",
+        "samples_seconds": [
+          0.24313228100072592,
+          0.22991776499839034,
+          0.2879820829984965
+        ],
+        "status": "over_budget"
+      },
+      {
+        "budget": 0.25,
+        "case": "live_working_session",
+        "evidence": "foreground_max_seconds",
+        "name": "foreground_browse",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.2559694850060623
+        ],
+        "status": "over_budget"
+      },
+      {
+        "budget": 0.25,
+        "case": "retained_local_scope_plans",
+        "minimum_samples": 3,
+        "name": "local_scope_plan_foreground",
+        "operation": "plan_local_scopes",
+        "qualified_by_correctness": true,
+        "samples_seconds": [
+          0.11797475600906182,
+          0.11575557998730801,
+          0.3458879769896157,
+          0.21908300000359304,
+          0.21378215600270778,
+          0.16199953999603167,
+          0.2660278510011267
+        ],
+        "status": "over_budget"
+      }
+    ],
+    "native_case": {
+      "evidence": {
+        "annotation_composition": true,
+        "contract_review_invalidation": true,
+        "exact_undo": true,
+        "fresh_no_history": true,
+        "negative_predicates": true,
+        "original_word_and_return": true,
+        "probe_verified_bytes": true,
+        "readonly": true,
+        "reviewed_native_predicate": true,
+        "scope": "Native modeled CPU fixture; no machine, audible, IRQ, DMA or all-input equivalence."
+      },
+      "metrics": [
+        {
+          "minimum_samples": 3,
+          "name": "explicit_native_predicate",
+          "operation": "behaviour",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.18663949800247792,
+            0.26769957700162195,
+            0.11358075200405437
+          ],
+          "status": "unbudgeted"
+        },
+        {
+          "minimum_samples": 2,
+          "name": "explicit_native_probe",
+          "operation": "probe",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.11149126300006174,
+            0.10524310199252795
+          ],
+          "status": "unbudgeted"
+        }
+      ],
+      "total_seconds": 10.201504283992108
+    },
+    "native_identity_stable": true,
+    "reproduce": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt RESULT.json",
+    "retained_groups": {
+      "excluded": 30,
+      "fail": 4,
+      "pass": 71
+    },
+    "retained_unqualified": [
+      "operations:behaviour",
+      "operations:history",
+      "operations:probe",
+      "operations:regenerate"
+    ],
+    "route_checklist_counts_not_complete_profile_proof": {
+      "not_yet_proven": 2,
+      "out_of_scope": 30,
+      "proven_on_replacement": 116,
+      "retired": 0
+    },
+    "seconds": 720.800947937998,
+    "status": "fail"
+  },
+  "iteration_notes": [
+    "A source-bound legacy projection withdraws the summary on same-size original change; corrected the negative control to assert no inherited acceptance rather than reject legitimate new admission.",
+    "Adding the shared harness case exposed an import cycle in the direct pytest entry; moved shared-case helper imports inside functions, then reran the same normal-route controls.",
+    "Structured behaviour nonpass receipts use stdout and exit 2; the existing observer now retains them without treating them as successes.",
+    "The full result observes 116 checklist route rows, but four primary retained effect groups still fail. Native CPU profile dispatch is not substituted for legacy Pandora or Copperline profile proof.",
+    "Fresh review used a valid alternate simulator image as a causal identity counterexample, then reused the already-admitted image. This was a focused correctness refinement after the one pinned full run."
+  ],
+  "migration_only": "One-time accepted legacy summary/predicate review with matching original byte proof; normal operations never read journals. Current semantic acceptance is not implemented.",
+  "native_backend_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+  "native_compilation_seconds": 0,
+  "open_scale_finding": {
+    "disposition": "Replace with an existing cold definition component before broad contract-review migration/authoring. Preserve old-header read migration until qualified; no new journal/database.",
+    "evidence": "Code inspection: migrated review list is inline immutable header content and therefore part of repeated root canonical serialization. Native function-summary capacity is 192, with 1..8 predicates per summary; tested fixture has one review only.",
+    "path": "restoration_current_evidence.migrate; definition_components._import_current header; definition_components._seal",
+    "proof_needed": "Fixed-touch ordinary save with growing unrelated reviewed contracts, actual serialized/hash bytes and lock hold, exact review preservation/invalidation, held-reader/reopen and inverse.",
+    "status": "Unmeasured normal-route scale risk; not a measured regression or closed efficiency claim."
+  },
+  "post_full_fresh_review": {
+    "coverage": "Real normal CLI, matching relocated tool root, different unused simulator image, changed admitted decoder, fresh subprocesses, exact readback/inverse and prior CPU/receipt safety controls.",
+    "finding": "MappedExecution default selected a separate disk DLL while the native receipt reported the admitted decoder image. A valid other image with identical exported code/ABI passed the word predicate; actual loaded-image set revealed the mismatch.",
+    "fix": "Current CPU execution borrows the existing admitted platform-file image through shared MappedExecution library ownership; existing SealedNative checks independently authenticate its actual sealed bytes. An unrelated disk DLL is not loaded. Changed admitted decoder bytes still refuse on a fresh process.",
+    "focused_seconds": 16.98,
+    "focused_tests_passed": 53,
+    "full_run_limit": "The single full receipt pins pre-review code 131bf1df. The final provider refinement is separately focused-qualified; do not attribute the full immutable-input proof to a newer revision. No source/asset emitter or native binary changed, so no duplicate export/disk gate was run.",
+    "mutable_fallback": "No project authority/default changes and no ToolBinding pin-mode change; ordinary mutable-source checks remain. Actual-image proof reuses the shared sealed-native resource mechanism.",
+    "red_checkpoint": "acd9198b",
+    "red_seconds": 4.1
+  },
+  "private_media_admission_seconds": 0,
+  "red": {
+    "behaviour": {
+      "checkpoint": "c7a9d067",
+      "reason": "current-definition normal operation not yet implemented: behaviour",
+      "seconds": 2.93
+    },
+    "probe": {
+      "checkpoint": "57da891dddec67786752f7f33d8b02e4a047e5d2",
+      "reason": "OperationRefusal: probe: current-definition normal operation not yet implemented: probe",
+      "seconds": 2.956348767009331
+    }
+  },
+  "remaining_retained": [
+    "behaviour: legacy Pandora/derived/DMA profiles and disk current owners unqualified",
+    "probe: current Copperline/scenario/direct-payload path unqualified",
+    "history: actual action/decision consumers need reviewed legacy-audit or retirement contract",
+    "regenerate: actual file/bundle comparison and refresh consumers need reviewed publication/retirement contract"
+  ],
+  "reproduce": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case native_evidence_operations --receipt RESULT.json",
+  "schema": "restore-current-native-evidence-v1",
+  "scope": "Synthetic CPU model only; no game, ROM, machine, IRQ/DMA, audible, natural reachability, target publication or cutover proof.",
+  "supported": "Explicit native_cpu_v1 raw current owner only, using the existing generated C CPU and mapped-memory guards. Actual original read and modeled return; probe executes verified rebuilt bytes."
+}

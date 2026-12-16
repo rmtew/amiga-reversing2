@@ -1,0 +1,241 @@
+{
+  "schema_version": 1,
+  "target_id": "amiga_raw_foft",
+  "analysis_member_id": "main",
+  "original_media_prefix": "foft",
+  "identifier": "foft-a2-cell-return-next-load-bus",
+  "description": "Original cold boot; select ordinary voice-three programmer, qualify its real pointer store, then bound return-to-next-load observation. No guest edits.",
+  "phases": [
+    {
+      "name": "original_media",
+      "observable": "original_media_handoff"
+    },
+    {
+      "name": "keyboard_wait",
+      "breakpoint_stable_key": "s0:00000174:instruction",
+      "wait_seconds": 120
+    },
+    {
+      "name": "english_selected",
+      "breakpoint_stable_key": "s0:00000182:instruction",
+      "wait_seconds": 30
+    },
+    {
+      "name": "voice_three_programmer",
+      "breakpoint_stable_key": "s0:00057A80:instruction",
+      "wait_seconds": 30,
+      "capture": {
+        "registers": [
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 361054,
+            "size": 34
+          },
+          {
+            "address": 364780,
+            "size": 28
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 6
+          }
+        ]
+      },
+      "occurrences": 64,
+      "max_frames": 2048,
+      "capture_first": true,
+      "until_memory": {
+        "base_register": "a1",
+        "offset": 4,
+        "size": 2,
+        "expect_hex": "00d0"
+      }
+    },
+    {
+      "name": "voice_three_pointer_store",
+      "breakpoint_stable_key": "s0:00057AB0:instruction",
+      "wait_seconds": 30,
+      "capture": {
+        "registers": [
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 361054,
+            "size": 34
+          },
+          {
+            "address": 364780,
+            "size": 28
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 6
+          }
+        ]
+      },
+      "avoid_breakpoint_stable_keys": [
+        "s0:00010120:instruction"
+      ],
+      "memory_access_watch": {
+        "address": 361084,
+        "length": 4,
+        "access": "write",
+        "engine": "cpu",
+        "wait_seconds": 10
+      },
+      "access_writer_stable_key": "s0:00057AB0:instruction"
+    },
+    {
+      "name": "setter_rte_bus_interval",
+      "breakpoint_stable_key": "s0:00057B3E:instruction",
+      "wait_seconds": 30,
+      "capture": {
+        "registers": [
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 361054,
+            "size": 34
+          },
+          {
+            "address": 364780,
+            "size": 28
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 6
+          }
+        ]
+      },
+      "chip_bus_trace": {
+        "frames": 2,
+        "wait_seconds": 15,
+        "retired_coverage": true,
+        "ranges": [
+          {
+            "name": "voice_pointer",
+            "address": 361084,
+            "length": 4
+          },
+          {
+            "name": "getter_code",
+            "address": 361386,
+            "length": 92
+          },
+          {
+            "name": "instrument_header",
+            "address": 364780,
+            "length": 28
+          },
+          {
+            "name": "bank_entry",
+            "address": 360448,
+            "length": 64
+          }
+        ]
+      }
+    },
+    {
+      "name": "later_voice_three_getter",
+      "breakpoint_stable_key": "s0:00057BB2:instruction",
+      "wait_seconds": 30,
+      "occurrences": 64,
+      "max_frames": 128,
+      "capture_first": true,
+      "until_memory": {
+        "base_register": "a3",
+        "offset": 4,
+        "size": 2,
+        "expect_hex": "00d0"
+      },
+      "capture": {
+        "registers": [
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 361054,
+            "size": 34
+          },
+          {
+            "address": 364780,
+            "size": 28
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 6
+          }
+        ]
+      }
+    },
+    {
+      "name": "later_voice_three_loaded",
+      "breakpoint_stable_key": "s0:00057BB6:instruction",
+      "wait_seconds": 10,
+      "avoid_breakpoint_stable_keys": [
+        "s0:00057BAA:instruction",
+        "s0:00010120:instruction"
+      ],
+      "capture": {
+        "registers": [
+          "a0",
+          "a1",
+          "a2",
+          "a3",
+          "a7",
+          "sr"
+        ],
+        "memory_reads": [
+          {
+            "address": 361054,
+            "size": 34
+          },
+          {
+            "address": 364780,
+            "size": 28
+          },
+          {
+            "base_register": "a7",
+            "offset": 0,
+            "size": 6
+          }
+        ]
+      }
+    }
+  ],
+  "input_events": [
+    {
+      "after_phase": "keyboard_wait",
+      "control": "key 1",
+      "release_after_phase": "english_selected"
+    }
+  ]
+}

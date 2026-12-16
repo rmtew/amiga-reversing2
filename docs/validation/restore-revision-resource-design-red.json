@@ -1,0 +1,766 @@
+{
+  "candidate": "57b2c268",
+  "contract": "docs/contracts/restore-session-reuse-v1.json",
+  "contract_controls": {
+    "log_sha256": "642c42810f5a8ba3d33ae59f77198bb39e119413dd88f6aeaedde3d172747f7c",
+    "passed": 32,
+    "scope": "Three new work-gate/contract positive and negative controls plus the existing 29 harness contract tests.",
+    "seconds": 3.73
+  },
+  "contract_sha256": "85b09f4b4f9cb58c1efe15a9a8da6f34ff9161e1dc195d99cb74522a23f96943",
+  "decision": {
+    "cold": "Fresh process authenticates original/tool content and needed definitions, derives only needed indexes; missing/overflowed watches use portable content authentication. No hidden full solve or warm-only pass.",
+    "concurrency": "Positive/negative dependency validation and exact ownership retain independent deltas and selective inverse; true conflicts remain explicit. No whole-job discard/retry for an unrelated save. No global lock during recovery. Active leases survive eviction.",
+    "data_layout": "Existing portable component JSON stays authority. Lazy page-local sorted numeric records, stable IDs and sparse adjacency indexes keep cold prose/policies out of hot loops; share immutable pages, copy only changed pages/response rows. Choose widths/working sets from measurements before a native layout refactor.",
+    "export": "Same existing emitter and exact source/asset tree; reuse accepted DTO/unchanged owner products, authenticate consumed inputs once per operation. Full independent native/vasm/media proof remains explicit and uncached.",
+    "normal_path": "One revision-owned resource model below normal Restore, not per-route caches. Immutable program/input capabilities and canonical snapshots own read-only pages and shaped indexes. Operation-owned authentication/read sets bind use and publication; frozen collectors share the same resources."
+  },
+  "design": "docs/restore-current-definitions-review.md#revision-owned-reuse-decision-test-first-december-2026",
+  "framework_base": "dcb1d50a",
+  "framework_code_changed": false,
+  "limits": {
+    "allocation": "Python process peaks and positive retained snapshot deltas include client/server allocations; not total allocations or native memory high-water. Actual tool-image byte reads and parsed-object work are counted, not inferred allocation totals.",
+    "baseline": "The previous 46/46 correctness and 159/159 compatibility receipt remains dcb1d50a; no full acceptance rerun for this test-only checkpoint.",
+    "cache_misses": "Unavailable: perf is not installed. No hardware locality speedup claimed.",
+    "latency": "All budgets and existing failures remain gates. The tactical one-read identity test remains a historical diagnostic, not sufficient architecture acceptance.",
+    "native": "facts_v2_copied_range_base_keeps_data_before_internal_entry remains open on unchanged backend.",
+    "preserved_open_operations": [
+      "allocation_plan",
+      "behaviour",
+      "history",
+      "probe",
+      "regenerate"
+    ],
+    "scope": "Review draft only; no pilot, merge, production/default/main/target publication or private input publication.",
+    "status": "No implementation or speed gain claimed. This is the first requested architecture/test-first checkpoint."
+  },
+  "next_implementation": "Introduce the shared operation/snapshot resource lease at the existing current-definition entry boundary, beginning with owned immutable program/input capabilities and explicit binding validation; then add immutable page/index and unchanged-owner rendering reuse against this red witness and unchanged dependency/concurrency harness.",
+  "normal_route_result": {
+    "failures": 2,
+    "fixtures": [
+      {
+        "changed_export": {
+          "component_view_constructions": 0,
+          "current_snapshot_constructions": 3,
+          "native_tool_auth_read_bytes": 616653720,
+          "object_json_bytes_parsed": 9234,
+          "owner_render_calls": 3
+        },
+        "memory_process_python_peak_bytes": 14599044,
+        "native_cache_misses": "unavailable: perf is not installed",
+        "positive_controls": "exact file tree, owner isolation, inverse and fresh reopen pass",
+        "repeated_export": {
+          "component_view_constructions": 0,
+          "current_snapshot_constructions": 3,
+          "native_tool_auth_read_bytes": 616653720,
+          "object_json_bytes_parsed": 9163,
+          "owner_render_calls": 3
+        },
+        "retained_positive_allocation_count": 3711,
+        "retained_positive_bytes": 445191,
+        "total_allocations": "unavailable: snapshot deltas are retained allocations only",
+        "unrelated_owners": 0,
+        "violations": [
+          "tool authentication repeated per nested call/owner",
+          "unchanged definition pages reparsed",
+          "unchanged owner rendering reconstructed",
+          "unchanged canonical snapshots reconstructed",
+          "annotation rebuilt unrelated owner rendering"
+        ]
+      },
+      {
+        "changed_export": {
+          "component_view_constructions": 0,
+          "current_snapshot_constructions": 35,
+          "native_tool_auth_read_bytes": 7194293400,
+          "object_json_bytes_parsed": 130130,
+          "owner_render_calls": 35
+        },
+        "memory_process_python_peak_bytes": 15612719,
+        "native_cache_misses": "unavailable: perf is not installed",
+        "positive_controls": "exact file tree, owner isolation, inverse and fresh reopen pass",
+        "repeated_export": {
+          "component_view_constructions": 0,
+          "current_snapshot_constructions": 35,
+          "native_tool_auth_read_bytes": 7194293400,
+          "object_json_bytes_parsed": 130059,
+          "owner_render_calls": 35
+        },
+        "retained_positive_allocation_count": 11864,
+        "retained_positive_bytes": 1363765,
+        "total_allocations": "unavailable: snapshot deltas are retained allocations only",
+        "unrelated_owners": 32,
+        "violations": [
+          "tool authentication repeated per nested call/owner",
+          "unchanged definition pages reparsed",
+          "unchanged owner rendering reconstructed",
+          "unchanged canonical snapshots reconstructed",
+          "annotation rebuilt unrelated owner rendering"
+        ]
+      }
+    ],
+    "log_sha256": "d4eecd2253d1053fe848458231a3a1633153021560b5a92f8ecf947f3058a97e",
+    "seconds": 58.26,
+    "status": "red"
+  },
+  "profiled_diagnostic": "docs/validation/restore-native-identity-cost-red.json",
+  "reproduce": "PYTHONPATH=. python -m pytest tests/test_restore_session_reuse.py tests/test_restore_session_reuse_contract.py tests/test_restore_workflow_contract.py -q -s",
+  "schema": "restore-revision-resource-design-red-v1",
+  "unprofiled_before": {
+    "correctness": {
+      "comments": "pass",
+      "disk_work_scale": "pass",
+      "references": "pass",
+      "rename": "pass"
+    },
+    "disk_scale": [
+      {
+        "admission_seconds": 0.6217843419872224,
+        "browse_seconds": 0.2076974550000159,
+        "cold_reopen_seconds": 0.23303360500722192,
+        "durable_seconds": 0.47344621299998835,
+        "export_seconds": 0.7989405630069086,
+        "foreground_seconds": 0.18642230999830645,
+        "measured_scope": {
+          "baseline:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 97912,
+            "object_json_bytes_parsed": 9960,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6502,
+            "project_validations": 2
+          },
+          "browse:GET": {},
+          "browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 3251,
+            "project_validations": 1
+          },
+          "changed_browse:GET": {},
+          "changed_browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 679,
+            "object_json_bytes_parsed": 679,
+            "project_validation_serialized_bytes": 3251,
+            "project_validations": 1
+          },
+          "changed_browse:state": {
+            "project_validation_serialized_bytes": 3251,
+            "project_validations": 1
+          },
+          "cold_open:GET": {},
+          "cold_open:state": {
+            "canonical_owner_opens": 1,
+            "project_validation_serialized_bytes": 3251,
+            "project_validations": 1
+          },
+          "export:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 96360,
+            "object_json_bytes_parsed": 9572,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6502,
+            "project_validations": 2
+          },
+          "inverse_export:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 97912,
+            "object_json_bytes_parsed": 9960,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6502,
+            "project_validations": 2
+          },
+          "reference:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 96360,
+            "object_json_bytes_parsed": 9572,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6502,
+            "project_validations": 2
+          },
+          "save:GET": {},
+          "save:interpret": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 3251,
+            "project_validations": 1
+          },
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.04111978400032967,
+            "exclusive_lock_wait_seconds": 4.329999501351267e-05,
+            "object_hash_bytes": 16379,
+            "object_json_bytes_parsed": 7582,
+            "project_validation_serialized_bytes": 6502,
+            "project_validations": 2
+          },
+          "save:state": {
+            "canonical_owner_opens": 2,
+            "project_validation_serialized_bytes": 6502,
+            "project_validations": 2
+          },
+          "undo:GET": {},
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.031431875002454035,
+            "exclusive_lock_wait_seconds": 6.79299992043525e-05,
+            "object_hash_bytes": 1108,
+            "project_validation_serialized_bytes": 13004,
+            "project_validations": 4
+          }
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+        "unrelated_owners": 0
+      },
+      {
+        "admission_seconds": 2.3301538719970267,
+        "browse_seconds": 0.18810815500910394,
+        "cold_reopen_seconds": 0.2109950360027142,
+        "durable_seconds": 0.33374736600671895,
+        "export_seconds": 2.0417496070003835,
+        "foreground_seconds": 0.19538949900015723,
+        "measured_scope": {
+          "baseline:GET": {
+            "canonical_owner_opens": 11,
+            "object_hash_bytes": 364536,
+            "object_json_bytes_parsed": 40184,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 11,
+            "project_validation_serialized_bytes": 15462,
+            "project_validations": 2
+          },
+          "browse:GET": {},
+          "browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 7731,
+            "project_validations": 1
+          },
+          "changed_browse:GET": {},
+          "changed_browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 679,
+            "object_json_bytes_parsed": 679,
+            "project_validation_serialized_bytes": 7731,
+            "project_validations": 1
+          },
+          "changed_browse:state": {
+            "project_validation_serialized_bytes": 7731,
+            "project_validations": 1
+          },
+          "cold_open:GET": {},
+          "cold_open:state": {
+            "canonical_owner_opens": 1,
+            "project_validation_serialized_bytes": 7731,
+            "project_validations": 1
+          },
+          "export:GET": {
+            "canonical_owner_opens": 11,
+            "object_hash_bytes": 362984,
+            "object_json_bytes_parsed": 39796,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 11,
+            "project_validation_serialized_bytes": 15462,
+            "project_validations": 2
+          },
+          "inverse_export:GET": {
+            "canonical_owner_opens": 11,
+            "object_hash_bytes": 364536,
+            "object_json_bytes_parsed": 40184,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 11,
+            "project_validation_serialized_bytes": 15462,
+            "project_validations": 2
+          },
+          "reference:GET": {
+            "canonical_owner_opens": 11,
+            "object_hash_bytes": 362984,
+            "object_json_bytes_parsed": 39796,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 11,
+            "project_validation_serialized_bytes": 15462,
+            "project_validations": 2
+          },
+          "save:GET": {},
+          "save:interpret": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 7731,
+            "project_validations": 1
+          },
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03155661100754514,
+            "exclusive_lock_wait_seconds": 3.597998875193298e-05,
+            "object_hash_bytes": 16379,
+            "object_json_bytes_parsed": 7582,
+            "project_validation_serialized_bytes": 15462,
+            "project_validations": 2
+          },
+          "save:state": {
+            "canonical_owner_opens": 1,
+            "project_validation_serialized_bytes": 7731,
+            "project_validations": 1
+          },
+          "undo:GET": {},
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.026931230997433886,
+            "exclusive_lock_wait_seconds": 7.001300400588661e-05,
+            "object_hash_bytes": 1108,
+            "project_validation_serialized_bytes": 30924,
+            "project_validations": 4
+          }
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+        "unrelated_owners": 8
+      },
+      {
+        "admission_seconds": 5.641832838009577,
+        "browse_seconds": 0.23178767699573655,
+        "cold_reopen_seconds": 0.26780875099939294,
+        "durable_seconds": 0.3867361809971044,
+        "export_seconds": 6.7661344060034025,
+        "foreground_seconds": 0.20959153499279637,
+        "measured_scope": {
+          "baseline:GET": {
+            "canonical_owner_opens": 35,
+            "object_hash_bytes": 1164408,
+            "object_json_bytes_parsed": 130856,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 35,
+            "project_validation_serialized_bytes": 42606,
+            "project_validations": 2
+          },
+          "browse:GET": {},
+          "browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 21303,
+            "project_validations": 1
+          },
+          "changed_browse:GET": {},
+          "changed_browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 679,
+            "object_json_bytes_parsed": 679,
+            "project_validation_serialized_bytes": 21303,
+            "project_validations": 1
+          },
+          "changed_browse:state": {
+            "project_validation_serialized_bytes": 21303,
+            "project_validations": 1
+          },
+          "cold_open:GET": {},
+          "cold_open:state": {
+            "canonical_owner_opens": 1,
+            "project_validation_serialized_bytes": 21303,
+            "project_validations": 1
+          },
+          "export:GET": {
+            "canonical_owner_opens": 35,
+            "object_hash_bytes": 1162856,
+            "object_json_bytes_parsed": 130468,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 35,
+            "project_validation_serialized_bytes": 42606,
+            "project_validations": 2
+          },
+          "inverse_export:GET": {
+            "canonical_owner_opens": 35,
+            "object_hash_bytes": 1164408,
+            "object_json_bytes_parsed": 130856,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 35,
+            "project_validation_serialized_bytes": 42606,
+            "project_validations": 2
+          },
+          "reference:GET": {
+            "canonical_owner_opens": 35,
+            "object_hash_bytes": 1162856,
+            "object_json_bytes_parsed": 130468,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 35,
+            "project_validation_serialized_bytes": 42606,
+            "project_validations": 2
+          },
+          "save:GET": {},
+          "save:interpret": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 21303,
+            "project_validations": 1
+          },
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.04873078099626582,
+            "exclusive_lock_wait_seconds": 3.7685997085645795e-05,
+            "object_hash_bytes": 16379,
+            "object_json_bytes_parsed": 7582,
+            "project_validation_serialized_bytes": 42606,
+            "project_validations": 2
+          },
+          "save:state": {
+            "canonical_owner_opens": 1,
+            "project_validation_serialized_bytes": 21303,
+            "project_validations": 1
+          },
+          "undo:GET": {},
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.029478555006789975,
+            "exclusive_lock_wait_seconds": 8.827399869915098e-05,
+            "object_hash_bytes": 1108,
+            "project_validation_serialized_bytes": 85212,
+            "project_validations": 4
+          }
+        },
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+        "unrelated_owners": 32
+      },
+      {
+        "admission_seconds": 0.6932785739918472,
+        "browse_seconds": 0.21530971900210716,
+        "cold_reopen_seconds": 0.2162395190098323,
+        "durable_seconds": 0.3384160179994069,
+        "export_seconds": 0.7827532499941299,
+        "foreground_seconds": 0.1802279469993664,
+        "measured_scope": {
+          "baseline:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 97912,
+            "object_json_bytes_parsed": 9960,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "browse:GET": {},
+          "browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "changed_browse:GET": {},
+          "changed_browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 679,
+            "object_json_bytes_parsed": 679,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "changed_browse:state": {
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "cold_open:GET": {},
+          "cold_open:state": {
+            "canonical_owner_opens": 1,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "export:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 96360,
+            "object_json_bytes_parsed": 9572,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "inverse_export:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 97912,
+            "object_json_bytes_parsed": 9960,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "reference:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 96360,
+            "object_json_bytes_parsed": 9572,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "save:GET": {},
+          "save:interpret": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03638398500334006,
+            "exclusive_lock_wait_seconds": 4.9362992285750806e-05,
+            "object_hash_bytes": 16379,
+            "object_json_bytes_parsed": 7582,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "save:state": {
+            "canonical_owner_opens": 1,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "undo:GET": {},
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.02702449099160731,
+            "exclusive_lock_wait_seconds": 6.396700337063521e-05,
+            "object_hash_bytes": 1108,
+            "project_validation_serialized_bytes": 13008,
+            "project_validations": 4
+          }
+        },
+        "media_bytes": 2703360,
+        "mode": "media",
+        "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+        "unrelated_owners": 0
+      },
+      {
+        "admission_seconds": 0.7921595810039435,
+        "browse_seconds": 0.23391140399326105,
+        "cold_reopen_seconds": 0.20089592700242065,
+        "durable_seconds": 0.31951726600527763,
+        "export_seconds": 0.7552745040011359,
+        "foreground_seconds": 0.17389329499565065,
+        "measured_scope": {
+          "baseline:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 97912,
+            "object_json_bytes_parsed": 9960,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "browse:GET": {},
+          "browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "changed_browse:GET": {},
+          "changed_browse:inspect": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 679,
+            "object_json_bytes_parsed": 679,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "changed_browse:state": {
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "cold_open:GET": {},
+          "cold_open:state": {
+            "canonical_owner_opens": 1,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "export:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 96360,
+            "object_json_bytes_parsed": 9572,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "inverse_export:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 97912,
+            "object_json_bytes_parsed": 9960,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "reference:GET": {
+            "canonical_owner_opens": 3,
+            "object_hash_bytes": 96360,
+            "object_json_bytes_parsed": 9572,
+            "project_full_snapshot_checks": 1,
+            "project_owner_revision_checks": 3,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "save:GET": {},
+          "save:interpret": {
+            "canonical_owner_opens": 1,
+            "object_hash_bytes": 832,
+            "object_json_bytes_parsed": 832,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "save:semantic_job": {
+            "exclusive_lock_held_seconds": 0.03549671499058604,
+            "exclusive_lock_wait_seconds": 3.9108010241761804e-05,
+            "object_hash_bytes": 16379,
+            "object_json_bytes_parsed": 7582,
+            "project_validation_serialized_bytes": 6504,
+            "project_validations": 2
+          },
+          "save:state": {
+            "canonical_owner_opens": 1,
+            "project_validation_serialized_bytes": 3252,
+            "project_validations": 1
+          },
+          "undo:GET": {},
+          "undo:rollback": {
+            "canonical_owner_opens": 1,
+            "exclusive_lock_held_seconds": 0.030469862002064474,
+            "exclusive_lock_wait_seconds": 8.479900134261698e-05,
+            "object_hash_bytes": 1108,
+            "project_validation_serialized_bytes": 13008,
+            "project_validations": 4
+          }
+        },
+        "media_bytes": 4505600,
+        "mode": "media",
+        "source_sha256": "b4e64af8923321381d6dc7f6590f435aba1915882b5eae49cadc25505b425afc",
+        "unrelated_owners": 0
+      }
+    ],
+    "foreground_metrics": {
+      "comments": [
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "comment.edit"
+          ],
+          "minimum_samples": 2,
+          "name": "comment_saves",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.2314837480080314,
+            0.29153208699426614
+          ],
+          "status": "over_budget"
+        },
+        {
+          "budget": 0.25,
+          "minimum_samples": 2,
+          "name": "comment_inverses",
+          "operation": "rollback",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.2583463810005924,
+            0.2568319409911055
+          ],
+          "status": "over_budget"
+        }
+      ],
+      "references": [
+        {
+          "budget": 0.25,
+          "minimum_samples": 9,
+          "name": "reference_queries",
+          "operation": "query",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.1290481030009687,
+            0.16005635799956508,
+            0.2412026810052339,
+            0.15400882500398438,
+            0.13205703100538813,
+            0.16087271001015324,
+            0.15969772500102408,
+            0.16470571400714107,
+            0.16055924499232788
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 0.25,
+          "minimum_samples": 2,
+          "name": "bounded_browse",
+          "operation": "inspect",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.16077609499916434,
+            0.14297765601077117,
+            0.1547126740042586
+          ],
+          "status": "within_budget"
+        },
+        {
+          "budget": 5,
+          "minimum_samples": 1,
+          "name": "source_export",
+          "operation": "export",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.19145965301140677
+          ],
+          "status": "within_budget"
+        }
+      ],
+      "rename": [
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "label.rename"
+          ],
+          "minimum_samples": 1,
+          "name": "rename_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.3078535260137869,
+            0.39215884800069034,
+            0.4217958659864962
+          ],
+          "status": "over_budget"
+        },
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "label.rename"
+          ],
+          "minimum_samples": 3,
+          "name": "rename_dispatch",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.13818328001070768,
+            0.12114258299698122,
+            0.15911515199695714
+          ],
+          "status": "within_budget"
+        }
+      ]
+    },
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "native_backend_identity_stable": true,
+    "native_backend_sha256": "20cd80901ec4245873f7d5a553cd3481b70e718b30c6a295392f22ee9671fe54",
+    "receipt_sha256": "c48965c02955f9a951d103a71373e5b70e1ab31e163ac54c00e85105274f81de",
+    "revision": "b32fe4fcb875f860d8cce6e43396d223c375e001"
+  }
+}

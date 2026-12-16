@@ -1,0 +1,876 @@
+{
+  "full_qualification": {
+    "compatibility": {
+      "passed": 159,
+      "seconds": 43.988165807008045,
+      "status": "pass"
+    },
+    "contract_sha256": "3cf3fed3e5564a21bae701113c634b74b31ffd3bdb3793e6dc764d1a93e04ed1",
+    "correctness_passed": 45,
+    "correctness_total": 46,
+    "dirty": false,
+    "disk_samples": [
+      {
+        "admission_seconds": 1.337638812008663,
+        "cold_reopen_seconds": 0.3223736570071196,
+        "durable_seconds": 0.3110213330073748,
+        "export_seconds": 0.24028714701125864,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.10527544999786187,
+          "exclusive_lock_wait_seconds": 4.561599052976817e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_hash_bytes_under_lock": 1802240,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 40632
+        },
+        "unrelated_owners": 0
+      },
+      {
+        "admission_seconds": 1.7503029579966096,
+        "cold_reopen_seconds": 0.366059784006211,
+        "durable_seconds": 0.34700855500705075,
+        "export_seconds": 0.5852777129912283,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.10538398601056542,
+          "exclusive_lock_wait_seconds": 5.476600199472159e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_hash_bytes_under_lock": 1802240,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 40632
+        },
+        "unrelated_owners": 8
+      },
+      {
+        "admission_seconds": 2.6379232500039507,
+        "cold_reopen_seconds": 0.4011257809906965,
+        "durable_seconds": 0.3590850940090604,
+        "export_seconds": 1.0241935789963463,
+        "media_bytes": 1802240,
+        "mode": "owners",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.11487815900181886,
+          "exclusive_lock_wait_seconds": 4.695300594903529e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_hash_bytes_under_lock": 1802240,
+          "image_read_bytes_under_lock": 1802240,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 40634
+        },
+        "unrelated_owners": 32
+      },
+      {
+        "admission_seconds": 1.1226077879982768,
+        "cold_reopen_seconds": 0.2751685599941993,
+        "durable_seconds": 0.4675927370117279,
+        "export_seconds": 0.2623224039998604,
+        "media_bytes": 2703360,
+        "mode": "media",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.16447431499545928,
+          "exclusive_lock_wait_seconds": 7.391600229311734e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_hash_bytes_under_lock": 2703360,
+          "image_read_bytes_under_lock": 2703360,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 40634
+        },
+        "unrelated_owners": 0
+      },
+      {
+        "admission_seconds": 1.0543979759968352,
+        "cold_reopen_seconds": 0.396821017988259,
+        "durable_seconds": 0.4091800310125109,
+        "export_seconds": 0.24525926700152922,
+        "media_bytes": 4505600,
+        "mode": "media",
+        "save_work": {
+          "exclusive_lock_held_seconds": 0.1146747519960627,
+          "exclusive_lock_wait_seconds": 3.648900019470602e-05,
+          "extraction_bytes_under_lock": 0,
+          "image_hash_bytes_under_lock": 4505600,
+          "image_read_bytes_under_lock": 4505600,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 40634
+        },
+        "unrelated_owners": 0
+      }
+    ],
+    "failed_work_requirements": [
+      "whole_image_hash_under_writer_lock"
+    ],
+    "harness_sha256": {
+      "__init__.py": "4b997d6ae1b6a10b70030529313c9094247d3ac18cd96ec23eabbb0db7b2e16d",
+      "asset_pointer_selections.py": "7c3dba10f235518fd81525158f6c27b08fef9ca56a85924ae8569eefa38db527",
+      "atomic_reviews.py": "c2543d445ba2f0aa4a2b98627b5adf168ba1a7286c8741f7be128a80792c36fc",
+      "cases.py": "4e8e4b294609cb2ac185252d0e8a123085e844f7a73dd15ca878a1d708cde1c9",
+      "code_selections.py": "4fb1b4d47b01325592cf308fbf84d1d2b1c8a72cde7b2e2ec93f86aca1a01e5e",
+      "concurrency.py": "f521f84c2db61d9019290133f91f4e66cd3fe6e8795b254c1711c11e3ab9eea4",
+      "coverage.py": "6d65cef335ad02f050e10028f7dca967d5f9b5aa909c5211f06c0a523addbacf",
+      "disk_record_ranges.py": "864514516d08eebfe0855587e11d4bb6d922e0ea41049a7c56c175214e770a12",
+      "extended.py": "d21a28e791d1486278386aae08b4e01c39c19f8fe689bfb94c94268e6fe19464",
+      "families.py": "d15ad4876476464c352cccc0590cc51e646d236ed9b4c35c95980abcd1d3dae8",
+      "fixture.py": "7fb46aa71f082e4a83b13281574260bd3fb221cc2edb6a517dd735e6a45a2079",
+      "local_scope_plans.py": "2e7b1ba953fdd57a654fd1cdbf55a0a1ddcc097f723f2d23fdcf89ff497dfaf4",
+      "profiling.py": "cc4e67018b9ce0b34603608e5dea59398eeafe53214fdee53f85a4c243e6b71a",
+      "publication.py": "cd784fa36eeac3b3824629470edd7469820e0e26a8018348e5705e5fa7b931d3",
+      "publication_control.py": "c55887a057ad6475ca8e7e8fdcb2ce33b80f42ae4623043c0490c88d63534acf",
+      "record_ranges.py": "d11e5d7e0421d6165e54ea460c58ed2529e527ddf307201903640c5d7ae6e02b",
+      "resource_control.py": "994c7af69c3708e7e0db54be7c5f0db5cf119c279e0205410480aed622d8242b",
+      "retained_routes.py": "0a463f447e8037af13e377d60051e50ac33f25773775b0d0d4bf22710053d064",
+      "review_notes.py": "0be3c65f31ec79de3f8aa541bcbe444e27ea619ecb1cd9d4d7b19612c4c193b9",
+      "routing.py": "fb7de48b54cbaf6fcc7dae6313aa6dac6bca061a821bec6f1e3d9c4fc85ac531",
+      "run.py": "c9bffae52f491e401ac19f4b23fd09d273f2ad1e47f458b6748d86fc7de0f63d",
+      "scaling.py": "d6a48f279a134aadb544388d3b5a8fcbf9eeed43bf09af8ebac72de666f81704",
+      "scope.py": "c10ee4113091420f1977fabf39bbd383b07510c15bed42644a851306f85a24ad",
+      "string_selections.py": "1e221a6b5bbbf8428c52d956c3f0f19e3da9519261ac4b55838302b0b16ded41",
+      "working_session.py": "fdcde367cbe8df15f8c85c31f10632d876cb09bf67cd375d5ee1e7ff3d44135b"
+    },
+    "inputs_stable": true,
+    "latency_misses": [
+      {
+        "case": "rename",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "command_ids": [
+              "label.rename"
+            ],
+            "minimum_samples": 1,
+            "name": "rename_save",
+            "operation": "interpret",
+            "qualified_by_correctness": true,
+            "sample_field": "durable_seconds",
+            "samples_seconds": [
+              0.3012306450109463,
+              0.2746314209944103,
+              0.26327098700858187
+            ],
+            "status": "over_budget"
+          }
+        ]
+      },
+      {
+        "case": "durable_undo_reopen",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "minimum_samples": 2,
+            "name": "independent_inverses",
+            "operation": "rollback",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.29132044699508697,
+              0.14172422299452592
+            ],
+            "status": "over_budget"
+          }
+        ]
+      },
+      {
+        "case": "disk_set_replacement",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "minimum_samples": 3,
+            "name": "disk_current_browse",
+            "operation": "query",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.15406674999394454,
+              0.2894836940104142,
+              0.3058887780061923
+            ],
+            "status": "over_budget"
+          }
+        ]
+      },
+      {
+        "case": "disk_work_scale",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "evidence": "foreground_max_seconds",
+            "name": "scaled_foreground_max",
+            "qualified_by_correctness": false,
+            "samples_seconds": [
+              0.26713562400254887
+            ],
+            "status": "over_budget"
+          }
+        ]
+      },
+      {
+        "case": "portable_review_notes",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "command_ids": [
+              "review_note.add",
+              "review_note.edit",
+              "review_note.clear",
+              "range.review_note.add"
+            ],
+            "minimum_samples": 4,
+            "name": "foreground_note_saves",
+            "operation": "interpret",
+            "qualified_by_correctness": true,
+            "sample_field": "durable_seconds",
+            "samples_seconds": [
+              0.15376376600761432,
+              0.1514532040018821,
+              0.17916300598881207,
+              0.16965748999791685,
+              0.15623810900433455,
+              0.16377160600677598,
+              0.14413982100086287,
+              0.22446541000681464,
+              0.29065845599689055,
+              0.12673951699980535,
+              0.16860873499535955
+            ],
+            "status": "over_budget"
+          }
+        ]
+      },
+      {
+        "case": "retained_local_scope_plans",
+        "metrics": [
+          {
+            "budget": 0.25,
+            "minimum_samples": 3,
+            "name": "local_scope_plan_foreground",
+            "operation": "plan_local_scopes",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.15025638999941293,
+              0.12438807499711402,
+              0.20736591299646534,
+              0.17068697098875418,
+              0.16395679200650193,
+              0.1572621739906026,
+              0.3235499459988205
+            ],
+            "status": "over_budget"
+          }
+        ]
+      }
+    ],
+    "live_session": {
+      "correctness": "pass",
+      "failures": [],
+      "samples": [
+        {
+          "background_outcome": "accepted",
+          "diff_full_snapshot_calls": 0,
+          "diff_seconds": 0.16879556300409604,
+          "discarded_work": 0,
+          "foreground_browse_seconds": 0.1602896359981969,
+          "foreground_durable_seconds": 0.41758814599597827,
+          "missing_change_negative_control": true,
+          "mode": "raw",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0,
+          "useful_overlap_seconds": 0.4175898529938422
+        },
+        {
+          "background_outcome": "accepted",
+          "diff_full_snapshot_calls": 0,
+          "diff_seconds": 0.21239970199530944,
+          "discarded_work": 0,
+          "foreground_browse_seconds": 0.1551234140060842,
+          "foreground_durable_seconds": 0.5572933200019179,
+          "missing_change_negative_control": true,
+          "mode": "raw",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 64,
+          "unrelated_owners": 0,
+          "unrelated_types": 0,
+          "useful_overlap_seconds": 0.5572940770071
+        },
+        {
+          "background_outcome": "accepted",
+          "diff_full_snapshot_calls": 0,
+          "diff_seconds": 0.18363293900620192,
+          "discarded_work": 0,
+          "foreground_browse_seconds": 0.16002193299937062,
+          "foreground_durable_seconds": 0.49308946600649506,
+          "missing_change_negative_control": true,
+          "mode": "raw",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 16,
+          "useful_overlap_seconds": 0.49308971999562345
+        },
+        {
+          "background_outcome": "accepted",
+          "diff_full_snapshot_calls": 0,
+          "diff_seconds": 0.16181880299700424,
+          "discarded_work": 0,
+          "foreground_browse_seconds": 0.18857106201176066,
+          "foreground_durable_seconds": 0.582527693011798,
+          "missing_change_negative_control": true,
+          "mode": "disk",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0,
+          "useful_overlap_seconds": 0.5825279380078427
+        },
+        {
+          "background_outcome": "accepted",
+          "diff_full_snapshot_calls": 0,
+          "diff_seconds": 0.17803634899610188,
+          "discarded_work": 0,
+          "foreground_browse_seconds": 0.15599896300409455,
+          "foreground_durable_seconds": 0.5012997089943383,
+          "missing_change_negative_control": true,
+          "mode": "disk",
+          "overlapping_control": false,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 8,
+          "unrelated_types": 0,
+          "useful_overlap_seconds": 0.5012998820020584
+        },
+        {
+          "background_outcome": "conflict",
+          "diff_full_snapshot_calls": 0,
+          "diff_seconds": 0.15476271700754296,
+          "discarded_work": 1,
+          "foreground_browse_seconds": 0.16338085998722818,
+          "foreground_durable_seconds": 0.4555581979948329,
+          "missing_change_negative_control": true,
+          "mode": "raw",
+          "overlapping_control": true,
+          "retried_work": 0,
+          "unrelated_code": 0,
+          "unrelated_owners": 0,
+          "unrelated_types": 0,
+          "useful_overlap_seconds": 0.4555584199988516
+        }
+      ]
+    },
+    "native_backend_identity_stable": true,
+    "native_backend_sha256": "af964009772c3a0f144720286c37cd02e0f30255703572011de13e9638b5ecf3",
+    "native_suite": "906 pass / one known copied-range failure retained from unchanged native backend; not rerun",
+    "passed_frozen_cases": [
+      "frozen_verification_overlap",
+      "disk_set_replacement",
+      "retained_frozen_build"
+    ],
+    "receipt_sha256": "d1cb5db7c9dab073329bd6db5f0b2a6ed10abca7591ed2881bc2b6cb54c9f843",
+    "release_qualified": false,
+    "revision": "da0f8a40c00364213054f588227449ca084a8499",
+    "seconds": 866.7836471789924,
+    "unproved_retained_operations": [
+      "operations:allocation_plan",
+      "operations:behaviour",
+      "operations:history",
+      "operations:probe",
+      "operations:regenerate"
+    ]
+  },
+  "index": {
+    "baseline": {
+      "correctness": "fail",
+      "evidence": {
+        "completed_save_max_seconds": 0.3021121040073922,
+        "diff_max_seconds": 0.22116921900305897,
+        "failures": [
+          "disk scoped diff object_hash_bytes grows with unrelated state"
+        ],
+        "foreground_max_seconds": 0.1855868959974032,
+        "frozen_rebuild_count": 1,
+        "timing_limit": "A missing completion is not a zero-valued success; correctness remains red."
+      },
+      "framework": "7e1c494c22f0db93720000e2c14c6302aecac5f0",
+      "latency": "not_qualified",
+      "receipt_sha256": "93e245df7ff79d1d49d6658d9f4308e11a87e5bfc836dd4261b86384843c61b5",
+      "seconds": 24.438946783004212
+    },
+    "disk_scale": {
+      "correctness": "pass",
+      "evidence": {
+        "browse_max_seconds": 0.20705780199205037,
+        "cold_reopen_max_seconds": 0.5129377370030852,
+        "durable_max_seconds": 0.4405171469989,
+        "export_max_seconds": 0.8343692969938274,
+        "failed_work_requirements": [],
+        "foreground_max_seconds": 0.2093428749940358
+      },
+      "framework": "7e1c494c22f0db93720000e2c14c6302aecac5f0",
+      "latency": "pass",
+      "receipt_sha256": "7b6089c0fe1b9370356b81c700f1ce9c9a8fe30edac83fad67f352cdfe1854d7",
+      "seconds": 35.12014583499695
+    },
+    "durability_audit": {
+      "fixture": "same normal disk fixture, one additional canonical owner; fresh unique comment then exact inverse, separately reopened process",
+      "fixture_repair": "one omitted prefix substitution caused KeyError before admission; corrected before measurement",
+      "fixture_repair_seconds": 0.52,
+      "implementation_subject": "da0f8a40c00364213054f588227449ca084a8499",
+      "instrumentation": "actual successful index-object rename and file/directory fsync, actual writer lock; no inferred creations",
+      "next_comparison": "compact durable pages versus grouped off-lock staging; retain interruption, isolation, disjoint saves and exact rebuilt output. No speedup claimed from an unexecuted alternative.",
+      "passed": 2,
+      "samples": [
+        {
+          "fresh_reopen_and_exact_inverse": true,
+          "inverse_work": {
+            "exclusive_lock_held_seconds": 0.028616826006327756,
+            "exclusive_lock_wait_seconds": 3.7564997910521924e-05,
+            "index_metadata_hash_bytes": 38486,
+            "index_metadata_hash_bytes_under_lock": 24734,
+            "index_put_attempts": 38,
+            "index_put_attempts_under_lock": 38
+          },
+          "member": "main",
+          "save_seconds": 0.2622255180031061,
+          "save_work": {
+            "exclusive_lock_held_seconds": 0.0975811230018735,
+            "exclusive_lock_wait_seconds": 3.859899879898876e-05,
+            "index_directory_syncs": 38,
+            "index_directory_syncs_under_lock": 38,
+            "index_file_syncs": 38,
+            "index_file_syncs_under_lock": 38,
+            "index_fsync_seconds": 0.04863432601268869,
+            "index_fsync_seconds_under_lock": 0.04863432601268869,
+            "index_metadata_hash_bytes": 38486,
+            "index_metadata_hash_bytes_under_lock": 24734,
+            "index_objects_created": 38,
+            "index_objects_created_under_lock": 38,
+            "index_put_attempts": 38,
+            "index_put_attempts_under_lock": 38,
+            "index_written_bytes": 5491,
+            "index_written_bytes_under_lock": 5491
+          },
+          "utf8_key_bytes": 4
+        },
+        {
+          "fresh_reopen_and_exact_inverse": true,
+          "inverse_work": {
+            "exclusive_lock_held_seconds": 0.11801404500147328,
+            "exclusive_lock_wait_seconds": 3.869700594805181e-05,
+            "index_metadata_hash_bytes": 409504,
+            "index_metadata_hash_bytes_under_lock": 272048,
+            "index_put_attempts": 461,
+            "index_put_attempts_under_lock": 461
+          },
+          "member": "music_bank_instrument_voice_state_canonical_owner_0",
+          "save_seconds": 1.197730818996206,
+          "save_work": {
+            "exclusive_lock_held_seconds": 0.9167388909991132,
+            "exclusive_lock_wait_seconds": 3.9960010326467454e-05,
+            "index_directory_syncs": 461,
+            "index_directory_syncs_under_lock": 461,
+            "index_file_syncs": 461,
+            "index_file_syncs_under_lock": 461,
+            "index_fsync_seconds": 0.6089256822451716,
+            "index_fsync_seconds_under_lock": 0.6089256822451716,
+            "index_metadata_hash_bytes": 409504,
+            "index_metadata_hash_bytes_under_lock": 272048,
+            "index_objects_created": 461,
+            "index_objects_created_under_lock": 461,
+            "index_put_attempts": 461,
+            "index_put_attempts_under_lock": 461,
+            "index_written_bytes": 67296,
+            "index_written_bytes_under_lock": 67296
+          },
+          "utf8_key_bytes": 51
+        }
+      ],
+      "seconds": 12.9,
+      "status": "material bottleneck confirmed; not optimized in this checkpoint"
+    },
+    "focused": {
+      "correctness": "pass",
+      "evidence": {
+        "completed_save_max_seconds": 0.4364904019894311,
+        "diff_max_seconds": 0.21128802200837526,
+        "failures": [],
+        "foreground_max_seconds": 0.16081909100466873,
+        "frozen_rebuild_count": 1,
+        "timing_limit": "A missing completion is not a zero-valued success; correctness remains red."
+      },
+      "framework": "7e1c494c22f0db93720000e2c14c6302aecac5f0",
+      "latency": "pass",
+      "receipt_sha256": "7b6089c0fe1b9370356b81c700f1ce9c9a8fe30edac83fad67f352cdfe1854d7",
+      "seconds": 25.543171860001166
+    },
+    "model": "Portable prefix-free UTF-8 binary key paths, constant-arity content-ID branches, immutable JSON leaves; per-operation tuple indexes, no alternate analyzer or persisted cache.",
+    "normal_warm_cold": [
+      {
+        "diff_work": {
+          "cold_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 20278
+          },
+          "warm_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 17239
+          }
+        },
+        "held_reader_samples": 100,
+        "unrelated_owners": 0,
+        "violations": []
+      },
+      {
+        "diff_work": {
+          "cold_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 20278
+          },
+          "warm_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 17239
+          }
+        },
+        "held_reader_samples": 0,
+        "unrelated_owners": 8,
+        "violations": []
+      },
+      {
+        "diff_work": {
+          "cold_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 20278
+          },
+          "warm_diff": {
+            "object_hash_bytes": 40556,
+            "object_json_bytes_parsed": 17239
+          }
+        },
+        "held_reader_samples": 0,
+        "unrelated_owners": 32,
+        "violations": []
+      }
+    ],
+    "tradeoff": "Higher base hash/file count and admission cost; fixed selected-key work, not a statistical overall speed claim."
+  },
+  "iteration": {
+    "full_qualification_runs_so_far": 0,
+    "native_compilations": 0,
+    "process_scope": "Focused normal cases, independent unit checks and guard probes only. No private FoFT admission/replay or target output.",
+    "repairs": [
+      "First corrupt-index fixture replaced bytes that no longer occurred in a branch; fixed to mutate actual bytes, preserving refusal assertion.",
+      "Migration witness initially assumed a nonexistent linked-view name; changed to select the actual canonical linked view from state."
+    ]
+  },
+  "open": [
+    "Existing retained capability and native copied-range gates",
+    "Actual native policy capacity versus source-program pool charge; requested multi-typed-owner witness queued, not run",
+    "Complete foreground/export latency qualification",
+    "Coordinated tool-source publisher needed if atomic source-path currency is ever required"
+  ],
+  "parent_framework": "7e1c494c22f0db93720000e2c14c6302aecac5f0",
+  "publication_guard": {
+    "baseline_normal_cases_passed": 2,
+    "baseline_seconds": 4.56,
+    "final_check_to_HEAD": "External writers are not serialized by the project lock. The accepted execution image is revision pinned; currency of its mutable source path at HEAD replacement is not promised. Before-check mutation refuses; after-check mutation may commit with original image ID, then fresh read refuses.",
+    "proof": "Watch installed before complete authentication on every operation, owned sealed image and bounded root/path check. Unsupported/unavailable/dirty/lost guard uses complete final authentication. Never watcher, timestamp or pre-lock digest alone.",
+    "qualified_normal_controls": [
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "none",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.016002464006305672,
+          "exclusive_lock_wait_seconds": 4.441700002644211e-05,
+          "native_tool_auth_read_bytes": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_guarded_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "none",
+        "portable": true,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.021306320995790884,
+          "exclusive_lock_wait_seconds": 4.029000410810113e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_portable_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": false,
+        "loss": null,
+        "mutation": "write",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.07065201499790419,
+          "exclusive_lock_wait_seconds": 4.04780003009364e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": false,
+        "loss": null,
+        "mutation": "write",
+        "portable": true,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.0796206459926907,
+          "exclusive_lock_wait_seconds": 0.00011114000517409295,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_portable_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "replace_same",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.05595257399545517,
+          "exclusive_lock_wait_seconds": 4.1633000364527106e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "replace_same",
+        "portable": true,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.0452446859999327,
+          "exclusive_lock_wait_seconds": 5.868400330655277e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_portable_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "write",
+        "portable": false,
+        "stage": "at_replace",
+        "work": {
+          "exclusive_lock_held_seconds": 0.3525272819970269,
+          "exclusive_lock_wait_seconds": 4.814600106328726e-05,
+          "native_tool_auth_read_bytes": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_guarded_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": null,
+        "mutation": "write",
+        "portable": true,
+        "stage": "at_replace",
+        "work": {
+          "exclusive_lock_held_seconds": 0.041544396997778676,
+          "exclusive_lock_wait_seconds": 4.7142995754256845e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_portable_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": "overflow",
+        "mutation": "none",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.02806726899871137,
+          "exclusive_lock_wait_seconds": 3.867199120577425e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": false,
+        "loss": "overflow",
+        "mutation": "write",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.08856619999278337,
+          "exclusive_lock_wait_seconds": 4.071199509780854e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": true,
+        "loss": "close",
+        "mutation": "none",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.050351766010862775,
+          "exclusive_lock_wait_seconds": 5.8178993640467525e-05,
+          "native_tool_auth_read_bytes": 27406880,
+          "native_tool_auth_read_bytes_under_lock": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_fallback_checks_under_lock": 1
+        }
+      },
+      {
+        "accepted": false,
+        "loss": null,
+        "mutation": "rebind",
+        "portable": false,
+        "stage": "before_check",
+        "work": {
+          "exclusive_lock_held_seconds": 0.03691058300319128,
+          "exclusive_lock_wait_seconds": 6.840498826932162e-05,
+          "native_tool_auth_read_bytes": 13703440,
+          "object_hash_bytes_under_lock": 69698,
+          "tool_binding_checks_under_lock": 1,
+          "tool_guarded_checks_under_lock": 1
+        }
+      }
+    ],
+    "status": "historical proposal measurements only; refuted by writable mmap control; not current certification"
+  },
+  "publication_guard_safety_followup": {
+    "candidate": "53bfc482",
+    "control": "pre-existing dirty writable mmap changes original bytes without event/mtime/ctime change",
+    "full_qualification": "interrupted after safety counterexample; not a qualification result",
+    "implementation": {
+      "counter_coverage": "raw image reads and hashes measured on reusable-reader path, including under lock",
+      "media": "same canonical authenticated-media reader on every reuse; skip codec extraction only",
+      "normal_route_controls": {
+        "includes": "media/tool writable mmap, root binding, actual HEAD replacement race, migration, identity, fixed-index controls",
+        "passed": 47,
+        "seconds": 53.02
+      },
+      "tool": "full source digest at operation entry and final publication; unsupported shortcut deleted"
+    },
+    "normal_route_red": {
+      "failed": 2,
+      "seconds": 2.61,
+      "tests": 2
+    },
+    "required_disposition": "retain complete final tool authentication; authenticate mutable media on every reuse; event-only invalidation is insufficient",
+    "status": "refuted"
+  },
+  "reproduction": {
+    "environment": {
+      "machine": "x86_64",
+      "prerequisites": "repository Python dependencies and existing compiled backend/oracles; no private media",
+      "python": "3.12.14",
+      "system": "Linux"
+    },
+    "full_candidate": "git checkout da0f8a40c00364213054f588227449ca084a8499; PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt /tmp/restore-safe-qualified.json",
+    "post_candidate_index_observer": "PYTHONPATH=. python -m pytest -q -s tests/test_restore_session_reuse.py::test_new_index_save_durability_work_through_normal_entry",
+    "retention": "PYTHONPATH=. python -m pytest -q -s tests/test_restore_session_reuse.py::test_revision_owned_resources_through_normal_entry",
+    "safe_input_controls": "PYTHONPATH=. python -m pytest -q tests/test_authenticated_media.py tests/test_restore_publication_guard.py tests/test_definition_resources.py tests/test_current_disk_definitions.py",
+    "scope": "full run belongs to the exact candidate; post-candidate additive observer/test coverage is separate"
+  },
+  "safe_retention_controls": {
+    "passed": 3,
+    "samples": [
+      {
+        "max_isolated_server_high_water_bytes": 183054336,
+        "ordinary_replay": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "post_warm_export_samples": 20,
+        "post_warm_live_span_bytes": 240064,
+        "post_warm_open_fds": [
+          13
+        ],
+        "samples": 100,
+        "unrelated_owners": 0,
+        "violations": []
+      },
+      {
+        "max_isolated_server_high_water_bytes": null,
+        "ordinary_replay": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "post_warm_export_samples": 0,
+        "post_warm_live_span_bytes": null,
+        "post_warm_open_fds": [],
+        "samples": 0,
+        "unrelated_owners": 8,
+        "violations": []
+      },
+      {
+        "max_isolated_server_high_water_bytes": null,
+        "ordinary_replay": {
+          "checkpoint_discovery": 0,
+          "decision_history_reads": 0,
+          "history_replay_passes": 0,
+          "whole_member_builds": 0
+        },
+        "post_warm_export_samples": 0,
+        "post_warm_live_span_bytes": null,
+        "post_warm_open_fds": [],
+        "samples": 0,
+        "unrelated_owners": 32,
+        "violations": []
+      }
+    ],
+    "scope": "same production source as da0f8a40; additive durability observer; one typed Main owner, no claim for many typed owners",
+    "seconds": 55.64
+  },
+  "schema": "restore-key-path-publication-proof-v1",
+  "status": "review-only partial qualification; live scoped-diff gate passes; unsafe guard removed; disk I/O/latency/coverage gates remain red",
+  "tests": {
+    "guard_input_contract_controls_passed": 30,
+    "guard_input_contract_controls_seconds": 39.14,
+    "resource_cases_passed": 3,
+    "resource_seconds": 57.04,
+    "reviewed_units_passed": 60,
+    "reviewed_units_seconds": 30.2,
+    "v2_migration_and_false_revision_controls_passed": 2,
+    "v2_migration_and_false_revision_seconds": 4.27
+  }
+}

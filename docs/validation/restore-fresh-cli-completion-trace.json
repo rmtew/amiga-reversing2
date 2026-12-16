@@ -1,0 +1,224 @@
+{
+  "disposition": {
+    "cold_cli_budget": "not passed; one durable sample over 250 ms; dispatch multi-sample requirement unexecuted in this attribution trace",
+    "current_evidence": "subsequent expected-revision inspect authenticates current source/tool; unchanged",
+    "duplicate_normal_cli_operations": "none observed: exactly one contract negotiation and one requested operation per process, asserted",
+    "historical_completion": "zero current snapshots, media/tool authentication or immutable-object authentication; exact old job, never current evidence",
+    "other_gates": "unchanged; prior live worker qualification remains separate",
+    "production_change": "not warranted by this trace; removing handshake would weaken compatibility and replacing standard-library transport/imports or adding another mutation/wait path is outside this cut",
+    "remaining_costs": "cold process startup/argument parsing/HTTP setup and exit plus observer polling; necessary mutable authentication and durable publication remain measured separately"
+  },
+  "environment": {
+    "machine": "x86_64",
+    "python": "3.14.10",
+    "system": "Linux"
+  },
+  "implementation_base": "cc93d2ca809313f9932fb0fd1655949ac98b8571",
+  "import_diagnostic": {
+    "cumulative_us": {
+      "argparse": 4226,
+      "help_only_colorize": 28185,
+      "http.client": 29463,
+      "restoration_client": 30270,
+      "site": 30229,
+      "ssl": 10229
+    },
+    "limits": "Nested cumulative values overlap; help-only formatting differs from operation execution. Standard-library transport includes ssl import; no analysis engine import or second application discovered.",
+    "method": "Separate python -X importtime -m amiga_reversing.tools.restoration --target unused --help, not a latency sample and not added to real-request elapsed times"
+  },
+  "iteration_accounting": {
+    "first_trace_case": "5.95 s; observer remained enabled on separately spawned reopen Session; assertion adapter repaired, no production failure",
+    "focused_controls": "5 passed in 16.02 s; no native compilation or full media run",
+    "native_builds": 0,
+    "new_full_media_or_integrated_runs": 0,
+    "qualified_trace": "5.12 s pytest elapsed"
+  },
+  "production_diff": "none; test-only attribution",
+  "reproduce": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_current_rename_mixed_universe.py::test_fresh_cli_rename_completion_trace -q",
+  "result": {
+    "case_seconds": 4.723,
+    "controls": {
+      "command": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restoration_transport.py tests/test_current_rename_mixed_universe.py::test_normal_canonical_read_refuses_corrupt_use_and_changed_original tests/test_current_rename_mixed_universe.py::test_normal_canonical_rename_composes_comment_or_detects_namespace_conflict -q",
+      "elapsed_seconds": 16.02,
+      "passed": 5,
+      "scope": "Real HTTP/CLI transport, refusal/redirect, corrupt referenced use and changed same-size original, concurrently accepted comment and real namespace conflict."
+    },
+    "correctness": "pass",
+    "trace": {
+      "actual_work": {
+        "fresh_cli_trace:GET": {
+          "current_subject_requests": 0,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "phase_entries": 5,
+          "protocol_only_requests": 5,
+          "route_elapsed_seconds": 0.00016621197573840618
+        },
+        "fresh_cli_trace:inspect": {
+          "component_view_constructions": 1,
+          "current_snapshot_constructions": 2,
+          "current_subject_requests": 2,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "native_tool_auth_read_bytes": 57818720,
+          "native_tool_auth_seconds": 0.08620946898008697,
+          "object_hash_bytes": 160906,
+          "phase_entries": 2,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 0.1287988249969203
+        },
+        "fresh_cli_trace:interpret": {
+          "current_snapshot_constructions": 1,
+          "current_subject_requests": 1,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "native_tool_auth_read_bytes": 28909360,
+          "native_tool_auth_seconds": 0.02602520797518082,
+          "object_hash_bytes": 88792,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 0.06202418598695658
+        },
+        "fresh_cli_trace:semantic_job": {
+          "current_snapshot_constructions": 2,
+          "current_subject_requests": 1,
+          "exclusive_lock_held_seconds": 0.027733450988307595,
+          "exclusive_lock_wait_seconds": 3.599200863391161e-05,
+          "filesystem_directory_syncs": 8,
+          "filesystem_file_syncs": 55,
+          "filesystem_fsync_seconds": 0.042309812997700647,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "immutable_object_written_bytes": 29533,
+          "native_tool_auth_read_bytes": 28909360,
+          "native_tool_auth_read_bytes_under_lock": 14454680,
+          "native_tool_auth_seconds": 0.029834679968189448,
+          "native_tool_auth_seconds_under_lock": 0.011586223990889266,
+          "object_hash_bytes": 193815,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 0.14874023999436758
+        },
+        "fresh_cli_trace:state": {
+          "current_subject_requests": 0,
+          "historical_job_requests": 2,
+          "image_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "phase_entries": 2,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 0.00036475100205279887
+        }
+      },
+      "dispatch_to_observed_completion_seconds": 0.3987040939973667,
+      "dispatch_to_terminal_record_seconds": 0.27398737097973935,
+      "existing_contract_latency": "incomplete",
+      "existing_contract_metrics": [
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "label.rename"
+          ],
+          "minimum_samples": 1,
+          "name": "rename_save",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "sample_field": "durable_seconds",
+          "samples_seconds": [
+            0.39868817100068554
+          ],
+          "status": "over_budget"
+        },
+        {
+          "budget": 0.25,
+          "command_ids": [
+            "label.rename"
+          ],
+          "minimum_samples": 3,
+          "name": "rename_dispatch",
+          "operation": "interpret",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.1706088409991935
+          ],
+          "status": "missing"
+        }
+      ],
+      "historical_poll_work": {
+        "current_subject_requests": 0,
+        "historical_job_requests": 2,
+        "image_read_bytes": 0,
+        "input_definition_member_records_validated": 0,
+        "input_definition_relationship_records_validated": 0,
+        "input_definition_validation_calls": 0,
+        "input_definition_validation_hash_bytes": 0,
+        "native_image_admission_read_bytes": 0,
+        "native_tool_auth_read_bytes": 0,
+        "phase_entries": 2,
+        "protocol_only_requests": 0,
+        "route_elapsed_seconds": 0.00036475100205279887,
+        "sealed_media_guard_checks": 0,
+        "sealed_media_read_bytes": 0,
+        "sealed_native_auth_read_bytes": 0,
+        "sealed_native_guard_checks": 0
+      },
+      "limits": "Before protocol includes process startup/imports/argument parsing/HTTP setup, not pure CPU time. Terminal record follows durable publication. Post-completion current inspect remains separately authenticated. One trace is attribution, not a multi-sample latency qualification.",
+      "requests": [
+        {
+          "after_route_seconds": 0.01293084499775432,
+          "before_protocol_seconds": 0.06720544799463823,
+          "between_routes_seconds": 0.001623789023142308,
+          "contract_route_seconds": 6.424699677154422e-05,
+          "historical": false,
+          "operation": "inspect",
+          "operation_route_seconds": 0.06630325998412445,
+          "wall_seconds": 0.14812758899643086
+        },
+        {
+          "after_route_seconds": 0.014381663000676781,
+          "before_protocol_seconds": 0.09324167500017211,
+          "between_routes_seconds": 0.0009787579765543342,
+          "contract_route_seconds": 5.810701986774802e-05,
+          "historical": false,
+          "operation": "interpret",
+          "operation_route_seconds": 0.062047537008766085,
+          "wall_seconds": 0.17070774000603706
+        },
+        {
+          "after_route_seconds": 0.012410779017955065,
+          "before_protocol_seconds": 0.09512311199796386,
+          "between_routes_seconds": 0.0012267089914530516,
+          "contract_route_seconds": 4.5585999032482505e-05,
+          "historical": true,
+          "operation": "state",
+          "operation_route_seconds": 0.00023107300512492657,
+          "wall_seconds": 0.10903725901152939
+        },
+        {
+          "after_route_seconds": 0.012191901012556627,
+          "before_protocol_seconds": 0.085500928980764,
+          "between_routes_seconds": 0.0009161820053122938,
+          "contract_route_seconds": 4.553500912152231e-05,
+          "historical": true,
+          "operation": "state",
+          "operation_route_seconds": 0.0001710649812594056,
+          "wall_seconds": 0.09882561198901385
+        },
+        {
+          "after_route_seconds": 0.010865836986340582,
+          "before_protocol_seconds": 0.06551305198809132,
+          "between_routes_seconds": 0.0013944469974376261,
+          "contract_route_seconds": 7.99850095063448e-05,
+          "historical": false,
+          "operation": "inspect",
+          "operation_route_seconds": 0.06256783299613744,
+          "wall_seconds": 0.1404211539775133
+        }
+      ],
+      "terminal_record_to_observed_completion_seconds": 0.12471672301762737
+    }
+  },
+  "schema": "restore-fresh-cli-completion-trace-v1",
+  "test": "tests/test_current_rename_mixed_universe.py::test_fresh_cli_rename_completion_trace",
+  "test_file_sha256": "22adcca08336f3b80b96710484c16752d32151f576884802a308bfcb6d3bdb75"
+}

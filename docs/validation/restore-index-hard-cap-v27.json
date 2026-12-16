@@ -1,0 +1,913 @@
+{
+  "authorization": {
+    "date": "2026-12-14 NZDT",
+    "decision": "Use a hard cap for index work",
+    "source": "Sentinel_ff9ea4fc33a881919d032b50b34ec167"
+  },
+  "budget_authority": "tests.restore_workflow.index_budget.BUDGET",
+  "contract": "docs/contracts/restore-index-work-v27.json",
+  "contract_checkpoint": "555516e2",
+  "controls": {
+    "excess_checker": "Byte/node/barrier/topology/key-length and under-lock excess controls plus absent-instrumentation refusal; actual excessive route traversal is a separate normal-workflow negative. Under-lock byte/tool authentication is unchanged.",
+    "native_and_replay": "Two decoded instructions/four dependency visits at every cap sample; full document hydration is forbidden. Final raw/disk-owner routing controls also explicitly count zero whole member build, checkpoint discovery, decision history reads and replay. Same handlers serve other baseline axes; no separate legacy writer.",
+    "real_index_pressure": "Same normal edit deliberately performs >1024 genuine index point reads without foreign payload; route/node cap fails while payload-locality remains clean. No fabricated work counter is the only negative.",
+    "real_unrelated_payload": "Same native region hook reads the unrelated hot owned source at offset12; locality observer detects it independently of the cap."
+  },
+  "derived_limits": {
+    "HEAD_parse_total_bytes": 16384,
+    "HEAD_parse_under_lock_bytes": 4096,
+    "directory_barriers": 35,
+    "file_barriers": 1088,
+    "max_HEAD_wire_bytes": 512,
+    "new_immutable_output_bytes_including_payload": 262144,
+    "nodes": 8704,
+    "per_phase_hash_bytes": 524288,
+    "per_phase_parse_bytes": 262144,
+    "point_routes": 1024,
+    "under_lock_head_file_and_directory_barriers": 1,
+    "under_lock_index_hash_bytes": 262144,
+    "under_lock_index_parse_write_nodes": 0,
+    "whole_index_hash_bytes": 2097152,
+    "whole_index_parse_bytes": 1048576
+  },
+  "dimensions": {
+    "branch_pages": 16,
+    "key_bytes": 512,
+    "mutation_paths": 32,
+    "passes": 4,
+    "path_nodes": 34,
+    "phases": 4,
+    "record_and_route_bytes": 8192,
+    "root_states": 2,
+    "schema_slots": 32
+  },
+  "measurements": {
+    "disk-code-0": {
+      "admission_seconds": 1.4157564949999824,
+      "analysis": {
+        "copied_definition_bytes": 1570,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "clock_observations": {
+        "durable": 0.5423837970000704,
+        "foreground": 0.14421607600002062,
+        "instrumented": true,
+        "usable": 0.8202095650000274
+      },
+      "history_setup": null,
+      "maxima": {
+        "not_recorded": "Original aggregate summed phase maxima; cap checker used real per-phase maxima. Corrected report is available for final raw/disk-owner witnesses."
+      },
+      "metrics": {
+        "budget_head_parse_bytes": 11900,
+        "budget_head_parse_bytes_under_lock": 1360,
+        "budget_head_written_bytes": 340,
+        "budget_index_hash_bytes": 509815,
+        "budget_index_hash_bytes_under_lock": 152571,
+        "budget_index_parse_bytes": 246051,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 58310,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 743,
+        "filesystem_directory_syncs": 6,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 128,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 7615,
+        "index_node_lookups_under_lock": 0,
+        "native_allocation_calls": 146,
+        "native_allocation_requested_bytes": 695753,
+        "native_tool_auth_read_bytes": 117111680,
+        "native_tool_auth_read_bytes_under_lock": 14638960,
+        "object_hash_bytes": 541070,
+        "object_hash_bytes_under_lock": 171266,
+        "object_json_bytes_parsed": 254754
+      },
+      "ordinary_entry_counts": "not instrumented in this earlier run",
+      "phases": null,
+      "source_run": "four_axis_baseline",
+      "unrelated_payloads": [],
+      "violations": []
+    },
+    "disk-code-64": {
+      "admission_seconds": 8.368094305999989,
+      "analysis": {
+        "copied_definition_bytes": 1570,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "clock_observations": {
+        "durable": 0.5775851439999542,
+        "foreground": 0.17179337300001407,
+        "instrumented": true,
+        "usable": 0.8929325640000343
+      },
+      "history_setup": null,
+      "maxima": {
+        "not_recorded": "Original aggregate summed phase maxima; cap checker used real per-phase maxima. Corrected report is available for final raw/disk-owner witnesses."
+      },
+      "metrics": {
+        "budget_head_parse_bytes": 11900,
+        "budget_head_parse_bytes_under_lock": 1360,
+        "budget_head_written_bytes": 340,
+        "budget_index_hash_bytes": 549828,
+        "budget_index_hash_bytes_under_lock": 163430,
+        "budget_index_parse_bytes": 266996,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 58889,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 743,
+        "filesystem_directory_syncs": 6,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 129,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 7825,
+        "index_node_lookups_under_lock": 0,
+        "native_allocation_calls": 146,
+        "native_allocation_requested_bytes": 695753,
+        "native_tool_auth_read_bytes": 117111680,
+        "native_tool_auth_read_bytes_under_lock": 14638960,
+        "object_hash_bytes": 581084,
+        "object_hash_bytes_under_lock": 182129,
+        "object_json_bytes_parsed": 275698
+      },
+      "ordinary_entry_counts": "not instrumented in this earlier run",
+      "phases": null,
+      "source_run": "four_axis_baseline",
+      "unrelated_payloads": [],
+      "violations": []
+    },
+    "disk-owners-0": {
+      "admission_seconds": 1.564927422999972,
+      "analysis": {
+        "copied_definition_bytes": 1570,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "clock_observations": {
+        "durable": 0.5885725450000336,
+        "foreground": 0.15989597199995842,
+        "instrumented": true,
+        "usable": 1.0092103760000555
+      },
+      "history_setup": null,
+      "maxima": {
+        "budget_max_route_key_bytes": 102,
+        "budget_max_route_pages": 8
+      },
+      "metrics": {
+        "budget_head_parse_bytes": 11900,
+        "budget_head_parse_bytes_under_lock": 1360,
+        "budget_head_written_bytes": 340,
+        "budget_index_hash_bytes": 511579,
+        "budget_index_hash_bytes_under_lock": 152124,
+        "budget_index_parse_bytes": 247312,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 57552,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 743,
+        "filesystem_directory_syncs": 6,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 128,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 7625,
+        "index_node_lookups_under_lock": 0,
+        "native_allocation_calls": 146,
+        "native_allocation_requested_bytes": 695753,
+        "native_tool_auth_read_bytes": 117111680,
+        "native_tool_auth_read_bytes_under_lock": 14638960,
+        "object_hash_bytes": 542834,
+        "object_hash_bytes_under_lock": 170819,
+        "object_json_bytes_parsed": 256015
+      },
+      "ordinary_entry_counts": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "phases": {
+        "frontier_readback:GET": {},
+        "frontier_readback:inspect": {
+          "budget_head_parse_bytes": 2040,
+          "budget_index_hash_bytes": 86348,
+          "budget_index_parse_bytes": 40246,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 7,
+          "budget_point_routes": 37,
+          "index_node_lookups": 265
+        },
+        "frontier_readback:other": {},
+        "frontier_readback:query": {
+          "budget_head_parse_bytes": 2040,
+          "budget_index_hash_bytes": 99446,
+          "budget_index_parse_bytes": 44928,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 7,
+          "budget_point_routes": 47,
+          "index_node_lookups": 384
+        },
+        "frontier_save:GET": {},
+        "frontier_save:interpret_batch": {
+          "budget_head_parse_bytes": 2040,
+          "budget_index_hash_bytes": 77246,
+          "budget_index_parse_bytes": 35794,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 7,
+          "budget_point_routes": 37,
+          "index_node_lookups": 288
+        },
+        "frontier_save:other": {},
+        "frontier_save:semantic_job": {
+          "budget_head_parse_bytes": 5780,
+          "budget_head_parse_bytes_under_lock": 1360,
+          "budget_head_written_bytes": 340,
+          "budget_head_written_bytes_under_lock": 340,
+          "budget_index_hash_bytes": 248539,
+          "budget_index_hash_bytes_under_lock": 152124,
+          "budget_index_parse_bytes": 126344,
+          "budget_index_written_bytes": 57552,
+          "budget_max_route_key_bytes": 102,
+          "budget_max_route_pages": 8,
+          "budget_point_routes": 622,
+          "filesystem_directory_syncs": 6,
+          "filesystem_file_syncs": 128,
+          "index_node_lookups": 6688
+        },
+        "frontier_save:state": {}
+      },
+      "source_run": "entry_counters_and_controls",
+      "unrelated_payloads": [],
+      "violations": []
+    },
+    "disk-owners-64": {
+      "admission_seconds": 8.684914916000025,
+      "analysis": {
+        "copied_definition_bytes": 1570,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "clock_observations": {
+        "durable": 0.507629826999846,
+        "foreground": 0.13505337799983863,
+        "instrumented": true,
+        "usable": 0.7888875740000003
+      },
+      "history_setup": null,
+      "maxima": {
+        "budget_max_route_key_bytes": 102,
+        "budget_max_route_pages": 8
+      },
+      "metrics": {
+        "budget_head_parse_bytes": 11900,
+        "budget_head_parse_bytes_under_lock": 1360,
+        "budget_head_written_bytes": 340,
+        "budget_index_hash_bytes": 561682,
+        "budget_index_hash_bytes_under_lock": 167681,
+        "budget_index_parse_bytes": 268564,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 63191,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 743,
+        "filesystem_directory_syncs": 6,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 135,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 7692,
+        "index_node_lookups_under_lock": 0,
+        "native_allocation_calls": 146,
+        "native_allocation_requested_bytes": 695753,
+        "native_tool_auth_read_bytes": 117111680,
+        "native_tool_auth_read_bytes_under_lock": 14638960,
+        "object_hash_bytes": 592937,
+        "object_hash_bytes_under_lock": 186376,
+        "object_json_bytes_parsed": 260629
+      },
+      "ordinary_entry_counts": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "phases": {
+        "frontier_readback:GET": {},
+        "frontier_readback:inspect": {
+          "budget_head_parse_bytes": 2040,
+          "budget_index_hash_bytes": 93162,
+          "budget_index_parse_bytes": 43652,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 7,
+          "budget_point_routes": 37,
+          "index_node_lookups": 275
+        },
+        "frontier_readback:other": {},
+        "frontier_readback:query": {
+          "budget_head_parse_bytes": 2040,
+          "budget_index_hash_bytes": 106260,
+          "budget_index_parse_bytes": 48334,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 7,
+          "budget_point_routes": 47,
+          "index_node_lookups": 394
+        },
+        "frontier_save:GET": {},
+        "frontier_save:interpret_batch": {
+          "budget_head_parse_bytes": 2040,
+          "budget_index_hash_bytes": 88248,
+          "budget_index_parse_bytes": 41294,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 8,
+          "budget_point_routes": 37,
+          "index_node_lookups": 298
+        },
+        "frontier_save:other": {},
+        "frontier_save:semantic_job": {
+          "budget_head_parse_bytes": 5780,
+          "budget_head_parse_bytes_under_lock": 1360,
+          "budget_head_written_bytes": 340,
+          "budget_head_written_bytes_under_lock": 340,
+          "budget_index_hash_bytes": 274012,
+          "budget_index_hash_bytes_under_lock": 167681,
+          "budget_index_parse_bytes": 135284,
+          "budget_index_written_bytes": 63191,
+          "budget_max_route_key_bytes": 102,
+          "budget_max_route_pages": 8,
+          "budget_point_routes": 622,
+          "filesystem_directory_syncs": 6,
+          "filesystem_file_syncs": 135,
+          "index_node_lookups": 6725
+        },
+        "frontier_save:state": {}
+      },
+      "source_run": "entry_counters_and_controls",
+      "unrelated_payloads": [],
+      "violations": []
+    },
+    "raw-code-0": {
+      "admission_seconds": 0.9941057260000434,
+      "analysis": {
+        "copied_definition_bytes": 1570,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "clock_observations": {
+        "durable": 0.606932272999984,
+        "foreground": 0.11923808599999575,
+        "instrumented": true,
+        "usable": 0.8454184459999396
+      },
+      "history_setup": null,
+      "maxima": {
+        "budget_max_route_key_bytes": 102,
+        "budget_max_route_pages": 8
+      },
+      "metrics": {
+        "budget_head_parse_bytes": 7480,
+        "budget_head_parse_bytes_under_lock": 680,
+        "budget_head_written_bytes": 340,
+        "budget_index_hash_bytes": 408647,
+        "budget_index_hash_bytes_under_lock": 137358,
+        "budget_index_parse_bytes": 209648,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 50862,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 675,
+        "filesystem_directory_syncs": 4,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 112,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 7186,
+        "index_node_lookups_under_lock": 0,
+        "native_allocation_calls": 146,
+        "native_allocation_requested_bytes": 695753,
+        "native_tool_auth_read_bytes": 117111680,
+        "native_tool_auth_read_bytes_under_lock": 14638960,
+        "object_hash_bytes": 444456,
+        "object_hash_bytes_under_lock": 156980,
+        "object_json_bytes_parsed": 222682
+      },
+      "ordinary_entry_counts": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "phases": {
+        "frontier_readback:GET": {},
+        "frontier_readback:inspect": {
+          "budget_head_parse_bytes": 1700,
+          "budget_index_hash_bytes": 58614,
+          "budget_index_parse_bytes": 29801,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 7,
+          "budget_point_routes": 19,
+          "index_node_lookups": 162
+        },
+        "frontier_readback:other": {},
+        "frontier_readback:query": {
+          "budget_head_parse_bytes": 1700,
+          "budget_index_hash_bytes": 71576,
+          "budget_index_parse_bytes": 34212,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 7,
+          "budget_point_routes": 31,
+          "index_node_lookups": 298
+        },
+        "frontier_save:GET": {},
+        "frontier_save:interpret_batch": {
+          "budget_head_parse_bytes": 1700,
+          "budget_index_hash_bytes": 52136,
+          "budget_index_parse_bytes": 26119,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 7,
+          "budget_point_routes": 19,
+          "index_node_lookups": 184
+        },
+        "frontier_save:other": {},
+        "frontier_save:semantic_job": {
+          "budget_head_parse_bytes": 2380,
+          "budget_head_parse_bytes_under_lock": 680,
+          "budget_head_written_bytes": 340,
+          "budget_head_written_bytes_under_lock": 340,
+          "budget_index_hash_bytes": 226321,
+          "budget_index_hash_bytes_under_lock": 137358,
+          "budget_index_parse_bytes": 119516,
+          "budget_index_written_bytes": 50862,
+          "budget_max_route_key_bytes": 102,
+          "budget_max_route_pages": 8,
+          "budget_point_routes": 606,
+          "filesystem_directory_syncs": 4,
+          "filesystem_file_syncs": 112,
+          "index_node_lookups": 6542
+        },
+        "frontier_save:state": {}
+      },
+      "source_run": "entry_counters_and_controls",
+      "unrelated_payloads": [],
+      "violations": []
+    },
+    "raw-code-64": {
+      "admission_seconds": 7.646117706999803,
+      "analysis": {
+        "copied_definition_bytes": 1570,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "clock_observations": {
+        "durable": 0.5222603260001506,
+        "foreground": 0.1283279400001902,
+        "instrumented": true,
+        "usable": 0.7654028170002221
+      },
+      "history_setup": null,
+      "maxima": {
+        "budget_max_route_key_bytes": 102,
+        "budget_max_route_pages": 9
+      },
+      "metrics": {
+        "budget_head_parse_bytes": 7480,
+        "budget_head_parse_bytes_under_lock": 680,
+        "budget_head_written_bytes": 340,
+        "budget_index_hash_bytes": 445255,
+        "budget_index_hash_bytes_under_lock": 147970,
+        "budget_index_parse_bytes": 224470,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 52284,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 675,
+        "filesystem_directory_syncs": 4,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 114,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 7369,
+        "index_node_lookups_under_lock": 0,
+        "native_allocation_calls": 146,
+        "native_allocation_requested_bytes": 695753,
+        "native_tool_auth_read_bytes": 117111680,
+        "native_tool_auth_read_bytes_under_lock": 14638960,
+        "object_hash_bytes": 481065,
+        "object_hash_bytes_under_lock": 167596,
+        "object_json_bytes_parsed": 234837
+      },
+      "ordinary_entry_counts": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "phases": {
+        "frontier_readback:GET": {},
+        "frontier_readback:inspect": {
+          "budget_head_parse_bytes": 1700,
+          "budget_index_hash_bytes": 65596,
+          "budget_index_parse_bytes": 33046,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 8,
+          "budget_point_routes": 19,
+          "index_node_lookups": 170
+        },
+        "frontier_readback:other": {},
+        "frontier_readback:query": {
+          "budget_head_parse_bytes": 1700,
+          "budget_index_hash_bytes": 74416,
+          "budget_index_parse_bytes": 35627,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 7,
+          "budget_point_routes": 31,
+          "index_node_lookups": 300
+        },
+        "frontier_save:GET": {},
+        "frontier_save:interpret_batch": {
+          "budget_head_parse_bytes": 1700,
+          "budget_index_hash_bytes": 59118,
+          "budget_index_parse_bytes": 29608,
+          "budget_max_route_key_bytes": 66,
+          "budget_max_route_pages": 8,
+          "budget_point_routes": 19,
+          "index_node_lookups": 192
+        },
+        "frontier_save:other": {},
+        "frontier_save:semantic_job": {
+          "budget_head_parse_bytes": 2380,
+          "budget_head_parse_bytes_under_lock": 680,
+          "budget_head_written_bytes": 340,
+          "budget_head_written_bytes_under_lock": 340,
+          "budget_index_hash_bytes": 246125,
+          "budget_index_hash_bytes_under_lock": 147970,
+          "budget_index_parse_bytes": 126189,
+          "budget_index_written_bytes": 52284,
+          "budget_max_route_key_bytes": 102,
+          "budget_max_route_pages": 9,
+          "budget_point_routes": 606,
+          "filesystem_directory_syncs": 4,
+          "filesystem_file_syncs": 114,
+          "index_node_lookups": 6707
+        },
+        "frontier_save:state": {}
+      },
+      "source_run": "entry_counters_and_controls",
+      "unrelated_payloads": [],
+      "violations": []
+    },
+    "raw-history-0": {
+      "admission_seconds": 0.8949122049999687,
+      "analysis": {
+        "copied_definition_bytes": 1570,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "clock_observations": {
+        "durable": 0.5113537240000596,
+        "foreground": 0.11661114000003181,
+        "instrumented": true,
+        "usable": 0.7485013840000647
+      },
+      "history_setup": {
+        "accepted_saves": 0,
+        "requests": 1,
+        "seconds": 0.10177392000002783
+      },
+      "maxima": {
+        "not_recorded": "Original aggregate summed phase maxima; cap checker used real per-phase maxima. Corrected report is available for final raw/disk-owner witnesses."
+      },
+      "metrics": {
+        "budget_head_parse_bytes": 7480,
+        "budget_head_parse_bytes_under_lock": 680,
+        "budget_head_written_bytes": 340,
+        "budget_index_hash_bytes": 408648,
+        "budget_index_hash_bytes_under_lock": 137359,
+        "budget_index_parse_bytes": 203870,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 50863,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 675,
+        "filesystem_directory_syncs": 4,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 112,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 7186,
+        "index_node_lookups_under_lock": 0,
+        "native_allocation_calls": 146,
+        "native_allocation_requested_bytes": 695753,
+        "native_tool_auth_read_bytes": 117111680,
+        "native_tool_auth_read_bytes_under_lock": 14638960,
+        "object_hash_bytes": 444457,
+        "object_hash_bytes_under_lock": 156981,
+        "object_json_bytes_parsed": 204052
+      },
+      "ordinary_entry_counts": "not instrumented in this earlier run",
+      "phases": null,
+      "source_run": "pressure_and_history",
+      "unrelated_payloads": [],
+      "violations": []
+    },
+    "raw-history-64": {
+      "admission_seconds": 0.8421282049999945,
+      "analysis": {
+        "copied_definition_bytes": 1635,
+        "decoded_instruction_visits": 2,
+        "definition_materializations": 2,
+        "dependency_nodes_visited": 4,
+        "distinct_semantic_owners_reopened": 1,
+        "source_selections_replanned": 2,
+        "whole_owner_document_materialized": false
+      },
+      "clock_observations": {
+        "durable": 0.5375951559999521,
+        "foreground": 0.12877987699994264,
+        "instrumented": true,
+        "usable": 0.7944641689999798
+      },
+      "history_setup": {
+        "accepted_saves": 64,
+        "requests": 193,
+        "seconds": 23.79122660600001
+      },
+      "maxima": {
+        "not_recorded": "Original aggregate summed phase maxima; cap checker used real per-phase maxima. Corrected report is available for final raw/disk-owner witnesses."
+      },
+      "metrics": {
+        "budget_head_parse_bytes": 7480,
+        "budget_head_parse_bytes_under_lock": 680,
+        "budget_head_written_bytes": 340,
+        "budget_index_hash_bytes": 444078,
+        "budget_index_hash_bytes_under_lock": 148467,
+        "budget_index_parse_bytes": 215228,
+        "budget_index_parse_bytes_under_lock": 0,
+        "budget_index_written_bytes": 53971,
+        "budget_index_written_bytes_under_lock": 0,
+        "budget_point_routes": 676,
+        "filesystem_directory_syncs": 4,
+        "filesystem_directory_syncs_under_lock": 1,
+        "filesystem_file_syncs": 115,
+        "filesystem_file_syncs_under_lock": 1,
+        "index_node_lookups": 7243,
+        "index_node_lookups_under_lock": 0,
+        "native_allocation_calls": 146,
+        "native_allocation_requested_bytes": 695753,
+        "native_tool_auth_read_bytes": 117111680,
+        "native_tool_auth_read_bytes_under_lock": 14638960,
+        "object_hash_bytes": 480373,
+        "object_hash_bytes_under_lock": 168297,
+        "object_json_bytes_parsed": 215543
+      },
+      "ordinary_entry_counts": "not instrumented in this earlier run",
+      "phases": null,
+      "source_run": "pressure_and_history",
+      "unrelated_payloads": [],
+      "violations": []
+    }
+  },
+  "observer_repairs": {
+    "first_red": "3 cases stopped at a purported 340-byte under-lock index parse. Raw IDs were retained after final-check temporaries died; Python reused an ID for HEAD. Observer now retains raw identity in the frame and separately charges bounded HEAD decode. No product or guard relaxation.",
+    "maxima": "Earlier operation report summed per-phase route maxima, while verdict checked each correctly. Corrected aggregate max and per-phase output; no numeric cap changed after baseline.",
+    "transparent_invalid_keys": "Final observer avoids masking an invalid non-string key error; normal witness uses strings, no measured behavior change."
+  },
+  "process_accounting": {
+    "explicit_entry_controls_seconds": 36.9,
+    "final_raw_controls_seconds": 22.46,
+    "four_axis_baseline_seconds": 78.69,
+    "full_integrated_runs": 0,
+    "history_setup_repeat": "One repeat of64 normal history saves measured setup separately (23.79s/193requests). This is preparation outside the measured field operation, not hidden async completion. No more history setup repetitions after that.",
+    "native_rebuilds": 0,
+    "new_full_media_rebuilds": 0,
+    "no_runtime_patch": "No structural code patch is invented after the unchanged baseline passes the predeclared cap; runtime source and engine identity unchanged.",
+    "observer_before_seconds": 46.77,
+    "pressure_and_history_seconds": 38.34
+  },
+  "product_unchanged": {
+    "baseline_commit": "9dd8d05b",
+    "baseline_product_tree": "d4cfa41bffeb6c0b9df730bc21603f4a54e87454",
+    "native_engine_sha256": "a32ddc51abc581b03128adca533daac8ab2f2eee805b33be146121e05bb65d11",
+    "product_tree": "d4cfa41bffeb6c0b9df730bc21603f4a54e87454",
+    "rebuilt": false
+  },
+  "qualification_checkpoint": "8079b6c06535c869f9b0658c4e6a5c041b3fd367",
+  "release_status": "Focused v27 supplement only. No integrated score/default/cutover change. Legacy history decision remains separately unanswered.",
+  "reproduce": [
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_index_cap.py -q --tb=short",
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_ordinary_keyed_frontier.py::test_normal_frontier_consumes_keyed_claims_and_reports_total_growth -q --tb=short  # v26 diagnostic; expected nonflat"
+  ],
+  "result": "All four axis cap/payload samples pass. Existing normal compressed index, selected producer and batch publisher already meet the authored budget, so no runtime structural change is warranted to make this cap green. This is a newly explicit acceptance result, not a speed improvement or exact-flat pass.",
+  "runs": [
+    {
+      "name": "observer_before",
+      "seconds": 46.767,
+      "tests": [
+        {
+          "failure": "AssertionError: ['budget_index_parse_bytes_under_lock: 340 > 0', 'budget_index_parse_bytes_under_lock: 340 > 0']\nassert not ['budget_index_parse_bytes_under_lock: 340 > 0', 'budget_index_parse_bytes_under_lock: 340 > 0']",
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[False-code]",
+          "seconds": 13.646,
+          "status": "failed"
+        },
+        {
+          "failure": "AssertionError: ['budget_index_parse_bytes_under_lock: 340 > 0', 'budget_index_parse_bytes_under_lock: 340 > 0']\nassert not ['budget_index_parse_bytes_under_lock: 340 > 0', 'budget_index_parse_bytes_under_lock: 340 > 0']",
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[True-code]",
+          "seconds": 14.257,
+          "status": "failed"
+        },
+        {
+          "failure": "AssertionError: ['budget_index_parse_bytes_under_lock: 340 > 0', 'budget_index_parse_bytes_under_lock: 340 > 0']\nassert not ['budget_index_parse_bytes_under_lock: 340 > 0', 'budget_index_parse_bytes_under_lock: 340 > 0']",
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[True-owners]",
+          "seconds": 14.567,
+          "status": "failed"
+        },
+        {
+          "failure": null,
+          "name": "test_cap_is_not_an_automatic_pass",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_real_unrelated_payload_read_breaks_locality",
+          "seconds": 3.097,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "four_axis_baseline",
+      "seconds": 78.69,
+      "tests": [
+        {
+          "failure": null,
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[False-code]",
+          "seconds": 14.759,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[True-code]",
+          "seconds": 14.771,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[True-owners]",
+          "seconds": 14.645,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[False-history]",
+          "seconds": 30.234,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_cap_is_not_an_automatic_pass",
+          "seconds": 0.002,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_real_unrelated_payload_read_breaks_locality",
+          "seconds": 3.197,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "pressure_and_history",
+      "seconds": 38.342,
+      "tests": [
+        {
+          "failure": null,
+          "name": "test_real_excess_index_work_fails_even_without_unrelated_payload",
+          "seconds": 3.734,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_real_unrelated_payload_read_breaks_locality",
+          "seconds": 3.168,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_cap_is_not_an_automatic_pass",
+          "seconds": 0.0,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[False-history]",
+          "seconds": 30.38,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "final_raw_controls",
+      "seconds": 22.455,
+      "tests": [
+        {
+          "failure": null,
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[False-code]",
+          "seconds": 14.693,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_real_excess_index_work_fails_even_without_unrelated_payload",
+          "seconds": 3.314,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_real_unrelated_payload_read_breaks_locality",
+          "seconds": 3.321,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_cap_is_not_an_automatic_pass",
+          "seconds": 0.001,
+          "status": "passed"
+        }
+      ]
+    },
+    {
+      "name": "entry_counters_and_controls",
+      "seconds": 36.9,
+      "tests": [
+        {
+          "failure": null,
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[False-code]",
+          "seconds": 13.733,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_normal_edit_current_views_obey_index_cap_and_payload_locality[True-owners]",
+          "seconds": 15.373,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_real_excess_index_work_fails_even_without_unrelated_payload",
+          "seconds": 3.376,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_real_unrelated_payload_read_breaks_locality",
+          "seconds": 3.324,
+          "status": "passed"
+        },
+        {
+          "failure": null,
+          "name": "test_cap_is_not_an_automatic_pass",
+          "seconds": 0.0,
+          "status": "passed"
+        }
+      ]
+    }
+  ],
+  "schema": "restore-index-hard-cap-v27-evidence",
+  "scope": "Normal readonly nominal field plus comment, durable completion and both independently current source/outgoing-reference views. Same actual closed two-instruction consumer at 0/64 unrelated code, canonical owners or accepted history revisions. Larger/broader producers not qualified by this result.",
+  "unqualified": [
+    "250ms usable/cold CLI; instrumented usable observations are roughly0.8seconds",
+    "historical absolute native allocation350/386 and49/51 gates not rerun or relaxed",
+    "broader semantic/memory/call/SCC producers",
+    "whole integrated replacement score not recomputed",
+    "new frozen-byte receipt for these disposable revisions; prior independent oracle remains separately pinned with identical product/engine",
+    "legacy migration/cutover/default authority"
+  ],
+  "v26_diagnostic": {
+    "AST_unchanged": true,
+    "previous_result": "docs/validation/restore-ordinary-keyed-frontier-v1.json",
+    "status": "nonzero hash/parse/lookup growth remains visible; exact equality is not asserted as passing v27",
+    "test": "test_normal_frontier_consumes_keyed_claims_and_reports_total_growth"
+  }
+}

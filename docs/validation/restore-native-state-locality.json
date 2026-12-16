@@ -1,0 +1,669 @@
+{
+  "backend": {
+    "final_sha256": "9f875721344efc25b48cbbdbd74c301d5865e4d2a5292cebbba7e5588eeeb879",
+    "instrumented_full_copy_baseline_sha256": null,
+    "limitation": "Instrumented baseline library hash was not retained before replacement. Do not claim an exact-engine timing comparison; measured full memcpy body, sizeof state and unchanged selected 92 transfers explain logical byte counts.",
+    "prior_published_sha256": "ceea011c6a611f4edf337f8ce1516e8c14ddc438e1c7f14bf2f69213407b32cb"
+  },
+  "baseline": {
+    "copy_contract_red": {
+      "cases": [
+        {
+          "name": "test_state_copy_preserves_live_cells_and_ignores_poisoned_tails",
+          "passed": false,
+          "seconds": 0.431
+        }
+      ],
+      "errors": 0,
+      "failures": 1,
+      "seconds": 1.018,
+      "tests": 1
+    },
+    "instrumented_copy_budget_red": {
+      "cases": [
+        {
+          "name": "test_selected_state_copies_ignore_inactive_capacity",
+          "passed": false,
+          "seconds": 1.879
+        }
+      ],
+      "errors": 0,
+      "failures": 1,
+      "seconds": 2.369,
+      "tests": 1
+    },
+    "measured": {
+      "allocations": {
+        "decode_arena_owned_bytes": 12680,
+        "graph_arena_owned_bytes": 861080,
+        "node_bytes": 852720,
+        "node_state_capacity_bytes": 741664,
+        "node_state_live_bytes": 133408,
+        "offset_index_bytes": 208,
+        "presence_heap_bytes": 0,
+        "typed_state_copy_bytes": 3101504,
+        "typed_state_copy_calls": 92,
+        "typed_state_copy_capacity_bytes": 3101504
+      },
+      "code": 0,
+      "storage": 0
+    },
+    "missing_instrumentation": {
+      "cases": [
+        {
+          "name": "test_selected_state_copies_ignore_inactive_capacity",
+          "passed": false,
+          "seconds": 1.831
+        }
+      ],
+      "errors": 0,
+      "failures": 1,
+      "seconds": 2.262,
+      "tests": 1
+    }
+  },
+  "environment": {
+    "architecture": "x86_64",
+    "compiler": "cc (Debian 14.2.0-19) 14.2.0",
+    "flags": "-O2 -g -std=c11 -fPIC; TRACK_ALLOCATIONS=1",
+    "os": "Linux",
+    "python": "3.14.10"
+  },
+  "files_sha256": {
+    "src/m68k_analysis_render_lookup.c": "2fb811b82029aac92ede7ffd56040e94a85fdb36718c6805ffd16e0c27b8ada2",
+    "src/m68k_counter_relative_loop.inc": "5d6ab79b6f8bedf523c6a3784907f37960e0fb7ca7884656bd02eba46409ffae",
+    "src/m68k_guarded_call_prefix.inc": "df85d40be66ed19fe08b121b00d21e470f85ae930654d84b5f5f936b29c5edb1",
+    "src/m68k_region_source_bundle.inc": "47702108d9977f2e3ccb891124d7f19fdd71c903a4bf90b31a8da9edbe666622",
+    "src/m68k_render_lookup_internal.h": "04847dfe707ab68e89de457d1b06aaea15a39992ef58b447e3efc75d961f3d85",
+    "src/m68k_typed_state_packet.h": "8fabffea4753b053e879fe7e7cdc3b694726ba108e3579bd32c25fcf1814b528",
+    "src/platform_file_lib.c": "0dcea7ec2ce970460ccae94b276362c1723ee793651f231a9e0393e6fe67364e",
+    "tests/test_native_typed_state_locality.py": "1d0249a137b3181a5b1d57087c498b7a97052be406e5188accf1403b106aa049",
+    "tests/test_restore_region_call_contracts.py": "c038c9f33d3f5d120eadf176e20aadf2164291e1007df08cc031a54f48a945ef"
+  },
+  "final_selected_scope": {
+    "actual_logical_copy_bytes": 557888,
+    "allocation_calls_per_state_copy": 0,
+    "copy_calls": 92,
+    "copy_reduction_fraction": 0.8201233981964879,
+    "meaning": "Same selected 11-node shape; writer coordinates move in this existing fixture as unrelated code/storage is prepended. Not a fixed-coordinate whole-operation work claim.",
+    "measured_full_copy_baseline_bytes": 3101504,
+    "measurements": [
+      {
+        "allocations": {
+          "decode_arena_owned_bytes": 12680,
+          "graph_arena_owned_bytes": 861080,
+          "node_bytes": 852720,
+          "node_state_capacity_bytes": 741664,
+          "node_state_live_bytes": 133408,
+          "offset_index_bytes": 208,
+          "presence_heap_bytes": 0,
+          "typed_state_copy_bytes": 557888,
+          "typed_state_copy_calls": 92,
+          "typed_state_copy_capacity_bytes": 3101504
+        },
+        "code": 0,
+        "storage": 0
+      },
+      {
+        "allocations": {
+          "decode_arena_owned_bytes": 12680,
+          "graph_arena_owned_bytes": 861080,
+          "node_bytes": 852720,
+          "node_state_capacity_bytes": 741664,
+          "node_state_live_bytes": 133408,
+          "offset_index_bytes": 208,
+          "presence_heap_bytes": 0,
+          "typed_state_copy_bytes": 557888,
+          "typed_state_copy_calls": 92,
+          "typed_state_copy_capacity_bytes": 3101504
+        },
+        "code": 32,
+        "storage": 0
+      },
+      {
+        "allocations": {
+          "decode_arena_owned_bytes": 12680,
+          "graph_arena_owned_bytes": 861080,
+          "node_bytes": 852720,
+          "node_state_capacity_bytes": 741664,
+          "node_state_live_bytes": 133408,
+          "offset_index_bytes": 208,
+          "presence_heap_bytes": 0,
+          "typed_state_copy_bytes": 557888,
+          "typed_state_copy_calls": 92,
+          "typed_state_copy_capacity_bytes": 3101504
+        },
+        "code": 0,
+        "storage": 32
+      }
+    ],
+    "owned_graph_arena_bytes": 861080,
+    "owned_reservation_reduction": 0,
+    "requested_node_array_bytes": 852720,
+    "result": {
+      "cases": [
+        {
+          "name": "test_selected_state_copies_ignore_inactive_capacity",
+          "passed": true,
+          "seconds": 15.415
+        },
+        {
+          "name": "test_state_copy_preserves_live_cells_and_ignores_poisoned_tails",
+          "passed": true,
+          "seconds": 0.164
+        }
+      ],
+      "errors": 0,
+      "failures": 0,
+      "seconds": 15.985,
+      "tests": 2
+    }
+  },
+  "focused_checks": {
+    "disjoint_and_conflict": {
+      "cases": [
+        {
+          "name": "test_call_contract_foreground_composition_and_real_conflict[nominal-False]",
+          "passed": true,
+          "seconds": 7.925
+        },
+        {
+          "name": "test_call_contract_foreground_composition_and_real_conflict[same_writer-False]",
+          "passed": true,
+          "seconds": 3.502
+        }
+      ],
+      "errors": 0,
+      "failures": 0,
+      "seconds": 11.775,
+      "tests": 2
+    },
+    "independent_frozen_media": {
+      "cases": [
+        {
+          "name": "test_call_contract_frozen_exact_media_once",
+          "passed": true,
+          "seconds": 3.63
+        }
+      ],
+      "errors": 0,
+      "failures": 0,
+      "seconds": 4.032,
+      "tests": 1
+    },
+    "initial_normal_and_reader": {
+      "cases": [
+        {
+          "name": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]",
+          "passed": false,
+          "seconds": 6.796
+        },
+        {
+          "name": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]",
+          "passed": false,
+          "seconds": 8.877
+        },
+        {
+          "name": "test_typed_owner_capacity_charge_and_held_eviction[1]",
+          "passed": true,
+          "seconds": 2.604
+        }
+      ],
+      "errors": 0,
+      "failures": 2,
+      "seconds": 18.779,
+      "tests": 3
+    },
+    "latest_UBSan_packet_control": {
+      "cases": [
+        {
+          "name": "test_state_copy_preserves_live_cells_and_ignores_poisoned_tails",
+          "passed": true,
+          "seconds": 0.176
+        }
+      ],
+      "errors": 0,
+      "failures": 0,
+      "seconds": 0.552,
+      "tests": 1
+    },
+    "normal_after_exact_diagnostic_accounting": {
+      "cases": [
+        {
+          "name": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]",
+          "passed": true,
+          "seconds": 10.623
+        },
+        {
+          "name": "test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]",
+          "passed": true,
+          "seconds": 14.494
+        }
+      ],
+      "errors": 0,
+      "failures": 0,
+      "seconds": 25.615,
+      "tests": 2
+    },
+    "package_comparer_controls": {
+      "cases": [
+        {
+          "name": "test_fixture_package_comparison_preserves_body_and_exact_paths",
+          "passed": true,
+          "seconds": 0.002
+        }
+      ],
+      "errors": 0,
+      "failures": 0,
+      "seconds": 0.401,
+      "tests": 1
+    },
+    "solver_join_import_removal_holes_escape": {
+      "cases": [
+        {
+          "name": "test_region_merged_slot_table_preserves_unknown_contribution",
+          "passed": true,
+          "seconds": 0.19
+        },
+        {
+          "name": "test_selected_native_holes_and_escape_refuse_discovery",
+          "passed": true,
+          "seconds": 1.329
+        },
+        {
+          "name": "test_selected_decoder_freeze_does_not_discover_or_allocate_absence",
+          "passed": true,
+          "seconds": 0.094
+        },
+        {
+          "name": "test_region_type_import_and_contribution_match_loop_and_clean_reader[0-0]",
+          "passed": true,
+          "seconds": 3.965
+        },
+        {
+          "name": "test_region_type_import_and_contribution_match_loop_and_clean_reader[32-0]",
+          "passed": true,
+          "seconds": 8.858
+        },
+        {
+          "name": "test_region_type_import_and_contribution_match_loop_and_clean_reader[0-32]",
+          "passed": true,
+          "seconds": 4.571
+        },
+        {
+          "name": "test_region_storage_rejoins_retained_producer_without_replanning_it",
+          "passed": true,
+          "seconds": 8.946
+        }
+      ],
+      "errors": 0,
+      "failures": 0,
+      "seconds": 28.47,
+      "tests": 7
+    }
+  },
+  "independent_media_proof": [
+    {
+      "all_media_bytes_exact": true,
+      "independently_assembled_owners": [
+        "main",
+        "overlay",
+        "palette"
+      ],
+      "seconds": 0.5866063220018987
+    }
+  ],
+  "iteration_accounting": {
+    "compile_log_spans_seconds_approx": [
+      23.48,
+      18.06,
+      22.39
+    ],
+    "compile_timing_limit": "Log creation through last compiler/link-start output, not separately timed full build wall clock.",
+    "extra_partial_build": "One initial copy build preceded final loop/call/report integration; this is overhead, not a separate improvement or qualification.",
+    "fixture_selection_repair": "Two -k arguments selected only the latter filter; seven actual passes retained, omitted normal/reader nodes run explicitly. Deselections receive no credit.",
+    "full_suite_runs": 0,
+    "independent_final_synthetic_media_proofs": 1,
+    "normal_counter_refusal": "Two semantic/oracle/inverse passes then failed old allocation constant; exact 674-byte report delta traced and accounted before two successful full lifecycles.",
+    "oracle_comparison_repair": "Initial raw comparison exit was not collected before an equality statement; corrected to validated identity-only normalization with body/path negatives. No production change for this repair.",
+    "private_inputs": 0,
+    "runtime_runs": 0,
+    "source_changed_native_builds": 3
+  },
+  "layout_bytes": {
+    "base_slot": 272,
+    "field_slot": 264,
+    "node": 77520,
+    "node_control_and_diagnostic": 296,
+    "platform_state": 4900,
+    "provenance": 120,
+    "stack_slot": 328,
+    "stored_value": 256,
+    "typed_cell_capacity": 27648,
+    "typed_counts": 24,
+    "typed_prefix": 6040,
+    "typed_state": 33712
+  },
+  "limits": [
+    "Counters measure logical copy/store bytes, not hardware bus traffic or cache misses. perf unavailable; no hardware cache profile collected.",
+    "No native-only CPU speedup, RSS or stack high-water claim. Native graph arrays, stack scratch reservations, platform state/string copies and node initialization remain.",
+    "Full-width equivalent in normal save is a computed same-call-count width, not an observed old normal-save run.",
+    "Selected boundary API still has an unscoped lookup construction; selected graph measures are not total-work qualification.",
+    "Existing engine identity, migration, unknown call/SCC, exact diff-work, mutable-authority and latency gates remain red/unqualified. No private pilot or cutover."
+  ],
+  "normal_allocation_accounting": {
+    "calls_unchanged": 350,
+    "current_requested_bytes": 3777920,
+    "measured_request_delta": 674,
+    "new_diagnostic_JSON_bytes": 337,
+    "previous_requested_bytes": 3777246,
+    "source": "m68k_region_source_bundle.inc formatted suffix; json_builder_appendfv heap temporary plus json_builder_build final result, each grows by diagnostic length. Arena chunk capacities unchanged. No state allocation saving."
+  },
+  "normal_concurrency": [
+    {
+      "disk": false,
+      "foreground_before_release": true,
+      "rival": "nominal",
+      "useful_overlap_seconds": 0.9694484520005062
+    },
+    {
+      "disk": false,
+      "foreground_before_release": true,
+      "rival": "same_writer",
+      "useful_overlap_seconds": 0.692724836000707
+    }
+  ],
+  "normal_raw_disk": [
+    {
+      "copy_bytes": 1763680,
+      "disk": false,
+      "full_width_equivalent_bytes": 9641632,
+      "native_regions": [
+        {
+          "decode_arena_owned_bytes": 12680,
+          "definition_materializations": 11,
+          "fact_arena_owned_bytes": 10376,
+          "graph_arena_owned_bytes": 861080,
+          "lookup_arena_owned_bytes": 42376,
+          "lookup_extent_bytes": 0,
+          "native_allocator": {
+            "calls": 202,
+            "enabled": true,
+            "requested_bytes": 2701591,
+            "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+          },
+          "node_state_capacity_bytes": 741664,
+          "node_state_live_bytes": 133680,
+          "nodes": 11,
+          "object_arena_owned_bytes": 16488,
+          "old_access_request_bytes": 808,
+          "original_copy_bytes": 0,
+          "storage": {
+            "arena_owned_bytes": 4200,
+            "cell_count": 1,
+            "cell_record_bytes": 24,
+            "cells": [
+              {
+                "array_count": 0,
+                "array_index": 0,
+                "byte_cursor": 0,
+                "known_struct_name": "Pair",
+                "known_write": true,
+                "source_offset": 42,
+                "source_section": 0,
+                "state": "unknown",
+                "struct_id": 32768,
+                "struct_name": "",
+                "unknown_write": true
+              }
+            ],
+            "complete": true,
+            "recorded_writes": 2
+          },
+          "typed_state_copy_bytes": 1466896,
+          "typed_state_copy_calls": 238,
+          "typed_state_copy_capacity_bytes": 8023456,
+          "visits": 34
+        },
+        {
+          "decode_arena_owned_bytes": 12680,
+          "definition_materializations": 3,
+          "fact_arena_owned_bytes": 10376,
+          "graph_arena_owned_bytes": 240920,
+          "lookup_arena_owned_bytes": 42376,
+          "lookup_extent_bytes": 0,
+          "native_allocator": {
+            "calls": 142,
+            "enabled": true,
+            "requested_bytes": 1067929,
+            "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+          },
+          "node_state_capacity_bytes": 202272,
+          "node_state_live_bytes": 36384,
+          "nodes": 3,
+          "object_arena_owned_bytes": 16488,
+          "old_access_request_bytes": 808,
+          "original_copy_bytes": 0,
+          "storage": {
+            "arena_owned_bytes": 4200,
+            "cell_count": 0,
+            "cell_record_bytes": 24,
+            "cells": [],
+            "complete": true,
+            "recorded_writes": 0
+          },
+          "typed_state_copy_bytes": 296784,
+          "typed_state_copy_calls": 48,
+          "typed_state_copy_capacity_bytes": 1618176,
+          "visits": 6
+        }
+      ],
+      "ordinary_work": {
+        "affected_definition_rows": 14,
+        "affected_region_nodes": 14,
+        "copied_definition_bytes": 55275,
+        "distinct_semantic_owners_reopened": 1,
+        "native_allocation_calls": 350,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 3777920,
+        "native_lookup_extent_bytes": 0,
+        "source_selections_replanned": 14,
+        "unrelated_definition_rows": 0,
+        "unrelated_region_nodes": 0,
+        "whole_owner_document_materialized": false
+      },
+      "request_through_durable_seconds": 0.7988690579950344,
+      "scope": "owned_region_storage_outputs",
+      "worker_through_commit_seconds": 0.5160455080040265
+    },
+    {
+      "copy_bytes": 1763680,
+      "disk": true,
+      "full_width_equivalent_bytes": 9641632,
+      "native_regions": [
+        {
+          "decode_arena_owned_bytes": 12680,
+          "definition_materializations": 11,
+          "fact_arena_owned_bytes": 10376,
+          "graph_arena_owned_bytes": 861080,
+          "lookup_arena_owned_bytes": 42376,
+          "lookup_extent_bytes": 0,
+          "native_allocator": {
+            "calls": 202,
+            "enabled": true,
+            "requested_bytes": 2701591,
+            "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+          },
+          "node_state_capacity_bytes": 741664,
+          "node_state_live_bytes": 133680,
+          "nodes": 11,
+          "object_arena_owned_bytes": 16488,
+          "old_access_request_bytes": 808,
+          "original_copy_bytes": 0,
+          "storage": {
+            "arena_owned_bytes": 4200,
+            "cell_count": 1,
+            "cell_record_bytes": 24,
+            "cells": [
+              {
+                "array_count": 0,
+                "array_index": 0,
+                "byte_cursor": 0,
+                "known_struct_name": "Pair",
+                "known_write": true,
+                "source_offset": 42,
+                "source_section": 0,
+                "state": "unknown",
+                "struct_id": 32768,
+                "struct_name": "",
+                "unknown_write": true
+              }
+            ],
+            "complete": true,
+            "recorded_writes": 2
+          },
+          "typed_state_copy_bytes": 1466896,
+          "typed_state_copy_calls": 238,
+          "typed_state_copy_capacity_bytes": 8023456,
+          "visits": 34
+        },
+        {
+          "decode_arena_owned_bytes": 12680,
+          "definition_materializations": 3,
+          "fact_arena_owned_bytes": 10376,
+          "graph_arena_owned_bytes": 240920,
+          "lookup_arena_owned_bytes": 42376,
+          "lookup_extent_bytes": 0,
+          "native_allocator": {
+            "calls": 142,
+            "enabled": true,
+            "requested_bytes": 1067929,
+            "scope": "all explicit project C allocator requests in this native call; external libc/Python allocation and retained high-water are separate"
+          },
+          "node_state_capacity_bytes": 202272,
+          "node_state_live_bytes": 36384,
+          "nodes": 3,
+          "object_arena_owned_bytes": 16488,
+          "old_access_request_bytes": 808,
+          "original_copy_bytes": 0,
+          "storage": {
+            "arena_owned_bytes": 4200,
+            "cell_count": 0,
+            "cell_record_bytes": 24,
+            "cells": [],
+            "complete": true,
+            "recorded_writes": 0
+          },
+          "typed_state_copy_bytes": 296784,
+          "typed_state_copy_calls": 48,
+          "typed_state_copy_capacity_bytes": 1618176,
+          "visits": 6
+        }
+      ],
+      "ordinary_work": {
+        "affected_definition_rows": 14,
+        "affected_region_nodes": 14,
+        "copied_definition_bytes": 54708,
+        "distinct_semantic_owners_reopened": 1,
+        "native_allocation_calls": 350,
+        "native_allocation_instrumentation": true,
+        "native_allocation_requested_bytes": 3777920,
+        "native_lookup_extent_bytes": 0,
+        "source_selections_replanned": 14,
+        "unrelated_definition_rows": 0,
+        "unrelated_region_nodes": 0,
+        "whole_owner_document_materialized": false
+      },
+      "request_through_durable_seconds": 0.8088901749870274,
+      "scope": "owned_region_storage_outputs",
+      "worker_through_commit_seconds": 0.5503161060041748
+    }
+  ],
+  "parent_commit": "7a9f772a2eeebf732ebd9272f2d69fac4f2e2747",
+  "pre_post_oracle": {
+    "cases": {
+      "alias": {
+        "definitions_and_model_exact": true,
+        "normalized_file_tree_exact": true,
+        "normalized_package_sha256": "acf29e4fbf07dfcba4bfc69431b76198f16a3d9272ab1a3d25706f24dde75ef6",
+        "permitted_difference": "one generated target comment, matching source filename and their derived hashes; no source body or other manifest difference",
+        "raw_package_sha256_after": "6e87bc74cd5626754a59cd7807cca4471f6e3d06574c7e57f95825fbe54097c1",
+        "raw_package_sha256_before": "6cf6fbe433b9278a40ffd51349f02e5e66d7b1c92242c690d53c19adcaff06cc"
+      },
+      "closed": {
+        "definitions_and_model_exact": true,
+        "normalized_file_tree_exact": true,
+        "normalized_package_sha256": "d4815e7cd65489e48bf4358940d786df532fc339cbec8f9af707212b8c5ad5c6",
+        "permitted_difference": "one generated target comment, matching source filename and their derived hashes; no source body or other manifest difference",
+        "raw_package_sha256_after": "51624c0333371ec71ab38d94c8436c9caf08a66578e7711ab1c50ca0014f7d6c",
+        "raw_package_sha256_before": "235ccf71108907f2e998c1576e7fe9b00f804e5c9735db36a61296a321137d6d"
+      },
+      "unknown_escape": {
+        "definitions_and_model_exact": true,
+        "normalized_file_tree_exact": true,
+        "normalized_package_sha256": "0939bfeb8c4ff5818b72cf878333186cca4603c322976f1ccf3b5ec7518eea02",
+        "permitted_difference": "one generated target comment, matching source filename and their derived hashes; no source body or other manifest difference",
+        "raw_package_sha256_after": "ff5805b853fb0ce1de26c4a34a60facaf548d57ce73020ecb59f124e6957326b",
+        "raw_package_sha256_before": "f0b97b4f463c9f463ed156c2d8177f914288ad29991cc33d59af15251a4c68e1"
+      }
+    },
+    "comparison_scope": "Raw package equality is false due generated target identity. Only exact generated target header and corresponding filename/hash metadata are canonicalized. Body mutation and mismatched-path controls discriminate. No raw package payload is published.",
+    "new_snapshot_sha256": "1233fed28aaf0c8de33a216d3ec191c89ba2f3f5b9361dc662ce1a6da143eac9",
+    "old_snapshot_sha256": "6d7d29c515bc614a17061668c6b55cba376037bf1f9c8112d4ddece0810447d0",
+    "scope": [
+      "source_globals",
+      "source_selections",
+      "source_presentation",
+      "definitions",
+      "all exported source dependency rows",
+      "validated one-file synthetic source package"
+    ]
+  },
+  "production_boundary": {
+    "Pandora_changes": false,
+    "authority_default_changes": false,
+    "draft_only": true,
+    "main_target_changes": false,
+    "merge": false,
+    "private_admission": false
+  },
+  "qualification": "focused public synthetic scope, not integrated or target qualification",
+  "reproduce": [
+    "PYTHONPATH=. python -m pytest tests/test_native_typed_state_locality.py -q",
+    "PYTHONPATH=. python -m pytest 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-False]' 'tests/test_restore_region_call_contracts.py::test_normal_changed_call_contract_recomputes_caller_and_outside_reader[0-0-True]' -q",
+    "PYTHONPATH=. python -m pytest tests/test_restore_caller_session.py -k 'region_type_import_and_contribution or region_storage_rejoins_retained or selected_native_holes or selected_decoder_freeze or region_merged_slot_table' -q",
+    "PYTHONPATH=. python -m pytest 'tests/test_restore_session_reuse.py::test_typed_owner_capacity_charge_and_held_eviction[1]' -q",
+    "PYTHONPATH=. python -m pytest tests/test_restore_region_call_contracts.py::test_call_contract_frozen_exact_media_once -q"
+  ],
+  "schema": "restore-native-state-locality-v1",
+  "work_and_ownership_findings": [
+    {
+      "finding": "Contiguous node array embeds both typed input/output and platform states; arena_calloc zeros the full node allocation. Copy change does not remove initialization or capacity.",
+      "path": "typed_flow_build_nodes"
+    },
+    {
+      "finding": "Every counted cell is copied, including unknown values; unused tails are unspecified. Cells remain inline, non-owning values with borrowed policy/KB identities. No reference count, sharing, allocation or alternate solver.",
+      "path": "typed_state_copy; typed_state_equal; slot constructors"
+    },
+    {
+      "finding": "Shared copy contract replaces full assignments in transfer, predecessor import, refinement and output publication. Semantic joins and loop/call refinement unchanged.",
+      "path": "typed_flow_recompute_node_input / typed_flow_process_node / solve worklist"
+    },
+    {
+      "finding": "Snapshots retain value ownership; existing snapshot allocations/free and graph lifetime unchanged. No pointers into reused mutable scratch are retained.",
+      "path": "M68kLoopEntrySnapshot / guarded call prefixes"
+    },
+    {
+      "finding": "Trace compares active prefixes/counts; previous full-byte scan is retired, avoiding inactive uninitialized tail reads.",
+      "path": "typed_state_first_changed_byte"
+    },
+    {
+      "finding": "Selected index is sparse sorted offsets with binary lookup; 208 requested index bytes and zero presence heap bytes in 11-node case. Dense/full-owner and immutable index gate findings remain separate.",
+      "path": "M68kSourceNodeIndex"
+    },
+    {
+      "finding": "Thread-local accounting scope restores parent on post-admission exits; worklist rewinds and graph arena cleanup remain unchanged. Scoped failures, closure escapes and held native reader pass.",
+      "path": "solve_source_region cleanup"
+    }
+  ]
+}

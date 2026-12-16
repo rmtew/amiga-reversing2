@@ -134,7 +134,7 @@ static int callable_dispatch_candidate(const M68kDecodeIR *decode,
   M68kRenderTypedFlowGraph *graph = &flow->graphs[section_index];
   if (fact->producer_offset >= graph->node_by_offset_count || fact->consumer_offset >= graph->node_by_offset_count)
     return 0;
-  size_t producer = graph->node_by_offset[fact->producer_offset], consumer = graph->node_by_offset[fact->consumer_offset];
+  size_t producer = source_node_at(graph->node_by_offset,fact->producer_offset), consumer = source_node_at(graph->node_by_offset,fact->consumer_offset);
   if (producer == SIZE_MAX || consumer == SIZE_MAX) return 0;
   const M68kRenderTypedFlowNode *load = &graph->nodes[producer], *jump = &graph->nodes[consumer];
   M68kInstructionIR li, ji; uint8_t kind, loaded;

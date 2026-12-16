@@ -138,6 +138,13 @@ void *arena_alloc(Arena *arena, size_t size) {
     size_t new_block_size = arena->default_block_size;
     ArenaBlock *new_block;
     if (aligned_size > new_block_size) new_block_size = aligned_size;
+    /* A resettable operation may own reusable trailing blocks. They contain
+     * no live values after reset; never detach or hide their capacity. */
+    while(block->next && aligned_size>block->next->capacity-block->next->used) block=block->next;
+    if(block->next) {
+      block=block->next;arena->current=block;
+      goto reserved;
+    }
     new_block = arena_block_create(new_block_size);
     if (new_block == NULL) return NULL;
     block->next = new_block;
@@ -148,6 +155,7 @@ void *arena_alloc(Arena *arena, size_t size) {
     arena->total_block_count += 1U;
     block = new_block;
   }
+reserved:
   {
     void *ptr = block->buffer + block->used;
     block->used += aligned_size;
@@ -250,6 +258,14 @@ void arena_reset(Arena *arena) {
   arena->current_block_count = 1U;
 }
 
+void arena_reset_reuse(Arena *arena) {
+  if(!arena)return;
+  for(ArenaBlock *block=arena->head;block;block=block->next) {
+    arena_poison_range(block,0,block->used);block->used=0;
+  }
+  arena->current=arena->head;arena->current_used=0;
+}
+
 ArenaStats arena_stats(const Arena *arena) {
   ArenaStats stats;
   memset(&stats, 0, sizeof(stats));
@@ -261,6 +277,14 @@ ArenaStats arena_stats(const Arena *arena) {
   stats.current_block_count = arena->current_block_count;
   stats.total_block_count = arena->total_block_count;
   return stats;
+}
+
+size_t arena_owned_requested_bytes(const Arena *arena) {
+  if (!arena) return 0U;
+  if (arena->current_block_count > ((size_t)-1 - sizeof(*arena)) / sizeof(ArenaBlock)) return (size_t)-1;
+  size_t overhead = sizeof(*arena) + arena->current_block_count * sizeof(ArenaBlock);
+  if (arena->current_capacity > (size_t)-1 - overhead) return (size_t)-1;
+  return overhead + arena->current_capacity;
 }
 
 int arena_pool_init(ArenaPool *pool, Arena *arena, size_t object_size, size_t objects_per_chunk) {

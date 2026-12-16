@@ -118,6 +118,7 @@ static M68kScalarWordTransfer scalar_word_prepare(M68kRenderLookup *lookup,
 }
 
 static void scalar_word_commit(M68kRenderTypedState *state,const M68kScalarWordTransfer *transfer) {
+  if(!typed_state_storage_valid(state)||!state->writable||state->mutation_failed){typed_state_mutation_fail(state);return;}
   if((!transfer->storage_id && transfer->base_reg>=7U) || !transfer->mask)return;
   size_t i=0U;
   while(i<state->base_slot_count) {
@@ -128,7 +129,7 @@ static void scalar_word_commit(M68kRenderTypedState *state,const M68kScalarWordT
     ++i;
   }
   if(i==state->base_slot_count) {
-    if(i==M68K_RENDER_TYPED_BASE_SLOT_LIMIT)return;
+    if(typed_state_request_cell(state,1))return;
     ++state->base_slot_count;memset(&state->base_slots[i],0,sizeof(state->base_slots[i]));
     state->base_slots[i].known=1U;state->base_slots[i].base_reg=transfer->base_reg;
     state->base_slots[i].storage_id=transfer->storage_id;
@@ -145,10 +146,23 @@ typedef struct M68kScalarWordPacket {
   struct {uint32_t id;uint16_t value,mask;int16_t displacement;uint8_t base_reg;} cells[];
 } M68kScalarWordPacket;
 
+static int scalar_word_copy_cells(M68kRenderTypedState *dest,const M68kRenderTypedState *source) {
+  if(!typed_state_storage_valid(dest)||!dest->writable||dest->mutation_failed||!typed_state_storage_valid(source)||
+      source->base_slot_count>dest->capacities[1])return typed_state_mutation_fail(dest);
+  size_t bytes=source->base_slot_count*sizeof(*source->base_slots);
+  if(bytes)memcpy(dest->base_slots,source->base_slots,bytes);
+  dest->base_slot_count=source->base_slot_count;
+  if(typed_state_copy_work)typed_state_copy_work->scalar_copy_bytes+=bytes+sizeof(dest->base_slot_count);
+  return 0;
+}
+
 static void scalar_word_packet_unpack(M68kRenderTypedState *state,const M68kScalarWordPacket *packet) {
+  if(!typed_state_storage_valid(state)||!state->writable||state->mutation_failed){typed_state_mutation_fail(state);return;}
   if(!packet)return;
   for(size_t i=0U;i<packet->count && i<M68K_RENDER_TYPED_BASE_SLOT_LIMIT;++i) {
+    if(typed_state_request_cell(state,1))return;
     M68kRenderTypedBaseSlot *slot=&state->base_slots[state->base_slot_count++];
+    memset(slot,0,sizeof(*slot));
     slot->known=1U;slot->base_reg=packet->cells[i].base_reg;slot->storage_id=packet->cells[i].id;
     slot->displacement=packet->cells[i].displacement;
     slot->scalar_word_value=packet->cells[i].value;slot->scalar_word_mask=packet->cells[i].mask;

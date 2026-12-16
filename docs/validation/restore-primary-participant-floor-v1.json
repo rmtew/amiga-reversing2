@@ -1,0 +1,299 @@
+{
+  "best_feasible_cost_model": "Affected native/payload work + selected ordered namespace/input claims + union of authenticated primary paths + committed-root selection and new-root archive path union + final byte/tool checks. Path work is capped by admitted key length/fanout, not exactly invariant with unrelated sibling/history growth. Full scans/replay are still forbidden. Current exact equality gates remain red.",
+  "bounds": [
+    {
+      "axis": "code",
+      "disk": false,
+      "samples": [
+        {
+          "actual_file_syncs": 112,
+          "actual_immutable_write_bytes": 49772,
+          "actual_metadata_auth_bytes": 444456,
+          "optimistic_existing_payload_only": 46709,
+          "retained_archive_lookup_calls_by_phase": {
+            "frontier_readback:GET": {},
+            "frontier_readback:inspect": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 28
+            },
+            "frontier_readback:other": {},
+            "frontier_readback:query": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 28
+            },
+            "frontier_save:GET": {},
+            "frontier_save:interpret_batch": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 20
+            },
+            "frontier_save:other": {},
+            "frontier_save:semantic_job": {
+              "unassigned|_read_node/__getitem__/get/prepare/_prepare_root_selection/_persist_manifest": 8,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 10,
+              "unassigned|load/changed/prepare/_prepare_root_selection/_persist_manifest/stage": 6
+            },
+            "frontier_save:state": {}
+          },
+          "retained_record_scenario_with_all_routing_free": 123495,
+          "unrelated": 0
+        },
+        {
+          "actual_file_syncs": 114,
+          "actual_immutable_write_bytes": 51190,
+          "actual_metadata_auth_bytes": 481062,
+          "optimistic_existing_payload_only": 46720,
+          "retained_archive_lookup_calls_by_phase": {
+            "frontier_readback:GET": {},
+            "frontier_readback:inspect": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 28
+            },
+            "frontier_readback:other": {},
+            "frontier_readback:query": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 28
+            },
+            "frontier_save:GET": {},
+            "frontier_save:interpret_batch": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 20
+            },
+            "frontier_save:other": {},
+            "frontier_save:semantic_job": {
+              "unassigned|_read_node/__getitem__/get/prepare/_prepare_root_selection/_persist_manifest": 8,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 10,
+              "unassigned|load/changed/prepare/_prepare_root_selection/_persist_manifest/stage": 6
+            },
+            "frontier_save:state": {}
+          },
+          "retained_record_scenario_with_all_routing_free": 123650,
+          "unrelated": 64
+        }
+      ]
+    },
+    {
+      "axis": "code",
+      "disk": true,
+      "samples": [
+        {
+          "actual_file_syncs": 124,
+          "actual_immutable_write_bytes": 54923,
+          "actual_metadata_auth_bytes": 533635,
+          "optimistic_existing_payload_only": 46655,
+          "retained_archive_lookup_calls_by_phase": {
+            "frontier_readback:GET": {},
+            "frontier_readback:inspect": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 47
+            },
+            "frontier_readback:other": {},
+            "frontier_readback:query": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 47
+            },
+            "frontier_save:GET": {},
+            "frontier_save:interpret_batch": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 43
+            },
+            "frontier_save:other": {},
+            "frontier_save:semantic_job": {
+              "unassigned|_read_node/__getitem__/__contains__/_prepare_root_selection/_persist_manifest/_prepare_component_head": 5,
+              "unassigned|_read_node/__getitem__/_prepare_root_selection/_persist_manifest/_prepare_component_head/prepare_component_head": 5,
+              "unassigned|_read_node/__getitem__/get/prepare/_prepare_root_selection/_persist_manifest": 23,
+              "unassigned|_read_node/__getitem__/get/resolve/commit/call": 30,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/_prepare_root_selection": 14,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/_root_bytes": 28,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 14,
+              "unassigned|_read_node/expand/changed_keys/_prepare_root_selection/_persist_manifest/_prepare_component_head": 10,
+              "unassigned|load/changed/prepare/_prepare_root_selection/_persist_manifest/_prepare_component_head": 12
+            },
+            "frontier_save:state": {}
+          },
+          "retained_record_scenario_with_all_routing_free": 143544,
+          "unrelated": 0
+        },
+        {
+          "actual_file_syncs": 125,
+          "actual_immutable_write_bytes": 56114,
+          "actual_metadata_auth_bytes": 570964,
+          "optimistic_existing_payload_only": 46666,
+          "retained_archive_lookup_calls_by_phase": {
+            "frontier_readback:GET": {},
+            "frontier_readback:inspect": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 48
+            },
+            "frontier_readback:other": {},
+            "frontier_readback:query": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 48
+            },
+            "frontier_save:GET": {},
+            "frontier_save:interpret_batch": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 42
+            },
+            "frontier_save:other": {},
+            "frontier_save:semantic_job": {
+              "unassigned|_read_node/__getitem__/__contains__/_prepare_root_selection/_persist_manifest/_prepare_component_head": 5,
+              "unassigned|_read_node/__getitem__/_prepare_root_selection/_persist_manifest/_prepare_component_head/prepare_component_head": 5,
+              "unassigned|_read_node/__getitem__/get/prepare/_prepare_root_selection/_persist_manifest": 24,
+              "unassigned|_read_node/__getitem__/get/resolve/commit/call": 28,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/_prepare_root_selection": 14,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/_root_bytes": 28,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 14,
+              "unassigned|_read_node/expand/changed_keys/_prepare_root_selection/_persist_manifest/_prepare_component_head": 10,
+              "unassigned|load/changed/prepare/_prepare_root_selection/_persist_manifest/_prepare_component_head": 11
+            },
+            "frontier_save:state": {}
+          },
+          "retained_record_scenario_with_all_routing_free": 143705,
+          "unrelated": 64
+        }
+      ]
+    },
+    {
+      "axis": "owners",
+      "disk": true,
+      "samples": [
+        {
+          "actual_file_syncs": 125,
+          "actual_immutable_write_bytes": 55007,
+          "actual_metadata_auth_bytes": 541817,
+          "optimistic_existing_payload_only": 46655,
+          "retained_archive_lookup_calls_by_phase": {
+            "frontier_readback:GET": {},
+            "frontier_readback:inspect": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 48
+            },
+            "frontier_readback:other": {},
+            "frontier_readback:query": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 48
+            },
+            "frontier_save:GET": {},
+            "frontier_save:interpret_batch": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 51
+            },
+            "frontier_save:other": {},
+            "frontier_save:semantic_job": {
+              "unassigned|_read_node/__getitem__/__contains__/_prepare_root_selection/_persist_manifest/_prepare_component_head": 5,
+              "unassigned|_read_node/__getitem__/_prepare_root_selection/_persist_manifest/_prepare_component_head/prepare_component_head": 5,
+              "unassigned|_read_node/__getitem__/get/prepare/_prepare_root_selection/_persist_manifest": 25,
+              "unassigned|_read_node/__getitem__/get/resolve/commit/call": 30,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/_prepare_root_selection": 18,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/_root_bytes": 36,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 14,
+              "unassigned|_read_node/expand/changed_keys/_prepare_root_selection/_persist_manifest/_prepare_component_head": 10,
+              "unassigned|load/changed/prepare/_prepare_root_selection/_persist_manifest/_prepare_component_head": 13
+            },
+            "frontier_save:state": {}
+          },
+          "retained_record_scenario_with_all_routing_free": 143544,
+          "unrelated": 0
+        },
+        {
+          "actual_file_syncs": 142,
+          "actual_immutable_write_bytes": 64212,
+          "actual_metadata_auth_bytes": 605328,
+          "optimistic_existing_payload_only": 46655,
+          "retained_archive_lookup_calls_by_phase": {
+            "frontier_readback:GET": {},
+            "frontier_readback:inspect": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 71
+            },
+            "frontier_readback:other": {},
+            "frontier_readback:query": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 71
+            },
+            "frontier_save:GET": {},
+            "frontier_save:interpret_batch": {
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 60
+            },
+            "frontier_save:other": {},
+            "frontier_save:semantic_job": {
+              "unassigned|_read_node/__getitem__/__contains__/_prepare_root_selection/_persist_manifest/_prepare_component_head": 5,
+              "unassigned|_read_node/__getitem__/_prepare_root_selection/_persist_manifest/_prepare_component_head/prepare_component_head": 5,
+              "unassigned|_read_node/__getitem__/get/prepare/_prepare_root_selection/_persist_manifest": 36,
+              "unassigned|_read_node/__getitem__/get/resolve/commit/call": 40,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/_prepare_root_selection": 20,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/_root_bytes": 40,
+              "unassigned|_read_node/__getitem__/get/resolve/read_committed/read_root": 20,
+              "unassigned|_read_node/expand/changed_keys/_prepare_root_selection/_persist_manifest/_prepare_component_head": 10,
+              "unassigned|load/changed/prepare/_prepare_root_selection/_persist_manifest/_prepare_component_head": 23
+            },
+            "frontier_save:state": {}
+          },
+          "retained_record_scenario_with_all_routing_free": 143552,
+          "unrelated": 64
+        }
+      ]
+    }
+  ],
+  "bounds_interpretation": {
+    "history": "Archive is independently retained. Current logical and exact root queries prove committed membership; new roots add first-logical and exact-physical mappings in one HEAD. Removing owner-local family layers cannot remove that participant. Owner count changes admission root history even where selected owner content is identical.",
+    "no_claim": "These subtractions are not current workflow timings, strict gate passes, cache/allocator improvements, or bytes moved to admission.",
+    "optimistic": "Free every metadata wrapper, index node, namespace path, participant reference and publication cost; retain only existing definition payload authentication. This is a conditional floor under the unchanged payload encoding, not an executable design or universal information-theoretic bound.",
+    "realistic_retention_scenario": "Free all page/run/empty index work but retain current selected record/leaf/header/input-index authentication, still excluding the new authoritative route, namespace proof and commit/archive costs. This is a generous cost scenario for consolidation, not a forecast or claim of feasibility.",
+    "write_limit": "Frozen counters retain real total write bytes/barriers and constructed counts but not a complete byte-attributed final new-object DAG. A numeric write-saving lower bound for the proposed bundle cannot be certified. Assuming one fsync or deleting every header/index write would hide retained archive and changed-payload durability work. No promised barrier saving."
+  },
+  "candidate": "Replace separately routed family/header/chunk participants with one canonical owner/region contribution, preserving independently owned current inputs and global ordered namespace/absence proofs; not copying their values as another authority.",
+  "decision": "Stop this localization branch. No implemented candidate is justified by the frozen graph for simultaneous lower fixed work and flat independent axes with the retained archive/namespace contracts. No runtime or gate change.",
+  "independent_bottleneck": {
+    "available_safe_mechanism": "Already implemented explicitly admitted immutable sealed native/media custody with restart/re-admission and executed-byte proof, under opt-in user-approved cohorts. This is not permission to silently pin a mutable project, change a default, reuse historical completion as current evidence or remove full verification.",
+    "in_scope_action": "No new independently evidenced safe structural reduction is identified. Do not repeat the rejected tool-metadata/watch work or add a session cache; preserve existing pinned/mutable comparisons and red gates.",
+    "measured_previous_normal": "117111680 mutable native-tool bytes across save and two independently current reads; 14638960 under writer lock. No new timing inherited as current benchmark.",
+    "safety_boundary": "Existing mutable contract revalidates actual loaded/executed bytes and alias source at each independent safety lifetime. Mapped in-place writes can leave device/inode/size/mtime/ctime unchanged. Previous test_restore_publication_guard controls are retained; no new metadata-only shortcut."
+  },
+  "native_engine_sha256": "a32ddc51abc581b03128adca533daac8ab2f2eee805b33be146121e05bb65d11",
+  "normal_frozen_source": {
+    "extra_trace": "Previously recorded 2ed221cb XML/full attribution only; no new normal profile or fixture run.",
+    "path": "tests/restore_workflow/keyed-route-attribution-2ed221cb.json",
+    "sha256": "ecbce29d7726ba98bf9bc80d83e882e50badd6830c3aac776145f1456de8f72e"
+  },
+  "process_accounting": {
+    "cheap_retained_invariant_tests": 3,
+    "cheap_seconds": 0.45,
+    "independent_rebuilds": 0,
+    "native_rebuilds": 0,
+    "new_media_admissions": 0,
+    "new_normal_profiles": 0,
+    "production_code_changes": 0,
+    "whole_suites": 0
+  },
+  "product_commit": "b00513020ec2e875fa1c7a44c27920750c1f1850",
+  "retained_archive": {
+    "actual_frozen_call_graph": "All nonzero lookup growth in disk-owner cohort is in RootSelection.resolve/read_committed or RootSelection.prepare/_prepare_root_selection, including the archive batch planner. No owner-local source/policy lookup source grows on this axis. Raw/code cohorts instead grow in source predecessor/prefix/label/proof routes; consolidation would affect a different subset.",
+    "calibration": [
+      {
+        "new_index_bytes": 5756,
+        "new_index_objects": 14,
+        "read_auth": 7480,
+        "unrelated_revisions": 0,
+        "write_auth": 12268
+      },
+      {
+        "new_index_bytes": 10413,
+        "new_index_objects": 20,
+        "read_auth": 20548,
+        "unrelated_revisions": 64,
+        "write_auth": 28009
+      }
+    ],
+    "calibration_limit": "Actual earlier isolated root-selection model, not decomposed current normal-cohort bytes. OwnerIndex source is byte-identical between that source and HEAD; RootSelection resolve/prepare unchanged (later additions transport receipt pins only). Do not add these numbers to current normal totals or claim a matched normal lower bound.",
+    "historical_calibration_receipt": "docs/validation/restore-committed-root-selection-v1.json",
+    "historical_calibration_sha256": "9f8ff5cc1e97a39f8fa5170a681c69283ff2d206d796f9f68f8116dc69fbeb86",
+    "historical_calibration_source": "70a76476c754cde3dd651237e45961a0406f3905",
+    "invariant_tests": {
+      "seconds": 0.45,
+      "tests": [
+        {
+          "name": "test_staged_root_and_staged_archive_are_not_commit_evidence",
+          "passed": true,
+          "seconds": 0.029
+        },
+        {
+          "name": "test_full_archive_generation_guard_prevents_aba_loss",
+          "passed": true,
+          "seconds": 0.056
+        },
+        {
+          "name": "test_non_lifo_logical_and_exact_frozen_selection_after_restart",
+          "passed": true,
+          "seconds": 0.121
+        }
+      ]
+    },
+    "reproduce": "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_root_selection_contract.py::test_staged_root_and_staged_archive_are_not_commit_evidence tests/test_root_selection_contract.py::test_full_archive_generation_guard_prevents_aba_loss tests/test_root_selection_contract.py::test_non_lifo_logical_and_exact_frozen_selection_after_restart -q --tb=short"
+  },
+  "schema": "restore-primary-participant-floor-v1",
+  "user_decision": "If exact flat total byte equality remains mandatory, a new primary publication/routing design must meet it including committed-root history, current namespace, writes and admission; this localized consolidation is insufficient. Alternatively a separately reviewed contract could distinguish bounded authenticated ancestry from unrelated-payload traversal while retaining absolute budgets. No relaxation is requested, approved or enacted here. Legacy-history decision stays pending and separate."
+}

@@ -54,6 +54,7 @@ int m68k_c_ir_tests(void);
 int m68k_c_policy_storage_tests(void);
 int m68k_c_simulator_tests(void);
 int m68k_c_render_plan_tests(void);
+int m68k_c_render_decision_tests(void);
 int m68k_c_source_package_tests(void);
 int m68k_c_diagnostics_tests(void);
 int m68k_c_platform_decompression_tests(void);

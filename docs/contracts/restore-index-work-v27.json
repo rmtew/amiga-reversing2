@@ -1,0 +1,20 @@
+{
+  "schema": "restore-index-work-v27",
+  "predecessor": "docs/contracts/restore-workflow-v26.json",
+  "authorization": "Richard selected Use a hard cap for index work, Dec 14 NZDT, Sentinel_ff9ea4fc33a881919d032b50b34ec167",
+  "scope": "Focused normal readonly nominal scalar-field-plus-comment save, durable completion and independently current source/outgoing references on raw and canonical disk; fixed touched dependency closure, independent code/owner/history growth.",
+  "numeric_authority": "tests.restore_workflow.index_budget.BUDGET",
+  "verdict": "tests.restore_workflow.index_budget.violations",
+  "normal_witness": "tests/test_restore_index_cap.py::test_normal_edit_current_views_obey_index_cap_and_payload_locality",
+  "required_negative_controls": [
+    "tests/test_restore_index_cap.py::test_real_excess_index_work_fails_even_without_unrelated_payload",
+    "tests/test_restore_index_cap.py::test_real_unrelated_payload_read_breaks_locality",
+    "tests/test_restore_index_cap.py::test_cap_is_not_an_automatic_pass"
+  ],
+  "required_axes": ["raw-code", "disk-code", "disk-owner", "history"],
+  "old_exact_equality": "Preserve existing tests/test_ordinary_keyed_frontier.py exact-total observations/assertions as separately named v26 diagnostics. A bounded v27 pass is never an exact-flat pass.",
+  "zero_payload_and_analysis": "No unrelated owned source/body consumption, whole owner materialization/build, discovery, decision-history read or replay; actual two-instruction dependency closure stays fixed. Index proof/committed-root work is charged to the hard budget, never reclassified as payload or hidden setup.",
+  "unchanged_gates": ["250ms foreground/usable", "absolute native allocation ceilings", "real dependency conflicts and useful disjoint progress", "exact inverse/reopen", "crash/mutation/corruption safety", "independent frozen assembled bytes"],
+  "release_rule": "This focused supplement does not recompute the v26 integrated score, waive remaining producers, or qualify migration/cutover. Main integrated runner remains separately pinned until the next authorized full qualification.",
+  "prohibitions": ["legacy-history policy change", "default or input authority switch", "merge or cutover", "private media or target publication", "cap derived by rounding measured failures", "runtime refusal of legitimate semantics merely to pass a resource witness"]
+}

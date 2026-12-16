@@ -1,0 +1,2460 @@
+{
+  "boundaries": "Draft/public fixtures only; no native build, integrated run, authority/default/main/target/private media/pilot/Pandora/merge change.",
+  "contract": {
+    "authority": "Existing immutable metadata roots plus mutable header and exact complete positive/negative/prefix read-set identity. Same checker, final consumed-file authentication and final locked publisher guard remain.",
+    "introduced_cost": "One exact publication subject identity and frozen read spec per call; immutable values once per distinct claim; linear probe across affected operation claims. Allocator totals/peak/cache misses not measured.",
+    "lifetime": "OperationFrame owns immutable proof values; no cross-request native handles or source output cache; close clears claims. Unsupported/unframed subjects use original derivation.",
+    "retirement": "Repeated checked_selection logical reconstruction for identical supported operation subjects replaced; unframed/unknown verification remains required, not a second writer."
+  },
+  "date": "2026-12-12",
+  "decision": "Retain exact operation-owned logical policy claim and filter-before-derivation. Strict metadata gate remains red. No facade cache or format adoption.",
+  "frozen_media_oracle": [
+    {
+      "all_media_bytes_exact": true,
+      "independently_assembled_owners": [
+        "main",
+        "overlay",
+        "palette"
+      ],
+      "seconds": 0.6808346549514681
+    }
+  ],
+  "native_sha256": "346382d53f785414add44b924c9db5d9e15769ca3f1958d26ee0b30b28670be4",
+  "parent": "49fae832bf76c50b0b8abfae65ef8b2d2c8c8d29",
+  "process_accounting": {
+    "candidate_policy_and_strict_seconds": 115.89,
+    "clock_rule": "Unprofiled matched checker/filter sequence within current runtime; not full parent-vs-candidate cold application. Heavy observer timing excluded. Source and media oracle once on final candidate; no per-edit full rebuild.",
+    "fixture_repairs": "Initial proof fixtures lacked admitted boundary and stopped before intended assertion; corrected before 9-to-27 red. First filter attempt used absent keyword; corrected to actual unnecessary global-open assertion. First timeline collection had syntax error; no run credit.",
+    "initial_strict_seconds": 57.08,
+    "integrated_runs": 0,
+    "native_builds": 0
+  },
+  "remaining_frontier": {
+    "decision": "A further exact-work fix needs a primary region contribution encoding/transaction shared by selected inputs, owned outputs and readback. Existing individually keyed global family routes/variable headers require unrelated ancestors and sibling/header bytes. Do not add per-prefix caches or re-adopt rejected geometry. Versioned canonical ownership bundle and typed-coordinate routing must beat absolute cold read/write/admission costs before adoption; this design is NOT implemented or qualified.",
+    "raw_and_disk_save_hash_growth_approx": {
+      "expressions": 2794,
+      "routing_unassigned_index": 15145,
+      "selections": 1400,
+      "source_globals/labels": 4190,
+      "source_globals/symbol_program": 6990
+    }
+  },
+  "reproduce": [
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_definition_policy_records.py tests/test_selected_native_inputs.py::test_selected_native_inputs_total_metadata_at_fixed_touch tests/test_selected_native_inputs.py::test_current_routing_shape_requires_new_ancestry_not_a_repeat_validation -q",
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_restore_save_timeline.py -k policy -q --junitxml=/tmp/policy-proof-timeline.xml",
+    "RESTORE_TIMELINE_WORK=1 PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest 'tests/test_restore_save_timeline.py::test_matched_pinned_live_and_cli_timeline[64-False-policy]' -q --junitxml=/tmp/policy-proof-work-final.xml",
+    "PYTHONPATH=. /workspace/amiga-reversing/.venv/bin/python -m pytest tests/test_scoped_publication_proof.py tests/test_restore_staged_publication.py tests/test_definition_policy_records.py tests/test_selected_native_inputs.py::test_selected_input_symbol_custody_is_not_warm_trust tests/test_accepted_call_boundary.py::test_normal_context_stale_call_conflict_and_import_refusals tests/test_restore_region_call_contracts.py::test_call_contract_frozen_exact_media_once -q -k 'not normal_keyed_policy_composes_unrelated_callable_without_resolve_retry' --junitxml=/tmp/policy-proof-safety-final.xml"
+  ],
+  "reproduce_expected_red": "First command preserves two strict-byte and two exact-parent callable-composition failures; other focused controls pass.",
+  "routing_boundary": {
+    "classification": "Intrinsic authenticated ancestor change, not repeated proof materialization. This control does not qualify end-to-end strict bytes.",
+    "lookup": "touch; unrelated touched_n keys",
+    "repeat_lookup_adds_objects": 0,
+    "rows": [
+      {
+        "bytes": 2215,
+        "unique_objects": 5,
+        "unrelated": 0
+      },
+      {
+        "bytes": 2913,
+        "unique_objects": 6,
+        "unrelated": 64
+      }
+    ],
+    "test": "tests/test_selected_native_inputs.py::test_current_routing_shape_requires_new_ancestry_not_a_repeat_validation"
+  },
+  "runs": {
+    "filter_red": {
+      "cases": [
+        {
+          "name": "test_declared_policy_reads_filter_before_global_identity_materialization",
+          "seconds": 5.024,
+          "status": "failed"
+        }
+      ],
+      "suite": {
+        "errors": "0",
+        "failures": "1",
+        "hostname": "14b8f66636d7",
+        "name": "pytest",
+        "skipped": "0",
+        "tests": "1",
+        "time": "5.354",
+        "timestamp": "2026-12-12T15:03:58.149629+00:00"
+      }
+    },
+    "final_safety": {
+      "cases": [
+        {
+          "name": "test_normal_save_inverse_derives_each_exact_publication_proof_once[0]",
+          "seconds": 4.037,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_save_inverse_derives_each_exact_publication_proof_once[64]",
+          "seconds": 10.038,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[write_set]",
+          "seconds": 3.389,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[new_reference]",
+          "seconds": 2.436,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[dependencies]",
+          "seconds": 2.587,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[absence]",
+          "seconds": 2.636,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[guard_inputs]",
+          "seconds": 2.451,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[owner]",
+          "seconds": 2.378,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[manifest]",
+          "seconds": 3.004,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[staged_access]",
+          "seconds": 2.543,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[object_frame]",
+          "seconds": 2.486,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[consumed]",
+          "seconds": 2.966,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_staged_proof_never_blesses_changed_inputs[original]",
+          "seconds": 3.044,
+          "status": "passed"
+        },
+        {
+          "name": "test_parent_move_after_staging_rederives_or_refuses_without_lost_note[False]",
+          "seconds": 2.522,
+          "status": "passed"
+        },
+        {
+          "name": "test_parent_move_after_staging_rederives_or_refuses_without_lost_note[True]",
+          "seconds": 2.83,
+          "status": "passed"
+        },
+        {
+          "name": "test_opaque_dependency_callback_keeps_locked_verification",
+          "seconds": 2.204,
+          "status": "passed"
+        },
+        {
+          "name": "test_paired_same_fixture_publication_work_and_timing[0]",
+          "seconds": 12.654,
+          "status": "passed"
+        },
+        {
+          "name": "test_paired_same_fixture_publication_work_and_timing[64]",
+          "seconds": 19.819,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_publication_owns_one_exact_object_read_write_set[0-False]",
+          "seconds": 2.85,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_publication_owns_one_exact_object_read_write_set[0-True]",
+          "seconds": 3.506,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_publication_owns_one_exact_object_read_write_set[64-False]",
+          "seconds": 8.456,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_publication_owns_one_exact_object_read_write_set[64-True]",
+          "seconds": 9.168,
+          "status": "passed"
+        },
+        {
+          "name": "test_publication_final_guard_rejects_late_same_size_object_mutation[consumed-False]",
+          "seconds": 2.742,
+          "status": "passed"
+        },
+        {
+          "name": "test_publication_final_guard_rejects_late_same_size_object_mutation[consumed-True]",
+          "seconds": 3.397,
+          "status": "passed"
+        },
+        {
+          "name": "test_publication_final_guard_rejects_late_same_size_object_mutation[written-False]",
+          "seconds": 2.668,
+          "status": "passed"
+        },
+        {
+          "name": "test_publication_final_guard_rejects_late_same_size_object_mutation[written-True]",
+          "seconds": 3.324,
+          "status": "passed"
+        },
+        {
+          "name": "test_constructed_publication_objects_decode_only_when_consumed",
+          "seconds": 0.006,
+          "status": "passed"
+        },
+        {
+          "name": "test_portable_review_notes_use_same_publication_ownership",
+          "seconds": 30.46,
+          "status": "passed"
+        },
+        {
+          "name": "test_constructed_read_set_requires_final_guard_and_complete_observer",
+          "seconds": 0.001,
+          "status": "passed"
+        },
+        {
+          "name": "test_restored_publication_observer_gates_real_native_disjoint_and_conflict",
+          "seconds": 5.401,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_metadata_syncs_are_staged_and_reused[False]",
+          "seconds": 10.111,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_metadata_syncs_are_staged_and_reused[True]",
+          "seconds": 10.819,
+          "status": "passed"
+        },
+        {
+          "name": "test_foreground_save_finishes_while_metadata_staging_is_held[False-False]",
+          "seconds": 2.868,
+          "status": "passed"
+        },
+        {
+          "name": "test_foreground_save_finishes_while_metadata_staging_is_held[False-True]",
+          "seconds": 3.392,
+          "status": "passed"
+        },
+        {
+          "name": "test_foreground_save_finishes_while_metadata_staging_is_held[True-False]",
+          "seconds": 3.151,
+          "status": "passed"
+        },
+        {
+          "name": "test_foreground_save_finishes_while_metadata_staging_is_held[True-True]",
+          "seconds": 3.732,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_reopen_detects_simulated_unsynced_child_loss[file_contents-False]",
+          "seconds": 4.977,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_reopen_detects_simulated_unsynced_child_loss[file_contents-True]",
+          "seconds": 6.536,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_reopen_detects_simulated_unsynced_child_loss[object_names-False]",
+          "seconds": 5.62,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_reopen_detects_simulated_unsynced_child_loss[object_names-True]",
+          "seconds": 6.703,
+          "status": "passed"
+        },
+        {
+          "name": "test_failed_child_name_barrier_cannot_publish_and_retry_rechecks_orphans[False]",
+          "seconds": 3.715,
+          "status": "passed"
+        },
+        {
+          "name": "test_failed_child_name_barrier_cannot_publish_and_retry_rechecks_orphans[True]",
+          "seconds": 4.12,
+          "status": "passed"
+        },
+        {
+          "name": "test_parent_root_drains_its_own_names_inside_different_owner_scope",
+          "seconds": 0.011,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_primary_policy_reads_bind_positive_and_absent_inputs[False]",
+          "seconds": 11.354,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_primary_policy_reads_bind_positive_and_absent_inputs[True]",
+          "seconds": 12.029,
+          "status": "passed"
+        },
+        {
+          "name": "test_existing_normal_migration_admits_policy_once_without_refreshing_proof[False]",
+          "seconds": 6.887,
+          "status": "passed"
+        },
+        {
+          "name": "test_existing_normal_migration_admits_policy_once_without_refreshing_proof[True]",
+          "seconds": 7.246,
+          "status": "passed"
+        },
+        {
+          "name": "test_register_identity_preserves_section_and_alias_integrity",
+          "seconds": 0.042,
+          "status": "passed"
+        },
+        {
+          "name": "test_frozen_export_authenticates_policy_even_after_borrowed_read",
+          "seconds": 0.4,
+          "status": "passed"
+        },
+        {
+          "name": "test_flat_historical_policy_uses_existing_metadata_migration",
+          "seconds": 0.607,
+          "status": "passed"
+        },
+        {
+          "name": "test_policy_claim_is_derived_once_per_exact_operation_subject[False]",
+          "seconds": 4.392,
+          "status": "passed"
+        },
+        {
+          "name": "test_policy_claim_is_derived_once_per_exact_operation_subject[True]",
+          "seconds": 4.584,
+          "status": "passed"
+        },
+        {
+          "name": "test_declared_policy_reads_filter_before_global_identity_materialization",
+          "seconds": 4.176,
+          "status": "passed"
+        },
+        {
+          "name": "test_selected_input_symbol_custody_is_not_warm_trust[False]",
+          "seconds": 6.132,
+          "status": "passed"
+        },
+        {
+          "name": "test_selected_input_symbol_custody_is_not_warm_trust[True]",
+          "seconds": 6.466,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_context_stale_call_conflict_and_import_refusals[False]",
+          "seconds": 7.394,
+          "status": "passed"
+        },
+        {
+          "name": "test_normal_context_stale_call_conflict_and_import_refusals[True]",
+          "seconds": 8.292,
+          "status": "passed"
+        },
+        {
+          "name": "test_call_contract_frozen_exact_media_once",
+          "seconds": 4.598,
+          "status": "passed"
+        }
+      ],
+      "suite": {
+        "errors": "0",
+        "failures": "0",
+        "hostname": "14b8f66636d7",
+        "name": "pytest",
+        "skipped": "0",
+        "tests": "58",
+        "time": "308.424",
+        "timestamp": "2026-12-12T15:13:26.611382+00:00"
+      }
+    },
+    "heavy_work": {
+      "cases": [
+        {
+          "name": "test_matched_pinned_live_and_cli_timeline[64-False-policy]",
+          "seconds": 45.41,
+          "status": "passed"
+        }
+      ],
+      "suite": {
+        "errors": "0",
+        "failures": "0",
+        "hostname": "14b8f66636d7",
+        "name": "pytest",
+        "skipped": "0",
+        "tests": "1",
+        "time": "45.885",
+        "timestamp": "2026-12-12T15:13:26.645843+00:00"
+      }
+    },
+    "intended_proof_red": {
+      "cases": [
+        {
+          "name": "test_policy_claim_is_derived_once_per_exact_operation_subject[False]",
+          "seconds": 4.751,
+          "status": "failed"
+        },
+        {
+          "name": "test_policy_claim_is_derived_once_per_exact_operation_subject[True]",
+          "seconds": 5.113,
+          "status": "failed"
+        }
+      ],
+      "suite": {
+        "errors": "0",
+        "failures": "2",
+        "hostname": "14b8f66636d7",
+        "name": "pytest",
+        "skipped": "0",
+        "tests": "2",
+        "time": "10.161",
+        "timestamp": "2026-12-12T15:00:08.644564+00:00"
+      }
+    },
+    "matched_clocks": {
+      "cases": [
+        {
+          "name": "test_matched_pinned_live_and_cli_timeline[0-False-policy]",
+          "seconds": 15.405,
+          "status": "passed"
+        },
+        {
+          "name": "test_matched_pinned_live_and_cli_timeline[0-True-policy]",
+          "seconds": 15.381,
+          "status": "passed"
+        },
+        {
+          "name": "test_matched_pinned_live_and_cli_timeline[64-False-policy]",
+          "seconds": 25.767,
+          "status": "passed"
+        },
+        {
+          "name": "test_matched_pinned_live_and_cli_timeline[64-True-policy]",
+          "seconds": 27.839,
+          "status": "passed"
+        }
+      ],
+      "suite": {
+        "errors": "0",
+        "failures": "0",
+        "hostname": "14b8f66636d7",
+        "name": "pytest",
+        "skipped": "0",
+        "tests": "4",
+        "time": "84.667",
+        "timestamp": "2026-12-12T15:10:29.468190+00:00"
+      }
+    },
+    "parent_composition": {
+      "cases": [
+        {
+          "name": "test_normal_keyed_policy_composes_unrelated_callable_without_resolve_retry[False]",
+          "seconds": 6.502,
+          "status": "failed"
+        },
+        {
+          "name": "test_normal_keyed_policy_composes_unrelated_callable_without_resolve_retry[True]",
+          "seconds": 6.538,
+          "status": "failed"
+        }
+      ],
+      "suite": {
+        "errors": "0",
+        "failures": "2",
+        "hostname": "14b8f66636d7",
+        "name": "pytest",
+        "skipped": "0",
+        "tests": "2",
+        "time": "13.384",
+        "timestamp": "2026-12-12T15:06:44.289413+00:00"
+      }
+    },
+    "routing_boundary": {
+      "cases": [
+        {
+          "name": "test_current_routing_shape_requires_new_ancestry_not_a_repeat_validation",
+          "seconds": 0.123,
+          "status": "passed"
+        }
+      ],
+      "suite": {
+        "errors": "0",
+        "failures": "0",
+        "hostname": "14b8f66636d7",
+        "name": "pytest",
+        "skipped": "0",
+        "tests": "1",
+        "time": "0.511",
+        "timestamp": "2026-12-12T15:09:46.434880+00:00"
+      }
+    },
+    "safety_proof": {
+      "cases": [
+        {
+          "name": "test_policy_claim_is_derived_once_per_exact_operation_subject[False]",
+          "seconds": 4.526,
+          "status": "passed"
+        },
+        {
+          "name": "test_policy_claim_is_derived_once_per_exact_operation_subject[True]",
+          "seconds": 4.904,
+          "status": "passed"
+        },
+        {
+          "name": "test_declared_policy_reads_filter_before_global_identity_materialization",
+          "seconds": 4.138,
+          "status": "passed"
+        }
+      ],
+      "suite": {
+        "errors": "0",
+        "failures": "0",
+        "hostname": "14b8f66636d7",
+        "name": "pytest",
+        "skipped": "0",
+        "tests": "3",
+        "time": "13.856",
+        "timestamp": "2026-12-12T15:07:41.761192+00:00"
+      }
+    }
+  },
+  "schema": "restore-policy-claim-receipt-v1",
+  "source_sha256": {
+    "amiga_reversing/tools/definition_policy_records.py": "a31e984dab539e45048f7099ac6d30d8823eea435779e6222b5b515946a6d7d8",
+    "amiga_reversing/tools/definition_resources.py": "7ca132cf6e46b31ad5c41a99a5fce3efa60c04c394d4513181f0ecb7bbac0f5c",
+    "amiga_reversing/tools/definition_type_scopes.py": "5c73270f53b1ad50d20f51eefe3ee20d00fbc7045cab98ea9f2e5e0823fe8a57",
+    "tests/restore_workflow/scope.py": "e4787a5f97fd74a662c6bc82053b107b9e7bdada326c6152ca98a5454a6587a7",
+    "tests/test_definition_policy_records.py": "0aa9dfb02eae2c0f4c104b07252bc3ed034652cebda4ad5573575ece14d6c4fe",
+    "tests/test_restore_save_timeline.py": "b2cfb0955e339675418c17185c668dff63b22f85ce741b063661c876a3822916",
+    "tests/test_selected_native_inputs.py": "8aa0b69af3562558dbd585386ea051ee6cff0abf2c04b19fcc8068cb302f2e61"
+  },
+  "status": {
+    "absolute_native_allocation": "red unchanged: native not modified or requalified",
+    "cold_cli_250ms": "red",
+    "live_250ms": "raw cohort medians below budget; sealed disk medians above; not full replacement qualification",
+    "preexisting_composition": "Two independent-callable tests conflict on source_routine_boundaries/0000001c in exact parent and candidate; not weakened or fixed.",
+    "strict_total_metadata": "red raw and disk at 0/64; hash/parse/constructed bytes unchanged"
+  },
+  "strict": {
+    "before": [
+      {
+        "disk": false,
+        "total": {
+          "constructed_object_bytes": 101290,
+          "index_node_lookups": 11482,
+          "object_hash_bytes": 911453,
+          "object_json_bytes_parsed": 458007
+        },
+        "unrelated_routines": 0
+      },
+      {
+        "disk": false,
+        "total": {
+          "constructed_object_bytes": 104809,
+          "index_node_lookups": 12658,
+          "object_hash_bytes": 956067,
+          "object_json_bytes_parsed": 482022
+        },
+        "unrelated_routines": 64
+      },
+      {
+        "disk": true,
+        "total": {
+          "constructed_object_bytes": 103669,
+          "index_node_lookups": 11863,
+          "object_hash_bytes": 1022409,
+          "object_json_bytes_parsed": 520333
+        },
+        "unrelated_routines": 0
+      },
+      {
+        "disk": true,
+        "total": {
+          "constructed_object_bytes": 107187,
+          "index_node_lookups": 13039,
+          "object_hash_bytes": 1067036,
+          "object_json_bytes_parsed": 544354
+        },
+        "unrelated_routines": 64
+      }
+    ],
+    "candidate": [
+      {
+        "disk": false,
+        "total": {
+          "constructed_object_bytes": 101290,
+          "index_node_lookups": 9308,
+          "object_hash_bytes": 911453,
+          "object_json_bytes_parsed": 458007
+        },
+        "unrelated_routines": 0
+      },
+      {
+        "disk": false,
+        "total": {
+          "constructed_object_bytes": 104809,
+          "index_node_lookups": 10134,
+          "object_hash_bytes": 956067,
+          "object_json_bytes_parsed": 482022
+        },
+        "unrelated_routines": 64
+      },
+      {
+        "disk": true,
+        "total": {
+          "constructed_object_bytes": 103669,
+          "index_node_lookups": 9689,
+          "object_hash_bytes": 1022409,
+          "object_json_bytes_parsed": 520333
+        },
+        "unrelated_routines": 0
+      },
+      {
+        "disk": true,
+        "total": {
+          "constructed_object_bytes": 107187,
+          "index_node_lookups": 10515,
+          "object_hash_bytes": 1067036,
+          "object_json_bytes_parsed": 544354
+        },
+        "unrelated_routines": 64
+      }
+    ]
+  },
+  "timelines": [
+    {
+      "authority_admission_seconds": 0.4006754370057024,
+      "control": "Prior checked selection and expand-before-filter dependency sequence inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.",
+      "disk": false,
+      "exact_reopen_inverse_and_package": true,
+      "first_authenticated_access_seconds": 0.055910765018779784,
+      "first_use": [
+        {
+          "durable_observed_seconds": 0.5642222590395249,
+          "foreground_seconds": 0.2472583810449578,
+          "mode": "borrowed",
+          "transport": "cli",
+          "usable_seconds": 0.7379570290213451
+        },
+        {
+          "durable_observed_seconds": 0.24565728299785405,
+          "foreground_seconds": 0.03216014296049252,
+          "mode": "borrowed",
+          "transport": "session",
+          "usable_seconds": 0.2719766349764541
+        }
+      ],
+      "mode_order": [
+        "expanded",
+        "borrowed"
+      ],
+      "observer_active": false,
+      "samples": [
+        {
+          "durable_observed_seconds": {
+            "max_ms": 450.562,
+            "median_ms": 397.519,
+            "milliseconds": [
+              397.519,
+              450.562,
+              365.273
+            ],
+            "min_ms": 365.273
+          },
+          "foreground_seconds": {
+            "max_ms": 207.314,
+            "median_ms": 181.945,
+            "milliseconds": [
+              181.945,
+              207.314,
+              176.025
+            ],
+            "min_ms": 176.025
+          },
+          "mode": "expanded",
+          "transport": "cli",
+          "usable_seconds": {
+            "max_ms": 830.233,
+            "median_ms": 583.896,
+            "milliseconds": [
+              583.896,
+              830.233,
+              534.718
+            ],
+            "min_ms": 534.718
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 465.017,
+            "median_ms": 460.247,
+            "milliseconds": [
+              465.017,
+              460.247,
+              383.907
+            ],
+            "min_ms": 383.907
+          },
+          "foreground_seconds": {
+            "max_ms": 266.463,
+            "median_ms": 232.705,
+            "milliseconds": [
+              266.463,
+              232.705,
+              183.047
+            ],
+            "min_ms": 183.047
+          },
+          "mode": "borrowed",
+          "transport": "cli",
+          "usable_seconds": {
+            "max_ms": 711.968,
+            "median_ms": 622.173,
+            "milliseconds": [
+              711.968,
+              622.173,
+              567.26
+            ],
+            "min_ms": 567.26
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 210.612,
+            "median_ms": 207.892,
+            "milliseconds": [
+              210.612,
+              207.892,
+              207.435
+            ],
+            "min_ms": 207.435
+          },
+          "foreground_seconds": {
+            "max_ms": 30.431,
+            "median_ms": 28.999,
+            "milliseconds": [
+              30.431,
+              28.999,
+              27.677
+            ],
+            "min_ms": 27.677
+          },
+          "mode": "expanded",
+          "transport": "session",
+          "usable_seconds": {
+            "max_ms": 240.555,
+            "median_ms": 233.726,
+            "milliseconds": [
+              240.555,
+              231.833,
+              233.726
+            ],
+            "min_ms": 231.833
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 206.042,
+            "median_ms": 203.479,
+            "milliseconds": [
+              191.593,
+              203.479,
+              206.042
+            ],
+            "min_ms": 191.593
+          },
+          "foreground_seconds": {
+            "max_ms": 33.426,
+            "median_ms": 32.483,
+            "milliseconds": [
+              26.319,
+              33.426,
+              32.483
+            ],
+            "min_ms": 26.319
+          },
+          "mode": "borrowed",
+          "transport": "session",
+          "usable_seconds": {
+            "max_ms": 229.757,
+            "median_ms": 226.878,
+            "milliseconds": [
+              217.357,
+              226.878,
+              229.757
+            ],
+            "min_ms": 217.357
+          }
+        }
+      ],
+      "session_startup_seconds": 1.095752262044698,
+      "unrelated_routines": 0
+    },
+    {
+      "authority_admission_seconds": 0.2781991069787182,
+      "control": "Prior checked selection and expand-before-filter dependency sequence inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.",
+      "disk": true,
+      "exact_reopen_inverse_and_package": true,
+      "first_authenticated_access_seconds": 0.019479405018500984,
+      "first_use": [
+        {
+          "durable_observed_seconds": 0.5356584510300308,
+          "foreground_seconds": 0.20202055800473318,
+          "mode": "borrowed",
+          "transport": "cli",
+          "usable_seconds": 0.8034624850261025
+        },
+        {
+          "durable_observed_seconds": 0.2351923100068234,
+          "foreground_seconds": 0.0549281450221315,
+          "mode": "borrowed",
+          "transport": "session",
+          "usable_seconds": 0.268277199997101
+        }
+      ],
+      "mode_order": [
+        "expanded",
+        "borrowed"
+      ],
+      "observer_active": false,
+      "samples": [
+        {
+          "durable_observed_seconds": {
+            "max_ms": 435.854,
+            "median_ms": 399.761,
+            "milliseconds": [
+              435.854,
+              399.209,
+              399.761
+            ],
+            "min_ms": 399.209
+          },
+          "foreground_seconds": {
+            "max_ms": 228.638,
+            "median_ms": 207.307,
+            "milliseconds": [
+              228.638,
+              207.307,
+              201.929
+            ],
+            "min_ms": 201.929
+          },
+          "mode": "expanded",
+          "transport": "cli",
+          "usable_seconds": {
+            "max_ms": 647.389,
+            "median_ms": 604.477,
+            "milliseconds": [
+              647.389,
+              597.008,
+              604.477
+            ],
+            "min_ms": 597.008
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 469.728,
+            "median_ms": 404.865,
+            "milliseconds": [
+              388.898,
+              404.865,
+              469.728
+            ],
+            "min_ms": 388.898
+          },
+          "foreground_seconds": {
+            "max_ms": 236.445,
+            "median_ms": 207.771,
+            "milliseconds": [
+              200.825,
+              236.445,
+              207.771
+            ],
+            "min_ms": 200.825
+          },
+          "mode": "borrowed",
+          "transport": "cli",
+          "usable_seconds": {
+            "max_ms": 667.638,
+            "median_ms": 645.977,
+            "milliseconds": [
+              645.977,
+              615.261,
+              667.638
+            ],
+            "min_ms": 615.261
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 303.61,
+            "median_ms": 271.864,
+            "milliseconds": [
+              303.61,
+              233.252,
+              271.864
+            ],
+            "min_ms": 233.252
+          },
+          "foreground_seconds": {
+            "max_ms": 47.845,
+            "median_ms": 47.732,
+            "milliseconds": [
+              47.845,
+              43.989,
+              47.732
+            ],
+            "min_ms": 43.989
+          },
+          "mode": "expanded",
+          "transport": "session",
+          "usable_seconds": {
+            "max_ms": 345.385,
+            "median_ms": 311.393,
+            "milliseconds": [
+              345.385,
+              269.367,
+              311.393
+            ],
+            "min_ms": 269.367
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 244.047,
+            "median_ms": 239.099,
+            "milliseconds": [
+              220.33,
+              239.099,
+              244.047
+            ],
+            "min_ms": 220.33
+          },
+          "foreground_seconds": {
+            "max_ms": 49.422,
+            "median_ms": 45.061,
+            "milliseconds": [
+              45.061,
+              44.063,
+              49.422
+            ],
+            "min_ms": 44.063
+          },
+          "mode": "borrowed",
+          "transport": "session",
+          "usable_seconds": {
+            "max_ms": 279.657,
+            "median_ms": 279.513,
+            "milliseconds": [
+              261.576,
+              279.657,
+              279.513
+            ],
+            "min_ms": 261.576
+          }
+        }
+      ],
+      "session_startup_seconds": 0.9160494519746862,
+      "unrelated_routines": 0
+    },
+    {
+      "authority_admission_seconds": 0.29057765600737184,
+      "control": "Prior checked selection and expand-before-filter dependency sequence inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.",
+      "disk": false,
+      "exact_reopen_inverse_and_package": true,
+      "first_authenticated_access_seconds": 0.022784049971960485,
+      "first_use": [
+        {
+          "durable_observed_seconds": 0.487785528996028,
+          "foreground_seconds": 0.226086454000324,
+          "mode": "borrowed",
+          "transport": "cli",
+          "usable_seconds": 0.6612622220418416
+        },
+        {
+          "durable_observed_seconds": 0.23600999201880768,
+          "foreground_seconds": 0.09155802201712504,
+          "mode": "borrowed",
+          "transport": "session",
+          "usable_seconds": 0.2695730630075559
+        }
+      ],
+      "mode_order": [
+        "borrowed",
+        "expanded"
+      ],
+      "observer_active": false,
+      "samples": [
+        {
+          "durable_observed_seconds": {
+            "max_ms": 418.916,
+            "median_ms": 413.221,
+            "milliseconds": [
+              413.221,
+              392.395,
+              418.916
+            ],
+            "min_ms": 392.395
+          },
+          "foreground_seconds": {
+            "max_ms": 214.615,
+            "median_ms": 187.574,
+            "milliseconds": [
+              214.615,
+              178.924,
+              187.574
+            ],
+            "min_ms": 178.924
+          },
+          "mode": "expanded",
+          "transport": "cli",
+          "usable_seconds": {
+            "max_ms": 594.102,
+            "median_ms": 580.126,
+            "milliseconds": [
+              580.126,
+              572.247,
+              594.102
+            ],
+            "min_ms": 572.247
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 401.192,
+            "median_ms": 391.093,
+            "milliseconds": [
+              348.641,
+              391.093,
+              401.192
+            ],
+            "min_ms": 348.641
+          },
+          "foreground_seconds": {
+            "max_ms": 199.245,
+            "median_ms": 194.498,
+            "milliseconds": [
+              194.498,
+              199.245,
+              184.948
+            ],
+            "min_ms": 184.948
+          },
+          "mode": "borrowed",
+          "transport": "cli",
+          "usable_seconds": {
+            "max_ms": 651.732,
+            "median_ms": 578.221,
+            "milliseconds": [
+              512.155,
+              578.221,
+              651.732
+            ],
+            "min_ms": 512.155
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 221.534,
+            "median_ms": 220.047,
+            "milliseconds": [
+              221.534,
+              220.047,
+              208.161
+            ],
+            "min_ms": 208.161
+          },
+          "foreground_seconds": {
+            "max_ms": 45.361,
+            "median_ms": 40.755,
+            "milliseconds": [
+              38.774,
+              45.361,
+              40.755
+            ],
+            "min_ms": 38.774
+          },
+          "mode": "expanded",
+          "transport": "session",
+          "usable_seconds": {
+            "max_ms": 257.516,
+            "median_ms": 247.373,
+            "milliseconds": [
+              257.516,
+              247.373,
+              237.994
+            ],
+            "min_ms": 237.994
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 199.043,
+            "median_ms": 197.884,
+            "milliseconds": [
+              196.04,
+              199.043,
+              197.884
+            ],
+            "min_ms": 196.04
+          },
+          "foreground_seconds": {
+            "max_ms": 43.442,
+            "median_ms": 38.076,
+            "milliseconds": [
+              38.076,
+              36.97,
+              43.442
+            ],
+            "min_ms": 36.97
+          },
+          "mode": "borrowed",
+          "transport": "session",
+          "usable_seconds": {
+            "max_ms": 241.021,
+            "median_ms": 228.361,
+            "milliseconds": [
+              224.498,
+              228.361,
+              241.021
+            ],
+            "min_ms": 224.498
+          }
+        }
+      ],
+      "session_startup_seconds": 0.9537681110086851,
+      "unrelated_routines": 64
+    },
+    {
+      "authority_admission_seconds": 0.37286051199771464,
+      "control": "Prior checked selection and expand-before-filter dependency sequence inside current runtime; admission/cold cost is separate. No prior whole-application latency claim.",
+      "disk": true,
+      "exact_reopen_inverse_and_package": true,
+      "first_authenticated_access_seconds": 0.017606787965632975,
+      "first_use": [
+        {
+          "durable_observed_seconds": 0.5226676129968837,
+          "foreground_seconds": 0.20484135701553896,
+          "mode": "borrowed",
+          "transport": "cli",
+          "usable_seconds": 0.7075549900182523
+        },
+        {
+          "durable_observed_seconds": 0.21896301803644747,
+          "foreground_seconds": 0.04889712104341015,
+          "mode": "borrowed",
+          "transport": "session",
+          "usable_seconds": 0.25339617900317535
+        }
+      ],
+      "mode_order": [
+        "borrowed",
+        "expanded"
+      ],
+      "observer_active": false,
+      "samples": [
+        {
+          "durable_observed_seconds": {
+            "max_ms": 498.535,
+            "median_ms": 452.856,
+            "milliseconds": [
+              452.856,
+              498.535,
+              419.98
+            ],
+            "min_ms": 419.98
+          },
+          "foreground_seconds": {
+            "max_ms": 279.274,
+            "median_ms": 193.488,
+            "milliseconds": [
+              193.123,
+              279.274,
+              193.488
+            ],
+            "min_ms": 193.123
+          },
+          "mode": "expanded",
+          "transport": "cli",
+          "usable_seconds": {
+            "max_ms": 695.23,
+            "median_ms": 640.213,
+            "milliseconds": [
+              640.213,
+              695.23,
+              630.942
+            ],
+            "min_ms": 630.942
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 468.517,
+            "median_ms": 462.87,
+            "milliseconds": [
+              462.87,
+              468.517,
+              416.633
+            ],
+            "min_ms": 416.633
+          },
+          "foreground_seconds": {
+            "max_ms": 276.367,
+            "median_ms": 238.498,
+            "milliseconds": [
+              238.498,
+              276.367,
+              201.927
+            ],
+            "min_ms": 201.927
+          },
+          "mode": "borrowed",
+          "transport": "cli",
+          "usable_seconds": {
+            "max_ms": 671.244,
+            "median_ms": 661.345,
+            "milliseconds": [
+              661.345,
+              671.244,
+              604.55
+            ],
+            "min_ms": 604.55
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 291.058,
+            "median_ms": 281.204,
+            "milliseconds": [
+              281.204,
+              291.058,
+              242.703
+            ],
+            "min_ms": 242.703
+          },
+          "foreground_seconds": {
+            "max_ms": 44.24,
+            "median_ms": 39.654,
+            "milliseconds": [
+              39.654,
+              37.731,
+              44.24
+            ],
+            "min_ms": 37.731
+          },
+          "mode": "expanded",
+          "transport": "session",
+          "usable_seconds": {
+            "max_ms": 346.179,
+            "median_ms": 315.699,
+            "milliseconds": [
+              315.699,
+              346.179,
+              281.286
+            ],
+            "min_ms": 281.286
+          }
+        },
+        {
+          "durable_observed_seconds": {
+            "max_ms": 281.512,
+            "median_ms": 232.83,
+            "milliseconds": [
+              209.969,
+              232.83,
+              281.512
+            ],
+            "min_ms": 209.969
+          },
+          "foreground_seconds": {
+            "max_ms": 62.022,
+            "median_ms": 41.636,
+            "milliseconds": [
+              41.636,
+              39.835,
+              62.022
+            ],
+            "min_ms": 39.835
+          },
+          "mode": "borrowed",
+          "transport": "session",
+          "usable_seconds": {
+            "max_ms": 322.624,
+            "median_ms": 272.158,
+            "milliseconds": [
+              253.386,
+              272.158,
+              322.624
+            ],
+            "min_ms": 253.386
+          }
+        }
+      ],
+      "session_startup_seconds": 0.8822382729849778,
+      "unrelated_routines": 64
+    }
+  ],
+  "work_not_latency": [
+    {
+      "iteration": 0,
+      "mode": "borrowed",
+      "phases": {
+        "full_request_workflow:inspect": {
+          "canonical_serialization_calls": 3,
+          "canonical_serialized_bytes": 3450,
+          "component_root_auth_bytes": 7368,
+          "component_view_constructions": 3,
+          "current_snapshot_constructions": 3,
+          "current_subject_requests": 3,
+          "definition_object_hash_bytes": 40702,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 204560,
+          "index_node_lookups": 551,
+          "index_page_owned_capacity_bytes": 62675,
+          "index_page_payload_allocations": 115,
+          "index_page_payload_bytes": 58880,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 245262,
+          "object_json_bytes_parsed": 90722,
+          "object_json_parse_calls": 211,
+          "original_input_auth_bytes": 1716,
+          "phase_entries": 3,
+          "protocol_only_requests": 0,
+          "resource_evictions": 2,
+          "route_elapsed_seconds": 0.0721228460315615,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 15,
+          "stdlib_json_parse_bytes": 102398,
+          "stdlib_json_parse_calls": 226,
+          "stdlib_json_serialization_calls": 3,
+          "stdlib_json_serialized_bytes": 3450,
+          "tool_binding_check_seconds": 0.00035349500831216574,
+          "tool_binding_checks": 3,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:interpret_batch": {
+          "canonical_serialization_calls": 1,
+          "canonical_serialized_bytes": 1150,
+          "component_root_auth_bytes": 2456,
+          "component_view_constructions": 1,
+          "current_snapshot_constructions": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 13652,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 69292,
+          "index_node_lookups": 196,
+          "index_page_owned_capacity_bytes": 21255,
+          "index_page_payload_allocations": 39,
+          "index_page_payload_bytes": 19968,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 82944,
+          "object_json_bytes_parsed": 30750,
+          "object_json_parse_calls": 71,
+          "original_input_auth_bytes": 572,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 0.16452408401528373,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 5,
+          "stdlib_json_parse_bytes": 34938,
+          "stdlib_json_parse_calls": 77,
+          "stdlib_json_serialization_calls": 1,
+          "stdlib_json_serialized_bytes": 1150,
+          "tool_binding_check_seconds": 0.0027719869976863265,
+          "tool_binding_checks": 1,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:other": {
+          "stdlib_json_parse_bytes": 3644,
+          "stdlib_json_parse_calls": 5,
+          "stdlib_json_serialization_calls": 5,
+          "stdlib_json_serialized_bytes": 142290
+        },
+        "full_request_workflow:semantic_job": {
+          "accepted_policy_row_loads": 40,
+          "canonical_serialization_calls": 280,
+          "canonical_serialization_calls_under_lock": 3,
+          "canonical_serialized_bytes": 276974,
+          "canonical_serialized_bytes_under_lock": 3528,
+          "comment_code_auth_bytes": 11486,
+          "comment_code_auth_bytes_under_lock": 5743,
+          "component_root_auth_bytes": 2456,
+          "component_root_auth_bytes_under_lock": 2456,
+          "constructed_object_bindings": 160,
+          "constructed_object_bytes": 109317,
+          "current_snapshot_constructions": 2,
+          "current_snapshot_constructions_under_lock": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 196850,
+          "definition_object_hash_bytes_under_lock": 130450,
+          "exclusive_lock_held_seconds": 0.1497103639994748,
+          "exclusive_lock_wait_seconds": 0.0001351680257357657,
+          "historical_job_requests": 0,
+          "image_hash_bytes": 0,
+          "image_hash_bytes_under_lock": 0,
+          "image_read_bytes": 0,
+          "image_read_bytes_under_lock": 0,
+          "index_keys_enumerated": 2,
+          "index_metadata_hash_bytes": 366970,
+          "index_metadata_hash_bytes_under_lock": 210399,
+          "index_node_lookups": 9301,
+          "index_page_owned_capacity_bytes": 112815,
+          "index_page_payload_allocations": 207,
+          "index_page_payload_bytes": 105984,
+          "index_put_attempts": 118,
+          "index_serialized_bytes": 47706,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 481,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 3323849,
+          "native_image_admission_read_bytes": 0,
+          "native_image_admission_read_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 0,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes": 563820,
+          "object_hash_bytes_under_lock": 340849,
+          "object_json_bytes_parsed": 189728,
+          "object_json_parse_calls": 552,
+          "original_input_auth_bytes": 572,
+          "original_input_auth_bytes_under_lock": 572,
+          "owner_metadata_serialized_bytes": 6164,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 1.1666114049730822,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_media_read_bytes_under_lock": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_auth_read_bytes_under_lock": 0,
+          "sealed_native_guard_checks": 5,
+          "sealed_native_guard_checks_under_lock": 2,
+          "stdlib_json_parse_bytes": 286562,
+          "stdlib_json_parse_bytes_under_lock": 1228,
+          "stdlib_json_parse_calls": 591,
+          "stdlib_json_parse_calls_under_lock": 1,
+          "stdlib_json_serialization_calls": 286,
+          "stdlib_json_serialization_calls_under_lock": 3,
+          "stdlib_json_serialized_bytes": 284927,
+          "stdlib_json_serialized_bytes_under_lock": 3528,
+          "tool_binding_check_seconds": 0.00040247204015031457,
+          "tool_binding_check_seconds_under_lock": 0.00040247204015031457,
+          "tool_binding_checks": 1,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "full_request_workflow:state": {
+          "current_subject_requests": 0,
+          "historical_job_requests": 1,
+          "image_read_bytes": 0,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 1.01832888397621,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 0
+        }
+      }
+    },
+    {
+      "iteration": 0,
+      "mode": "expanded",
+      "phases": {
+        "full_request_workflow:inspect": {
+          "canonical_serialization_calls": 3,
+          "canonical_serialized_bytes": 3450,
+          "component_root_auth_bytes": 7368,
+          "component_view_constructions": 3,
+          "current_snapshot_constructions": 3,
+          "current_subject_requests": 3,
+          "definition_object_hash_bytes": 40702,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 204560,
+          "index_node_lookups": 551,
+          "index_page_owned_capacity_bytes": 62675,
+          "index_page_payload_allocations": 115,
+          "index_page_payload_bytes": 58880,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 245262,
+          "object_json_bytes_parsed": 90722,
+          "object_json_parse_calls": 211,
+          "original_input_auth_bytes": 1716,
+          "phase_entries": 3,
+          "protocol_only_requests": 0,
+          "resource_evictions": 2,
+          "route_elapsed_seconds": 0.07406521099619567,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 15,
+          "stdlib_json_parse_bytes": 102398,
+          "stdlib_json_parse_calls": 226,
+          "stdlib_json_serialization_calls": 3,
+          "stdlib_json_serialized_bytes": 3450,
+          "tool_binding_check_seconds": 0.000577215978410095,
+          "tool_binding_checks": 3,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:interpret_batch": {
+          "canonical_serialization_calls": 1,
+          "canonical_serialized_bytes": 1150,
+          "component_root_auth_bytes": 2456,
+          "component_view_constructions": 1,
+          "current_snapshot_constructions": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 13652,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 69292,
+          "index_node_lookups": 196,
+          "index_page_owned_capacity_bytes": 21255,
+          "index_page_payload_allocations": 39,
+          "index_page_payload_bytes": 19968,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 82944,
+          "object_json_bytes_parsed": 30750,
+          "object_json_parse_calls": 71,
+          "original_input_auth_bytes": 572,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 0.1203433140181005,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 5,
+          "stdlib_json_parse_bytes": 34938,
+          "stdlib_json_parse_calls": 77,
+          "stdlib_json_serialization_calls": 1,
+          "stdlib_json_serialized_bytes": 1150,
+          "tool_binding_check_seconds": 0.00032961502438411117,
+          "tool_binding_checks": 1,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:other": {
+          "stdlib_json_parse_bytes": 3644,
+          "stdlib_json_parse_calls": 5,
+          "stdlib_json_serialization_calls": 5,
+          "stdlib_json_serialized_bytes": 142289
+        },
+        "full_request_workflow:semantic_job": {
+          "accepted_policy_row_loads": 72,
+          "canonical_serialization_calls": 292,
+          "canonical_serialization_calls_under_lock": 3,
+          "canonical_serialized_bytes": 280482,
+          "canonical_serialized_bytes_under_lock": 3528,
+          "comment_code_auth_bytes": 11486,
+          "comment_code_auth_bytes_under_lock": 5743,
+          "component_root_auth_bytes": 2456,
+          "component_root_auth_bytes_under_lock": 2456,
+          "constructed_object_bindings": 160,
+          "constructed_object_bytes": 109317,
+          "current_snapshot_constructions": 2,
+          "current_snapshot_constructions_under_lock": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 196850,
+          "definition_object_hash_bytes_under_lock": 130450,
+          "exclusive_lock_held_seconds": 0.18390105396974832,
+          "exclusive_lock_wait_seconds": 0.0003569880500435829,
+          "historical_job_requests": 0,
+          "image_hash_bytes": 0,
+          "image_hash_bytes_under_lock": 0,
+          "image_read_bytes": 0,
+          "image_read_bytes_under_lock": 0,
+          "index_keys_enumerated": 2,
+          "index_metadata_hash_bytes": 366970,
+          "index_metadata_hash_bytes_under_lock": 210399,
+          "index_node_lookups": 11825,
+          "index_page_owned_capacity_bytes": 112815,
+          "index_page_payload_allocations": 207,
+          "index_page_payload_bytes": 105984,
+          "index_put_attempts": 118,
+          "index_serialized_bytes": 47706,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 481,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 3323849,
+          "native_image_admission_read_bytes": 0,
+          "native_image_admission_read_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 0,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes": 563820,
+          "object_hash_bytes_under_lock": 340849,
+          "object_json_bytes_parsed": 189728,
+          "object_json_parse_calls": 552,
+          "original_input_auth_bytes": 572,
+          "original_input_auth_bytes_under_lock": 572,
+          "owner_metadata_serialized_bytes": 6164,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 1.1263509229756892,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_media_read_bytes_under_lock": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_auth_read_bytes_under_lock": 0,
+          "sealed_native_guard_checks": 5,
+          "sealed_native_guard_checks_under_lock": 2,
+          "stdlib_json_parse_bytes": 286562,
+          "stdlib_json_parse_bytes_under_lock": 1228,
+          "stdlib_json_parse_calls": 591,
+          "stdlib_json_parse_calls_under_lock": 1,
+          "stdlib_json_serialization_calls": 298,
+          "stdlib_json_serialization_calls_under_lock": 3,
+          "stdlib_json_serialized_bytes": 288435,
+          "stdlib_json_serialized_bytes_under_lock": 3528,
+          "tool_binding_check_seconds": 0.0002774389577098191,
+          "tool_binding_check_seconds_under_lock": 0.0002774389577098191,
+          "tool_binding_checks": 1,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "full_request_workflow:state": {
+          "current_subject_requests": 0,
+          "historical_job_requests": 1,
+          "image_read_bytes": 0,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 1.0111027010134421,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 0
+        }
+      }
+    },
+    {
+      "iteration": 1,
+      "mode": "borrowed",
+      "phases": {
+        "full_request_workflow:inspect": {
+          "canonical_serialization_calls": 3,
+          "canonical_serialized_bytes": 3450,
+          "component_root_auth_bytes": 7368,
+          "component_view_constructions": 3,
+          "current_snapshot_constructions": 3,
+          "current_subject_requests": 3,
+          "definition_object_hash_bytes": 40702,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 204560,
+          "index_node_lookups": 551,
+          "index_page_owned_capacity_bytes": 62675,
+          "index_page_payload_allocations": 115,
+          "index_page_payload_bytes": 58880,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 245262,
+          "object_json_bytes_parsed": 90722,
+          "object_json_parse_calls": 211,
+          "original_input_auth_bytes": 1716,
+          "phase_entries": 3,
+          "protocol_only_requests": 0,
+          "resource_evictions": 2,
+          "route_elapsed_seconds": 0.06058729696087539,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 15,
+          "stdlib_json_parse_bytes": 102398,
+          "stdlib_json_parse_calls": 226,
+          "stdlib_json_serialization_calls": 3,
+          "stdlib_json_serialized_bytes": 3450,
+          "tool_binding_check_seconds": 0.00031591998413205147,
+          "tool_binding_checks": 3,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:interpret_batch": {
+          "canonical_serialization_calls": 1,
+          "canonical_serialized_bytes": 1150,
+          "component_root_auth_bytes": 2456,
+          "component_view_constructions": 1,
+          "current_snapshot_constructions": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 13652,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 69292,
+          "index_node_lookups": 196,
+          "index_page_owned_capacity_bytes": 21255,
+          "index_page_payload_allocations": 39,
+          "index_page_payload_bytes": 19968,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 82944,
+          "object_json_bytes_parsed": 30750,
+          "object_json_parse_calls": 71,
+          "original_input_auth_bytes": 572,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 0.11479768599383533,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 5,
+          "stdlib_json_parse_bytes": 34938,
+          "stdlib_json_parse_calls": 77,
+          "stdlib_json_serialization_calls": 1,
+          "stdlib_json_serialized_bytes": 1150,
+          "tool_binding_check_seconds": 0.0009471789817325771,
+          "tool_binding_checks": 1,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:other": {
+          "stdlib_json_parse_bytes": 3644,
+          "stdlib_json_parse_calls": 5,
+          "stdlib_json_serialization_calls": 5,
+          "stdlib_json_serialized_bytes": 142290
+        },
+        "full_request_workflow:semantic_job": {
+          "accepted_policy_row_loads": 40,
+          "canonical_serialization_calls": 280,
+          "canonical_serialization_calls_under_lock": 3,
+          "canonical_serialized_bytes": 276974,
+          "canonical_serialized_bytes_under_lock": 3528,
+          "comment_code_auth_bytes": 11486,
+          "comment_code_auth_bytes_under_lock": 5743,
+          "component_root_auth_bytes": 2456,
+          "component_root_auth_bytes_under_lock": 2456,
+          "constructed_object_bindings": 160,
+          "constructed_object_bytes": 109317,
+          "current_snapshot_constructions": 2,
+          "current_snapshot_constructions_under_lock": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 196850,
+          "definition_object_hash_bytes_under_lock": 130450,
+          "exclusive_lock_held_seconds": 0.1655698079848662,
+          "exclusive_lock_wait_seconds": 0.00010146800195798278,
+          "historical_job_requests": 0,
+          "image_hash_bytes": 0,
+          "image_hash_bytes_under_lock": 0,
+          "image_read_bytes": 0,
+          "image_read_bytes_under_lock": 0,
+          "index_keys_enumerated": 2,
+          "index_metadata_hash_bytes": 366970,
+          "index_metadata_hash_bytes_under_lock": 210399,
+          "index_node_lookups": 9301,
+          "index_page_owned_capacity_bytes": 112815,
+          "index_page_payload_allocations": 207,
+          "index_page_payload_bytes": 105984,
+          "index_put_attempts": 118,
+          "index_serialized_bytes": 47706,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 481,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 3323849,
+          "native_image_admission_read_bytes": 0,
+          "native_image_admission_read_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 0,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes": 563820,
+          "object_hash_bytes_under_lock": 340849,
+          "object_json_bytes_parsed": 189728,
+          "object_json_parse_calls": 552,
+          "original_input_auth_bytes": 572,
+          "original_input_auth_bytes_under_lock": 572,
+          "owner_metadata_serialized_bytes": 6164,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 0.9973821130115539,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_media_read_bytes_under_lock": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_auth_read_bytes_under_lock": 0,
+          "sealed_native_guard_checks": 5,
+          "sealed_native_guard_checks_under_lock": 2,
+          "stdlib_json_parse_bytes": 286562,
+          "stdlib_json_parse_bytes_under_lock": 1228,
+          "stdlib_json_parse_calls": 591,
+          "stdlib_json_parse_calls_under_lock": 1,
+          "stdlib_json_serialization_calls": 286,
+          "stdlib_json_serialization_calls_under_lock": 3,
+          "stdlib_json_serialized_bytes": 284927,
+          "stdlib_json_serialized_bytes_under_lock": 3528,
+          "tool_binding_check_seconds": 0.0005294759757816792,
+          "tool_binding_check_seconds_under_lock": 0.0005294759757816792,
+          "tool_binding_checks": 1,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "full_request_workflow:state": {
+          "current_subject_requests": 0,
+          "historical_job_requests": 1,
+          "image_read_bytes": 0,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 0.9035614950116724,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 0
+        }
+      }
+    },
+    {
+      "iteration": 1,
+      "mode": "expanded",
+      "phases": {
+        "full_request_workflow:inspect": {
+          "canonical_serialization_calls": 3,
+          "canonical_serialized_bytes": 3450,
+          "component_root_auth_bytes": 7368,
+          "component_view_constructions": 3,
+          "current_snapshot_constructions": 3,
+          "current_subject_requests": 3,
+          "definition_object_hash_bytes": 40702,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 204560,
+          "index_node_lookups": 551,
+          "index_page_owned_capacity_bytes": 62675,
+          "index_page_payload_allocations": 115,
+          "index_page_payload_bytes": 58880,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 245262,
+          "object_json_bytes_parsed": 90722,
+          "object_json_parse_calls": 211,
+          "original_input_auth_bytes": 1716,
+          "phase_entries": 3,
+          "protocol_only_requests": 0,
+          "resource_evictions": 2,
+          "route_elapsed_seconds": 0.07654507795814425,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 15,
+          "stdlib_json_parse_bytes": 102398,
+          "stdlib_json_parse_calls": 226,
+          "stdlib_json_serialization_calls": 3,
+          "stdlib_json_serialized_bytes": 3450,
+          "tool_binding_check_seconds": 0.0003080950118601322,
+          "tool_binding_checks": 3,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:interpret_batch": {
+          "canonical_serialization_calls": 1,
+          "canonical_serialized_bytes": 1150,
+          "component_root_auth_bytes": 2456,
+          "component_view_constructions": 1,
+          "current_snapshot_constructions": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 13652,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 69292,
+          "index_node_lookups": 196,
+          "index_page_owned_capacity_bytes": 21255,
+          "index_page_payload_allocations": 39,
+          "index_page_payload_bytes": 19968,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 82944,
+          "object_json_bytes_parsed": 30750,
+          "object_json_parse_calls": 71,
+          "original_input_auth_bytes": 572,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 0.10597542196046561,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 5,
+          "stdlib_json_parse_bytes": 34938,
+          "stdlib_json_parse_calls": 77,
+          "stdlib_json_serialization_calls": 1,
+          "stdlib_json_serialized_bytes": 1150,
+          "tool_binding_check_seconds": 0.0011533270007930696,
+          "tool_binding_checks": 1,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:other": {
+          "stdlib_json_parse_bytes": 3644,
+          "stdlib_json_parse_calls": 5,
+          "stdlib_json_serialization_calls": 5,
+          "stdlib_json_serialized_bytes": 142289
+        },
+        "full_request_workflow:semantic_job": {
+          "accepted_policy_row_loads": 72,
+          "canonical_serialization_calls": 292,
+          "canonical_serialization_calls_under_lock": 3,
+          "canonical_serialized_bytes": 280482,
+          "canonical_serialized_bytes_under_lock": 3528,
+          "comment_code_auth_bytes": 11486,
+          "comment_code_auth_bytes_under_lock": 5743,
+          "component_root_auth_bytes": 2456,
+          "component_root_auth_bytes_under_lock": 2456,
+          "constructed_object_bindings": 160,
+          "constructed_object_bytes": 109317,
+          "current_snapshot_constructions": 2,
+          "current_snapshot_constructions_under_lock": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 196850,
+          "definition_object_hash_bytes_under_lock": 130450,
+          "exclusive_lock_held_seconds": 0.16737695201300085,
+          "exclusive_lock_wait_seconds": 9.940000018104911e-05,
+          "historical_job_requests": 0,
+          "image_hash_bytes": 0,
+          "image_hash_bytes_under_lock": 0,
+          "image_read_bytes": 0,
+          "image_read_bytes_under_lock": 0,
+          "index_keys_enumerated": 2,
+          "index_metadata_hash_bytes": 366970,
+          "index_metadata_hash_bytes_under_lock": 210399,
+          "index_node_lookups": 11825,
+          "index_page_owned_capacity_bytes": 112815,
+          "index_page_payload_allocations": 207,
+          "index_page_payload_bytes": 105984,
+          "index_put_attempts": 118,
+          "index_serialized_bytes": 47706,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 481,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 3323849,
+          "native_image_admission_read_bytes": 0,
+          "native_image_admission_read_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 0,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes": 563820,
+          "object_hash_bytes_under_lock": 340849,
+          "object_json_bytes_parsed": 189728,
+          "object_json_parse_calls": 552,
+          "original_input_auth_bytes": 572,
+          "original_input_auth_bytes_under_lock": 572,
+          "owner_metadata_serialized_bytes": 6164,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 1.2214521880378015,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_media_read_bytes_under_lock": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_auth_read_bytes_under_lock": 0,
+          "sealed_native_guard_checks": 5,
+          "sealed_native_guard_checks_under_lock": 2,
+          "stdlib_json_parse_bytes": 286562,
+          "stdlib_json_parse_bytes_under_lock": 1228,
+          "stdlib_json_parse_calls": 591,
+          "stdlib_json_parse_calls_under_lock": 1,
+          "stdlib_json_serialization_calls": 298,
+          "stdlib_json_serialization_calls_under_lock": 3,
+          "stdlib_json_serialized_bytes": 288435,
+          "stdlib_json_serialized_bytes_under_lock": 3528,
+          "tool_binding_check_seconds": 0.00027939502615481615,
+          "tool_binding_check_seconds_under_lock": 0.00027939502615481615,
+          "tool_binding_checks": 1,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "full_request_workflow:state": {
+          "current_subject_requests": 0,
+          "historical_job_requests": 1,
+          "image_read_bytes": 0,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 1.1271336789941415,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 0
+        }
+      }
+    },
+    {
+      "iteration": 2,
+      "mode": "borrowed",
+      "phases": {
+        "full_request_workflow:inspect": {
+          "canonical_serialization_calls": 3,
+          "canonical_serialized_bytes": 3450,
+          "component_root_auth_bytes": 7368,
+          "component_view_constructions": 3,
+          "current_snapshot_constructions": 3,
+          "current_subject_requests": 3,
+          "definition_object_hash_bytes": 40702,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 204560,
+          "index_node_lookups": 551,
+          "index_page_owned_capacity_bytes": 62675,
+          "index_page_payload_allocations": 115,
+          "index_page_payload_bytes": 58880,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 245262,
+          "object_json_bytes_parsed": 90722,
+          "object_json_parse_calls": 211,
+          "original_input_auth_bytes": 1716,
+          "phase_entries": 3,
+          "protocol_only_requests": 0,
+          "resource_evictions": 2,
+          "route_elapsed_seconds": 0.15964095701929182,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 15,
+          "stdlib_json_parse_bytes": 102398,
+          "stdlib_json_parse_calls": 226,
+          "stdlib_json_serialization_calls": 3,
+          "stdlib_json_serialized_bytes": 3450,
+          "tool_binding_check_seconds": 0.00033365312265232205,
+          "tool_binding_checks": 3,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:interpret_batch": {
+          "canonical_serialization_calls": 1,
+          "canonical_serialized_bytes": 1150,
+          "component_root_auth_bytes": 2456,
+          "component_view_constructions": 1,
+          "current_snapshot_constructions": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 13652,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 69292,
+          "index_node_lookups": 196,
+          "index_page_owned_capacity_bytes": 21255,
+          "index_page_payload_allocations": 39,
+          "index_page_payload_bytes": 19968,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 82944,
+          "object_json_bytes_parsed": 30750,
+          "object_json_parse_calls": 71,
+          "original_input_auth_bytes": 572,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 0.10212625097483397,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 5,
+          "stdlib_json_parse_bytes": 34938,
+          "stdlib_json_parse_calls": 77,
+          "stdlib_json_serialization_calls": 1,
+          "stdlib_json_serialized_bytes": 1150,
+          "tool_binding_check_seconds": 0.003480008977930993,
+          "tool_binding_checks": 1,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:other": {
+          "stdlib_json_parse_bytes": 3644,
+          "stdlib_json_parse_calls": 5,
+          "stdlib_json_serialization_calls": 5,
+          "stdlib_json_serialized_bytes": 142289
+        },
+        "full_request_workflow:semantic_job": {
+          "accepted_policy_row_loads": 40,
+          "canonical_serialization_calls": 280,
+          "canonical_serialization_calls_under_lock": 3,
+          "canonical_serialized_bytes": 276974,
+          "canonical_serialized_bytes_under_lock": 3528,
+          "comment_code_auth_bytes": 11486,
+          "comment_code_auth_bytes_under_lock": 5743,
+          "component_root_auth_bytes": 2456,
+          "component_root_auth_bytes_under_lock": 2456,
+          "constructed_object_bindings": 160,
+          "constructed_object_bytes": 109317,
+          "current_snapshot_constructions": 2,
+          "current_snapshot_constructions_under_lock": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 196850,
+          "definition_object_hash_bytes_under_lock": 130450,
+          "exclusive_lock_held_seconds": 0.14967192301992327,
+          "exclusive_lock_wait_seconds": 0.00013970298459753394,
+          "historical_job_requests": 0,
+          "image_hash_bytes": 0,
+          "image_hash_bytes_under_lock": 0,
+          "image_read_bytes": 0,
+          "image_read_bytes_under_lock": 0,
+          "index_keys_enumerated": 2,
+          "index_metadata_hash_bytes": 366970,
+          "index_metadata_hash_bytes_under_lock": 210399,
+          "index_node_lookups": 9301,
+          "index_page_owned_capacity_bytes": 112815,
+          "index_page_payload_allocations": 207,
+          "index_page_payload_bytes": 105984,
+          "index_put_attempts": 118,
+          "index_serialized_bytes": 47706,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 481,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 3323849,
+          "native_image_admission_read_bytes": 0,
+          "native_image_admission_read_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 0,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes": 563820,
+          "object_hash_bytes_under_lock": 340849,
+          "object_json_bytes_parsed": 189728,
+          "object_json_parse_calls": 552,
+          "original_input_auth_bytes": 572,
+          "original_input_auth_bytes_under_lock": 572,
+          "owner_metadata_serialized_bytes": 6164,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 1.0820398510550149,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_media_read_bytes_under_lock": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_auth_read_bytes_under_lock": 0,
+          "sealed_native_guard_checks": 5,
+          "sealed_native_guard_checks_under_lock": 2,
+          "stdlib_json_parse_bytes": 286562,
+          "stdlib_json_parse_bytes_under_lock": 1228,
+          "stdlib_json_parse_calls": 591,
+          "stdlib_json_parse_calls_under_lock": 1,
+          "stdlib_json_serialization_calls": 286,
+          "stdlib_json_serialization_calls_under_lock": 3,
+          "stdlib_json_serialized_bytes": 284927,
+          "stdlib_json_serialized_bytes_under_lock": 3528,
+          "tool_binding_check_seconds": 0.000411135028116405,
+          "tool_binding_check_seconds_under_lock": 0.000411135028116405,
+          "tool_binding_checks": 1,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "full_request_workflow:state": {
+          "current_subject_requests": 0,
+          "historical_job_requests": 1,
+          "image_read_bytes": 0,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 0.9981272930162959,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 0
+        }
+      }
+    },
+    {
+      "iteration": 2,
+      "mode": "expanded",
+      "phases": {
+        "full_request_workflow:inspect": {
+          "canonical_serialization_calls": 3,
+          "canonical_serialized_bytes": 3450,
+          "component_root_auth_bytes": 7368,
+          "component_view_constructions": 3,
+          "current_snapshot_constructions": 3,
+          "current_subject_requests": 3,
+          "definition_object_hash_bytes": 40702,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 204560,
+          "index_node_lookups": 551,
+          "index_page_owned_capacity_bytes": 62675,
+          "index_page_payload_allocations": 115,
+          "index_page_payload_bytes": 58880,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 245262,
+          "object_json_bytes_parsed": 90722,
+          "object_json_parse_calls": 211,
+          "original_input_auth_bytes": 1716,
+          "phase_entries": 3,
+          "protocol_only_requests": 0,
+          "resource_evictions": 2,
+          "route_elapsed_seconds": 0.07613986200885847,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 15,
+          "stdlib_json_parse_bytes": 102398,
+          "stdlib_json_parse_calls": 226,
+          "stdlib_json_serialization_calls": 3,
+          "stdlib_json_serialized_bytes": 3450,
+          "tool_binding_check_seconds": 0.0004177249502390623,
+          "tool_binding_checks": 3,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:interpret_batch": {
+          "canonical_serialization_calls": 1,
+          "canonical_serialized_bytes": 1150,
+          "component_root_auth_bytes": 2456,
+          "component_view_constructions": 1,
+          "current_snapshot_constructions": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 13652,
+          "historical_job_requests": 0,
+          "image_read_bytes": 0,
+          "index_metadata_hash_bytes": 69292,
+          "index_node_lookups": 196,
+          "index_page_owned_capacity_bytes": 21255,
+          "index_page_payload_allocations": 39,
+          "index_page_payload_bytes": 19968,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "object_hash_bytes": 82944,
+          "object_json_bytes_parsed": 30750,
+          "object_json_parse_calls": 71,
+          "original_input_auth_bytes": 572,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 0.13150496600428596,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 5,
+          "stdlib_json_parse_bytes": 34938,
+          "stdlib_json_parse_calls": 77,
+          "stdlib_json_serialization_calls": 1,
+          "stdlib_json_serialized_bytes": 1150,
+          "tool_binding_check_seconds": 0.005488802038598806,
+          "tool_binding_checks": 1,
+          "tool_full_auth_checks": 0
+        },
+        "full_request_workflow:other": {
+          "stdlib_json_parse_bytes": 3644,
+          "stdlib_json_parse_calls": 5,
+          "stdlib_json_serialization_calls": 5,
+          "stdlib_json_serialized_bytes": 142288
+        },
+        "full_request_workflow:semantic_job": {
+          "accepted_policy_row_loads": 72,
+          "canonical_serialization_calls": 292,
+          "canonical_serialization_calls_under_lock": 3,
+          "canonical_serialized_bytes": 280482,
+          "canonical_serialized_bytes_under_lock": 3528,
+          "comment_code_auth_bytes": 11486,
+          "comment_code_auth_bytes_under_lock": 5743,
+          "component_root_auth_bytes": 2456,
+          "component_root_auth_bytes_under_lock": 2456,
+          "constructed_object_bindings": 160,
+          "constructed_object_bytes": 109317,
+          "current_snapshot_constructions": 2,
+          "current_snapshot_constructions_under_lock": 1,
+          "current_subject_requests": 1,
+          "definition_object_hash_bytes": 196850,
+          "definition_object_hash_bytes_under_lock": 130450,
+          "exclusive_lock_held_seconds": 0.13445097499061376,
+          "exclusive_lock_wait_seconds": 0.00012614502338692546,
+          "historical_job_requests": 0,
+          "image_hash_bytes": 0,
+          "image_hash_bytes_under_lock": 0,
+          "image_read_bytes": 0,
+          "image_read_bytes_under_lock": 0,
+          "index_keys_enumerated": 2,
+          "index_metadata_hash_bytes": 366970,
+          "index_metadata_hash_bytes_under_lock": 210399,
+          "index_node_lookups": 11825,
+          "index_page_owned_capacity_bytes": 112815,
+          "index_page_payload_allocations": 207,
+          "index_page_payload_bytes": 105984,
+          "index_put_attempts": 118,
+          "index_serialized_bytes": 47706,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_allocation_calls": 481,
+          "native_allocation_counting_qualified": 1,
+          "native_allocation_images": 1,
+          "native_allocation_requested_bytes": 3323849,
+          "native_image_admission_read_bytes": 0,
+          "native_image_admission_read_bytes_under_lock": 0,
+          "native_tool_auth_read_bytes": 0,
+          "native_tool_auth_read_bytes_under_lock": 0,
+          "object_hash_bytes": 563820,
+          "object_hash_bytes_under_lock": 340849,
+          "object_json_bytes_parsed": 189728,
+          "object_json_parse_calls": 552,
+          "original_input_auth_bytes": 572,
+          "original_input_auth_bytes_under_lock": 572,
+          "owner_metadata_serialized_bytes": 6164,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "resource_evictions": 0,
+          "route_elapsed_seconds": 1.0216482830001041,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_media_read_bytes_under_lock": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_auth_read_bytes_under_lock": 0,
+          "sealed_native_guard_checks": 5,
+          "sealed_native_guard_checks_under_lock": 2,
+          "stdlib_json_parse_bytes": 286562,
+          "stdlib_json_parse_bytes_under_lock": 1228,
+          "stdlib_json_parse_calls": 591,
+          "stdlib_json_parse_calls_under_lock": 1,
+          "stdlib_json_serialization_calls": 298,
+          "stdlib_json_serialization_calls_under_lock": 3,
+          "stdlib_json_serialized_bytes": 288435,
+          "stdlib_json_serialized_bytes_under_lock": 3528,
+          "tool_binding_check_seconds": 0.00046521902550011873,
+          "tool_binding_check_seconds_under_lock": 0.00046521902550011873,
+          "tool_binding_checks": 1,
+          "tool_binding_checks_under_lock": 1,
+          "tool_full_auth_checks": 0,
+          "tool_full_auth_checks_under_lock": 0
+        },
+        "full_request_workflow:state": {
+          "current_subject_requests": 0,
+          "historical_job_requests": 1,
+          "image_read_bytes": 0,
+          "input_definition_member_records_validated": 0,
+          "input_definition_relationship_records_validated": 0,
+          "input_definition_validation_calls": 0,
+          "input_definition_validation_hash_bytes": 0,
+          "native_image_admission_read_bytes": 0,
+          "native_tool_auth_read_bytes": 0,
+          "phase_entries": 1,
+          "protocol_only_requests": 0,
+          "route_elapsed_seconds": 0.9045894520240836,
+          "sealed_media_guard_checks": 0,
+          "sealed_media_read_bytes": 0,
+          "sealed_native_auth_read_bytes": 0,
+          "sealed_native_guard_checks": 0
+        }
+      }
+    }
+  ]
+}

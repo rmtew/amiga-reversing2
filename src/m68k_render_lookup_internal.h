@@ -23,6 +23,7 @@
 #include <string.h>
 
 typedef struct M68kRenderLookup M68kRenderLookup;
+typedef struct M68kDefinitionIO M68kDefinitionIO;
 
 typedef enum M68kRenderPointerCandidateMergeResult {
   M68K_RENDER_POINTER_CANDIDATE_MERGE_NONE = 0,
@@ -57,38 +58,6 @@ typedef struct M68kRenderRangeOwnershipView {
   size_t structured_item_index;
   const M68kAnalysisStructuredDataItem *structured_item;
 } M68kRenderRangeOwnershipView;
-
-typedef struct M68kBaseLayoutSlot {
-  int32_t displacement;
-  int32_t size;
-  int32_t alias_of_displacement;
-  uint8_t alias;
-  uint8_t has_alias_of;
-  uint8_t has_source;
-  uint8_t value_kind;
-  uint8_t source_kind;
-  uint8_t layout_kind;
-  uint8_t base_kind;
-  uint8_t storage_kind;
-  size_t source_section_index;
-  uint32_t source_offset;
-  char layout_name[32];
-  char base_symbol[64];
-  char sizeof_symbol[64];
-  char name[64];
-  char owner_struct_name[64];
-  char alias_of_name[64];
-} M68kBaseLayoutSlot;
-
-typedef struct M68kBaseLayoutGroup {
-  size_t start_index;
-  size_t end_index;
-  int32_t base_offset;
-  int32_t sizeof_value;
-  uint8_t layout_kind;
-  uint8_t uses_lib_size;
-  char sizeof_symbol[64];
-} M68kBaseLayoutGroup;
 
 typedef struct M68kRenderPlatformLocalBaseSlot {
   uint8_t valid;
@@ -262,9 +231,22 @@ typedef struct M68kRenderPlatformDerivedSummary {
 
 /* Derived after typed-flow convergence and before source-analysis export.
  * These are callable-owned facts, not target-policy inputs. */
+typedef struct M68kAcceptedCallCodeInput {
+  uint32_t section, offset, size;
+  uint8_t accepted, target_cpu;
+} M68kAcceptedCallCodeInput;
+typedef struct M68kAcceptedCallReadSet {
+  const M68kAcceptedCallCodeInput *sites;
+  size_t count, scratch_bytes;
+  uint8_t complete;
+} M68kAcceptedCallReadSet;
+int source_function_summary_to_json(const M68kFunctionSummaryIR *,char **);
+
 typedef struct M68kRenderInferredFunctionSummary {
   M68kAnalysisFunctionSummary summary;
+  M68kAcceptedCallReadSet accepted_inputs;
   uint8_t terminal_reason;
+  uint32_t terminal_offset; /* Diagnostic source site; not a new effect proof. */
   uint32_t direct_scc_anchor_section_index;
   uint32_t direct_scc_anchor_entry_offset;
   uint32_t direct_scc_size;
@@ -358,6 +340,7 @@ typedef struct M68kRenderTypedStorageOrigin {
   uint8_t kind;
   uint8_t storage_kind;
   uint8_t base_reg;
+  uint8_t summary_lookup; /* Query dependency, not a causal value origin. */
   size_t section_index;
   int32_t displacement;
   uint32_t address;
@@ -535,36 +518,74 @@ typedef struct M68kRenderTypedFieldSlot {
 #define M68K_TYPED_SOURCE_CONTEXT_IMAGE 1U
 #define M68K_TYPED_SOURCE_CONTEXT_INITIAL_PREFIX 2U
 
-typedef struct M68kRenderTypedState {
-  M68kRenderTypedRegValue data_regs[8];
-  M68kRenderTypedRegValue addr_regs[8];
-  M68kRenderTypedAppAddressValue data_app_addr_regs[8];
-  M68kRenderTypedAppAddressValue app_addr_regs[8];
-  M68kRenderTypedMemoryBaseValue data_memory_base_regs[8];
-  M68kRenderTypedMemoryBaseValue memory_base_regs[8];
-  M68kRenderIoRequestSetup io_request_setups[8];
-  /* Full-register relative values: packed least-member roots and modular deltas. */
-  uint32_t register_alias_known;
-  uint8_t register_alias_sources[8];
-  uint32_t register_alias_offsets[16];
-  /* A local write/call prevents resurrecting a global writer-summary value.
-   * Exact local reaching stores may still supply their own value. */
-  uint8_t memory_write_barriers;
-  uint8_t source_snapshot_entry; /* Must-context flags above; INITIAL_PREFIX ends at calls/hardware. */
-  uint16_t zero_read_relation; /* CCR.Z tests this scalar projection against the WORD below. */
+/* Full-register aliases retain packed roots and modular deltas. Memory-write
+ * barriers prevent resurrecting global summaries after local writes/calls.
+ * source_snapshot_entry is a must-context flag; CCR.Z retains a scalar relation
+ * and WORD comparison value even when there are no live cell spans. */
+#define M68K_TYPED_STATE_CORE_FIELDS \
+  M68kRenderTypedRegValue data_regs[8]; \
+  M68kRenderTypedRegValue addr_regs[8]; \
+  M68kRenderTypedAppAddressValue data_app_addr_regs[8]; \
+  M68kRenderTypedAppAddressValue app_addr_regs[8]; \
+  M68kRenderTypedMemoryBaseValue data_memory_base_regs[8]; \
+  M68kRenderTypedMemoryBaseValue memory_base_regs[8]; \
+  M68kRenderIoRequestSetup io_request_setups[8]; \
+  uint32_t register_alias_known; \
+  uint8_t register_alias_sources[8]; \
+  uint32_t register_alias_offsets[16]; \
+  uint8_t memory_write_barriers; \
+  uint8_t source_snapshot_entry; \
+  uint16_t zero_read_relation; \
   uint16_t zero_read_compare_value;
-  M68kRenderTypedStackSlot stack_slots[M68K_RENDER_TYPED_STACK_SLOT_LIMIT];
-  size_t stack_slot_count;
-  M68kRenderTypedBaseSlot base_slots[M68K_RENDER_TYPED_BASE_SLOT_LIMIT];
-  size_t base_slot_count;
-  M68kRenderTypedFieldSlot field_slots[M68K_RENDER_TYPED_FIELD_SLOT_LIMIT];
-  size_t field_slot_count;
+typedef struct M68kTypedStateCore { M68K_TYPED_STATE_CORE_FIELDS } M68kTypedStateCore;
+/* Primary value: the semantic core and counted spans are independent of
+ * backing storage. Existing graph callers bind fixed backing; owned callers
+ * reserve one bounded block. Neither transfer nor join converts representations. */
+typedef struct M68kRenderTypedState {
+  union { M68kTypedStateCore core; struct { M68K_TYPED_STATE_CORE_FIELDS }; };
+  M68kRenderTypedStackSlot *stack_slots;
+  M68kRenderTypedBaseSlot *base_slots;
+  M68kRenderTypedFieldSlot *field_slots;
+  union { struct { size_t stack_slot_count, base_slot_count, field_slot_count; }; size_t counts[3]; };
+  size_t capacities[3];
+  unsigned mutation_failed, writable, fixed_backing, temporary;
+  struct M68kTypedOwnedState *storage_owner;
+  struct M68kTypedSlotPool *slot_pool;
+  struct M68kTypedSlotFrame *slot_frame;
 } M68kRenderTypedState;
+#undef M68K_TYPED_STATE_CORE_FIELDS
 
+typedef struct M68kTypedFixedBacking {
+  M68kRenderTypedStackSlot stack_slots[M68K_RENDER_TYPED_STACK_SLOT_LIMIT];
+  M68kRenderTypedBaseSlot base_slots[M68K_RENDER_TYPED_BASE_SLOT_LIMIT];
+  M68kRenderTypedFieldSlot field_slots[M68K_RENDER_TYPED_FIELD_SLOT_LIMIT];
+} M68kTypedFixedBacking;
+
+static inline void m68k_typed_rebind_fixed(M68kRenderTypedState *s,M68kTypedFixedBacking *backing) {
+  s->stack_slots=backing->stack_slots;s->base_slots=backing->base_slots;s->field_slots=backing->field_slots;
+  s->capacities[0]=M68K_RENDER_TYPED_STACK_SLOT_LIMIT;s->capacities[1]=M68K_RENDER_TYPED_BASE_SLOT_LIMIT;
+  s->capacities[2]=M68K_RENDER_TYPED_FIELD_SLOT_LIMIT;s->writable=s->fixed_backing=1;s->storage_owner=NULL;
+  s->slot_pool=NULL;s->slot_frame=NULL;s->temporary=0;
+}
+static inline void m68k_typed_bind_fixed(M68kRenderTypedState *s,M68kTypedFixedBacking *backing) {
+  *s=(M68kRenderTypedState){0};m68k_typed_rebind_fixed(s,backing);
+}
+/* Standalone diagnostic/unit storage only; normal graph values and temporaries
+ * use operation-owned slots. This binds storage, never converts a value. */
+#define M68K_TYPED_FIXED_LOCAL(name) M68kTypedFixedBacking name##_backing; \
+  M68kRenderTypedState name; m68k_typed_bind_fixed(&name,&name##_backing)
+
+
+typedef struct M68kAcceptedCallUse {
+  const char *identity; /* Borrowed from a durable-in-this-solve policy/summary. */
+  uint32_t target_section, target;
+  uint16_t state;
+  uint8_t target_known;
+  const M68kAnalysisFunctionSummary *effect_definition; /* Immutable checked lookup owner, final epoch only. */
+} M68kAcceptedCallUse;
 typedef struct M68kRenderTypedFlowNode {
   const M68kDecodeCandidate *candidate;
-  M68kRenderTypedState typed_in;
-  M68kRenderTypedState typed_out;
+  M68kRenderTypedState *typed_in, *typed_out; /* Stable operation slots; routing may move. */
   M68kRenderPlatformState platform_in;
   M68kRenderPlatformState platform_out;
   size_t *successors; /* One compact graph-owned edge pool, not a fixed fanout. */
@@ -574,10 +595,31 @@ typedef struct M68kRenderTypedFlowNode {
   uint8_t has_in;
   uint8_t has_out;
   uint8_t word_proof_ready; /* Converged scalar inputs/outputs occupy existing platform packets. */
+  M68kHardwareRelativeBase definition_relative_inputs[8]; /* Optional diagnostic snapshot; never fed into transfer. */
   uint8_t source_snapshot_root; /* Canonical snapshot/RAW-image bits; never an arbitrary code seed. */
+  uint8_t accepted_subject_complete;
+  uint8_t participant_subject_complete;
+  M68kAcceptedCallUse *captured_call; /* Cold final output, graph-array owned; never merged as a value. */
 } M68kRenderTypedFlowNode;
 
+/* A synchronous region transaction owns this exact-sized contiguous buffer.
+ * Only capacity is reused between epochs; no values, edges or policy pointers
+ * survive the reset. It is never attached to a listing or saved revision. */
+typedef struct M68kRegionPipeline M68kRegionPipeline;
+typedef struct M68kRoutineNodeWorkspace {
+  M68kRenderTypedFlowNode *nodes;
+  size_t capacity, allocations, initialized_bytes, peak_arena_capacity;
+  size_t node_owned_bytes;
+  uint8_t borrowed;
+  Arena *solve_arena; /* Operation-owned scratch; no facts survive a solve. */
+  uint8_t reuse_solve_arena;
+  size_t policy_parse_passes,policy_view_copy_bytes;
+  Arena *value_arena; /* no typed slot identity survives a solve */
+  M68kRegionPipeline *pipeline; /* one borrowed-input/owned-scratch transaction */
+} M68kRoutineNodeWorkspace;
+
 typedef struct M68kRenderTypedAccess {
+  M68kRecordProjectionEvidence record_projection;
   M68kRecordCursorLoopIR cursor_loop;
   M68kWordIndexAccessIR word_index;
   uint16_t index_symbol_equate;
@@ -614,6 +656,7 @@ typedef struct M68kControlPointerReadProof {
 } M68kControlPointerReadProof;
 
 typedef struct M68kRenderUnresolvedTypedAccess {
+  M68kRecordProjectionEvidence record_projection;
   size_t section_index;
   uint32_t offset;
   uint8_t operand_index;
@@ -855,18 +898,255 @@ typedef struct M68kRenderClosedDispatch {
   size_t count;
 } M68kRenderClosedDispatch;
 
+/* Review-only named routine entry facts. Unknown cells/stack/platform are
+ * explicit; this is not a serialized typed-state packet or a new resolver.
+ * The owner must authenticate the definition revision before invoking solve.
+ * This first provider imports independent declared pointer roles, not arbitrary
+ * inferred caller packets. Table-derived provenance and known shared/stack
+ * cells remain unsupported. Origin coordinates never imply original contents. */
+typedef struct M68kRoutineRegisterInput {
+  uint8_t address_register;
+  const char *struct_name;
+  uint16_t array_count, array_index;
+  int32_t byte_cursor;
+  uint8_t has_source_origin;
+  uint32_t source_section, source_offset;
+  int8_t alias_of; /* -1: independent unknown relation; otherwise earlier A0-A6. */
+} M68kRoutineRegisterInput;
+/* Named current-context cell facts, not a memory image or global pointer
+ * declaration. Coordinates require one unique source/runtime mapping. */
+typedef struct M68kRoutineCellInput {
+  uint32_t source_section, source_offset;
+  uint32_t target_section, target_offset;
+  const char *struct_name;
+} M68kRoutineCellInput;
+/* Region exports describe possible writer/type contributions, not RAM values.
+ * No row means absent; unknown writes survive even with no useful type. */
+typedef enum M68kRegionCellState {
+  M68K_REGION_CELL_ABSENT=0, M68K_REGION_CELL_KNOWN, M68K_REGION_CELL_UNKNOWN,
+  M68K_REGION_CELL_CONFLICTING
+} M68kRegionCellState;
+typedef struct M68kRegionStorageCell {
+  uint32_t source_section, source_offset;
+  uint16_t struct_id, array_count, array_index;
+  int32_t byte_cursor;
+  uint8_t known_write, unknown_write, conflicted;
+} M68kRegionStorageCell;
+typedef struct M68kRegionStorage {
+  Arena *arena;
+  M68kRegionStorageCell *cells;
+  size_t count, capacity, recorded_writes;
+  uint8_t unknown_effect;
+} M68kRegionStorage;
+/* Request-owned, source-site ordered MODEL effects; never a RAM image.
+ * Unknown partitions retain their kill scope. Absent means no contribution,
+ * not a known empty or an unknown domain. No native pointers are exported. */
+typedef enum M68kRegionEffectState {
+  M68K_REGION_EFFECT_ABSENT=0, M68K_REGION_EFFECT_KNOWN,
+  M68K_REGION_EFFECT_UNKNOWN, M68K_REGION_EFFECT_UNBOUNDED
+} M68kRegionEffectState;
+typedef enum M68kRegionEffectDomain {
+  M68K_REGION_EFFECT_MEMORY=1, M68K_REGION_EFFECT_ESCAPE,
+  M68K_REGION_EFFECT_STACK, M68K_REGION_EFFECT_HARDWARE
+} M68kRegionEffectDomain;
+typedef enum M68kRegionEffectOperation {
+  M68K_REGION_EFFECT_NONE=0, M68K_REGION_EFFECT_BARRIER_ABSOLUTE,
+  M68K_REGION_EFFECT_KILL_CANONICAL, M68K_REGION_EFFECT_WRITE,
+  /* Declared may-read identity; width zero does not claim a byte extent/value. */
+  M68K_REGION_EFFECT_READ_SUBJECT
+} M68kRegionEffectOperation;
+typedef struct M68kRegionEffect {
+  uint32_t section,site,target_section,target,width;
+  uint8_t domain,state,operation,operand;
+} M68kRegionEffect;
+typedef struct M68kRegionEffects {
+  Arena *arena;
+  M68kRegionEffect *rows;
+  size_t count,capacity,direct_writes;
+  uint32_t start,end;
+  uint8_t unbounded;
+} M68kRegionEffects;
+void m68k_region_effects_destroy(M68kRegionEffects *);
+int m68k_region_effects_record(M68kRegionEffects *,const M68kRegionEffect *);
+int m68k_region_effects_equal(const M68kRegionEffects *,const M68kRegionEffects *);
+struct JsonBuilder;
+int m68k_region_effects_json_append(struct JsonBuilder *,const M68kRegionEffects *);
+int m68k_region_storage_json_append(struct JsonBuilder *,const M68kRegionStorage *,const M68kAnalysisPolicy *);
+int m68k_region_effects_export(const M68kRegionEffects *,char **);
+/* An accepted nominal interpretation has no target or numeric bytes. It uses
+ * ordinary sparse-cell kills/joins after entry, never global writer revival. */
+typedef struct M68kRoutineTypeImport {
+  uint32_t source_section, source_offset;
+  uint8_t state;
+  const char *struct_name;
+  uint16_t array_count, array_index;
+  int32_t byte_cursor;
+} M68kRoutineTypeImport;
+void m68k_region_storage_destroy(M68kRegionStorage *);
+M68kRegionCellState m68k_region_storage_cell_state(const M68kRegionStorageCell *);
+int m68k_region_storage_join(M68kRegionStorage *,const M68kRegionStorage *const *,size_t);
+int m68k_region_storage_export(const M68kRegionStorage *,const M68kAnalysisPolicy *,char **);
+typedef struct M68kRoutineAcceptedCall {
+  uint32_t section, entry;
+  const char *function_summary_id; /* Borrowed checked native definition. */
+} M68kRoutineAcceptedCall;
+typedef struct M68kRoutineParticipant {
+  uint32_t start, end;
+  const char *identity;
+  uint8_t independent_entry;
+  const M68kRoutineRegisterInput *registers;
+  size_t register_count;
+} M68kRoutineParticipant;
+typedef struct M68kRoutineInputDefinition {
+  const char *identity; /* Immutable definition identity, supplied by owner. */
+  const M68kRoutineRegisterInput *registers;
+  size_t register_count;
+  uint8_t memory_unknown, stack_unknown, platform_unknown;
+  const M68kRoutineCellInput *cells;
+  size_t cell_count; /* All other memory remains unknown. */
+  const M68kRoutineTypeImport *type_imports;
+  size_t type_import_count;
+  /* Authenticated accepted heads outside the owned region. Presence proves
+   * direct control identity, never an empty callable effect or body closure. */
+  const M68kAcceptedInstructionDefinition *call_targets;
+  size_t call_target_count;
+  const M68kRoutineParticipant *participants;
+  size_t participant_count;
+} M68kRoutineInputDefinition;
+typedef enum M68kRoutineDependencyKind {
+  M68K_ROUTINE_INPUT=1, M68K_ROUTINE_SOURCE_TYPE, M68K_ROUTINE_FIELD,
+  M68K_ROUTINE_CONTROL_EDGE, M68K_ROUTINE_CALL, M68K_ROUTINE_MEMORY_ACCESS,
+  M68K_ROUTINE_POINTER_FIELD, M68K_ROUTINE_EXIT_REGISTER,
+  M68K_ROUTINE_CLOSED_SOURCE_SUBJECT, M68K_ROUTINE_SOURCE_MEMORY_ROOT,
+  M68K_ROUTINE_OBSERVED_ADDRESS_INPUT, M68K_ROUTINE_STORAGE_ACCESS, M68K_ROUTINE_CALL_EFFECT,
+  M68K_ROUTINE_TYPE_IMPORT, M68K_ROUTINE_STORAGE_SUMMARY_READ, M68K_ROUTINE_ACCEPTED_CALL,
+  M68K_ROUTINE_ACCEPTED_CALL_USE, M68K_ROUTINE_ACCEPTED_PROGRAM
+} M68kRoutineDependencyKind;
+typedef struct M68kRoutineDependency {
+  uint8_t kind; /* MEMORY_ACCESS is a site, not a complete cell/alias read set. */
+  uint32_t section, consumer, target_section, target;
+  uint16_t width, resolved_type;
+  int32_t displacement;
+  const char *name; /* Query definition name; borrowed only for callback. */
+  uint16_t array_count, array_index;
+  int32_t byte_cursor;
+  const char *result_name; /* NULL for misses; borrowed. */
+  uint8_t base_register, register_index, field_value_kind;
+  uint16_t field_size;
+  uint8_t origin_kind, origin_base_register, provenance_kind;
+  int32_t origin_displacement;
+  uint32_t producer_offset;
+  uint8_t has_source_root;
+  uint8_t pointer_value_known;
+  uint8_t hardware_input_available;
+  const char *hardware_inputs_json; /* Converged platform domain; callback-borrowed. */
+  const char *semantic_inputs_json; /* Optional observed cell/effect, not a closure proof. */
+} M68kRoutineDependency;
+typedef int (*M68kRoutineInputProvider)(void *,uint32_t,uint32_t,M68kRoutineInputDefinition *);
+typedef int (*M68kRoutineDependencySink)(void *,const M68kRoutineDependency *);
+typedef struct M68kRoutineInputs {
+  void *user;
+  M68kRoutineInputProvider provide;
+  M68kRoutineDependencySink record;
+  uint32_t consumer_section, consumer_offset;
+  uint8_t failed;
+  const uint32_t *exit_targets; /* Explicit admitted source-code boundaries. */
+  size_t exit_target_count;
+  M68kRegionStorage *storage_output; /* Disposable contribution, not publication permission. */
+  M68kRegionEffects *effect_output;
+  const M68kRegionEffects *effect_import; /* Borrowed prior partition, same region. */
+  M68kRoutineNodeWorkspace *node_workspace; /* Optional operation-owned capacity, never solver facts. */
+  const M68kRoutineAcceptedCall *accepted_calls;
+  size_t accepted_call_count;
+  const M68kRoutineParticipant *participants;
+  size_t participant_count;
+} M68kRoutineInputs;
+typedef struct M68kRoutineSolveReport {
+  size_t nodes, visits, recorded_nodes, entry_reads;
+  size_t node_bytes, offset_index_bytes, presence_heap_bytes, graph_arena_owned_bytes;
+  size_t word_scratch_owned_bytes, word_scratch_peak_bytes, word_scratch_uses;
+  size_t node_state_capacity_bytes, node_state_live_bytes;
+  size_t typed_state_copy_calls, typed_state_copy_bytes, typed_state_copy_capacity_bytes;
+  size_t typed_state_clear_calls, typed_state_clear_bytes, typed_state_clear_capacity_bytes;
+  size_t fixed_state_copy_calls, fixed_state_copy_bytes;
+  size_t owned_state_copy_calls, owned_state_copy_bytes, owned_state_reserve_copy_bytes, scalar_word_copy_bytes;
+  size_t slot_requested_bytes,slot_live_bytes,slot_peak_bytes,slot_reservations,slot_reuses;
+  size_t slot_arena_owned_bytes,slot_arena_peak_capacity;
+  double cpu_seconds;
+  const char *reason;
+} M68kRoutineSolveReport;
+int m68k_render_lookup_build_region(M68kRenderLookup *,const M68kObject *,const M68kDecodeIR *,const M68kFactIR *,const M68kAnalysisPolicy *,uint8_t **);
+int m68k_render_lookup_build_region_borrowed(M68kRenderLookup *,const M68kObject *,const M68kDecodeIR *,const M68kFactIR *,const M68kAnalysisPolicy *,uint8_t **,Arena *);
+void m68k_routine_workspace_destroy(M68kRoutineNodeWorkspace *);
+Arena *m68k_region_pipeline_views(M68kRoutineNodeWorkspace *,const void *,uint32_t,uint32_t);
+int m68k_facts_v2_visit_named_labels(const M68kObject *,const M68kAnalysisPolicy *,
+ int (*)(void *,uint32_t,uint32_t,uint8_t),void *);
+int m68k_facts_v2_join_source_labels(const M68kObject *,const M68kDecodeIR *,
+ const M68kAnalysisPolicy *,const M68kFactIR *,M68kFactIR *);
+int m68k_render_accepted_region_program(const uint8_t *,uint32_t,uint32_t,
+ const M68kAcceptedInstructionDefinition *,size_t,const M68kDefinitionIO *,uint32_t,uint32_t,
+ const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,const M68kRoutineAcceptedCall *,size_t,
+ M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,char **);
+void *m68k_accepted_region_input_create(const uint8_t *,uint32_t,uint32_t,
+ const M68kAcceptedInstructionDefinition *,size_t,const M68kDefinitionIO *,uint32_t,uint32_t);
+int m68k_accepted_region_input_coverage(void *,uint32_t);
+void m68k_accepted_region_input_destroy(void *);
+int m68k_render_accepted_region_program_update(void *,const M68kAnalysisPolicy *,
+    const M68kRoutineAcceptedCall *,size_t,M68kRoutineDependencySink,void *,char **);
+int m68k_render_accepted_region_program_prepared(void *,const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,
+ const M68kRoutineAcceptedCall *,size_t,M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,char **);
+int m68k_render_ir_preview_emit_prepared_range(const M68kObject *,const M68kDecodeIR *,M68kRenderLookup *,
+ const M68kAnalysisPolicy *,uint8_t **,uint8_t **,uint32_t,uint32_t,M68kRenderIRPreview *,const M68kSourceAnalysisIR *);
+int m68k_render_source_plan_generation_json_alloc_v2(const M68kObject *,const M68kRenderPlan *,int,char **);
+int m68k_analysis_render_lookup_accepted_calls(const M68kRenderLookup *,size_t,uint32_t,const char *);
+int m68k_render_region_bundle(const uint8_t *,uint32_t,const M68kAcceptedInstructionDefinition *,size_t,
+ const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,uint32_t,uint32_t,uint32_t,
+ const M68kRoutineInputDefinition *,const M68kRoutineInputDefinition *,
+ M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,const M68kAcceptedSourceGlobals *,const uint32_t *,size_t,const M68kRoutineAcceptedCall *,size_t,char **);
+int m68k_render_region_bundle_shared(const uint8_t *,uint32_t,const M68kAcceptedInstructionDefinition *,size_t,
+ const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,uint32_t,uint32_t,uint32_t,
+ const M68kRoutineInputDefinition *,const M68kRoutineInputDefinition *,
+ M68kRoutineDependencySink,void *,M68kRoutineDependencySink,void *,const M68kAcceptedSourceGlobals *,const uint32_t *,size_t,const M68kRoutineAcceptedCall *,size_t,char **,M68kRoutineNodeWorkspace *,uint32_t);
+int m68k_render_routine_source_definitions(const uint8_t *,uint32_t,
+  const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
+  const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);
+int m68k_render_routine_layout_definitions(const uint8_t *,uint32_t,
+  const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,const M68kAnalysisPolicy *,
+  uint32_t,uint32_t,const M68kRoutineRegisterInput *,size_t,const M68kRoutineRegisterInput *,size_t,char **);
+int m68k_render_call_source_context(const uint8_t *,uint32_t,
+  const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
+  const M68kRoutineInputDefinition *,uint32_t,char **);
+int m68k_render_call_source_inputs(const uint8_t *,uint32_t,
+  const M68kAcceptedInstructionDefinition *,size_t,const M68kAnalysisPolicy *,uint32_t,uint32_t,
+  const M68kRoutineRegisterInput *,size_t,char **);
+int m68k_analysis_render_lookup_solve_source_region(M68kRenderLookup *,const M68kDecodeIR *,
+  uint8_t **,uint32_t,uint32_t,M68kRoutineInputs *,M68kRoutineSolveReport *);
+int m68k_analysis_render_lookup_solve_routine(M68kRenderLookup *,const M68kDecodeIR *,
+  uint8_t **,uint32_t,uint32_t,M68kRoutineInputs *,M68kRoutineSolveReport *);
+
 struct M68kRenderLookup {
+  const M68kRoutineAcceptedCall *accepted_calls; /* borrowed checked input; no retained solver state */
+  size_t accepted_call_count;
+
+  M68kRoutineInputs *routine_inputs; /* Borrowed during a bounded solve only. */
+  M68kRoutineNodeWorkspace *operation_workspace; /* storage only, never entry meanings */
+  /* Observe converged source dependencies without supplying entry state or
+   * changing the ordinary solver's root/call policy. */
+  M68kRoutineDependencySink definition_dependencies;
+  void *definition_dependencies_user;
   const M68kFactIR *control_facts; /* Borrowed for this source-analysis lifetime. */
   M68kRenderClosedDispatch *dispatch_requests; /* Non-admitting snapshots before loop storage loans. */
   size_t dispatch_request_count, dispatch_request_capacity;
   M68kRenderClosedDispatch *closed_dispatches;
   size_t closed_dispatch_count, closed_dispatch_capacity;
   struct M68kRenderTypedFlowWorkflow *pending_source_flow;
+  uint8_t retain_edit_flow; /* Review-only transient candidate, never persisted. */
   M68kRenderSourceReadRequest *source_read_requests;
   size_t source_read_request_count, source_read_request_capacity;
   M68kRenderSourceDomain *source_domains;
   size_t source_domain_count, source_domain_capacity;
   uint8_t source_domain_pass_done, source_domain_error;
+  uint32_t selected_source_extent; /* exact operation loan, not raw extent */
   uint16_t *tagged_layout_ids; /* Sparse policy index, shared by every flow state. */
   size_t tagged_layout_count;
   M68kRenderScalarReadRelation *scalar_read_relations;
@@ -876,6 +1156,8 @@ struct M68kRenderLookup {
   M68kRenderStaticRecordArray *static_record_arrays;
   size_t static_record_array_count;
   Arena *arena;
+  uint8_t borrowed_arena;
+  struct M68kTypedSlotPool *typed_values;
   struct M68kAffineEntryContext *affine_entry_context;
   uint8_t suppress_address_value_observations; /* Intermediate CFG states are non-admitting. */
   M68kIncompleteAnalysisIR *typed_flow_incomplete;
@@ -1000,6 +1282,7 @@ struct M68kRenderLookup {
   M68kRenderTypedAppSlot *typed_app_slots;
   size_t typed_app_slot_count;
   size_t typed_app_slot_capacity;
+  uint8_t record_region_storage, region_only;
   M68kRenderTypedStorageSlot *typed_storage_slots;
   size_t typed_storage_slot_count;
   size_t typed_storage_slot_capacity;
@@ -1076,6 +1359,7 @@ uint32_t lookup_code_block_start_before_or_at(const M68kRenderLookup *lookup, si
   uint32_t offset);
 int lookup_source_runtime_address(const M68kRenderLookup *lookup, size_t section_index,
   uint32_t source_offset, uint32_t *out_runtime_address);
+int lookup_runtime_unique_source_point(const M68kRenderLookup *,uint32_t,size_t *,uint32_t *);
 int lookup_source_unique_runtime_span(const M68kRenderLookup *lookup, size_t section_index,
   uint32_t source_offset, uint32_t width, uint32_t *out_runtime_address);
 int lookup_runtime_range_materialization(const M68kRenderLookup *lookup, const M68kFact *range,
@@ -1271,6 +1555,8 @@ void platform_state_update_after_instruction(M68kRenderPlatformState *state, con
 void platform_state_note_call_result_after_instruction(M68kRenderPlatformState *state,
   const M68kInstructionIR *instruction, const AmigaOsLibraryVectorInfo *vector);
 uint32_t render_section_extent(const M68kDecodeSectionIR *section);
+uint32_t render_source_metadata_extent(const M68kDecodeSectionIR *section);
+int render_lookup_require_source_offset(const M68kRenderLookup *,size_t,uint32_t);
 int render_cfg_candidate_has_fallthrough(const M68kDecodeCandidate *candidate);
 int render_lookup_add_indexed_vector_wrapper_branch_aliases(M68kRenderLookup *lookup,
   const M68kDecodeSectionIR *section, const uint8_t *accepted_start, uint32_t indexed_entry,
@@ -1302,6 +1588,103 @@ typedef struct M68kPlatformAnalysisPassStats {
   double generic_data_seconds;
 } M68kPlatformAnalysisPassStats;
 
+typedef struct M68kTypedCallContractReport {
+  uint32_t entry,stop_offset;
+  uint8_t present,declared,invalid,terminal_reason,register_state,memory_state,escape_state;
+  uint8_t input_count,memory_effect_count,escape_count,closed_no_effect;
+  uint8_t first_memory_subject_kind,first_memory_input_index;
+  uint32_t first_memory_section,first_memory_offset;
+} M68kTypedCallContractReport;
+typedef struct M68kTypedRegionRecompute {
+  size_t graph_nodes, selected_nodes, selected_bytes, source_reads, source_misses;
+  size_t seed_frontiers, effect_frontiers, memory_frontiers, withdrawn_resolved, withdrawn_unresolved, withdrawn_affine, node_visits, record_visits;
+  double dependency_seconds, recompute_seconds, planner_seconds;
+  size_t ordinary_nodes,ordinary_bytes,incoming_calls,outgoing_calls;
+  uint32_t first_incoming_caller,first_incoming_entry,first_outgoing_caller,first_outgoing_target;
+  uint8_t first_outgoing_has_declared_contract;
+  uint32_t first_effect_offset;
+  size_t constructed_contracts;
+  size_t ordinary_edge_walks,call_edge_walks,loop_dependency_walks,source_probe_nodes,retained_packets;
+  uint32_t first_expansion_from,first_expansion_to;
+  double contract_cpu_seconds;
+  M68kTypedCallContractReport incoming_contract,outgoing_contract;
+  const char *reason;
+} M68kTypedRegionRecompute;
+/* Mutates an isolated candidate only. 0=recomputed, 1=explicit wider fallback,
+ * -1=discard candidate. Caller freezes input/CFG/entry roots and supplies compatible
+ * record/input-contract changes;
+ * this lower boundary does not authenticate/commit a portable revision. */
+int m68k_analysis_render_lookup_recompute_record_region(M68kRenderLookup *,
+  const M68kDecodeIR *, uint8_t **, size_t, uint32_t, uint32_t, const char *, M68kTypedRegionRecompute *);
+
+typedef struct M68kTypedIncrementalReport {
+  size_t graph_nodes,components,source_reads,source_misses,root_components;
+  size_t recomputed_components,recomputed_nodes,node_visits,changed_outputs;
+  size_t reused_components,edge_walks,record_visits;
+  uint32_t refusal_offset;
+  double dependency_seconds,recompute_seconds,record_seconds,planner_seconds;
+  const char *reason,*effect_input_reason;
+  double accepted_decode_seconds;
+  M68kPlatformAnalysisPassStats preparation_stats;
+  /* Bounded named evidence at the first refused write; no native image,
+   * admission claim, payload buffer or pointers. Empty means unavailable. */
+  char storage_effect_inputs_json[8192];
+  char dependency_frontier_json[2048];
+} M68kTypedIncrementalReport;
+/* Named immutable producer inputs, derivable from accepted instruction bytes
+ * and materialized mapping facts. Not a register packet or solver checkpoint. */
+typedef struct M68kLiteralPcAddressInput {
+  size_t section_index,target_section_index;
+  uint32_t producer_offset,instruction_size,target_offset;
+  uint32_t instruction_runtime,target_runtime,relative_base_offset;
+  int32_t displacement;
+  uint8_t destination_register;
+} M68kLiteralPcAddressInput;
+int m68k_analysis_literal_pc_address_input(const M68kRenderLookup *,size_t,
+  const M68kDecodeCandidate *,M68kLiteralPcAddressInput *);
+/* Review-only: same immutable policy except an existing source owner's binding,
+ * accepted CFG and converged scalar/summary/storage inputs. Candidate is discarded
+ * on refusal. No commit, portable authentication or broader policy admission. */
+typedef int (*M68kRecordTrialSink)(uint32_t,const M68kRenderIRPreview *,const M68kSourceAnalysisIR *,const M68kTypedIncrementalReport *,void *);
+/* Review admission/export of semantic call definitions, without typed flow. */
+int m68k_analysis_render_lookup_call_boundaries(M68kRenderLookup *,const M68kDecodeIR *,uint8_t **,
+  const uint32_t *,size_t,M68kSourceAnalysisIR *,char **);
+const M68kAnalysisFunctionSummary *lookup_configured_direct_function_summary(
+  const M68kRenderLookup *,size_t,uint32_t);
+int m68k_analysis_call_effect_probe(const M68kAnalysisPolicy *,const M68kAnalysisFunctionSummary *,char **);
+int m68k_render_ir_call_boundaries(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
+  const M68kAcceptedSourceProgram *,const uint32_t *,size_t,M68kSourceAnalysisIR *,char **);
+/* Review-only resident semantic session. Authoritative input remains portable
+ * definitions; these disposable packets are never serialized. */
+typedef struct M68kRecordEditSession M68kRecordEditSession;
+int m68k_record_edit_session_create(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
+  const M68kAcceptedSourceProgram *,M68kRecordEditSession **);
+void m68k_record_edit_session_destroy(M68kRecordEditSession *);
+const M68kTypedIncrementalReport *m68k_record_edit_session_report(const M68kRecordEditSession *);
+int m68k_record_edit_session_project(M68kRecordEditSession *,uint32_t,uint32_t,const char *,int,
+  M68kRecordTrialSink,M68kRenderSourceSelectionSink,void *,double *);
+int m68k_render_ir_probe_record_roundtrip(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
+  const M68kAcceptedSourceProgram *,uint32_t,uint32_t,M68kRecordTrialSink,M68kRenderSourceSelectionSink,void *);
+int m68k_render_ir_probe_record_update(const M68kObject *,M68kAnalysisPolicy *,const M68kFactIR *,
+  const M68kAcceptedSourceProgram *,uint32_t,uint32_t,M68kTypedIncrementalReport *,double *);
+int m68k_analysis_render_lookup_record_updated_inputs(M68kRenderLookup *,const M68kDecodeIR *,uint8_t **);
+/* Producer input projection only: retain the SAME conservative write effect,
+ * not an alias/lifetime proof or permission to skip the normal transfer. */
+int m68k_analysis_render_lookup_same_scalar_write_effect(const M68kRenderLookup *,const M68kInstructionIR *,
+  const M68kRenderTypedState *,const M68kRenderTypedState *,const M68kRenderPlatformState *,const M68kRenderPlatformState *);
+/* Explicit accepted source-input view, not a value-flow seed. The caller proves
+ * local producer/extent closure; normalization and decoration are shared with
+ * ordinary typed source planning. Only immediate or data-register scalar stores. */
+int m68k_render_record_store_definition(const uint8_t *,uint32_t,
+  const M68kAcceptedInstructionDefinition *,const M68kAnalysisPolicy *,const char *,
+  const M68kRecordProjectionInput *,uint8_t,char **);
+int m68k_analysis_render_lookup_update_record_inputs(M68kRenderLookup *,const M68kDecodeIR *,
+  uint8_t **,uint32_t,uint32_t,M68kTypedIncrementalReport *);
+
+int m68k_analysis_render_lookup_prepare_record_scope(M68kRenderLookup *,const M68kDecodeIR *,
+  uint8_t **,uint32_t,uint32_t,const char *,M68kTypedRegionRecompute *);
+int m68k_render_ir_record_scope_from_definitions(const M68kObject *,const M68kAnalysisPolicy *,
+  const M68kFactIR *,const M68kAcceptedSourceProgram *,uint32_t,uint32_t,const char *,M68kTypedRegionRecompute *);
 int m68k_analysis_render_lookup_run_platform_passes(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
   uint8_t **accepted_start, uint8_t **accepted_bytes, M68kPlatformAnalysisPassStats *stats);
 int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object, const M68kDecodeIR *decode,
@@ -1310,6 +1693,7 @@ int m68k_render_lookup_build(M68kRenderLookup *lookup, const M68kObject *object,
 int m68k_analysis_render_lookup_collect_control_pointer_reads(const M68kRenderLookup *,
   const M68kDecodeIR *, M68kControlPointerReadProof **, size_t *);
 void m68k_analysis_render_lookup_release_source_flow(M68kRenderLookup *lookup);
+void m68k_analysis_render_lookup_release_typed_values(M68kRenderLookup *lookup);
 /* 1: canonical domains changed typed input; 0: no eligible input; -1: failure. */
 int m68k_analysis_render_lookup_refine_source_domains(M68kRenderLookup *lookup,
   const M68kDecodeIR *decode, uint8_t **accepted_start, M68kSourceAnalysisIR *source_analysis);
@@ -1344,6 +1728,11 @@ int m68k_analysis_render_lookup_append_platform_call_facts_for_section(M68kSourc
   M68kRenderLookup *lookup, M68kRenderPlatformState *platform_state, const M68kDecodeIR *decode,
   const M68kAnalysisPolicy *policy, uint8_t **accepted_start_all, size_t section_array_index,
   const M68kDecodeSectionIR *section, M68kSectionAnalysisIR *section_analysis);
+/* Isolated native candidate: shared region solve, then a fresh ordinary source
+ * plan. No old expression/declaration overlay survives the planner epoch.
+ * This does not perform portable revision admission or durable publication. */
+int m68k_render_ir_preview_recompute_record_region(M68kRenderLookup *, const M68kDecodeIR *,
+  uint8_t **, uint8_t **, uint32_t, uint32_t, const char *, M68kTypedRegionRecompute *, M68kRenderIRPreview *);
 int m68k_render_ir_preview_emit_prepared(const M68kObject *object, const M68kDecodeIR *decode,
   M68kRenderLookup *prepared_lookup, const M68kAnalysisPolicy *policy, uint8_t **accepted_start,
   uint8_t **accepted_bytes, int render_text_preview, int render_asm_source, int collect_asm_source_text,

@@ -1,0 +1,426 @@
+{
+  "authorization": {
+    "cutover": false,
+    "default_switch": false,
+    "merged": false,
+    "real_saved_project_migration_qualified": false,
+    "target_publication": false
+  },
+  "baseline": "fc8483510bec74a0d089fe502e0a68afdb57ca5b",
+  "focused_controls": {
+    "final_contract_source_bindings_and_safety_nodes": {
+      "passed": 33,
+      "seconds": 3.33
+    },
+    "normal_callers_types_and_readiness": {
+      "passed": 44,
+      "seconds": 42.22
+    }
+  },
+  "frozen_build_fixture_correction": {
+    "base": "b5a563870b4a2aeef753b9d05e228dfad28ae6a4",
+    "case_seconds": 6.887473976006731,
+    "evidence": {
+      "actual_persisted_media": true,
+      "canonical_and_linked_inputs": true,
+      "foreground_save_and_state_seconds": 0.36397912200482097,
+      "fresh_readback": true,
+      "frozen_build_overlap_seconds": 0.60108997199859,
+      "frozen_overlap": true,
+      "no_replay_after_reopen": true,
+      "opaque_tail_exact": true,
+      "ordinary_work_after_cold_reopen": {
+        "checkpoint_discovery": 0,
+        "decision_history_reads": 0,
+        "history_replay_passes": 0,
+        "whole_member_builds": 0
+      },
+      "regenerate_requires_explicit_publication": true,
+      "stale_proof_refused_matching_accepted": true,
+      "wrong_scope_and_stale_refused": true
+    },
+    "implementation_dirty": true,
+    "inputs_stable": true,
+    "overall_focused_status": "fail",
+    "reason": "The pinned full run passed all actual build/overlap/review checks, then hit an obsolete assertion expecting regenerate to be unimplemented. The corrected negative requires explicit output and unchanged owner files/HEAD. Only this existing witness was rerun; production code did not change. Full result is not relabelled.",
+    "receipt_sha256": "655e3b57e9f2fc20c03fea2ca8ff89dddc9e799c126cd3d8a6b32ff6848feb59",
+    "required_cases_not_exercised": 48,
+    "seconds": 8.298946461000014,
+    "status": "pass",
+    "test_file": "tests/restore_workflow/publication.py",
+    "test_file_sha256": "59910b12e023950bbd483dcd1e92710c797fe70a3049000627c3513f159f5078",
+    "working_diff_sha256": "f255b60a8def9b26d62c7c36da4c1bbd91d08980d87467bff69655f44c93c49e"
+  },
+  "full_run": {
+    "candidate": "b5a563870b4a2aeef753b9d05e228dfad28ae6a4",
+    "compatibility": {
+      "passed": 159,
+      "seconds": 38.854432905005524,
+      "status": "pass",
+      "tests": 159
+    },
+    "failures": [
+      {
+        "case": "disk_work_scale",
+        "reason": "ContractFailure: disk ordinary work scales with unrelated input"
+      },
+      {
+        "case": "retained_frozen_build",
+        "reason": "AssertionError: regenerate failed before its explicit boundary"
+      }
+    ],
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "latency_misses": [
+      {
+        "budget_seconds": 0.25,
+        "case": "rename",
+        "metric": "rename_save",
+        "samples_seconds": [
+          0.32063896699401084,
+          0.3167888540046988,
+          0.3508585499948822
+        ]
+      },
+      {
+        "budget_seconds": 0.25,
+        "case": "retained_local_scope_plans",
+        "metric": "local_scope_plan_foreground",
+        "samples_seconds": [
+          0.12823598299291916,
+          0.11136318200442474,
+          0.23140503899776377,
+          0.11739711399422958,
+          0.1331989829923259,
+          0.11827034299494699,
+          0.35292901599314064
+        ]
+      }
+    ],
+    "latency_status": "fail",
+    "legacy_and_current_caller_case": {
+      "correctness": "pass",
+      "evidence": {
+        "actual_source_asset_consumption": true,
+        "canonical_and_overlay_isolation": true,
+        "concurrent_foreground_save": true,
+        "fresh_no_journal": true,
+        "frozen_file_publication": true,
+        "independent_rebuild": true,
+        "interruption_no_partial_directory": true,
+        "legacy_disk_history_caller": true,
+        "legacy_file_regenerate_caller": true,
+        "legacy_raw_history_caller": true,
+        "migration_default_isolation": true,
+        "not_current_review_or_undo": true,
+        "old_directory_cannot_certify_new_revision": true,
+        "paging_and_stale_cursor": true,
+        "readonly_legacy_audit": true,
+        "scope": "Frozen migration audit and explicit fresh-directory disk source publication only. No current edit log or replacement credit for in-place legacy regeneration or broader profiles."
+      },
+      "metrics": [
+        {
+          "minimum_samples": 5,
+          "name": "explicit_readonly_legacy_audit",
+          "operation": "history",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.25142078900535125,
+            0.1371803420042852,
+            0.12160595299792476,
+            0.10003321000840515,
+            0.22008442600781564,
+            0.10670503501023632,
+            0.10269026100286283,
+            0.10599450199515559
+          ],
+          "status": "unbudgeted"
+        },
+        {
+          "minimum_samples": 2,
+          "name": "explicit_frozen_source_publication",
+          "operation": "regenerate",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.21444766501372214,
+            0.5264232939953217
+          ],
+          "status": "unbudgeted"
+        }
+      ],
+      "total_seconds": 15.623860007995972
+    },
+    "migration_preview": {
+      "blockers": [
+        "real_media_pilot_and_retirement_not_qualified",
+        "review_only_no_default_switch",
+        "synthetic_acceptance_not_green",
+        "specific_caller_decisions_pending",
+        "migration_only_exit_conditions_require_project_and_caller_review"
+      ],
+      "caller_dispositions": [
+        {
+          "disposition": "supported",
+          "group": "behaviour",
+          "id": "behaviour-native-raw",
+          "normal_route_proof": true,
+          "replacement_credit": true
+        },
+        {
+          "disposition": "supported",
+          "group": "probe",
+          "id": "probe-native-raw",
+          "normal_route_proof": true,
+          "replacement_credit": true
+        },
+        {
+          "disposition": "supported",
+          "group": "history",
+          "id": "history-frozen-audit",
+          "normal_route_proof": true,
+          "replacement_credit": true
+        },
+        {
+          "disposition": "supported",
+          "group": "regenerate",
+          "id": "regenerate-frozen-directory",
+          "normal_route_proof": true,
+          "replacement_credit": true
+        },
+        {
+          "disposition": "migration_only",
+          "group": "history",
+          "id": "legacy-owner-history",
+          "normal_route_proof": true,
+          "replacement_credit": false
+        },
+        {
+          "disposition": "migration_only",
+          "group": "regenerate",
+          "id": "legacy-file-regeneration",
+          "normal_route_proof": true,
+          "replacement_credit": false
+        },
+        {
+          "disposition": "user_review",
+          "group": "behaviour",
+          "id": "pandora-volume-profile",
+          "normal_route_proof": false,
+          "replacement_credit": false
+        },
+        {
+          "disposition": "user_review",
+          "group": "behaviour",
+          "id": "pandora-dma-profiles",
+          "normal_route_proof": false,
+          "replacement_credit": false
+        },
+        {
+          "disposition": "user_review",
+          "group": "behaviour",
+          "id": "authored-semantic-review",
+          "normal_route_proof": false,
+          "replacement_credit": false
+        },
+        {
+          "disposition": "user_review",
+          "group": "probe",
+          "id": "machine-probe-owner-binding",
+          "normal_route_proof": false,
+          "replacement_credit": false
+        }
+      ],
+      "default_switch_authorized": false,
+      "migration_only_callers": [
+        "legacy-owner-history",
+        "legacy-file-regeneration"
+      ],
+      "pending_decisions": [
+        "pandora-volume-profile",
+        "pandora-dma-profiles",
+        "authored-semantic-review",
+        "machine-probe-owner-binding"
+      ],
+      "ready_for_cutover": false,
+      "schema": "restore-migration-preview-v1",
+      "scope": "Read-only synthetic/caller preview. No private pilot, real saved-project migration, retirement or default authorization is inferred.",
+      "synthetic_acceptance": "fail",
+      "unproved_callers": []
+    },
+    "mutable_work": {
+      "failure": [
+        "whole_image_hash_under_writer_lock"
+      ],
+      "samples": [
+        {
+          "admitted_chunk_count": 14,
+          "exclusive_lock_held_seconds": 0.03334120300132781,
+          "image_hash_bytes_under_lock": 1802240,
+          "image_read_bytes_under_lock": 1802240,
+          "media_bytes": 1802240,
+          "mode": "owners",
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "project_validation_serialized_bytes_under_lock": 556,
+          "unrelated_owners": 0
+        },
+        {
+          "admitted_chunk_count": 14,
+          "exclusive_lock_held_seconds": 0.03228128699993249,
+          "image_hash_bytes_under_lock": 1802240,
+          "image_read_bytes_under_lock": 1802240,
+          "media_bytes": 1802240,
+          "mode": "owners",
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "project_validation_serialized_bytes_under_lock": 556,
+          "unrelated_owners": 8
+        },
+        {
+          "admitted_chunk_count": 14,
+          "exclusive_lock_held_seconds": 0.03379462800512556,
+          "image_hash_bytes_under_lock": 1802240,
+          "image_read_bytes_under_lock": 1802240,
+          "media_bytes": 1802240,
+          "mode": "owners",
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "project_validation_serialized_bytes_under_lock": 556,
+          "unrelated_owners": 32
+        },
+        {
+          "admitted_chunk_count": 14,
+          "exclusive_lock_held_seconds": 0.035997214989038184,
+          "image_hash_bytes_under_lock": 2703360,
+          "image_read_bytes_under_lock": 2703360,
+          "media_bytes": 2703360,
+          "mode": "media",
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "project_validation_serialized_bytes_under_lock": 556,
+          "unrelated_owners": 0
+        },
+        {
+          "admitted_chunk_count": 14,
+          "exclusive_lock_held_seconds": 0.036814909006352536,
+          "image_hash_bytes_under_lock": 4505600,
+          "image_read_bytes_under_lock": 4505600,
+          "media_bytes": 4505600,
+          "mode": "media",
+          "native_tool_auth_read_bytes_under_lock": 15062208,
+          "project_validation_serialized_bytes_under_lock": 556,
+          "unrelated_owners": 0
+        }
+      ]
+    },
+    "native_backend_identity_stable": true,
+    "native_backend_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+    "native_profiles_case": {
+      "correctness": "pass",
+      "evidence": {
+        "annotation_composition": true,
+        "contract_review_invalidation": true,
+        "exact_undo": true,
+        "fresh_no_history": true,
+        "negative_predicates": true,
+        "original_word_and_return": true,
+        "probe_verified_bytes": true,
+        "readonly": true,
+        "reviewed_native_predicate": true,
+        "scope": "Native modeled CPU fixture; no machine, audible, IRQ, DMA or all-input equivalence."
+      },
+      "metrics": [
+        {
+          "minimum_samples": 3,
+          "name": "explicit_native_predicate",
+          "operation": "behaviour",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.10754584899405017,
+            0.22642268000345211,
+            0.10678100000950508
+          ],
+          "status": "unbudgeted"
+        },
+        {
+          "minimum_samples": 2,
+          "name": "explicit_native_probe",
+          "operation": "probe",
+          "qualified_by_correctness": true,
+          "samples_seconds": [
+            0.12052432700875215,
+            0.1203110589995049
+          ],
+          "status": "unbudgeted"
+        }
+      ],
+      "total_seconds": 12.34710518400243
+    },
+    "qualification_inputs": {
+      "files_count": 557,
+      "files_sha256": "1fed857d03879e77f234b66d1338a86e3c9e3671206c359157685eb42f39853b",
+      "head": "b5a563870b4a2aeef753b9d05e228dfad28ae6a4",
+      "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipt_sha256": "f9ad81004e3d0ab692b98bef24411bbca1a1fc555e124e6f3edee42e77f16da0",
+    "retained_coverage_status": "fail",
+    "retained_effect_groups": {
+      "operations:behaviour": "fail",
+      "operations:build": "fail",
+      "operations:history": "pass",
+      "operations:probe": "fail",
+      "operations:regenerate": "pass"
+    },
+    "scenarios_passed": 47,
+    "scenarios_total": 49,
+    "seconds": 750.122679068998,
+    "status": "fail"
+  },
+  "open": [
+    "Broader behaviour and probe decisions in v24; no implicit exclusions",
+    "Mutable full media/tool validation guard and its work costs",
+    "Rename/local-scope latency plus earlier retained outliers",
+    "Known native copied-range finding",
+    "Inline migrated review cold-header scale finding",
+    "Real saved-project migration, private pilot, retirement and default authorization"
+  ],
+  "process_accounting": {
+    "asset_selection_requests": 671,
+    "asset_selection_seconds": 109.67387079000764,
+    "foft_pilots": 0,
+    "full_runs": 1,
+    "native_backend_compiles": 0,
+    "outer_one_time_admission_sum_seconds": 11.713577158021508,
+    "private_media_rom_admissions": 0,
+    "production_source_diff_since_baseline": "",
+    "public_fixture_admission_sum_seconds": 17.827357031055726,
+    "repeat_work": "No command restarted. A stale cross-operation fixture assertion was corrected and only that 8.30-second witness rerun. No second full run or profiling replay."
+  },
+  "read_only_profile_review": {
+    "dma_scope": "Original self-replay over real captured trace/checkpoint evidence; candidate_equivalence is false.",
+    "machine_boundary": "compile_scenario still needs canonical accepted source/runtime mapping and owner/payload binding; no real machine profile was exercised.",
+    "pandora_cpu_contracts": [
+      "pandora.volume.local.v1",
+      "pandora.volume.warm-start.v1"
+    ],
+    "pandora_dma_contracts": [
+      "pandora.scratch.second-word.v1",
+      "pandora.scratch.second-buffer.v1",
+      "pandora.renderer.H30-S13.v1"
+    ]
+  },
+  "red_controls": [
+    {
+      "commit": "d694e973db6bd26eb981d2277ca3bf4c4fc64f00",
+      "seconds": 0.39,
+      "status": "two missing diagnostic assertions fail"
+    },
+    {
+      "commit": "69cb482ada976dad930ccc4cad2c72e34a2d3ff0",
+      "seconds": 0.47,
+      "status": "old placeholder retained mapping fails actual caller requirement"
+    }
+  ],
+  "reproduce": {
+    "fixture_correction": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case retained_frozen_build --receipt RESULT.json",
+    "focused": "PYTHONPATH=. python -m pytest -q tests/test_restore_workflow_contract.py tests/test_restore_migration_preview.py tests/test_current_legacy_history.py tests/test_current_evidence_operations.py tests/test_current_regenerate.py",
+    "full_at_b5a56387": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --compatibility --receipt RESULT.json"
+  },
+  "schema": "restore-retained-caller-disposition-proof-v1"
+}

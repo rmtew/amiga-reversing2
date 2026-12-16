@@ -1,0 +1,2485 @@
+{
+  "baseline": {
+    "failures": [
+      "label_add primary identity canonicalization grows with unrelated metadata",
+      "label_edit primary identity canonicalization grows with unrelated metadata",
+      "label_rename primary identity canonicalization grows with unrelated metadata",
+      "label_delete primary identity canonicalization grows with unrelated metadata",
+      "control_add primary identity canonicalization grows with unrelated metadata",
+      "control_edit primary identity canonicalization grows with unrelated metadata",
+      "control_delete primary identity canonicalization grows with unrelated metadata"
+    ],
+    "fingerprint_table_note": "First cohort has complete per-family counts; later cohorts store exact signed differences from the base row with the same operation. No omitted family delta is nonzero.",
+    "full_local_receipt_sha256": "7580a4247c3d95d093c788a6927b3b292b61e439e52b2db7628a51f1e4e6d8e3",
+    "samples": [
+      {
+        "admission_seconds": 1.985486966004828,
+        "exact_inverse": true,
+        "extra_labels": 0,
+        "extra_routines": 0,
+        "rows": [
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code_label.add",
+            "control_work": null,
+            "kind": "label_add",
+            "oracle_seconds": 2.647839760989882,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 0.9309330630057957,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 289,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001338,
+                "platform_analysis_typed_graph_seconds": 0.001339,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_control_fingerprints": {
+              "definitions/facts": {
+                "bytes": 412,
+                "calls": 2
+              },
+              "definitions/label_requests": {
+                "bytes": 416,
+                "calls": 2
+              },
+              "definitions/labels": {
+                "bytes": 404,
+                "calls": 2
+              },
+              "definitions/relative_dispatches": {
+                "bytes": 314,
+                "calls": 2
+              },
+              "definitions/spans": {
+                "bytes": 408,
+                "calls": 2
+              },
+              "policy/absolute_code_labels": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/absolute_storage_slots": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/abstract_regions": {
+                "bytes": 298,
+                "calls": 2
+              },
+              "policy/bootblock": {
+                "bytes": 284,
+                "calls": 2
+              },
+              "policy/data_block_layouts": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/execution_views": {
+                "bytes": 300,
+                "calls": 2
+              },
+              "policy/function_summaries": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/library": {
+                "bytes": 280,
+                "calls": 2
+              },
+              "policy/manual_data_references": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_representations": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_runtime_address_refs": {
+                "bytes": 320,
+                "calls": 2
+              },
+              "policy/resident": {
+                "bytes": 282,
+                "calls": 2
+              },
+              "policy/rsset_layout_regions": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/rsset_use_site_bindings": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 430,
+                "calls": 2
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 629,
+                "calls": 3
+              },
+              "policy/seeded_entities": {
+                "bytes": 296,
+                "calls": 2
+              },
+              "policy/suppressed_seeded_items": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/target_equates": {
+                "bytes": 294,
+                "calls": 2
+              },
+              "policy/target_type": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_globals/labels": {
+                "bytes": 1710,
+                "calls": 3
+              },
+              "source_globals/runtime_aliases": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "source_presentation": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_scope_epoch": {
+                "bytes": 288,
+                "calls": 2
+              }
+            },
+            "python_traced_live_bytes": 1738764,
+            "python_traced_peak_bytes": 19765022,
+            "seconds_with_observers": 3.7036820669891313,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 320,
+              "canonical_serialized_bytes": 1338975,
+              "exclusive_lock_held_seconds": 1.066595904994756,
+              "exclusive_lock_wait_seconds": 0.00013112698798067868,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.10609534700051881,
+              "immutable_object_written_bytes": 33730,
+              "index_serialized_bytes": 47616,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1191422,
+              "object_hash_bytes_under_lock": 615047,
+              "object_json_bytes_parsed": 303704,
+              "object_json_parse_calls": 678
+            }
+          },
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code_label.add",
+            "control_work": null,
+            "kind": "label_edit",
+            "oracle_seconds": 1.6068154219829012,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 1.7635463420010637,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 289,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001226,
+                "platform_analysis_typed_graph_seconds": 0.000708,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_control_fingerprints": {
+              "definitions/facts": {
+                "bytes": 412,
+                "calls": 2
+              },
+              "definitions/label_requests": {
+                "bytes": 416,
+                "calls": 2
+              },
+              "definitions/labels": {
+                "bytes": 404,
+                "calls": 2
+              },
+              "definitions/relative_dispatches": {
+                "bytes": 314,
+                "calls": 2
+              },
+              "definitions/spans": {
+                "bytes": 408,
+                "calls": 2
+              },
+              "policy/absolute_code_labels": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/absolute_storage_slots": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/abstract_regions": {
+                "bytes": 298,
+                "calls": 2
+              },
+              "policy/bootblock": {
+                "bytes": 284,
+                "calls": 2
+              },
+              "policy/data_block_layouts": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/execution_views": {
+                "bytes": 300,
+                "calls": 2
+              },
+              "policy/function_summaries": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/library": {
+                "bytes": 280,
+                "calls": 2
+              },
+              "policy/manual_data_references": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_representations": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_runtime_address_refs": {
+                "bytes": 320,
+                "calls": 2
+              },
+              "policy/resident": {
+                "bytes": 282,
+                "calls": 2
+              },
+              "policy/rsset_layout_regions": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/rsset_use_site_bindings": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 430,
+                "calls": 2
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 627,
+                "calls": 3
+              },
+              "policy/seeded_entities": {
+                "bytes": 296,
+                "calls": 2
+              },
+              "policy/suppressed_seeded_items": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/target_equates": {
+                "bytes": 294,
+                "calls": 2
+              },
+              "policy/target_type": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_globals/labels": {
+                "bytes": 1710,
+                "calls": 3
+              },
+              "source_globals/runtime_aliases": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "source_presentation": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_scope_epoch": {
+                "bytes": 288,
+                "calls": 2
+              }
+            },
+            "python_traced_live_bytes": 1485012,
+            "python_traced_peak_bytes": 19329408,
+            "seconds_with_observers": 4.484717481012922,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 320,
+              "canonical_serialized_bytes": 1339321,
+              "exclusive_lock_held_seconds": 0.9052982430148404,
+              "exclusive_lock_wait_seconds": 0.000160406983923167,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.08217729409807362,
+              "immutable_object_written_bytes": 33750,
+              "index_serialized_bytes": 47616,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1191987,
+              "object_hash_bytes_under_lock": 615556,
+              "object_json_bytes_parsed": 254106,
+              "object_json_parse_calls": 603
+            }
+          },
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "label.rename",
+            "control_work": null,
+            "kind": "label_rename",
+            "oracle_seconds": 2.5304817520081997,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 0.9229111729946453,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 289,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.00151,
+                "platform_analysis_typed_graph_seconds": 0.000722,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_control_fingerprints": {
+              "definitions/facts": {
+                "bytes": 206,
+                "calls": 1
+              },
+              "definitions/label_requests": {
+                "bytes": 208,
+                "calls": 1
+              },
+              "definitions/labels": {
+                "bytes": 202,
+                "calls": 1
+              },
+              "definitions/relative_dispatches": {
+                "bytes": 157,
+                "calls": 1
+              },
+              "definitions/spans": {
+                "bytes": 204,
+                "calls": 1
+              },
+              "policy/absolute_code_labels": {
+                "bytes": 153,
+                "calls": 1
+              },
+              "policy/absolute_storage_slots": {
+                "bytes": 155,
+                "calls": 1
+              },
+              "policy/abstract_regions": {
+                "bytes": 149,
+                "calls": 1
+              },
+              "policy/bootblock": {
+                "bytes": 142,
+                "calls": 1
+              },
+              "policy/data_block_layouts": {
+                "bytes": 151,
+                "calls": 1
+              },
+              "policy/execution_views": {
+                "bytes": 150,
+                "calls": 1
+              },
+              "policy/function_summaries": {
+                "bytes": 151,
+                "calls": 1
+              },
+              "policy/library": {
+                "bytes": 140,
+                "calls": 1
+              },
+              "policy/manual_data_references": {
+                "bytes": 155,
+                "calls": 1
+              },
+              "policy/manual_representations": {
+                "bytes": 155,
+                "calls": 1
+              },
+              "policy/manual_runtime_address_refs": {
+                "bytes": 160,
+                "calls": 1
+              },
+              "policy/resident": {
+                "bytes": 141,
+                "calls": 1
+              },
+              "policy/rsset_layout_regions": {
+                "bytes": 153,
+                "calls": 1
+              },
+              "policy/rsset_use_site_bindings": {
+                "bytes": 156,
+                "calls": 1
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 215,
+                "calls": 1
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 418,
+                "calls": 2
+              },
+              "policy/seeded_entities": {
+                "bytes": 148,
+                "calls": 1
+              },
+              "policy/suppressed_seeded_items": {
+                "bytes": 156,
+                "calls": 1
+              },
+              "policy/target_equates": {
+                "bytes": 147,
+                "calls": 1
+              },
+              "policy/target_type": {
+                "bytes": 145,
+                "calls": 1
+              },
+              "source_globals/labels": {
+                "bytes": 1140,
+                "calls": 2
+              },
+              "source_globals/runtime_aliases": {
+                "bytes": 156,
+                "calls": 1
+              },
+              "source_presentation": {
+                "bytes": 145,
+                "calls": 1
+              },
+              "source_scope_epoch": {
+                "bytes": 144,
+                "calls": 1
+              }
+            },
+            "python_traced_live_bytes": 1453554,
+            "python_traced_peak_bytes": 20535174,
+            "seconds_with_observers": 3.1523404180188663,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 292,
+              "canonical_serialized_bytes": 1335844,
+              "exclusive_lock_held_seconds": 0.6279762010090053,
+              "exclusive_lock_wait_seconds": 0.00043387498590163887,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.06879298994317651,
+              "immutable_object_written_bytes": 33822,
+              "index_serialized_bytes": 47616,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1209592,
+              "object_hash_bytes_under_lock": 618205,
+              "object_json_bytes_parsed": 258910,
+              "object_json_parse_calls": 615
+            }
+          },
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code_label.remove",
+            "control_work": null,
+            "kind": "label_delete",
+            "oracle_seconds": 1.705708767985925,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 1.2934632079850417,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 289,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001852,
+                "platform_analysis_typed_graph_seconds": 0.001027,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_control_fingerprints": {
+              "definitions/facts": {
+                "bytes": 412,
+                "calls": 2
+              },
+              "definitions/label_requests": {
+                "bytes": 416,
+                "calls": 2
+              },
+              "definitions/labels": {
+                "bytes": 404,
+                "calls": 2
+              },
+              "definitions/relative_dispatches": {
+                "bytes": 314,
+                "calls": 2
+              },
+              "definitions/spans": {
+                "bytes": 408,
+                "calls": 2
+              },
+              "policy/absolute_code_labels": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/absolute_storage_slots": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/abstract_regions": {
+                "bytes": 298,
+                "calls": 2
+              },
+              "policy/bootblock": {
+                "bytes": 284,
+                "calls": 2
+              },
+              "policy/data_block_layouts": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/execution_views": {
+                "bytes": 300,
+                "calls": 2
+              },
+              "policy/function_summaries": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/library": {
+                "bytes": 280,
+                "calls": 2
+              },
+              "policy/manual_data_references": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_representations": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_runtime_address_refs": {
+                "bytes": 320,
+                "calls": 2
+              },
+              "policy/resident": {
+                "bytes": 282,
+                "calls": 2
+              },
+              "policy/rsset_layout_regions": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/rsset_use_site_bindings": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 430,
+                "calls": 2
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 628,
+                "calls": 3
+              },
+              "policy/seeded_entities": {
+                "bytes": 296,
+                "calls": 2
+              },
+              "policy/suppressed_seeded_items": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/target_equates": {
+                "bytes": 294,
+                "calls": 2
+              },
+              "policy/target_type": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_globals/labels": {
+                "bytes": 1710,
+                "calls": 3
+              },
+              "source_globals/runtime_aliases": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "source_presentation": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_scope_epoch": {
+                "bytes": 288,
+                "calls": 2
+              }
+            },
+            "python_traced_live_bytes": 1451779,
+            "python_traced_peak_bytes": 19413902,
+            "seconds_with_observers": 3.71108128700871,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 320,
+              "canonical_serialized_bytes": 1335071,
+              "exclusive_lock_held_seconds": 0.9858319879858755,
+              "exclusive_lock_wait_seconds": 0.00013058999320492148,
+              "filesystem_file_syncs": 1,
+              "filesystem_fsync_seconds": 0.02694191990303807,
+              "immutable_object_written_bytes": 0,
+              "index_serialized_bytes": 47617,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1191460,
+              "object_hash_bytes_under_lock": 615293,
+              "object_json_bytes_parsed": 252513,
+              "object_json_parse_calls": 598
+            }
+          },
+          {
+            "accepted_instructions": 72,
+            "analysis_scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code.seed",
+            "control_work": {
+              "admitted": 2,
+              "control_discovery_seconds": 0.000182,
+              "prior_facts_count": 144,
+              "prior_instructions": 70,
+              "provenance_edge_reads": 15190,
+              "queue_iterations": 4,
+              "retained": 70,
+              "retracted": 0
+            },
+            "kind": "control_add",
+            "oracle_seconds": 1.7317748529894743,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 1.2342719819862396,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 289,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001444,
+                "platform_analysis_typed_graph_seconds": 0.001855,
+                "queue_iterations": 4
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 73,
+              "whole_owner_document_materialized": true
+            },
+            "primary_control_fingerprints": {
+              "definitions/facts": {
+                "bytes": 618,
+                "calls": 3
+              },
+              "definitions/label_requests": {
+                "bytes": 416,
+                "calls": 2
+              },
+              "definitions/labels": {
+                "bytes": 607,
+                "calls": 3
+              },
+              "definitions/relative_dispatches": {
+                "bytes": 314,
+                "calls": 2
+              },
+              "definitions/spans": {
+                "bytes": 612,
+                "calls": 3
+              },
+              "policy/absolute_code_labels": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/absolute_storage_slots": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/abstract_regions": {
+                "bytes": 298,
+                "calls": 2
+              },
+              "policy/bootblock": {
+                "bytes": 284,
+                "calls": 2
+              },
+              "policy/data_block_layouts": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/execution_views": {
+                "bytes": 300,
+                "calls": 2
+              },
+              "policy/function_summaries": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/library": {
+                "bytes": 280,
+                "calls": 2
+              },
+              "policy/manual_data_references": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_representations": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_runtime_address_refs": {
+                "bytes": 320,
+                "calls": 2
+              },
+              "policy/resident": {
+                "bytes": 282,
+                "calls": 2
+              },
+              "policy/rsset_layout_regions": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/rsset_use_site_bindings": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 646,
+                "calls": 3
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 420,
+                "calls": 2
+              },
+              "policy/seeded_entities": {
+                "bytes": 296,
+                "calls": 2
+              },
+              "policy/suppressed_seeded_items": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/target_equates": {
+                "bytes": 294,
+                "calls": 2
+              },
+              "policy/target_type": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_globals/labels": {
+                "bytes": 1873,
+                "calls": 3
+              },
+              "source_globals/runtime_aliases": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "source_presentation": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_scope_epoch": {
+                "bytes": 288,
+                "calls": 2
+              }
+            },
+            "python_traced_live_bytes": 1756134,
+            "python_traced_peak_bytes": 20615360,
+            "seconds_with_observers": 4.697418516007019,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 605,
+              "canonical_serialized_bytes": 1523890,
+              "exclusive_lock_held_seconds": 1.0509285360167269,
+              "exclusive_lock_wait_seconds": 0.0003215939796064049,
+              "filesystem_file_syncs": 103,
+              "filesystem_fsync_seconds": 0.13557512121042237,
+              "immutable_object_written_bytes": 112709,
+              "index_serialized_bytes": 111862,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1505957,
+              "object_hash_bytes_under_lock": 759472,
+              "object_json_bytes_parsed": 322747,
+              "object_json_parse_calls": 626
+            }
+          },
+          {
+            "accepted_instructions": 72,
+            "analysis_scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code.seed",
+            "control_work": {
+              "admitted": 0,
+              "control_discovery_seconds": 0.00012,
+              "prior_facts_count": 148,
+              "prior_instructions": 72,
+              "provenance_edge_reads": 15984,
+              "queue_iterations": 3,
+              "retained": 72,
+              "retracted": 0
+            },
+            "kind": "control_edit",
+            "oracle_seconds": 1.6594380210153759,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 150,
+              "accepted_cfg_input_instructions": 72,
+              "baseline_materialization_seconds": 1.0499632229912095,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 298,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001794,
+                "platform_analysis_typed_graph_seconds": 0.001103,
+                "queue_iterations": 3
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 73,
+              "whole_owner_document_materialized": true
+            },
+            "primary_control_fingerprints": {
+              "definitions/facts": {
+                "bytes": 618,
+                "calls": 3
+              },
+              "definitions/label_requests": {
+                "bytes": 416,
+                "calls": 2
+              },
+              "definitions/labels": {
+                "bytes": 406,
+                "calls": 2
+              },
+              "definitions/relative_dispatches": {
+                "bytes": 314,
+                "calls": 2
+              },
+              "definitions/spans": {
+                "bytes": 408,
+                "calls": 2
+              },
+              "policy/absolute_code_labels": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/absolute_storage_slots": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/abstract_regions": {
+                "bytes": 298,
+                "calls": 2
+              },
+              "policy/bootblock": {
+                "bytes": 284,
+                "calls": 2
+              },
+              "policy/data_block_layouts": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/execution_views": {
+                "bytes": 300,
+                "calls": 2
+              },
+              "policy/function_summaries": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/library": {
+                "bytes": 280,
+                "calls": 2
+              },
+              "policy/manual_data_references": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_representations": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_runtime_address_refs": {
+                "bytes": 320,
+                "calls": 2
+              },
+              "policy/resident": {
+                "bytes": 282,
+                "calls": 2
+              },
+              "policy/rsset_layout_regions": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/rsset_use_site_bindings": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 648,
+                "calls": 3
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 420,
+                "calls": 2
+              },
+              "policy/seeded_entities": {
+                "bytes": 296,
+                "calls": 2
+              },
+              "policy/suppressed_seeded_items": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/target_equates": {
+                "bytes": 294,
+                "calls": 2
+              },
+              "policy/target_type": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_globals/labels": {
+                "bytes": 2199,
+                "calls": 3
+              },
+              "source_globals/runtime_aliases": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "source_presentation": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_scope_epoch": {
+                "bytes": 288,
+                "calls": 2
+              }
+            },
+            "python_traced_live_bytes": 1526103,
+            "python_traced_peak_bytes": 19295534,
+            "seconds_with_observers": 3.1545515100006014,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 165,
+              "canonical_serialized_bytes": 1365816,
+              "exclusive_lock_held_seconds": 0.8975816119927913,
+              "exclusive_lock_wait_seconds": 0.00012871500803157687,
+              "filesystem_file_syncs": 49,
+              "filesystem_fsync_seconds": 0.05221434010309167,
+              "immutable_object_written_bytes": 80749,
+              "index_serialized_bytes": 28958,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1232314,
+              "object_hash_bytes_under_lock": 654761,
+              "object_json_bytes_parsed": 309681,
+              "object_json_parse_calls": 609
+            }
+          },
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.seed.remove",
+            "control_work": {
+              "admitted": 0,
+              "control_discovery_seconds": 0.000152,
+              "prior_facts_count": 148,
+              "prior_instructions": 72,
+              "provenance_edge_reads": 15766,
+              "queue_iterations": 2,
+              "retained": 70,
+              "retracted": 2
+            },
+            "kind": "control_delete",
+            "oracle_seconds": 1.8804493920179084,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 150,
+              "accepted_cfg_input_instructions": 72,
+              "baseline_materialization_seconds": 1.2627838059852365,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 298,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001908,
+                "platform_analysis_typed_graph_seconds": 0.000897,
+                "queue_iterations": 2
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_control_fingerprints": {
+              "definitions/facts": {
+                "bytes": 618,
+                "calls": 3
+              },
+              "definitions/label_requests": {
+                "bytes": 416,
+                "calls": 2
+              },
+              "definitions/labels": {
+                "bytes": 608,
+                "calls": 3
+              },
+              "definitions/relative_dispatches": {
+                "bytes": 314,
+                "calls": 2
+              },
+              "definitions/spans": {
+                "bytes": 612,
+                "calls": 3
+              },
+              "policy/absolute_code_labels": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/absolute_storage_slots": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/abstract_regions": {
+                "bytes": 298,
+                "calls": 2
+              },
+              "policy/bootblock": {
+                "bytes": 284,
+                "calls": 2
+              },
+              "policy/data_block_layouts": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/execution_views": {
+                "bytes": 300,
+                "calls": 2
+              },
+              "policy/function_summaries": {
+                "bytes": 302,
+                "calls": 2
+              },
+              "policy/library": {
+                "bytes": 280,
+                "calls": 2
+              },
+              "policy/manual_data_references": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_representations": {
+                "bytes": 310,
+                "calls": 2
+              },
+              "policy/manual_runtime_address_refs": {
+                "bytes": 320,
+                "calls": 2
+              },
+              "policy/resident": {
+                "bytes": 282,
+                "calls": 2
+              },
+              "policy/rsset_layout_regions": {
+                "bytes": 306,
+                "calls": 2
+              },
+              "policy/rsset_use_site_bindings": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 647,
+                "calls": 3
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 420,
+                "calls": 2
+              },
+              "policy/seeded_entities": {
+                "bytes": 296,
+                "calls": 2
+              },
+              "policy/suppressed_seeded_items": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "policy/target_equates": {
+                "bytes": 294,
+                "calls": 2
+              },
+              "policy/target_type": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_globals/labels": {
+                "bytes": 2036,
+                "calls": 3
+              },
+              "source_globals/runtime_aliases": {
+                "bytes": 312,
+                "calls": 2
+              },
+              "source_presentation": {
+                "bytes": 290,
+                "calls": 2
+              },
+              "source_scope_epoch": {
+                "bytes": 288,
+                "calls": 2
+              }
+            },
+            "python_traced_live_bytes": 1637610,
+            "python_traced_peak_bytes": 20455013,
+            "seconds_with_observers": 5.749903613002971,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 590,
+              "canonical_serialized_bytes": 1517029,
+              "exclusive_lock_held_seconds": 2.328501247015083,
+              "exclusive_lock_wait_seconds": 0.0007242219871841371,
+              "filesystem_file_syncs": 13,
+              "filesystem_fsync_seconds": 0.0679189910297282,
+              "immutable_object_written_bytes": 59544,
+              "index_serialized_bytes": 109021,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1507583,
+              "object_hash_bytes_under_lock": 761098,
+              "object_json_bytes_parsed": 310434,
+              "object_json_parse_calls": 613
+            }
+          }
+        ]
+      },
+      {
+        "admission_seconds": 2.083505334012443,
+        "exact_inverse": true,
+        "extra_labels": 64,
+        "extra_routines": 0,
+        "rows": [
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code_label.add",
+            "control_work": null,
+            "kind": "label_add",
+            "oracle_seconds": 1.8355502809863538,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 1.374505064013647,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 353,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001565,
+                "platform_analysis_typed_graph_seconds": 0.000712,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/labels": {
+                "bytes": 6,
+                "calls": 0
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 12,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31218,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 2434886,
+            "python_traced_peak_bytes": 21237752,
+            "seconds_with_observers": 4.98049429099774,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 456,
+              "canonical_serialized_bytes": 1912280,
+              "exclusive_lock_held_seconds": 1.4570858869992662,
+              "exclusive_lock_wait_seconds": 0.00019248199532739818,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.11772918066708371,
+              "immutable_object_written_bytes": 55191,
+              "index_serialized_bytes": 64578,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1458829,
+              "object_hash_bytes_under_lock": 761152,
+              "object_json_bytes_parsed": 431996,
+              "object_json_parse_calls": 934
+            }
+          },
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code_label.add",
+            "control_work": null,
+            "kind": "label_edit",
+            "oracle_seconds": 2.4629456090042368,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 1.4661189929756802,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 353,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001896,
+                "platform_analysis_typed_graph_seconds": 0.000952,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/labels": {
+                "bytes": 6,
+                "calls": 0
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 12,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31218,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 2434129,
+            "python_traced_peak_bytes": 20960029,
+            "seconds_with_observers": 5.587706746999174,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 456,
+              "canonical_serialized_bytes": 1912626,
+              "exclusive_lock_held_seconds": 1.6593383669969626,
+              "exclusive_lock_wait_seconds": 0.00027499700081534684,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.10464084381237626,
+              "immutable_object_written_bytes": 55211,
+              "index_serialized_bytes": 64578,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1459397,
+              "object_hash_bytes_under_lock": 761663,
+              "object_json_bytes_parsed": 430135,
+              "object_json_parse_calls": 932
+            }
+          },
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "label.rename",
+            "control_work": null,
+            "kind": "label_rename",
+            "oracle_seconds": 1.8214286000002176,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 1.5827165679947939,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 353,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001629,
+                "platform_analysis_typed_graph_seconds": 0.001288,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/labels": {
+                "bytes": 3,
+                "calls": 0
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 8,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 20812,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 2555796,
+            "python_traced_peak_bytes": 22764818,
+            "seconds_with_observers": 5.702092491992516,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 428,
+              "canonical_serialized_bytes": 1913724,
+              "exclusive_lock_held_seconds": 0.9658096919883974,
+              "exclusive_lock_wait_seconds": 0.00012420600978657603,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.12910872619249858,
+              "immutable_object_written_bytes": 55283,
+              "index_serialized_bytes": 64578,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1709742,
+              "object_hash_bytes_under_lock": 785768,
+              "object_json_bytes_parsed": 451883,
+              "object_json_parse_calls": 1054
+            }
+          },
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code_label.remove",
+            "control_work": null,
+            "kind": "label_delete",
+            "oracle_seconds": 2.285687445983058,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 1.3150984830281232,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 353,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001279,
+                "platform_analysis_typed_graph_seconds": 0.001024,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/labels": {
+                "bytes": 6,
+                "calls": 0
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 12,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31218,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 2433438,
+            "python_traced_peak_bytes": 21235878,
+            "seconds_with_observers": 5.128664157004096,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 456,
+              "canonical_serialized_bytes": 1908375,
+              "exclusive_lock_held_seconds": 1.6915721479745116,
+              "exclusive_lock_wait_seconds": 0.00019665801664814353,
+              "filesystem_file_syncs": 1,
+              "filesystem_fsync_seconds": 0.032935828901827335,
+              "immutable_object_written_bytes": 0,
+              "index_serialized_bytes": 64579,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1458868,
+              "object_hash_bytes_under_lock": 761399,
+              "object_json_bytes_parsed": 430177,
+              "object_json_parse_calls": 933
+            }
+          },
+          {
+            "accepted_instructions": 72,
+            "analysis_scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code.seed",
+            "control_work": {
+              "admitted": 2,
+              "control_discovery_seconds": 0.000134,
+              "prior_facts_count": 144,
+              "prior_instructions": 70,
+              "provenance_edge_reads": 15190,
+              "queue_iterations": 4,
+              "retained": 70,
+              "retracted": 0
+            },
+            "kind": "control_add",
+            "oracle_seconds": 1.8840132789919153,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 146,
+              "accepted_cfg_input_instructions": 70,
+              "baseline_materialization_seconds": 1.47576596098952,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 353,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001248,
+                "platform_analysis_typed_graph_seconds": 0.000849,
+                "queue_iterations": 4
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 73,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/labels": {
+                "bytes": 8,
+                "calls": 0
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 8,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31219,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 2538472,
+            "python_traced_peak_bytes": 22926914,
+            "seconds_with_observers": 5.058404932991834,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 741,
+              "canonical_serialized_bytes": 2085238,
+              "exclusive_lock_held_seconds": 1.2212898069992661,
+              "exclusive_lock_wait_seconds": 0.000155999994603917,
+              "filesystem_file_syncs": 103,
+              "filesystem_fsync_seconds": 0.16929012205218896,
+              "immutable_object_written_bytes": 122214,
+              "index_serialized_bytes": 128823,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1749451,
+              "object_hash_bytes_under_lock": 893620,
+              "object_json_bytes_parsed": 605890,
+              "object_json_parse_calls": 1206
+            }
+          },
+          {
+            "accepted_instructions": 72,
+            "analysis_scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code.seed",
+            "control_work": {
+              "admitted": 0,
+              "control_discovery_seconds": 7.9e-05,
+              "prior_facts_count": 148,
+              "prior_instructions": 72,
+              "provenance_edge_reads": 15984,
+              "queue_iterations": 3,
+              "retained": 72,
+              "retracted": 0
+            },
+            "kind": "control_edit",
+            "oracle_seconds": 1.8308248959947377,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 150,
+              "accepted_cfg_input_instructions": 72,
+              "baseline_materialization_seconds": 1.2740411240083631,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 362,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001984,
+                "platform_analysis_typed_graph_seconds": 0.001215,
+                "queue_iterations": 3
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 73,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/labels": {
+                "bytes": 4,
+                "calls": 0
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 8,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31221,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 2411930,
+            "python_traced_peak_bytes": 20992234,
+            "seconds_with_observers": 3.9296678859973326,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 301,
+              "canonical_serialized_bytes": 1923817,
+              "exclusive_lock_held_seconds": 1.0367144510091748,
+              "exclusive_lock_wait_seconds": 0.0009428460034541786,
+              "filesystem_file_syncs": 49,
+              "filesystem_fsync_seconds": 0.08357081102440134,
+              "immutable_object_written_bytes": 86909,
+              "index_serialized_bytes": 45918,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1469123,
+              "object_hash_bytes_under_lock": 785567,
+              "object_json_bytes_parsed": 473234,
+              "object_json_parse_calls": 944
+            }
+          },
+          {
+            "accepted_instructions": 70,
+            "analysis_scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.seed.remove",
+            "control_work": {
+              "admitted": 0,
+              "control_discovery_seconds": 7.5e-05,
+              "prior_facts_count": 148,
+              "prior_instructions": 72,
+              "provenance_edge_reads": 15766,
+              "queue_iterations": 2,
+              "retained": 70,
+              "retracted": 2
+            },
+            "kind": "control_delete",
+            "oracle_seconds": 1.808197647013003,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 150,
+              "accepted_cfg_input_instructions": 72,
+              "baseline_materialization_seconds": 1.2526878000062425,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 362,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.001863,
+                "platform_analysis_typed_graph_seconds": 0.001274,
+                "queue_iterations": 2
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 71,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/labels": {
+                "bytes": 7,
+                "calls": 0
+              },
+              "policy/seeded_code_labels": {
+                "bytes": 8,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31220,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 2528824,
+            "python_traced_peak_bytes": 23185044,
+            "seconds_with_observers": 6.1302251830056775,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 726,
+              "canonical_serialized_bytes": 2078375,
+              "exclusive_lock_held_seconds": 1.8671918190084398,
+              "exclusive_lock_wait_seconds": 0.0004218679969199002,
+              "filesystem_file_syncs": 13,
+              "filesystem_fsync_seconds": 0.07491840375587344,
+              "immutable_object_written_bytes": 59544,
+              "index_serialized_bytes": 125982,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1751079,
+              "object_hash_bytes_under_lock": 895248,
+              "object_json_bytes_parsed": 661252,
+              "object_json_parse_calls": 1216
+            }
+          }
+        ]
+      },
+      {
+        "admission_seconds": 7.484020532021532,
+        "exact_inverse": true,
+        "extra_labels": 0,
+        "extra_routines": 64,
+        "rows": [
+          {
+            "accepted_instructions": 198,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code_label.add",
+            "control_work": null,
+            "kind": "label_add",
+            "oracle_seconds": 3.1610472689790186,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 402,
+              "accepted_cfg_input_instructions": 198,
+              "baseline_materialization_seconds": 3.2787679680041037,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 867,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.003539,
+                "platform_analysis_typed_graph_seconds": 0.002842,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 200,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/facts": {
+                "bytes": 2,
+                "calls": 0
+              },
+              "definitions/labels": {
+                "bytes": 6,
+                "calls": 0
+              },
+              "definitions/spans": {
+                "bytes": 2,
+                "calls": 0
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 8,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31470,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 4150993,
+            "python_traced_peak_bytes": 29749174,
+            "seconds_with_observers": 10.05980726701091,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 732,
+              "canonical_serialized_bytes": 5136184,
+              "exclusive_lock_held_seconds": 2.9172964809986297,
+              "exclusive_lock_wait_seconds": 0.0006922290194779634,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.13768738799262792,
+              "immutable_object_written_bytes": 39866,
+              "index_serialized_bytes": 96075,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 3468201,
+              "object_hash_bytes_under_lock": 1850420,
+              "object_json_bytes_parsed": 1371510,
+              "object_json_parse_calls": 2476
+            }
+          },
+          {
+            "accepted_instructions": 198,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code_label.add",
+            "control_work": null,
+            "kind": "label_edit",
+            "oracle_seconds": 3.2094116600055713,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 402,
+              "accepted_cfg_input_instructions": 198,
+              "baseline_materialization_seconds": 3.36033484901418,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 867,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.0047,
+                "platform_analysis_typed_graph_seconds": 0.003742,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 200,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/facts": {
+                "bytes": 2,
+                "calls": 0
+              },
+              "definitions/labels": {
+                "bytes": 6,
+                "calls": 0
+              },
+              "definitions/spans": {
+                "bytes": 2,
+                "calls": 0
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 8,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31470,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 4167778,
+            "python_traced_peak_bytes": 29753622,
+            "seconds_with_observers": 10.47086135900463,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 732,
+              "canonical_serialized_bytes": 5136530,
+              "exclusive_lock_held_seconds": 2.930343484011246,
+              "exclusive_lock_wait_seconds": 0.00027639398467727005,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.13162933927378617,
+              "immutable_object_written_bytes": 39886,
+              "index_serialized_bytes": 96075,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 3468766,
+              "object_hash_bytes_under_lock": 1850929,
+              "object_json_bytes_parsed": 1354139,
+              "object_json_parse_calls": 2467
+            }
+          },
+          {
+            "accepted_instructions": 198,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "label.rename",
+            "control_work": null,
+            "kind": "label_rename",
+            "oracle_seconds": 3.456236149999313,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 402,
+              "accepted_cfg_input_instructions": 198,
+              "baseline_materialization_seconds": 3.63215607998427,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 867,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.003739,
+                "platform_analysis_typed_graph_seconds": 0.002715,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 200,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/facts": {
+                "bytes": 1,
+                "calls": 0
+              },
+              "definitions/labels": {
+                "bytes": 3,
+                "calls": 0
+              },
+              "definitions/spans": {
+                "bytes": 1,
+                "calls": 0
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 4,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 20980,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 4101562,
+            "python_traced_peak_bytes": 33143154,
+            "seconds_with_observers": 10.73213336901972,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 704,
+              "canonical_serialized_bytes": 5122554,
+              "exclusive_lock_held_seconds": 2.497013148997212,
+              "exclusive_lock_wait_seconds": 0.00015650899149477482,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.1453215227520559,
+              "immutable_object_written_bytes": 39958,
+              "index_serialized_bytes": 96075,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 3733609,
+              "object_hash_bytes_under_lock": 1859712,
+              "object_json_bytes_parsed": 1219100,
+              "object_json_parse_calls": 2586
+            }
+          },
+          {
+            "accepted_instructions": 198,
+            "analysis_scope": "whole_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code_label.remove",
+            "control_work": null,
+            "kind": "label_delete",
+            "oracle_seconds": 3.6563601910020225,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 402,
+              "accepted_cfg_input_instructions": 198,
+              "baseline_materialization_seconds": 3.3586396320024505,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 867,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.003478,
+                "platform_analysis_typed_graph_seconds": 0.003214,
+                "queue_iterations": 0
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 200,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/facts": {
+                "bytes": 2,
+                "calls": 0
+              },
+              "definitions/labels": {
+                "bytes": 6,
+                "calls": 0
+              },
+              "definitions/spans": {
+                "bytes": 2,
+                "calls": 0
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 8,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31470,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 4128777,
+            "python_traced_peak_bytes": 29940900,
+            "seconds_with_observers": 9.890353939990746,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 732,
+              "canonical_serialized_bytes": 5132280,
+              "exclusive_lock_held_seconds": 2.8221501469961368,
+              "exclusive_lock_wait_seconds": 0.0003104830102529377,
+              "filesystem_file_syncs": 1,
+              "filesystem_fsync_seconds": 0.08174949089880101,
+              "immutable_object_written_bytes": 0,
+              "index_serialized_bytes": 96076,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 3468239,
+              "object_hash_bytes_under_lock": 1850666,
+              "object_json_bytes_parsed": 1371588,
+              "object_json_parse_calls": 2476
+            }
+          },
+          {
+            "accepted_instructions": 200,
+            "analysis_scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code.seed",
+            "control_work": {
+              "admitted": 2,
+              "control_discovery_seconds": 0.000453,
+              "prior_facts_count": 401,
+              "prior_instructions": 198,
+              "provenance_edge_reads": 119196,
+              "queue_iterations": 68,
+              "retained": 198,
+              "retracted": 0
+            },
+            "kind": "control_add",
+            "oracle_seconds": 3.359358240995789,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 402,
+              "accepted_cfg_input_instructions": 198,
+              "baseline_materialization_seconds": 4.826316068996675,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 867,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.003608,
+                "platform_analysis_typed_graph_seconds": 0.020626,
+                "queue_iterations": 68
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 201,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/facts": {
+                "bytes": 3,
+                "calls": 0
+              },
+              "definitions/labels": {
+                "bytes": 8,
+                "calls": 0
+              },
+              "definitions/spans": {
+                "bytes": 3,
+                "calls": 0
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 11,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31471,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 4669194,
+            "python_traced_peak_bytes": 33843646,
+            "seconds_with_observers": 16.315093083976535,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 1451,
+              "canonical_serialized_bytes": 5594446,
+              "exclusive_lock_held_seconds": 3.4723615869879723,
+              "exclusive_lock_wait_seconds": 0.0014397570048458874,
+              "filesystem_file_syncs": 513,
+              "filesystem_fsync_seconds": 0.8753286559367552,
+              "immutable_object_written_bytes": 379522,
+              "index_serialized_bytes": 248712,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 4407372,
+              "object_hash_bytes_under_lock": 2343913,
+              "object_json_bytes_parsed": 1726046,
+              "object_json_parse_calls": 2856
+            }
+          },
+          {
+            "accepted_instructions": 200,
+            "analysis_scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.code.seed",
+            "control_work": {
+              "admitted": 0,
+              "control_discovery_seconds": 0.000522,
+              "prior_facts_count": 404,
+              "prior_instructions": 200,
+              "provenance_edge_reads": 121200,
+              "queue_iterations": 67,
+              "retained": 200,
+              "retracted": 0
+            },
+            "kind": "control_edit",
+            "oracle_seconds": 3.1812438009947073,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 406,
+              "accepted_cfg_input_instructions": 200,
+              "baseline_materialization_seconds": 3.725039419980021,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 874,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.003782,
+                "platform_analysis_typed_graph_seconds": 0.003184,
+                "queue_iterations": 67
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 201,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/facts": {
+                "bytes": 3,
+                "calls": 0
+              },
+              "definitions/labels": {
+                "bytes": 4,
+                "calls": 0
+              },
+              "definitions/spans": {
+                "bytes": 2,
+                "calls": 0
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 9,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31473,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 3917363,
+            "python_traced_peak_bytes": 29118050,
+            "seconds_with_observers": 8.79324285799521,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 310,
+              "canonical_serialized_bytes": 5177513,
+              "exclusive_lock_held_seconds": 2.497401810978772,
+              "exclusive_lock_wait_seconds": 0.00013076301547698677,
+              "filesystem_file_syncs": 49,
+              "filesystem_fsync_seconds": 0.0663869968848303,
+              "immutable_object_written_bytes": 198036,
+              "index_serialized_bytes": 52296,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 3608824,
+              "object_hash_bytes_under_lock": 1972892,
+              "object_json_bytes_parsed": 1375923,
+              "object_json_parse_calls": 2174
+            }
+          },
+          {
+            "accepted_instructions": 198,
+            "analysis_scope": "native_root_reachability_and_accepted_cfg_reconciliation",
+            "clean_reopen": true,
+            "command": "target.seed.remove",
+            "control_work": {
+              "admitted": 0,
+              "control_discovery_seconds": 0.000319,
+              "prior_facts_count": 404,
+              "prior_instructions": 200,
+              "provenance_edge_reads": 120598,
+              "queue_iterations": 66,
+              "retained": 198,
+              "retracted": 2
+            },
+            "kind": "control_delete",
+            "oracle_seconds": 3.3614790409919806,
+            "ordinary_work": {
+              "accepted_cfg_input_bytes": 406,
+              "accepted_cfg_input_instructions": 200,
+              "baseline_materialization_seconds": 3.0884349980042316,
+              "copied_definition_bytes": null,
+              "counter_limits": "No per-visit decoder or Python copy-byte counters; exact materialized rows and solver input extents.",
+              "decoded_instruction_visits": null,
+              "distinct_semantic_owners_reopened": 1,
+              "materialized_definition_rows": 874,
+              "native_stages": {
+                "platform_analysis_typed_flow_seconds": 0.002878,
+                "platform_analysis_typed_graph_seconds": 0.004013,
+                "queue_iterations": 66
+              },
+              "original_bytes_authenticated": 408,
+              "scope": "whole canonical owner; row counts are actual input/output rows, not a byte-copy estimate",
+              "source_selections_replanned": 200,
+              "whole_owner_document_materialized": true
+            },
+            "primary_fingerprint_delta_from_base_same_operation": {
+              "definitions/facts": {
+                "bytes": 3,
+                "calls": 0
+              },
+              "definitions/labels": {
+                "bytes": 7,
+                "calls": 0
+              },
+              "definitions/spans": {
+                "bytes": 3,
+                "calls": 0
+              },
+              "policy/seeded_code_entrypoints": {
+                "bytes": 10,
+                "calls": 0
+              },
+              "source_globals/labels": {
+                "bytes": 31472,
+                "calls": 0
+              }
+            },
+            "python_traced_live_bytes": 4644749,
+            "python_traced_peak_bytes": 34007293,
+            "seconds_with_observers": 12.137389337993227,
+            "stale_refused": true,
+            "totals": {
+              "canonical_serialization_calls": 1441,
+              "canonical_serialized_bytes": 5589554,
+              "exclusive_lock_held_seconds": 3.4713637540116906,
+              "exclusive_lock_wait_seconds": 0.00016264300211332738,
+              "filesystem_file_syncs": 13,
+              "filesystem_fsync_seconds": 0.1546839882794302,
+              "immutable_object_written_bytes": 155336,
+              "index_serialized_bytes": 247835,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 4410308,
+              "object_hash_bytes_under_lock": 2346849,
+              "object_json_bytes_parsed": 1744543,
+              "object_json_parse_calls": 2869
+            }
+          }
+        ]
+      }
+    ],
+    "status": "red"
+  },
+  "commands": {
+    "baseline": "RESTORE_CONTROL_WRITER_RECEIPT=<local JSON> PYTHONPATH=. python -m pytest tests/test_restore_control_writer_work.py::test_normal_label_and_control_writes_do_not_rescan_unrelated_metadata -q --junitxml=BASELINE.xml",
+    "negative_controls": "PYTHONPATH=. python -m pytest tests/test_restore_control_writer_work.py::test_writer_replay_and_real_namespace_collision_refuse tests/test_restore_source_diff_readset.py::test_concurrent_label_change_conflicts_without_losing_foreground_comment -q --junitxml=NEGATIVE.xml",
+    "worker_allocation": "RESTORE_CONTROL_ALLOC_RECEIPT=<local JSON> PYTHONPATH=. python -m pytest tests/test_restore_control_writer_work.py::test_writer_worker_allocation_and_json_coverage -q --junitxml=ALLOC.xml"
+  },
+  "conclusions": {
+    "cost_share": "Primary control fingerprints are about0.4\u20132.3% of total canonical bytes in these samples. Full owner/source reconstruction is the larger cost; an identity-only cut cannot qualify the workflow.",
+    "larger_scope": "Current label edits use whole_accepted_cfg_reconciliation; control edits use native_root_reachability_and_accepted_cfg_reconciliation. Accepted instruction work70\u2192198 with unrelated roots. This is the conservative existing path, not proof all those effects are semantically necessary.",
+    "moved_cost": "Confirmed. v3/v4 store_group computes flat sha(canonical(logical group)) before indexing, so a single actual write enumerates unchanged label/chunk descriptors. from_document also derives flat dependencies before primary metadata construction; a header-only replacement would leave that scan.",
+    "next": "Outline a primary-root identity with explicit proof migration and shared import/writer construction, not another v4 flat hash cache. Do not adopt before producer and stale-proof controls pass.",
+    "primary_identity_example": "Label add fingerprint bytes11027\u219242263 with64 unrelated labels, including source_globals/labels1710\u219232928; rename5902\u219226725. All7 operations fail the fixed-work assertion.",
+    "scope_unchanged": [
+      "136-byte scalar lock residual parked",
+      "admitted16-type scoped-diff two-index-object gate remains red",
+      "default mutable/disk authority and latency/migration gates unchanged"
+    ]
+  },
+  "framework_base": "efdf489939d85b099e117ea47f4d55ea1012817b",
+  "full_media_rebuilds": 0,
+  "identity_design": {
+    "exit_tests": [
+      "Same21 edits fixed touched-key identity work at0/64 labels and0/64 independent roots, measured end-to-end and clean source agreement.",
+      "Import/new analysis and ordinary updates produce identical new identity for the same normalized primary definition.",
+      "Valid old proof migration exact source/output/inverse/reopen; stale proof with same bytes but changed control/namespace cannot migrate.",
+      "Absent/unknown/order changes, omitted consumer, same-size corrupt touched object, namespace race, disjoint save, failed migration/HEAD interruption, held frozen old reader.",
+      "No extra unreachable durable roots, no increased unrelated read/write/memory work; full rebuild separately at a final qualified frozen candidate."
+    ],
+    "incrementality": "Existing indexed leaf/path publication updates that primary root. Unknown/legacy/unbounded inline shapes keep explicit full migration or conservative fallback, never guessed absence.",
+    "one_primary_representation": "Versioned primary group header binds canonical owner/family/kind, bounded counts, complete order reference where applicable and the existing authenticated chunk-index root/domain. Use its own content address as the new dependency identity; omit the flat logical hash. No side index or duplicate proof map.",
+    "one_writer_retirement": "Use the existing metadata encoder, ObjectAccess and atomic publisher. Retain v2-v4 readers/full hash only for declared migration input until project/caller cutover; no indefinitely synchronized old/new authority.",
+    "producer_cut": "definition_components.from_document currently calls type_scopes.dependencies on flat groups before final MetadataMap construction. Stage each primary group header once through store_group, derive new proof bindings from those exact staged records, and build/publish one final owner root. Do not create an intermediate authoritative root or serialize the same header again.",
+    "proof_migration": "Version the binding schema explicitly. Authenticate the old snapshot and recompute old flat identities once; migrate only proofs whose entire old dependencies, input/tool/context and closed boundary/consumer assumptions match. Change only their binding representation, preserving every other proof/output field. Old mismatching or unknown proofs stay stale/refuse/widen; never map them onto current identities.",
+    "status": "outline only; no new format or behavior adopted"
+  },
+  "integrated_runs": 0,
+  "measurement_limits": {
+    "canonical_and_json": "All calls through dc.canonical and resources.parse_object are counted. Worker follow-up additionally counts stdlib JSON calls/bytes in this process; these overlap canonical/object counters and are not additive. Native internal parse calls/bytes and external-process serialization are not fully counted.",
+    "hardware": "No CPU cache-miss profile or complete allocator-event stream available; no efficiency claim from test passage.",
+    "native": "First baseline accidentally sampled TLS native counters on the driver; those fields are deliberately omitted as invalid, never zero allocation evidence. Follow-up observes existing admitted images before/after on actual semantic worker, requires stable image set/enabled counters/monotonic counts. Covers successful instrumented native allocation requests, not libc/CLI/Python allocator events or native live/peak capacity.",
+    "python": "tracemalloc live/peak is server+driver window including observer overhead, excludes CLI child and native C allocations. Not total allocation call count. Native requested bytes cannot be added to Python peak as a memory high-water.",
+    "time": "Baseline clocks include tracemalloc and authenticated read-set instrumentation; not unprofiled250ms results. Worker supplemental clocks are route work with JSON/I/O observers, not cold CLI/durable latency qualification. Admission and untimed clean oracle phases kept separate."
+  },
+  "native_backend_sha256": "61a0d433f4f424db421de84cce4a56f62143f0aefd0186ad9c875d2f40843c3c",
+  "native_rebuilds": 0,
+  "process_accounting": {
+    "full_red_matrix": "1 expected red test,21 edits/3 independently scaled fixtures,238.67s; no production redesign before result.",
+    "negative_controls": "2 pass12.92s: exact valid request replay refuses stale revision, actual existing namespace collision refuses, concurrent real dependency conflict preserves unrelated comment and exact inverse.",
+    "no_full_loop": "No integrated suite, native compile, repeated full media, private media or pilot.",
+    "observer_repair": "Driver TLS native snapshots were invalid. Repaired test-only worker scope; six representative label/control saves45.86s, no repeated full clean-oracle matrix."
+  },
+  "production_changes": false,
+  "schema": "restore-label-control-writer-audit-v1",
+  "source_pins": {
+    "tests/restore_workflow/scope.py": "8274a96711a7037677dff90b0265afcda580f51035eea702e3162d8b0b7f8335",
+    "tests/test_restore_control_writer_work.py": "9851b2f93c26e56fdae2ce32df116b941fdd49fc11e112f17316eebe4cf16b1a"
+  },
+  "tests": {
+    "restore-control-writer-canary.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "1",
+        "time": "0.420"
+      },
+      "sha256": "5688bc7f9015c2ee806b6cd854149050ee193dc88ab06fbfc1f7bd50e9721cd1"
+    },
+    "restore-control-writer-efdf4899.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "1",
+        "skipped": "0",
+        "tests": "1",
+        "time": "238.669"
+      },
+      "sha256": "8e9bf43e09e10d5213c2e99e96ad3e1bebab395eeded55e096d20d20cd63bf8a"
+    },
+    "restore-control-writer-negative.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "2",
+        "time": "12.917"
+      },
+      "sha256": "9d9cd08aa31b7e5f1b85f90536ec115ccd54357d7475d987ad59a05d8a9a651f"
+    },
+    "restore-control-writer-worker-alloc.xml": {
+      "counts": {
+        "errors": "0",
+        "failures": "0",
+        "skipped": "0",
+        "tests": "1",
+        "time": "45.855"
+      },
+      "sha256": "6cb6235044133a229817f479c38aba686e3da50a38369c4d815f9707cb687f2d"
+    }
+  },
+  "worker_allocations": {
+    "full_local_receipt_sha256": "ecfc895f7b1a19e04cf416ecd9ac6af13df9f2a866efecd92e9afe5b9d14a08e",
+    "samples": [
+      {
+        "exact_inverse": true,
+        "extra_labels": 0,
+        "extra_routines": 0,
+        "rows": [
+          {
+            "kind": "label_add",
+            "semantic_worker": {
+              "canonical_serialization_calls": 317,
+              "canonical_serialized_bytes": 1335324,
+              "exclusive_lock_held_seconds": 0.21179910100181587,
+              "exclusive_lock_wait_seconds": 0.00013188397861085832,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.059129782108357176,
+              "immutable_object_written_bytes": 33730,
+              "index_serialized_bytes": 47615,
+              "native_allocation_calls": 501,
+              "native_allocation_counting_qualified": 1,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 10960247,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1087038,
+              "object_hash_bytes_under_lock": 615047,
+              "object_json_bytes_parsed": 257224,
+              "object_json_parse_calls": 597,
+              "route_elapsed_seconds": 0.7974213359993882,
+              "stdlib_json_parse_bytes": 313668,
+              "stdlib_json_parse_calls": 678,
+              "stdlib_json_serialization_calls": 318,
+              "stdlib_json_serialized_bytes": 1335928
+            }
+          },
+          {
+            "kind": "control_add",
+            "semantic_worker": {
+              "canonical_serialization_calls": 602,
+              "canonical_serialized_bytes": 1520239,
+              "exclusive_lock_held_seconds": 0.26684935501543805,
+              "exclusive_lock_wait_seconds": 9.136198787018657e-05,
+              "filesystem_file_syncs": 103,
+              "filesystem_fsync_seconds": 0.1528920048440341,
+              "immutable_object_written_bytes": 112709,
+              "index_serialized_bytes": 111861,
+              "native_allocation_calls": 545,
+              "native_allocation_counting_qualified": 1,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 11488770,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1401573,
+              "object_hash_bytes_under_lock": 759472,
+              "object_json_bytes_parsed": 276267,
+              "object_json_parse_calls": 545,
+              "route_elapsed_seconds": 1.131442560988944,
+              "stdlib_json_parse_bytes": 334214,
+              "stdlib_json_parse_calls": 629,
+              "stdlib_json_serialization_calls": 603,
+              "stdlib_json_serialized_bytes": 1520880
+            }
+          }
+        ]
+      },
+      {
+        "exact_inverse": true,
+        "extra_labels": 64,
+        "extra_routines": 0,
+        "rows": [
+          {
+            "kind": "label_add",
+            "semantic_worker": {
+              "canonical_serialization_calls": 453,
+              "canonical_serialized_bytes": 1908629,
+              "exclusive_lock_held_seconds": 0.552333803003421,
+              "exclusive_lock_wait_seconds": 9.2739996034652e-05,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.40122836508089676,
+              "immutable_object_written_bytes": 55191,
+              "index_serialized_bytes": 64577,
+              "native_allocation_calls": 549,
+              "native_allocation_counting_qualified": 1,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 11200133,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1354445,
+              "object_hash_bytes_under_lock": 761152,
+              "object_json_bytes_parsed": 385516,
+              "object_json_parse_calls": 853,
+              "route_elapsed_seconds": 2.5375452940061223,
+              "stdlib_json_parse_bytes": 484571,
+              "stdlib_json_parse_calls": 934,
+              "stdlib_json_serialization_calls": 454,
+              "stdlib_json_serialized_bytes": 1925501
+            }
+          },
+          {
+            "kind": "control_add",
+            "semantic_worker": {
+              "canonical_serialization_calls": 738,
+              "canonical_serialized_bytes": 2081587,
+              "exclusive_lock_held_seconds": 0.6609619170194492,
+              "exclusive_lock_wait_seconds": 0.0008905439754016697,
+              "filesystem_file_syncs": 103,
+              "filesystem_fsync_seconds": 0.4096539239108097,
+              "immutable_object_written_bytes": 122214,
+              "index_serialized_bytes": 128822,
+              "native_allocation_calls": 593,
+              "native_allocation_counting_qualified": 1,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 11729072,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 1645067,
+              "object_hash_bytes_under_lock": 893620,
+              "object_json_bytes_parsed": 560216,
+              "object_json_parse_calls": 1128,
+              "route_elapsed_seconds": 2.381189133011503,
+              "stdlib_json_parse_bytes": 644506,
+              "stdlib_json_parse_calls": 1212,
+              "stdlib_json_serialization_calls": 739,
+              "stdlib_json_serialized_bytes": 2082228
+            }
+          }
+        ]
+      },
+      {
+        "exact_inverse": true,
+        "extra_labels": 0,
+        "extra_routines": 64,
+        "rows": [
+          {
+            "kind": "label_add",
+            "semantic_worker": {
+              "canonical_serialization_calls": 729,
+              "canonical_serialized_bytes": 5132533,
+              "exclusive_lock_held_seconds": 0.5509975430031773,
+              "exclusive_lock_wait_seconds": 8.307700045406818e-05,
+              "filesystem_file_syncs": 62,
+              "filesystem_fsync_seconds": 0.12311088808928616,
+              "immutable_object_written_bytes": 39866,
+              "index_serialized_bytes": 96074,
+              "native_allocation_calls": 1087,
+              "native_allocation_counting_qualified": 1,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 28915372,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 3363817,
+              "object_hash_bytes_under_lock": 1850420,
+              "object_json_bytes_parsed": 1323703,
+              "object_json_parse_calls": 2392,
+              "route_elapsed_seconds": 2.386706065008184,
+              "stdlib_json_parse_bytes": 1471861,
+              "stdlib_json_parse_calls": 2602,
+              "stdlib_json_serialization_calls": 730,
+              "stdlib_json_serialized_bytes": 5133137
+            }
+          },
+          {
+            "kind": "control_add",
+            "semantic_worker": {
+              "canonical_serialization_calls": 1448,
+              "canonical_serialized_bytes": 5590795,
+              "exclusive_lock_held_seconds": 0.5350013599963859,
+              "exclusive_lock_wait_seconds": 7.96120148152113e-05,
+              "filesystem_file_syncs": 513,
+              "filesystem_fsync_seconds": 0.5881966490123887,
+              "immutable_object_written_bytes": 379522,
+              "index_serialized_bytes": 248711,
+              "native_allocation_calls": 1913,
+              "native_allocation_counting_qualified": 1,
+              "native_allocation_images": 1,
+              "native_allocation_requested_bytes": 30740794,
+              "native_tool_auth_read_bytes_under_lock": 14454680,
+              "object_hash_bytes": 4302988,
+              "object_hash_bytes_under_lock": 2343913,
+              "object_json_bytes_parsed": 1696506,
+              "object_json_parse_calls": 2782,
+              "route_elapsed_seconds": 3.4859273559995927,
+              "stdlib_json_parse_bytes": 1882476,
+              "stdlib_json_parse_calls": 3186,
+              "stdlib_json_serialization_calls": 1449,
+              "stdlib_json_serialized_bytes": 5608258
+            }
+          }
+        ]
+      }
+    ],
+    "status": "pass six actual worker samples"
+  },
+  "workload": {
+    "binding_limit": "Normal route authenticates every fixture original. Source is identical and assembled by the same deterministic fixture builder; per-cohort binary hashes were not separately recorded in this run.",
+    "common_routines": "main0, helper6, carrier12. Carrier has64 fixed moveq instructions to supply real independent label sites without adding routines.",
+    "label_axis": "0/64 added authored labels at carrier16+2*n; accepted instructions unchanged70.",
+    "oracle": "21 normal edits each compare complete saved source/globals/selections/presentation to clean native analysis and fresh process; selective and final inverse restores exact revision/source. Oracles outside measured edit windows.",
+    "original_source_held_fixed": true,
+    "routine_axis": "0/64 independent roots at150+4*n into the same original raw tail; accepted instructions70\u2192198.",
+    "same_original_assembly_sha256": "4a4b4742b02310a31c2db0dd0c0b50abd403f611186f1245e429d7dcb62fd197",
+    "touched_effects": "Label6 add/edit/rename/delete; one root146 add/edit/delete, actually admitting/retracting its two instructions."
+  }
+}

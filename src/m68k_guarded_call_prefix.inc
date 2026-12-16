@@ -66,12 +66,14 @@ static M68kPrefixScalar guarded_prefix_value(const M68kRenderLookup *lookup,
 static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDecodeIR *decode,
     uint8_t **accepted, size_t section_index, uint32_t entry,
     M68kRenderTypedState *typed, M68kRenderPlatformState *platform,
-    M68kAnalysisFunctionSummary *summary, int discover, int *changed) {
-  M68kRenderTypedState next = *typed; M68kRenderPlatformState bases = *platform;
+    M68kAnalysisFunctionSummary *summary, int discover, int *changed,M68kRenderTypedState *next) {
+  if(section_index>=decode->section_count)return 0;
+  if(!next||next==typed||typed_state_copy(next,typed))return typed_state_mutation_fail(typed);
+  M68kRenderPlatformState bases=*platform;
   M68kPrefixScalar words[8] = {{0}}, predicate = {0};
   M68kInstructionIR producer = {0}; M68kLocalCalleeInputs visited = {0};
   int have_predicate = 0, guarded = 0, result = 0; uint32_t offset = entry;
-  if (section_index >= decode->section_count) return 0;
+
   const M68kDecodeSectionIR *section = &decode->sections[section_index];
   guarded_prefix_words(typed,platform,words);
   for (;;) {
@@ -108,15 +110,15 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
     }
     if (metadata->flow_kind != M68K_SIM_FLOW_NONE && metadata->flow_kind != M68K_SIM_FLOW_SEQUENTIAL) simple_move = test = 0;
     if (!simple_move && !test) {
-      if (guarded && typed_flow_local_callee_effect_summary(lookup,decode,accepted,section_index,offset,summary,&limit)) {
-        *typed = next; *platform = bases; result = 1;
+      if (guarded && typed_flow_local_callee_effect_summary(lookup,decode,accepted,section_index,offset,summary,&limit,NULL,NULL)) {
+        typed_state_copy(typed, next); *platform = bases; result = 1;
       }
       break;
     }
     uint8_t source = test && metadata->operation_type == M68K_SIM_OP_BIT_TEST ?
       metadata->dest_operand_index : metadata->source_operand_index;
     if(discover) guarded_prefix_reserve(lookup,&instruction,source,section_index,changed);
-    M68kPrefixScalar value = guarded_prefix_value(lookup,&next,&instruction,source,words,section_index);
+    M68kPrefixScalar value = guarded_prefix_value(lookup,next,&instruction,source,words,section_index);
     if (source < instruction.operand_count &&
         platform_operand_memory_access(&instruction,source) == M68K_SIM_ACCESS_MEMORY_READ && !value.mask) break;
     producer = instruction; predicate = value;
@@ -127,18 +129,19 @@ static int typed_flow_guarded_call_prefix(M68kRenderLookup *lookup, const M68kDe
       words[reg].value = (words[reg].value & ~mask) | (value.value & mask);
       words[reg].mask = (words[reg].mask & ~mask) | (value.mask & mask);
     }
-    typed_state_update_after_instruction(&next,lookup,&bases,section_index,&instruction,candidate,NULL,offset,0);
+    if(typed_state_update_after_instruction(next,lookup,&bases,section_index,&instruction,candidate,NULL,offset,0,NULL)){result=-1;break;}
     platform_state_update_after_instruction(&bases,lookup,&instruction);
-    typed_state_project_layout_roots(&next,lookup,&bases);
-    typed_state_import_layout_roots(&next,lookup,&bases,section_index,offset);
+    typed_state_project_layout_roots(next,lookup,&bases);
+    typed_state_import_layout_roots(next,lookup,&bases,section_index,offset);
     if (candidate->byte_count > section->size-offset) break;
     offset += candidate->byte_count;
   }
   const char *trace = getenv("AMIGA_REVERSING_GUARDED_CALL_TRACE");
   if (trace && (!strcmp(trace,"*") || strtoul(trace,NULL,0) == entry))
     fprintf(stderr,"guarded-call section=%zu entry=%X stop=%X guarded=%d result=%d pcs=%zu cells=%zu\n",
-      section_index,entry,offset,guarded,result,visited.count,next.base_slot_count);
+      section_index,entry,offset,guarded,result,visited.count,next->base_slot_count);
   free(visited.states);free(visited.index);
+  if(next->mutation_failed)result=-1;
   return result;
 }
 
@@ -184,11 +187,11 @@ static int guarded_branch_allows_edge(const M68kRenderLookup *lookup,
    * later gameplay/interrupt phases. Ordinary pruning stops at that boundary;
    * the separate call-local proof still uses its own reaching packet. */
   if(!prior || !prior->has_in ||
-      !(prior->typed_in.source_snapshot_entry & M68K_TYPED_SOURCE_CONTEXT_INITIAL_PREFIX)) return 1;
+      !(prior->typed_in->source_snapshot_entry & M68K_TYPED_SOURCE_CONTEXT_INITIAL_PREFIX)) return 1;
   const M68kSimFormMetadata *p=m68k_sim_metadata_for_instruction(&producer);
   uint8_t source=p->operation_type==M68K_SIM_OP_BIT_TEST ? p->dest_operand_index : p->source_operand_index;
-  guarded_prefix_words(&prior->typed_in,&prior->platform_in,words);
-  M68kPrefixScalar value=guarded_prefix_value(lookup,&prior->typed_in,&producer,source,words,section);
+  guarded_prefix_words(prior->typed_in,&prior->platform_in,words);
+  M68kPrefixScalar value=guarded_prefix_value(lookup,prior->typed_in,&producer,source,words,section);
   if(!m68k_sim_known_value_branch(&producer,&branch,value.value,value.mask,&taken)) return 1;
   int target=graph->nodes[to].candidate->offset != graph->nodes[from].candidate->offset+graph->nodes[from].candidate->byte_count;
   return taken==target;

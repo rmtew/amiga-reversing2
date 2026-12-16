@@ -1,0 +1,374 @@
+{
+  "schema": "restore-entry-cell-save-preparation-review-v1",
+  "status": "measured_and_qualified_on_retained_real_Main",
+  "parent_review_commit": "f380a60769042a026ef482d8f9ed418d7495379f",
+  "scope": {
+    "review_only": true,
+    "main_defaults_or_target_changes": false,
+    "native_backend_changes": false,
+    "new_Main_admissions": 0,
+    "runtime_replays": 0,
+    "assembly_disk_or_export_gates": 0,
+    "private_inputs_states_captures_or_generated_source_committed": false
+  },
+  "binding": {
+    "input": {
+      "sha256": "85e2684b03badc7308e7eaa059b7c717441808798f55b4642e1d8b1895914c9b",
+      "size": 489472
+    },
+    "native_backend_sha256": "816a36d1adc7d344708cbaaed75310410972d3c598afa651b08c1e736430d591",
+    "component_baseline": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f",
+    "observed_context_identity": "0224cc61a7aaac5bb6d2b8f0e8dda187866aafc57f818d6afd05053d3057b394",
+    "prior_qualification": "definition-observed-entry-cell-writer-review.json"
+  },
+  "changes": {
+    "read_only_preparation": "Borrow existing authenticated ordered JSON in internal fingerprint/entry-owner checks; public value() remains deeply detached. Same complete ordinal validation, byte hashes and metadata read set. No writer/native mutation of the borrowed buffers.",
+    "same_request_sharing": "Prepare and fingerprint a producer once per exact source range and fingerprint version, within one save on one immutable parent and fixed callee. Old-context validation and replacement preparation share that value only. Each new request repeats preparation; each changed entry-cell selection runs native transfer and callee reconciliation.",
+    "unchanged_checks": [
+      "fresh manifest/original/decoder checks before preparation and under the writer lock",
+      "all component files authenticated in both passes",
+      "locked exact HEAD parent check and atomic publication",
+      "context evidence, source/type/owner, unknown-call and alias fallback rules",
+      "legacy/current fingerprints cannot share preparations across versions"
+    ],
+    "fresh_review_fix": "Keep exact call-coordinate validation even on reuse (including bool-vs-int rejection). Refuse actual producer/callee overlap before hashing whole semantic tables. End lock_hold_seconds at lock release; measure successor_reopen_seconds separately, with a deterministic clock-gap regression."
+  },
+  "normal_client_comparison": {
+    "method": "Same retained Main, native engine, baseline revision, original file and complete normal definition_edit_session sequence in separate fresh processes/private stores. No profiler on these timings; no semantic preparation hidden in startup.",
+    "before_successful_saves_seconds": [
+      4.348331195011269,
+      4.249081088986713,
+      4.978561086987611,
+      4.359007152961567
+    ],
+    "after_final_successful_saves_seconds": [
+      2.6827214770019054,
+      1.518560255994089,
+      2.868353913014289,
+      1.5109867749852128
+    ],
+    "earlier_after_successful_saves_seconds": [
+      3.075969668047037,
+      1.7140757269808091,
+      2.6358070709975436,
+      1.7691964660189115
+    ],
+    "before_fresh_client_seconds": 0.35867352300556377,
+    "after_fresh_client_seconds": 0.3805712579633109,
+    "after_fresh_process_ready_and_read_seconds": 0.6728669029544108,
+    "paired_operations": [
+      {
+        "operation": "set_routine_source_inputs",
+        "revision": "e02118b8a24fae2ec41b55014414d3372a8e9e49820388851cf9ee214db7939f",
+        "before_seconds": 4.348331195011269,
+        "after_seconds": 2.6827214770019054,
+        "after_profile": {
+          "call_input_native_seconds": 0.05711390101350844,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 0,
+          "call_producer_preflight_seconds": 0.050645210954826325,
+          "call_subject_seconds": 0.8619057540199719,
+          "lock_hold_seconds": 0.20990737399552017,
+          "native_seconds": 0.056718015985097736,
+          "prepare_seconds": 2.4419810259714723,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.024629288003779948,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "revision": "e02118b8a24fae2ec41b55014414d3372a8e9e49820388851cf9ee214db7939f",
+        "before_seconds": 0.17830998601857573,
+        "after_seconds": 0.044190560991410166
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "revision": "647abd5fd41ae92a683562b77f62f49bc94570c351bf2a61e3e0cbed09494c50",
+        "before_seconds": 4.249081088986713,
+        "after_seconds": 1.518560255994089,
+        "after_profile": {
+          "call_input_native_seconds": 0.033918248023837805,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 1,
+          "call_producer_preflight_seconds": 0.04858476895606145,
+          "call_subject_seconds": 0.6887094490230083,
+          "lock_hold_seconds": 0.1950669820071198,
+          "native_seconds": 0.048115040990523994,
+          "prepare_seconds": 1.2821536589763127,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.03329316299641505,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "revision": "647abd5fd41ae92a683562b77f62f49bc94570c351bf2a61e3e0cbed09494c50",
+        "before_seconds": 0.04847588902339339,
+        "after_seconds": 0.04868663300294429
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "revision": "647abd5fd41ae92a683562b77f62f49bc94570c351bf2a61e3e0cbed09494c50",
+        "before_seconds": 3.501846063998528,
+        "after_seconds": 1.1479773199534975,
+        "error": "stale routine input writer base"
+      },
+      {
+        "operation": "refresh",
+        "revision": "1619fcf8273e3a51c24e583080f28b61d9dcfc5e92ac4232ab24ee8ee72328e5",
+        "before_seconds": 0.040471837972290814,
+        "after_seconds": 0.03615495900157839
+      },
+      {
+        "operation": "view",
+        "revision": "1619fcf8273e3a51c24e583080f28b61d9dcfc5e92ac4232ab24ee8ee72328e5",
+        "before_seconds": 0.05548631399869919,
+        "after_seconds": 0.1695772740058601
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "revision": "c4df49af01f5d9b58cba9dfbe80e1b0ad1b32d1b0569e7893d16f84a19cb500b",
+        "before_seconds": 4.978561086987611,
+        "after_seconds": 2.868353913014289,
+        "after_profile": {
+          "call_input_native_seconds": 0.043615876988042146,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 1,
+          "call_producer_preflight_seconds": 0.048509445041418076,
+          "call_subject_seconds": 1.0666542879771441,
+          "lock_hold_seconds": 0.19852685398655012,
+          "native_seconds": 0.18430448899744079,
+          "prepare_seconds": 2.6422870990354568,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.02231401699827984,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "revision": "c4df49af01f5d9b58cba9dfbe80e1b0ad1b32d1b0569e7893d16f84a19cb500b",
+        "before_seconds": 0.045842414954677224,
+        "after_seconds": 0.2785341230337508
+      },
+      {
+        "operation": "view",
+        "revision": "c4df49af01f5d9b58cba9dfbe80e1b0ad1b32d1b0569e7893d16f84a19cb500b",
+        "before_seconds": 0.03318133996799588,
+        "after_seconds": 0.03195847797906026
+      },
+      {
+        "operation": "set_routine_source_inputs",
+        "revision": "1619fcf8273e3a51c24e583080f28b61d9dcfc5e92ac4232ab24ee8ee72328e5",
+        "before_seconds": 4.359007152961567,
+        "after_seconds": 1.5109867749852128,
+        "after_profile": {
+          "call_input_native_seconds": 0.03740042500430718,
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 1,
+          "call_producer_preflight_seconds": 0.04862621100619435,
+          "call_subject_seconds": 0.6559279439970851,
+          "lock_hold_seconds": 0.1935932919732295,
+          "native_seconds": 0.04268881899770349,
+          "prepare_seconds": 1.2837017339770682,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.026404904027003795,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "view",
+        "revision": "1619fcf8273e3a51c24e583080f28b61d9dcfc5e92ac4232ab24ee8ee72328e5",
+        "before_seconds": 0.04619071900378913,
+        "after_seconds": 0.043522106017917395
+      },
+      {
+        "operation": "reset_routine_source_inputs",
+        "revision": "b9763aefa7492fd9192d64a8d641bbc3715dbda2936ed84ca5bc792f5abe501a",
+        "before_seconds": 2.376192878000438,
+        "after_seconds": 1.390203150047455,
+        "after_profile": {
+          "call_preparation_count": 1,
+          "call_preparation_reuses": 0,
+          "call_producer_preflight_seconds": 0.050134550023358315,
+          "call_subject_seconds": 0.6902029790217057,
+          "lock_hold_seconds": 0.19167189800646156,
+          "native_seconds": 0.03778849804075435,
+          "prepare_seconds": 1.164536685042549,
+          "source_plans": 0,
+          "successor_reopen_seconds": 0.02851613302482292,
+          "whole_member_analysis_runs": 0
+        }
+      },
+      {
+        "operation": "remove_comment",
+        "revision": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f",
+        "before_seconds": 0.17405404598684981,
+        "after_seconds": 0.17609704396454617
+      }
+    ],
+    "every_operation_revision_and_refusal_equal": true,
+    "context_definition_equal": true,
+    "positive_complete_source_rows_equal_fresh_baseline": true,
+    "exact_undo_revision": "4c0f4cc0835a9e0ffe348958b01853f97fbbfe6bd215bbb998c16f21b5d1df2f",
+    "unrelated_comment_preserved": true,
+    "stale_concurrent_save_refused": true,
+    "withdrawal_only_changes_source_offset": 359630,
+    "interpretation": "Useful reduction for this input/workflow, not a general benchmark. First save still loads previously unused chunks. Observed wall variation is retained rather than selecting a best sample."
+  },
+  "exploratory_cProfile": {
+    "method": "Profiler overhead is separate from normal client latency. Cumulative times overlap and must not be summed. Collected during the implementation, before the negative-only final review guard.",
+    "all_profiled_wall_seconds": {
+      "before": [
+        {
+          "name": "first-disabled",
+          "seconds_profiled": 8.652581283007748
+        },
+        {
+          "name": "enable",
+          "seconds_profiled": 10.258008659002371
+        },
+        {
+          "name": "withdraw",
+          "seconds_profiled": 11.244800109998323
+        }
+      ],
+      "after": [
+        {
+          "name": "first-disabled",
+          "seconds_profiled": 4.341277959989384
+        },
+        {
+          "name": "enable",
+          "seconds_profiled": 3.2481433330103755
+        },
+        {
+          "name": "withdraw",
+          "seconds_profiled": 3.117729962046724
+        }
+      ]
+    },
+    "legacy_lock_timer_note": "Exploratory profiler timings preceded the review fix: the old lock_hold_seconds included successor reopening. Paired final-client profile fields now separate the two.",
+    "representative_warm_enable_before": {
+      "copy.py:deepcopy": {
+        "primitive_calls": 398423,
+        "total_calls": 12092815,
+        "self_seconds": 2.3461063440000003,
+        "cumulative_seconds": 6.551578539
+      },
+      "definition_components.py:value": {
+        "primitive_calls": 30,
+        "total_calls": 30,
+        "self_seconds": 0.20247894400000002,
+        "cumulative_seconds": 6.868567629
+      },
+      "definition_routine_inputs.py:_current_call_subject": {
+        "primitive_calls": 2,
+        "total_calls": 2,
+        "self_seconds": 0.004569486,
+        "cumulative_seconds": 7.236935452000001
+      },
+      "definition_routine_inputs.py:_control_preflight": {
+        "primitive_calls": 3,
+        "total_calls": 3,
+        "self_seconds": 0.289703189,
+        "cumulative_seconds": 0.687248595
+      },
+      "definition_entry_cells.py:validate_current": {
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.000493444,
+        "cumulative_seconds": 0.952381702
+      },
+      "definition_checkpoint.py:canonical": {
+        "primitive_calls": 16,
+        "total_calls": 16,
+        "self_seconds": 0.004831648,
+        "cumulative_seconds": 1.309414851
+      },
+      "definition_components.py:authenticate_objects": {
+        "primitive_calls": 2,
+        "total_calls": 2,
+        "self_seconds": 0.00074151,
+        "cumulative_seconds": 0.24354076000000002
+      }
+    },
+    "representative_warm_enable_after": {
+      "copy.py:deepcopy": {
+        "primitive_calls": 27,
+        "total_calls": 543307,
+        "self_seconds": 0.13236804400000002,
+        "cumulative_seconds": 0.38552299700000003
+      },
+      "definition_components.py:_borrow_value": {
+        "primitive_calls": 19,
+        "total_calls": 19,
+        "self_seconds": 0.031277621,
+        "cumulative_seconds": 0.140199289
+      },
+      "definition_routine_inputs.py:_current_call_subject": {
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.0009446270000000001,
+        "cumulative_seconds": 0.9406072940000001
+      },
+      "definition_routine_inputs.py:_control_preflight": {
+        "primitive_calls": 2,
+        "total_calls": 2,
+        "self_seconds": 0.20298697500000001,
+        "cumulative_seconds": 0.46366606000000005
+      },
+      "definition_entry_cells.py:validate_current": {
+        "primitive_calls": 1,
+        "total_calls": 1,
+        "self_seconds": 0.00020515800000000002,
+        "cumulative_seconds": 0.445535194
+      },
+      "definition_components.py:value": {
+        "primitive_calls": 5,
+        "total_calls": 5,
+        "self_seconds": 0.0007771750000000001,
+        "cumulative_seconds": 0.381191967
+      },
+      "definition_checkpoint.py:canonical": {
+        "primitive_calls": 15,
+        "total_calls": 15,
+        "self_seconds": 0.001616505,
+        "cumulative_seconds": 0.885415928
+      },
+      "definition_components.py:authenticate_objects": {
+        "primitive_calls": 2,
+        "total_calls": 2,
+        "self_seconds": 0.0010623260000000002,
+        "cumulative_seconds": 0.239721958
+      }
+    }
+  },
+  "verification": {
+    "focused_python_passes": 101,
+    "ruff": "passed",
+    "git_diff_check": "passed",
+    "checks": [
+      "materialized-vs-borrowed fingerprint equality for both legacy and current definitions",
+      "no mutation of complete accepted state during read-only fingerprints",
+      "public nested-value copy isolation and complete ordinal checks",
+      "source preparation once per request, native cell inputs recomputed on 0/1/0 transitions",
+      "both full authentication passes counted on every request",
+      "same-size original mismatch and unused-component tamper during preparation refuse; clean retry recomputes",
+      "legacy/current fingerprint separation",
+      "producer overlap refuses before whole-subject fingerprint",
+      "portable save/reopen, changed-context withdrawal, stale annotation protection, exact undo"
+    ],
+    "new_native_C_suite": "not rerun; native binary unchanged; prior known baseline failure remains separate",
+    "release_proof": "not rerun: every saved definition revision is byte-identical to the corresponding old-path result; no exporter, emitted artifact or target was changed"
+  },
+  "remaining_costs": [
+    "Full conservative subject JSON serialization/hash remains on every save (about 0.66\u20130.86 s in the final normal client).",
+    "Expression ownership reconstruction/materialization and entry-owner scans still run; no claim of an immediate sub-250-ms semantic save.",
+    "Fresh input/decoder/object checks intentionally remain; broad/unknown semantic cases still refuse or use the wider path."
+  ],
+  "exploration_failures": [
+    "Initial private profiler launcher was named profile.py and shadowed the standard-library module; renamed before any profiled save. No Main admission or target edit occurred.",
+    "One new test selected policy/custom_structs in a fixture without that group; the test was corrected to exercise existing nested source rows. No production check was skipped."
+  ]
+}

@@ -1,0 +1,3439 @@
+{
+  "candidate": {
+    "contract_sha256": "8556e096632d1582de5639ce97a37d0733ed9229d3bd6bb3a79a0ca696230a1e",
+    "implementation_dirty": true,
+    "native_backend_sha256": "a1aa7f5758d78a64c21e9df1f35ec2438a1551e616afe3e59abba7f505ef1acf",
+    "revision": "4aebc1aa67afc5ea1f78e84f215d3ff4b1bc4d2f",
+    "worktree_diff_sha256": "28e18c2738fd8f64d47e3372e99285139bd3bc7f3211be3c907f89eb14ba2aef"
+  },
+  "counts": {
+    "not_yet_proven": 216,
+    "out_of_scope": 24,
+    "proven_on_replacement": 39,
+    "retired": 0
+  },
+  "entries": [
+    {
+      "catalog_definition_sha256": "44b299dfd849c1b70719998dadf58327d74293b6b3ebf8edb6131337fb84948d",
+      "id": "listing.selection_down",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "listing.selection_down",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "1110ce7b18a11067e4161c8c8bc4875ee668919b39de4faef896d302887a39f0",
+      "id": "listing.selection_up",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "listing.selection_up",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "62a1dc13cf9abe5997fffe79097fc76145a47f897c06093551bdab885df2e0c1",
+      "id": "listing.viewport_page_down",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "listing.viewport_page_down",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "39aded5a8e1c12b9a55c02543fbcc384828831c8ed7acda13ef6ed2c36e6c08d",
+      "id": "listing.viewport_page_up",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "listing.viewport_page_up",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "ee53b6f3035beb6de72e68bbd0e4556402e2661291e6f246b67c5f98eb98f4ac",
+      "id": "navigation.follow_reference",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "navigation.follow_reference",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "d6f8d4a97414771d7977938214d030b9072dd5549fb5cf9d0c8969067504003d",
+      "id": "navigation.history_back",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "navigation.history_back",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "c0ee7fb2678e46da58aa667c2b463a0b206429bd318c5ee5f09c68f7b6627bcb",
+      "id": "navigation.history_forward",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "navigation.history_forward",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "f2b3d6b65a75a295863f921c12bf4b840f9d443329e2697e924eaf668d6adeb4",
+      "id": "navigation.next_hunk",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "navigation.next_hunk",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "da396481657bcc52b028b6c00b2c5d2fc146a30049ed3a76ae6fde1d2a8b3a6b",
+      "id": "navigation.next_label",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "navigation.next_label",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "3bbdb8e1eed55419446773dd5fda06e94f4d0866ac53f02d6c77d2f6b0eeac8f",
+      "id": "navigation.previous_hunk",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "navigation.previous_hunk",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "2014b6c26a0d21e1a9dc9143851667fc2a028af20a1006413334b4e165cfdb77",
+      "id": "navigation.previous_label",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "navigation.previous_label",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "2dc31e8aea37cf5fae392e241427e09d61105a23e2fcf17fd84e6c8b2658f581",
+      "id": "target.absolute_storage_slot.add",
+      "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.absolute_storage_slot.add",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "a265113fa2e1af95789972e92691d25c94001e85af35ef131a56538d6c58aacb",
+      "id": "target.absolute_storage_slot.remove",
+      "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.absolute_storage_slot.remove",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "d9185f9cf0be49ad5c2a31fb3d3208826c21a7571e9f0c92e7257d23d2011b87",
+      "id": "target.bootstrap.add",
+      "mapped_scope": "bootstrap schema, policy projection and binding; native variant separately qualified",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.bootstrap.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "9ceaadcf6bb8e467a07256a37956e92f2dc32cd49427e35f9f111b1afcbe6b01",
+      "id": "target.code.hardware_indexed_input.add",
+      "mapped_scope": "native indexed entry admission and explicit source note",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.code.hardware_indexed_input.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "0cc6957b17dc8dd53146bb0a63f01956a5eed98ebc2305966488dceb6ea069f4",
+      "id": "target.code.register_seed.add",
+      "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.code.register_seed.add",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "0fd276a82ada8632df610194900f41889f5ab5b31570529a3c6548020e47a886",
+      "id": "target.code.register_seed.remove",
+      "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.code.register_seed.remove",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "ac4992a14b890ad29fbc65730da4f0da2d36c875f5d449e53255f5ba202f5490",
+      "id": "target.code.seed",
+      "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "code_data_decisions",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.code.seed",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "bd21774409649400875e81e64cc6fb3ceeaf22569eb90b275a3b80ef9bf22585",
+      "id": "target.code_label.add",
+      "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_label_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.code_label.add",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "proven_on_replacement",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "db076716dbff9143355bed85fad82db5a1783b924af7c5e3032c634fdf7f7f82",
+      "id": "target.code_label.remove",
+      "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "code_label_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.code_label.remove",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "018f889a379a502960df1c231a08867342d15fc54a9dff9950f1f1c0ad2f729e",
+      "id": "target.custom_struct.add",
+      "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_conflict",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.custom_struct.add",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "1b56d3d77d615c5b92a4a71634813e2e88351b85300a2bfb176b0d806ed4338b",
+      "id": "target.custom_struct.edit",
+      "mapped_scope": "Actual retained edit command dispatch, dependent operand, fresh reopen, clean comparison and exact inverse; named nodes remain supplemental compatibility evidence.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.custom_struct.edit",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "4f7d69653d2df431b04d08173dd7921418cdbebf58052961350879af1115e0ad",
+      "id": "target.custom_struct.remove",
+      "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.custom_struct.remove",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "c7843f4a3ec3d5bcc6e8630a13a7baa48fc847a56277809f45faa14e9d03d80b",
+      "id": "target.custom_struct.rename",
+      "mapped_scope": "type rename identity/payload; shared reducer must preserve dependent bindings",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.custom_struct.rename",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "ea066f0e0113a26b35d34921ba55c4817213daa5ae492b41bad67de52e1dd3df",
+      "id": "target.custom_struct_field.add",
+      "mapped_scope": "Normal scalar-field add/remove and inverse; supplemental current-route test resolves and withdraws two previously unlocated nominal consumers against same-engine clean analysis.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.custom_struct_field.add",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "a1bb4deb35ef159efa1f9e9bd2813cdd798f2c5f31e759436c80f87c260bb456",
+      "id": "target.custom_struct_field.edit",
+      "mapped_scope": "Actual retained edit command dispatch, dependent operand, fresh reopen, clean comparison and exact inverse; named nodes remain supplemental compatibility evidence.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.custom_struct_field.edit",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "f96a63006adf6a523ae2a097f4bdb77197f9687c5edb48e1aa7d78078dae1154",
+      "id": "target.custom_struct_field.remove",
+      "mapped_scope": "Normal scalar-field add/remove and inverse; supplemental current-route test resolves and withdraws two previously unlocated nominal consumers against same-engine clean analysis.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.custom_struct_field.remove",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "dd7d89c2edac67c7c0f47863caedcb0ba2a15ca7b826869a0de449e4c91ae0c9",
+      "id": "target.custom_struct_field.rename",
+      "mapped_scope": "Normal CLI plus real native artifact; exact source/result/inverse assertions in the named cases.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_unrelated",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.custom_struct_field.rename",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "f9f5dfe8e13d3228ef9b1f9316daac363beb68e66a2b4d44dbcf98167d329190",
+      "id": "target.data.name",
+      "mapped_scope": "Actual normal replacement dispatch and source consumer/retraction/inverse assertions; compatibility tests alone do not qualify.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "data_definition_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data.name",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "2dbb4607b2df7b39b60c2ef31562c311f4db8c3a0986b10b4583d8265df5273e",
+      "id": "target.data.seed",
+      "mapped_scope": "Actual normal replacement dispatch and source consumer/retraction/inverse assertions; compatibility tests alone do not qualify.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "data_definition_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data.seed",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "ad061cb4a66dedb6deb152d571863c31dfd796309aa179c99324fb9b9083a553",
+      "id": "target.data_block.element.interpret_ref",
+      "mapped_scope": "reference reinterpretation and withdrawal, native source contract",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data_block.element.interpret_ref",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "18a215f1f119ff904d5200ded703cb5d7347bbec9a31cdc63e6709ec297102a8",
+      "id": "target.data_block.element.set",
+      "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_conflict",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data_block.element.set",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "d6ce429fe9dfd681b0169ce223f500849b2fe8cca8176f7706f2b50fb9134014",
+      "id": "target.data_block.elements.rename",
+      "mapped_scope": "bulk name transformation preserves references, bindings and inverse",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data_block.elements.rename",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "b32965308e19f4baadca03790ef999c939f1754682d106b41af10b6270194b85",
+      "id": "target.data_block.layout.create",
+      "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "layouts_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_conflict",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data_block.layout.create",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "244e1b7bdd1e5a2b9e48216e80576cb4e6f9c91aaca8aeccd7b6d04dda85c8bf",
+      "id": "target.data_block.layout.describe",
+      "mapped_scope": "sparse description/name edit through revision-checked normal command",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data_block.layout.describe",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "f43747b8584e422731521d42e9096e94b66367d79a9813dec51f9dcbb247200a",
+      "id": "target.data_block.layout.remove",
+      "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "layouts_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data_block.layout.remove",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "6da07e9d662b015ca58dc0aec749900805900669c0b737aae0c47a089be2eca7",
+      "id": "target.data_block.layout.rename",
+      "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "layouts_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data_block.layout.rename",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "9ab9b10c2fc99f0a761c1bf8a461ee3b6c21eb6ab553452e829ebcc3df55b1c6",
+      "id": "target.data_block.layout.resize",
+      "mapped_scope": "Normal current-definition owner composition; source/field retraction checked after fresh reopen and against independent same-engine clean analysis. Whole accepted-CFG work remains explicit.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "layouts_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.data_block.layout.resize",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "d704424b2e8297b4baa30997c6b317d512011842876e7714b7dfa15c69b165dd",
+      "id": "target.equate.add",
+      "mapped_scope": "equate add/edit/remove payload identity",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.equate.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "261aa04215008104215885ce9649e95e1b829e40fa161593ee4499246df54be9",
+      "id": "target.equate.edit",
+      "mapped_scope": "normal command dispatch and authored equate application",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.equate.edit",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "50704bcb63a2c1996472c71af2e46a26133e4b4c5f4a839d853ac9952e77c09d",
+      "id": "target.equate.remove",
+      "mapped_scope": "normal command dispatch and remove effect",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.equate.remove",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "f47a66b20e30d8e2196ba321b0a1540cfd08cfb30aef03ed537e8dce3a2fbd66",
+      "id": "target.equate.rename",
+      "mapped_scope": "equate rename decision checks; no new semantic interpretation inferred",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.equate.rename",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "ca74999ccfc5825dbf0cf9a064641730dc1703d74a7126ad306eed3ed58b55ee",
+      "id": "target.equate.represent",
+      "mapped_scope": "representation reflected in generated declaration",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.equate.represent",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "420b4beb4a600265412f9fd97c965ea8767e0f49a9d44b769b862719d508a61f",
+      "id": "target.execution_view.add",
+      "mapped_scope": "mapped source-view identity and context payload",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.execution_view.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "311c98740dfd00ea3872bba0efb66a2973cf73f8aec365dd4b3c0504fef94ba6",
+      "id": "target.execution_view.edit",
+      "mapped_scope": "mapped source-view identity and context payload",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.execution_view.edit",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "23e8b351d7a2966bc49ae24b5a04a2ee843cabbda6e8ec19d15da3ec18d10062",
+      "id": "target.execution_view.remove",
+      "mapped_scope": "explicit view removal identity, not an assumed runtime unmapping",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.execution_view.remove",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "0c3deab45f3d96316cffd347bdfc1ee856ba1d9dbcb04df69739f2132c1f1ac2",
+      "id": "target.function_summary.add",
+      "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.function_summary.add",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "8c2a6cd5143e6d900dda9fb521a55b7d56ae1ba52eca0566842baaff0fe44cb3",
+      "id": "target.function_summary.remove",
+      "mapped_scope": "Actual add/change/remove through normal entry point with recorded input model, source/reopen/clean agreement and inverse; no empty optional diagnostics proof.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.function_summary.remove",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "72b2011fb16034d914030658176ac04d529ff4c1fc9d43d1bc15f2edddd965ef",
+      "id": "target.layout_export",
+      "mapped_scope": "layout option uses the existing non-mutating export",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.layout_export",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "c51b6508662d7390c1a61c9e296e24970586deb581d3141ecefea31371d5e4ab",
+      "id": "target.memory_layout.add",
+      "mapped_scope": "authored layout placement schema through shared catalog",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.memory_layout.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "f1fbd3426820ee683ccbfdcd3465ec78a72a65297953f4c53e4fd8a631957ec0",
+      "id": "target.memory_region.add",
+      "mapped_scope": "memory owner overlap, identity and inverse",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.memory_region.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "550e17da4777ef436c822b6f48c0d36e864d469661566349b50cb63183b4080f",
+      "id": "target.memory_region.update",
+      "mapped_scope": "region update with retained identity and placement dependencies",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.memory_region.update",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "dc990fc71442cc6629c2e124fb315fadf99493d8d1905d44d07baecae8c60961",
+      "id": "target.open_command_palette",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "target.open_command_palette",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "f83529377e9d451113d19e6cb3f4f9825258a65c71075f3b118c86ff847b919e",
+      "id": "target.open_navigation",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "target.open_navigation",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "e26ca82d91450a137f3156bf7e9b9eb1e8c0c48863d50e3d727c4a392f9b8e06",
+      "id": "target.open_reproduction_report",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "target.open_reproduction_report",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "f48e778a0f9f6d4e9b81e69f31e63f910b89382e33d7a1f34e3602d652d51179",
+      "id": "target.open_review",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Transient frontend navigation/presentation gesture; no accepted definition or file mutation. Reference facts remain required in references. Keep the existing UI gesture until reviewed migration; not counted as a green replacement edit.",
+      "status": "out_of_scope",
+      "surface": "commands"
+    },
+    {
+      "id": "target.open_review",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "680feb52dd1b5702c26cd0edb13a114663d0b5185ce025445a50c89d05cdbb8f",
+      "id": "target.purpose.assess",
+      "mapped_scope": "purpose is an explicit authored claim, not extra classified bytes",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.purpose.assess",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "029904685e3ab26267d0dc3143a19481f99bbc63d898b9d71d327b1c15246cce",
+      "id": "target.purpose.remove",
+      "mapped_scope": "claim removal/undo preserves unrelated native policy",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.purpose.remove",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "145f1325cdf80133635f4e567c6e04128fecb956e4ccb453e216e8de11594b96",
+      "id": "target.reproduction_profile",
+      "mapped_scope": "verification configuration mutates through normal route without action history",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.reproduction_profile",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "9709916d48cc762d6898ad3fe41045b886d2fa18d0b2e575f5df0e6193844c81",
+      "id": "target.rsset_region.add",
+      "mapped_scope": "existing rsset state, extent and native/independent byte checks",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.rsset_region.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "8842ff79127c6358fe56acc6c5f89d7c191314397893e0775cebbd46bab5e0aa",
+      "id": "target.rsset_region.edit",
+      "mapped_scope": "sparse rsset edit payload with preserved extent",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.rsset_region.edit",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "4d1418812f4a2d5de264193da816ede4da22706790659fd0efae3dc552026f09",
+      "id": "target.rsset_region.remove",
+      "mapped_scope": "rsset removal identity and domain",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.rsset_region.remove",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "86ab6ccf6d4b5d8ad75ae87f7622e30b359c29b34e044972042620f9a4be25d1",
+      "id": "target.rsset_region.rename",
+      "mapped_scope": "renaming preserves neighbor ownership and exact bytes",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.rsset_region.rename",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "f88aa08495b42f1ed03804e1097b5b4bf2a5cdb54e792af700c4a825719c4b62",
+      "id": "target.runtime_data_range.add",
+      "mapped_scope": "runtime range schema and source evidence; does not claim a runtime witness",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.runtime_data_range.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "bbe361de73df0ba4ae37e085417f2c6676191cd8eb5ed8d2d8f0c017fdf0d591",
+      "id": "target.runtime_data_range.remove",
+      "mapped_scope": "range identity on removal",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.runtime_data_range.remove",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "5170d148db45a94478883ffa01b7f2c2883b0ec09237cc399d87c94fc315d673",
+      "id": "target.runtime_observation_view.add",
+      "mapped_scope": "context-bound observation admission, not global reachability",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.runtime_observation_view.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "0fb8e06d261b18e06339ff3834e754a488c59231390c75d40fe9f19b67fb8c9e",
+      "id": "target.runtime_observation_view.remove",
+      "mapped_scope": "observation view removal identity",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.runtime_observation_view.remove",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "7d4c8a25768cbe6f8713c3da05588dc16521a3afa3ab5e9af2c4bf4ceb483274",
+      "id": "target.seed.remove",
+      "mapped_scope": "Actual normal replacement dispatch and source consumer/retraction/inverse assertions; compatibility tests alone do not qualify.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "code_data_decisions",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "data_definition_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.seed.remove",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "034974e9881d299a3076bcbdda3baa2d0b1cfcd089f7ed977a22dea203ba46b6",
+      "id": "target.source_export",
+      "mapped_scope": "shared complete source/package transport; frozen behavior in frozen_export",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.source_export",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "8c808dfd99a7099be16db30ddb2b440e71e7e2a9770a0c0ab3fa8c519d30a5ff",
+      "id": "target.source_output.configure",
+      "mapped_scope": "source-output policy requires exact current revision",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "commands"
+    },
+    {
+      "id": "target.source_output.configure",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": "2e75706349f636c17da77ba61b3ee349c5c5f35e5a15014ca598758bbe40a42f",
+      "id": "target.string.seed",
+      "mapped_scope": "Actual normal replacement dispatch and source consumer/retraction/inverse assertions; compatibility tests alone do not qualify.",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "data_definition_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "commands"
+    },
+    {
+      "id": "target.string.seed",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.data_block.element.remove",
+      "mapped_scope": "normal range command uses explicit applicable element subranges",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.data_block.element.remove",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.data_block.element.represent",
+      "mapped_scope": "representation cannot fill inapplicable gaps",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.data_block.element.represent",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.data_block.element.set",
+      "mapped_scope": "scalar grid fields preserve primitive widths and exact native/vasm output",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.data_block.element.set",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.data_block.layout.create",
+      "mapped_scope": "owned record layout and text packaging plus exact media proof",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.data_block.layout.create",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.data_block.record_list.declare",
+      "mapped_scope": "shared-member list owner/stride/extent validation",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.data_block.record_list.declare",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.data_block.records.declare",
+      "mapped_scope": "scoped record declaration, native source and owner/inverse",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.data_block.records.declare",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.review_note.add",
+      "mapped_scope": "range-note extent differs from a row note",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.review_note.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.code",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.code",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.audio_table",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.audio_table",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.bitmap",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.bitmap",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.byte",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.byte",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.copper_list",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.copper_list",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.length_prefixed_string",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.length_prefixed_string",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.long",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.long",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.lookup_table",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.lookup_table",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.named",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.named",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.named_string",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.named_string",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.opaque_data",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.opaque_data",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.palette",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.palette",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.pointer_table",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.pointer_table",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.raw",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.raw",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.scalar_table",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.scalar_table",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.sound_sample",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.sound_sample",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.sprite",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.sprite",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.string",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.string",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.string_control_stream",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.string_control_stream",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.seed.data.word",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.seed.data.word",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "range.semantic.helpers",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Disabled discovery placeholder, not an executable command. It must stay disabled until it has a real contract; it earns no replacement coverage.",
+      "status": "out_of_scope",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "range.semantic.helpers",
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "review_note.add",
+      "mapped_scope": "normal row-note mutation",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "review_note.add",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "review_note.clear",
+      "mapped_scope": "normal note edit/clear mutation",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "review_note.clear",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "review_note.edit",
+      "mapped_scope": "normal note edit/clear mutation",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "review_note.edit",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.code",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.code",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.audio_table",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.audio_table",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.bitmap",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.bitmap",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.byte",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.byte",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.copper_list",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.copper_list",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.length_prefixed_string",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.length_prefixed_string",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.long",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.long",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.lookup_table",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.lookup_table",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.named",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.named",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.named_string",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.named_string",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.opaque_data",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.opaque_data",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.palette",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.palette",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.pointer_table",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.pointer_table",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.raw",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.raw",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.scalar_table",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.scalar_table",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.sound_sample",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.sound_sample",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.sprite",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.sprite",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.string",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.string",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.string_control_stream",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.string_control_stream",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "row.seed.data.word",
+      "mapped_scope": "Shared role/default translation and exact source subranges only; no claim that a role proves real asset meaning. Native code/data ownership and inverse are required end-to-end cases.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "scoped_commands"
+    },
+    {
+      "id": "row.seed.data.word",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Only completed disk normal-route dispatch earns disk credit; raw-owner or legacy controls do not.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_scoped_commands"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "allocation_plan",
+      "mapped_scope": "Allocation evidence and exact revision guard; does not assert successful OS allocation.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "behaviour",
+      "mapped_scope": "Normal CLI nonpass exit; runtime proof remains independent of source editing.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "build",
+      "mapped_scope": "Disk owner build; raw fixture independent rebuild remains required.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "command",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Legacy no-evidence command shim. Evidence-bearing interpret owns replacement authoring; retain compatibility until reviewed retirement.",
+      "status": "out_of_scope",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "draft_create",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+      "status": "out_of_scope",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "draft_project",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+      "status": "out_of_scope",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "draft_promote",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+      "status": "out_of_scope",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "draft_query",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+      "status": "out_of_scope",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "draft_verify",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Experimental legacy private-draft protocol, not ordinary accepted-state editing. Retire only after reviewed migration; no unsupported promotion is claimed.",
+      "status": "out_of_scope",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "export",
+      "mapped_scope": null,
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "saved_open_reopen",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "browse_render",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "rename",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "comments",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "layouts_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_data_decisions",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        },
+        {
+          "case": "durable_undo_reopen",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "frozen_export",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_unrelated",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "concurrent_conflict",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "frozen_verification_overlap",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "data_definition_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "indirect_dependency_refusal",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_label_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "history",
+      "mapped_scope": "History query compatibility; new normal reads cannot use replay as state authority.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "operations"
+    },
+    {
+      "id": "history",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "inspect",
+      "mapped_scope": null,
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "saved_open_reopen",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "browse_render",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "references",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "rename",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "comments",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "layouts_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_data_decisions",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        },
+        {
+          "case": "durable_undo_reopen",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "frozen_export",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "independent_rebuild",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_unrelated",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "concurrent_conflict",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "frozen_verification_overlap",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "data_definition_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "indirect_dependency_refusal",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_label_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "operations"
+    },
+    {
+      "id": "inspect",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+      "status": "proven_on_replacement",
+      "surface": "disk_set_operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "interpret",
+      "mapped_scope": null,
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "saved_open_reopen",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "references",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "rename",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "comments",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "layouts_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_data_decisions",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        },
+        {
+          "case": "durable_undo_reopen",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "frozen_export",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "independent_rebuild",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_unrelated",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "concurrent_conflict",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "frozen_verification_overlap",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "data_definition_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_label_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "operations"
+    },
+    {
+      "id": "interpret",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+      "status": "proven_on_replacement",
+      "surface": "disk_set_operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "interpret_batch",
+      "mapped_scope": null,
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "operations"
+    },
+    {
+      "id": "interpret_batch",
+      "mapping_kind": "required_case",
+      "proofs": [],
+      "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "memory_build",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Intentional derived artifact with changed memory placement, outside the original-byte replacement acceptance. Keep guarded legacy behavior until reviewed migration.",
+      "status": "out_of_scope",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "memory_plan",
+      "mapped_scope": null,
+      "mapping_kind": "outside_surface",
+      "proofs": [],
+      "reason": "Intentional relocation/derived-artifact planning, outside original-byte reconstruction editing. Keep its existing engine; not an ordinary save prerequisite.",
+      "status": "out_of_scope",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "plan_local_scopes",
+      "mapped_scope": "Revision/owner-bounded local label plan. Current CLI absence is reported as unsupported.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "operations"
+    },
+    {
+      "id": "plan_local_scopes",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "probe",
+      "mapped_scope": "Bounded rebuilt-runtime observation guard; mocked emulator test, not a new gameplay witness.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "query",
+      "mapped_scope": null,
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "references",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_data_decisions",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "regenerate",
+      "mapped_scope": "Disk owner regeneration; no per-edit regeneration requirement.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "operations"
+    },
+    {
+      "id": "regenerate",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "review",
+      "mapped_scope": null,
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "independent_rebuild",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "frozen_verification_overlap",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "operations"
+    },
+    {
+      "id": "review",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+      "status": "proven_on_replacement",
+      "surface": "disk_set_operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "review_batch",
+      "mapped_scope": "Atomic shared proof/decision behavior and actual normal CLI transport.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "rollback",
+      "mapped_scope": null,
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "rename",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "comments",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "layouts_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_data_decisions",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        },
+        {
+          "case": "durable_undo_reopen",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "data_definition_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_label_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "operations"
+    },
+    {
+      "id": "rollback",
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+      "status": "proven_on_replacement",
+      "surface": "disk_set_operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "state",
+      "mapped_scope": null,
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "saved_open_reopen",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "references",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "rename",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "comments",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "types_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "layouts_create_change_remove",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_data_decisions",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "callers_shared_storage",
+          "fixture_source_sha256": "f7c4731aa1a1d09ff7d2ce41032dedcd51e07b5d7915d387a72504685461f6bb",
+          "latency": "pass"
+        },
+        {
+          "case": "durable_undo_reopen",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "frozen_export",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "independent_rebuild",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_unrelated",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "concurrent_conflict",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "frozen_verification_overlap",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "concurrent_semantic_independent",
+          "fixture_source_sha256": "ac5bc1eb835e8a80a99f7cba3b6674ca613a594a0ea372e3acf7f55c89b9ddcc",
+          "latency": "pass"
+        },
+        {
+          "case": "data_definition_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "indirect_dependency_refusal",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "code_label_lifecycle",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "shared_code_reachability",
+          "fixture_source_sha256": "d05fc59ffa5cae003e339c8a8a81f9128a7648924e244ad39006d93c9fc6ab31",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "verify",
+      "mapped_scope": null,
+      "mapping_kind": "required_case",
+      "proofs": [
+        {
+          "case": "rename",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "record_binding",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "independent_rebuild",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        },
+        {
+          "case": "frozen_verification_overlap",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "fail"
+        },
+        {
+          "case": "disk_set_replacement",
+          "fixture_source_sha256": "c1824efe1052365bd6ae3bde2d74a99751e29a382ca400432fb80bcd0cfbe413",
+          "latency": "pass"
+        }
+      ],
+      "reason": "Completed normal replacement dispatch in a passing fixture scenario.",
+      "status": "proven_on_replacement",
+      "surface": "operations"
+    },
+    {
+      "catalog_definition_sha256": null,
+      "id": "verify_member",
+      "mapped_scope": "Owned-member verification proof. Current CLI absence is an explicit unsupported interaction, not coverage credit.",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "No completed replacement dispatch in a passing scenario; compatibility mappings do not qualify it.",
+      "status": "not_yet_proven",
+      "surface": "operations"
+    },
+    {
+      "id": "verify_member",
+      "mapping_kind": "existing_test",
+      "proofs": [],
+      "reason": "Raw fixture proof does not qualify the disk-set owner route.",
+      "status": "not_yet_proven",
+      "surface": "disk_set_operations"
+    }
+  ],
+  "experimental_clients": [
+    {
+      "id": "amiga_reversing.tools.definition_edit_session",
+      "reason": "Existing alternate draft client is not replacement proof; migration/retirement remains a release gate.",
+      "status": "not_yet_proven"
+    }
+  ],
+  "limit": "Proof is the named replacement scenario, not all possible inputs. Correctness and latency are separate.",
+  "qualification_files_sha256": "5e30c14fcee308ebfa64695cdfee5b303479d0013326550b40b3ad400cf978dc",
+  "schema": "restore-candidate-command-checklist-v1"
+}

@@ -1,0 +1,235 @@
+{
+  "baseline": "81e9337cc9d07ded1a7b71b8c208a2d11ada0b52",
+  "candidate": "7c7efd392ac8caecc7100adce1796d155b33f623",
+  "controls": [
+    {
+      "candidate": "7c7efd392ac8caecc7100adce1796d155b33f623",
+      "parallel_with_focused_harness": true,
+      "passed": 71,
+      "scope": "Candidate normal history/cold archive, probe ordering, evidence, MCP/CLI interfaces, behaviour adapters and harness contract controls",
+      "seconds": 47.83
+    },
+    {
+      "not_final_full_qualification": true,
+      "passed": 160,
+      "scope": "Pre-freeze component, source-definition emitter, source publisher, disk owner, interface and contract compatibility; before final audit provenance and probe refinements",
+      "seconds": 39.58
+    },
+    {
+      "passed": 3,
+      "scope": "Captured-scenario publication and same-size-original non-inheritance after optional-audit fix",
+      "seconds": 14.44
+    },
+    {
+      "base": "7c7efd392ac8caecc7100adce1796d155b33f623",
+      "passed": 2,
+      "scope": "Final audit scope caption and actual UI renderer output; source/asset bytes unchanged",
+      "seconds": 6.7,
+      "source_sha256": "2a1726d9ea46b7ceb4c5154def1dedf138f36553dc8990ddbde14e0960b5103e",
+      "test_sha256": "e7e533ea8d42cc1e29bb2ae9e1c4135b5046c045a9313f3dd100c2a76f7c6b20"
+    }
+  ],
+  "fixed_touch_audit_archive": {
+    "archive_reads_during_normal_export_comment_save_inverse": 0,
+    "corruption": "Own audit read and explicit full-snapshot authentication refuse; unrelated source export remains usable",
+    "enforcement": "test fails any descriptor read for this archive",
+    "historical_rows": [
+      1,
+      256
+    ],
+    "hot_header_contains_archive": false,
+    "old_admission_without_archive": "explicit unavailable refusal; no recapture or replay",
+    "representation": "one existing immutable value component; descriptor under 250 serialized bytes"
+  },
+  "focused_harness": {
+    "candidate": "7c7efd392ac8caecc7100adce1796d155b33f623",
+    "cases": [
+      {
+        "correctness": "pass",
+        "evidence": {
+          "annotation_composition": true,
+          "contract_review_invalidation": true,
+          "exact_undo": true,
+          "fresh_no_history": true,
+          "negative_predicates": true,
+          "original_word_and_return": true,
+          "probe_verified_bytes": true,
+          "readonly": true,
+          "reviewed_native_predicate": true,
+          "scope": "Native modeled CPU fixture; no machine, audible, IRQ, DMA or all-input equivalence."
+        },
+        "id": "native_evidence_operations",
+        "latency": "pass",
+        "metrics": [
+          {
+            "minimum_samples": 3,
+            "name": "explicit_native_predicate",
+            "operation": "behaviour",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.1386575200012885,
+              0.28735094600415323,
+              0.11077820499485824
+            ],
+            "status": "unbudgeted"
+          },
+          {
+            "minimum_samples": 2,
+            "name": "explicit_native_probe",
+            "operation": "probe",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.11314619999029674,
+              0.14593130300636403
+            ],
+            "status": "unbudgeted"
+          }
+        ],
+        "normal_requests": 79
+      },
+      {
+        "correctness": "pass",
+        "evidence": {
+          "actual_source_asset_consumption": true,
+          "canonical_and_overlay_isolation": true,
+          "concurrent_foreground_save": true,
+          "fresh_no_journal": true,
+          "frozen_file_publication": true,
+          "independent_rebuild": true,
+          "interruption_no_partial_directory": true,
+          "not_current_review_or_undo": true,
+          "old_directory_cannot_certify_new_revision": true,
+          "paging_and_stale_cursor": true,
+          "readonly_legacy_audit": true,
+          "scope": "Frozen migration audit and explicit fresh-directory disk source publication only. No current edit log, in-place legacy regeneration or broader retained-profile qualification."
+        },
+        "id": "legacy_publication_consumers",
+        "latency": "pass",
+        "metrics": [
+          {
+            "minimum_samples": 5,
+            "name": "explicit_readonly_legacy_audit",
+            "operation": "history",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.2607200510101393,
+              0.11744920100318268,
+              0.10821339899848681,
+              0.14103427999361884,
+              0.23060576400894206,
+              0.10057328701077495,
+              0.11437997900065966,
+              0.11162085599789862
+            ],
+            "status": "unbudgeted"
+          },
+          {
+            "minimum_samples": 2,
+            "name": "explicit_frozen_source_publication",
+            "operation": "regenerate",
+            "qualified_by_correctness": true,
+            "samples_seconds": [
+              0.22555797899258323,
+              0.46955899499880616
+            ],
+            "status": "unbudgeted"
+          }
+        ],
+        "normal_requests": 75
+      }
+    ],
+    "command": "PYTHONPATH=. python -m tests.restore_workflow.run --implementation current --case legacy_publication_consumers --case native_evidence_operations --receipt RESULT.json",
+    "full_result_sha256": null,
+    "implementation_dirty": false,
+    "inputs_stable": true,
+    "interpretation": "Scoped run only: both selected scenarios pass. Required unexercised cases and retained-effect gate stay red. No full or release qualification claimed.",
+    "measurements": {
+      "static_inventory_seconds": 0.6216515129926847,
+      "total_run_seconds": 25.20254727799329
+    },
+    "native_backend_sha256": "3eb3095f9e4b11b797e8c8c5ccc08ed8d4b8a4f72d591e82204e398740d6c709",
+    "not_exercised_required_cases": 47,
+    "overall_status": "fail",
+    "qualification_inputs": {
+      "files_count": 556,
+      "files_sha256": "5acb3f5184c6d74d463bd74ec9d65447e8eaaa9c8a4328400686aa241bfc68a1",
+      "head": "7c7efd392ac8caecc7100adce1796d155b33f623",
+      "tracked_diff_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    "receipt_file_sha256": "29b310be847f2f7a6f47fc807b311927be755d93f518777365a1d3009b496f33"
+  },
+  "open_gates": {
+    "broader_retained_groups": [
+      "behaviour",
+      "probe",
+      "history",
+      "regenerate"
+    ],
+    "cutover": false,
+    "default_changed": false,
+    "merged": false,
+    "other": [
+      "mutable media/tool work guard and its costs",
+      "prior latency outliers",
+      "native copied-range defect",
+      "inline migrated review cold-header scale",
+      "remaining full-stack audit and retirement gates"
+    ],
+    "pilot": false,
+    "previous_full_run": {
+      "candidate": "131bf1df881a1fc0ae936ddde4f21fbc976d98dc",
+      "compatibility_passed": 159,
+      "not_repeated": true,
+      "scenarios_passed": 47,
+      "scenarios_total": 48,
+      "seconds": 720.8
+    },
+    "target_publication": false
+  },
+  "probe_scenario_contract": {
+    "authority": "captured_exact_definition_bytes",
+    "legacy_machine_route_changed": false,
+    "negative_control": "Published and returned result/hash must match captured bytes and differ from subsequently mutated path",
+    "publication": "Return the receipt against the captured definition/hash even if its path changes after receipt publication"
+  },
+  "process_accounting": {
+    "foft_pilots": 0,
+    "full_qualification_runs": 0,
+    "latency_limit": "The 25.20-second scoped harness and 47.83-second controls ran in parallel; this is correctness/contract evidence, not a matched speedup benchmark. History/publication metrics remain explicitly unbudgeted; prior budget failures are retained.",
+    "native_compiles": 0,
+    "observed_iteration_overhead": "Roughly 25 seconds in six fixture/observer repair invocations (legacy disk state/context/action shape, readonly corruption setup, asset inventory/admission), including useful controls in those invocations. Optional-audit authentication/admission and stale contract-test expectations were real review findings; corrected with focused reruns. One invalid CLI option exited before setup in about 0.5 seconds.",
+    "private_media_rom_admissions": 0,
+    "work": "Focused synthetic original setup and actual file-backed export/build only. Two selected scenarios plus independently scoped controls."
+  },
+  "publication_scope": {
+    "atomicity": "Interrupted staged write leaves no final directory. Not a power-loss durability qualification.",
+    "authority": "Explicit non-verification source publication; mutable input/tool guards unchanged",
+    "build_oracle": "Existing native and vasm file-backed assembly, whole image re-decode and placement comparison including opaque tail",
+    "concurrency": "Deterministic publication gate; independent foreground save completes before release. Frozen old files remain old; stale build refuses.",
+    "normal_entry_point": true,
+    "originals": "public synthetic fixture only",
+    "stored_asset_bytes": 512,
+    "tree_oracle": "Exact complete source/asset path set and per-file bytes, including INCBIN companion"
+  },
+  "red_controls": [
+    {
+      "commit": "f4ac83f25b7b6ecea2c4432fbf8c3794c4642cf6",
+      "normal_route": "history mode=legacy_audit",
+      "result": "refused: current-definition normal operation not yet implemented: history",
+      "seconds": 3.44
+    },
+    {
+      "commit": "35b9774887ce73e99f5be273b231031e5a787e8c",
+      "normal_route": "regenerate output=FRESH_PRIVATE_DIRECTORY",
+      "result": "refused: current disk operation not yet implemented: regenerate",
+      "seconds": 2.44
+    },
+    {
+      "commit": "77af68ca698acccd16364506b89ea39cd654bfa4",
+      "normal_route": "probe",
+      "result": "refused after publication: probe scenario changed during evaluation",
+      "seconds": 2.53
+    }
+  ],
+  "schema": "restore-current-legacy-callers-proof-v1"
+}

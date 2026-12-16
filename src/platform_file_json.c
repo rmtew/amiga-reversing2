@@ -16,6 +16,17 @@
 
 #include <time.h>
 
+static int append_record_projection_json(JsonBuilder *builder, const M68kRecordProjectionEvidence *e) {
+  if (!e->available) return 0;
+  const M68kRecordProjectionInput *q = &e->input;
+  return json_builder_appendf(builder,
+    ",\"record_projection_input\":{\"effective_displacement\":%d,\"struct_size\":%u,"
+    "\"array_count\":%u,\"array_index\":%u,\"access_width\":%u,\"memory_access\":%u,"
+    "\"enforce_row_footprint\":%u,\"span_known\":%u,\"provenance_truncated\":%u,\"provenance_conflicted\":%u,\"base_cursor\":%d}",
+    q->effective_displacement, q->struct_size, q->array_count, q->array_index, q->access_width,
+    q->memory_access, q->enforce_row_footprint, q->span_known, e->provenance_truncated, e->provenance_conflicted, q->base_cursor);
+}
+
 static int append_unresolved_operand_evidence_json(JsonBuilder *builder,
     const M68kRecoveredPlatformUnresolvedTypedAccessIR *access) {
   if (access->access_kind != M68K_SIM_ACCESS_NONE &&
@@ -4277,6 +4288,144 @@ oom:
 static const char *listing_app_slot_ref_symbol_from_analysis(const M68kSourceAnalysisIR *source_analysis,
     const M68kAppSlotRefIR *ref);
 
+static int append_function_summary_json(JsonBuilder *builder,const M68kFunctionSummaryIR *summary) {
+  uint8_t input_index;
+  const char *callable_kind = summary->callable_kind == M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT ? "direct" :
+    summary->callable_kind == M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE ? "callback_table" : "invalid";
+  if (json_builder_append(builder, "{\"function_summary_id\":") != 0 ||
+      json_builder_append_json_string(builder, summary->function_summary_id) != 0 ||
+      json_builder_appendf(builder, ",\"callable_kind\":") != 0 ||
+      json_builder_append_json_string(builder, callable_kind) != 0 ||
+      json_builder_appendf(builder,
+        ",\"callable_section_index\":%u,\"entry_offset\":%u,\"table_offset\":%u,\"entry_count\":%u,\"direct_scc\":{\"anchor_section_index\":%u,\"anchor_entry_offset\":%u,\"size\":%u,\"ordinal\":%u},\"terminal_reason\":\"%s\","
+        "\"effects\":{\"schema_version\":1,\"registers\":{\"state\":\"%s\"",
+        (unsigned)summary->callable_section_index, (unsigned)summary->entry_offset,
+        (unsigned)summary->table_offset, (unsigned)summary->entry_count,
+        (unsigned)summary->direct_scc_anchor_section_index,
+        (unsigned)summary->direct_scc_anchor_entry_offset,
+        (unsigned)summary->direct_scc_size, (unsigned)summary->direct_scc_ordinal,
+        function_summary_terminal_reason_name(summary->terminal_reason),
+        function_summary_effect_component_state_name(summary->register_effect_state)) != 0) return -1;
+  if (function_summary_effect_component_state_name(summary->register_effect_state)[0] == 'e') {
+    if (json_builder_append(builder, ",\"locations\":[") != 0) return -1;
+    for (input_index = 0U; input_index < summary->location_effect_count; ++input_index) {
+      const M68kFunctionSummaryLocationEffectIR *effect = &summary->location_effects[input_index];
+      if (input_index != 0U && json_builder_append(builder, ",") != 0) return -1;
+      if (json_builder_append(builder, "{\"location\":") != 0 ||
+          append_function_summary_abi_location_json(builder, &effect->location) != 0 ||
+          json_builder_appendf(builder, ",\"effect\":\"%s\"}",
+            effect->effect == M68K_FUNCTION_SUMMARY_LOCATION_PRESERVED ? "preserved" : "clobbered") != 0) return -1;
+    }
+    if (json_builder_append(builder, "]") != 0) return -1;
+  }
+  if (json_builder_appendf(builder, "},\"memory\":{\"state\":\"%s\"",
+      function_summary_effect_component_state_name(summary->memory_effect_state)) != 0) return -1;
+  if (function_summary_effect_component_state_name(summary->memory_effect_state)[0] == 'e') {
+    if (json_builder_append(builder, ",\"effects\":[") != 0) return -1;
+    for (input_index = 0U; input_index < summary->memory_effect_count; ++input_index) {
+      const M68kFunctionSummaryMemoryEffectIR *effect = &summary->memory_effects[input_index];
+      const char *kind = effect->kind == M68K_FUNCTION_SUMMARY_MEMORY_READ ? "read" :
+        effect->kind == M68K_FUNCTION_SUMMARY_MEMORY_WRITE ? "write" :
+        effect->kind == M68K_FUNCTION_SUMMARY_MEMORY_NONALIASING_READ ? "nonaliasing_read" : "nonaliasing_write";
+      if (input_index != 0U && json_builder_append(builder, ",") != 0) return -1;
+      if (json_builder_appendf(builder, "{\"kind\":\"%s\",\"subject\":", kind) != 0 ||
+          append_function_summary_effect_subject_json(builder, &effect->subject) != 0 ||
+          json_builder_append(builder, "}") != 0) return -1;
+    }
+    if (json_builder_append(builder, "]") != 0) return -1;
+  }
+  if (json_builder_appendf(builder, "},\"escapes\":{\"state\":\"%s\"",
+      function_summary_effect_component_state_name(summary->escape_effect_state)) != 0) return -1;
+  if (function_summary_effect_component_state_name(summary->escape_effect_state)[0] == 'e') {
+    if (json_builder_append(builder, ",\"escapes\":[") != 0) return -1;
+    for (input_index = 0U; input_index < summary->escape_count; ++input_index) {
+      const M68kFunctionSummaryEscapeIR *escape = &summary->escapes[input_index];
+      if (input_index != 0U && json_builder_append(builder, ",") != 0) return -1;
+      if (json_builder_appendf(builder, "{\"source_kind\":\"%s\",\"source_location\":",
+            escape->source_kind == M68K_FUNCTION_SUMMARY_ESCAPE_SOURCE_RESULT ? "result" : "input") != 0 ||
+          append_function_summary_abi_location_json(builder, &escape->source_location) != 0 ||
+          json_builder_append(builder, ",\"sink_subject\":") != 0 ||
+          append_function_summary_effect_subject_json(builder, &escape->sink_subject) != 0 ||
+          json_builder_append(builder, "}") != 0) return -1;
+    }
+    if (json_builder_append(builder, "]") != 0) return -1;
+  }
+  if (json_builder_append(builder, "}},\"inputs\":[") != 0) return -1;
+  for (input_index = 0U; input_index < summary->input_count; ++input_index) {
+    const M68kAnalysisFunctionSummaryInput *input = &summary->inputs[input_index];
+    if (input_index != 0U && json_builder_append(builder, ",") != 0) return -1;
+    if (json_builder_append(builder, "{\"location\":") != 0 ||
+        append_function_summary_abi_location_json(builder, &input->location) != 0 ||
+        json_builder_appendf(builder, ",\"seed_kind\":%u,\"struct_name\":",
+          (unsigned)input->seed_kind) != 0 ||
+        json_builder_append_json_string(builder, input->struct_name) != 0 ||
+        json_builder_append(builder, ",\"platform_input_identity\":") != 0) return -1;
+    if (input->has_platform_identity != 0U) {
+      if (json_builder_appendf(builder, "{\"library_id\":%u,\"function_id\":%u,\"input_id\":%u}",
+            (unsigned)input->platform_library_id, (unsigned)input->platform_function_id,
+            (unsigned)input->platform_input_id) != 0) return -1;
+    } else if (json_builder_append(builder, "null") != 0) return -1;
+    if (json_builder_append(builder, "}") != 0) return -1;
+  }
+  if (json_builder_appendf(builder, "],\"result_contract_invalid\":%u,\"results\":[",
+        (unsigned)summary->result_contract_invalid) != 0) return -1;
+  {
+    uint8_t result_index;
+    for (result_index = 0U; result_index < summary->result_count; ++result_index) {
+      const M68kFunctionSummaryResultIR *result = &summary->results[result_index];
+      if (result_index != 0U && json_builder_append(builder, ",") != 0) return -1;
+      if (result->kind == M68K_FUNCTION_SUMMARY_RESULT_HARDWARE_BASE) {
+        if (json_builder_append(builder, "{\"kind\":\"hardware_base\",\"location\":") != 0 ||
+            append_function_summary_abi_location_json(builder, &result->location) != 0 ||
+            json_builder_appendf(builder, ",\"hardware_base_id\":%u}",
+              (unsigned)result->hardware_base_id) != 0) return -1;
+        continue;
+      }
+      if (result->kind == M68K_FUNCTION_SUMMARY_RESULT_BASE_REGISTER) {
+        if (json_builder_append(builder, "{\"kind\":\"base_register\",\"location\":") != 0 ||
+            append_function_summary_abi_location_json(builder, &result->location) != 0 ||
+            json_builder_append(builder, ",\"base_name\":") != 0 ||
+            json_builder_append_json_string(builder, m68k_platform_name_ref_display_text(
+              &result->payload.named_base.base_ref, result->payload.named_base.base_name)) != 0 ||
+            json_builder_append(builder, "}") != 0) return -1;
+        continue;
+      }
+      if (result->kind == M68K_FUNCTION_SUMMARY_RESULT_IDENTITY_INPUT) {
+        if (json_builder_append(builder, "{\"kind\":\"identity_input\",\"location\":") != 0 ||
+            append_function_summary_abi_location_json(builder, &result->location) != 0 ||
+            json_builder_appendf(builder, ",\"input_index\":%u}",
+              (unsigned)result->identity_input_index) != 0) return -1;
+        continue;
+      }
+      if (json_builder_appendf(builder,
+          "{\"kind_id\":%u,\"location\":{\"kind_id\":%u,\"width\":%u,"
+          "\"stack_convention_id\":%u,\"stack_offset\":%d,\"registers\":[{\"register_kind\":%u,"
+          "\"register_index\":%u}]},"
+          "\"success_reg_kind\":%u,\"success_reg_index\":%u,\"success_value_known\":%u,"
+          "\"success_reg_value\":%d,\"platform_library_id\":%u,\"platform_function_id\":%u,"
+          "\"platform_output_id\":%u}",
+          (unsigned)result->kind, (unsigned)result->location.kind, (unsigned)result->location.width,
+          (unsigned)result->location.stack_convention, (int)result->location.stack_offset,
+          (unsigned)result->location.registers[0].register_kind,
+          (unsigned)result->location.registers[0].register_index, (unsigned)result->success_reg_kind,
+          (unsigned)result->success_reg_index, (unsigned)result->success_value_known,
+          (int)result->success_reg_value, (unsigned)result->platform_library_id,
+          (unsigned)result->platform_function_id, (unsigned)result->platform_output_id) != 0) return -1;
+    }
+  }
+  if (json_builder_append(builder, "]}") != 0) return -1;
+  return 0;
+}
+
+int source_function_summary_to_json(const M68kFunctionSummaryIR *summary,char **out) {
+  if(!summary || !out)return -1;
+  *out=NULL;JsonBuilder builder={0};int rc=-1;
+  if(!json_builder_create(&builder) && !append_function_summary_json(&builder,summary)) {
+    *out=json_builder_build(&builder);if(*out)rc=0;
+  }
+  json_builder_destroy(&builder);return rc;
+}
+
 static int source_analysis_to_json_impl(const M68kSourceAnalysisIR *source_analysis,
     const M68kRenderEvidenceIR *render_evidence, char **out_json, M68kDiagSink diagnostics) {
   JsonBuilder builder = {0};
@@ -4852,132 +5001,8 @@ static int source_analysis_to_json_impl(const M68kSourceAnalysisIR *source_analy
     for (address_observation_index = 0U; address_observation_index < section->function_summary_count;
         ++address_observation_index) {
       const M68kFunctionSummaryIR *summary = &section->function_summaries[address_observation_index];
-      uint8_t input_index;
-      const char *callable_kind = summary->callable_kind == M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_DIRECT ? "direct" :
-        summary->callable_kind == M68K_ANALYSIS_FUNCTION_SUMMARY_CALLABLE_CALLBACK_TABLE ? "callback_table" : "invalid";
-      if (address_observation_index != 0U && json_builder_append(&builder, ",") != 0) goto oom;
-      if (json_builder_append(&builder, "{\"function_summary_id\":") != 0 ||
-          json_builder_append_json_string(&builder, summary->function_summary_id) != 0 ||
-          json_builder_appendf(&builder, ",\"callable_kind\":") != 0 ||
-          json_builder_append_json_string(&builder, callable_kind) != 0 ||
-          json_builder_appendf(&builder,
-            ",\"callable_section_index\":%u,\"entry_offset\":%u,\"table_offset\":%u,\"entry_count\":%u,\"direct_scc\":{\"anchor_section_index\":%u,\"anchor_entry_offset\":%u,\"size\":%u,\"ordinal\":%u},\"terminal_reason\":\"%s\","
-            "\"effects\":{\"schema_version\":1,\"registers\":{\"state\":\"%s\"",
-            (unsigned)summary->callable_section_index, (unsigned)summary->entry_offset,
-            (unsigned)summary->table_offset, (unsigned)summary->entry_count,
-            (unsigned)summary->direct_scc_anchor_section_index,
-            (unsigned)summary->direct_scc_anchor_entry_offset,
-            (unsigned)summary->direct_scc_size, (unsigned)summary->direct_scc_ordinal,
-            function_summary_terminal_reason_name(summary->terminal_reason),
-            function_summary_effect_component_state_name(summary->register_effect_state)) != 0) goto oom;
-      if (function_summary_effect_component_state_name(summary->register_effect_state)[0] == 'e') {
-        if (json_builder_append(&builder, ",\"locations\":[") != 0) goto oom;
-        for (input_index = 0U; input_index < summary->location_effect_count; ++input_index) {
-          const M68kFunctionSummaryLocationEffectIR *effect = &summary->location_effects[input_index];
-          if (input_index != 0U && json_builder_append(&builder, ",") != 0) goto oom;
-          if (json_builder_append(&builder, "{\"location\":") != 0 ||
-              append_function_summary_abi_location_json(&builder, &effect->location) != 0 ||
-              json_builder_appendf(&builder, ",\"effect\":\"%s\"}",
-                effect->effect == M68K_FUNCTION_SUMMARY_LOCATION_PRESERVED ? "preserved" : "clobbered") != 0) goto oom;
-        }
-        if (json_builder_append(&builder, "]") != 0) goto oom;
-      }
-      if (json_builder_appendf(&builder, "},\"memory\":{\"state\":\"%s\"",
-          function_summary_effect_component_state_name(summary->memory_effect_state)) != 0) goto oom;
-      if (function_summary_effect_component_state_name(summary->memory_effect_state)[0] == 'e') {
-        if (json_builder_append(&builder, ",\"effects\":[") != 0) goto oom;
-        for (input_index = 0U; input_index < summary->memory_effect_count; ++input_index) {
-          const M68kFunctionSummaryMemoryEffectIR *effect = &summary->memory_effects[input_index];
-          const char *kind = effect->kind == M68K_FUNCTION_SUMMARY_MEMORY_READ ? "read" :
-            effect->kind == M68K_FUNCTION_SUMMARY_MEMORY_WRITE ? "write" :
-            effect->kind == M68K_FUNCTION_SUMMARY_MEMORY_NONALIASING_READ ? "nonaliasing_read" : "nonaliasing_write";
-          if (input_index != 0U && json_builder_append(&builder, ",") != 0) goto oom;
-          if (json_builder_appendf(&builder, "{\"kind\":\"%s\",\"subject\":", kind) != 0 ||
-              append_function_summary_effect_subject_json(&builder, &effect->subject) != 0 ||
-              json_builder_append(&builder, "}") != 0) goto oom;
-        }
-        if (json_builder_append(&builder, "]") != 0) goto oom;
-      }
-      if (json_builder_appendf(&builder, "},\"escapes\":{\"state\":\"%s\"",
-          function_summary_effect_component_state_name(summary->escape_effect_state)) != 0) goto oom;
-      if (function_summary_effect_component_state_name(summary->escape_effect_state)[0] == 'e') {
-        if (json_builder_append(&builder, ",\"escapes\":[") != 0) goto oom;
-        for (input_index = 0U; input_index < summary->escape_count; ++input_index) {
-          const M68kFunctionSummaryEscapeIR *escape = &summary->escapes[input_index];
-          if (input_index != 0U && json_builder_append(&builder, ",") != 0) goto oom;
-          if (json_builder_appendf(&builder, "{\"source_kind\":\"%s\",\"source_location\":",
-                escape->source_kind == M68K_FUNCTION_SUMMARY_ESCAPE_SOURCE_RESULT ? "result" : "input") != 0 ||
-              append_function_summary_abi_location_json(&builder, &escape->source_location) != 0 ||
-              json_builder_append(&builder, ",\"sink_subject\":") != 0 ||
-              append_function_summary_effect_subject_json(&builder, &escape->sink_subject) != 0 ||
-              json_builder_append(&builder, "}") != 0) goto oom;
-        }
-        if (json_builder_append(&builder, "]") != 0) goto oom;
-      }
-      if (json_builder_append(&builder, "}},\"inputs\":[") != 0) goto oom;
-      for (input_index = 0U; input_index < summary->input_count; ++input_index) {
-        const M68kAnalysisFunctionSummaryInput *input = &summary->inputs[input_index];
-        if (input_index != 0U && json_builder_append(&builder, ",") != 0) goto oom;
-        if (json_builder_append(&builder, "{\"location\":") != 0 ||
-            append_function_summary_abi_location_json(&builder, &input->location) != 0 ||
-            json_builder_appendf(&builder, ",\"seed_kind\":%u,\"struct_name\":",
-              (unsigned)input->seed_kind) != 0 ||
-            json_builder_append_json_string(&builder, input->struct_name) != 0 ||
-            json_builder_append(&builder, ",\"platform_input_identity\":") != 0) goto oom;
-        if (input->has_platform_identity != 0U) {
-          if (json_builder_appendf(&builder, "{\"library_id\":%u,\"function_id\":%u,\"input_id\":%u}",
-                (unsigned)input->platform_library_id, (unsigned)input->platform_function_id,
-                (unsigned)input->platform_input_id) != 0) goto oom;
-        } else if (json_builder_append(&builder, "null") != 0) goto oom;
-        if (json_builder_append(&builder, "}") != 0) goto oom;
-      }
-      if (json_builder_appendf(&builder, "],\"result_contract_invalid\":%u,\"results\":[",
-            (unsigned)summary->result_contract_invalid) != 0) goto oom;
-      {
-        uint8_t result_index;
-        for (result_index = 0U; result_index < summary->result_count; ++result_index) {
-          const M68kFunctionSummaryResultIR *result = &summary->results[result_index];
-          if (result_index != 0U && json_builder_append(&builder, ",") != 0) goto oom;
-          if (result->kind == M68K_FUNCTION_SUMMARY_RESULT_HARDWARE_BASE) {
-            if (json_builder_append(&builder, "{\"kind\":\"hardware_base\",\"location\":") != 0 ||
-                append_function_summary_abi_location_json(&builder, &result->location) != 0 ||
-                json_builder_appendf(&builder, ",\"hardware_base_id\":%u}",
-                  (unsigned)result->hardware_base_id) != 0) goto oom;
-            continue;
-          }
-          if (result->kind == M68K_FUNCTION_SUMMARY_RESULT_BASE_REGISTER) {
-            if (json_builder_append(&builder, "{\"kind\":\"base_register\",\"location\":") != 0 ||
-                append_function_summary_abi_location_json(&builder, &result->location) != 0 ||
-                json_builder_append(&builder, ",\"base_name\":") != 0 ||
-                json_builder_append_json_string(&builder, m68k_platform_name_ref_display_text(
-                  &result->payload.named_base.base_ref, result->payload.named_base.base_name)) != 0 ||
-                json_builder_append(&builder, "}") != 0) goto oom;
-            continue;
-          }
-          if (result->kind == M68K_FUNCTION_SUMMARY_RESULT_IDENTITY_INPUT) {
-            if (json_builder_append(&builder, "{\"kind\":\"identity_input\",\"location\":") != 0 ||
-                append_function_summary_abi_location_json(&builder, &result->location) != 0 ||
-                json_builder_appendf(&builder, ",\"input_index\":%u}",
-                  (unsigned)result->identity_input_index) != 0) goto oom;
-            continue;
-          }
-          if (json_builder_appendf(&builder,
-              "{\"kind_id\":%u,\"location\":{\"kind_id\":%u,\"width\":%u,"
-              "\"stack_convention_id\":%u,\"stack_offset\":%d,\"registers\":[{\"register_kind\":%u,"
-              "\"register_index\":%u}]},"
-              "\"success_reg_kind\":%u,\"success_reg_index\":%u,\"success_value_known\":%u,"
-              "\"success_reg_value\":%d,\"platform_library_id\":%u,\"platform_function_id\":%u,"
-              "\"platform_output_id\":%u}",
-              (unsigned)result->kind, (unsigned)result->location.kind, (unsigned)result->location.width,
-              (unsigned)result->location.stack_convention, (int)result->location.stack_offset,
-              (unsigned)result->location.registers[0].register_kind,
-              (unsigned)result->location.registers[0].register_index, (unsigned)result->success_reg_kind,
-              (unsigned)result->success_reg_index, (unsigned)result->success_value_known,
-              (int)result->success_reg_value, (unsigned)result->platform_library_id,
-              (unsigned)result->platform_function_id, (unsigned)result->platform_output_id) != 0) goto oom;
-        }
-      }
-      if (json_builder_append(&builder, "]}") != 0) goto oom;
+      if ((address_observation_index && json_builder_append(&builder,",")) ||
+          append_function_summary_json(&builder,summary)) goto oom;
     }
     if (json_builder_appendf(&builder, "],\"function_summary_use_count\":%u,\"function_summary_uses\":[",
           (unsigned)section->function_summary_use_count) != 0) goto oom;
@@ -6017,6 +6042,7 @@ static int source_analysis_to_json_impl(const M68kSourceAnalysisIR *source_analy
       if (json_builder_append_json_string(&builder,
           type_provenance_kind_name(access->type_provenance_kind)) != 0)
         goto oom;
+      if (append_record_projection_json(&builder, &access->record_projection)) goto oom;
       if (access->type_provenance_kind != M68K_PLATFORM_TYPE_PROVENANCE_NONE) {
         if (json_builder_appendf(&builder, ",\"type_provenance_section\":%u,\"type_provenance_offset\":%u,\"type_provenance_operand_index\":%u",
             (unsigned)access->type_provenance_section_index, (unsigned)access->type_provenance_offset,
@@ -6089,6 +6115,7 @@ static int source_analysis_to_json_impl(const M68kSourceAnalysisIR *source_analy
         goto oom;
       if (json_builder_append_json_string(&builder, type_provenance_kind_name(access->type_provenance_kind)) != 0)
         goto oom;
+      if (append_record_projection_json(&builder, &access->record_projection)) goto oom;
       if (access->type_provenance_kind != M68K_PLATFORM_TYPE_PROVENANCE_NONE) {
         if (json_builder_appendf(&builder, ",\"type_provenance_section\":%u,\"type_provenance_offset\":%u",
             (unsigned)access->type_provenance_section_index, (unsigned)access->type_provenance_offset) != 0)
@@ -7407,6 +7434,15 @@ static int append_instruction_operand_facts_json(JsonBuilder *b, const M68kInstr
       uint32_t address = shape == M68K_SIM_EA_SHAPE_ABSOLUTE_WORD ? m68k_sign_extend32(op->value.value, 16U) : op->value.value;
       if (json_builder_appendf(b, "%u", (unsigned)address)) return -1;
     } else if (json_builder_append(b, "null")) return -1;
+    if (shape == M68K_SIM_EA_SHAPE_PC_DISPLACEMENT) {
+      M68kAsmOperandValue values[M68K_DECODE_IR_MAX_OPERANDS];
+      for(size_t n=0;n<ins->operand_count;++n) {
+        values[n]=ins->operands[n].value;values[n].kind=ins->operands[n].kind;
+      }
+      size_t base=m68k_asm_operand_relative_base_offset(ins->asm_form_index,values,
+        ins->operand_count,ins->size_suffix,(uint8_t)i,0);
+      if(base==SIZE_MAX || json_builder_appendf(b,",\"pc_relative_base_offset\":%zu",base)) return -1;
+    }
     {
       uint8_t is_address = 0U, reg = 0U, list_reg;
       uint32_t immediate = 0U;

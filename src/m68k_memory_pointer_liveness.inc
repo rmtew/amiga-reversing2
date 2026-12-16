@@ -138,7 +138,7 @@ static MRLivenessResult mr_after_leaf_liveness(const PlatformFileListingArtifact
         next.returns[next.depth]=next.owners[next.depth]=0;ML_ADD(next);continue;
       }
       if(state.owner==UINT32_MAX) ML_EVENT("unresolved_return_context",2);
-      const M68kSectionAnalysisIR *section=&a->source_analysis.sections[0];unsigned callers=0;
+      const M68kSectionAnalysisIR *section=&listing_artifact_analysis(a)->sections[0];unsigned callers=0;
       for(size_t e=0;e<section->edge_count;e++) {
         const M68kCfgEdgeIR *edge=&section->edges[e];
         if(edge->target_offset==state.owner && edge->kind!=M68K_CFG_EDGE_CALL &&
