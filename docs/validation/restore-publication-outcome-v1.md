@@ -1,5 +1,7 @@
 # Owned publication outcome
 
+Follow-up: [explicit held/current foreground contract and refreshed integrated qualification](restore-foreground-view-v1.md). This receipt remains the historical ownership/timing checkpoint.
+
 Timed production **004562d6**, final contract harness **19852be4** (identical production), parent **4e9032a0**, unchanged native **76e49a95…**, vasm **413e2840…**. Explicit append-first fresh disposable public fixtures only. The candidate removes completion-only Current reconstruction from the existing publisher, direct inverse and coupled-owner publication. It changes neither the stored encoding nor default authority. **The 250 ms gate remains red.** No full integrated rerun or new readiness claim.
 
 Before sealing, `PreparedOutcome` owns the final logical tree identity, exact effective parent, canonical owner/header, input/tool authority, authored details and requested layout result. The existing commit validates that binding, seals and authenticates the same changed tree, performs the unchanged DATA sync → pending HEAD sync → final fresh check → replace → directory sync sequence, then binds the actual physical pin. Its result has no Current/store/manifest capability. It reports `current_evidence=false`, `evidence_scope=published_revision`, and the exact committed root pin. Work counters are copied from the completed operation; independently requested current/frozen views still authenticate independently.
