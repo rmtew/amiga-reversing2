@@ -1767,10 +1767,17 @@ def nominal_frontier_coverage(document,*,binding_input=None):
     work={'programs_marshaled':0,'numeric_body_checks':0,'instructions_marshaled':0,'bodies_checked':0}
     allowed={'target_type','custom_structs','entry_register_seeds','seeded_code_labels',
         'seeded_code_entrypoints','entry_comments','execution_views','function_summaries',
-        'seeded_entities','data_block_layouts'}
+        'seeded_entities','data_block_layouts','absolute_storage_slots'}
     try:
         if any(value for key,value in document['policy'].items() if key not in allowed):
             raise ValueError('unqualified authored source/policy consumer')
+        # Untyped absolute cells own an address/equate, not a nominal subject.
+        # The native capture below still checks their actual source imports and
+        # all emitted declaration uses. Typed cells require their storage
+        # participant closure; absence of a type is not an unknown pointee.
+        if any(r.get('pointer_struct') or r.get('semantic_type') or r.get('authored_references')
+               for r in document['policy'].get('absolute_storage_slots',[])):
+            raise ValueError('unqualified nominal absolute-storage consumer')
         if any(r['kind']!=1 for r in document['source_globals']['expressions']):
             raise ValueError('unqualified non-nominal expression consumer')
         if document['source_globals'].get('runtime_aliases'):
@@ -1783,7 +1790,18 @@ def nominal_frontier_coverage(document,*,binding_input=None):
         work['bodies_checked']=len(document['source_selections'])-work['instructions_marshaled']
         work['numeric_body_checks']=sum(u['kind']=='bytes' for u in document['source_selections'])
         symbols.require_numeric_bodies(dll,program,document)
-        symbols.require_source_bodies(document,numeric_bodies_proved=True)
+        if binding_input is None:
+            symbols.require_source_bodies(document,numeric_bodies_proved=True)
+        else:
+            # The primary producer already returns typed bodies and their
+            # imports. Consume that SAME contribution instead of applying the
+            # retired instruction/word-only interchange grammar to it.
+            from .definition_binding_program import body_binding_uses
+            captured=binding_input[0]
+            if source_body_semantics(captured.get('body_units',[]))!=source_body_semantics(document['source_selections']):
+                raise ValueError('nominal body output differs from accepted source')
+            _,unknown=body_binding_uses(captured)
+            if unknown:raise ValueError('nominal body import ownership is unknown')
         uses=nominal_use_ownership(document,dll,program,keep,captured=binding_input[0] if binding_input else None)
         work['nominal_uses']=uses
         record['state']='complete'

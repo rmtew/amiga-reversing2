@@ -48,6 +48,15 @@ def encode(current,records,*,update=None,before=None):
     from .definition_append_current import sk
     views={};dependency_names=set();cells={};header=current.manifest['header']
     binding=regions.binding(header)
+    # In this admitted class native capture owns every nominal declaration and
+    # body import. The cold enumeration is an output projection; keyed type
+    # inputs and actual binding imports below own its semantic dependencies.
+    # Retain the old conservative family claim when capture is incomplete.
+    coverage=current.value('append_coverage')
+    nominal_output=(any('region_type_frontier' in value for value in records.values()) and
+        coverage.get('schema')=='accepted-native-nominal-coverage-v1' and
+        coverage.get('state')=='complete' and coverage.get('binding')==
+            {k:binding[k] for k in ('member','input','context','backend_sha256')})
     def policy_view(selectors):
         identity=dc.sha(dc.canonical(selectors))
         if identity in views and views[identity]!=selectors:raise ValueError('ambiguous generation selector')
@@ -62,7 +71,8 @@ def encode(current,records,*,update=None,before=None):
                 if any(binding.get(k)!=v for k,v in item.items()):raise ValueError('generation participant binding differs')
                 result[key]={'generation_binding':sorted(item)}
             elif key in ('dependencies','fixed') and isinstance(item,dict):
-                names=sorted(n for n in item if n not in {'policy/'+f for f in policies.FAMILIES} and n!='source_scope_epoch')
+                names=sorted(n for n in item if n not in {'policy/'+f for f in policies.FAMILIES} and n!='source_scope_epoch'
+                    and not (nominal_output and n=='source_globals/declarations'))
                 dependency_names.update(names);result[key]={'generation_dependencies':names}
             elif key=='proof' and isinstance(item,dict):
                 # Actual consumers retain native counts; canonical owned facts
@@ -82,7 +92,21 @@ def encode(current,records,*,update=None,before=None):
         frontier=type_members[0]['region_type_frontier']
         if frontier.get('state')!='complete':raise ValueError('unknown generation consumer closure')
         definitions=frontier['regions']|frontier.get('input_only',{})
-        type_names=[type_members[0]['name']]
+        # A readonly entry may leave the storage type's consumer closure and
+        # join another nominal subject. It remains owned by this generation;
+        # the paired producer, not a copied storage template, supplies it.
+        from . import definition_type_scopes as scopes
+        definitions=dict(definitions)
+        for name,value in records.items():
+            if name.startswith(scopes.PREFIX) and 'region_type_frontier' not in value and not scopes.complete_frontier(value):
+                raise ValueError('unknown mixed nominal contribution')
+            if name.startswith(scopes.ROUTINES) and scopes.complete_frontier(value):
+                key=name[len(scopes.ROUTINES):]
+                if key not in definitions:
+                    definitions[key]={**value,'source_owner':current.owner}
+        if any(name.startswith(scopes.ROUTINES) and name[len(scopes.ROUTINES):] not in definitions for name in records):
+            raise ValueError('unowned mixed generation participant')
+        type_names=[value['name'] for name,value in records.items() if name.startswith(scopes.PREFIX)]
     else:
         from . import definition_type_scopes as scopes
         if not records or not all(scopes.complete_frontier(value) for value in records.values()):
@@ -102,7 +126,9 @@ def encode(current,records,*,update=None,before=None):
     for key,definition in definitions.items():
         name='source_routine_boundaries/'+key
         if name not in records or definition['source_owner']!=current.owner:raise ValueError('omitted generation participant')
-        for group in (owned.GROUP,owned.PROOFS,*(() if type_members else ('source_globals/labels',))):
+        # Readonly members already own their selected label namespace, even
+        # while the nominal type frontier supplies their region definition.
+        for group in (owned.GROUP,owned.PROOFS,*(() if type_members and not scopes.complete_frontier(records[name]) else ('source_globals/labels',))):
             selected=cells.setdefault(group,{})
             for prefix in policies.interval_prefixes(definition['start'],definition['end']):
                 selected['00000000:'+prefix.removesuffix(':')]={}
@@ -297,7 +323,7 @@ def update(current,changes,replacements):
                 for key in (sk(current.owner,name),rk(current.owner,name,'$'),mk(current.owner,name,'$')):result[key]=None
             else:
                 records[name]=after
-                if current.store.get(current.tree,sk(current.owner,name)) is None:
+                if name not in owner.record['members']:
                     result.update(group_values(current.owner,name,pointer(gid,name)))
         records_by_generation[gid]=records
     # One affected semantic tree is shared by binding and final publication.
@@ -321,7 +347,7 @@ class GenerationReplacement:
     Pointer membership and new-name absence are checked together. The owned
     semantic generation replaces per-member GroupMutation certificates.
     """
-    def __init__(self,current,marker,replacements,*,groups=()):
+    def __init__(self,current,marker,replacements,*,groups=(),adoptions=None):
         from .definition_append_current import rk,sk,group_values
         self.frame=resources.current();self.marker=resources.freeze(marker)
         self.replacements=resources.freeze(replacements)
@@ -335,7 +361,10 @@ class GenerationReplacement:
             if name not in self.members and (value is None or value.get(MARKER)!=marker):raise ValueError('new participant lacks owning generation')
         self.namespace={};self.validated_tree=None
         for name in set(replacements)-self.members:
-            expected=group_values(current.owner,name,pointer(marker['name'],name)) if name in self.members else {}
+            prior=(adoptions or {}).get(name)
+            if prior is not None and (current.value(name)!=prior or is_pointer(current.record(name,'$'))):
+                raise ValueError('generation adoption preimage differs')
+            expected=group_values(current.owner,name,prior) if prior is not None else {}
             self.namespace.update({key:expected.get(key) for key in (sk(current.owner,name),rk(current.owner,name,'$'))})
     def require(self,current):
         if resources.current() is not self.frame or current.owner!=self.owner or current.store.data!=self.store.data:

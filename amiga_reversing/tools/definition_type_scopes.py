@@ -1005,6 +1005,105 @@ def declaration_source_identity(current):
             (owned.GROUP,owned.PROOFS,'source_globals/runtime_aliases')}
 
 
+def _nominal_entry_contributions(current,owner,roots,results,before_roles,after_roles,seeds):
+    """Replace a closed entry contribution inside its existing generation.
+
+    Storage/caller ownership is retained, never converted to readonly evidence.
+    Only a paired, complete readonly entry can transfer nominal consumers. An
+    unused declaration's exact negative source proof is the destination input.
+    The result owns portable records; native scratch and borrowed inputs do not
+    escape the operation. Unknown reads remain unknown reads, not empty memory.
+    """
+    from . import definition_policy_records as policy,definition_region_storage as regions
+    if owner is None or len(roots)!=1:return None
+    start,root=next(iter(roots.items()));result=results[0]
+    old_names={r['struct_name'] for r in before_roles[start]}
+    new_names={r['struct_name'] for r in after_roles[start]}
+    mixed={}
+    for name in old_names:
+        if PREFIX+name not in owner.record['members']:continue
+        prior=owner.member(current,PREFIX+name)
+        if 'region_type_frontier' in prior:mixed[name]=prior
+    if not mixed:return None
+    if (root.get('known_inbound')!=0 or root.get('calls') or root.get('entry_import') or root.get('region_storage') or
+            len(results)!=1 or len(result.binding_plans)!=2):
+        raise ValueError('new nominal entry needs complete independent caller/source ownership')
+    native=result.native
+    effects=native['effect_contract']
+    if any(effects[phase].get('unbounded') is not False or effects[phase].get('rows') or
+           effects[phase].get('direct_writes') for phase in ('before','after')) or (
+           native['storage'].get('complete') is not True or native['storage'].get('recorded_writes') or native['storage'].get('cells')):
+        raise ValueError('nominal entry has escaping or shared-storage effects')
+    expected={(0,u['source_offset']) for u in result.selected}
+    if any(set(plan.instructions)!=expected or not plan.complete_names for plan in result.binding_plans):
+        raise ValueError('new nominal entry source contribution is incomplete')
+    # Native nominal uses and lookup misses are both part of this complete
+    # replacement. A new address/alias dependency cannot inherit the old set.
+    for phase in ('baseline','candidate'):
+        if any(r['kind'] in (2,5,10,13,17) or r.get('has_source_root') or r.get('pointer_value_known')
+               for r in native[phase+'_dependencies']):
+            raise ValueError('nominal entry has unresolved external input consumers')
+    label_inputs=LabelBoundaryInputs(current.manifest['groups'],[root])
+    replacements={};adoptions={};coordinate=f'{start:08x}'
+    def uses(name,phase):return result.binding_plans[phase].nominal_uses(name)
+    for name,prior in mixed.items():
+        frontier=prior['region_type_frontier']
+        if frontier.get('state')!='complete' or coordinate not in frontier['regions'] or name in new_names:
+            raise ValueError('nominal entry transfer needs complete replaceable source membership')
+        remaining={k:v for k,v in frontier['regions'].items() if k!=coordinate}
+        if not remaining or coordinate==frontier['writer']:
+            raise ValueError('nominal entry transfer changes storage producer ownership')
+        if uses(name,1):raise ValueError('withdrawn entry still uses its former nominal subject')
+        replacements[PREFIX+name]={**prior,'region_type_frontier':{**frontier,'regions':remaining,
+            'source_sites':[s for s in frontier['source_sites'] if not start<=s<root['end']]}}
+    selectors=policy.region_selectors(start,root['end'],new_names,[])
+    # The paired producer establishes readonly semantics; the existing binding
+    # producer supplies label absence/namespace and exact keyed policy claims.
+    entry=policy.bind_proof({**root,'input_roles':after_roles[start],
+        'policy_selectors':selectors,'frontier_candidate':NATIVE_FRONTIER},current.manifest['groups'],label_inputs=label_inputs)
+    if not complete_frontier(entry):raise ValueError('new nominal entry namespace coverage is unknown')
+    replacements[ROUTINES+coordinate]=entry
+    for name in new_names:
+        prior=current.value(PREFIX+name)
+        if (prior.get('schema')!='accepted-type-declarations-v1' or prior.get('owner')!=current.owner or
+                prior.get('source_identity')!=declaration_source_identity(current) or
+                prior.get('code_contribution')!={'state':'complete_empty','count':0}):
+            raise ValueError('destination type needs complete prior consumer ownership')
+        if policy.selected(current,'custom_structs','ref:'+name+':') or policy.selected(current,'function_summaries','type:'+name+':') or policy.selected(current,'entry_register_seeds','type:'+name+':'):
+            raise ValueError('destination type has external or unowned consumers')
+        for family in ('data_block_layouts','seeded_entities'):
+            if any(current.manifest['groups']['policy/'+family]['chunks'].prefix_items('t:'+name.encode().hex()+'|')):
+                raise ValueError('destination type has physical consumers')
+        sites=sorted({r['consumer'] for r in native['candidate_dependencies'] if r['kind']==11 and name in (r.get('name'),r.get('result_name'))}|{u['source_offset'] for u in uses(name,1)})
+        roles=[r for r in after_roles[start] if r['struct_name']==name]
+        record={'schema':SCHEMA,'name':name,'closed':True,'eligible':True,'binding':root['binding'],
+            'roots':[{'start':start,'end':root['end'],'inputs':roles}],
+            'lookup_consumers':sites,'incoming_types':[],'incoming_type_dependencies':[],
+            'type_consumers':{'schema':'accepted-type-consumers-v1','owner':current.owner,'state':'complete',
+                'regions':[[start,root['end']]],'source_sites':sites,'outside_or_physical':False,
+                'policy':{'entry_register_seeds':[r for r in seeds if r.get('struct_name')==name]},'declaration_uses':uses(name,1)},
+            'policy_selectors':selectors,'frontier_candidate':NATIVE_FRONTIER}
+        record=policy.bind_proof(record,current.manifest['groups'],label_inputs=label_inputs)
+        if not complete_frontier(record):raise ValueError('destination nominal namespace is unknown')
+        record['proof_generation']=owner.marker
+        replacements[PREFIX+name]=record;adoptions[PREFIX+name]=prior
+    selected=policy.region_selectors(start,root['end'],old_names|new_names,[])
+    for name in new_names:
+        selected['custom_structs']['prefixes'].append('ref:'+name+':')
+        selected['entry_register_seeds']['prefixes'].append('type:'+name+':')
+        selected['function_summaries']['prefixes'].append('type:'+name+':')
+    reads=policy.bind_reads(current.manifest['groups'],selected)
+    physical={family:{name:dict(current.manifest['groups']['policy/'+family]['chunks'].prefix_items('t:'+name.encode().hex()+'|')) for name in new_names}
+              for family in ('data_block_layouts','seeded_entities')}
+    from . import definition_physical_policy
+    from amiga_reversing.disasm.restoration_owner_composition import _namespace
+    declarations=[r for phase in ('baseline','candidate') for r in native[phase+'_globals']['declarations']]
+    namespace=definition_physical_policy.namespace_claim(current,set(_namespace({'source_globals':{
+        'labels':[],'runtime_aliases':[],'declarations':declarations}})))
+    definition_physical_policy.check_namespace(current,namespace)
+    return replacements,adoptions,reads,physical,namespace
+
+
 def _declaration_save(current,directory,source,intents,*,pending,objects,comments,restored_types=None):
     """Unused nominal definitions: native declaration output, no code output.
 
@@ -1313,7 +1412,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         from .definition_generation_proof import reader as generation_reader
         markers=[r.get('proof_generation') for r in roots.values()]
         proof_owner=(generation_reader(current,markers[0]['name']) if markers and markers[0] is not None and all(m==markers[0] for m in markers) else None)
-        generation_replacements={}
+        generation_replacements={};generation_adoptions={}
         def input_proof(path):
             return proof_owner.member(current,path) if proof_owner is not None and path in proof_owner.record['members'] else current.value(path)
         def contribute(path,after):
@@ -1334,10 +1433,16 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             # contribution. Retain only independently certified old regions;
             # an unused declaration permission is NOT evidence of a newly
             # complete consumer universe for the destination type.
+            transition=_nominal_entry_contributions(current,proof_owner,roots,region_results,baseline_roles,after_roles,policy['entry_register_seeds'])
+            if transition is not None:
+                transitioned,generation_adoptions,transition_reads,transition_physical,transition_namespace=transition
+                for path,after in transitioned.items():contribute(path,after)
             consumed={};input_guard=guard
             for name in sorted(type_names):
-                path=PREFIX+name;prior=input_proof(path)
+                path=PREFIX+name
                 consumed[path]=current.logical_claim(path,'$') if hasattr(current,'logical_claim') else groups[path]
+                if transition is not None and path in transitioned:continue
+                prior=input_proof(path)
                 if not complete_frontier(prior) or not current_dependencies(prior,current):
                     contribute(path,None);continue
                 retained=[]
@@ -1370,15 +1475,32 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
                 successor['policy_selectors']=selectors
                 contribute(path,successor);nominal_proofs.append(path)
             for start,root in roots.items():
+                if transition is not None:continue
                 successor={**root,'input_roles':after_roles[start],
                     'policy_selectors':records.region_selectors(start,root['end'],{r['struct_name'] for r in after_roles[start]},[])}
                 path=ROUTINES+f'{start:08x}';contribute(path,successor);nominal_proofs.append(path)
             def guard(base,live):
                 input_guard(base,live)
+                if transition is not None:
+                    # The adopted complete-empty declaration is a negative
+                    # source proof at one exact primary identity. Do not bless
+                    # it across a source move merely because its row survived.
+                    source_identity=declaration_source_identity(live)
+                    if any(prior['source_identity']!=source_identity for prior in generation_adoptions.values()):
+                        raise cc.DefinitionDependencyConflict(['new nominal entry prior source coverage'])
+                    try:records.check_reads(live,transition_reads)
+                    except ValueError as error:raise cc.DefinitionDependencyConflict(['new nominal entry inputs/absence']) from error
+                    from . import definition_physical_policy
+                    try:definition_physical_policy.check_namespace(live,transition_namespace)
+                    except ValueError as error:raise cc.DefinitionDependencyConflict(['new nominal entry namespace']) from error
+                    for family,names in transition_physical.items():
+                        for name,wanted in names.items():
+                            if dict(live.manifest['groups']['policy/'+family]['chunks'].prefix_items('t:'+name.encode().hex()+'|'))!=wanted:
+                                raise cc.DefinitionDependencyConflict(['new nominal entry physical consumers'])
                 for path,wanted in consumed.items():
                     actual=live.logical_claim(path,'$') if hasattr(live,'logical_claim') else live.manifest['groups'][path]
                     if actual!=wanted:raise cc.DefinitionDependencyConflict(['nominal contribution '+path])
-            guard.publication_inputs=('nominal-contribution-replacement-v1',input_guard.publication_inputs,consumed)
+            guard.publication_inputs=('nominal-contribution-replacement-v1',input_guard.publication_inputs,consumed,None if transition is None else (transition_reads,transition_physical,transition_namespace))
             guard.strict_names=tuple(strict)
         if rename:
             mutations.append(records.prepare_replace(current,'entry_register_seeds',policy['entry_register_seeds'],[r for start,root in roots.items() for r in seed_rows(current,start,root['end'])]))
@@ -1407,7 +1529,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
         affected_proof=None
         if generation_replacements:
             from .definition_generation_proof import GenerationReplacement
-            affected_proof=GenerationReplacement(current,proof_owner.marker,generation_replacements,groups=mutations)
+            affected_proof=GenerationReplacement(current,proof_owner.marker,generation_replacements,groups=mutations,adoptions=generation_adoptions)
         batch=MutationBatch.prepare(current,mutations,{
             'positive_and_absence':getattr(guard,'publication_inputs',None),
             'strict_groups':strict,'namespace':namespace if all(complete_frontier(r) for r in roots.values()) else None},
