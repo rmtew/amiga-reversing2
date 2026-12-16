@@ -2057,5 +2057,55 @@
     "bounds": "unchanged350 native requests,2768552 requested bytes,1024 routes,8704 nodes,262144 locked index hash bytes,250ms usable; exact-total live diagnostic remains separately red",
     "integration": "last47/52 and159/159 compatibility remain historical at d2e5b031; not rerun or advanced by this test-only checkpoint",
     "scope": "fresh disposable synthetic/public explicit append only; no existing/old stores, migration/history/authority/default, writer format, machine substitutes, private/FOFT or merge changes"
+  },
+  "native_participant_set_checkpoint": {
+    "runtime_source": "17386f94",
+    "initial_runtime_source": "9e05822f",
+    "native_engine": "8ac167cb187aff2c036623d9f3c71b055fa92444b11ec4c5f00246a695918910",
+    "evidence": "docs/validation/restore-native-participants-v1.json",
+    "report": "docs/validation/restore-native-participants-v1.md",
+    "authority": "same full/selected native accepted-program participant contributions, canonical owned cells and existing MutationBatch atomic publisher",
+    "qualified": "ordinary direct caller/callee nominal UNKNOWN-memory/stack/platform class; raw/disk base/+64, complete incoming supports, second caller, actual seed/control support removal/rejoin, exact held/current views, cold inverse, independent native+vasm bytes",
+    "retirement": "certified nominal caller no longer opens whole owner or falls back after incomplete owned output; genuine wider/physical producers retained with their own existing coverage",
+    "resources": {
+      "instructions": 4,
+      "visits": 8,
+      "native_requests": 135,
+      "native_requested_bytes": 711843,
+      "owned_state_copy_bytes": 400224,
+      "owned_state_copies": 66,
+      "whole_owner_document": false,
+      "all_four_original_work_cases": "pass unchanged caps",
+      "final_focused_passed": 38
+    },
+    "integration": {
+      "source": "9e05822f",
+      "passed": 40,
+      "required": 52,
+      "compatibility_passed": 157,
+      "compatibility_required": 159,
+      "introduced_regressions": 7,
+      "repair_source": "17386f94",
+      "targeted_original_scenarios_restored": 7,
+      "targeted_compatibility_restored": 2,
+      "new_full_total": "not measured; full sweep not repeated"
+    },
+    "latency": {
+      "source": "9e05822f",
+      "cohorts_passed": 5,
+      "cohorts_required": 8,
+      "250ms": "red; mutable raw base and disk base/+64",
+      "concurrent_timing": "unqualified; deterministic correctness overlap passes",
+      "final_repair_retimed": false
+    },
+    "remaining": [
+      "original label-order and consumed-record observer selectors",
+      "all original live exact-total hash/parse diagnostics; hard index caps remain distinct",
+      "general external physical/shared-storage and opaque/alias caller closures not certified by nominal participant metadata",
+      "explicit retained active-context provider paths and cross-owner caller generalization",
+      "reviewed evidence authority, append history/legacy policy and actual reviewed machine inputs",
+      "mutable 250ms tails, ungated concurrent timing, final repair timing, whole-process peak/cache behavior and incremental admission cost attribution"
+    ],
+    "scope": "fresh public/synthetic opt-in fixtures only; no existing/old stores, migration/history policy, authority/default/cutover, writer format, private/FOFT or merge"
   }
 }
