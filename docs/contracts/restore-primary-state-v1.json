@@ -1953,5 +1953,44 @@
       "changed_case_dispositions": []
     },
     "qualification": "fresh explicit append public/synthetic only; no global250ms, migration/default/authority/history or readiness claim"
+  },
+  "native_result_ownership_checkpoint": {
+    "production_source": "8e8b35a4c7f5998be020d54b94469de370d9ffb8",
+    "native_engine": "b0c441dd71f5474dab3ee7327442fe79de375e4818ac7a1c35c9025adfc2c865",
+    "evidence": "docs/validation/restore-native-result-ownership-v1.json",
+    "status": "six original active shared-type save/view native/index gates pass; broader correctness/work/latency requirements remain open",
+    "ownership": "one final native result sink per bundle; typed before/after records remain distinct; flat wire/decoder unchanged; standalone APIs share same typed append body",
+    "retired": "12 source-view JSON builders, eight effect flattened exports and four storage flattened exports across four epochs, and redundant append copies",
+    "before": {
+      "native_requests": 424,
+      "requested_bytes": 2030305,
+      "capture_export_requests": 180
+    },
+    "after": {
+      "native_requests": 336,
+      "requested_bytes": 1918105,
+      "capture_export_requests": 92
+    },
+    "limits": {
+      "native_requests": 350,
+      "native_requested_bytes": 2768552,
+      "unchanged": true
+    },
+    "state_copy_bytes": {
+      "before": 2681664,
+      "after": 2681664,
+      "status": "unchanged; no copy/cache/CPU gain claimed"
+    },
+    "final_controls": "80/80 plus9 final flat gates; ten broader first failures match exact source+engine parent; original retained reds unchanged",
+    "integration": {
+      "source": "8e8b35a4c7f5998be020d54b94469de370d9ffb8",
+      "passed": 47,
+      "required": 52,
+      "compatibility": "159/159",
+      "changed_dispositions": [],
+      "latency_status": "fail"
+    },
+    "new_entry": "complete entry/caller/storage participant/input claims still absent; no coverage/digest refresh or unknown-as-empty conversion",
+    "scope": "fresh public/synthetic explicit append only; no storage/default/authority/legacy/history/migration, private/FOFT or merge change"
   }
 }
