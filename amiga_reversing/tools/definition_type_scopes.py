@@ -135,7 +135,9 @@ def source_spans(record):
 def source_units(current,record,working_set=None):
     from .definition_region_storage import selected_units
     return [u for a,b in source_spans(record) for u in
-        (working_set.units(current,a,b) if working_set is not None else selected_units(current,a,b))]
+        (working_set.units(current,a,b) if working_set is not None else
+         selected_units(current,a,b) if getattr(current.store,'backend',None)=='append-first' else
+         routines._units(current,a,b))]
 
 
 def entry_selectors(record,names):
@@ -1385,7 +1387,7 @@ def _save(current,directory,source,intents,*,pending,objects,comments,restored_t
             try:
                 before_policy=regions._policy({'policy':{'custom_structs':old}},start,root['end'],old,[])
                 after_policy={**before_policy,'custom_structs':new}
-                native_region={'start':start,'end':root['end'],'source_owner':current.owner,'policy':before_policy,
+                native_region={'start':start,'end':root['end'],'source_owner':current.manifest['header']['member'],'policy':before_policy,
                     'native_call_inputs':root.get('native_call_inputs',{})}
                 if root.get('participant_set'):
                     before_policy['entry_register_seeds']=[row for a,b in source_spans(root) for row in seed_rows(current,a,b)]

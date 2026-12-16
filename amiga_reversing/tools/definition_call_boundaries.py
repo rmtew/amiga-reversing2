@@ -500,11 +500,10 @@ class AcceptedCallImport:
                         actual[0]['instruction_definition'].get('target_cpu',0)!=claim['target_cpu']):
                     raise ValueError('callee accepted code changed')
                 self.units[claim['offset']]=actual[0]
-                # Unrelated absolute-slot declarations do not change a closed
-                # nominal callee. Actual source-root reads/writes still widen.
-                if any(r['kind'] in (2,10) or r['kind']==12 and
-                        json.loads(r['semantic_inputs_json']).get('access')=='write' for r in rows(claim['offset'])):
-                    raise ValueError('callee physical storage needs its own participant import')
+                # This shared import carries actual physical inputs too. The
+                # consuming participant owns their coverage: nominal unknown-
+                # memory admission excludes them in its native contract;
+                # physical admission supplies its checked cells and readers.
             for call in native['calls']:
                 if not call['target_known'] or call['section']!=0 or call['configured_summary_id'] is not None:
                     raise ValueError('callee has unresolved or unsupported configured input')
