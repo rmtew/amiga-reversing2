@@ -260,6 +260,16 @@ def execute(directory,target_id,body,*,project_root):
     from . import restoration_current as normal
     LOADED_SOURCE.require_current()
     operation=body.get('operation');receipt=None
+    read_scope=body.get('read_scope','current');held_pin=None
+    if read_scope not in ('current','held_revision'):raise ValueError('unknown inspect read scope')
+    if read_scope=='held_revision':
+        from amiga_reversing.tools.definition_root_selection import RootPin
+        if operation!='inspect':raise ValueError('held revision scope is inspect only')
+        held_pin=RootPin.read(body.get('definition_root_pin'))
+        if body.get('expected_revision')!=held_pin.revision:raise ValueError('held inspect expected revision differs from pin')
+        if any(k in body for k in ('migrate_current_definitions','input_authority','tool_authority')):
+            raise ValueError('held inspect cannot change admission or authority')
+    elif 'definition_root_pin' in body:raise ValueError('exact inspect pin requires explicit held revision scope')
     if body.get('storage_backend') not in (None,'append-first'):raise ValueError('unknown explicit storage backend')
     if body.get('source_routing'):raise ValueError('append source routing transition unsupported')
     if 'input_authority' in body or 'tool_authority' in body:
@@ -275,7 +285,7 @@ def execute(directory,target_id,body,*,project_root):
     if body.get('migrate_current_definitions'):
         if operation!='state' or body.get('storage_backend')!='append-first':raise ValueError('explicit fresh append admission required')
         receipt=admit(directory,body,project_root)
-    current=open_current(directory,body,project_root)
+    current=open_current(directory,body,project_root,selection=held_pin)
     selection_target=_selection_target(current,target_id)
     if 'expected_revision' in body:normal._require(current,body['expected_revision'])
     if operation=='state':
@@ -304,7 +314,13 @@ def execute(directory,target_id,body,*,project_root):
                 comment=normal._comment(current,body['source_offset']),owner_revision=current.owner_revision,
                 member_id=current.selected_member,canonical_owner=current.owner,owner_source_offset=body['source_offset'])
         if body.get('include_outgoing_references'):normal._require(current,body.get('expected_revision'))
-        normal._check_current_inspect(current)
+        if held_pin is None:normal._check_current_inspect(current)
+        else:normal._check_inspect(current,held_pin=held_pin)
+        if 'read_scope' in body:
+            evidence={'current_evidence':held_pin is None,'evidence_scope':'current_revision' if held_pin is None else 'held_revision',
+                'definition_root_pin':current.root_binding.record()}
+            result.update(evidence)
+            if 'outgoing_references' in result:result['outgoing_references'].update(evidence)
         return result
     if operation=='query' and body.get('kind')=='source_diff':
         from amiga_reversing.tools.definition_source_diff import compare

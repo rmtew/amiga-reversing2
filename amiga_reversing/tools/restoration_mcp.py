@@ -188,11 +188,17 @@ def create_server(client: RestorationClient):
         section_index: int = 0,
         row_kind: Literal["instruction", "label", "data"] | None = None,
         include_outgoing_references: bool = False,
+        read_scope: Literal["current", "held_revision"] | None = None,
+        definition_root_pin: dict[str, str] | None = None,
         member_id: str | None = None,
         media_paths: dict[str, str] | None = None,
         end_offset: int | None = None,
     ) -> dict[str, object]:
-        """Inspect current source; optionally include its first 25 outgoing references in the same checked snapshot."""
+        """Inspect source and optional outgoing refs together. Current reads must
+        remain current through the final check. Explicit held_revision requires
+        an exact committed definition_root_pin and returns non-current evidence;
+        it still authenticates actual inputs, and grants no stale write authority.
+        """
         return call(
             project,
             "inspect",
@@ -200,6 +206,8 @@ def create_server(client: RestorationClient):
             section_index=section_index,
             source_offset=source_offset,
             **({"include_outgoing_references": True} if include_outgoing_references else {}),
+            **({"read_scope":read_scope} if read_scope is not None else {}),
+            **({"definition_root_pin":definition_root_pin} if definition_root_pin is not None else {}),
             **({"end_offset": end_offset} if end_offset is not None else {}),
             **({"row_kind": row_kind} if row_kind else {}),
             **({"member_id": member_id, "media_paths": media_paths} if member_id is not None else {}),

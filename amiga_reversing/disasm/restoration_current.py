@@ -697,25 +697,35 @@ def _inspect(current, target_id, body):
     return result
 
 
-def _check_current_inspect(current):
-    """Both views are built before one final consumed-input and HEAD check.
+def _check_inspect(current, *, held_pin=None):
+    """Both views share one final integrity check; current also checks HEAD.
+
+    An explicit held pin is committed and exact, but grants no currency claim.
 
     No protection is retained across requests. The existing operation frame
     authenticates its exact consumed files/tool at the shared read boundary.
     """
     from amiga_reversing.tools.definition_resources import before_publish
+    if held_pin is not None:
+        from amiga_reversing.tools.definition_root_selection import RootPin
+        if (type(held_pin) is not RootPin or getattr(current.store,'backend',None)!='append-first'
+                or current.root_binding!=held_pin):raise ValueError('held inspect exact pin differs')
     with current.store._lock(exclusive=False):
         project = getattr(current.store,'project',None)
         if project is not None:
-            if project.store._head_unlocked()!=project.revision:
+            if held_pin is None and project.store._head_unlocked()!=project.revision:
                 raise ValueError('stale_revision: project moved during current inspect')
             project.validate_inputs()
-        elif current.store._head_unlocked()!=current.revision:
+        elif held_pin is None and current.store._head_unlocked()!=current.revision:
             raise ValueError('stale_revision: owner moved during current inspect')
-        if (getattr(current.store,'backend',None)=='append-first' and
+        if (held_pin is None and getattr(current.store,'backend',None)=='append-first' and
                 current.store.current_root()!=current.root_binding):
             raise ValueError('stale_revision: exact append generation moved during current inspect')
         before_publish()
+
+
+def _check_current_inspect(current):
+    return _check_inspect(current)
 
 
 @resource_scoped
@@ -1383,6 +1393,8 @@ def execute(directory, target_id, body, *, project_root):
     from . import restoration_append as append
     if body.get('storage_backend')=='append-first' or append.installed(directory):
         return append.execute(directory,target_id,body,project_root=project_root)
+    if 'read_scope' in body or 'definition_root_pin' in body:
+        raise ValueError('explicit held inspect requires the admitted append reader')
     if disk.is_current(directory) or (body.get('migrate_current_definitions') is True and is_disk_set(directory)):
         if 'source_routing' in body:raise ValueError('source routing candidate requires a canonical raw owner; disk admission is unqualified')
         return disk.execute(directory,target_id,body,project_root=project_root)

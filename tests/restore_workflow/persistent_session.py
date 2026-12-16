@@ -896,7 +896,7 @@ def validate_current_readback(source,refs,revision,name,comment):
     assert any(r['symbol']=='Pair_'+name and r['source_offset']==6 for r in refs['items'])
 
 
-async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False,trace_observer=None,storage_backend=None,pause_seconds=0,peer_overlap=False,cold_selection=False):
+async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False,trace=False,prefix="",admit=True,readback="sequential",trace_authority="mutable",trace_profile=False,trace_observer=None,storage_backend=None,pause_seconds=0,peer_overlap=False,cold_selection=False,peer_read_scope="current"):
     """Uninstrumented real CLI stdio sessions; one separate trace operation.
 
     New spellings/notes force real before/after analysis and new immutable
@@ -907,6 +907,7 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
     from tests.restore_workflow.run import Session
     if readback not in ('sequential','composite'):raise ValueError('unknown readback mode')
     if trace_authority not in ('mutable','pinned'):raise ValueError('unknown trace authority')
+    if peer_read_scope not in ('current','held_revision'):raise ValueError('unknown peer read scope')
     cli=Session(origin,fixture);project=fixture['target'];samples=[];requests=[];setup=[]
     start=time.perf_counter();initial=await asyncio.to_thread(cli.call,'state',**({'migrate_current_definitions':True,**({'storage_backend':storage_backend} if storage_backend else {})} if admit else {}),**route)
     admission=time.perf_counter()-start;base=initial['revision']
@@ -932,9 +933,13 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             async def browse_peer():
                 began=len(peer_requests);peer_at=time.perf_counter()-start
                 view=await peer_call('inspect',expected_revision=base,source_offset=12,
-                    include_outgoing_references=True,**route)
+                    include_outgoing_references=True,**({'read_scope':'held_revision','definition_root_pin':row['definition_root_pin']} if peer_read_scope=='held_revision' else {}),**route)
                 ended=time.perf_counter()-start
                 accepted=isinstance(view,dict) and view.get('revision')==base
+                if accepted and peer_read_scope=='held_revision':
+                    assert view['current_evidence'] is False and view['evidence_scope']=='held_revision'
+                    assert view['definition_root_pin']==row['definition_root_pin']
+                    assert view['outgoing_references']['definition_root_pin']==row['definition_root_pin']
                 if accepted:
                     assert view['outgoing_references']['revision']==base
                     assert 'Pair_'+name not in str(view),'unrelated routine changed with field consumer'
@@ -943,11 +948,11 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
                 state=await peer_call('state',state_scope='job',job_id=pending['job']['job_id'],**owner)
                 finished=time.perf_counter()-start
                 status=state.get('job',{}).get('status') if isinstance(state,dict) else None
-                return {'operation':'inspect_source_and_outgoing_at_12','start_seconds':peer_at,
+                return {'operation':'inspect_source_and_outgoing_at_12','read_scope':peer_read_scope,'start_seconds':peer_at,
                     'view_return_seconds':ended,'status_return_seconds':finished,
                     'correct_base_view':accepted,'locator':view.get('locator') if accepted else None,'outgoing_items':view['outgoing_references']['items'] if accepted else None,'job_status_after_view':status,
                     'overlap_qualified':accepted and status=='running',
-                    'proof_scope':'unfinished normal semantic job after useful read; not a claim that native CPU or disk sync overlapped',
+                    'proof_scope':('explicit non-current held view before job completion' if peer_read_scope=='held_revision' else 'unfinished normal semantic job after useful read; not a claim that native CPU or disk sync overlapped'),
                     'refusal':None if accepted else str(view),'requests':peer_requests[began:]}
             if with_peer:peer_task=asyncio.create_task(browse_peer())
             ack=await call('state',state_scope='job',job_id=pending['job']['job_id'],wait_seconds=10,**owner)
@@ -1018,12 +1023,12 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             if peer_session is not None:
                 peer_warm=await peer_call('inspect',expected_revision=base,source_offset=12,include_outgoing_references=True,**route)
                 assert isinstance(peer_warm,dict) and peer_warm['revision']==base
-            row=await call('inspect',source_offset=6,expected_revision=base,**route)
+            row=await call('inspect',source_offset=6,expected_revision=base,**({'read_scope':'current'} if peer_read_scope=='held_revision' else {}),**route)
             started=time.perf_counter();warm,_=await operation(base,row,prefix+mode+'_warm');await inverse(warm,base)
             setup[-1]['warmup_seconds']=time.perf_counter()-started
             for n in range(cycles):
                 if pause_seconds:await asyncio.sleep(pause_seconds)
-                row=await call('inspect',source_offset=6,expected_revision=base,**route)
+                row=await call('inspect',source_offset=6,expected_revision=base,**({'read_scope':'current'} if peer_read_scope=='held_revision' else {}),**route)
                 for schedule in (('peer','idle') if n%2 else ('idle','peer')) if peer_overlap else ('idle',):
                     saved,sample=await operation(base,row,prefix+mode+'_'+str(n).zfill(2)+('_'+schedule if peer_overlap else ''),with_peer=schedule=='peer')
                     sample.update(mode=mode,iteration=n,instrumented=False,undo_seconds=await inverse(saved,base))
@@ -1035,12 +1040,12 @@ async def usable_session_case(origin,fixture,route,*,cycles=5,pinned_first=False
             from amiga_reversing.tools import definition_components as cc,definition_type_scopes as scopes,definition_resources as resources
             from tests.restore_workflow.scope import measured,set_phase
             import cProfile,pstats,os,stat
-            base=await mode_base(trace_authority,base);row=await call('inspect',source_offset=6,expected_revision=base,**route)
+            base=await mode_base(trace_authority,base);row=await call('inspect',source_offset=6,expected_revision=base,**({'read_scope':'current'} if peer_read_scope=='held_revision' else {}),**route)
             # Attribution is an ordinary warm operation, not the first edit
             # after admission/import/setup. Retain its separate setup cost.
             began=time.perf_counter();warm,_=await operation(base,row,'trace_warmup');await inverse(warm,base)
             setup[-1]['trace_warmup_seconds']=time.perf_counter()-began
-            row=await call('inspect',source_offset=6,expected_revision=base,**route)
+            row=await call('inspect',source_offset=6,expected_revision=base,**({'read_scope':'current'} if peer_read_scope=='held_revision' else {}),**route)
             timeline=Timeline();profile=cProfile.Profile();save=sem._save;sync=os.fsync
             def worker(*a,**kw):
                 if trace_profile:profile.enable()
