@@ -22,6 +22,15 @@ def key_bytes(key):
     if not raw or len(raw)>512:raise ValueError('append key bound')
     return raw
 
+def same_input_store(left,right):
+    """Index capabilities share a physical source, never an owner facade.
+
+    Source/media/tool authority is still checked by each Current. This only
+    joins index claims in one operation at the exact physical tree below.
+    Do not normalize aliases or grant another file the same proof.
+    """
+    return isinstance(left,AppendStore) and isinstance(right,AppendStore) and left.data==right.data
+
 def digit(key,prefix):return key[len(prefix)]+1 if len(key)>len(prefix) else 0
 
 def child_at(children,slot):
@@ -104,7 +113,7 @@ class StagedUpdate:
             raise ValueError('changed frontier exact root/operation differs')
     def points(self,keys,before=None):
         self.require(self.store,self.tree);keys=tuple(keys)
-        if before is not None and (before.store is not self.store or before.root is not self.parent or before.frame is not self.frame):
+        if before is not None and (not same_input_store(before.store,self.store) or before.root!=self.parent or before.frame is not self.frame):
             raise ValueError('changed point parent/operation differs')
         missing=[k for k in keys if before is None or k not in before.keys]
         extra=self.store.select(self.parent,missing)
@@ -130,7 +139,7 @@ class StagedUpdate:
         result.store=self.store;result.root=self.tree;result.frame=self.frame
         result.prefixes=tuple(sorted({key_bytes(p) for p in prefixes}));result.references={}
         if before is not None:
-            if before.store is not self.store or before.root is not self.parent or before.frame is not self.frame:
+            if not same_input_store(before.store,self.store) or before.root!=self.parent or before.frame is not self.frame:
                 raise ValueError('changed range parent/operation differs')
             result.references.update({k:v for k,v in before.references.items() if any(key_bytes(k).startswith(p) for p in result.prefixes)})
         if extra is not None:result.references.update(extra.references)
@@ -153,7 +162,7 @@ class SelectedRecords:
         if len(self.keys)!=len(set(self.keys)):raise ValueError('duplicate selected key')
         self.frontiers=[tree for _ in self.keys];self.resolved={}
     def find(self,store,tree,key):
-        if store is not self.store or tree!=self.root or store._frame() is not self.frame:
+        if not same_input_store(store,self.store) or tree!=self.root or store._frame() is not self.frame:
             raise ValueError('selected routing root/operation differs')
         try:index=self.keys.index(key)
         except ValueError:raise ValueError('key outside selected routing frontier') from None
@@ -189,7 +198,7 @@ class SelectedRanges:
                 if slots is None or slot in slots:walk(child,relevant)
         walk(tree,self.prefixes)
     def find(self,store,tree,key):
-        if store is not self.store or tree!=self.root or store._frame() is not self.frame:
+        if not same_input_store(store,self.store) or tree!=self.root or store._frame() is not self.frame:
             raise ValueError('range frontier exact root/lifetime differs')
         if not any(key_bytes(key).startswith(p) for p in self.prefixes):raise ValueError('key outside authenticated range frontier')
         return self.references.get(key)
@@ -225,7 +234,7 @@ class RootReads:
             self.points.update((k,selection) for k in missing)
     def find(self,store,tree,key):
         self.require(tree)
-        if store is not self.store:raise ValueError('selected input store differs')
+        if not same_input_store(store,self.store):raise ValueError('selected input store differs')
         key_bytes(key)
         if key not in self.refs:
             if any(key.startswith(p) for p in self.prefixes):
@@ -247,19 +256,19 @@ class RootReads:
             ref=self.find(self.store,tree,key)
             # A prior header/range/floor already owns the lookup proof. Body
             # consumption is still a real store.value/read_extent operation.
-            value=(self.store.value(key,ref) if ref is not None else None) if key in self.observed else self.store.get(tree,key,selection=self)
+            value=self.store.value(key,ref) if ref is not None else None
             self.observed.add(key);self.values[key]=value
             if isinstance(value,PrimaryRecord):self.headers[key]=value['header']
         value=self.values[key]
-        return default if value is None else value
+        return default if self.refs[key] is None else value
     def metadata(self,tree,key,default=None,*,selection=None):
         self.borrow(tree,key,selection)
         if key not in self.headers:
             ref=self.find(self.store,tree,key)
-            value=(self.store.primary_header(key,ref)[0] if ref is not None else None) if key in self.observed else self.store.metadata(tree,key,selection=self)
+            value=self.store.primary_header(key,ref)[0] if ref is not None else None
             self.observed.add(key);self.headers[key]=value
         value=self.headers[key]
-        return default if value is None else value
+        return default if self.refs[key] is None else value
     def ranges(self,paths):
         self.require(self.tree);paths=tuple(sorted(set(paths)))
         for path in paths:key_bytes(path)
@@ -273,7 +282,7 @@ class RootReads:
         return RootReadRanges(self,paths)
     def items(self,store,tree,prefix):
         self.require(tree)
-        if store is not self.store or not any(prefix.startswith(p) for p in self.prefixes):raise ValueError('range outside selected input proof')
+        if not same_input_store(store,self.store) or not any(prefix.startswith(p) for p in self.prefixes):raise ValueError('range outside selected input proof')
         return ((k,r) for k,r in sorted(self.refs.items()) if r is not None and k.startswith(prefix))
     def metadata_items(self,tree,prefix,*,selection=None):
         self.require(tree);self.ranges([prefix])
@@ -362,9 +371,10 @@ class AppendStore:
         if frame is None:raise ValueError('append operation-owned access requires a frame')
         return frame
     def read_set(self,tree):
+        self._owned(tree)
         frame=self._frame()
         if not hasattr(frame,'append_read_sets'):frame.append_read_sets={}
-        key=(self,tree)
+        key=(self.data,tree)
         if key not in frame.append_read_sets:frame.append_read_sets[key]=RootReads(self,tree)
         return frame.append_read_sets[key]
     def _owned(self,ref):
@@ -426,8 +436,7 @@ class AppendStore:
             ref.meaning!=sha(b'T'+key.encode()+encoded+(body.meaning if body else b''))):raise ValueError('typed primary logical binding differs')
         frame.append_primary[token]=(header,body);return header,body
     def metadata(self,tree,key,default=None,*,selection=None):
-        ref=self.find(tree,key) if selection is None else selection.find(self,tree,key)
-        return self.primary_header(key,ref)[0] if ref is not None else default
+        return self.read_set(tree).metadata(tree,key,default,selection=selection)
     def metadata_items(self,tree,prefix,*,selection=None):
         refs=selection.items(self,tree,prefix) if selection is not None else self.references(tree,prefix)
         for key,ref in refs:yield key,self.primary_header(key,ref)[0]
@@ -506,8 +515,7 @@ class AppendStore:
     def select(self,tree,keys):return SelectedRecords(self,tree,keys)
     def select_ranges(self,tree,prefixes):return SelectedRanges(self,tree,prefixes)
     def get(self,tree,key,default=None,*,selection=None):
-        ref=self.find(tree,key) if selection is None else selection.find(self,tree,key)
-        return self.value(key,ref) if ref is not None else default
+        return self.read_set(tree).get(tree,key,default,selection=selection)
     def subtree(self,tree,prefix):
         wanted=key_bytes(prefix)
         while tree:

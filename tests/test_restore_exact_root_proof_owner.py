@@ -31,6 +31,38 @@ def test_exact_physical_root_has_one_claim_owner_across_handles(tmp_path):
         assert s.get(s.resolve(pin),'owner/a')['body']=={'v':1}
 
 
+def test_present_null_is_not_absent_across_shared_handles(tmp_path):
+    s=AppendStore.create(tmp_path/'store');missing=object()
+    with resources.operation():
+        # changed_many uses None for retraction. A stored null remains a
+        # distinct value at the storage boundary.
+        pin=s.commit({},staged=s.leaf('owner/null',None))
+    with resources.operation():
+        tree=s.resolve(pin);other=copy.copy(s)
+        assert s.get(tree,'owner/null',missing) is None
+        assert other.get(tree,'owner/null',missing) is None
+        assert other.get(tree,'owner/absent',missing) is missing
+
+
+def test_shared_claims_still_check_real_bytes_and_expire(tmp_path):
+    s=AppendStore.create(tmp_path/'store')
+    with resources.operation():pin=s.commit({'owner/value':{'v':1}})
+    with resources.operation() as frame:
+        tree=s.resolve(pin);reader=s.read_set(tree)
+        assert copy.copy(s).get(tree,'owner/value')=={'v':1}
+        ref=reader.refs['owner/value']
+        with s.data.open('r+b') as output:
+            output.seek(ref.offset);raw=output.read(ref.size)
+            output.seek(ref.offset);output.write(bytes([raw[0]^1])+raw[1:])
+        try:
+            with pytest.raises(ValueError,match='extent bytes differ'):frame.check()
+        finally:
+            with s.data.open('r+b') as output:output.seek(ref.offset);output.write(raw)
+    with resources.operation():
+        with pytest.raises(ValueError,match='lifetime'):reader.get(tree,'owner/value')
+        assert s.get(s.resolve(pin),'owner/value')=={'v':1}
+
+
 @pytest.mark.parametrize('disk',[False,True])
 def test_normal_save_current_view_has_no_repeated_bare_point_proofs(tmp_path,disk,monkeypatch,record_property):
     local=threading.local();walks=Counter();held=[]
